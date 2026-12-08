@@ -60,7 +60,7 @@ jobs:
                 tag_name: tag,
                 name: `Kalima ${tag}`,
                 body,
-                draft: false,
+                draft: true,
                 prerelease: false,
                 generate_release_notes: true
               });
@@ -99,3 +99,21 @@ jobs:
       release-id: ${{ needs.create-release.outputs.release-id }}
       no-cache: true
     secrets: inherit
+
+  publish-release:
+    permissions:
+      contents: write
+    needs: [create-release, publish-tauri]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish release once all platform installers are uploaded
+        uses: actions/github-script@v9
+        with:
+          script: |
+            await github.rest.repos.updateRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              release_id: Number(`${{ needs.create-release.outputs.release-id }}`),
+              draft: false,
+              make_latest: "true"
+            });
