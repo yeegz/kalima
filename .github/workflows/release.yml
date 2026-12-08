@@ -31,7 +31,21 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const tag = `v${{ steps.get-version.outputs.version }}`;
+            const v = `${{ steps.get-version.outputs.version }}`;
+            const tag = `v${v}`;
+            const base = `https://github.com/${context.repo.owner}/${context.repo.repo}/releases/download/${tag}`;
+            const body = [
+              `## Download Kalima ${tag}`,
+              ``,
+              `| Platform | Recommended installer | Notes |`,
+              `| --- | --- | --- |`,
+              `| **macOS (Apple Silicon — M1 / M2 / M3 / M4)** | [\`Kalima_${v}_aarch64.dmg\`](${base}/Kalima_${v}_aarch64.dmg) | Native Apple Silicon + Metal GPU |`,
+              `| **macOS (Intel)** | [\`Kalima_${v}_x64.dmg\`](${base}/Kalima_${v}_x64.dmg) | For older Intel Macs only |`,
+              `| **Windows (x64 — most PCs)** | [\`Kalima_${v}_x64-setup.exe\`](${base}/Kalima_${v}_x64-setup.exe) · [\`.msi\`](${base}/Kalima_${v}_x64_en-US.msi) | Standard or portable install, Vulkan GPU |`,
+              `| **Windows (ARM64)** | [\`Kalima_${v}_arm64-setup.exe\`](${base}/Kalima_${v}_arm64-setup.exe) · [\`.msi\`](${base}/Kalima_${v}_arm64_en-US.msi) | Snapdragon / ARM64 PCs |`,
+              ``,
+              `> **Note about other files under Assets:** \`.sig\`, \`.app.tar.gz\`, and \`latest.json\` are signed auto-updater files used by Kalima in the background — you do not need to download them manually.`,
+            ].join("\n");
             try {
               const { data } = await github.rest.repos.getReleaseByTag({
                 owner: context.repo.owner,
@@ -45,6 +59,7 @@ jobs:
                 repo: context.repo.repo,
                 tag_name: tag,
                 name: `Kalima ${tag}`,
+                body,
                 draft: false,
                 prerelease: false,
                 generate_release_notes: true

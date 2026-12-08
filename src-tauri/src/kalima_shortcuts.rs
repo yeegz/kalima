@@ -114,7 +114,7 @@ fn paste_text(app: &AppHandle, text: &str) {
 pub fn paste_last_from_menu(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(250));
+        std::thread::sleep(std::time::Duration::from_millis(120));
         paste_last(&app);
     });
 }

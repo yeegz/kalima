@@ -77,7 +77,7 @@ interface OnboardingState extends Persisted {
   reset: (preview: boolean) => void;
 }
 
-const STORAGE_KEY = "handy.onboarding";
+const STORAGE_KEY = "kalima.onboarding";
 
 const fresh = (): Persisted => ({
   step: "welcome",
@@ -114,17 +114,18 @@ const load = (): Persisted => {
       ok(fields[key]) ? (fields[key] as Persisted[K]) : base[key];
     const isId = (v: unknown) => v === null || typeof v === "string";
     const isBool = (v: unknown) => typeof v === "boolean";
+    const welcomeBack = pick("welcomeBack", isBool);
+    // Only resume mid-flow when returning from macOS Accessibility relaunch;
+    // otherwise always start on Welcome so the user picks languages first.
+    const step: OnboardingStep = welcomeBack ? "permissions" : "welcome";
     return {
-      step:
-        typeof fields.step === "string" && OLD_STEPS[fields.step]
-          ? OLD_STEPS[fields.step]
-          : pick("step", (v) => STEP_ORDER.includes(v as OnboardingStep)),
+      step,
       languages: pick("languages", isStringList),
       script: pick("script", (v) => CHINESE_SCRIPTS.some((c) => c.id === v)),
       modelId: pick("modelId", isId),
       extraModelId: pick("extraModelId", isId),
       downloadId: pick("downloadId", isId),
-      welcomeBack: pick("welcomeBack", isBool),
+      welcomeBack,
       returnTo: pick(
         "returnTo",
         (v) => v === null || STEP_ORDER.includes(v as OnboardingStep),

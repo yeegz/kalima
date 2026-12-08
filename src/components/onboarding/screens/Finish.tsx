@@ -210,6 +210,7 @@ export const Finish: React.FC<FinishProps> = ({
                   <span className="sum-seg-thumb" aria-hidden="true" />
                   <button
                     type="button"
+                    className="text-action"
                     aria-pressed={inMenuBar}
                     onClick={() => setMenuBar(true)}
                   >
@@ -217,6 +218,7 @@ export const Finish: React.FC<FinishProps> = ({
                   </button>
                   <button
                     type="button"
+                    className="text-action"
                     aria-pressed={!inMenuBar}
                     onClick={() => setMenuBar(false)}
                   >
@@ -249,7 +251,9 @@ export const Finish: React.FC<FinishProps> = ({
                     : t("onboarding.finish.keepBarOff")}
                 </span>
               </span>
-              <span className="sum-toggle" aria-hidden="true" />
+              <span className="sw" aria-hidden="true">
+                <span />
+              </span>
             </div>
             <div
               className="sum-row sum-switch"
@@ -267,8 +271,12 @@ export const Finish: React.FC<FinishProps> = ({
               <span className="sum-ic">
                 <Glyph d={G.power} size={15} />
               </span>
-              <span className="sum-k">{t("settings.app.autostart.title")}</span>
-              <span className="sum-toggle" aria-hidden="true" />
+              <span className="sum-k">
+                {t("kalimaSettings.rows.login.name")}
+              </span>
+              <span className="sw" aria-hidden="true">
+                <span />
+              </span>
             </div>
           </div>
           {/* Keep i18n reference used for future formatting */}

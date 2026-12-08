@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { listen } from "@tauri-apps/api/event";
 import { commands } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { useAutoUpdater } from "@/hooks/useAutoUpdater";
@@ -51,6 +52,15 @@ export const MainWindow: React.FC<{
   useEffect(() => {
     if (routeRequest) setRoute(routeRequest);
   }, [routeRequest]);
+
+  useEffect(() => {
+    const off = listen("open-settings", () => {
+      setRoute({ kind: "settings", group: "shortcuts" });
+    });
+    return () => {
+      off.then((fn) => fn());
+    };
+  }, []);
 
   const page = (() => {
     if (route.kind === "settings") {

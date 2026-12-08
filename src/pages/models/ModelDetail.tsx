@@ -215,9 +215,13 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
                   className="pchip"
                   aria-pressed={on}
                   aria-disabled={!ok}
-                  onClick={() =>
-                    ok && !on && routing.setLanguageModel(code, model.id)
-                  }
+                  onClick={async () => {
+                    if (!ok || on) return;
+                    await routing.setLanguageModel(code, model.id);
+                    if (state === "none") {
+                      routing.download(model.id);
+                    }
+                  }}
                 >
                   {languageName(code, ui)}
                 </button>
@@ -238,13 +242,44 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
             </span>
           </div>
           {languages.map((code) => {
-            const id = assignments[code];
+            const id = assignments[code] ?? "";
+            const compatible = routing.listed
+              .filter((m) => errorOn(m, code) !== undefined)
+              .sort((a, b) => {
+                const aReady = a.info.is_downloaded ? 0 : 1;
+                const bReady = b.info.is_downloaded ? 0 : 1;
+                if (aReady !== bReady) return aReady - bReady;
+                return (errorOn(a, code) ?? 999) - (errorOn(b, code) ?? 999);
+              });
             return (
               <div key={code} className="model-route">
                 <span>{languageName(code, ui)}</span>
-                <bdi>
-                  {(id && byId.get(id)?.name) || t("models.routing.choose")}
-                </bdi>
+                <select
+                  className="select"
+                  aria-label={languageName(code, ui)}
+                  value={id}
+                  onChange={async (e) => {
+                    const nextId = e.target.value;
+                    if (!nextId) return;
+                    await routing.setLanguageModel(code, nextId);
+                    const picked = byId.get(nextId);
+                    if (picked && !picked.info.is_downloaded) {
+                      routing.download(nextId);
+                    }
+                  }}
+                >
+                  {!id && (
+                    <option value="">{t("models.routing.choose")}</option>
+                  )}
+                  {compatible.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                      {m.info.is_downloaded
+                        ? ""
+                        : ` (${formatSize(m.sizeMib, ui)})`}
+                    </option>
+                  ))}
+                </select>
               </div>
             );
           })}

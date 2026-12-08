@@ -751,7 +751,7 @@ fn default_learn_from_fixes() -> bool {
 }
 
 fn default_paste_delay_ms() -> u64 {
-    60
+    35
 }
 
 fn default_paste_delay_after_ms() -> u64 {
@@ -1285,7 +1285,7 @@ pub fn get_default_settings() -> AppSettings {
         chinese_script: default_chinese_script(),
         transcribe_accelerator: TranscribeAcceleratorSetting::default(),
         transcribe_gpu_device: default_transcribe_gpu_device(),
-        extra_recording_buffer_ms: 200,
+        extra_recording_buffer_ms: 80,
         vad_enabled: default_vad_enabled(),
         vad_backend: VadBackend::default(),
         long_form_chunking: default_long_form_chunking(),

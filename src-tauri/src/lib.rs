@@ -232,6 +232,20 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(tray::TrayState::new());
     app_handle.manage(TranscriptionJobManager::new(app_handle));
 
+    // Preload the active speech model in the background at startup so the first
+    // dictation doesn't pay the cold model-load + Metal/Vulkan shader warmup hit.
+    {
+        let settings = settings::get_settings(app_handle);
+        if settings.model_unload_timeout != settings::ModelUnloadTimeout::Immediately
+            && !settings.selected_model.is_empty()
+            && model_manager
+                .get_model_info(&settings.selected_model)
+                .is_some_and(|m| m.is_downloaded)
+        {
+            transcription_manager.initiate_model_load(settings.selected_model, false);
+        }
+    }
+
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
     // after permissions are confirmed (on macOS) or after onboarding completes.
@@ -300,6 +314,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         .on_menu_event(|app, event| match event.id.as_ref() {
             "settings" => {
                 show_main_window(app);
+                let _ = app.emit("open-settings", ());
             }
             "secure_input_warning" => {
                 // Full explanation lives in the settings-window banner
