@@ -12,15 +12,15 @@
 
 ## Side-by-Side Comparison
 
-| Feature                 | Kalima                                                                                                            | Superwhisper                                                                                            |
-| :---------------------- | :---------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
-| **License**             | **MIT Open Source**                                                                                               | Proprietary                                                                                             |
-| **Pricing**             | **Free forever** — all local models & all 15+ contextual modes included                                           | Free tier (local Whisper + 2 basic modes, no AI modes); Pro \$8.49/mo, \$84.99/yr, or \$249.99 lifetime |
-| **Local Speech Models** | **All free:** Whisper, NVIDIA Parakeet, Cohere Transcribe, Moonshine, SenseVoice, GigaAM, Canary                  | Free: local Whisper; Pro unlocks Parakeet, Cohere Transcribe, and cloud models                          |
-| **Contextual AI Modes** | **All free:** 15 built-in styles + custom prompts + per-app & browser-tab rules + on-device macOS screen context  | Pro required for AI-powered formatting modes and context awareness                                      |
-| **Platforms**           | macOS (Apple Silicon + Intel), Windows (x64 + ARM64)                                                              | macOS, Windows, **iOS, Android**                                                                        |
-| **Developer Ecosystem** | Local CLI (`--status`, `--history`, `--dictionary`, `--transform-selection`), local MCP server, Raycast extension | Desktop & mobile UI                                                                                     |
-| **Privacy**             | 100% local by default; auditable MIT source code                                                                  | 100% local in offline mode; SOC 2 Type II / HIPAA frameworks for cloud/enterprise                       |
+| Feature                 | Kalima                                                                                                                                         | Superwhisper                                                                                            |
+| :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| **License**             | **MIT Open Source**                                                                                                                            | Proprietary                                                                                             |
+| **Pricing**             | **Free forever** — all local models & all 15+ contextual modes included                                                                        | Free tier (local Whisper + 2 basic modes, no AI modes); Pro \$8.49/mo, \$84.99/yr, or \$249.99 lifetime |
+| **Local Speech Models** | **All free:** Whisper, NVIDIA Parakeet, Cohere Transcribe, Moonshine, SenseVoice, GigaAM, Canary                                               | Free: local Whisper; Pro unlocks Parakeet, Cohere Transcribe, and cloud models                          |
+| **Contextual AI Modes** | **All free:** 15 built-in styles + custom prompts + per-app & browser-tab rules + on-device macOS screen context                               | Pro required for AI-powered formatting modes and context awareness                                      |
+| **Platforms**           | macOS (Apple Silicon + Intel), Windows (x64 + ARM64), Linux (x86_64 + ARM64)                                                                   | macOS, Windows, **iOS, Android**                                                                        |
+| **Developer Ecosystem** | Local CLI (`--status`, `--history`, `--dictionary`, `--discover-local-llm`, `--transform-stdin`), hardened local MCP server, Raycast extension | Desktop & mobile UI                                                                                     |
+| **Privacy**             | 100% local by default; auditable MIT source code                                                                                               | 100% local in offline mode; SOC 2 Type II / HIPAA frameworks for cloud/enterprise                       |
 
 ---
 

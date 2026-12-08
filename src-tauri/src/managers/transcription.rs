@@ -742,6 +742,16 @@ impl TranscriptionManager {
             .is_some_and(|m| m.is_downloaded)
     }
 
+    fn model_supports(&self, model_id: &str, language: &str) -> bool {
+        self.model_manager
+            .get_model_info(model_id)
+            .is_some_and(|m| {
+                m.supported_languages.is_empty()
+                    || crate::managers::model::supported_code(language, &m.supported_languages)
+                        .is_some()
+            })
+    }
+
     /// The model a recording starts on: the dictation language's in Manual,
     /// in Automatic the loaded one when it serves a spoken language, else
     /// the first language's. Falls back to `selected_model`.
@@ -751,8 +761,11 @@ impl TranscriptionManager {
         if self.job_active() {
             return loaded.unwrap_or(settings.selected_model);
         }
-        crate::language_routing::Routing::from_settings(&settings)
-            .recording_model(loaded.as_deref(), &|id| self.is_downloaded(id))
+        crate::language_routing::Routing::from_settings(&settings).recording_model_with_support(
+            loaded.as_deref(),
+            &|id| self.is_downloaded(id),
+            &|id, lang| self.model_supports(id, lang),
+        )
     }
 
     /// True when the recording has to finish before we know which model to run.
@@ -762,7 +775,9 @@ impl TranscriptionManager {
         }
         let settings = get_settings(&self.app_handle);
         crate::language_routing::Routing::from_settings(&settings)
-            .needs_detection(&|id| self.is_downloaded(id))
+            .needs_detection_with_support(&|id| self.is_downloaded(id), &|id, lang| {
+                self.model_supports(id, lang)
+            })
     }
 
     /// Picks the model after one language decision, for recordings whose
@@ -774,7 +789,8 @@ impl TranscriptionManager {
         let settings = get_settings(&self.app_handle);
         let routing = crate::language_routing::Routing::from_settings(&settings);
         let downloaded = |id: &str| self.is_downloaded(id);
-        if !routing.needs_detection(&downloaded) {
+        let supports = |id: &str, lang: &str| self.model_supports(id, lang);
+        if !routing.needs_detection_with_support(&downloaded, &supports) {
             return None;
         }
         let preferred = routing.detection_languages();
@@ -782,21 +798,28 @@ impl TranscriptionManager {
             .as_ref()
             .map(|d| d.labels.as_slice())
             .unwrap_or_default();
-        let plan = preferred
+        // Keep every spoken language the detector recognizes so adding a rare
+        // language outside voxlingua107 never disables detection for the others.
+        let detectable: Vec<(String, String)> = preferred
             .iter()
-            .map(|language| crate::language_detection::policy::detector_label(labels, language))
-            .collect::<Option<Vec<_>>>()
-            .map(|allowed| Plan::Detect {
-                languages: preferred.clone(),
+            .filter_map(|language| {
+                crate::language_detection::policy::detector_label(labels, language)
+                    .map(|label| (language.clone(), label))
+            })
+            .collect();
+        let plan = if detectable.len() >= 2 {
+            let (languages, allowed): (Vec<String>, Vec<String>) = detectable.into_iter().unzip();
+            Some(Plan::Detect {
+                languages,
                 allowed,
                 fallback: crate::language_detection::DetectFallback::FirstLanguage,
             })
-            .or_else(|| {
-                preferred.first().map(|language| Plan::Fixed {
-                    language: language.clone(),
-                    source: LanguageSource::Fallback,
-                })
-            })?;
+        } else {
+            preferred.first().map(|language| Plan::Fixed {
+                language: language.clone(),
+                source: LanguageSource::Fallback,
+            })
+        }?;
         let detector = self.model_manager.language_detector_path();
         let speech = detector
             .as_ref()
@@ -811,7 +834,11 @@ impl TranscriptionManager {
                 )
                 .map_err(IdentifyError::Failed)
         });
-        let model = routing.model_after_detection(decision.language.as_deref(), &downloaded);
+        let model = routing.model_after_detection_with_support(
+            decision.language.as_deref(),
+            &downloaded,
+            &supports,
+        );
         info!("Language routing: {} → {}", decision.intent(), model);
         Some((decision, model))
     }
@@ -1224,7 +1251,36 @@ impl TranscriptionManager {
             .get_current_model()
             .unwrap_or_else(|| settings.selected_model.clone());
         let setup = match routed {
-            Some(decision) => run_setup(&info, &settings, decision),
+            Some(decision) => {
+                // When language routing picked a multilingual model that has
+                // its own native language detection (e.g. Qwen3-ASR or Whisper)
+                // and serves 2+ of the user's spoken languages, let the model
+                // use native detection unless the user explicitly forced Always
+                // mode. That prevents a brief ECAPA-TDNN mis-guess from locking
+                // mixed Arabic–English speech into English-only decoding.
+                let routing = crate::language_routing::Routing::from_settings(&settings);
+                let downloaded = |id: &str| self.is_downloaded(id);
+                let supports = |id: &str, lang: &str| self.model_supports(id, lang);
+                let langs_on_active = settings
+                    .spoken_languages
+                    .iter()
+                    .filter(|lang| {
+                        routing.model_for_with_support(lang, &downloaded, &supports) == active_model
+                    })
+                    .count();
+                let effective_decision = if info.capabilities.supports_language_detect
+                    && settings.language_detection != crate::settings::LanguageDetectionMode::Always
+                    && langs_on_active >= 2
+                {
+                    LanguageDecision {
+                        language: None,
+                        source: LanguageSource::Model,
+                    }
+                } else {
+                    decision
+                };
+                run_setup(&info, &settings, &active_model, effective_decision)
+            }
             None => {
                 let plan = self.language_plan(&settings, &active_model, &info);
                 self.setup_for(&info, &settings, &plan, audio)
@@ -1281,7 +1337,9 @@ impl TranscriptionManager {
             language.intent(),
             language.source
         );
-        run_setup(info, settings, language)
+        let current = self.get_current_model();
+        let active_model = current.as_deref().unwrap_or(&settings.selected_model);
+        run_setup(info, settings, active_model, language)
     }
 
     /// The first window of speech in `audio`: silence is always cut out by
@@ -1470,12 +1528,17 @@ impl RunSetup {
 /// The loaded model's live capabilities (cheap GGUF-metadata reads) are the
 /// source of truth, not the ModelManager copy; translate is gated on what the
 /// model advertises.
-fn run_setup(info: &LoadedInfo, settings: &AppSettings, language: LanguageDecision) -> RunSetup {
+fn run_setup(
+    info: &LoadedInfo,
+    settings: &AppSettings,
+    active_model: &str,
+    language: LanguageDecision,
+) -> RunSetup {
     let model_supports_translate = info.capabilities.supports_translate;
     let languages = info.capabilities.languages.clone();
     debug!(
         "transcribe-cpp model '{}' on '{}': initial_prompt={}, vocabulary={}, translate={}, languages={:?}",
-        settings.selected_model,
+        active_model,
         info.backend,
         info.supports_initial_prompt,
         info.supports_vocabulary,

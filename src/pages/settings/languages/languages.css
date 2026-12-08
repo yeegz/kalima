@@ -6,6 +6,9 @@
   flex-direction: column;
   padding: 2px 18px;
 }
+.kalima-app .fold + .lang-set-card {
+  margin-top: 12px;
+}
 .kalima-app .lang-set-row {
   display: flex;
   align-items: center;

@@ -73,20 +73,68 @@ impl<'a> Routing<'a> {
     }
 
     /// The model `language` is dictated with: its own if it has one on the
-    /// Mac, else the default.
+    /// machine, else the default.
+    #[cfg(test)]
     pub fn model_for(&self, language: &str, is_downloaded: &impl Fn(&str) -> bool) -> String {
-        self.language_models
-            .get(&language_key(language))
-            .filter(|id| !id.is_empty() && is_downloaded(id))
-            .cloned()
-            .unwrap_or_else(|| self.default_model.to_string())
+        self.model_for_with_support(language, is_downloaded, &|_, _| true)
+    }
+
+    /// Capability-aware model lookup:
+    /// 1. `language`'s own assigned model if downloaded (and compatible).
+    /// 2. Another downloaded model already assigned to one of `spoken_languages`
+    ///    that supports `language` (so adding e.g. Russian while a multilingual
+    ///    model like Qwen3-ASR is already active works immediately instead of
+    ///    falling back to an incompatible `default_model`).
+    /// 3. `default_model` if it supports `language`.
+    /// 4. `default_model` as last-resort fallback.
+    pub fn model_for_with_support(
+        &self,
+        language: &str,
+        is_downloaded: &impl Fn(&str) -> bool,
+        supports: &impl Fn(&str, &str) -> bool,
+    ) -> String {
+        let key = language_key(language);
+        if let Some(id) = self
+            .language_models
+            .get(&key)
+            .filter(|id| !id.is_empty() && is_downloaded(id) && supports(id, &key))
+        {
+            return id.clone();
+        }
+        // Prefer the default model when it actually supports `language`.
+        if !self.default_model.is_empty() && supports(self.default_model, &key) {
+            return self.default_model.to_string();
+        }
+        // Otherwise fall back to another downloaded equipped model that DOES
+        // support `language` (e.g. a multilingual model already used by other
+        // spoken languages, instead of routing Russian to an Arabic-only default).
+        for spoken in self.spoken_languages {
+            let spoken_key = language_key(spoken);
+            if let Some(id) = self
+                .language_models
+                .get(&spoken_key)
+                .filter(|id| !id.is_empty() && is_downloaded(id) && supports(id, &key))
+            {
+                return id.clone();
+            }
+        }
+        for id in self.language_models.values() {
+            if !id.is_empty() && is_downloaded(id) && supports(id, &key) {
+                return id.clone();
+            }
+        }
+        self.default_model.to_string()
     }
 
     /// Every model the spoken languages route to, in language order, one each.
-    fn routed_models(&self, is_downloaded: &impl Fn(&str) -> bool) -> Vec<String> {
+    fn routed_models(
+        &self,
+        is_downloaded: &impl Fn(&str) -> bool,
+        supports: &impl Fn(&str, &str) -> bool,
+    ) -> Vec<String> {
         let mut models: Vec<String> = Vec::new();
         for language in self.spoken_languages {
-            let model = self.model_for(language, is_downloaded);
+            let model = self.model_for_with_support(language, is_downloaded, supports);
             if !models.contains(&model) {
                 models.push(model);
             }
@@ -97,15 +145,25 @@ impl<'a> Routing<'a> {
     /// The model to load before any audio. `loaded` is the model in memory,
     /// kept in Automatic when it serves one of the languages, so speaking the
     /// same language twice never reloads.
+    #[cfg(test)]
     pub fn recording_model(
         &self,
         loaded: Option<&str>,
         is_downloaded: &impl Fn(&str) -> bool,
     ) -> String {
+        self.recording_model_with_support(loaded, is_downloaded, &|_, _| true)
+    }
+
+    pub fn recording_model_with_support(
+        &self,
+        loaded: Option<&str>,
+        is_downloaded: &impl Fn(&str) -> bool,
+        supports: &impl Fn(&str, &str) -> bool,
+    ) -> String {
         if !self.is_automatic() {
-            return self.model_for(self.selected_language, is_downloaded);
+            return self.model_for_with_support(self.selected_language, is_downloaded, supports);
         }
-        let routed = self.routed_models(is_downloaded);
+        let routed = self.routed_models(is_downloaded, supports);
         if let Some(loaded) = loaded {
             if routed.iter().any(|m| m == loaded) {
                 return loaded.to_string();
@@ -119,19 +177,38 @@ impl<'a> Routing<'a> {
 
     /// Whether a recording has to detect its language to pick a model:
     /// Automatic, with languages on different models.
+    #[cfg(test)]
     pub fn needs_detection(&self, is_downloaded: &impl Fn(&str) -> bool) -> bool {
-        self.is_automatic() && self.routed_models(is_downloaded).len() > 1
+        self.needs_detection_with_support(is_downloaded, &|_, _| true)
+    }
+
+    pub fn needs_detection_with_support(
+        &self,
+        is_downloaded: &impl Fn(&str) -> bool,
+        supports: &impl Fn(&str, &str) -> bool,
+    ) -> bool {
+        self.is_automatic() && self.routed_models(is_downloaded, supports).len() > 1
     }
 
     /// The model for a recording whose language was detected as `detected`
     /// (`None`: detection couldn't decide, so the first language's).
+    #[cfg(test)]
     pub fn model_after_detection(
         &self,
         detected: Option<&str>,
         is_downloaded: &impl Fn(&str) -> bool,
     ) -> String {
+        self.model_after_detection_with_support(detected, is_downloaded, &|_, _| true)
+    }
+
+    pub fn model_after_detection_with_support(
+        &self,
+        detected: Option<&str>,
+        is_downloaded: &impl Fn(&str) -> bool,
+        supports: &impl Fn(&str, &str) -> bool,
+    ) -> String {
         match detected.or(self.spoken_languages.first().map(String::as_str)) {
-            Some(language) => self.model_for(language, is_downloaded),
+            Some(language) => self.model_for_with_support(language, is_downloaded, supports),
             None => self.default_model.to_string(),
         }
     }
@@ -438,5 +515,45 @@ mod tests {
         };
         assert_eq!(chinese_script_for(&cn), Some(ChineseScript::Simplified));
         assert_eq!(chinese_script_for(&LanguageVariety::default()), None);
+    }
+
+    #[test]
+    fn capability_aware_routing_prefers_downloaded_compatible_model_over_incompatible_default() {
+        let spoken = vec!["en".into(), "ar".into(), "ru".into()];
+        let models = HashMap::from([
+            ("en".into(), "qwen3".into()),
+            ("ar".into(), "qwen3".into()),
+            ("ru".into(), "gigaam-v3".into()),
+        ]);
+        let routing = Routing {
+            selected_language: "auto",
+            spoken_languages: &spoken,
+            language_models: &models,
+            default_model: "cohere-ar",
+        };
+        let is_downloaded = |id: &str| matches!(id, "qwen3" | "cohere-ar");
+        let supports = |id: &str, lang: &str| match id {
+            "qwen3" => matches!(lang, "en" | "ar" | "ru"),
+            "cohere-ar" => matches!(lang, "en" | "ar"),
+            "gigaam-v3" => lang == "ru",
+            _ => false,
+        };
+
+        // While gigaam-v3 is not downloaded yet, Russian must route to downloaded
+        // qwen3 (which supports Russian) instead of incompatible default cohere-ar.
+        assert_eq!(
+            routing.model_for_with_support("ru", &is_downloaded, &supports),
+            "qwen3"
+        );
+        assert!(!routing.needs_detection_with_support(&is_downloaded, &supports));
+
+        // Once gigaam-v3 finishes downloading, Russian routes to gigaam-v3 and
+        // automatic language detection activates cleanly.
+        let all_downloaded = |_: &str| true;
+        assert_eq!(
+            routing.model_for_with_support("ru", &all_downloaded, &supports),
+            "gigaam-v3"
+        );
+        assert!(routing.needs_detection_with_support(&all_downloaded, &supports));
     }
 }

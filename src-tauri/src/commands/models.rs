@@ -118,28 +118,70 @@ pub async fn delete_model(
     transcription_manager: State<'_, Arc<TranscriptionManager>>,
     model_id: String,
 ) -> Result<(), String> {
-    // If deleting the active model, unload it and clear the setting
+    // If deleting the currently loaded or default model, unload it first so the
+    // worker releases the file handle cleanly before deletion.
     let settings = get_settings(&app_handle);
-    if settings.selected_model == model_id {
+    let is_loaded = transcription_manager.get_current_model().as_deref() == Some(model_id.as_str());
+    if settings.selected_model == model_id || is_loaded {
         transcription_manager.ensure_model_unlocked()?;
-        // Waits for the worker to exit (behind any transcription in progress)
-        // before the file is deleted, so keep it off the async workers.
         let tm = Arc::clone(&transcription_manager);
         tauri::async_runtime::spawn_blocking(move || tm.unload_model())
             .await
             .map_err(|e| format!("Failed to unload model: {}", e))?
             .map_err(|e| format!("Failed to unload model: {}", e))?;
-
-        let mut settings = get_settings(&app_handle);
-        settings.selected_model = String::new();
-        write_settings(&app_handle, settings);
     }
 
     model_manager.delete_model(&model_id).map_err(|e| {
         // The UI only shows a generic failure message, so the cause has to be logged.
         error!("Model delete failed for {}: {}", model_id, e);
         e.to_string()
-    })
+    })?;
+
+    // Clean up any per-language assignments or default selection referencing the
+    // deleted model, falling back to another downloaded model when one exists.
+    let mut settings = get_settings(&app_handle);
+    let mut changed = false;
+    let before = settings.language_models.len();
+    settings.language_models.retain(|_, id| id != &model_id);
+    if settings.language_models.len() != before {
+        changed = true;
+    }
+    if settings.selected_model == model_id || settings.selected_model.is_empty() {
+        let replacement = settings
+            .spoken_languages
+            .iter()
+            .filter_map(|lang| {
+                settings
+                    .language_models
+                    .get(&crate::language_routing::language_key(lang))
+            })
+            .find(|id| {
+                model_manager
+                    .get_model_info(id)
+                    .is_some_and(|m| m.is_downloaded)
+            })
+            .cloned()
+            .or_else(|| {
+                model_manager
+                    .get_available_models()
+                    .into_iter()
+                    .find(|m| m.is_downloaded && m.id != model_id)
+                    .map(|m| m.id)
+            })
+            .unwrap_or_default();
+        settings.selected_model = replacement;
+        changed = true;
+    }
+    if changed {
+        write_settings(&app_handle, settings);
+        crate::tray::update_tray_menu(&app_handle);
+        let _ = app_handle.emit(
+            "settings-changed",
+            serde_json::json!({ "setting": "selected_model" }),
+        );
+    }
+
+    Ok(())
 }
 
 /// Shared logic for switching the active model, used by both the Tauri command

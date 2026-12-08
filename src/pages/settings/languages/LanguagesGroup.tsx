@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import { useNavigate } from "@/components/shell/navigation";
 import { Switch } from "@/components/ui/Switch";
+import { ModelNotice } from "@/pages/home/ModelNotice";
 import {
   useLanguageDetector,
   LANGUAGE_DETECTOR_SIZE,
@@ -58,6 +60,7 @@ const Segmented: React.FC<{
 export const LanguagesGroup: React.FC = () => {
   const { t, i18n } = useTranslation();
   const ui = i18n.language;
+  const go = useNavigate();
   const { settings, updateSetting, refreshSettings } = useSettings();
   const { languages, automatic, assignments, phaseOf } = useModelRouting();
   const detector = useLanguageDetector();
@@ -114,6 +117,9 @@ export const LanguagesGroup: React.FC = () => {
 
   return (
     <>
+      <ModelNotice
+        onOpenModel={(id) => go({ kind: "page", page: "models", focus: id })}
+      />
       <div className="card lang-set-card">
         <Row
           name={t("languages.speak.title")}

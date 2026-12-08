@@ -43,13 +43,24 @@ pub fn set_language_model(
             {
                 return Err(format!("Model {id} does not support {key}"));
             }
-            settings.language_models.insert(key, id);
+            settings.language_models.insert(key.clone(), id.clone());
+            // Keep selected_model in sync when assigning a downloaded model to
+            // the primary language so old unused models don't stay orphaned.
+            if model.is_downloaded
+                && settings
+                    .spoken_languages
+                    .first()
+                    .is_some_and(|first| language_key(first) == key)
+            {
+                settings.selected_model = id;
+            }
         }
         None => {
             settings.language_models.remove(&key);
         }
     }
     write_settings(&app, settings);
+    crate::tray::update_tray_menu(&app);
     changed(&app, "language_models");
     Ok(())
 }
@@ -77,7 +88,11 @@ pub fn set_model_for_all_languages(
             .language_models
             .insert(language.clone(), model_id.clone());
     }
+    if model.is_downloaded && !languages.is_empty() {
+        settings.selected_model = model_id;
+    }
     write_settings(&app, settings);
+    crate::tray::update_tray_menu(&app);
     changed(&app, "language_models");
     Ok(languages)
 }

@@ -5,8 +5,8 @@ import { ActionGlyph } from "@/components/shell/Glyph";
 import { Meter } from "@/components/shared/RatingMeter";
 import { languageName } from "@/lib/constants/languages";
 import {
+  curatedRegions,
   dialectName,
-  firstRegions,
   hasVarieties,
   regionName,
   scriptName,
@@ -30,10 +30,12 @@ export const HowYouSpeak: React.FC<{
   const { t, i18n } = useTranslation();
   const ui = i18n.language;
   const [open, setOpen] = useState(false);
-  const [more, setMore] = useState(false);
   const [saving, setSaving] = useState(false);
   const v = varietiesOf(language);
-  const can = hasVarieties(v);
+  const regions = curatedRegions(v);
+  const hasSaved = !!(variety?.dialect || variety?.region || variety?.script);
+  const can = hasVarieties(v) || hasSaved;
+  if (!can) return null;
   const label = varietyLabel(language, variety, ui) ?? t("languages.speak.any");
   const name = languageName(language, ui);
   const panelId = `speak-${language}`;
@@ -55,12 +57,6 @@ export const HowYouSpeak: React.FC<{
       setSaving(false);
     }
   };
-
-  const first = firstRegions(v);
-  const regions = more
-    ? [...first, ...v.regions.filter((r) => !first.includes(r))]
-    : first;
-  const hidden = v.regions.length - first.length;
 
   const chip = (
     key: string,
@@ -99,7 +95,6 @@ export const HowYouSpeak: React.FC<{
           disabled={!can}
           onClick={() => {
             setOpen((o) => !o);
-            setMore(false);
           }}
         >
           <bdi>{label}</bdi>
@@ -155,7 +150,7 @@ export const HowYouSpeak: React.FC<{
             </>
           )}
 
-          {v.regions.length > 1 && (
+          {(regions.length >= 2 || !!variety?.region) && (
             <>
               <p className="speak-label">{t("languages.speak.accent")}</p>
               <div
@@ -177,19 +172,11 @@ export const HowYouSpeak: React.FC<{
                     regionName(r, ui),
                   ),
                 )}
-                {!more && hidden > 0 && (
-                  <button
-                    className="speak-chip more"
-                    onClick={() => setMore(true)}
-                  >
-                    {t("languages.speak.more", { count: hidden })}
-                  </button>
-                )}
               </div>
             </>
           )}
 
-          {v.scripts.length > 0 && (
+          {v.scripts.length >= 2 && (
             <>
               <p className="speak-label">{t("languages.speak.writeIn")}</p>
               <div

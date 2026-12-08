@@ -402,15 +402,43 @@ fn compute_desired(
     let language = if icon_state.is_busy() {
         None
     } else {
-        model_manager
-            .get_model_info(&settings.selected_model)
-            .and_then(|model| {
-                language_menu(
-                    &settings,
-                    &model,
-                    model_manager.language_detector_path().is_some(),
-                )
-            })
+        // Combine supported languages across the active default model AND any
+        // downloaded per-language routed models so newly added languages always
+        // appear in the tray submenu.
+        let mut combined = model_manager.get_model_info(&settings.selected_model);
+        let mut extra_langs: Vec<String> = Vec::new();
+        let mut any_routed_downloaded = false;
+        for lang in &settings.spoken_languages {
+            let key = crate::language_routing::language_key(lang);
+            if let Some(id) = settings.language_models.get(&key) {
+                if let Some(info) = model_manager.get_model_info(id).filter(|m| m.is_downloaded) {
+                    any_routed_downloaded = true;
+                    if combined.is_none() {
+                        combined = Some(info.clone());
+                    }
+                    for code in &info.supported_languages {
+                        if !extra_langs.contains(code) {
+                            extra_langs.push(code.clone());
+                        }
+                    }
+                }
+            }
+        }
+        combined.and_then(|mut model| {
+            for code in extra_langs {
+                if !model.supported_languages.contains(&code) {
+                    model.supported_languages.push(code);
+                }
+            }
+            if any_routed_downloaded && settings.spoken_languages.len() >= 2 {
+                model.supports_language_selection = true;
+            }
+            language_menu(
+                &settings,
+                &model,
+                model_manager.language_detector_path().is_some(),
+            )
+        })
     };
 
     TrayDesired {

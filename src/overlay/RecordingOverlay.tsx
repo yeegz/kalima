@@ -25,6 +25,7 @@ import type {
 import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
 import { KalimaBar, type KalimaBarPhase } from "@/components/shared/KalimaBar";
 import i18n, { syncLanguageFromSettings } from "@/i18n";
+import { languageName } from "@/lib/constants/languages";
 import { noticeDisplay } from "@/lib/notices";
 import type { ModelStateEvent } from "@/lib/types/events";
 import { getLanguageDirection } from "@/lib/utils/rtl";
@@ -181,6 +182,9 @@ const RecordingOverlay: React.FC = () => {
   );
   const enhancementSessionRef = useRef<number>(0);
   const enhancementTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  // Brief pill badge when the user switches dictation language (⌃⌥L / Ctrl+Alt+L).
+  const [switchedLang, setSwitchedLang] = useState<string | null>(null);
+  const langToastTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   // Mic level, smoothed, for the bar.
   const levelRef = useRef(0);
@@ -257,6 +261,19 @@ const RecordingOverlay: React.FC = () => {
         await listen<string | null>("overlay-style", (event) => {
           setStyleId(event.payload ?? null);
           setMenuOpen(false);
+        }),
+      );
+
+      // Brief feedback chip when cycling dictation language via ⌃⌥L / Ctrl+Alt+L.
+      add(
+        await listen<string>("overlay-language", (event) => {
+          const code = event.payload;
+          if (!code) return;
+          clearTimeout(langToastTimerRef.current);
+          setSwitchedLang(code);
+          langToastTimerRef.current = setTimeout(() => {
+            setSwitchedLang(null);
+          }, 1600);
         }),
       );
 
@@ -599,7 +616,7 @@ const RecordingOverlay: React.FC = () => {
   return (
     <div
       dir={direction}
-      className={`kp-stage ${position} ${isVisible || pasted || docked || hasEnhancementChip ? "show" : ""}`}
+      className={`kp-stage ${position} ${isVisible || pasted || docked || hasEnhancementChip || !!switchedLang ? "show" : ""}`}
     >
       {menuOpen && (
         <div
@@ -679,9 +696,28 @@ const RecordingOverlay: React.FC = () => {
         <>
           <div
             className="kp-chips"
-            data-on={chipsOn || menuOpen || !!enhancementBadge || undefined}
+            data-on={
+              chipsOn ||
+              menuOpen ||
+              !!enhancementBadge ||
+              !!switchedLang ||
+              undefined
+            }
           >
-            {enhancementBadge ? (
+            {switchedLang && !enhancementBadge ? (
+              <div
+                key={`lang-${switchedLang}`}
+                className="kp-chip kp-enhance kp-enhance-done"
+                role="status"
+                aria-live="polite"
+              >
+                <span>
+                  {switchedLang === "auto"
+                    ? t("languages.detection.automatic")
+                    : languageName(switchedLang, i18n.language)}
+                </span>
+              </div>
+            ) : enhancementBadge ? (
               <div
                 key={enhancement?.stage}
                 className={`kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`}

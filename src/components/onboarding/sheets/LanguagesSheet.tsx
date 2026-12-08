@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { getLanguage, languageName } from "@/lib/constants/languages";
 import { useRegistry, type RegistryLanguage } from "@/lib/languages/registry";
 import {
+  curatedRegions,
   dialectName,
-  firstRegions,
   hasVarieties,
   regionName,
   scriptName,
@@ -42,9 +42,6 @@ export const LanguagesSheet: React.FC<LanguagesSheetProps> = ({
   const registry = useRegistry();
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [showAllRegions, setShowAllRegions] = useState<Record<string, boolean>>(
-    {},
-  );
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -197,15 +194,7 @@ export const LanguagesSheet: React.FC<LanguagesSheetProps> = ({
                     const label =
                       varietyLabel(code, speakToVariety(cur), ui) ??
                       t("languages.speak.any");
-                    const first = firstRegions(v);
-                    const showMore = showAllRegions[code] ?? false;
-                    const regions = showMore
-                      ? [
-                          ...first,
-                          ...v.regions.filter((r) => !first.includes(r)),
-                        ]
-                      : first;
-                    const hiddenCount = v.regions.length - first.length;
+                    const regions = curatedRegions(v);
 
                     return (
                       <React.Fragment key={code}>
@@ -325,7 +314,7 @@ export const LanguagesSheet: React.FC<LanguagesSheetProps> = ({
                               </div>
                             )}
 
-                            {v.regions.length > 1 && (
+                            {regions.length >= 2 && (
                               <div>
                                 <div className="speak-label">
                                   {t("languages.speak.accent")}
@@ -354,27 +343,11 @@ export const LanguagesSheet: React.FC<LanguagesSheetProps> = ({
                                       {regionName(reg, ui)}
                                     </button>
                                   ))}
-                                  {!showMore && hiddenCount > 0 && (
-                                    <button
-                                      type="button"
-                                      className="speak-chip more"
-                                      onClick={() =>
-                                        setShowAllRegions((prev) => ({
-                                          ...prev,
-                                          [code]: true,
-                                        }))
-                                      }
-                                    >
-                                      {t("languages.speak.more", {
-                                        count: hiddenCount,
-                                      })}
-                                    </button>
-                                  )}
                                 </div>
                               </div>
                             )}
 
-                            {v.scripts.length > 0 && (
+                            {v.scripts.length >= 2 && (
                               <div>
                                 <div className="speak-label">
                                   {t("languages.speak.writeIn")}

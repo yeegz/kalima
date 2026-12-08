@@ -214,6 +214,43 @@ export const appModelFor = (
   return repo ? models.find((m) => repoIdOf(m) === repo) : undefined;
 };
 
+/**
+ * Best already-downloaded model that supports `language`, preferring a model
+ * already assigned to one of the user's spoken languages (zero switch/download),
+ * then `selected_model`, then lowest error on `language`.
+ */
+export const bestDownloadedModelFor = (
+  language: string,
+  settings: AppSettings | null,
+  models: ModelInfo[],
+): ModelInfo | undefined => {
+  const compatible = models
+    .filter((m) => m.is_downloaded)
+    .map((info) => ({ info, model: toKalimaModel(info) }))
+    .filter(({ model }) => covers(model, language));
+  if (!compatible.length) return undefined;
+
+  const activeIds = new Set<string>(
+    Object.values(settings?.language_models ?? {}).filter(
+      (id): id is string => typeof id === "string" && id.length > 0,
+    ),
+  );
+  const selectedId = settings?.selected_model ?? "";
+
+  compatible.sort((a, b) => {
+    const aActive = activeIds.has(a.info.id) ? 0 : 1;
+    const bActive = activeIds.has(b.info.id) ? 0 : 1;
+    if (aActive !== bActive) return aActive - bActive;
+    const aSel = a.info.id === selectedId ? 0 : 1;
+    const bSel = b.info.id === selectedId ? 0 : 1;
+    if (aSel !== bSel) return aSel - bSel;
+    return (
+      (errorOn(a.model, language) ?? 999) - (errorOn(b.model, language) ?? 999)
+    );
+  });
+  return compatible[0]?.info;
+};
+
 /** The requested model for each language, when there is a compatible assignment. */
 export const assignmentsFor = (
   settings: AppSettings | null,
@@ -227,14 +264,14 @@ export const assignmentsFor = (
     (settings?.spoken_languages ?? []).map((language) => {
       const id = settings?.language_models?.[languageIdentity(language)];
       const own = id ? byId.get(id) : undefined;
-      return [
-        language,
-        own && covers(toKalimaModel(own), language)
-          ? own.id
-          : defaultModel && covers(defaultModel, language)
-            ? defaultModel.id
-            : null,
-      ];
+      if (own && covers(toKalimaModel(own), language)) {
+        return [language, own.id];
+      }
+      if (defaultModel && covers(defaultModel, language)) {
+        return [language, defaultModel.id];
+      }
+      const ready = bestDownloadedModelFor(language, settings, models);
+      return [language, ready ? ready.id : null];
     }),
   );
 };

@@ -195,21 +195,25 @@ fn swap_to_said(app: &AppHandle) {
     paste_text(app, said);
 }
 
-/// The next language after `current` in `spoken`, wrapping around; the first
-/// one when `current` isn't spoken (e.g. "auto").
+/// The next dictation language in the cycle:
+/// `auto` → `spoken[0]` → `spoken[1]` → … → `spoken[last]` → `auto`.
+/// Cycling back through `"auto"` guarantees the user can return to Automatic
+/// language detection without opening Settings.
 pub fn next_language(spoken: &[String], current: &str) -> Option<String> {
     if spoken.len() < 2 {
         return None;
     }
     let next = match spoken.iter().position(|l| l == current) {
-        Some(i) => &spoken[(i + 1) % spoken.len()],
-        None => &spoken[0],
+        Some(i) if i + 1 < spoken.len() => spoken[i + 1].clone(),
+        Some(_) => "auto".to_string(),
+        None => spoken[0].clone(),
     };
-    Some(next.clone())
+    Some(next)
 }
 
-/// "Switch language" (⌃⌥L): cycle the dictation language through the
-/// languages you speak.
+/// "Switch language" (⌃⌥L): cycle the dictation language through Automatic and
+/// the languages you speak, pre-warm the target model, and show a brief pill
+/// indicator.
 fn switch_language(app: &AppHandle) {
     let mut s = settings::get_settings(app);
     let Some(next) = next_language(&s.spoken_languages, &s.selected_language) else {
@@ -222,7 +226,17 @@ fn switch_language(app: &AppHandle) {
         "settings-changed",
         serde_json::json!({ "setting": "selected_language", "value": next }),
     );
-    let _ = app.emit("overlay-language", next);
+    crate::overlay::show_language_switch_overlay(app, &next);
+    // Pre-warm the newly selected language's model in the background if a
+    // different model is needed so the next take starts without delay.
+    if let Some(tm) =
+        app.try_state::<std::sync::Arc<crate::managers::transcription::TranscriptionManager>>()
+    {
+        let target = tm.recording_model();
+        if !target.is_empty() && tm.get_current_model().as_deref() != Some(target.as_str()) {
+            tm.initiate_model_load(target, false);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -234,11 +248,12 @@ mod tests {
     }
 
     #[test]
-    fn switch_language_cycles_and_wraps() {
+    fn switch_language_cycles_through_auto_and_wraps() {
         let spoken = langs(&["en", "ar", "fr"]);
-        assert_eq!(next_language(&spoken, "en").as_deref(), Some("ar"));
-        assert_eq!(next_language(&spoken, "fr").as_deref(), Some("en"));
         assert_eq!(next_language(&spoken, "auto").as_deref(), Some("en"));
+        assert_eq!(next_language(&spoken, "en").as_deref(), Some("ar"));
+        assert_eq!(next_language(&spoken, "ar").as_deref(), Some("fr"));
+        assert_eq!(next_language(&spoken, "fr").as_deref(), Some("auto"));
     }
 
     #[test]

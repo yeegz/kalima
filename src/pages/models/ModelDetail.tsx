@@ -38,7 +38,7 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
   const size = formatSize(model.sizeMib, ui);
   const names = (codes: string[]) => languageList(codes, ui);
   const also = alsoGreatAt(model.catalog, languages);
-  const assignedElsewhere = routing.settings?.selected_model === model.id;
+  const canRemove = model.info.is_downloaded && state !== "dl";
 
   const best = model.catalog
     ? t(`models.best.${bestKey(model.catalog.id)}`, {
@@ -139,14 +139,14 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
             {t("models.detail.useAll")}
           </button>
         )}
-        {state === "mac" && !assignedElsewhere && !confirming && (
+        {canRemove && !confirming && (
           <button className="act danger" onClick={() => setConfirming(true)}>
             <ActionGlyph name="trash" />
             {t("models.detail.remove")}
           </button>
         )}
       </div>
-      {state === "mac" && !assignedElsewhere && confirming && (
+      {canRemove && confirming && (
         <div
           className="expand model-remove-confirm"
           role="group"

@@ -47,16 +47,29 @@ export const WeekLine: React.FC<{
   const saved = f.minutes(week.saved_minutes);
   const pace = week.pace_wpm != null ? f.num(week.pace_wpm) : null;
 
-  const facts: ({ big: string; small: string } | null)[] = [
-    { big: t("home.week.words", { count: week.words, n: words }), small: talk },
+  const facts: ({
+    icon: ActionGlyphName;
+    big: string;
+    small: string;
+  } | null)[] = [
+    {
+      icon: "wave",
+      big: t("home.week.words", { count: week.words, n: words }),
+      small: talk,
+    },
     week.saved_minutes > 0
       ? {
+          icon: "clock",
           big: t("home.week.saved", { time: saved }),
           small: t("home.week.savedSub"),
         }
       : null,
     pace != null
-      ? { big: t("home.week.pace", { n: pace }), small: t("home.week.paceSub") }
+      ? {
+          icon: "bolt",
+          big: t("home.week.pace", { n: pace }),
+          small: t("home.week.paceSub"),
+        }
       : null,
   ];
   const [order] = useState(() => [0, ...rotationOrder(facts.map(Boolean))]);
@@ -147,8 +160,13 @@ export const WeekLine: React.FC<{
                 key={k}
                 className={`week-text${k === current ? " on" : k === previous ? " out" : ""}`}
               >
-                <b>{fact.big}</b>
-                <span>{fact.small}</span>
+                <span className="week-fact-icon">
+                  <ActionGlyph name={fact.icon} />
+                </span>
+                <span className="week-fact-copy">
+                  <b>{fact.big}</b>
+                  <span>{fact.small}</span>
+                </span>
               </span>
             ) : null,
           )}

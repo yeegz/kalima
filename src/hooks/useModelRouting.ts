@@ -132,9 +132,13 @@ export const useModelRouting = () => {
 
   const remove = useCallback(
     async (modelId: string) => {
-      if (!(await deleteModel(modelId))) failed("models.errors.removeFailed");
+      if (!(await deleteModel(modelId))) {
+        failed("models.errors.removeFailed");
+      } else {
+        await refreshSettings();
+      }
     },
-    [deleteModel],
+    [deleteModel, refreshSettings],
   );
 
   return {

@@ -817,6 +817,40 @@ pub fn show_overlay_notice(app_handle: &AppHandle, notice: &Notice) {
     });
 }
 
+/// Shows a brief language-switch badge on the pill (1.6 s when idle, or live
+/// in place during a recording session).
+pub fn show_language_switch_overlay(app_handle: &AppHandle, language: &str) {
+    let handle = app_handle.clone();
+    let lang = language.to_string();
+    let in_session = OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst);
+    let _ = app_handle.run_on_main_thread(move || {
+        let _ = handle.emit_to("recording_overlay", "overlay-language", lang);
+        if in_session || !OVERLAY_ENABLED.load(Ordering::Relaxed) {
+            return;
+        }
+        if let Some(overlay_window) = handle.get_webview_window("recording_overlay") {
+            let generation = OVERLAY_SHOW_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+            update_overlay_position_on_main(&handle);
+            let _ = overlay_window.show();
+            #[cfg(target_os = "macos")]
+            {
+                use tauri_nspanel::ManagerExt;
+                if let Ok(panel) = handle.get_webview_panel("recording_overlay") {
+                    panel.order_front_regardless();
+                }
+            }
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(1650));
+                if OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst) == generation
+                    && !OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst)
+                {
+                    hide_recording_overlay(&handle);
+                }
+            });
+        }
+    });
+}
+
 /// Hides the notice early, unless a new session has replaced it.
 pub fn dismiss_overlay_notice(app_handle: &AppHandle) {
     let shown = OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst);

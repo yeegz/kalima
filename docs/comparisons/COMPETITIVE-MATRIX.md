@@ -32,7 +32,7 @@
 
 - **Notarized Apple Developer ID macOS builds** (`spctl -a -vv`: `accepted, source=Notarized Developer ID`).
 - **Complete process-tree physical memory (via macOS `footprint`, avoiding shared-memory double counting):** `47 MB` main process / **`~203 MB` complete idle UI tree** (main app + WebKit WebContent/GPU/Networking helpers at `0.0%` CPU); **`497 MB`** total when `--transcribe-worker` (`294 MB`) holds Cohere Arabic Q8 warm in Metal (unloads cleanly on idle).
-- **Automated tests:** `449` Rust tests passing on macOS (`cargo test --lib`) and native Linux (`ubuntu-24.04`), plus `6/6` MCP protocol & security tests (`integrations/mcp/kalima-mcp.test.ts`).
+- **Automated tests:** `450` Rust tests passing on macOS, Ubuntu 24.04, and Windows (`cargo test --lib`), plus `6/6` MCP protocol & security tests (`integrations/mcp/kalima-mcp.test.ts`).
 - **Live Apple Intelligence evaluations:** 200-case multilingual & all-style corpus (`src-tauri/tests/fixtures/ai_eval_corpus.json`), 20-case voice-editing adversarial corpus (`src-tauri/tests/fixtures/transform_eval_corpus.json`), and 3× live Entry #47 Clear Prompt regression test. See [docs/V017-BENCHMARKS.md](../V017-BENCHMARKS.md).
 
 ### CI-Tested & CI-Compiled (Pending Physical Windows & Linux Desktop QA)

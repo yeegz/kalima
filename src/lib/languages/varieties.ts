@@ -39,13 +39,23 @@ const NONE: Varieties = {
 export const varietiesOf = (language: string): Varieties =>
   VARIETIES[language] ?? NONE;
 
-/** Whether there is anything to choose for this language. */
-export const hasVarieties = (v: Varieties) =>
-  v.dialects.length > 0 || v.regions.length > 1 || v.scripts.length > 0;
+/**
+ * Curated regional accents for pluricentric languages (e.g. en, es, fr, de,
+ * pt, nl, it, zh). Raw CLDR `regions` lists minority-speaker territories (like
+ * KP/CN for Russian), which don't represent real accents — only show Apple's
+ * curated multi-region speech locales.
+ */
+export const curatedRegions = (v: Varieties): string[] =>
+  v.apple.length >= 2 ? v.apple : [];
 
-/** Accents shown before "N more": Apple's regions, else the first eight. */
-export const firstRegions = (v: Varieties) =>
-  v.apple.length >= 2 ? v.apple : v.regions.slice(0, 8);
+/** Whether there is anything meaningful to choose for this language. */
+export const hasVarieties = (v: Varieties) =>
+  v.dialects.length > 0 ||
+  curatedRegions(v).length >= 2 ||
+  v.scripts.length >= 2;
+
+/** Accents shown for this language (curated pluricentric regions only). */
+export const firstRegions = (v: Varieties) => curatedRegions(v);
 
 const displayName = (
   type: "region" | "script" | "language",

@@ -14,7 +14,11 @@ import { errorFor } from "@/lib/models/catalog";
 import {
   appModelFor,
   assignmentsFor,
+  bestDownloadedModelFor,
+  covers,
   errorOn,
+  pickFor,
+  toKalimaModel,
 } from "@/lib/models/kalimaModels";
 import { ratingFor, type Rating } from "@/lib/models/rating";
 
@@ -41,8 +45,18 @@ export const LanguagesSheet: React.FC<{ onClose: () => void }> = ({
   const ui = i18n.language;
   const registry = useRegistry();
   const { updateSetting } = useSettings();
-  const { settings, languages, assignments, byId, phaseOf, models } =
-    useModelRouting();
+  const {
+    settings,
+    languages,
+    assignments,
+    byId,
+    phaseOf,
+    models,
+    listed,
+    automatic,
+    download,
+    refreshSettings,
+  } = useModelRouting();
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE);
   const [keyboards, setKeyboards] = useState<string[]>([]);
@@ -127,30 +141,100 @@ export const LanguagesSheet: React.FC<{ onClose: () => void }> = ({
         return;
       }
     }
+    const toDownload = new Set<string>();
+    const assignedModels = new Set<string>();
     if (settings && registry) {
-      const existing = assignmentsFor(
-        { ...settings, spoken_languages: chosen },
-        models,
-      );
-      const addedWithoutModel = chosen.filter(
-        (code) => !openedWith.includes(code) && !existing[code],
-      );
-      try {
-        for (const code of addedWithoutModel) {
-          const recommendation = registry.find(
-            (entry) => entry.code === code,
-          )?.model;
-          const model = recommendation
-            ? appModelFor(models, recommendation)
-            : undefined;
-          if (!model) continue;
-          const result = await commands.setLanguageModel(code, model.id);
-          if (result.status === "error") throw new Error(result.error);
+      const nextSettings = { ...settings, spoken_languages: chosen };
+      const existing = assignmentsFor(nextSettings, models);
+      const newlyAdded = chosen.filter((code) => !openedWith.includes(code));
+
+      for (const code of chosen) {
+        const currentId = existing[code];
+        if (currentId) assignedModels.add(currentId);
+      }
+
+      for (const code of newlyAdded) {
+        // 1. If an already-downloaded model covers this language (e.g. a
+        // multilingual model already active for another spoken language),
+        // equip it right away so the language is usable immediately.
+        const ready = bestDownloadedModelFor(code, nextSettings, models);
+        if (ready) {
+          assignedModels.add(ready.id);
+          if (settings.language_models?.[code] !== ready.id) {
+            const result = await commands.setLanguageModel(code, ready.id);
+            if (result.status === "error") {
+              console.warn(
+                `Failed to assign ${ready.id} to ${code}:`,
+                result.error,
+              );
+            }
+          }
+          continue;
         }
-      } catch {
-        setSaving(false);
-        notify({ title: t("languages.errors.saveFailed") });
-        return;
+
+        // 2. Otherwise pick the best downloadable model for this language,
+        // equip it, and start downloading it immediately so the user doesn't
+        // have to hunt for a separate download button on another screen.
+        const recommendation = registry.find(
+          (entry) => entry.code === code,
+        )?.model;
+        const candidates = [
+          recommendation ? appModelFor(models, recommendation) : undefined,
+          appModelFor(models, pickFor([code])),
+          ...listed
+            .filter((m) => covers(m, code))
+            .sort(
+              (a, b) => (errorOn(a, code) ?? 999) - (errorOn(b, code) ?? 999),
+            )
+            .map((m) => m.info),
+        ];
+        const model = candidates.find(
+          (m): m is (typeof models)[number] =>
+            !!m && covers(toKalimaModel(m), code),
+        );
+        if (!model) continue;
+
+        assignedModels.add(model.id);
+        const result = await commands.setLanguageModel(code, model.id);
+        if (result.status === "error") {
+          console.warn(
+            `Failed to assign ${model.id} to ${code}:`,
+            result.error,
+          );
+          continue;
+        }
+        if (!model.is_downloaded && phaseOf(model.id).phase !== "downloading") {
+          toDownload.add(model.id);
+        }
+      }
+
+      await refreshSettings();
+
+      // Start downloading any newly required models right away.
+      for (const modelId of toDownload) {
+        void download(modelId);
+      }
+
+      // If Automatic mode now has 2+ languages across multiple models, or on a
+      // model that needs Kalima's language detector, download the 43 MB
+      // detector automatically so language switching works immediately.
+      const needsDetector =
+        automatic &&
+        chosen.length >= 2 &&
+        (assignedModels.size > 1 ||
+          [...assignedModels].some((id) => {
+            const info = byId.get(id)?.info;
+            return info && !info.supports_language_detection;
+          }));
+      if (needsDetector) {
+        commands
+          .isLanguageDetectorDownloaded()
+          .then((hasDetector) => {
+            if (!hasDetector) {
+              void commands.downloadLanguageDetector();
+            }
+          })
+          .catch(() => {});
       }
     }
     onClose();
@@ -178,10 +262,16 @@ export const LanguagesSheet: React.FC<{ onClose: () => void }> = ({
   };
 
   const statusOf = (L: RegistryLanguage): { line: string; rating?: Rating } => {
+    const existingAssigned = byId.get(assignments[L.code] ?? "");
+    const readyInstalled = bestDownloadedModelFor(L.code, settings, models);
     const recommended = L.model && appModelFor(models, L.model);
     const assigned =
-      byId.get(assignments[L.code] ?? "") ??
-      (recommended ? byId.get(recommended.id) : undefined);
+      existingAssigned && phaseOf(existingAssigned.id).phase === "ready"
+        ? existingAssigned
+        : readyInstalled
+          ? byId.get(readyInstalled.id)
+          : (existingAssigned ??
+            (recommended ? byId.get(recommended.id) : undefined));
     if (assigned) {
       const phase = phaseOf(assigned.id);
       const rating = ratingFor(errorOn(assigned, L.code));
