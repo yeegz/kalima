@@ -5,6 +5,7 @@
       "personal": "Személyes üzenetek",
       "work": "Munkahelyi üzenetek",
       "email": "E-mail",
+      "ai": "MI és kód",
       "other": "Minden más"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Hivatalos",
       "email_friendly": "Barátságos",
       "email_short": "Rövid",
+      "ai_prompt": "Világos kérés",
+      "ai_clean": "Tiszta",
+      "ai_just_my_words": "Csak a szavaim",
       "other_clean": "Tiszta",
       "other_list": "Listaként",
       "other_just_my_words": "Csak a szavaim"
@@ -31,6 +35,9 @@
       "email_formal": "Kedves Sara!\n\nÁtnéztem a vázlatot. Áttehetnénk az indulást csütörtökre?\n\nKöszönöm,\nYousof",
       "email_friendly": "Szia Sara!\n\nMegnéztem a vázlatot. Áttehetjük az indulást csütörtökre?\n\nYousof",
       "email_short": "Sara, áttesszük az indulást csütörtökre? Y",
+      "ai_prompt": "Derítsd ki, miért bukik el a bejelentkezési teszt az `auth.ts`-ben, és javítsd ki.\n- Gyanítom, hogy a token túl korán lejár",
+      "ai_clean": "Meg tudod nézni, miért bukik el a bejelentkezési teszt az `auth.ts`-ben? Szerintem a token túl korán lejár.",
+      "ai_just_my_words": "öö meg tudod nézni miért bukik el a bejelentkezési teszt az auth pont ts-ben szerintem a token túl korán lejár",
       "other_clean": "Holnapra: felhívni a bankot, lefoglalni a kairói járatot, megújítani a domaint.",
       "other_list": "Holnapra:\n- Felhívni a bankot\n- Lefoglalni a kairói járatot\n- Megújítani a domaint",
       "other_just_my_words": "holnapra felhívni a bankot lefoglalni a kairói járatot megújítani a domaint"

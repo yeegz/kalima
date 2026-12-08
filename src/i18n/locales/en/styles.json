@@ -5,6 +5,7 @@
       "personal": "Personal messages",
       "work": "Work messages",
       "email": "Email",
+      "ai": "AI and code",
       "other": "Everything else"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Formal",
       "email_friendly": "Friendly",
       "email_short": "Short",
+      "ai_prompt": "Clear prompt",
+      "ai_clean": "Clean",
+      "ai_just_my_words": "Just my words",
       "other_clean": "Clean",
       "other_list": "As a list",
       "other_just_my_words": "Just my words"
@@ -31,6 +35,9 @@
       "email_formal": "Hi Sara,\n\nI looked at the draft. Could we move the launch to Thursday?\n\nThanks,\nYousof",
       "email_friendly": "Hi Sara!\n\nLooked at the draft. Can we move the launch to Thursday?\n\nYousof",
       "email_short": "Sara, can we move the launch to Thursday? Y",
+      "ai_prompt": "Find out why the login test fails in `auth.ts` and fix it.\n- I suspect the token expires too early",
+      "ai_clean": "Can you check why the login test fails in `auth.ts`? I think the token expires too early.",
+      "ai_just_my_words": "um can you check why the login test fails in auth dot ts I think the token expires too early",
       "other_clean": "For tomorrow: call the bank, book the flight to Cairo, renew the domain.",
       "other_list": "For tomorrow:\n- Call the bank\n- Book the flight to Cairo\n- Renew the domain",
       "other_just_my_words": "for tomorrow call the bank book the flight to cairo renew the domain"

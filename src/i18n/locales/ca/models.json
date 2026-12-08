@@ -60,6 +60,8 @@
       "removeConfirm": "Elimina",
       "cancel": "Cancel·la",
       "yourLanguages": "Els teus idiomes",
+      "alsoGreat": "També molt bo en",
+      "greatIn": "Molt bo en",
       "doesNotKnow": "No coneix aquest idioma",
       "notMeasuredLanguage": "Encara no mesurat en aquest idioma",
       "wrongWords": "{{n}} paraules errònies de cada 100",

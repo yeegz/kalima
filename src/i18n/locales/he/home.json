@@ -28,7 +28,8 @@
       "hours": "{{h}} שע׳",
       "hoursMinutes": "{{h}} שע׳ {{m}} דק׳",
       "aria_one": "השבוע: מילה {{words}} ב-{{time}}. הצג עוד.",
-      "aria_other": "השבוע: {{words}} מילים ב-{{time}}. הצג עוד."
+      "aria_other": "השבוע: {{words}} מילים ב-{{time}}. הצג עוד.",
+      "talkTime": "ב-{{time}} של דיבור"
     },
     "search": "חיפוש במה שאמרתם",
     "searchKey": "⌘F",

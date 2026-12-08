@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "{{keys}}を押している間、音声入力"
+    },
+    "style": {
+      "switch": "スタイルを切り替え"
     }
   }
 }

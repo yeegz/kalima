@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "Segure {{keys}} para ditar"
+    },
+    "style": {
+      "switch": "Mudar estilo"
     }
   }
 }

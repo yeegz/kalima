@@ -60,6 +60,8 @@
       "removeConfirm": "Kaldır",
       "cancel": "Vazgeç",
       "yourLanguages": "Dilleriniz",
+      "alsoGreat": "Şunlarda da çok iyi",
+      "greatIn": "Çok iyi olduğu diller",
       "doesNotKnow": "Bu dili bilmiyor",
       "notMeasuredLanguage": "Henüz bu dilde ölçülmedi",
       "wrongWords": "100 sözcükte {{n}} hatalı sözcük",

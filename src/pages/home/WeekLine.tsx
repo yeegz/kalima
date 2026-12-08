@@ -38,10 +38,12 @@ export const WeekLine: React.FC<{
   const talk =
     week.talk_seconds < 60
       ? t("home.week.talkUnderMinute")
-      : t("home.week.talk", {
-          count: Math.round(talkMinutes),
-          n: f.num(Math.round(talkMinutes)),
-        });
+      : week.talk_seconds >= 3600
+        ? t("home.week.talkTime", { time: f.minutes(talkMinutes) })
+        : t("home.week.talk", {
+            count: Math.round(talkMinutes),
+            n: f.num(Math.round(talkMinutes)),
+          });
   const saved = f.minutes(week.saved_minutes);
   const pace = week.pace_wpm != null ? f.num(week.pace_wpm) : null;
 

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import KalimaMark from "@/components/icons/KalimaMark";
 import { useModelStore } from "@/stores/modelStore";
+import { useOsType } from "@/hooks/useOsType";
 import { ActionGlyph, NavGlyph } from "./Glyph";
 import { DownloadCard } from "./DownloadCard";
 import {
@@ -34,6 +35,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onQuery,
   showDebug,
 }) => {
+  const os = useOsType();
   const { t } = useTranslation();
   const searchRef = useRef<HTMLInputElement>(null);
   const inSettings = route.kind === "settings";
@@ -123,7 +125,9 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               value={query}
               onChange={(e) => onQuery(e.target.value)}
             />
-            <span className="hint">{t("shell.searchKey")}</span>
+            <span className="hint">
+              {t(os === "macos" ? "shell.searchKey" : "home.searchKeyWindows")}
+            </span>
           </label>
           {groups.map((group) => {
             const on =

@@ -264,6 +264,29 @@
       "practiceLanguage": "שפת תרגול",
       "micHintAirPods": "ל-AirPods לוקח רגע להתחבר. נסו את המיקרופון המובנה אם הסרגל נשאר דומם."
     },
+    "tidy": {
+      "title": "לסדר את המילים שלכם?",
+      "yes": "סידור",
+      "yesDetail": "עם פיסוק, בלי מילות מילוי, ומותאם לאפליקציה שבה אתם נמצאים",
+      "no": "רק המילים שלי",
+      "noDetail": "בדיוק כמו שאתם אומרים אותן",
+      "apple": "Apple Intelligence עושה את זה, כאן ב-Mac שלכם."
+    },
+    "guide": {
+      "counter": "{{step}} מתוך {{count}}",
+      "next": "הבא",
+      "whereTitle": "Kalima כותב לפי המקום שבו אתם נמצאים",
+      "switchTitle": "החליפו סגנון תוך כדי דיבור",
+      "keepTitle": "Kalima זוכר את הבחירה שלכם",
+      "pressNext": "לחצו על <keys/> לסגנון הבא",
+      "pressMenu": "לחצו על <keys/> כדי לראות את כולם",
+      "pressPick": "לחצו על <keys/> כדי לבחור אחד",
+      "pressBack": "לחצו על <keys/> כדי לחזור אחד אחורה",
+      "gotIt": "זה כל מה שצריך.",
+      "kept": "מעכשיו ב-{{app}} תמיד {{style}}",
+      "nextTime": "בפעם הבאה ב-{{app}}",
+      "replay": "הפעלה חוזרת"
+    },
     "finish": {
       "title": "הכול מוכן.",
       "toTalk": "כדי לדבר",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} ב{{language}}",
         "greatAll": "מצוין לכל {{count}} השפות",
         "greatSome": "מצוין ל-{{great}} מתוך {{total}} שפות",
+        "alsoGreat": "טוב מאוד גם בשפות: {{languages}}",
+        "onDevice": "במכשיר הזה",
         "moreOptions": "אפשרויות נוספות",
         "byLanguage": "לפי שפה",
         "detection": "זיהוי שפה",
@@ -1119,9 +1144,14 @@
       "tidy": "סידור",
       "email": "אימייל",
       "message": "הודעה",
-      "notes": "פתקים"
+      "notes": "פתקים",
+      "prompt": "פרומפט"
     },
-    "destination": "המילים הולכות אל {{app}}"
+    "destination": "המילים הולכות אל {{app}}",
+    "context": {
+      "label": "מה הניסוח מחדש קורא",
+      "draft": "הטקסט שלך עד עכשיו"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "ייתכן ש-{{name}} חוסם קיצור דרך אחד",

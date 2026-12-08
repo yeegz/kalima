@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "Podržte {{keys}} pro diktování"
+    },
+    "style": {
+      "switch": "Přepnout styl"
     }
   }
 }

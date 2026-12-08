@@ -264,6 +264,29 @@
       "practiceLanguage": "Übungssprache",
       "micHintAirPods": "AirPods brauchen manchmal einen Moment zum Verbinden. Probiere das integrierte Mikrofon, wenn sich der Balken nicht bewegt."
     },
+    "tidy": {
+      "title": "Deine Worte aufräumen?",
+      "yes": "Aufräumen",
+      "yesDetail": "Satzzeichen rein, Füllwörter raus, passend zur App, in der du bist",
+      "no": "Nur meine Worte",
+      "noDetail": "Genau so, wie du sie sagst",
+      "apple": "Apple Intelligence erledigt das, direkt auf deinem Mac."
+    },
+    "guide": {
+      "counter": "{{step}} von {{count}}",
+      "next": "Weiter",
+      "whereTitle": "Kalima schreibt passend dazu, wo du bist",
+      "switchTitle": "Wechsle den Stil beim Sprechen",
+      "keepTitle": "Kalima merkt sich deine Wahl",
+      "pressNext": "Drücke <keys/> für den nächsten Stil",
+      "pressMenu": "Drücke <keys/>, um alle zu sehen",
+      "pressPick": "Drücke <keys/>, um einen auszuwählen",
+      "pressBack": "Drücke <keys/>, um einen zurückzugehen",
+      "gotIt": "Mehr ist es nicht.",
+      "kept": "{{app}} bleibt ab jetzt bei {{style}}",
+      "nextTime": "Nächstes Mal in {{app}}",
+      "replay": "Nochmal abspielen"
+    },
     "finish": {
       "title": "Alles bereit.",
       "toTalk": "Zum Sprechen",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} für {{language}}",
         "greatAll": "Hervorragend für alle {{count}} Sprachen",
         "greatSome": "Hervorragend für {{great}} von {{total}} Sprachen",
+        "alsoGreat": "Auch sehr gut: {{languages}}",
+        "onDevice": "Auf diesem Gerät",
         "moreOptions": "Weitere Optionen",
         "byLanguage": "Nach Sprache",
         "detection": "Spracherkennung",
@@ -1119,9 +1144,14 @@
       "tidy": "Aufräumen",
       "email": "E-Mail",
       "message": "Nachricht",
-      "notes": "Notizen"
+      "notes": "Notizen",
+      "prompt": "Prompt"
     },
-    "destination": "Wörter gehen an {{app}}"
+    "destination": "Wörter gehen an {{app}}",
+    "context": {
+      "label": "Was die Überarbeitung liest",
+      "draft": "Dein bisheriger Text"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} blockiert möglicherweise 1 Tastenkürzel",

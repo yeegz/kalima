@@ -305,7 +305,7 @@
   --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
   /* The board's grey steps and divider, over the mixed ones above. */
   --color-ink-2: #5c5c63;
-  --color-ink-3: #8a8a92;
+  --color-ink-3: #6b6b73;
   --color-line: #e7e8ec;
   --swOff: #d5d7dd;
 }
@@ -325,7 +325,7 @@
     --float:
       0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
     --color-ink-2: #a3a3ac;
-    --color-ink-3: #6e6e77;
+    --color-ink-3: #8c8c96;
     --color-line: #1f2025;
     --swOff: #3a3b42;
   }
@@ -344,7 +344,7 @@
   --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
   /* The board's grey steps and divider, over the mixed ones above. */
   --color-ink-2: #5c5c63;
-  --color-ink-3: #8a8a92;
+  --color-ink-3: #6b6b73;
   --color-line: #e7e8ec;
   --swOff: #d5d7dd;
 }
@@ -363,7 +363,7 @@
   --float:
     0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
   --color-ink-2: #a3a3ac;
-  --color-ink-3: #6e6e77;
+  --color-ink-3: #8c8c96;
   --color-line: #1f2025;
   --swOff: #3a3b42;
 }

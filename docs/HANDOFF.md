@@ -38,3 +38,11 @@ python3 docs/design-drafts/render-preview.py main /tmp/kalima-main-window.html
 ```
 
 Append `?dark` to either preview URL for the dark theme. The onboarding preview also accepts `?fail-download` to exercise the retry state. The component markup, styles and scripts are mirrored in the sibling `app_*` and `onb_*` files. The preview generator reads the canvas files directly.
+
+**v0.1.3 release (8 Dec 2026):**
+
+- Left/Right modifier keycaps (`Right ⌘` / `Left ⌘`) and hold-only Right ⌘ tap guard (< 250 ms dropped).
+- Larger floating dictation pill (`54×8` rest handle → `128×36` listening capsule, `88×14` working band) and expanded overlay window (`360×96` / `400×188`).
+- Browser tab site detection (Claude → Prompt, Gmail → Email) and locally cached 64 px PNG site icons fetched once with no cookies (`src-tauri/src/favicon.rs`).
+- macOS on-device screen context engine (`src-tauri/src/screen_context.rs`) + third context chip on the pill (never reads password fields, never saved to history, only passed to on-device models).
+- New onboarding "Tidy up your words?" step (off by default) and skippable interactive Guide across all 29 languages, plus tighter role-first prompts for on-device models.

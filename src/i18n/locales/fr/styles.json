@@ -5,6 +5,7 @@
       "personal": "Messages perso",
       "work": "Messages de travail",
       "email": "E-mail",
+      "ai": "IA et code",
       "other": "Tout le reste"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Soutenu",
       "email_friendly": "Chaleureux",
       "email_short": "Court",
+      "ai_prompt": "Prompt clair",
+      "ai_clean": "Net",
+      "ai_just_my_words": "Mes mots tels quels",
       "other_clean": "Net",
       "other_list": "En liste",
       "other_just_my_words": "Mes mots tels quels"
@@ -31,6 +35,9 @@
       "email_formal": "Bonjour Sara,\n\nJ'ai lu le brouillon. Pourrions-nous décaler le lancement à jeudi ?\n\nMerci,\nYousof",
       "email_friendly": "Salut Sara !\n\nJ'ai lu le brouillon. On peut décaler le lancement à jeudi ?\n\nYousof",
       "email_short": "Sara, on décale le lancement à jeudi ? Y",
+      "ai_prompt": "Trouve pourquoi le test de connexion échoue dans `auth.ts` et corrige-le.\n- Je soupçonne que le jeton expire trop tôt",
+      "ai_clean": "Tu peux regarder pourquoi le test de connexion échoue dans `auth.ts` ? Je pense que le jeton expire trop tôt.",
+      "ai_just_my_words": "euh tu peux regarder pourquoi le test de connexion échoue dans auth point ts je pense que le jeton expire trop tôt",
       "other_clean": "Pour demain : appeler la banque, réserver le vol pour Le Caire, renouveler le domaine.",
       "other_list": "Pour demain :\n- Appeler la banque\n- Réserver le vol pour Le Caire\n- Renouveler le domaine",
       "other_just_my_words": "pour demain appeler la banque réserver le vol pour le caire renouveler le domaine"

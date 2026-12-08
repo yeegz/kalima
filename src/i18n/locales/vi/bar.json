@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "Giữ {{keys}} để đọc chính tả"
+    },
+    "style": {
+      "switch": "Đổi phong cách"
     }
   }
 }

@@ -28,7 +28,8 @@
       "hours": "{{h}} h",
       "hoursMinutes": "{{h}} h {{m}} min",
       "aria_one": "Cette semaine : {{words}} mot en {{time}}. Afficher plus.",
-      "aria_other": "Cette semaine : {{words}} mots en {{time}}. Afficher plus."
+      "aria_other": "Cette semaine : {{words}} mots en {{time}}. Afficher plus.",
+      "talkTime": "en {{time}} de parole"
     },
     "search": "Rechercher ce que vous avez dit",
     "searchKey": "⌘F",

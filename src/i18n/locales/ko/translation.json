@@ -264,6 +264,29 @@
       "practiceLanguage": "연습 언어",
       "micHintAirPods": "AirPods는 연결하는 데 잠시 걸릴 수 있습니다. 막대가 움직이지 않으면 내장 마이크를 사용해 보세요."
     },
+    "tidy": {
+      "title": "말을 다듬을까요?",
+      "yes": "다듬기",
+      "yesDetail": "문장 부호는 넣고 군더더기는 빼서 지금 쓰는 앱에 맞게 씁니다",
+      "no": "내 말 그대로",
+      "noDetail": "말한 그대로",
+      "apple": "이 Mac에서 Apple Intelligence가 처리합니다."
+    },
+    "guide": {
+      "counter": "{{step}}/{{count}}",
+      "next": "다음",
+      "whereTitle": "Kalima는 지금 있는 곳에 맞게 씁니다",
+      "switchTitle": "말하면서 스타일 바꾸기",
+      "keepTitle": "Kalima가 선택을 기억합니다",
+      "pressNext": "<keys/> 키를 눌러 다음 스타일로 이동",
+      "pressMenu": "<keys/> 키를 눌러 모두 보기",
+      "pressPick": "<keys/> 키를 눌러 선택",
+      "pressBack": "<keys/> 키를 눌러 하나 뒤로",
+      "gotIt": "이게 전부입니다.",
+      "kept": "이제 {{app}}에서는 계속 {{style}} 스타일을 씁니다",
+      "nextTime": "다음에 {{app}}에서",
+      "replay": "다시 재생"
+    },
     "finish": {
       "title": "준비가 끝났습니다.",
       "toTalk": "말하려면",
@@ -313,6 +336,8 @@
         "singleSummary": "{{language}}: {{quality}}",
         "greatAll": "{{count}}개 언어 모두에 탁월함",
         "greatSome": "{{total}}개 중 {{great}}개 언어에 탁월함",
+        "alsoGreat": "이 언어도 아주 좋음: {{languages}}",
+        "onDevice": "이 기기에 있음",
         "moreOptions": "추가 옵션",
         "byLanguage": "언어별",
         "detection": "언어 감지",
@@ -1119,9 +1144,14 @@
       "tidy": "다듬기",
       "email": "이메일",
       "message": "메시지",
-      "notes": "메모"
+      "notes": "메모",
+      "prompt": "프롬프트"
     },
-    "destination": "{{app}}에 입력됩니다"
+    "destination": "{{app}}에 입력됩니다",
+    "context": {
+      "label": "다시 쓰기가 참고하는 내용",
+      "draft": "지금까지 쓴 글"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}}이(가) 단축키 1개를 차단하고 있을 수 있습니다",

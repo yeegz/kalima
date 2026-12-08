@@ -5,6 +5,7 @@
       "personal": "Persoonlijke berichten",
       "work": "Werkberichten",
       "email": "E-mail",
+      "ai": "AI en code",
       "other": "Al het andere"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Formeel",
       "email_friendly": "Vriendelijk",
       "email_short": "Kort",
+      "ai_prompt": "Duidelijke prompt",
+      "ai_clean": "Netjes",
+      "ai_just_my_words": "Alleen mijn woorden",
       "other_clean": "Netjes",
       "other_list": "Als lijst",
       "other_just_my_words": "Alleen mijn woorden"
@@ -31,6 +35,9 @@
       "email_formal": "Hallo Sara,\n\nIk heb het concept bekeken. Kunnen we de lancering naar donderdag verplaatsen?\n\nBedankt,\nYousof",
       "email_friendly": "Hoi Sara!\n\nConcept bekeken. Kunnen we de lancering naar donderdag zetten?\n\nYousof",
       "email_short": "Sara, lancering naar donderdag? Y",
+      "ai_prompt": "Zoek uit waarom de inlogtest faalt in `auth.ts` en los het op.\n- Ik vermoed dat het token te vroeg verloopt",
+      "ai_clean": "Kun je kijken waarom de inlogtest faalt in `auth.ts`? Ik denk dat het token te vroeg verloopt.",
+      "ai_just_my_words": "eh kun je kijken waarom de inlogtest faalt in auth punt ts ik denk dat het token te vroeg verloopt",
       "other_clean": "Voor morgen: de bank bellen, de vlucht naar Caïro boeken, het domein verlengen.",
       "other_list": "Voor morgen:\n- De bank bellen\n- De vlucht naar Caïro boeken\n- Het domein verlengen",
       "other_just_my_words": "voor morgen de bank bellen de vlucht naar caïro boeken het domein verlengen"

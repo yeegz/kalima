@@ -12,7 +12,7 @@ const DONE_OUT_MS = 320;
  * board, dlCard). Shows the active download with Pause, a paused one with
  * Resume ("+N" when there are more), then "On your Mac" with a check when one
  * lands. Pausing stops the transfer and keeps the partial file; resuming
- * continues from it.
+ * continues from it. A partial file on disk reads as paused after a restart.
  */
 export const DownloadCard: React.FC<{ onOpen: (modelId: string) => void }> = ({
   onOpen,
@@ -61,9 +61,20 @@ export const DownloadCard: React.FC<{ onOpen: (modelId: string) => void }> = ({
   }, [done]);
 
   const active = Object.keys(downloading);
-  const pausedIds = Object.keys(paused).filter(
-    (id) => !downloading[id] && !byId(id)?.is_downloaded,
-  );
+  // Paused: stopped here this session, or any model with a partial file on
+  // disk (it survives leaving the page and restarting the app).
+  const onDiskPartial = models
+    .filter((m) => m.partial_size > 0 && !m.is_downloaded)
+    .map((m) => m.id);
+  const pausedIds = [
+    ...new Set([...Object.keys(paused), ...onDiskPartial]),
+  ].filter((id) => !downloading[id] && !byId(id)?.is_downloaded);
+  const partialPct = (id: string) => {
+    const m = byId(id);
+    return m && m.size_mb > 0
+      ? Math.min(99, (m.partial_size / (m.size_mb * 1024 * 1024)) * 100)
+      : 0;
+  };
   const ids = [...active, ...pausedIds];
 
   if (done && byId(done.id) && !active.length) {
@@ -92,7 +103,7 @@ export const DownloadCard: React.FC<{ onOpen: (modelId: string) => void }> = ({
   const id = active[0] ?? pausedIds[0];
   const isPaused = !downloading[id];
   const pct = Math.round(
-    isPaused ? (paused[id] ?? 0) : (progress[id]?.percentage ?? 0),
+    isPaused ? (paused[id] ?? partialPct(id)) : (progress[id]?.percentage ?? 0),
   );
   const name = byId(id)?.name ?? id;
   const more =

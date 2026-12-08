@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "{{keys}}를 눌러 받아쓰기"
+    },
+    "style": {
+      "switch": "스타일 전환"
     }
   }
 }

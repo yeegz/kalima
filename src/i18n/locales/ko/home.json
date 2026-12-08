@@ -28,7 +28,8 @@
       "hours": "{{h}}시간",
       "hoursMinutes": "{{h}}시간 {{m}}분",
       "aria_one": "이번 주: {{time}} 동안 {{words}}단어. 더 보기.",
-      "aria_other": "이번 주: {{time}} 동안 {{words}}단어. 더 보기."
+      "aria_other": "이번 주: {{time}} 동안 {{words}}단어. 더 보기.",
+      "talkTime": "{{time}} 동안 말함"
     },
     "search": "말한 내용 검색",
     "searchKey": "⌘F",

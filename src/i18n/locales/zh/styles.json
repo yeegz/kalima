@@ -5,6 +5,7 @@
       "personal": "私人消息",
       "work": "工作消息",
       "email": "邮件",
+      "ai": "AI 与代码",
       "other": "其他一切"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "正式",
       "email_friendly": "亲切",
       "email_short": "简短",
+      "ai_prompt": "清晰的提示词",
+      "ai_clean": "整洁",
+      "ai_just_my_words": "原话",
       "other_clean": "整洁",
       "other_list": "列表",
       "other_just_my_words": "原话"
@@ -31,6 +35,9 @@
       "email_formal": "Sara 你好：\n\n我看过草稿了。我们能把发布改到周四吗？\n\n谢谢，\nYousof",
       "email_friendly": "Sara 你好！\n\n草稿看了。发布改到周四可以吗？\n\nYousof",
       "email_short": "Sara，发布改到周四？Y",
+      "ai_prompt": "找出 `auth.ts` 中登录测试失败的原因并修复。\n- 我怀疑令牌过期太早",
+      "ai_clean": "你能看看为什么 `auth.ts` 里的登录测试失败了吗？我觉得令牌过期太早了。",
+      "ai_just_my_words": "呃你能看看为什么 auth 点 ts 里的登录测试失败了吗我觉得令牌过期太早了",
       "other_clean": "明天：给银行打电话，订去开罗的航班，续费域名。",
       "other_list": "明天：\n- 给银行打电话\n- 订去开罗的航班\n- 续费域名",
       "other_just_my_words": "明天 给银行打电话 订去开罗的航班 续费域名"

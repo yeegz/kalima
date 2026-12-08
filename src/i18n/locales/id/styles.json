@@ -5,6 +5,7 @@
       "personal": "Pesan pribadi",
       "work": "Pesan kerja",
       "email": "Email",
+      "ai": "AI dan kode",
       "other": "Lainnya"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Formal",
       "email_friendly": "Ramah",
       "email_short": "Singkat",
+      "ai_prompt": "Prompt jelas",
+      "ai_clean": "Rapi",
+      "ai_just_my_words": "Kata-kata saya saja",
       "other_clean": "Rapi",
       "other_list": "Sebagai daftar",
       "other_just_my_words": "Kata-kata saya saja"
@@ -31,6 +35,9 @@
       "email_formal": "Halo Sara,\n\nSaya sudah melihat drafnya. Bisakah peluncurannya dipindah ke Kamis?\n\nTerima kasih,\nYousof",
       "email_friendly": "Hai Sara!\n\nSudah lihat drafnya. Peluncurannya dipindah ke Kamis, bisa?\n\nYousof",
       "email_short": "Sara, peluncuran pindah ke Kamis? Y",
+      "ai_prompt": "Cari tahu kenapa tes login gagal di `auth.ts` dan perbaiki.\n- Saya curiga tokennya kedaluwarsa terlalu cepat",
+      "ai_clean": "Bisa cek kenapa tes login gagal di `auth.ts`? Kayaknya tokennya kedaluwarsa terlalu cepat.",
+      "ai_just_my_words": "eh bisa cek kenapa tes login gagal di auth titik ts kayaknya tokennya kedaluwarsa terlalu cepat",
       "other_clean": "Untuk besok: telepon bank, pesan penerbangan ke Kairo, perpanjang domain.",
       "other_list": "Untuk besok:\n- Telepon bank\n- Pesan penerbangan ke Kairo\n- Perpanjang domain",
       "other_just_my_words": "untuk besok telepon bank pesan penerbangan ke kairo perpanjang domain"

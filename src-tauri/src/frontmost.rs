@@ -95,10 +95,52 @@ pub fn frontmost() -> Option<Destination> {
     None
 }
 
+/// Where this take's words go: the website when it's in a browser tab (its
+/// everyday name and its own icon), else the app in front. A site's icon
+/// that isn't kept yet is fetched, and the chip updates when it lands.
+pub fn destination(app: &tauri::AppHandle) -> Option<Destination> {
+    let base = frontmost();
+    let Some(host) = crate::kalima_styles::current_take()
+        .and_then(|take| take.app)
+        .and_then(|a| a.site)
+    else {
+        return base;
+    };
+    let name = crate::kalima_styles::site_label(&host);
+    let icon = crate::favicon::cached(app, &host);
+    if icon.is_none() {
+        let handle = app.clone();
+        let (for_host, for_name) = (host.clone(), name.clone());
+        crate::favicon::fetch(app, &host, move |png| {
+            use tauri::Emitter;
+            let still_here = crate::kalima_styles::current_take()
+                .and_then(|take| take.app)
+                .and_then(|a| a.site)
+                .is_some_and(|site| site == for_host);
+            if still_here {
+                let _ = handle.emit_to(
+                    "recording_overlay",
+                    "overlay-destination",
+                    Some(Destination {
+                        name: for_name,
+                        icon_png: Some(png),
+                    }),
+                );
+            }
+        });
+    }
+    Some(Destination {
+        name,
+        icon_png: icon.or_else(|| base.and_then(|b| b.icon_png)),
+    })
+}
+
 /// The app that was in front when the take started, for "Paste where I
 /// started": if the user switched apps while Kalima worked, that app comes
 /// back to the front before the paste.
 static START_PID: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+pub(crate) use imp_pid::frontmost_pid;
 
 /// Notes the frontmost app as the one this take started in.
 pub fn remember_start() {

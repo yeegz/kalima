@@ -44,7 +44,123 @@ mod imp {
             .map(|n| n.to_string())
             .unwrap_or_default();
         let bundle_id = app.bundleIdentifier().map(|id| id.to_string())?;
-        Some(TakeApp { bundle_id, name })
+        // In a browser, the website decides: its address, else its title.
+        let site = if crate::kalima_styles::is_browser(&bundle_id) {
+            let (url, title) = page::url_and_title(app.processIdentifier());
+            crate::kalima_styles::site_for(url.as_deref(), title.as_deref())
+        } else {
+            None
+        };
+        Some(TakeApp {
+            bundle_id,
+            name,
+            site,
+        })
+    }
+
+    /// The page in a browser's focused window, through the Accessibility API
+    /// Kalima already has permission for (it pastes with it).
+    mod page {
+        use objc2::rc::Retained;
+        use objc2_foundation::{NSString, NSURL};
+        use std::ffi::c_void;
+        use std::ptr;
+
+        type CFTypeRef = *const c_void;
+
+        #[link(name = "ApplicationServices", kind = "framework")]
+        extern "C" {
+            fn AXUIElementCreateApplication(pid: i32) -> CFTypeRef;
+            fn AXUIElementCopyAttributeValue(
+                element: CFTypeRef,
+                attribute: CFTypeRef,
+                value: *mut CFTypeRef,
+            ) -> i32;
+            fn AXUIElementSetMessagingTimeout(element: CFTypeRef, seconds: f32) -> i32;
+        }
+        #[link(name = "CoreFoundation", kind = "framework")]
+        extern "C" {
+            fn CFRelease(cf: CFTypeRef);
+            fn CFGetTypeID(cf: CFTypeRef) -> usize;
+            fn CFStringGetTypeID() -> usize;
+            fn CFURLGetTypeID() -> usize;
+        }
+
+        /// Owns one CF reference.
+        struct Cf(CFTypeRef);
+        impl Drop for Cf {
+            fn drop(&mut self) {
+                if !self.0.is_null() {
+                    unsafe { CFRelease(self.0) }
+                }
+            }
+        }
+
+        fn attr(element: CFTypeRef, name: &str) -> Option<Cf> {
+            let key = NSString::from_str(name);
+            let mut out: CFTypeRef = ptr::null();
+            let err = unsafe {
+                AXUIElementCopyAttributeValue(
+                    element,
+                    Retained::as_ptr(&key) as CFTypeRef,
+                    &mut out,
+                )
+            };
+            (err == 0 && !out.is_null()).then(|| Cf(out))
+        }
+
+        /// A CFString or CFURL value as text (both bridge to Foundation).
+        fn text(value: &Cf) -> Option<String> {
+            unsafe {
+                let kind = CFGetTypeID(value.0);
+                if kind == CFStringGetTypeID() {
+                    Some((*(value.0 as *const NSString)).to_string())
+                } else if kind == CFURLGetTypeID() {
+                    (*(value.0 as *const NSURL))
+                        .absoluteString()
+                        .map(|s| s.to_string())
+                } else {
+                    None
+                }
+            }
+        }
+
+        pub fn url_and_title(pid: i32) -> (Option<String>, Option<String>) {
+            let app = Cf(unsafe { AXUIElementCreateApplication(pid) });
+            if app.0.is_null() {
+                return (None, None);
+            }
+            // A busy browser must not hold up the take.
+            unsafe { AXUIElementSetMessagingTimeout(app.0, 0.1) };
+            let window = attr(app.0, "AXFocusedWindow");
+            let title = window
+                .as_ref()
+                .and_then(|w| attr(w.0, "AXTitle"))
+                .and_then(|v| text(&v));
+            // The web area around the focused field knows its address.
+            let mut url = None;
+            if let Some(mut element) = attr(app.0, "AXFocusedUIElement") {
+                for _ in 0..40 {
+                    let role = attr(element.0, "AXRole").and_then(|v| text(&v));
+                    if role.as_deref() == Some("AXWebArea") {
+                        url = attr(element.0, "AXURL").and_then(|v| text(&v));
+                        break;
+                    }
+                    match attr(element.0, "AXParent") {
+                        Some(parent) => element = parent,
+                        None => break,
+                    }
+                }
+            }
+            // Safari also gives the window's document address.
+            let url = url.or_else(|| {
+                window
+                    .as_ref()
+                    .and_then(|w| attr(w.0, "AXDocument"))
+                    .and_then(|v| text(&v))
+            });
+            (url, title)
+        }
     }
 
     pub fn running_apps() -> Vec<AppChoice> {
@@ -98,7 +214,67 @@ mod imp {
 #[cfg(target_os = "macos")]
 pub use imp::{app_at_path, app_icon_png, frontmost_app, running_apps};
 
-#[cfg(not(target_os = "macos"))]
+/// The app in front on Windows: its program file (`slack.exe`) stands in for
+/// a bundle id, and a browser's window title names the site.
+#[cfg(target_os = "windows")]
+pub fn frontmost_app() -> Option<crate::kalima_styles::TakeApp> {
+    use windows::core::PWSTR;
+    use windows::Win32::Foundation::{CloseHandle, HWND};
+    use windows::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
+        PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId,
+    };
+
+    let hwnd: HWND = unsafe { GetForegroundWindow() };
+    if hwnd.0.is_null() {
+        return None;
+    }
+    let mut pid = 0u32;
+    unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid as *mut u32)) };
+    if pid == 0 || pid == std::process::id() {
+        return None;
+    }
+    let path = unsafe {
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let mut buf = [0u16; 1024];
+        let mut len = buf.len() as u32;
+        let ok = QueryFullProcessImageNameW(
+            process,
+            PROCESS_NAME_WIN32,
+            PWSTR(buf.as_mut_ptr()),
+            &mut len,
+        );
+        let _ = CloseHandle(process);
+        ok.ok()?;
+        String::from_utf16_lossy(&buf[..len as usize])
+    };
+    let file = std::path::Path::new(&path)
+        .file_name()?
+        .to_string_lossy()
+        .to_lowercase();
+    let name = std::path::Path::new(&file)
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| file.clone());
+    let site = if crate::kalima_styles::is_browser(&file) {
+        let mut buf = [0u16; 512];
+        let len = unsafe { GetWindowTextW(hwnd, &mut buf) };
+        let title = String::from_utf16_lossy(&buf[..len.max(0) as usize]);
+        crate::kalima_styles::site_for(None, Some(&title))
+    } else {
+        None
+    };
+    Some(crate::kalima_styles::TakeApp {
+        bundle_id: file,
+        name,
+        site,
+    })
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub fn frontmost_app() -> Option<crate::kalima_styles::TakeApp> {
     None
 }

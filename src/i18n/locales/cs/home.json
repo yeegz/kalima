@@ -28,7 +28,8 @@
       "hours": "{{h}} h",
       "hoursMinutes": "{{h}} h {{m}} min",
       "aria_one": "Tento týden: {{words}} slovo za {{time}}. Zobrazit více.",
-      "aria_other": "Tento týden: {{words}} slov za {{time}}. Zobrazit více."
+      "aria_other": "Tento týden: {{words}} slov za {{time}}. Zobrazit více.",
+      "talkTime": "během {{time}} mluvení"
     },
     "search": "Hledat v tom, co jste řekli",
     "searchKey": "⌘F",

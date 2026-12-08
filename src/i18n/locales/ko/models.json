@@ -60,6 +60,8 @@
       "removeConfirm": "제거",
       "cancel": "취소",
       "yourLanguages": "내 언어",
+      "alsoGreat": "이 언어도 아주 좋음",
+      "greatIn": "아주 좋은 언어",
       "doesNotKnow": "이 언어를 지원하지 않습니다",
       "notMeasuredLanguage": "이 언어는 아직 측정되지 않았습니다",
       "wrongWords": "100단어 중 {{n}}개 오류",

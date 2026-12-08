@@ -1,0 +1,470 @@
+/* Tidy up (Tidy.tsx) and the styles guide (Guide.tsx): small scenes of the
+   real pill over a window, on the app's stage. Every motion plays once and
+   settles; reduced motion shows the end state. */
+
+[data-onboarding] .tidy-step,
+[data-onboarding] .guide-step {
+  width: 100%;
+  max-width: 540px;
+  margin-inline: auto;
+  gap: 18px;
+}
+
+/* ---------- the window a take lands in ---------- */
+[data-onboarding] .gd-window {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px 14px;
+  text-align: start;
+  background:
+    linear-gradient(180deg, var(--surface), var(--surface)) padding-box,
+    var(--stage);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--raised);
+}
+[data-onboarding] .gd-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+[data-onboarding] .gd-window-bar img {
+  border-radius: 4px;
+}
+[data-onboarding] .gd-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--sunk);
+  font-weight: 500;
+}
+[data-onboarding] .gd-text {
+  margin: 0;
+  min-height: 88px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+/* Said → tidied: both layers share one cell, so the card never jumps. */
+[data-onboarding] .gd-morph {
+  display: grid;
+}
+[data-onboarding] .gd-morph > .gd-text {
+  grid-area: 1 / 1;
+  transition:
+    opacity 420ms var(--ease-out),
+    filter 420ms var(--ease-out),
+    transform 420ms var(--ease-out);
+}
+[data-onboarding] .gd-said {
+  color: var(--ink2);
+}
+[data-onboarding] .gd-morph[data-shown="said"] .gd-tidied,
+[data-onboarding] .gd-morph[data-shown="tidied"] .gd-said {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(4px);
+}
+[data-onboarding] .gd-appear {
+  animation: gd-appear 380ms var(--ease-out) both;
+}
+@keyframes gd-appear {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(5px);
+  }
+}
+
+/* ---------- the pill, drawn still ---------- */
+[data-onboarding] .gd-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  justify-self: center;
+}
+[data-onboarding] .gd-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-onboarding] .gd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 6px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    0 0 0 0.5px var(--ring),
+    0 6px 16px rgba(0, 0, 0, 0.1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+[data-onboarding] .gd-chip img {
+  border-radius: 4px;
+}
+[data-onboarding] .gd-plate {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4.5px;
+  background: var(--sunk);
+  color: var(--ink2);
+}
+[data-onboarding] .gd-style {
+  gap: 5px;
+  padding: 0 9px 0 10px;
+}
+[data-onboarding] .gd-key {
+  color: var(--ink3);
+  font-weight: 500;
+}
+[data-onboarding] .gd-style-name {
+  display: inline-block;
+  animation: gd-appear 260ms var(--ease-out) both;
+}
+[data-onboarding] .gd-popped .gd-style {
+  animation: gd-pop 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes gd-pop {
+  from {
+    transform: scale(0.92);
+  }
+}
+[data-onboarding] .gd-bar {
+  display: grid;
+  place-items: center;
+  height: 38px;
+}
+
+/* ---------- Tidy up ---------- */
+[data-onboarding] .tidy-sample {
+  gap: 10px;
+}
+[data-onboarding] .tidy-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+[data-onboarding] .tidy-choice {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-height: 72px;
+  padding: 12px 38px 12px 14px;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--raised);
+  transition:
+    box-shadow 160ms ease-out,
+    transform 90ms var(--ease-out);
+}
+[data-onboarding] .tidy-choice:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--ink3),
+    var(--raised);
+}
+[data-onboarding] .tidy-choice:active {
+  transform: scale(0.985);
+}
+[data-onboarding] .tidy-choice[aria-checked="true"] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    var(--raised);
+}
+[data-onboarding] .tidy-choice:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--accentRing),
+    var(--raised);
+}
+[data-onboarding] .tidy-choice-name {
+  font-size: 14px;
+  font-weight: 650;
+}
+[data-onboarding] .tidy-choice-detail {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink2);
+}
+[data-onboarding] .tidy-check {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 140ms ease-out,
+    transform 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+[data-onboarding] .tidy-choice[aria-checked="true"] .tidy-check {
+  opacity: 1;
+  transform: none;
+}
+[data-onboarding] .tidy-engine-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: -4px 0 0;
+  font-size: 12px;
+  color: var(--ink2);
+}
+/* The Styles page's engine card, inside the onboarding window. */
+[data-onboarding] .tidy-engine.kalima-app {
+  display: block;
+  height: auto;
+  margin-top: -6px;
+  background: none;
+}
+
+/* ---------- Guide: 1. where you are ---------- */
+[data-onboarding] .guide-step .gd-scene {
+  display: grid;
+  gap: 14px;
+  animation: gd-appear 320ms var(--ease-out) both;
+}
+[data-onboarding] .gd-title {
+  animation: gd-appear 320ms var(--ease-out) both;
+}
+[data-onboarding] .gd-places {
+  justify-self: center;
+}
+[data-onboarding] .gd-places button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-onboarding] .gd-places img {
+  border-radius: 4px;
+}
+
+/* ---------- Guide: 2. switch while you talk ---------- */
+[data-onboarding] .gd-switch {
+  display: grid;
+  gap: 16px;
+}
+[data-onboarding] .gd-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  height: 248px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--stage);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-onboarding] .gd-menu {
+  display: grid;
+  gap: 1px;
+  width: 220px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--float);
+  animation: gd-drop 180ms var(--ease-out) both;
+}
+@keyframes gd-drop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+[data-onboarding] .gd-menu-item {
+  display: grid;
+  grid-template-columns: 28px 1fr 16px;
+  align-items: center;
+  height: 29px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+[data-onboarding] .gd-menu-item:hover,
+[data-onboarding] .gd-menu-item[aria-checked="true"] {
+  background: var(--select);
+}
+[data-onboarding] .gd-menu-check {
+  opacity: 0;
+}
+[data-onboarding] .gd-menu-item[aria-checked="true"] .gd-menu-check {
+  opacity: 1;
+}
+[data-onboarding] .gd-task {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-height: 74px;
+}
+[data-onboarding] .gd-task-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--raised);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  animation: gd-appear 300ms var(--ease-out) both;
+  transition: transform 90ms var(--ease-out);
+}
+[data-onboarding] .gd-task-line:active {
+  transform: scale(0.98);
+}
+[data-onboarding] .gd-task-line:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--accentRing),
+    var(--raised);
+}
+[data-onboarding] .gd-task-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  animation: gd-appear 300ms var(--ease-out) both;
+}
+[data-onboarding] .gd-caps {
+  display: inline-flex;
+  gap: 3px;
+}
+[data-onboarding] .gd-cap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1.5px 0 var(--line);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+[data-onboarding] .gd-legend {
+  display: flex;
+  gap: 18px;
+  opacity: 0.75;
+}
+[data-onboarding] .gd-legend > span {
+  display: inline-flex;
+  gap: 6px;
+}
+
+/* ---------- Guide: 3. remembers ---------- */
+[data-onboarding] .gd-keep {
+  display: grid;
+  gap: 12px;
+}
+[data-onboarding] .gd-keep .gd-window {
+  gap: 10px;
+}
+[data-onboarding] .gd-kept {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+[data-onboarding] .gd-kept[data-on] {
+  opacity: 1;
+  transform: none;
+}
+[data-onboarding] .gd-keep-next {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 340ms var(--ease-out),
+    transform 340ms var(--ease-out);
+}
+[data-onboarding] .gd-keep-next[data-on] {
+  opacity: 1;
+  transform: none;
+}
+[data-onboarding] .gd-replay {
+  justify-self: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-onboarding] .gd-morph > .gd-text,
+  [data-onboarding] .gd-kept,
+  [data-onboarding] .gd-keep-next,
+  [data-onboarding] .tidy-check,
+  [data-onboarding] .tidy-choice {
+    transition: none;
+  }
+  [data-onboarding] .gd-appear,
+  [data-onboarding] .gd-style-name,
+  [data-onboarding] .gd-popped .gd-style,
+  [data-onboarding] .gd-menu,
+  [data-onboarding] .gd-task-line,
+  [data-onboarding] .gd-task-done,
+  [data-onboarding] .gd-title,
+  [data-onboarding] .guide-step .gd-scene {
+    animation: none;
+  }
+}

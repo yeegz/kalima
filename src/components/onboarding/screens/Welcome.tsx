@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 import { useSettings } from "@/hooks/useSettings";
 import { getLanguage, languageName } from "@/lib/constants/languages";
-import { errorFor } from "@/lib/models/catalog";
+import { errorFor, speaksAll } from "@/lib/models/catalog";
 import { formatSize } from "@/lib/models/rating";
 import {
   KalimaBar,
@@ -66,6 +66,7 @@ export const Welcome: React.FC<WelcomeProps> = ({
     languages,
     script,
     modelId,
+    languageModels,
     downloadId,
     speak,
     detection,
@@ -101,8 +102,12 @@ export const Welcome: React.FC<WelcomeProps> = ({
     }
   };
 
+  // A pick from before the languages changed counts only if it still speaks them.
   const selectedModel =
-    models.offered.find((m) => m.id === modelId) ??
+    models.offered.find(
+      (m) =>
+        m.id === modelId && speaksAll(m, languages.length ? languages : ["en"]),
+    ) ??
     models.picks[0]?.model ??
     models.offered[0];
   const selectedInfo = selectedModel && models.infoFor(selectedModel);
@@ -187,6 +192,18 @@ export const Welcome: React.FC<WelcomeProps> = ({
     ? formatSize(selectedInfo.size_mb, i18n.language)
     : "";
 
+  // Models picked for one language, besides the main one.
+  const extraModelNames = [
+    ...new Set(
+      Object.entries(languageModels)
+        .filter(
+          ([code, id]) => languages.includes(code) && id !== selectedModel?.id,
+        )
+        .map(([, id]) => models.offered.find((m) => m.id === id)?.name)
+        .filter((n): n is string => Boolean(n)),
+    ),
+  ];
+
   const canContinue = languages.length > 0 && Boolean(selectedModel);
 
   return (
@@ -236,8 +253,22 @@ export const Welcome: React.FC<WelcomeProps> = ({
             languages={languages}
             models={models}
             selectedId={selectedModel?.id ?? null}
+            languageModels={languageModels}
             detection={detection}
             onSelectModel={(id) => set({ modelId: id })}
+            onSelectLanguageModel={(code, id) => {
+              const rest = { ...languageModels };
+              delete rest[code];
+              // The main language's pick is the main model; the others only
+              // differ where they need to.
+              if (code === (languages[0] ?? "en")) {
+                set({ modelId: id, languageModels: rest });
+              } else if (id === selectedModel?.id) {
+                set({ languageModels: rest });
+              } else {
+                set({ languageModels: { ...rest, [code]: id } });
+              }
+            }}
             onChangeDetection={(mode) => set({ detection: mode })}
             onClose={() => setSheet(null)}
           />
@@ -338,7 +369,11 @@ export const Welcome: React.FC<WelcomeProps> = ({
               {t("onboarding.sheets.model.title")}
               <span className="sub">
                 {selectedModel
-                  ? [selectedModel.name, sizeLabel].filter(Boolean).join(" · ")
+                  ? extraModelNames.length
+                    ? [selectedModel.name, ...extraModelNames].join(" + ")
+                    : [selectedModel.name, sizeLabel]
+                        .filter(Boolean)
+                        .join(" · ")
                   : ""}
               </span>
             </span>

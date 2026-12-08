@@ -10,7 +10,7 @@ interface OnboardingShellProps {
   /** Top right: the interface language menu. */
   pill?: React.ReactNode;
   children: React.ReactNode;
-  /** The footer's left slot; replaces the hint. */
+  /** The footer's left slot; replaces the hint while it shows anything. */
   left?: React.ReactNode;
   /** Back, as an icon button at the top left; none on the first step. */
   onBack?: () => void;
@@ -111,7 +111,8 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
           <div
             className={`footer-status text-small ${hintTone === "warning" ? "text-warning" : "text-ink-3"}`}
           >
-            {left ?? hint}
+            {left ? <span className="footer-left contents">{left}</span> : null}
+            {hint ? <span className="footer-hint">{hint}</span> : null}
           </div>
           {primary}
         </footer>

@@ -264,6 +264,29 @@
       "practiceLanguage": "Övningsspråk",
       "micHintAirPods": "AirPods kan ta en stund att ansluta. Prova den inbyggda mikrofonen om fältet står still."
     },
+    "tidy": {
+      "title": "Snygga till dina ord?",
+      "yes": "Snygga till",
+      "yesDetail": "Skiljetecken in, utfyllnadsord ut, skrivet för appen du är i",
+      "no": "Bara mina ord",
+      "noDetail": "Precis som du säger dem",
+      "apple": "Apple Intelligence gör det, här på din Mac."
+    },
+    "guide": {
+      "counter": "{{step}} av {{count}}",
+      "next": "Nästa",
+      "whereTitle": "Kalima skriver för där du är",
+      "switchTitle": "Byt stil medan du pratar",
+      "keepTitle": "Kalima kommer ihåg ditt val",
+      "pressNext": "Tryck på <keys/> för nästa stil",
+      "pressMenu": "Tryck på <keys/> för att se alla",
+      "pressPick": "Tryck på <keys/> för att välja en",
+      "pressBack": "Tryck på <keys/> för att gå tillbaka ett steg",
+      "gotIt": "Det är allt.",
+      "kept": "{{app}} behåller {{style}} från och med nu",
+      "nextTime": "Nästa gång i {{app}}",
+      "replay": "Spela igen"
+    },
     "finish": {
       "title": "Allt är klart.",
       "toTalk": "För att prata",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} för {{language}}",
         "greatAll": "Utmärkt för alla {{count}} språk",
         "greatSome": "Utmärkt för {{great}} av {{total}} språk",
+        "alsoGreat": "Också mycket bra på {{languages}}",
+        "onDevice": "På den här enheten",
         "moreOptions": "Fler alternativ",
         "byLanguage": "Per språk",
         "detection": "Språkigenkänning",
@@ -1119,9 +1144,14 @@
       "tidy": "Snygga till",
       "email": "E-post",
       "message": "Meddelande",
-      "notes": "Anteckningar"
+      "notes": "Anteckningar",
+      "prompt": "Prompt"
     },
-    "destination": "Orden hamnar i {{app}}"
+    "destination": "Orden hamnar i {{app}}",
+    "context": {
+      "label": "Det omskrivningen läser",
+      "draft": "Din text hittills"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} kanske blockerar 1 kortkommando",

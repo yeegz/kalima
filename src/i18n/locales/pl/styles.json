@@ -5,6 +5,7 @@
       "personal": "Wiadomości prywatne",
       "work": "Wiadomości służbowe",
       "email": "E-mail",
+      "ai": "AI i kod",
       "other": "Wszystko inne"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Formalny",
       "email_friendly": "Przyjazny",
       "email_short": "Krótki",
+      "ai_prompt": "Jasne polecenie",
+      "ai_clean": "Czysty",
+      "ai_just_my_words": "Tylko moje słowa",
       "other_clean": "Czysty",
       "other_list": "Jako lista",
       "other_just_my_words": "Tylko moje słowa"
@@ -31,6 +35,9 @@
       "email_formal": "Cześć Saro,\n\nPrzejrzałem szkic. Czy moglibyśmy przesunąć premierę na czwartek?\n\nDzięki,\nYousof",
       "email_friendly": "Cześć Saro!\n\nZerknąłem na szkic. Przesuniemy premierę na czwartek?\n\nYousof",
       "email_short": "Saro, przesuniemy premierę na czwartek? Y",
+      "ai_prompt": "Ustal, dlaczego test logowania pada w `auth.ts`, i napraw to.\n- Podejrzewam, że token wygasa za wcześnie",
+      "ai_clean": "Możesz sprawdzić, czemu test logowania pada w `auth.ts`? Chyba token wygasa za wcześnie.",
+      "ai_just_my_words": "yyy możesz sprawdzić czemu test logowania pada w auth kropka ts chyba token wygasa za wcześnie",
       "other_clean": "Na jutro: zadzwonić do banku, zarezerwować lot do Kairu, odnowić domenę.",
       "other_list": "Na jutro:\n- Zadzwonić do banku\n- Zarezerwować lot do Kairu\n- Odnowić domenę",
       "other_just_my_words": "na jutro zadzwonić do banku zarezerwować lot do kairu odnowić domenę"

@@ -56,11 +56,18 @@ pub fn handle_shortcut_event(
         return;
     }
 
-    // The pill's ⌘0–⌘3 writing-style keys, registered only while recording.
+    // The pill's writing-style keys, registered only while recording.
     if let Some(rest) = binding_id.strip_prefix(super::STYLE_BINDING_PREFIX) {
         if is_pressed {
-            if let Some(index) = rest.split('_').next().and_then(|n| n.parse().ok()) {
-                super::apply_style_key(app, index);
+            match rest.split('_').next().unwrap_or("") {
+                super::STYLE_NEXT => super::step_style(app, 1),
+                super::STYLE_PREV => super::step_style(app, -1),
+                super::STYLE_MENU => super::toggle_style_menu(app),
+                n => {
+                    if let Ok(index) = n.parse() {
+                        super::apply_style_key(app, index);
+                    }
+                }
             }
         }
         return;

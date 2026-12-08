@@ -5,6 +5,7 @@
       "personal": "Kişisel mesajlar",
       "work": "İş mesajları",
       "email": "E-posta",
+      "ai": "Yapay zekâ ve kod",
       "other": "Diğer her şey"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Resmi",
       "email_friendly": "Samimi",
       "email_short": "Kısa",
+      "ai_prompt": "Net istem",
+      "ai_clean": "Düzgün",
+      "ai_just_my_words": "Sadece benim sözlerim",
       "other_clean": "Düzgün",
       "other_list": "Liste olarak",
       "other_just_my_words": "Sadece benim sözlerim"
@@ -31,6 +35,9 @@
       "email_formal": "Merhaba Sara,\n\nTaslağa baktım. Lansmanı perşembeye alabilir miyiz?\n\nTeşekkürler,\nYousof",
       "email_friendly": "Selam Sara!\n\nTaslağa baktım. Lansmanı perşembeye alalım mı?\n\nYousof",
       "email_short": "Sara, lansmanı perşembeye alalım mı? Y",
+      "ai_prompt": "`auth.ts`'de giriş testinin neden başarısız olduğunu bul ve düzelt.\n- Token'ın çok erken dolduğundan şüpheleniyorum",
+      "ai_clean": "`auth.ts`'de giriş testinin neden başarısız olduğuna bakabilir misin? Bence token çok erken doluyor.",
+      "ai_just_my_words": "ıı auth nokta ts'de giriş testi neden başarısız bakabilir misin bence token çok erken doluyor",
       "other_clean": "Yarın için: bankayı aramak, Kahire uçuşunu ayırtmak, alan adını yenilemek.",
       "other_list": "Yarın için:\n- Bankayı aramak\n- Kahire uçuşunu ayırtmak\n- Alan adını yenilemek",
       "other_just_my_words": "yarın için bankayı aramak kahire uçuşunu ayırtmak alan adını yenilemek"

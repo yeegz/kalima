@@ -25,10 +25,10 @@ Kalima checks for signed updates automatically in the background (or from the me
 
 Kalima keeps Handy's local transcription engine (`transcribe.cpp`, Silero VAD, `ggml`, shortcuts, paste) and rebuilds the entire application layer on top:
 
-- **Redesigned desktop app & 5-step onboarding:** Welcome with a 17-language + English–Arabic live preview, Languages & Speech model sheets, Permissions, Shortcut (`Hold to talk` + `Hands-free`), live Try it with Mail preview, and You're set.
-- **Multilingual & Arabic-first:** pick multiple spoken languages, set per-language dialects, accents, and scripts ("How you speak") across 101 languages, route each language to its best model, and switch seamlessly into full right-to-left Arabic across 28 complete locales.
-- **Floating dictation bar (Board D):** 40×6 docked handle (hover to peek, click to dictate) or auto-hide, bottom / top / cursor-anchored placement, live destination app & style chips (`⌘0`–`⌘3`), and **Paste where I started** if you switch windows mid-dictation.
-- **Home, Styles, Dictionary & Models:** weekly word/time stats, day-grouped history with Paste again / Swap to what I said / Fix a word, per-app writing styles, text snippets, language-aware filler removal (preserving Arabic "يعني" when meaningful), and four-step accuracy meters backed by our 102-language M1 Pro benchmark study.
+- **Redesigned desktop app & guided onboarding:** Welcome with a 17-language + English–Arabic live preview, Languages & Speech model sheets, Permissions, Shortcut (`Hold to talk` + `Hands-free` with side-specific Left/Right modifier labels like `Right ⌘`), optional "Tidy up your words?" setup, live Try it with Mail preview, an interactive skippable Guide, and You're set.
+- **Multilingual & Arabic-first:** pick multiple spoken languages, set per-language dialects, accents, and scripts ("How you speak") across 101 languages, route each language to its best model, and switch seamlessly into full right-to-left Arabic across 29 complete locales.
+- **Floating dictation bar (Board D):** 54×8 docked handle that grows to a 128×36 capsule while you speak (hover to peek, click to dictate) or auto-hide, bottom / top / cursor-anchored placement, live destination app / browser-tab, style (`⌘0`–`⌘3`), and on-device context chips, and **Paste where I started** if you switch windows mid-dictation.
+- **Home, Styles, Dictionary & Models:** weekly word/time stats, day-grouped history with Paste again / Swap to what I said / Fix a word, per-app and per-site writing styles (including Claude → Prompt and Gmail → Email), on-device screen context for local rewrites (macOS), text snippets, language-aware filler removal (preserving Arabic "يعني" when meaningful), and four-step accuracy meters backed by our 102-language M1 Pro benchmark study.
 
 <p align="center">
   <img src="docs/assets/gifs/kalima-tour.gif" width="760" alt="Tour of Kalima: Home with weekly stats and history, Styles per app, Dictionary with snippets and filler rules, Models with four-step quality meters, and Settings">
@@ -44,7 +44,7 @@ Kalima keeps Handy's local transcription engine (`transcribe.cpp`, Silero VAD, `
 
 ## Privacy
 
-Audio is transcribed locally on your device and never uploaded to Kalima — there are no Kalima servers and no telemetry. Network requests occur only for model downloads from Hugging Face, optional signed update checks against GitHub Releases, or an optional external LLM provider you configure with your own key. See [docs/privacy.md](docs/privacy.md).
+Audio is transcribed locally on your device and never uploaded to Kalima — there are no Kalima servers and no telemetry. Network requests occur only for model downloads from Hugging Face, optional signed update checks against GitHub Releases, a one-time cookie-free `/favicon.ico` request per website when dictating in a browser tab (cached locally as a 64 px PNG to show the site's icon), or an optional external LLM provider you configure with your own key. On macOS, on-device screen context (window title and text before the cursor) never reads password fields, is never saved to history, and is only passed to on-device models (Apple Intelligence or localhost). See [docs/privacy.md](docs/privacy.md).
 
 ## Models & benchmarks
 

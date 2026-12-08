@@ -60,6 +60,8 @@
       "removeConfirm": "移除",
       "cancel": "取消",
       "yourLanguages": "你的語言",
+      "alsoGreat": "也很擅長",
+      "greatIn": "很擅長",
       "doesNotKnow": "不支援此語言",
       "notMeasuredLanguage": "尚未在此語言上測量",
       "wrongWords": "每 100 詞錯 {{n}} 詞",

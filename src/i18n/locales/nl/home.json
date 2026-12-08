@@ -28,7 +28,8 @@
       "hours": "{{h}} u",
       "hoursMinutes": "{{h}} u {{m}} min",
       "aria_one": "Deze week: {{words}} woord in {{time}}. Meer tonen.",
-      "aria_other": "Deze week: {{words}} woorden in {{time}}. Meer tonen."
+      "aria_other": "Deze week: {{words}} woorden in {{time}}. Meer tonen.",
+      "talkTime": "in {{time}} praten"
     },
     "search": "Zoek in wat je zei",
     "searchKey": "⌘F",

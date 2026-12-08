@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "החזיקו {{keys}} כדי להכתיב"
+    },
+    "style": {
+      "switch": "החלפת סגנון"
     }
   }
 }

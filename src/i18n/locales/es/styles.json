@@ -5,6 +5,7 @@
       "personal": "Mensajes personales",
       "work": "Mensajes de trabajo",
       "email": "Correo",
+      "ai": "IA y código",
       "other": "Todo lo demás"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Formal",
       "email_friendly": "Cercano",
       "email_short": "Breve",
+      "ai_prompt": "Petición clara",
+      "ai_clean": "Limpio",
+      "ai_just_my_words": "Solo mis palabras",
       "other_clean": "Limpio",
       "other_list": "En lista",
       "other_just_my_words": "Solo mis palabras"
@@ -31,6 +35,9 @@
       "email_formal": "Hola, Sara:\n\nHe revisado el borrador. ¿Podríamos pasar el lanzamiento al jueves?\n\nGracias,\nYousof",
       "email_friendly": "¡Hola, Sara!\n\nVi el borrador. ¿Pasamos el lanzamiento al jueves?\n\nYousof",
       "email_short": "Sara, ¿pasamos el lanzamiento al jueves? Y",
+      "ai_prompt": "Averigua por qué falla el test de inicio de sesión en `auth.ts` y arréglalo.\n- Sospecho que el token caduca demasiado pronto",
+      "ai_clean": "¿Puedes mirar por qué falla el test de inicio de sesión en `auth.ts`? Creo que el token caduca demasiado pronto.",
+      "ai_just_my_words": "eh puedes mirar por qué falla el test de inicio de sesión en auth punto ts creo que el token caduca demasiado pronto",
       "other_clean": "Para mañana: llamar al banco, reservar el vuelo a El Cairo, renovar el dominio.",
       "other_list": "Para mañana:\n- Llamar al banco\n- Reservar el vuelo a El Cairo\n- Renovar el dominio",
       "other_just_my_words": "para mañana llamar al banco reservar el vuelo a el cairo renovar el dominio"

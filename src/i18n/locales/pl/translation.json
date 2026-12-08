@@ -264,6 +264,29 @@
       "practiceLanguage": "Język ćwiczeń",
       "micHintAirPods": "Połączenie słuchawek AirPods może zająć chwilę. Jeśli pasek się nie rusza, wypróbuj wbudowany mikrofon."
     },
+    "tidy": {
+      "title": "Uporządkować twoje słowa?",
+      "yes": "Uporządkuj",
+      "yesDetail": "Interpunkcja dodana, zbędne słowa usunięte, tekst pod aplikację, w której jesteś",
+      "no": "Tylko moje słowa",
+      "noDetail": "Dokładnie tak, jak je mówisz",
+      "apple": "Robi to Apple Intelligence, tutaj na twoim Macu."
+    },
+    "guide": {
+      "counter": "{{step}} z {{count}}",
+      "next": "Dalej",
+      "whereTitle": "Kalima pisze pod miejsce, w którym jesteś",
+      "switchTitle": "Zmieniaj styl w trakcie mówienia",
+      "keepTitle": "Kalima pamięta twój wybór",
+      "pressNext": "Naciśnij <keys/>, aby przejść do następnego stylu",
+      "pressMenu": "Naciśnij <keys/>, aby zobaczyć wszystkie",
+      "pressPick": "Naciśnij <keys/>, aby wybrać jeden",
+      "pressBack": "Naciśnij <keys/>, aby cofnąć się o jeden",
+      "gotIt": "To wszystko.",
+      "kept": "W {{app}} od teraz zostaje styl {{style}}",
+      "nextTime": "Następnym razem w {{app}}",
+      "replay": "Odtwórz ponownie"
+    },
     "finish": {
       "title": "Wszystko gotowe.",
       "toTalk": "Aby mówić",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} dla: {{language}}",
         "greatAll": "Świetny dla wszystkich {{count}} języków",
         "greatSome": "Świetny dla {{great}} z {{total}} języków",
+        "alsoGreat": "Bardzo dobry też: {{languages}}",
+        "onDevice": "Na tym urządzeniu",
         "moreOptions": "Więcej opcji",
         "byLanguage": "Według języka",
         "detection": "Wykrywanie języka",
@@ -1119,9 +1144,14 @@
       "tidy": "Uporządkuj",
       "email": "E-mail",
       "message": "Wiadomość",
-      "notes": "Notatki"
+      "notes": "Notatki",
+      "prompt": "Polecenie"
     },
-    "destination": "Słowa trafią do {{app}}"
+    "destination": "Słowa trafią do {{app}}",
+    "context": {
+      "label": "Co czyta przeredagowanie",
+      "draft": "Twój dotychczasowy tekst"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} może blokować 1 skrót",

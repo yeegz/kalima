@@ -6,6 +6,7 @@ import { RatingWord } from "@/components/shared/RatingMeter";
 import type { useModelRouting } from "@/hooks/useModelRouting";
 import { languageList, languageName } from "@/lib/constants/languages";
 import { errorOn } from "@/lib/models/kalimaModels";
+import { alsoGreatAt } from "@/lib/models/catalog";
 import {
   formatDecimal,
   formatSize,
@@ -36,6 +37,7 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
   const { languages, assignments, byId } = routing;
   const size = formatSize(model.sizeMib, ui);
   const names = (codes: string[]) => languageList(codes, ui);
+  const also = alsoGreatAt(model.catalog, languages);
   const assignedElsewhere = routing.settings?.selected_model === model.id;
 
   const best = model.catalog
@@ -199,6 +201,24 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {also.length > 0 && (
+        <div className="dsec">
+          <span className="lbl">
+            {languages.length > 0
+              ? t("models.detail.alsoGreat")
+              : t("models.detail.greatIn")}
+          </span>
+          <span className="model-also">
+            {new Intl.ListFormat(ui, { type: "unit", style: "short" }).format(
+              also.slice(0, 16).map((code) => languageName(code, ui)),
+            )}
+            {also.length > 16
+              ? ` +${(also.length - 16).toLocaleString(ui)}`
+              : ""}
+          </span>
         </div>
       )}
 

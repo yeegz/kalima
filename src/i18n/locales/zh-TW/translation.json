@@ -264,6 +264,29 @@
       "practiceLanguage": "練習語言",
       "micHintAirPods": "AirPods 可能需要一點時間連線。如果橫條一直沒反應，請試試內建麥克風。"
     },
+    "tidy": {
+      "title": "要整理你的話嗎？",
+      "yes": "整理",
+      "yesDetail": "加上標點，去掉語助詞，依你所在的應用程式來寫",
+      "no": "只要我的原話",
+      "noDetail": "完全照你說的原樣",
+      "apple": "由 Apple Intelligence 在你的 Mac 上完成。"
+    },
+    "guide": {
+      "counter": "{{step}}/{{count}}",
+      "next": "下一步",
+      "whereTitle": "Kalima 會依你所在的地方來寫",
+      "switchTitle": "邊說邊切換風格",
+      "keepTitle": "Kalima 會記住你的選擇",
+      "pressNext": "按 <keys/> 切換到下一個風格",
+      "pressMenu": "按 <keys/> 查看全部",
+      "pressPick": "按 <keys/> 選擇一個",
+      "pressBack": "按 <keys/> 返回上一個",
+      "gotIt": "就這麼簡單。",
+      "kept": "以後 {{app}} 都用 {{style}} 風格",
+      "nextTime": "下次在 {{app}} 中",
+      "replay": "重新播放"
+    },
     "finish": {
       "title": "一切就緒。",
       "toTalk": "說話方式",
@@ -313,6 +336,8 @@
         "singleSummary": "{{language}}表現{{quality}}",
         "greatAll": "所有 {{count}} 種語言皆表現極佳",
         "greatSome": "{{total}} 種語言中有 {{great}} 種表現極佳",
+        "alsoGreat": "也很擅長：{{languages}}",
+        "onDevice": "此裝置上",
         "moreOptions": "更多選項",
         "byLanguage": "依語言",
         "detection": "語言偵測",
@@ -1119,9 +1144,14 @@
       "tidy": "整理",
       "email": "郵件",
       "message": "訊息",
-      "notes": "備忘錄"
+      "notes": "備忘錄",
+      "prompt": "提示詞"
     },
-    "destination": "文字將輸入到 {{app}}"
+    "destination": "文字將輸入到 {{app}}",
+    "context": {
+      "label": "改寫參考的內容",
+      "draft": "你目前寫的內容"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 可能正在阻擋 1 個快捷鍵",

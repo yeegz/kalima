@@ -2113,7 +2113,9 @@ pub struct GpuDeviceOption {
 }
 
 fn transcribe_gpu_disabled_for_host() -> bool {
-    crate::utils::is_windows_x64_emulated_on_arm64()
+    // Windows on ARM ships a CPU-only engine (see Cargo.toml), and an x64
+    // build emulated there can't reach the GPU either.
+    cfg!(all(windows, target_arch = "aarch64")) || crate::utils::is_windows_x64_emulated_on_arm64()
 }
 
 fn effective_transcribe_accelerator(

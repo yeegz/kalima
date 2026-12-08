@@ -28,6 +28,10 @@ interface FinishProps {
   os: OSType;
   model: CatalogModel | undefined;
   ready: boolean;
+  /** Models picked for one language only, by name. */
+  extraModels?: string[];
+  /** The model is still on its way (downloading, checking or paused). */
+  pending?: boolean;
   download: React.ReactNode;
   onEdit: (sheet: "languages" | "model") => void;
   onBack: () => void;
@@ -40,6 +44,8 @@ export const Finish: React.FC<FinishProps> = ({
   os,
   model,
   ready,
+  pending = false,
+  extraModels = [],
   download,
   onEdit,
   onBack,
@@ -75,7 +81,13 @@ export const Finish: React.FC<FinishProps> = ({
         os === "linux" ? <LinuxGuide i18nKey="onboarding.linux.done" /> : null
       }
       primary={
-        <PrimaryButton arrow={false} onClick={onDone}>
+        <PrimaryButton
+          arrow={false}
+          // Not without a model: one on disk, or one still arriving (the
+          // download carries on in the main window).
+          disabled={!ready && !pending}
+          onClick={onDone}
+        >
           {t("onboarding.finish.startUsing")}
         </PrimaryButton>
       }
@@ -155,7 +167,7 @@ export const Finish: React.FC<FinishProps> = ({
               <span className="sum-v">
                 {ready ? (
                   <>
-                    {model?.name}
+                    {[model?.name, ...extraModels].filter(Boolean).join(" + ")}
                     <span
                       className="sum-ok"
                       role="img"

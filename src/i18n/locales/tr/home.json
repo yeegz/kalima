@@ -28,7 +28,8 @@
       "hours": "{{h}} sa",
       "hoursMinutes": "{{h}} sa {{m}} dk",
       "aria_one": "Bu hafta: {{time}} içinde {{words}} sözcük. Daha fazlasını göster.",
-      "aria_other": "Bu hafta: {{time}} içinde {{words}} sözcük. Daha fazlasını göster."
+      "aria_other": "Bu hafta: {{time}} içinde {{words}} sözcük. Daha fazlasını göster.",
+      "talkTime": "{{time}} konuşmada"
     },
     "search": "Söylediklerinizi arayın",
     "searchKey": "⌘F",

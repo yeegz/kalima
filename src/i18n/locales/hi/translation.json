@@ -264,6 +264,29 @@
       "practiceLanguage": "अभ्यास भाषा",
       "micHintAirPods": "AirPods को कनेक्ट होने में थोड़ा समय लग सकता है। अगर बार न हिले तो बिल्ट-इन माइक्रोफ़ोन आज़माएँ।"
     },
+    "tidy": {
+      "title": "आपके शब्दों को साफ़ करें?",
+      "yes": "साफ़ करें",
+      "yesDetail": "विराम चिह्न जुड़ें, फिलर शब्द हटें, और जिस ऐप में आप हैं उसके हिसाब से लिखा जाए",
+      "no": "सिर्फ़ मेरे शब्द",
+      "noDetail": "ठीक वैसे ही जैसे आप बोलते हैं",
+      "apple": "यह काम Apple Intelligence करता है, यहीं आपके Mac पर।"
+    },
+    "guide": {
+      "counter": "{{count}} में से {{step}}",
+      "next": "अगला",
+      "whereTitle": "Kalima आपकी जगह के हिसाब से लिखता है",
+      "switchTitle": "बोलते हुए शैली बदलें",
+      "keepTitle": "Kalima आपकी पसंद याद रखता है",
+      "pressNext": "अगली शैली के लिए <keys/> दबाएँ",
+      "pressMenu": "सभी देखने के लिए <keys/> दबाएँ",
+      "pressPick": "एक चुनने के लिए <keys/> दबाएँ",
+      "pressBack": "एक पीछे जाने के लिए <keys/> दबाएँ",
+      "gotIt": "बस इतना ही।",
+      "kept": "अब से {{app}} में {{style}} ही रहेगा",
+      "nextTime": "अगली बार {{app}} में",
+      "replay": "फिर से चलाएँ"
+    },
     "finish": {
       "title": "सब तैयार है।",
       "toTalk": "बोलने के लिए",
@@ -313,6 +336,8 @@
         "singleSummary": "{{language}} के लिए {{quality}}",
         "greatAll": "सभी {{count}} भाषाओं के लिए बढ़िया",
         "greatSome": "{{total}} में से {{great}} भाषाओं के लिए बढ़िया",
+        "alsoGreat": "इनमें भी बहुत अच्छा: {{languages}}",
+        "onDevice": "इस डिवाइस पर",
         "moreOptions": "और विकल्प",
         "byLanguage": "भाषा के अनुसार",
         "detection": "भाषा पहचान",
@@ -1119,9 +1144,14 @@
       "tidy": "साफ़ करें",
       "email": "ईमेल",
       "message": "संदेश",
-      "notes": "नोट्स"
+      "notes": "नोट्स",
+      "prompt": "प्रॉम्प्ट"
     },
-    "destination": "शब्द {{app}} में जाएँगे"
+    "destination": "शब्द {{app}} में जाएँगे",
+    "context": {
+      "label": "दोबारा लिखने के लिए क्या पढ़ा गया",
+      "draft": "अब तक आपका टेक्स्ट"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} शायद 1 शॉर्टकट को ब्लॉक कर रहा है",

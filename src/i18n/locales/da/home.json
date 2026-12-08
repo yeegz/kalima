@@ -28,7 +28,8 @@
       "hours": "{{h}} t",
       "hoursMinutes": "{{h}} t {{m}} min",
       "aria_one": "Denne uge: {{words}} ord på {{time}}. Vis mere.",
-      "aria_other": "Denne uge: {{words}} ord på {{time}}. Vis mere."
+      "aria_other": "Denne uge: {{words}} ord på {{time}}. Vis mere.",
+      "talkTime": "på {{time}} tale"
     },
     "search": "Søg i det, du har sagt",
     "searchKey": "⌘F",

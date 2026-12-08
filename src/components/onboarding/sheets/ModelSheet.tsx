@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getLanguage, languageName } from "@/lib/constants/languages";
-import { errorFor, type CatalogModel } from "@/lib/models/catalog";
+import {
+  alsoGreatAt,
+  errorFor,
+  speaksAll,
+  type CatalogModel,
+} from "@/lib/models/catalog";
 import { formatSize, ratingFor } from "@/lib/models/rating";
 import { G, Glyph, Meter } from "../icons";
 import type { Detection } from "../onboardingStore";
@@ -11,8 +16,12 @@ interface ModelSheetProps {
   languages: string[];
   models: ReturnType<typeof useOnboardingModels>;
   selectedId: string | null;
+  /** Models picked for one language only (code → catalog id). */
+  languageModels: Record<string, string>;
   detection: Detection;
   onSelectModel: (id: string) => void;
+  /** A model for this language alone; the others keep theirs. */
+  onSelectLanguageModel: (code: string, id: string) => void;
   onChangeDetection: (mode: Detection) => void;
   onClose: () => void;
 }
@@ -66,8 +75,10 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
   languages,
   models,
   selectedId,
+  languageModels,
   detection,
   onSelectModel,
+  onSelectLanguageModel,
   onChangeDetection,
   onClose,
 }) => {
@@ -121,7 +132,16 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
     return out;
   }, [models.picks, models.offered, models.infoFor]);
 
+  // Models already downloaded that know every language, besides the above.
+  const onDevice = models.offered.filter(
+    (m) =>
+      models.infoFor(m)?.is_downloaded &&
+      speaksAll(m, effectiveLangs) &&
+      !plans.some((p) => p.model.id === m.id),
+  );
+
   const activeId = selectedId ?? plans[0]?.model.id ?? null;
+  const recommendedId = plans[0]?.model.id ?? null;
 
   const modelSize = (m: CatalogModel) => {
     const mb = models.infoFor(m)?.size_mb;
@@ -129,11 +149,28 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
   };
 
   const modelMeta = (m: CatalogModel) => {
+    const info = models.infoFor(m);
     const parts = [
-      modelSize(m),
-      t(speedWordKey(models.infoFor(m)?.speed_score)),
+      info?.is_downloaded
+        ? t("onboarding.sheets.model.onDevice")
+        : modelSize(m),
+      t(speedWordKey(info?.speed_score)),
     ].filter(Boolean);
     return parts.join(" · ");
+  };
+
+  // Up to four more languages the model is very good at, then "+N".
+  const alsoFor = (m: CatalogModel) => {
+    const codes = alsoGreatAt(m, effectiveLangs);
+    if (!codes.length) return "";
+    const names = new Intl.ListFormat(ui, {
+      type: "unit",
+      style: "short",
+    }).format(codes.slice(0, 4).map((code) => languageName(code, ui)));
+    const rest = codes.length - 4;
+    return t("onboarding.sheets.model.alsoGreat", {
+      languages: rest > 0 ? `${names} +${rest.toLocaleString(ui)}` : names,
+    });
   };
 
   const summaryFor = (m: CatalogModel) => {
@@ -169,11 +206,14 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
         return true;
       })
       .sort((a, b) => {
+        // Kalima's pick first, then the fewest wrong words.
+        if (a.id === recommendedId) return -1;
+        if (b.id === recommendedId) return 1;
         const ea = errorFor(a, drillLang) ?? 999;
         const eb = errorFor(b, drillLang) ?? 999;
         return ea - eb;
       });
-  }, [drillLang, models.offered, search, showUntested]);
+  }, [drillLang, models.offered, search, showUntested, recommendedId]);
 
   return (
     <>
@@ -234,7 +274,8 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
                 ) : (
                   drillModels.map((m) => {
                     const r = ratingFor(errorFor(m, drillLang));
-                    const checked = m.id === activeId;
+                    const checked =
+                      m.id === (languageModels[drillLang] ?? activeId);
                     return (
                       <button
                         key={m.id}
@@ -243,7 +284,7 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
                         aria-checked={checked}
                         className="sheet-row"
                         onClick={() => {
-                          onSelectModel(m.id);
+                          onSelectLanguageModel(drillLang, m.id);
                           setDrillLang(null);
                         }}
                       >
@@ -329,6 +370,9 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
                       ) : (
                         <span className="plan-sum">{summaryFor(model)}</span>
                       )}
+                      {alsoFor(model) && (
+                        <span className="plan-also">{alsoFor(model)}</span>
+                      )}
                     </span>
                     <span className="plan-radio" aria-hidden="true">
                       <Glyph d={G.check} size={12} strokeWidth={2.2} />
@@ -337,6 +381,39 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
                 );
               })}
             </div>
+
+            {onDevice.length > 0 && (
+              <>
+                <div className="sheet-label">
+                  {t("onboarding.sheets.model.onDevice")}
+                </div>
+                <div className="sheet-list" role="radiogroup">
+                  {onDevice.map((m) => {
+                    const checked = m.id === activeId;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={checked}
+                        className="sheet-row"
+                        onClick={() => onSelectModel(m.id)}
+                      >
+                        <span className="sheet-main">
+                          <strong>{m.name}</strong>
+                          <span className="sub">{summaryFor(m)}</span>
+                        </span>
+                        {checked && (
+                          <span className="language-check" aria-hidden="true">
+                            <Glyph d={G.check} size={14} />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
 
             <div className="legend" aria-hidden="true">
               {LEGEND.map((item) => (
@@ -365,8 +442,9 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
                 <div className="sheet-list">
                   {effectiveLangs.map((code) => {
                     const activeModel =
-                      models.offered.find((m) => m.id === activeId) ??
-                      plans[0]?.model;
+                      models.offered.find(
+                        (m) => m.id === (languageModels[code] ?? activeId),
+                      ) ?? plans[0]?.model;
                     const r = activeModel
                       ? ratingFor(errorFor(activeModel, code))
                       : ratingFor(null);

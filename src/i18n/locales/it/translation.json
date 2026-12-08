@@ -264,6 +264,29 @@
       "practiceLanguage": "Lingua di prova",
       "micHintAirPods": "Gli AirPods possono impiegare un attimo a collegarsi. Prova il microfono integrato se la barra resta ferma."
     },
+    "tidy": {
+      "title": "Riordiniamo le tue parole?",
+      "yes": "Riordina",
+      "yesDetail": "Punteggiatura aggiunta, riempitivi tolti, scritto per l’app in cui sei",
+      "no": "Solo le mie parole",
+      "noDetail": "Esattamente come le dici",
+      "apple": "Ci pensa Apple Intelligence, qui sul tuo Mac."
+    },
+    "guide": {
+      "counter": "{{step}} di {{count}}",
+      "next": "Avanti",
+      "whereTitle": "Kalima scrive in base a dove ti trovi",
+      "switchTitle": "Cambia stile mentre parli",
+      "keepTitle": "Kalima ricorda la tua scelta",
+      "pressNext": "Premi <keys/> per lo stile successivo",
+      "pressMenu": "Premi <keys/> per vederli tutti",
+      "pressPick": "Premi <keys/> per sceglierne uno",
+      "pressBack": "Premi <keys/> per tornare indietro di uno",
+      "gotIt": "Tutto qui.",
+      "kept": "Da ora {{app}} usa sempre {{style}}",
+      "nextTime": "La prossima volta in {{app}}",
+      "replay": "Riproduci di nuovo"
+    },
     "finish": {
       "title": "Tutto pronto.",
       "toTalk": "Per parlare",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} per {{language}}",
         "greatAll": "Ottimo per tutte le {{count}} lingue",
         "greatSome": "Ottimo per {{great}} lingue su {{total}}",
+        "alsoGreat": "Molto buono anche in {{languages}}",
+        "onDevice": "Su questo dispositivo",
         "moreOptions": "Altre opzioni",
         "byLanguage": "Per lingua",
         "detection": "Rilevamento della lingua",
@@ -1119,9 +1144,14 @@
       "tidy": "Riordina",
       "email": "Email",
       "message": "Messaggio",
-      "notes": "Note"
+      "notes": "Note",
+      "prompt": "Prompt"
     },
-    "destination": "Le parole vanno in {{app}}"
+    "destination": "Le parole vanno in {{app}}",
+    "context": {
+      "label": "Cosa legge la riscrittura",
+      "draft": "Il tuo testo finora"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} potrebbe bloccare 1 scorciatoia",

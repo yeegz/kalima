@@ -60,6 +60,8 @@
       "removeConfirm": "削除",
       "cancel": "キャンセル",
       "yourLanguages": "お使いの言語",
+      "alsoGreat": "ほかにもとても良い言語",
+      "greatIn": "とても良い言語",
       "doesNotKnow": "この言語には対応していません",
       "notMeasuredLanguage": "この言語ではまだ計測されていません",
       "wrongWords": "100語中 {{n}} 語の誤り",

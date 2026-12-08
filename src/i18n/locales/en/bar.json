@@ -1,1 +1,10 @@
-{ "overlay": { "rest": { "label": "Hold {{keys}} to dictate" } } }
+{
+  "overlay": {
+    "rest": {
+      "label": "Hold {{keys}} to dictate"
+    },
+    "style": {
+      "switch": "Switch style"
+    }
+  }
+}

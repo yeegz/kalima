@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "Dikte etmek için {{keys}} tuşunu basılı tutun"
+    },
+    "style": {
+      "switch": "Stili değiştir"
     }
   }
 }

@@ -264,6 +264,29 @@
       "practiceLanguage": "Idioma do treino",
       "micHintAirPods": "Os AirPods podem levar um instante para conectar. Tente o microfone integrado se a barra continuar parada."
     },
+    "tidy": {
+      "title": "Arrumar suas palavras?",
+      "yes": "Arrumar",
+      "yesDetail": "Pontuação no lugar, sem vícios de linguagem, escrito para o app em que você está",
+      "no": "Só as minhas palavras",
+      "noDetail": "Exatamente como você diz",
+      "apple": "Apple Intelligence faz isso aqui no seu Mac."
+    },
+    "guide": {
+      "counter": "{{step}} de {{count}}",
+      "next": "Próximo",
+      "whereTitle": "O Kalima escreve de acordo com onde você está",
+      "switchTitle": "Troque de estilo enquanto fala",
+      "keepTitle": "O Kalima lembra a sua escolha",
+      "pressNext": "Pressione <keys/> para o próximo estilo",
+      "pressMenu": "Pressione <keys/> para ver todos",
+      "pressPick": "Pressione <keys/> para escolher um",
+      "pressBack": "Pressione <keys/> para voltar um",
+      "gotIt": "É só isso.",
+      "kept": "{{app}} fica com {{style}} a partir de agora",
+      "nextTime": "Da próxima vez em {{app}}",
+      "replay": "Reproduzir de novo"
+    },
     "finish": {
       "title": "Tudo pronto.",
       "toTalk": "Para falar",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} para {{language}}",
         "greatAll": "Ótimo para todos os {{count}} idiomas",
         "greatSome": "Ótimo para {{great}} de {{total}} idiomas",
+        "alsoGreat": "Também muito bom em {{languages}}",
+        "onDevice": "Neste dispositivo",
         "moreOptions": "Mais opções",
         "byLanguage": "Por idioma",
         "detection": "Detecção de idioma",
@@ -1119,9 +1144,14 @@
       "tidy": "Arrumar",
       "email": "E-mail",
       "message": "Mensagem",
-      "notes": "Notas"
+      "notes": "Notas",
+      "prompt": "Prompt"
     },
-    "destination": "As palavras vão para {{app}}"
+    "destination": "As palavras vão para {{app}}",
+    "context": {
+      "label": "O que a reescrita lê",
+      "draft": "O seu texto até agora"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} pode estar bloqueando 1 atalho",

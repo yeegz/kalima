@@ -264,6 +264,29 @@
       "practiceLanguage": "Bahasa latihan",
       "micHintAirPods": "AirPods mungkin butuh sesaat untuk tersambung. Coba mikrofon bawaan jika bilah tetap diam."
     },
+    "tidy": {
+      "title": "Rapikan kata-kata Anda?",
+      "yes": "Rapikan",
+      "yesDetail": "Tanda baca ditambahkan, kata pengisi dihapus, ditulis sesuai aplikasi yang Anda pakai",
+      "no": "Kata-kata saya saja",
+      "noDetail": "Persis seperti yang Anda ucapkan",
+      "apple": "Apple Intelligence yang mengerjakannya, langsung di Mac Anda."
+    },
+    "guide": {
+      "counter": "{{step}} dari {{count}}",
+      "next": "Berikutnya",
+      "whereTitle": "Kalima menulis sesuai tempat Anda berada",
+      "switchTitle": "Ganti gaya sambil bicara",
+      "keepTitle": "Kalima mengingat pilihan Anda",
+      "pressNext": "Tekan <keys/> untuk gaya berikutnya",
+      "pressMenu": "Tekan <keys/> untuk melihat semuanya",
+      "pressPick": "Tekan <keys/> untuk memilih satu",
+      "pressBack": "Tekan <keys/> untuk mundur satu",
+      "gotIt": "Begitu saja.",
+      "kept": "{{app}} kini selalu memakai {{style}}",
+      "nextTime": "Lain kali di {{app}}",
+      "replay": "Putar lagi"
+    },
     "finish": {
       "title": "Semua siap.",
       "toTalk": "Untuk bicara",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} untuk {{language}}",
         "greatAll": "Bagus untuk semua {{count}} bahasa",
         "greatSome": "Bagus untuk {{great}} dari {{total}} bahasa",
+        "alsoGreat": "Juga sangat baik untuk {{languages}}",
+        "onDevice": "Di perangkat ini",
         "moreOptions": "Opsi lainnya",
         "byLanguage": "Per bahasa",
         "detection": "Deteksi bahasa",
@@ -1119,9 +1144,14 @@
       "tidy": "Rapikan",
       "email": "Email",
       "message": "Pesan",
-      "notes": "Catatan"
+      "notes": "Catatan",
+      "prompt": "Prompt"
     },
-    "destination": "Kata-kata masuk ke {{app}}"
+    "destination": "Kata-kata masuk ke {{app}}",
+    "context": {
+      "label": "Yang dibaca penulisan ulang",
+      "draft": "Teks Anda sejauh ini"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} mungkin memblokir 1 pintasan",

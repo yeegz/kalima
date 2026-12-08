@@ -60,6 +60,8 @@
       "removeConfirm": "احذف",
       "cancel": "إلغاء",
       "yourLanguages": "لغاتك",
+      "alsoGreat": "ممتاز أيضًا في",
+      "greatIn": "ممتاز في",
       "doesNotKnow": "لا يعرف هذه اللغة",
       "notMeasuredLanguage": "لم يُقس بهذه اللغة بعد",
       "wrongWords": "{{n}} كلمة خاطئة من 100",

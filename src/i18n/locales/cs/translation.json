@@ -264,6 +264,29 @@
       "practiceLanguage": "Jazyk cvičení",
       "micHintAirPods": "Připojení AirPods může chvíli trvat. Pokud se pruh nehýbe, zkuste vestavěný mikrofon."
     },
+    "tidy": {
+      "title": "Uklidit vaše slova?",
+      "yes": "Uklidit",
+      "yesDetail": "Doplněná interpunkce, bez vaty, psáno pro aplikaci, ve které jste",
+      "no": "Jen moje slova",
+      "noDetail": "Přesně tak, jak je říkáte",
+      "apple": "Postará se o to Apple Intelligence, přímo na vašem Macu."
+    },
+    "guide": {
+      "counter": "{{step}} z {{count}}",
+      "next": "Další",
+      "whereTitle": "Kalima píše podle toho, kde jste",
+      "switchTitle": "Přepínejte styly během mluvení",
+      "keepTitle": "Kalima si pamatuje vaši volbu",
+      "pressNext": "Stiskněte <keys/> pro další styl",
+      "pressMenu": "Stiskněte <keys/> a uvidíte všechny",
+      "pressPick": "Stiskněte <keys/> a jeden vyberte",
+      "pressBack": "Stiskněte <keys/> pro návrat o jeden zpět",
+      "gotIt": "To je celé.",
+      "kept": "{{app}} od teď používá styl {{style}}",
+      "nextTime": "Příště v aplikaci {{app}}",
+      "replay": "Přehrát znovu"
+    },
     "finish": {
       "title": "Hotovo, můžete začít.",
       "toTalk": "Pro mluvení",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} pro jazyk {{language}}",
         "greatAll": "Skvělý pro všech {{count}} jazyků",
         "greatSome": "Skvělý pro {{great}} z {{total}} jazyků",
+        "alsoGreat": "Velmi dobrý také: {{languages}}",
+        "onDevice": "V tomto zařízení",
         "moreOptions": "Další možnosti",
         "byLanguage": "Podle jazyka",
         "detection": "Rozpoznání jazyka",
@@ -1119,9 +1144,14 @@
       "tidy": "Uklidit",
       "email": "E-mail",
       "message": "Zpráva",
-      "notes": "Poznámky"
+      "notes": "Poznámky",
+      "prompt": "Zadání"
     },
-    "destination": "Slova jdou do {{app}}"
+    "destination": "Slova jdou do {{app}}",
+    "context": {
+      "label": "Co přepis čte",
+      "draft": "Váš dosavadní text"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} může blokovat 1 zkratku",

@@ -28,7 +28,8 @@
       "hours": "{{h}} tim",
       "hoursMinutes": "{{h}} tim {{m}} min",
       "aria_one": "Den här veckan: {{words}} ord på {{time}}. Visa mer.",
-      "aria_other": "Den här veckan: {{words}} ord på {{time}}. Visa mer."
+      "aria_other": "Den här veckan: {{words}} ord på {{time}}. Visa mer.",
+      "talkTime": "under {{time}} tal"
     },
     "search": "Sök i det du sa",
     "searchKey": "⌘F",

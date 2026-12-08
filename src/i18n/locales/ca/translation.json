@@ -264,6 +264,29 @@
       "practiceLanguage": "Idioma de pràctica",
       "micHintAirPods": "Els AirPods poden trigar un moment a connectar-se. Prova el micròfon integrat si la barra no es mou."
     },
+    "tidy": {
+      "title": "Endrecem les teves paraules?",
+      "yes": "Endreça",
+      "yesDetail": "Amb puntuació, sense falques i escrit per a l’app on ets",
+      "no": "Només les meves paraules",
+      "noDetail": "Tal com les dius",
+      "apple": "Ho fa Apple Intelligence, aquí al teu Mac."
+    },
+    "guide": {
+      "counter": "{{step}} de {{count}}",
+      "next": "Següent",
+      "whereTitle": "Kalima escriu segons on ets",
+      "switchTitle": "Canvia d’estil mentre parles",
+      "keepTitle": "Kalima recorda la teva tria",
+      "pressNext": "Prem <keys/> per a l’estil següent",
+      "pressMenu": "Prem <keys/> per veure’ls tots",
+      "pressPick": "Prem <keys/> per triar-ne un",
+      "pressBack": "Prem <keys/> per tornar-ne un enrere",
+      "gotIt": "Això és tot.",
+      "kept": "{{app}} es queda amb {{style}} a partir d’ara",
+      "nextTime": "La propera vegada a {{app}}",
+      "replay": "Torna-ho a reproduir"
+    },
     "finish": {
       "title": "Ja està.",
       "toTalk": "Per parlar",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} en {{language}}",
         "greatAll": "Genial per a tots {{count}} idiomes",
         "greatSome": "Genial per a {{great}} de {{total}} idiomes",
+        "alsoGreat": "També molt bo en {{languages}}",
+        "onDevice": "En aquest dispositiu",
         "moreOptions": "Més opcions",
         "byLanguage": "Per idioma",
         "detection": "Detecció d'idioma",
@@ -1119,9 +1144,14 @@
       "tidy": "Endreça",
       "email": "Correu",
       "message": "Missatge",
-      "notes": "Notes"
+      "notes": "Notes",
+      "prompt": "Petició"
     },
-    "destination": "Les paraules van a {{app}}"
+    "destination": "Les paraules van a {{app}}",
+    "context": {
+      "label": "El que llegeix la reescriptura",
+      "draft": "El teu text fins ara"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} pot estar blocant 1 drecera",

@@ -97,7 +97,22 @@ fn modifiers_down() -> bool {
     unsafe { CGEventSourceFlagsState(1) & MASK != 0 }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+fn modifiers_down() -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        GetAsyncKeyState, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT,
+    };
+    // The high bit is set while the key is down. Without this wait, Paste the
+    // last dictation would send Ctrl+Alt+V (Paste Special in Office).
+    [VK_CONTROL, VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN]
+        .iter()
+        .any(|vk| {
+            let state = unsafe { GetAsyncKeyState(vk.0 as i32) };
+            (state as u16) & 0x8000 != 0
+        })
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 fn modifiers_down() -> bool {
     false
 }

@@ -53,14 +53,17 @@ const SLOW_MODEL_LOAD_MS = 2000;
 const OVERLAY_FADE_MS = 300;
 
 // The window sizes `overlay.rs` gives each form; the style menu adds to them.
-const COMPACT = { w: 320, h: 84 };
-const LIVE = { w: 400, h: 176 };
+const COMPACT = { w: 360, h: 96 };
+const LIVE = { w: 400, h: 188 };
 const MENU_ROW = 30;
-const MENU_CHROME = 10 + 8; // the menu's padding and its gap to the chips
+// The menu's padding, its gap to the chips, and the switch-keys line.
+const MENU_CHROME = 10 + 8 + 27;
 
 /** The pill's built-in styles, named in the app's language. */
 /** The app the words go to: `frontmost::Destination` in Rust (an event payload). */
 type Destination = { name: string; icon_png: number[] | null };
+/** What the rewrite reads on screen: `screen_context::ContextChip` in Rust. */
+type ContextChip = { title: string | null; draft: boolean };
 
 /** Notices whose text was left on the clipboard: they show the paste keys. */
 const COPIED_NOTICES = new Set<string>(["PasteFailed", "PasteBlockedElevated"]);
@@ -69,6 +72,7 @@ const KALIMA_STYLE_IDS = [
   "kalima_style_email",
   "kalima_style_message",
   "kalima_style_notes",
+  "kalima_style_prompt",
 ];
 
 const STYLE_NAMES: Record<string, string> = {
@@ -76,6 +80,22 @@ const STYLE_NAMES: Record<string, string> = {
   kalima_style_email: "overlay.style.email",
   kalima_style_message: "overlay.style.message",
   kalima_style_notes: "overlay.style.notes",
+  kalima_style_prompt: "overlay.style.prompt",
+};
+
+/**
+ * The pill row a built-in style belongs to, so the menu checks it (and ⌘→
+ * steps from it) when the app's own style opens the take.
+ */
+const pillRowFor = (id: string | null): string | null => {
+  if (!id?.startsWith("kalima_") || id.startsWith("kalima_style_")) return id;
+  if (id.endsWith("_just_my_words")) return null;
+  if (id === "kalima_ai_prompt") return "kalima_style_prompt";
+  if (id === "kalima_other_list") return "kalima_style_notes";
+  if (id.startsWith("kalima_email_")) return "kalima_style_email";
+  if (id.startsWith("kalima_personal_") || id.startsWith("kalima_work_"))
+    return "kalima_style_message";
+  return "default_improve_transcriptions";
 };
 
 type Style = { id: string | null; name: string };
@@ -110,9 +130,13 @@ const RecordingOverlay: React.FC = () => {
     icon: string | null;
   } | null>(null);
   const iconUrlRef = useRef<string | null>(null);
+  const [context, setContext] = useState<ContextChip | null>(null);
   const [prompts, setPrompts] = useState<LLMPrompt[]>([]);
   const [styleId, setStyleId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The style list and pick, for the ⌘→ / ⌘← keys (listeners outlive renders).
+  const styleIdsRef = useRef<(string | null)[]>([]);
+  const styleIdRef = useRef<string | null>(null);
   // "Keep the bar on screen": the handle stays docked between takes, and
   // grows on hover; a click starts a hands-free take.
   const [resting, setResting] = useState(false);
@@ -155,6 +179,13 @@ const RecordingOverlay: React.FC = () => {
         }),
       );
 
+      // The window and draft the rewrite reads (on-device tidy-up only).
+      add(
+        await listen<ContextChip | null>("overlay-context", (event) =>
+          setContext(event.payload ?? null),
+        ),
+      );
+
       // The initial style for the destination app, and any in-take shortcut pick.
       add(
         await listen<string | null>("overlay-style", (event) => {
@@ -162,6 +193,23 @@ const RecordingOverlay: React.FC = () => {
           setMenuOpen(false);
         }),
       );
+
+      // ⌘→ / ⌘←: the next or previous style; the menu stays as it is, so
+      // its check can be watched moving.
+      add(
+        await listen<number>("overlay-style-step", (event) => {
+          const ids = styleIdsRef.current;
+          if (!ids.length) return;
+          const at = Math.max(0, ids.indexOf(styleIdRef.current));
+          const next = ids[(at + event.payload + ids.length) % ids.length];
+          styleIdRef.current = next;
+          setStyleId(next);
+          commands.setWritingStyle(next);
+        }),
+      );
+
+      // ⌘/: open or close the style menu.
+      add(await listen("overlay-style-menu", () => setMenuOpen((o) => !o)));
 
       add(
         await listen("show-overlay", async (event) => {
@@ -334,12 +382,18 @@ const RecordingOverlay: React.FC = () => {
       name: STYLE_NAMES[p.id] ? t(STYLE_NAMES[p.id]) : p.name,
     })),
   ];
-  const styleIndex = styles.findIndex((style) => style.id === styleId);
-  const styleName = styleId?.startsWith("kalima_")
-    ? t(`styles.names.${styleId.slice("kalima_".length)}`, {
-        defaultValue: styles[0].name,
-      })
-    : styles[0].name;
+  const rowId = pillRowFor(styleId);
+  const styleIndex = styles.findIndex((style) => style.id === rowId);
+  styleIdsRef.current = styles.map((style) => style.id);
+  styleIdRef.current = rowId;
+  // A pill row by its own name; a built-in style (the app's) by the Styles name.
+  const styleName =
+    styles.find((style) => style.id === styleId)?.name ??
+    (styleId?.startsWith("kalima_")
+      ? t(`styles.names.${styleId.slice("kalima_".length)}`, {
+          defaultValue: styles[0].name,
+        })
+      : styles[0].name);
 
   // The window grows for the menu and back, on the pill's edge.
   useEffect(() => {
@@ -417,11 +471,19 @@ const RecordingOverlay: React.FC = () => {
               className="kp-menu-item"
               onClick={() => pickStyle(s.id)}
             >
-              <span className="kp-key">{i < 4 ? "⌘" + i : ""}</span>
+              <span className="kp-key">
+                {os === "macos" && i < 5 ? "⌘" + i : ""}
+              </span>
               <span className="kp-menu-name">{s.name}</span>
               <Check className="kp-check" size={13} aria-hidden="true" />
             </button>
           ))}
+          <div className="kp-menu-foot" aria-hidden="true">
+            <span className="kp-key">
+              {os === "macos" ? "⌘← ⌘→" : "Alt+← Alt+→"}
+            </span>
+            {t("overlay.style.switch")}
+          </div>
         </div>
       )}
 
@@ -491,12 +553,16 @@ const RecordingOverlay: React.FC = () => {
               className="kp-chip kp-style"
               aria-expanded={menuOpen}
               aria-label={t("overlay.style.label")}
+              title={`${t("overlay.style.label")} (${os === "macos" ? "⌘/" : "Alt+/"})`}
               onClick={() => setMenuOpen((o) => !o)}
             >
-              {styleIndex >= 0 && styleIndex < 4 && (
-                <span className="kp-key">{"⌘" + styleIndex}</span>
-              )}
-              <span>{styles[styleIndex]?.name ?? styleName}</span>
+              {os === "macos" &&
+                rowId === styleId &&
+                styleIndex >= 0 &&
+                styleIndex < 5 && (
+                  <span className="kp-key">{"⌘" + styleIndex}</span>
+                )}
+              <span>{styleName}</span>
               <svg
                 width="10"
                 height="10"
@@ -513,6 +579,33 @@ const RecordingOverlay: React.FC = () => {
                 />
               </svg>
             </button>
+            {context && styleId !== null && (
+              <div
+                className="kp-chip kp-context"
+                title={t("overlay.context.label")}
+                aria-label={`${t("overlay.context.label")}: ${
+                  context.title ?? t("overlay.context.draft")
+                }`}
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="kp-context-text" dir="auto">
+                  {context.title ?? t("overlay.context.draft")}
+                </span>
+              </div>
+            )}
           </div>
           {docked ? (
             <button

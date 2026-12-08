@@ -264,6 +264,29 @@
       "practiceLanguage": "Gyakorlási nyelv",
       "micHintAirPods": "Az AirPods csatlakozása eltarthat egy pillanatig. Próbálja a beépített mikrofont, ha a sáv nem mozdul."
     },
+    "tidy": {
+      "title": "Rendbe tegyük a szavait?",
+      "yes": "Rendbetétel",
+      "yesDetail": "Írásjelek be, töltelékszavak ki, az éppen használt alkalmazáshoz igazítva",
+      "no": "Csak a szavaim",
+      "noDetail": "Pontosan úgy, ahogy mondja",
+      "apple": "Ezt az Apple Intelligence végzi, itt, a Mac gépén."
+    },
+    "guide": {
+      "counter": "{{step}}/{{count}}",
+      "next": "Tovább",
+      "whereTitle": "A Kalima ahhoz igazodik, ahol éppen van",
+      "switchTitle": "Váltson stílust beszéd közben",
+      "keepTitle": "A Kalima megjegyzi a választását",
+      "pressNext": "A következő stílushoz nyomja meg: <keys/>",
+      "pressMenu": "Az összes megtekintéséhez nyomja meg: <keys/>",
+      "pressPick": "A kiválasztáshoz nyomja meg: <keys/>",
+      "pressBack": "A visszalépéshez nyomja meg: <keys/>",
+      "gotIt": "Ennyi az egész.",
+      "kept": "{{app}} mostantól ezt használja: {{style}}",
+      "nextTime": "Legközelebb itt: {{app}}",
+      "replay": "Lejátszás újra"
+    },
     "finish": {
       "title": "Minden kész.",
       "toTalk": "Beszédhez",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} ({{language}})",
         "greatAll": "Kiváló mind a(z) {{count}} nyelven",
         "greatSome": "Kiváló {{great}} nyelven a(z) {{total}}-ból",
+        "alsoGreat": "Ezekben is nagyon jó: {{languages}}",
+        "onDevice": "Ezen az eszközön",
         "moreOptions": "További beállítások",
         "byLanguage": "Nyelvenként",
         "detection": "Nyelvfelismerés",
@@ -1119,9 +1144,14 @@
       "tidy": "Rendbetétel",
       "email": "E-mail",
       "message": "Üzenet",
-      "notes": "Jegyzetek"
+      "notes": "Jegyzetek",
+      "prompt": "Prompt"
     },
-    "destination": "A szavak ide kerülnek: {{app}}"
+    "destination": "A szavak ide kerülnek: {{app}}",
+    "context": {
+      "label": "Amit az átírás figyelembe vesz",
+      "draft": "Az eddigi szöveged"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 1 billentyűparancsot blokkolhat",

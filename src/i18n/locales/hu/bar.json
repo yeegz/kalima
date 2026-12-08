@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "Tartsd nyomva a(z) {{keys}} billentyűt diktáláshoz"
+    },
+    "style": {
+      "switch": "Stílus váltása"
     }
   }
 }

@@ -28,7 +28,8 @@
       "hours": "{{h}} j",
       "hoursMinutes": "{{h}} j {{m}} mnt",
       "aria_one": "Minggu ini: {{words}} kata dalam {{time}}. Tampilkan lebih banyak.",
-      "aria_other": "Minggu ini: {{words}} kata dalam {{time}}. Tampilkan lebih banyak."
+      "aria_other": "Minggu ini: {{words}} kata dalam {{time}}. Tampilkan lebih banyak.",
+      "talkTime": "dalam {{time}} berbicara"
     },
     "search": "Cari yang Anda ucapkan",
     "searchKey": "⌘F",

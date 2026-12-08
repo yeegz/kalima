@@ -28,7 +28,8 @@
       "hours": "{{h}} ó",
       "hoursMinutes": "{{h}} ó {{m}} p",
       "aria_one": "Ezen a héten: {{words}} szó {{time}} alatt. Több megjelenítése.",
-      "aria_other": "Ezen a héten: {{words}} szó {{time}} alatt. Több megjelenítése."
+      "aria_other": "Ezen a héten: {{words}} szó {{time}} alatt. Több megjelenítése.",
+      "talkTime": "{{time}} beszéd alatt"
     },
     "search": "Keresés abban, amit mondott",
     "searchKey": "⌘F",

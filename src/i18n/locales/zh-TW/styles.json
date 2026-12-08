@@ -5,6 +5,7 @@
       "personal": "私人訊息",
       "work": "工作訊息",
       "email": "郵件",
+      "ai": "AI 與程式碼",
       "other": "其他一切"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "正式",
       "email_friendly": "親切",
       "email_short": "簡短",
+      "ai_prompt": "清楚的提示詞",
+      "ai_clean": "整潔",
+      "ai_just_my_words": "原話",
       "other_clean": "整潔",
       "other_list": "清單",
       "other_just_my_words": "原話"
@@ -31,6 +35,9 @@
       "email_formal": "Sara 你好：\n\n我看過草稿了。我們能把發布改到週四嗎？\n\n謝謝，\nYousof",
       "email_friendly": "Sara 你好！\n\n草稿看了。發布改到週四可以嗎？\n\nYousof",
       "email_short": "Sara，發布改到週四？Y",
+      "ai_prompt": "找出 `auth.ts` 中登入測試失敗的原因並修正。\n- 我懷疑權杖太早過期",
+      "ai_clean": "你可以看看為什麼 `auth.ts` 裡的登入測試失敗了嗎？我覺得權杖太早過期了。",
+      "ai_just_my_words": "呃你可以看看為什麼 auth 點 ts 裡的登入測試失敗了嗎我覺得權杖太早過期了",
       "other_clean": "明天：打電話給銀行，訂去開羅的航班，續約網域。",
       "other_list": "明天：\n- 打電話給銀行\n- 訂去開羅的航班\n- 續約網域",
       "other_just_my_words": "明天 打電話給銀行 訂去開羅的航班 續約網域"

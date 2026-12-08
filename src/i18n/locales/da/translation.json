@@ -264,6 +264,29 @@
       "practiceLanguage": "Øvesprog",
       "micHintAirPods": "AirPods kan være et øjeblik om at forbinde. Prøv den indbyggede mikrofon, hvis bjælken står stille."
     },
+    "tidy": {
+      "title": "Skal dine ord ryddes op?",
+      "yes": "Ryd op",
+      "yesDetail": "Tegnsætning på, fyldord væk, skrevet til den app, du er i",
+      "no": "Kun mine ord",
+      "noDetail": "Præcis som du siger dem",
+      "apple": "Apple Intelligence klarer det, her på din Mac."
+    },
+    "guide": {
+      "counter": "{{step}} af {{count}}",
+      "next": "Næste",
+      "whereTitle": "Kalima skriver til der, hvor du er",
+      "switchTitle": "Skift stil, mens du taler",
+      "keepTitle": "Kalima husker dit valg",
+      "pressNext": "Tryk på <keys/> for næste stil",
+      "pressMenu": "Tryk på <keys/> for at se dem alle",
+      "pressPick": "Tryk på <keys/> for at vælge en",
+      "pressBack": "Tryk på <keys/> for at gå én tilbage",
+      "gotIt": "Det var det hele.",
+      "kept": "{{app}} bruger {{style}} fra nu af",
+      "nextTime": "Næste gang i {{app}}",
+      "replay": "Afspil igen"
+    },
     "finish": {
       "title": "Du er klar.",
       "toTalk": "For at tale",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} til {{language}}",
         "greatAll": "Fremragende til alle {{count}} sprog",
         "greatSome": "Fremragende til {{great}} af {{total}} sprog",
+        "alsoGreat": "Også meget god til {{languages}}",
+        "onDevice": "På denne enhed",
         "moreOptions": "Flere muligheder",
         "byLanguage": "Efter sprog",
         "detection": "Sproggenkendelse",
@@ -1119,9 +1144,14 @@
       "tidy": "Ryd op",
       "email": "E-mail",
       "message": "Besked",
-      "notes": "Noter"
+      "notes": "Noter",
+      "prompt": "Prompt"
     },
-    "destination": "Ordene går til {{app}}"
+    "destination": "Ordene går til {{app}}",
+    "context": {
+      "label": "Det, omskrivningen læser",
+      "draft": "Din tekst indtil nu"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} blokerer muligvis 1 genvej",

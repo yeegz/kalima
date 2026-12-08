@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "按住 {{keys}} 听写"
+    },
+    "style": {
+      "switch": "切换风格"
     }
   }
 }

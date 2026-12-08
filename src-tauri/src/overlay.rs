@@ -396,9 +396,12 @@ fn place_windows_overlay(
     let monitor = get_monitor_with_cursor(app_handle)
         .ok_or_else(|| "failed to determine the monitor containing the cursor".to_string())?;
     let text_scale = windows_text_scale_factor();
+    // The work area, not the whole screen: the pill sits above the taskbar
+    // wherever it is and however tall.
+    let work = monitor.work_area();
     let (x, y, width, height) = windows_overlay_bounds(
-        *monitor.position(),
-        *monitor.size(),
+        work.position,
+        work.size,
         monitor.scale_factor(),
         text_scale,
         logical_width,
@@ -663,7 +666,11 @@ fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str) {
 
         // A take starting: say where its words will land (the destination chip).
         if state == "recording" || state == "streaming" {
-            let _ = overlay_window.emit("overlay-destination", crate::frontmost::frontmost());
+            let _ = overlay_window.emit(
+                "overlay-destination",
+                crate::frontmost::destination(overlay_window.app_handle()),
+            );
+            crate::screen_context::emit_chip(overlay_window.app_handle());
         }
         if state == "rest" {
             let _ = overlay_window.emit("overlay-rest", ());
@@ -894,9 +901,9 @@ pub fn hide_recording_overlay(app_handle: &AppHandle) {
 }
 
 /// How long the pill takes after a paste: it folds into the handle (130 ms),
-/// rests (1.8 s) and fades (120 ms), as on the board. Kept in step with
+/// rests (1.8 s) and fades (260 ms, `FADE_MS`). Kept in step with
 /// `KalimaBar.tsx`.
-const OVERLAY_SETTLE_MS: u64 = 130 + 1800 + 120 + 40;
+const OVERLAY_SETTLE_MS: u64 = 130 + 1800 + 260 + 40;
 const OVERLAY_FADE_MS: u64 = 160;
 
 /// The take landed: the pill folds into its handle, rests and fades, and the

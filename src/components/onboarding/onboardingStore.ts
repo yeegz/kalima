@@ -6,12 +6,14 @@ import {
   type ChineseScriptChoice,
 } from "@/lib/utils/languageSuggestions";
 
-/** The board's five steps; the model and the languages are sheets over Welcome. */
+/** The flow's steps; the model and the languages are sheets over Welcome. */
 export type OnboardingStep =
   | "welcome"
   | "permissions"
   | "shortcut"
   | "try"
+  | "tidy"
+  | "guide"
   | "done";
 
 export const STEP_ORDER: OnboardingStep[] = [
@@ -19,6 +21,8 @@ export const STEP_ORDER: OnboardingStep[] = [
   "permissions",
   "shortcut",
   "try",
+  "tidy",
+  "guide",
   "done",
 ];
 
@@ -48,6 +52,8 @@ interface Persisted {
   modelId: string | null;
   /** A model picked from the full list: it stays on Model as a fourth row. */
   extraModelId: string | null;
+  /** A model for one language only (code → catalog id); the rest use modelId. */
+  languageModels: Record<string, string>;
   /** The model being downloaded, or already on disk (catalog id). */
   downloadId: string | null;
   /** Back after the Accessibility relaunch: Permissions says so. */
@@ -63,6 +69,8 @@ interface Persisted {
   detection: Detection;
   /** The download was paused on purpose (its partial file stays). */
   downloadPaused: boolean;
+  /** "Tidy up my words": their answer, or null before they give one. */
+  tidy: boolean | null;
 }
 
 interface OnboardingState extends Persisted {
@@ -85,6 +93,7 @@ const fresh = (): Persisted => ({
   script: suggestedScript(),
   modelId: null,
   extraModelId: null,
+  languageModels: {},
   downloadId: null,
   welcomeBack: false,
   lessons: { hold: false, tap: false },
@@ -93,6 +102,7 @@ const fresh = (): Persisted => ({
   speak: {},
   detection: "auto",
   downloadPaused: false,
+  tidy: null,
 });
 
 const isStringList = (v: unknown): v is string[] =>
@@ -124,6 +134,14 @@ const load = (): Persisted => {
       script: pick("script", (v) => CHINESE_SCRIPTS.some((c) => c.id === v)),
       modelId: pick("modelId", isId),
       extraModelId: pick("extraModelId", isId),
+      languageModels: pick(
+        "languageModels",
+        (v) =>
+          !!v &&
+          typeof v === "object" &&
+          !Array.isArray(v) &&
+          Object.values(v).every((x) => typeof x === "string"),
+      ),
       downloadId: pick("downloadId", isId),
       welcomeBack,
       returnTo: pick(
@@ -141,6 +159,7 @@ const load = (): Persisted => {
       ),
       detection: pick("detection", (v) => v === "auto" || v === "manual"),
       downloadPaused: pick("downloadPaused", isBool),
+      tidy: pick("tidy", (v) => v === null || isBool(v)),
       lessons: pick(
         "lessons",
         (v) =>
@@ -163,6 +182,7 @@ const save = (state: OnboardingState) => {
     script: state.script,
     modelId: state.modelId,
     extraModelId: state.extraModelId,
+    languageModels: state.languageModels,
     downloadId: state.downloadId,
     welcomeBack: state.welcomeBack,
     lessons: state.lessons,
@@ -171,6 +191,7 @@ const save = (state: OnboardingState) => {
     speak: state.speak,
     detection: state.detection,
     downloadPaused: state.downloadPaused,
+    tidy: state.tidy,
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));

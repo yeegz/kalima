@@ -264,6 +264,29 @@
       "practiceLanguage": "練習する言語",
       "micHintAirPods": "AirPods は接続に少し時間がかかることがあります。バーが動かない場合は内蔵マイクをお試しください。"
     },
+    "tidy": {
+      "title": "言葉を整えますか？",
+      "yes": "整える",
+      "yesDetail": "句読点を入れ、言いよどみを除き、使っているアプリに合わせて書きます",
+      "no": "話したとおり",
+      "noDetail": "話した言葉をそのままに",
+      "apple": "この Mac 上で Apple Intelligence が処理します。"
+    },
+    "guide": {
+      "counter": "{{step}} / {{count}}",
+      "next": "次へ",
+      "whereTitle": "Kalima は今いる場所に合わせて書きます",
+      "switchTitle": "話しながら文体を切り替え",
+      "keepTitle": "Kalima は選んだ文体を覚えます",
+      "pressNext": "<keys/> で次の文体へ",
+      "pressMenu": "<keys/> ですべて表示",
+      "pressPick": "<keys/> で選択",
+      "pressBack": "<keys/> で一つ前に戻る",
+      "gotIt": "これだけです。",
+      "kept": "{{app}} では今後 {{style}} を使います",
+      "nextTime": "次回 {{app}} で",
+      "replay": "もう一度再生"
+    },
     "finish": {
       "title": "準備ができました。",
       "toTalk": "話すには",
@@ -313,6 +336,8 @@
         "singleSummary": "{{language}}に{{quality}}",
         "greatAll": "すべての {{count}} 言語で優秀",
         "greatSome": "{{total}} 言語中 {{great}} 言語で優秀",
+        "alsoGreat": "ほかにもとても良い：{{languages}}",
+        "onDevice": "このデバイス上",
         "moreOptions": "詳細オプション",
         "byLanguage": "言語別",
         "detection": "言語の検出",
@@ -1119,9 +1144,14 @@
       "tidy": "整える",
       "email": "メール",
       "message": "メッセージ",
-      "notes": "メモ"
+      "notes": "メモ",
+      "prompt": "プロンプト"
     },
-    "destination": "入力先: {{app}}"
+    "destination": "入力先: {{app}}",
+    "context": {
+      "label": "書き直しが参照する内容",
+      "draft": "ここまでの文章"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} が1個のショートカットをブロックしている可能性があります",

@@ -196,6 +196,12 @@
   min-height: 30px;
   font-size: 12px;
 }
+.sum-seg .text-action {
+  color: var(--ink2);
+}
+.sum-seg .text-action[aria-pressed="true"] {
+  color: var(--ink);
+}
 .sum-seg .text-action[aria-pressed="true"],
 .sum-seg .text-action:hover {
   background: transparent;
@@ -206,8 +212,10 @@
   inset-inline-start: 3px;
   width: calc(50% - 3px);
   border-radius: 8px;
-  background: var(--surface);
-  box-shadow: var(--raised);
+  background: var(--seg-thumb, var(--surface));
+  box-shadow:
+    var(--raised),
+    0 0 0 0.5px var(--ring);
   transition: translate 250ms var(--ease-move);
 }
 .sum-seg[data-place="dock"] .sum-seg-thumb {

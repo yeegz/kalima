@@ -60,6 +60,8 @@
       "removeConfirm": "Fjern",
       "cancel": "Annuller",
       "yourLanguages": "Dine sprog",
+      "alsoGreat": "Også meget god til",
+      "greatIn": "Meget god til",
       "doesNotKnow": "Kender ikke dette sprog",
       "notMeasuredLanguage": "Endnu ikke målt på dette sprog",
       "wrongWords": "{{n}} forkerte ord ud af 100",

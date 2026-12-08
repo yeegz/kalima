@@ -1365,7 +1365,7 @@
 }
 .kalima-app .styles-choices {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 3px;
   padding: 4px;
   border-radius: 12px;
@@ -1488,6 +1488,11 @@
 }
 .kalima-app .model-detail .dsec:empty {
   display: none;
+}
+.kalima-app .model-also {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ink2);
 }
 .kalima-app .model-detail .kv {
   min-height: 22px;

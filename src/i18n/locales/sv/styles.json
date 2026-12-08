@@ -5,6 +5,7 @@
       "personal": "Privata meddelanden",
       "work": "Jobbmeddelanden",
       "email": "E-post",
+      "ai": "AI och kod",
       "other": "Allt annat"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Formell",
       "email_friendly": "Vänlig",
       "email_short": "Kort",
+      "ai_prompt": "Tydlig prompt",
+      "ai_clean": "Ren",
+      "ai_just_my_words": "Bara mina ord",
       "other_clean": "Ren",
       "other_list": "Som lista",
       "other_just_my_words": "Bara mina ord"
@@ -31,6 +35,9 @@
       "email_formal": "Hej Sara,\n\nJag har läst utkastet. Kan vi flytta lanseringen till torsdag?\n\nTack,\nYousof",
       "email_friendly": "Hej Sara!\n\nKollade utkastet. Kan vi flytta lanseringen till torsdag?\n\nYousof",
       "email_short": "Sara, kan vi flytta lanseringen till torsdag? Y",
+      "ai_prompt": "Ta reda på varför inloggningstestet misslyckas i `auth.ts` och fixa det.\n- Jag misstänker att token går ut för tidigt",
+      "ai_clean": "Kan du kolla varför inloggningstestet misslyckas i `auth.ts`? Jag tror att token går ut för tidigt.",
+      "ai_just_my_words": "öh kan du kolla varför inloggningstestet misslyckas i auth punkt ts jag tror att token går ut för tidigt",
       "other_clean": "I morgon: ringa banken, boka flyget till Kairo, förnya domänen.",
       "other_list": "I morgon:\n- Ringa banken\n- Boka flyget till Kairo\n- Förnya domänen",
       "other_just_my_words": "i morgon ringa banken boka flyget till kairo förnya domänen"

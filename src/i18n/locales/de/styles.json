@@ -5,6 +5,7 @@
       "personal": "Private Nachrichten",
       "work": "Arbeitsnachrichten",
       "email": "E-Mail",
+      "ai": "KI und Code",
       "other": "Alles andere"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Förmlich",
       "email_friendly": "Freundlich",
       "email_short": "Kurz",
+      "ai_prompt": "Klarer Prompt",
+      "ai_clean": "Sauber",
+      "ai_just_my_words": "Nur meine Worte",
       "other_clean": "Sauber",
       "other_list": "Als Liste",
       "other_just_my_words": "Nur meine Worte"
@@ -31,6 +35,9 @@
       "email_formal": "Hallo Sara,\n\nich habe mir den Entwurf angesehen. Könnten wir den Start auf Donnerstag verschieben?\n\nDanke,\nYousof",
       "email_friendly": "Hallo Sara!\n\nHab mir den Entwurf angeschaut. Können wir den Start auf Donnerstag verschieben?\n\nYousof",
       "email_short": "Sara, können wir den Start auf Donnerstag verschieben? Y",
+      "ai_prompt": "Finde heraus, warum der Login-Test in `auth.ts` fehlschlägt, und behebe es.\n- Ich vermute, das Token läuft zu früh ab",
+      "ai_clean": "Kannst du schauen, warum der Login-Test in `auth.ts` fehlschlägt? Ich glaube, das Token läuft zu früh ab.",
+      "ai_just_my_words": "äh kannst du schauen warum der Login-Test in auth punkt ts fehlschlägt ich glaube das Token läuft zu früh ab",
       "other_clean": "Für morgen: die Bank anrufen, den Flug nach Kairo buchen, die Domain verlängern.",
       "other_list": "Für morgen:\n- Die Bank anrufen\n- Den Flug nach Kairo buchen\n- Die Domain verlängern",
       "other_just_my_words": "für morgen die bank anrufen den flug nach kairo buchen die domain verlängern"

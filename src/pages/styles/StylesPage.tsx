@@ -16,6 +16,7 @@ import {
   type StyleCategory,
 } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
+import { useOsType } from "@/hooks/useOsType";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { PageFrame } from "../PageFrame";
@@ -29,13 +30,20 @@ import {
 } from "./controls";
 import "./styles.css";
 
-const CATEGORIES: StyleCategory[] = ["personal", "work", "email", "other"];
+const CATEGORIES: StyleCategory[] = [
+  "personal",
+  "work",
+  "email",
+  "ai",
+  "other",
+];
 
 /** Each kind's three styles, in the board's order. */
 const STYLES: Record<StyleCategory, KalimaStyle[]> = {
   personal: ["personal_formal", "personal_casual", "personal_very_casual"],
   work: ["work_formal", "work_casual", "work_just_my_words"],
   email: ["email_formal", "email_friendly", "email_short"],
+  ai: ["ai_prompt", "ai_clean", "ai_just_my_words"],
   other: ["other_clean", "other_list", "other_just_my_words"],
 };
 
@@ -44,6 +52,7 @@ const CATEGORY_GLYPHS: Record<StyleCategory, string> = {
   personal: "M3 3.5h10v7H7l-3 2v-2H3zM5.5 7h5",
   work: "M2.5 5h11v7.5h-11zM5.5 5V3h5v2m-8 3h11m-6.5 0v1.5h2V8",
   email: "M2.5 4.2h11v7.6h-11zM3 4.8l5 3.6 5-3.6",
+  ai: "M2.5 3.5h11v9h-11zM5 6.5l2 1.5-2 1.5M8.5 10h2.5",
   other: "M3 4.2h10M3 8h10m-10 3.8h7",
 };
 
@@ -53,6 +62,7 @@ const DEFAULT_PICKS: CategoryStyles = {
   personal: "personal_casual",
   work: "work_formal",
   email: "email_formal",
+  ai: "ai_prompt",
   other: "other_clean",
 };
 
@@ -71,11 +81,15 @@ const serverOf = (url: string): LocalServer | null =>
 /** Styles (main-window board `isStyles`): how Kalima writes in each kind of app. */
 export const StylesPage: React.FC<{ focus?: string }> = () => {
   const { t } = useTranslation();
+  const os = useOsType();
   const { settings, updateSetting } = useSettings();
   const [cat, setCat] = useState<StyleCategory>("personal");
 
   const tidyOn = settings?.post_process_enabled ?? false;
-  const picks = settings?.category_styles ?? DEFAULT_PICKS;
+  // Settings from before the AI kind have no pick for it yet.
+  const picks: CategoryStyles = settings?.category_styles
+    ? { ...DEFAULT_PICKS, ...settings.category_styles }
+    : DEFAULT_PICKS;
   const dim: React.CSSProperties = { opacity: tidyOn ? 1 : 0.4 };
 
   return (
@@ -158,15 +172,21 @@ export const StylesPage: React.FC<{ focus?: string }> = () => {
       </div>
 
       <div className="k-two k-dim" style={dim}>
-        <PerAppCard picks={picks} />
+        <PerAppCard picks={picks} canAdd={os === "macos"} />
         <EngineCard />
       </div>
     </PageFrame>
   );
 };
 
-/** "For each app": apps with their own style. */
-const PerAppCard: React.FC<{ picks: CategoryStyles }> = ({ picks }) => {
+/**
+ * "For each app": apps and websites with their own style, added here or by
+ * picking a style in the pill. Adding by hand needs the Mac app list.
+ */
+const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
+  picks,
+  canAdd,
+}) => {
   const { t } = useTranslation();
   const { settings, updateSetting } = useSettings();
   const apps = settings?.app_styles ?? [];
@@ -196,7 +216,7 @@ const PerAppCard: React.FC<{ picks: CategoryStyles }> = ({ picks }) => {
       {
         bundle_id: app.bundle_id,
         name: app.name,
-        style: picks[app.category],
+        style: picks[app.category] ?? STYLES[app.category][0],
       },
     ]);
   };
@@ -233,26 +253,28 @@ const PerAppCard: React.FC<{ picks: CategoryStyles }> = ({ picks }) => {
     <div className="card k-perapp">
       <div className="k-perapp-head">
         <span className="h">{t("styles.perApp")}</span>
-        <div ref={addRef} className="k-select-wrap">
-          <button
-            type="button"
-            className="act"
-            aria-haspopup="menu"
-            aria-expanded={adding}
-            onClick={() => setAdding((a) => !a)}
-          >
-            <ActionGlyph name="plus" />
-            {t("styles.addApp")}
-          </button>
-          {adding && running !== null && (
-            <BoardMenu
-              items={addItems}
-              label={t("styles.addApp")}
-              align="end"
-              onClose={closeAdd}
-            />
-          )}
-        </div>
+        {canAdd && (
+          <div ref={addRef} className="k-select-wrap">
+            <button
+              type="button"
+              className="act"
+              aria-haspopup="menu"
+              aria-expanded={adding}
+              onClick={() => setAdding((a) => !a)}
+            >
+              <ActionGlyph name="plus" />
+              {t("styles.addApp")}
+            </button>
+            {adding && running !== null && (
+              <BoardMenu
+                items={addItems}
+                label={t("styles.addApp")}
+                align="end"
+                onClose={closeAdd}
+              />
+            )}
+          </div>
+        )}
       </div>
       {apps.length === 0 ? (
         <p className="k-perapp-empty">{t("styles.noApps")}</p>
@@ -336,7 +358,7 @@ const useModels = (providerId: string | null, key: string) => {
 };
 
 /** "Who tidies it up": Apple Intelligence, a model on this Mac, or a cloud provider. */
-const EngineCard: React.FC = () => {
+export const EngineCard: React.FC = () => {
   const { t } = useTranslation();
   const {
     settings,

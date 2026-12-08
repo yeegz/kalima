@@ -10,6 +10,8 @@
   --q-gd: #d29a00;
   --q-fr: #e0701b;
   --amber-ink: #b86e00;
+  /* The picked side of a two-way segment. */
+  --seg-thumb: var(--surface);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) [data-onboarding] {
@@ -18,6 +20,7 @@
     --q-gd: #ffc53d;
     --q-fr: #ff9540;
     --amber-ink: #ffb340;
+    --seg-thumb: #2e2f38;
   }
 }
 :root[data-theme="dark"] [data-onboarding] {
@@ -26,6 +29,7 @@
   --q-gd: #ffc53d;
   --q-fr: #ff9540;
   --amber-ink: #ffb340;
+  --seg-thumb: #2e2f38;
 }
 
 /* ---------- the window ---------- */
@@ -122,6 +126,13 @@
 [data-onboarding] .footer-status {
   min-width: 0;
   flex: 1;
+}
+/* A left slot that renders nothing (no download running) gives way to the hint. */
+[data-onboarding] .footer-left:empty {
+  display: none;
+}
+[data-onboarding] .footer-left:not(:empty) + .footer-hint {
+  display: none;
 }
 [data-onboarding] .footer-status .sub {
   display: block;
@@ -1031,7 +1042,7 @@
 [data-onboarding] .speak-chip:active {
   transform: scale(0.96);
 }
-[data-onboarding] .speak-chip[aria-checked="true"] {
+[data-onboarding] .speak-chip[aria-pressed="true"] {
   box-shadow: inset 0 0 0 1.5px var(--ink);
   font-weight: 600;
 }
@@ -1127,7 +1138,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-inline-start: auto;
+  margin-top: -6px;
   font-size: 12px;
   color: var(--ink2);
 }
@@ -1157,6 +1168,11 @@
 [data-onboarding] .plan-sum {
   margin-top: -4px;
   font-size: 12px;
+  color: var(--ink2);
+}
+[data-onboarding] .plan-also {
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--ink2);
 }
 [data-onboarding] .plan-radio {

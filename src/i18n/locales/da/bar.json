@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "Hold {{keys}} for at diktere"
+    },
+    "style": {
+      "switch": "Skift stil"
     }
   }
 }

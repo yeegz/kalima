@@ -1,0 +1,165 @@
+//! A website's own icon, for takes in a browser tab: the pill's destination
+//! chip, Home's history and the per-site styles show the site instead of the
+//! browser.
+//!
+//! Browsers keep their icon caches where macOS doesn't let other apps read,
+//! so Kalima asks the site for its `/favicon.ico` itself: once per site, with
+//! no cookies, and keeps it on disk as a 64 px PNG. Nothing else is sent; a
+//! site without one keeps the browser's icon.
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::time::Duration;
+use tauri::AppHandle;
+
+/// Icons by host; `None` remembers a site that has none (until a relaunch).
+static ICONS: Mutex<Option<HashMap<String, Option<Vec<u8>>>>> = Mutex::new(None);
+/// Hosts being fetched, so two takes don't ask twice.
+static FETCHING: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+const MAX_BYTES: usize = 256 * 1024;
+const TIMEOUT: Duration = Duration::from_secs(4);
+
+/// A host safe to use as a file name and in an address: letters, digits,
+/// dots and dashes, at least one dot.
+fn clean_host(host: &str) -> Option<String> {
+    let host = host.trim().to_lowercase();
+    let ok = !host.is_empty()
+        && host.len() <= 253
+        && host.contains('.')
+        && !host.starts_with('.')
+        && !host.contains("..")
+        && host
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-');
+    ok.then_some(host)
+}
+
+fn dir(app: &AppHandle) -> Option<PathBuf> {
+    Some(crate::portable::app_data_dir(app).ok()?.join("favicons"))
+}
+
+/// The icon already kept for `host`, from memory or disk.
+pub fn cached(app: &AppHandle, host: &str) -> Option<Vec<u8>> {
+    let host = clean_host(host)?;
+    let mut cache = ICONS.lock().ok()?;
+    let icons = cache.get_or_insert_with(HashMap::new);
+    if let Some(icon) = icons.get(&host) {
+        return icon.clone();
+    }
+    let path = dir(app)?.join(format!("{host}.png"));
+    let png = std::fs::read(path).ok()?;
+    icons.insert(host, Some(png.clone()));
+    Some(png)
+}
+
+/// Fetches `host`'s icon in the background, unless it's kept or on its way;
+/// `then` runs with it once it's on disk.
+pub fn fetch<F>(app: &AppHandle, host: &str, then: F)
+where
+    F: FnOnce(Vec<u8>) + Send + 'static,
+{
+    let Some(host) = clean_host(host) else {
+        return;
+    };
+    if ICONS
+        .lock()
+        .ok()
+        .and_then(|c| c.as_ref().map(|m| m.contains_key(&host)))
+        .unwrap_or(false)
+    {
+        return;
+    }
+    {
+        let Ok(mut busy) = FETCHING.lock() else {
+            return;
+        };
+        if busy.contains(&host) {
+            return;
+        }
+        busy.push(host.clone());
+    }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let png = download(&host).await;
+        if let Ok(mut busy) = FETCHING.lock() {
+            busy.retain(|h| h != &host);
+        }
+        if let Ok(mut cache) = ICONS.lock() {
+            cache
+                .get_or_insert_with(HashMap::new)
+                .insert(host.clone(), png.clone());
+        }
+        let Some(png) = png else {
+            log::debug!("No icon for {host}; the browser's stays");
+            return;
+        };
+        if let Some(dir) = dir(&app) {
+            let _ = std::fs::create_dir_all(&dir);
+            let _ = std::fs::write(dir.join(format!("{host}.png")), &png);
+        }
+        then(png);
+    });
+}
+
+async fn download(host: &str) -> Option<Vec<u8>> {
+    let client = reqwest::Client::builder()
+        .timeout(TIMEOUT)
+        .user_agent("Kalima")
+        .build()
+        .ok()?;
+    let response = client
+        .get(format!("https://{host}/favicon.ico"))
+        .send()
+        .await
+        .ok()?;
+    if !response.status().is_success() {
+        return None;
+    }
+    if response
+        .content_length()
+        .is_some_and(|len| len as usize > MAX_BYTES)
+    {
+        return None;
+    }
+    let bytes = response.bytes().await.ok()?;
+    if bytes.is_empty() || bytes.len() > MAX_BYTES {
+        return None;
+    }
+    to_png(&bytes)
+}
+
+/// Any image macOS can read (ICO, PNG, SVG…), drawn as a 64 px PNG.
+#[cfg(target_os = "macos")]
+fn to_png(bytes: &[u8]) -> Option<Vec<u8>> {
+    use objc2::AllocAnyThread;
+    use objc2_app_kit::NSImage;
+    use objc2_foundation::NSData;
+    let data = NSData::with_bytes(bytes);
+    let image = NSImage::initWithData(NSImage::alloc(), &data)?;
+    crate::frontmost::png(&image)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn to_png(_bytes: &[u8]) -> Option<Vec<u8>> {
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::clean_host;
+
+    #[test]
+    fn only_plain_hosts_become_file_names() {
+        assert_eq!(
+            clean_host("Mail.Google.com"),
+            Some("mail.google.com".into())
+        );
+        assert_eq!(clean_host("localhost"), None);
+        assert_eq!(clean_host("../etc/passwd"), None);
+        assert_eq!(clean_host("a..b.com"), None);
+        assert_eq!(clean_host("evil.com/x"), None);
+        assert_eq!(clean_host("evil.com:8080"), None);
+    }
+}

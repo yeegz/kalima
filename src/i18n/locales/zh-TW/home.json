@@ -28,7 +28,8 @@
       "hours": "{{h}} 小時",
       "hoursMinutes": "{{h}} 小時 {{m}} 分鐘",
       "aria_one": "本週：在 {{time}} 內說了 {{words}} 個字詞。顯示更多。",
-      "aria_other": "本週：在 {{time}} 內說了 {{words}} 個字詞。顯示更多。"
+      "aria_other": "本週：在 {{time}} 內說了 {{words}} 個字詞。顯示更多。",
+      "talkTime": "共說話 {{time}}"
     },
     "search": "搜尋你說過的內容",
     "searchKey": "⌘F",

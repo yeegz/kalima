@@ -28,7 +28,8 @@
       "hours": "{{h}} 小时",
       "hoursMinutes": "{{h}} 小时 {{m}} 分钟",
       "aria_one": "本周：{{time}}内说了 {{words}} 个字词。查看更多。",
-      "aria_other": "本周：{{time}}内说了 {{words}} 个字词。查看更多。"
+      "aria_other": "本周：{{time}}内说了 {{words}} 个字词。查看更多。",
+      "talkTime": "累计说话 {{time}}"
     },
     "search": "搜索你说过的内容",
     "searchKey": "⌘F",

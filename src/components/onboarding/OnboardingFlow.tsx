@@ -1,3 +1,4 @@
+import { speaksAll } from "@/lib/models/catalog";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type ChineseScript } from "@/bindings";
@@ -15,6 +16,8 @@ import { Welcome } from "./screens/Welcome";
 import { Permissions } from "./screens/Permissions";
 import { Shortcut } from "./screens/Shortcut";
 import { Practice } from "./screens/Practice";
+import { Tidy } from "./screens/Tidy";
+import { Guide } from "./screens/Guide";
 import { Finish } from "./screens/Finish";
 import { useOsType } from "@/hooks/useOsType";
 import { DownloadStatus } from "./DownloadStatus";
@@ -38,7 +41,7 @@ const SCRIPT_SETTING: Record<ChineseScriptChoice, ChineseScript> = {
   "zh-HK": "traditional_hk",
 };
 
-/** First-run 5-step onboarding: Welcome, Permissions, Shortcut, Try it, You're set. */
+/** First-run onboarding: Welcome, Permissions, Shortcut, Try it, Tidy up, Styles guide, You're set. */
 export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   preview = false,
   previewStep,
@@ -71,8 +74,11 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
       }
       return;
     }
+    // A model already on disk, if it speaks every language picked.
+    const picked = useOnboardingStore.getState().languages;
+    const langs = picked.length ? picked : ["en"];
     const onDisk = models.offered.filter(
-      (m) => models.infoFor(m)?.is_downloaded,
+      (m) => models.infoFor(m)?.is_downloaded && speaksAll(m, langs),
     );
     if (!onDisk.length) return;
     const selected = models.catalogFor(settings?.selected_model ?? "");
@@ -102,8 +108,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   useEffect(() => {
     if (preview || !activation || activationSet.current) return;
     activationSet.current = true;
-    if (activation !== "hold_or_toggle") {
-      updateSetting("shortcut_activation", "hold_or_toggle");
+    // Hold to talk, as the Shortcut screen says; Hands-free has its own key.
+    if (activation !== "push_to_talk") {
+      updateSetting("shortcut_activation", "push_to_talk");
     }
   }, [preview, activation]);
 
@@ -159,8 +166,19 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   const saveWelcomeChoices = () => {
     if (preview) return;
-    const { languages, script, speak, detection } =
+    const { languages, script, speak, detection, languageModels } =
       useOnboardingStore.getState();
+    // A model picked for one language: route that language to it and fetch
+    // it alongside the main one. Until it lands, the main model covers it.
+    for (const [code, id] of Object.entries(languageModels)) {
+      if (!languages.includes(code)) continue;
+      const model = models.offered.find((m) => m.id === id);
+      const info = model && models.infoFor(model);
+      if (!model || !info) continue;
+      if (!info.is_downloaded && models.downloadState(model).state === "none")
+        models.startDownload(model);
+      commands.setLanguageModel(code, info.id).catch(console.error);
+    }
     updateSetting("spoken_languages", languages);
     updateSetting(
       "selected_language",
@@ -200,6 +218,10 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     ? ({ state: "ready" } as const)
     : models.downloadState(downloaded);
   const modelReady = downloadNow.state === "ready";
+  const modelPending =
+    downloadNow.state === "downloading" ||
+    downloadNow.state === "checking" ||
+    downloadNow.state === "paused";
 
   const footerDownload = (
     <DownloadStatus
@@ -259,7 +281,20 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             go("welcome");
           }}
           onBack={back}
-          onContinue={() => go("done")}
+          onContinue={next}
+        />
+      );
+    case "tidy":
+      return (
+        <Tidy progress={progress} os={osType} onBack={back} onContinue={next} />
+      );
+    case "guide":
+      return (
+        <Guide
+          progress={progress}
+          os={osType}
+          onBack={back}
+          onContinue={next}
         />
       );
     case "done":
@@ -271,13 +306,25 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             downloaded ?? models.catalogFor(settings?.selected_model ?? "")
           }
           ready={modelReady}
+          pending={modelPending}
+          extraModels={[
+            ...new Set(
+              Object.entries(store.languageModels)
+                .filter(
+                  ([code, id]) =>
+                    store.languages.includes(code) && id !== downloaded?.id,
+                )
+                .map(([, id]) => models.offered.find((m) => m.id === id)?.name)
+                .filter((n): n is string => Boolean(n)),
+            ),
+          ]}
           download={footerDownload}
           onEdit={(sheet) => {
             setWelcomeSheet(sheet);
             noteStepChange(steps.indexOf(step), steps.indexOf("welcome"));
             store.set({ step: "welcome", returnTo: "done" });
           }}
-          onBack={() => go("try")}
+          onBack={back}
           onDone={finish}
         />
       );

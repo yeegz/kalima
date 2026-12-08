@@ -5,6 +5,7 @@
       "personal": "개인 메시지",
       "work": "업무 메시지",
       "email": "이메일",
+      "ai": "AI와 코드",
       "other": "그 밖의 모든 것"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "격식 있게",
       "email_friendly": "다정하게",
       "email_short": "짧게",
+      "ai_prompt": "명확한 프롬프트",
+      "ai_clean": "깔끔하게",
+      "ai_just_my_words": "말한 그대로",
       "other_clean": "깔끔하게",
       "other_list": "목록으로",
       "other_just_my_words": "말한 그대로"
@@ -31,6 +35,9 @@
       "email_formal": "사라 님께,\n\n초안을 검토했습니다. 출시를 목요일로 옮길 수 있을까요?\n\n감사합니다.\nYousof",
       "email_friendly": "사라 님!\n\n초안 봤어요. 출시 목요일로 옮길까요?\n\nYousof",
       "email_short": "사라 님, 출시 목요일로 옮길까요? Y",
+      "ai_prompt": "`auth.ts`에서 로그인 테스트가 실패하는 원인을 찾아 고쳐 주세요.\n- 토큰이 너무 빨리 만료되는 것 같습니다",
+      "ai_clean": "`auth.ts`에서 로그인 테스트가 왜 실패하는지 봐줄래요? 토큰이 너무 빨리 만료되는 것 같아요.",
+      "ai_just_my_words": "음 auth 점 ts에서 로그인 테스트가 왜 실패하는지 봐줄래 토큰이 너무 빨리 만료되는 것 같아",
       "other_clean": "내일 할 일: 은행에 전화, 카이로행 항공권 예약, 도메인 갱신.",
       "other_list": "내일 할 일:\n- 은행에 전화\n- 카이로행 항공권 예약\n- 도메인 갱신",
       "other_just_my_words": "내일 할 일 은행에 전화 카이로행 항공권 예약 도메인 갱신"

@@ -28,7 +28,8 @@
       "hours": "{{h}} 時間",
       "hoursMinutes": "{{h}} 時間 {{m}} 分",
       "aria_one": "今週: {{time}} で {{words}} 語。詳細を表示。",
-      "aria_other": "今週: {{time}} で {{words}} 語。詳細を表示。"
+      "aria_other": "今週: {{time}} で {{words}} 語。詳細を表示。",
+      "talkTime": "{{time}}の音声入力で"
     },
     "search": "話した内容を検索",
     "searchKey": "⌘F",

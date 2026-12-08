@@ -264,6 +264,29 @@
       "practiceLanguage": "Oefentaal",
       "micHintAirPods": "AirPods kunnen even duren om te verbinden. Probeer de ingebouwde microfoon als de balk stil blijft staan."
     },
+    "tidy": {
+      "title": "Je woorden opschonen?",
+      "yes": "Opschonen",
+      "yesDetail": "Leestekens erin, stopwoorden eruit, geschreven voor de app waarin je zit",
+      "no": "Alleen mijn woorden",
+      "noDetail": "Precies zoals je ze zegt",
+      "apple": "Apple Intelligence doet het, hier op je Mac."
+    },
+    "guide": {
+      "counter": "{{step}} van {{count}}",
+      "next": "Volgende",
+      "whereTitle": "Kalima schrijft voor waar je bent",
+      "switchTitle": "Wissel van stijl terwijl je praat",
+      "keepTitle": "Kalima onthoudt je keuze",
+      "pressNext": "Druk op <keys/> voor de volgende stijl",
+      "pressMenu": "Druk op <keys/> om ze allemaal te zien",
+      "pressPick": "Druk op <keys/> om er een te kiezen",
+      "pressBack": "Druk op <keys/> om er een terug te gaan",
+      "gotIt": "Meer is het niet.",
+      "kept": "{{app}} houdt vanaf nu {{style}}",
+      "nextTime": "Volgende keer in {{app}}",
+      "replay": "Opnieuw afspelen"
+    },
     "finish": {
       "title": "Je bent klaar.",
       "toTalk": "Om te praten",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} voor {{language}}",
         "greatAll": "Geweldig voor alle {{count}} talen",
         "greatSome": "Geweldig voor {{great}} van de {{total}} talen",
+        "alsoGreat": "Ook heel goed in {{languages}}",
+        "onDevice": "Op dit apparaat",
         "moreOptions": "Meer opties",
         "byLanguage": "Per taal",
         "detection": "Taalherkenning",
@@ -1119,9 +1144,14 @@
       "tidy": "Opschonen",
       "email": "E-mail",
       "message": "Bericht",
-      "notes": "Notities"
+      "notes": "Notities",
+      "prompt": "Prompt"
     },
-    "destination": "Woorden gaan naar {{app}}"
+    "destination": "Woorden gaan naar {{app}}",
+    "context": {
+      "label": "Wat de herschrijving leest",
+      "draft": "Je tekst tot nu toe"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} blokkeert mogelijk 1 sneltoets",

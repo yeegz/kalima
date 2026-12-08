@@ -287,13 +287,15 @@ export const useSettingsGroups = (extra: {
                 label={n("pos")}
                 value={position}
                 onChange={(v) => updateSetting("overlay_position", v)}
-                options={(["bottom", "top", "near_text"] as const).map(
-                  (value, i) => ({
+                // Near the text follows the text caret, which only macOS
+                // reports.
+                options={(["bottom", "top", "near_text"] as const)
+                  .map((value, i) => ({
                     value,
                     label: t(`kalimaSettings.bar.${value}`),
                     pic: BAR_PICS[i],
-                  }),
-                )}
+                  }))
+                  .filter((o) => os === "macos" || o.value !== "near_text")}
               />
             ),
           },

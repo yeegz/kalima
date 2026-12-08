@@ -13,6 +13,10 @@ use tauri_specta::Event;
 
 const DEBOUNCE: Duration = Duration::from_millis(30);
 const RELEASE_GRACE: Duration = Duration::from_millis(50);
+/// Push-to-talk: a key let go sooner than this was a tap, not speech (a
+/// modifier brushed on the way to a shortcut, say). The take is dropped:
+/// nothing is transcribed or pasted.
+const ACCIDENTAL_TAP: Duration = Duration::from_millis(250);
 
 /// Recording phase events for windows that follow along (onboarding's Try it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -61,6 +65,8 @@ struct PendingRelease {
     /// Holds at least this long stop recording; shorter ones lock it on.
     /// Push-to-talk passes zero so every release stops.
     hold_threshold: Duration,
+    /// Holds shorter than this drop the take (push-to-talk's accidental tap).
+    discard_below: Duration,
 }
 
 /// A press that arrived while the pipeline was still busy processing the
@@ -168,6 +174,9 @@ struct InputEvent {
     /// They fire on every edge by design and must never be debounced —
     /// dropping one desyncs toggle parity and wedges recording on.
     external: bool,
+    /// Push-to-talk from a real key: a tap shorter than [`ACCIDENTAL_TAP`]
+    /// drops the take instead of transcribing a blip.
+    drop_taps: bool,
     /// When the sender observed the edge, not when the coordinator thread
     /// dequeues it. The coordinator executes `Effect::Start` inline, and the
     /// first activation after startup spends hundreds of milliseconds
@@ -187,6 +196,14 @@ impl InputEvent {
             ShortcutActivation::PushToTalk | ShortcutActivation::Toggle => Duration::ZERO,
         }
     }
+
+    /// Below this hold the take is dropped rather than transcribed.
+    fn effective_discard_below(&self) -> Duration {
+        match self.mode {
+            ShortcutActivation::PushToTalk if self.drop_taps && !self.external => ACCIDENTAL_TAP,
+            _ => Duration::ZERO,
+        }
+    }
 }
 
 /// A side effect decided by [`CoordinatorState`]; the coordinator thread is
@@ -202,6 +219,8 @@ enum Effect {
         binding_id: String,
         hotkey_string: String,
     },
+    /// A push-to-talk tap: end the take without transcribing it.
+    Discard { binding_id: String },
 }
 
 /// Commands processed sequentially by the coordinator thread.
@@ -315,6 +334,7 @@ impl CoordinatorState {
             PttAction::DeferRelease => {
                 self.pending_release = Some(PendingRelease {
                     hold_threshold: input.effective_hold_threshold(),
+                    discard_below: input.effective_discard_below(),
                     binding_id: input.binding_id,
                     hotkey_string: input.hotkey_string,
                     deadline: now + RELEASE_GRACE,
@@ -438,7 +458,14 @@ impl CoordinatorState {
             // A release that was not deferred (one is already pending for this
             // binding): resolve it immediately rather than dropping it.
             let threshold = input.effective_hold_threshold();
-            return self.finish_hold(input.binding_id, input.hotkey_string, now, threshold);
+            let discard_below = input.effective_discard_below();
+            return self.finish_hold(
+                input.binding_id,
+                input.hotkey_string,
+                now,
+                threshold,
+                discard_below,
+            );
         }
         None
     }
@@ -454,6 +481,7 @@ impl CoordinatorState {
                 pending.hotkey_string,
                 pending.released_at,
                 pending.hold_threshold,
+                pending.discard_below,
             ),
             Stage::Processing => {
                 self.finish_pending_hold(&pending);
@@ -495,13 +523,15 @@ impl CoordinatorState {
 
     /// The key that started the current recording has been released for real.
     /// A hold at least `threshold` long stops recording; anything shorter was a
-    /// tap, which locks the session on until the next press.
+    /// tap, which locks the session on until the next press. In push-to-talk
+    /// a hold shorter than `discard_below` drops the take instead.
     fn finish_hold(
         &mut self,
         binding_id: String,
         hotkey_string: String,
         released_at: Instant,
         threshold: Duration,
+        discard_below: Duration,
     ) -> Option<Effect> {
         let held = self
             .hold
@@ -510,6 +540,12 @@ impl CoordinatorState {
             // No hold bookkeeping means we cannot tell a tap from a hold;
             // stopping is the safe reading (it is what push-to-talk always did).
             .unwrap_or(Duration::MAX);
+        if held < discard_below {
+            debug!("Tap ({held:?}) for '{binding_id}': too short to be speech, dropped");
+            self.stage = Stage::Idle;
+            self.hold = None;
+            return Some(Effect::Discard { binding_id });
+        }
         if held >= threshold {
             return Some(self.begin_processing(binding_id, hotkey_string));
         }
@@ -733,6 +769,7 @@ impl TranscriptionCoordinator {
                 mode,
                 hold_threshold,
                 external,
+                drop_taps: !external,
                 received_at: Instant::now(),
             }))
             .is_err()
@@ -778,6 +815,11 @@ fn run_effect(app: &AppHandle, state: &mut CoordinatorState, effect: Effect) {
         } => {
             stop(app, &binding_id, &hotkey_string);
             emit_recording_phase(app, RecordingPhase::Stopped);
+        }
+        Effect::Discard { binding_id } => {
+            debug!("Dropping the take for '{binding_id}'");
+            // Tells the coordinator (and the UI) the take was cancelled.
+            crate::utils::cancel_current_operation(app);
         }
     }
 }
@@ -994,6 +1036,7 @@ mod tests {
             mode: ShortcutActivation::PushToTalk,
             hold_threshold: Duration::ZERO,
             external: false,
+            drop_taps: false,
             received_at: Instant::now(),
         }
     }
@@ -1018,7 +1061,8 @@ mod tests {
             };
             match effect {
                 Some(Effect::Start { .. }) => starts += 1,
-                Some(Effect::Stop { .. }) => stops += 1,
+                // A dropped tap ends the take too.
+                Some(Effect::Stop { .. } | Effect::Discard { .. }) => stops += 1,
                 None => {}
             }
         }
@@ -1133,6 +1177,7 @@ mod tests {
                     mode: ShortcutActivation::Toggle,
                     hold_threshold: Duration::ZERO,
                     external: true,
+                    drop_taps: false,
                     received_at: at,
                 },
                 at,
@@ -1196,6 +1241,7 @@ mod tests {
             mode: ShortcutActivation::Toggle,
             hold_threshold: Duration::ZERO,
             external,
+            drop_taps: false,
             received_at: Instant::now(),
         }
     }
@@ -1364,6 +1410,77 @@ mod tests {
         ));
     }
 
+    /// Push-to-talk: a tap of the talk key (Right ⌘ brushed on the way to a
+    /// shortcut) is dropped, not locked on and not transcribed.
+    #[test]
+    fn push_to_talk_tap_drops_the_take() {
+        let ptt = ShortcutActivation::PushToTalk;
+        let key = |pressed| InputEvent {
+            drop_taps: true,
+            ..input_for("transcribe", ptt, pressed)
+        };
+        let mut state = CoordinatorState::new();
+        let t0 = Instant::now();
+        assert!(matches!(
+            state.on_input(key(true), t0),
+            Some(Effect::Start { .. })
+        ));
+        assert_eq!(state.on_input(key(false), t0 + ms(140)), None);
+        assert_eq!(
+            state.on_grace_expired(),
+            Some(Effect::Discard {
+                binding_id: "transcribe".into()
+            })
+        );
+        assert_eq!(state.stage, Stage::Idle);
+        assert!(!state.is_recording_locked());
+        // The next press starts a fresh take.
+        assert!(matches!(
+            state.on_input(key(true), t0 + ms(1000)),
+            Some(Effect::Start { .. })
+        ));
+    }
+
+    /// Push-to-talk: holding past the tap stops on release, every time.
+    #[test]
+    fn push_to_talk_hold_stops_on_release() {
+        let ptt = ShortcutActivation::PushToTalk;
+        let key = |pressed| InputEvent {
+            drop_taps: true,
+            ..input_for("transcribe", ptt, pressed)
+        };
+        let mut state = CoordinatorState::new();
+        let t0 = Instant::now();
+        state.on_input(key(true), t0);
+        state.on_input(key(false), t0 + ms(400));
+        assert!(matches!(
+            state.on_grace_expired(),
+            Some(Effect::Stop { .. })
+        ));
+        assert_eq!(state.stage, Stage::Processing);
+    }
+
+    /// Push-to-talk plus Hands-free: tap the talk key, nothing stays on; hold
+    /// it and press Hands-free, and the take keeps going after the release.
+    #[test]
+    fn push_to_talk_hands_free_still_locks() {
+        let ptt = ShortcutActivation::PushToTalk;
+        let key = |pressed| InputEvent {
+            drop_taps: true,
+            ..input_for("transcribe", ptt, pressed)
+        };
+        let mut state = CoordinatorState::new();
+        let t0 = Instant::now();
+        state.on_input(key(true), t0);
+        state.on_input(
+            input_for(super::HANDS_FREE_BINDING, ShortcutActivation::Toggle, true),
+            t0 + ms(60),
+        );
+        assert_eq!(state.on_input(key(false), t0 + ms(120)), None);
+        assert_eq!(state.on_grace_expired(), None);
+        assert!(state.is_recording_locked());
+    }
+
     /// Hands-free from idle starts locked; the talk key also ends it.
     #[test]
     fn hands_free_from_idle_stops_on_talk_key() {
@@ -1397,6 +1514,7 @@ mod tests {
             mode,
             hold_threshold: HOLD_THRESHOLD,
             external: false,
+            drop_taps: false,
             received_at: Instant::now(),
         }
     }

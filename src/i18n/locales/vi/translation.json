@@ -264,6 +264,29 @@
       "practiceLanguage": "Ngôn ngữ luyện tập",
       "micHintAirPods": "AirPods có thể mất một lúc để kết nối. Hãy thử micrô tích hợp nếu thanh không chuyển động."
     },
+    "tidy": {
+      "title": "Làm gọn lời bạn nói?",
+      "yes": "Làm gọn",
+      "yesDetail": "Thêm dấu câu, bỏ từ đệm, viết hợp với ứng dụng bạn đang dùng",
+      "no": "Chỉ lời tôi nói",
+      "noDetail": "Đúng y như bạn nói",
+      "apple": "Apple Intelligence xử lý việc này ngay trên máy Mac của bạn."
+    },
+    "guide": {
+      "counter": "{{step}}/{{count}}",
+      "next": "Tiếp",
+      "whereTitle": "Kalima viết theo nơi bạn đang ở",
+      "switchTitle": "Đổi kiểu viết ngay khi đang nói",
+      "keepTitle": "Kalima nhớ lựa chọn của bạn",
+      "pressNext": "Nhấn <keys/> để sang kiểu tiếp theo",
+      "pressMenu": "Nhấn <keys/> để xem tất cả",
+      "pressPick": "Nhấn <keys/> để chọn một kiểu",
+      "pressBack": "Nhấn <keys/> để lùi lại một kiểu",
+      "gotIt": "Chỉ vậy thôi.",
+      "kept": "Từ giờ {{app}} sẽ luôn dùng {{style}}",
+      "nextTime": "Lần sau trong {{app}}",
+      "replay": "Phát lại"
+    },
     "finish": {
       "title": "Mọi thứ đã sẵn sàng.",
       "toTalk": "Để nói",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} cho {{language}}",
         "greatAll": "Tuyệt vời cho tất cả {{count}} ngôn ngữ",
         "greatSome": "Tuyệt vời cho {{great}} / {{total}} ngôn ngữ",
+        "alsoGreat": "Cũng rất tốt với {{languages}}",
+        "onDevice": "Trên thiết bị này",
         "moreOptions": "Tùy chọn khác",
         "byLanguage": "Theo ngôn ngữ",
         "detection": "Nhận diện ngôn ngữ",
@@ -1119,9 +1144,14 @@
       "tidy": "Làm gọn",
       "email": "Email",
       "message": "Tin nhắn",
-      "notes": "Ghi chú"
+      "notes": "Ghi chú",
+      "prompt": "Prompt"
     },
-    "destination": "Chữ sẽ vào {{app}}"
+    "destination": "Chữ sẽ vào {{app}}",
+    "context": {
+      "label": "Nội dung bản viết lại đọc",
+      "draft": "Văn bản của bạn đến giờ"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} có thể đang chặn 1 phím tắt",

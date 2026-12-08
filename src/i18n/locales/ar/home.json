@@ -28,7 +28,8 @@
       "hours": "{{h}} س",
       "hoursMinutes": "{{h}} س {{m}} د",
       "aria_one": "هذا الأسبوع: {{words}} كلمة في {{time}}. اعرض المزيد.",
-      "aria_other": "هذا الأسبوع: {{words}} كلمة في {{time}}. اعرض المزيد."
+      "aria_other": "هذا الأسبوع: {{words}} كلمة في {{time}}. اعرض المزيد.",
+      "talkTime": "خلال {{time}} من التحدث"
     },
     "search": "ابحث عمّا قلته",
     "searchKey": "⌘F",

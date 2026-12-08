@@ -13,6 +13,7 @@ mod clipboard;
 mod commands;
 mod dictionary;
 pub mod engine_supervisor;
+mod favicon;
 mod frontmost;
 mod helpers;
 mod home;
@@ -33,6 +34,7 @@ mod paste_tx;
 pub mod portable;
 #[cfg(target_os = "linux")]
 mod primary_selection;
+mod screen_context;
 mod secure_input;
 mod settings;
 mod shortcut;

@@ -130,9 +130,10 @@ fn reconcile_cancel_shortcut(app: &AppHandle) {
     }
 }
 
-/// Prefix of the pill's writing-style keys (⌘0–⌘3), live only while recording.
+/// Prefix of the pill's writing-style keys (⌘0–⌘3, ⌘→ ⌘← ⌘/), live only
+/// while recording.
 pub const STYLE_BINDING_PREFIX: &str = "kalima_style_";
-const STYLE_KEY_COUNT: usize = 4;
+const STYLE_KEY_COUNT: usize = 5;
 
 /// The style keys registered right now.
 #[cfg(not(target_os = "linux"))]
@@ -158,31 +159,68 @@ fn style_bindings(app: &AppHandle) -> Vec<ShortcutBinding> {
         })
         .unwrap_or_default();
 
+    // ⌘ on macOS; Alt elsewhere (Ctrl+key belongs to the app in front).
+    let modifier = if cfg!(target_os = "macos") {
+        "command"
+    } else {
+        "alt"
+    };
+    let talk_mods: Vec<String> = talk_mods.into_iter().filter(|m| m != modifier).collect();
     let mut out = Vec::new();
-    for n in 0..STYLE_KEY_COUNT {
-        let mut combos = vec![format!("command+{n}")];
+    let mut push = |key: &str, slot: &str, name: String| {
+        let mut combos = vec![format!("{modifier}+{key}")];
         if !talk_mods.is_empty() {
-            combos.push(format!("{}+command+{n}", talk_mods.join("+")));
+            combos.push(format!("{}+{modifier}+{key}", talk_mods.join("+")));
+        }
+        // macOS flags every arrow key press as fn, so ⌘→ arrives as fn+⌘→.
+        if cfg!(target_os = "macos") && matches!(key, "left" | "right") {
+            let with_fn: Vec<String> = combos
+                .iter()
+                .filter(|c| !c.split('+').any(|m| m == "fn"))
+                .map(|c| format!("fn+{c}"))
+                .collect();
+            combos.extend(with_fn);
         }
         for (i, combo) in combos.into_iter().enumerate() {
             out.push(ShortcutBinding {
-                id: format!("{STYLE_BINDING_PREFIX}{n}_{i}"),
-                name: format!("Writing style {n}"),
+                id: format!("{STYLE_BINDING_PREFIX}{slot}_{i}"),
+                name: name.clone(),
                 description: String::new(),
                 default_binding: combo.clone(),
                 current_binding: combo,
             });
         }
+    };
+    // ⌘0–⌘4 pick a style; macOS only, where they're shown in the menu.
+    if cfg!(target_os = "macos") {
+        for n in 0..STYLE_KEY_COUNT {
+            push(&n.to_string(), &n.to_string(), format!("Writing style {n}"));
+        }
     }
+    // ⌘→ / ⌘← step through the styles; ⌘/ opens or closes the style menu.
+    push("right", STYLE_NEXT, "Next writing style".into());
+    push("left", STYLE_PREV, "Previous writing style".into());
+    push("slash", STYLE_MENU, "Writing style menu".into());
     out
+}
+
+/// Style-key slots besides the digits.
+pub const STYLE_NEXT: &str = "next";
+pub const STYLE_PREV: &str = "prev";
+pub const STYLE_MENU: &str = "menu";
+
+/// ⌘→ / ⌘←: the pill steps to the next or previous style (it knows the list).
+pub fn step_style(app: &AppHandle, step: i32) {
+    let _ = app.emit_to("recording_overlay", "overlay-style-step", step);
+}
+
+/// ⌘/: the pill opens or closes its style menu.
+pub fn toggle_style_menu(app: &AppHandle) {
+    let _ = app.emit_to("recording_overlay", "overlay-style-menu", ());
 }
 
 #[cfg(not(target_os = "linux"))]
 fn reconcile_style_shortcuts(app: &AppHandle, requested: bool) {
-    if !cfg!(target_os = "macos") {
-        // The ⌘ keys are a macOS convention; elsewhere Ctrl+digit belongs to the app.
-        return;
-    }
     let mut registered = STYLE_REGISTERED.lock().unwrap_or_else(|e| e.into_inner());
     if requested && registered.is_empty() {
         for binding in style_bindings(app) {
@@ -1527,10 +1565,21 @@ pub fn set_writing_style(app: AppHandle, id: Option<String>) -> Result<(), Strin
             return Err(format!("Prompt with id '{}' not found", id));
         }
     }
-    // The pick shapes the take in progress (Styles, per recording).
+    // The pick shapes the take in progress (Styles, per recording), and the
+    // app or website it went into keeps it from now on.
     crate::kalima_styles::pill_picked(id.clone());
+    let remembered = crate::kalima_styles::current_take()
+        .map(|take| crate::kalima_styles::remember_pick(&mut settings, &take, id.as_deref()))
+        .unwrap_or(false);
     settings.writing_style = id;
     settings::write_settings(&app, settings);
+    if remembered {
+        // The Styles page lists it under "For each app".
+        let _ = app.emit(
+            "settings-changed",
+            serde_json::json!({ "setting": "app_styles" }),
+        );
+    }
     Ok(())
 }
 

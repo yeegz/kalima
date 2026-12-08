@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "Mantén {{keys}} para dictar"
+    },
+    "style": {
+      "switch": "Cambiar estilo"
     }
   }
 }

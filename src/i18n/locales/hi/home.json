@@ -28,7 +28,8 @@
       "hours": "{{h}} घं.",
       "hoursMinutes": "{{h}} घं. {{m}} मि.",
       "aria_one": "इस सप्ताह: {{time}} में {{words}} शब्द। और दिखाएँ।",
-      "aria_other": "इस सप्ताह: {{time}} में {{words}} शब्द। और दिखाएँ।"
+      "aria_other": "इस सप्ताह: {{time}} में {{words}} शब्द। और दिखाएँ।",
+      "talkTime": "{{time}} बोलकर"
     },
     "search": "आपने जो कहा वह खोजें",
     "searchKey": "⌘F",

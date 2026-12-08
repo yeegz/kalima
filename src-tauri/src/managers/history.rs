@@ -208,8 +208,17 @@ impl HistoryEntry {
     fn apply_details(&mut self, details: TakeDetails) {
         self.duration_ms = details.duration_ms.or(self.duration_ms);
         if let Some(app) = details.app {
-            self.app_name = Some(app.name);
-            self.app_id = Some(app.bundle_id);
+            // A take in a browser tab is the site's: Home shows Gmail, not Chrome.
+            match app.site.as_deref() {
+                Some(site) => {
+                    self.app_name = Some(crate::kalima_styles::site_label(site));
+                    self.app_id = Some(crate::kalima_styles::site_key(site));
+                }
+                None => {
+                    self.app_name = Some(app.name);
+                    self.app_id = Some(app.bundle_id);
+                }
+            }
         }
         self.model_id = details.model_id;
         self.model_name = details.model_name;

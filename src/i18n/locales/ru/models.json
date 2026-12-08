@@ -60,6 +60,8 @@
       "removeConfirm": "Удалить",
       "cancel": "Отмена",
       "yourLanguages": "Ваши языки",
+      "alsoGreat": "Также очень хорошо",
+      "greatIn": "Очень хорошо",
       "doesNotKnow": "Не знает этот язык",
       "notMeasuredLanguage": "Для этого языка ещё не измерено",
       "wrongWords": "{{n}} неверных слов из 100",

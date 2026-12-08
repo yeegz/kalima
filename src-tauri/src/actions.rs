@@ -483,18 +483,35 @@ pub(crate) async fn process_take_output(
     let spoken = crate::dictionary::apply(&settings, transcription);
     let raw_text = (spoken != transcription).then(|| transcription.to_string());
     let transcription = spoken.as_str();
+    // The prompt as history keeps it: without the screen's context.
+    let mut base_prompt: Option<String> = None;
     let post_process =
         match crate::kalima_styles::decide_for_take(&settings, take.as_ref(), post_process) {
             crate::kalima_styles::Tidy::With { id, name, prompt } => {
-                if !settings.post_process_prompts.iter().any(|p| p.id == id) {
-                    settings
-                        .post_process_prompts
-                        .push(crate::settings::LLMPrompt {
-                            id: id.clone(),
-                            name,
-                            prompt,
-                        });
-                }
+                // The style's own prompt (a user's edit of a pill row wins),
+                // with what's on screen where the words go.
+                let prompt = settings
+                    .post_process_prompts
+                    .iter()
+                    .find(|p| p.id == id)
+                    .map(|p| p.prompt.clone())
+                    .unwrap_or(prompt);
+                base_prompt = Some(prompt.clone());
+                let section = take.as_ref().and_then(|take| {
+                    let screen = crate::screen_context::on_device(&settings)
+                        .then_some(take.screen.as_ref())
+                        .flatten();
+                    crate::screen_context::prompt_section(take.app.as_ref(), screen)
+                });
+                let prompt = crate::screen_context::with_context(&prompt, section.as_deref());
+                settings.post_process_prompts.retain(|p| p.id != id);
+                settings
+                    .post_process_prompts
+                    .push(crate::settings::LLMPrompt {
+                        id: id.clone(),
+                        name,
+                        prompt,
+                    });
                 settings.post_process_selected_prompt_id = Some(id);
                 true
             }
@@ -539,7 +556,8 @@ pub(crate) async fn process_take_output(
                         .iter()
                         .find(|prompt| &prompt.id == prompt_id)
                     {
-                        post_process_prompt = Some(prompt.prompt.clone());
+                        post_process_prompt =
+                            Some(base_prompt.clone().unwrap_or_else(|| prompt.prompt.clone()));
                     }
                 }
             }
@@ -563,7 +581,18 @@ impl ShortcutAction for TranscribeAction {
         debug!("TranscribeAction::start called for binding: {}", binding_id);
         crate::kalima_shortcuts::begin_recording_for(binding_id);
         // Styles follow the app the words will land in.
-        crate::kalima_styles::begin_take(crate::app_catalog::frontmost_app());
+        let take_id = crate::kalima_styles::begin_take(crate::app_catalog::frontmost_app());
+        // What's on screen there, read off the start path: the rewrite and
+        // the pill's context chip use it.
+        if let Some(pid) = crate::frontmost::frontmost_pid() {
+            let handle = app.clone();
+            std::thread::spawn(move || {
+                let screen = crate::screen_context::capture(pid);
+                if crate::kalima_styles::screen_read(take_id, screen) {
+                    crate::screen_context::emit_chip(&handle);
+                }
+            });
+        }
 
         // Load model in the background
         let tm = app.state::<Arc<TranscriptionManager>>();

@@ -264,6 +264,29 @@
       "practiceLanguage": "Alıştırma dili",
       "micHintAirPods": "AirPods'un bağlanması biraz sürebilir. Çubuk kıpırdamıyorsa yerleşik mikrofonu deneyin."
     },
+    "tidy": {
+      "title": "Sözleriniz düzenlensin mi?",
+      "yes": "Düzenle",
+      "yesDetail": "Noktalama eklenir, dolgu sözcükleri çıkar, bulunduğunuz uygulamaya göre yazılır",
+      "no": "Yalnızca sözlerim",
+      "noDetail": "Tam söylediğiniz gibi",
+      "apple": "Bunu Apple Intelligence, burada Mac’inizde yapar."
+    },
+    "guide": {
+      "counter": "{{step}}/{{count}}",
+      "next": "İleri",
+      "whereTitle": "Kalima bulunduğunuz yere göre yazar",
+      "switchTitle": "Konuşurken stil değiştirin",
+      "keepTitle": "Kalima seçiminizi hatırlar",
+      "pressNext": "Sonraki stil için <keys/> tuşlarına basın",
+      "pressMenu": "Hepsini görmek için <keys/> tuşlarına basın",
+      "pressPick": "Birini seçmek için <keys/> tuşlarına basın",
+      "pressBack": "Bir geri gitmek için <keys/> tuşlarına basın",
+      "gotIt": "Hepsi bu kadar.",
+      "kept": "{{app}} bundan sonra {{style}} stilini kullanır",
+      "nextTime": "Bir dahaki sefere {{app}} uygulamasında",
+      "replay": "Tekrar oynat"
+    },
     "finish": {
       "title": "Her şey hazır.",
       "toTalk": "Konuşmak için",
@@ -313,6 +336,8 @@
         "singleSummary": "{{language}} için {{quality}}",
         "greatAll": "{{count}} dilin tümü için harika",
         "greatSome": "{{total}} dilden {{great}} tanesi için harika",
+        "alsoGreat": "Şunlarda da çok iyi: {{languages}}",
+        "onDevice": "Bu cihazda",
         "moreOptions": "Daha fazla seçenek",
         "byLanguage": "Dile göre",
         "detection": "Dil algılama",
@@ -1119,9 +1144,14 @@
       "tidy": "Düzenle",
       "email": "E-posta",
       "message": "Mesaj",
-      "notes": "Notlar"
+      "notes": "Notlar",
+      "prompt": "İstem"
     },
-    "destination": "Sözcükler {{app}} uygulamasına gider"
+    "destination": "Sözcükler {{app}} uygulamasına gider",
+    "context": {
+      "label": "Yeniden yazımın okuduğu",
+      "draft": "Şu ana kadarki metniniz"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 1 kısayolu engelliyor olabilir",

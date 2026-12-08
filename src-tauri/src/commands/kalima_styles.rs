@@ -10,12 +10,7 @@ use tauri::AppHandle;
 #[tauri::command]
 #[specta::specta]
 pub fn set_category_styles(app: AppHandle, styles: CategoryStyles) -> Result<(), String> {
-    for category in [
-        StyleCategory::Personal,
-        StyleCategory::Work,
-        StyleCategory::Email,
-        StyleCategory::Other,
-    ] {
+    for category in StyleCategory::ALL {
         let style = styles.get(category);
         if !category.styles().contains(&style) {
             return Err(format!("{style:?} is not a style for {category:?}"));
@@ -74,7 +69,15 @@ pub fn get_app_category(bundle_id: String, name: String) -> StyleCategory {
 /// A 64 px PNG of an app's icon, when the app is on this Mac.
 #[tauri::command]
 #[specta::specta]
-pub fn get_app_icon_png(bundle_id: String) -> Option<Vec<u8>> {
+pub fn get_app_icon_png(app: AppHandle, bundle_id: String) -> Option<Vec<u8>> {
+    // A website (`site:mail.google.com`): its own icon, once Kalima has it.
+    if let Some(host) = bundle_id.strip_prefix("site:") {
+        let icon = crate::favicon::cached(&app, host);
+        if icon.is_none() {
+            crate::favicon::fetch(&app, host, |_| {});
+        }
+        return icon;
+    }
     app_catalog::app_icon_png(&bundle_id)
 }
 

@@ -5,6 +5,7 @@
       "personal": "Osobní zprávy",
       "work": "Pracovní zprávy",
       "email": "E-mail",
+      "ai": "AI a kód",
       "other": "Vše ostatní"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Formální",
       "email_friendly": "Přátelský",
       "email_short": "Stručný",
+      "ai_prompt": "Jasné zadání",
+      "ai_clean": "Čistý",
+      "ai_just_my_words": "Jen moje slova",
       "other_clean": "Čistý",
       "other_list": "Jako seznam",
       "other_just_my_words": "Jen moje slova"
@@ -31,6 +35,9 @@
       "email_formal": "Dobrý den, Saro,\n\nprošel jsem návrh. Mohli bychom posunout spuštění na čtvrtek?\n\nDěkuji,\nYousof",
       "email_friendly": "Ahoj Saro!\n\nKoukal jsem na návrh. Posuneme spuštění na čtvrtek?\n\nYousof",
       "email_short": "Saro, posuneme spuštění na čtvrtek? Y",
+      "ai_prompt": "Zjisti, proč padá test přihlášení v `auth.ts`, a oprav to.\n- Mám podezření, že token vyprší moc brzy",
+      "ai_clean": "Můžeš zjistit, proč padá test přihlášení v `auth.ts`? Myslím, že token vyprší moc brzy.",
+      "ai_just_my_words": "ehm můžeš zjistit proč padá test přihlášení v auth tečka ts myslím že token vyprší moc brzy",
       "other_clean": "Na zítra: zavolat do banky, zarezervovat let do Káhiry, prodloužit doménu.",
       "other_list": "Na zítra:\n- Zavolat do banky\n- Zarezervovat let do Káhiry\n- Prodloužit doménu",
       "other_just_my_words": "na zítra zavolat do banky zarezervovat let do káhiry prodloužit doménu"

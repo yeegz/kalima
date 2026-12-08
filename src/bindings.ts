@@ -1451,7 +1451,26 @@ writing_style?: string | null;
  * Kalima's styles (Email, Message, Notes) were added once; a style the
  * user deletes stays deleted.
  */
-kalima_styles_seeded?: boolean; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
+kalima_styles_seeded?: boolean; 
+/**
+ * The pill's Prompt style (⌘4) was added once, for settings that already
+ * had the first three.
+ */
+kalima_prompt_style_seeded?: boolean; 
+/**
+ * The talk key became hold-only once (hands-free has its own key), so a
+ * quick tap never leaves a take running.
+ */
+kalima_hold_only?: boolean; 
+/**
+ * An unusable tidy-up engine (a local server with no model) was swapped
+ * for Apple Intelligence once, where this Mac has it.
+ */
+kalima_engine_checked?: boolean; 
+/**
+ * The built-in style prompts kept here are from this rewrite.
+ */
+kalima_prompts_version?: number; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
 /**
  * Experimental, macOS only: move a Bluetooth headset (AirPods) to this
  * Mac while recording, so its microphone does not return silence while
@@ -1585,7 +1604,11 @@ export type BindingResponse = { success: boolean; binding: ShortcutBinding | nul
 /**
  * The style picked for each kind of app.
  */
-export type CategoryStyles = { personal: KalimaStyle; work: KalimaStyle; email: KalimaStyle; other: KalimaStyle }
+export type CategoryStyles = { personal: KalimaStyle; work: KalimaStyle; email: KalimaStyle; 
+/**
+ * Settings from before the AI kind start on "Clear prompt".
+ */
+ai?: KalimaStyle; other: KalimaStyle }
 /**
  * Script applied to Mandarin and Cantonese output. Traditional carries its region
  * (Taiwan vs Hong Kong forms, e.g. 裡/裏) rather than guessing it.
@@ -1715,9 +1738,9 @@ reset_bindings: string[] }
  */
 export type KalimaSettingValue = boolean | string
 /**
- * One of the twelve built-in styles.
+ * One of the fifteen built-in styles.
  */
-export type KalimaStyle = "personal_formal" | "personal_casual" | "personal_very_casual" | "work_formal" | "work_casual" | "work_just_my_words" | "email_formal" | "email_friendly" | "email_short" | "other_clean" | "other_list" | "other_just_my_words"
+export type KalimaStyle = "personal_formal" | "personal_casual" | "personal_very_casual" | "work_formal" | "work_casual" | "work_just_my_words" | "email_formal" | "email_friendly" | "email_short" | "ai_prompt" | "ai_clean" | "ai_just_my_words" | "other_clean" | "other_list" | "other_just_my_words"
 export type KeyboardDiagnosticReport = { secure_input_enabled: boolean; culprit_pid: number | null; culprit_name: string | null; 
 /**
  * Counts only — key identity is deliberately never captured.
@@ -2010,7 +2033,7 @@ export type StreamWorkKind = "transcribing" | "polishing"
 /**
  * A kind of app, as the Styles page groups them.
  */
-export type StyleCategory = "personal" | "work" | "email" | "other"
+export type StyleCategory = "personal" | "work" | "email" | "ai" | "other"
 /**
  * Main window text size (Settings › App › Text size).
  */

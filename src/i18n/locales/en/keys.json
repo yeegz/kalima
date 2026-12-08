@@ -1,0 +1,6 @@
+{
+  "keys": {
+    "left": "Left {{key}}",
+    "right": "Right {{key}}"
+  }
+}

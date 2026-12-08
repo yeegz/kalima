@@ -5,6 +5,7 @@
       "personal": "個人のメッセージ",
       "work": "仕事のメッセージ",
       "email": "メール",
+      "ai": "AIとコード",
       "other": "その他すべて"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "丁寧",
       "email_friendly": "親しみやすく",
       "email_short": "短く",
+      "ai_prompt": "明確なプロンプト",
+      "ai_clean": "整えて",
+      "ai_just_my_words": "話したまま",
       "other_clean": "整えて",
       "other_list": "箇条書き",
       "other_just_my_words": "話したまま"
@@ -31,6 +35,9 @@
       "email_formal": "サラさん\n\n下書きを拝見しました。ローンチを木曜日に移すことは可能でしょうか？\n\nよろしくお願いします。\nYousof",
       "email_friendly": "サラさん！\n\n下書き見ました。ローンチ、木曜に移せますか？\n\nYousof",
       "email_short": "サラさん、ローンチを木曜に移せる？Y",
+      "ai_prompt": "`auth.ts` でログインのテストが失敗する原因を調べて修正してください。\n- トークンの期限切れが早すぎる可能性があります",
+      "ai_clean": "`auth.ts` でログインのテストが失敗する理由を見てもらえますか？トークンの期限切れが早すぎると思います。",
+      "ai_just_my_words": "えっと auth ドット ts でログインのテストが失敗する理由を見てくれる トークンの期限切れが早すぎると思う",
       "other_clean": "明日：銀行に電話、カイロ行きの便を予約、ドメインを更新。",
       "other_list": "明日：\n- 銀行に電話\n- カイロ行きの便を予約\n- ドメインを更新",
       "other_just_my_words": "明日 銀行に電話 カイロ行きの便を予約 ドメインを更新"

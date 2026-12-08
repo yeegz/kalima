@@ -28,7 +28,8 @@
       "hours": "{{h}} giờ",
       "hoursMinutes": "{{h}} giờ {{m}} phút",
       "aria_one": "Tuần này: {{words}} từ trong {{time}}. Xem thêm.",
-      "aria_other": "Tuần này: {{words}} từ trong {{time}}. Xem thêm."
+      "aria_other": "Tuần này: {{words}} từ trong {{time}}. Xem thêm.",
+      "talkTime": "trong {{time}} nói"
     },
     "search": "Tìm những gì bạn đã nói",
     "searchKey": "⌘F",

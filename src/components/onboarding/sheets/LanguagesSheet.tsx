@@ -339,7 +339,7 @@ export const LanguagesSheet: React.FC<LanguagesSheetProps> = ({
                                       onChangeSpeak(code, { ...cur, r: "" })
                                     }
                                   >
-                                    {t("languages.speak.anyShort")}
+                                    {t("languages.speak.anyRegion")}
                                   </button>
                                   {regions.map((reg) => (
                                     <button
@@ -388,7 +388,7 @@ export const LanguagesSheet: React.FC<LanguagesSheetProps> = ({
                                       onChangeSpeak(code, { ...cur, s: "" })
                                     }
                                   >
-                                    {t("languages.speak.usual")}
+                                    {t("languages.speak.usualScript")}
                                   </button>
                                   {v.scripts.map((sc) => (
                                     <button

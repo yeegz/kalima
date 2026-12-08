@@ -60,7 +60,7 @@ export const Permissions: React.FC<PermissionsProps> = ({
       onBack={onBack}
       left={download}
       hint={
-        !download && !permissions.allGranted
+        !permissions.allGranted
           ? t(
               isMac
                 ? "onboarding.permissions.hintBoth"

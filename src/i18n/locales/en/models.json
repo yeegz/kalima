@@ -60,6 +60,8 @@
       "removeConfirm": "Remove",
       "cancel": "Cancel",
       "yourLanguages": "Your languages",
+      "alsoGreat": "Also very good in",
+      "greatIn": "Very good in",
       "doesNotKnow": "Does not know this language",
       "notMeasuredLanguage": "Not measured in this language yet",
       "wrongWords": "{{n}} wrong words in 100",

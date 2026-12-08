@@ -264,6 +264,29 @@
       "practiceLanguage": "لغة التدريب",
       "micHintAirPods": "قد تستغرق AirPods لحظة للاتصال. جرّب الميكروفون المدمج إن بقي الشريط ثابتًا."
     },
+    "tidy": {
+      "title": "هل نرتّب كلماتك؟",
+      "yes": "ترتيب",
+      "yesDetail": "علامات ترقيم مضافة، وحشو محذوف، وصياغة تناسب التطبيق الذي تستخدمه",
+      "no": "كلماتي فقط",
+      "noDetail": "تمامًا كما تقولها",
+      "apple": "تتولى Apple Intelligence ذلك هنا على جهاز Mac."
+    },
+    "guide": {
+      "counter": "{{step}} من {{count}}",
+      "next": "التالي",
+      "whereTitle": "يكتب Kalima بما يناسب مكانك",
+      "switchTitle": "بدّل الأسلوب أثناء الكلام",
+      "keepTitle": "يتذكّر Kalima اختيارك",
+      "pressNext": "اضغط <keys/> للأسلوب التالي",
+      "pressMenu": "اضغط <keys/> لعرضها كلها",
+      "pressPick": "اضغط <keys/> لاختيار واحد",
+      "pressBack": "اضغط <keys/> للرجوع خطوة",
+      "gotIt": "هذا كل ما في الأمر.",
+      "kept": "من الآن فصاعدًا يبقى {{app}} على {{style}}",
+      "nextTime": "في المرة القادمة في {{app}}",
+      "replay": "تشغيل مجددًا"
+    },
     "finish": {
       "title": "أنت جاهز.",
       "toTalk": "للتحدث",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} للغة {{language}}",
         "greatAll": "ممتاز لجميع لغاتك ({{count}})",
         "greatSome": "ممتاز لـ{{great}} من أصل {{total}} لغة",
+        "alsoGreat": "ممتاز أيضًا في: {{languages}}",
+        "onDevice": "على هذا الجهاز",
         "moreOptions": "خيارات إضافية",
         "byLanguage": "حسب اللغة",
         "detection": "اكتشاف اللغة",
@@ -1119,9 +1144,14 @@
       "tidy": "ترتيب",
       "email": "بريد إلكتروني",
       "message": "رسالة",
-      "notes": "ملاحظات"
+      "notes": "ملاحظات",
+      "prompt": "طلب"
     },
-    "destination": "الكلمات تذهب إلى {{app}}"
+    "destination": "الكلمات تذهب إلى {{app}}",
+    "context": {
+      "label": "ما تقرأه إعادة الصياغة",
+      "draft": "نصك حتى الآن"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "قد يحظر {{name}} اختصارًا واحدًا",

@@ -28,7 +28,8 @@
       "hours": "{{h}} ч",
       "hoursMinutes": "{{h}} ч {{m}} мин",
       "aria_one": "Тази седмица: {{words}} дума за {{time}}. Покажи още.",
-      "aria_other": "Тази седмица: {{words}} думи за {{time}}. Покажи още."
+      "aria_other": "Тази седмица: {{words}} думи за {{time}}. Покажи още.",
+      "talkTime": "за {{time}} говорене"
     },
     "search": "Търсене в казаното от вас",
     "searchKey": "⌘F",

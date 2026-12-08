@@ -11,6 +11,7 @@ import {
   type MachineTier,
 } from "@handy-computer/models";
 import type { GradeLetter } from "@/components/shared/GradeChip";
+import { RATING_CEILINGS } from "./rating";
 
 export type { CatalogModel, MachineTier };
 
@@ -203,3 +204,27 @@ export const isTooSlow = (speechSeconds: number, waitSeconds: number) =>
   speechSeconds >= 5 &&
   speechSeconds / Math.max(waitSeconds, 0.05) <
     M.dictationSeconds / M.overallMaxWaitSeconds;
+
+/**
+ * Languages beyond `picked` that this model is measured very good or better
+ * at, best first (one entry per language, whatever its regional codes).
+ */
+export const alsoGreatAt = (
+  model: CatalogModel | null | undefined,
+  picked: string[],
+): string[] => {
+  if (!model) return [];
+  const mine = new Set(picked.map(languageIdentity));
+  const best = new Map<string, number>();
+  for (const code of model.languages) {
+    const id = languageIdentity(code);
+    if (mine.has(id) || best.has(id)) continue;
+    const error = errorFor(model, code);
+    if (error != null && error < RATING_CEILINGS[1][0]) best.set(id, error);
+  }
+  return [...best.entries()].sort((a, b) => a[1] - b[1]).map(([id]) => id);
+};
+
+/** Whether the model knows every one of these languages. */
+export const speaksAll = (model: CatalogModel, languages: string[]) =>
+  languages.every((language) => modelMatchesLanguage(model, language));

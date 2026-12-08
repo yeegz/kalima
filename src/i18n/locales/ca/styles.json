@@ -5,6 +5,7 @@
       "personal": "Missatges personals",
       "work": "Missatges de feina",
       "email": "Correu",
+      "ai": "IA i codi",
       "other": "Tota la resta"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Formal",
       "email_friendly": "Proper",
       "email_short": "Breu",
+      "ai_prompt": "Petició clara",
+      "ai_clean": "Net",
+      "ai_just_my_words": "Només les meves paraules",
       "other_clean": "Net",
       "other_list": "En llista",
       "other_just_my_words": "Només les meves paraules"
@@ -31,6 +35,9 @@
       "email_formal": "Hola, Sara,\n\nHe revisat l'esborrany. Podríem passar el llançament a dijous?\n\nGràcies,\nYousof",
       "email_friendly": "Hola, Sara!\n\nHe vist l'esborrany. Passem el llançament a dijous?\n\nYousof",
       "email_short": "Sara, passem el llançament a dijous? Y",
+      "ai_prompt": "Esbrina per què falla la prova d'inici de sessió a `auth.ts` i arregla-ho.\n- Sospito que el token caduca massa aviat",
+      "ai_clean": "Pots mirar per què falla la prova d'inici de sessió a `auth.ts`? Crec que el token caduca massa aviat.",
+      "ai_just_my_words": "eh pots mirar per què falla la prova d'inici de sessió a auth punt ts crec que el token caduca massa aviat",
       "other_clean": "Per a demà: trucar al banc, reservar el vol al Caire, renovar el domini.",
       "other_list": "Per a demà:\n- Trucar al banc\n- Reservar el vol al Caire\n- Renovar el domini",
       "other_just_my_words": "per a demà trucar al banc reservar el vol al caire renovar el domini"

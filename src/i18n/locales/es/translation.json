@@ -264,6 +264,29 @@
       "practiceLanguage": "Idioma de práctica",
       "micHintAirPods": "Los AirPods pueden tardar un momento en conectarse. Prueba el micrófono integrado si la barra no se mueve."
     },
+    "tidy": {
+      "title": "¿Ordenamos tus palabras?",
+      "yes": "Ordenar",
+      "yesDetail": "Con puntuación, sin muletillas y escrito para la app en la que estás",
+      "no": "Solo mis palabras",
+      "noDetail": "Tal cual las dices",
+      "apple": "Lo hace Apple Intelligence, aquí en tu Mac."
+    },
+    "guide": {
+      "counter": "{{step}} de {{count}}",
+      "next": "Siguiente",
+      "whereTitle": "Kalima escribe según dónde estés",
+      "switchTitle": "Cambia de estilo mientras hablas",
+      "keepTitle": "Kalima recuerda tu elección",
+      "pressNext": "Pulsa <keys/> para el siguiente estilo",
+      "pressMenu": "Pulsa <keys/> para verlos todos",
+      "pressPick": "Pulsa <keys/> para elegir uno",
+      "pressBack": "Pulsa <keys/> para volver uno atrás",
+      "gotIt": "Eso es todo.",
+      "kept": "{{app}} se queda con {{style}} a partir de ahora",
+      "nextTime": "La próxima vez en {{app}}",
+      "replay": "Reproducir de nuevo"
+    },
     "finish": {
       "title": "Todo listo.",
       "toTalk": "Para hablar",
@@ -313,6 +336,8 @@
         "singleSummary": "{{quality}} en {{language}}",
         "greatAll": "Excelente en tus {{count}} idiomas",
         "greatSome": "Excelente en {{great}} de {{total}} idiomas",
+        "alsoGreat": "También muy bueno en {{languages}}",
+        "onDevice": "En este dispositivo",
         "moreOptions": "Más opciones",
         "byLanguage": "Por idioma",
         "detection": "Detección de idioma",
@@ -1119,9 +1144,14 @@
       "tidy": "Ordenar",
       "email": "Correo",
       "message": "Mensaje",
-      "notes": "Notas"
+      "notes": "Notas",
+      "prompt": "Prompt"
     },
-    "destination": "Las palabras van a {{app}}"
+    "destination": "Las palabras van a {{app}}",
+    "context": {
+      "label": "Lo que lee la reescritura",
+      "draft": "Tu texto hasta ahora"
+    }
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} puede estar bloqueando 1 atajo",

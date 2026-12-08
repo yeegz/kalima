@@ -2,6 +2,9 @@
   "overlay": {
     "rest": {
       "label": "Mantén premut {{keys}} per dictar"
+    },
+    "style": {
+      "switch": "Canvia l'estil"
     }
   }
 }

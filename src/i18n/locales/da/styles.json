@@ -5,6 +5,7 @@
       "personal": "Private beskeder",
       "work": "Arbejdsbeskeder",
       "email": "E-mail",
+      "ai": "AI og kode",
       "other": "Alt andet"
     },
     "names": {
@@ -17,6 +18,9 @@
       "email_formal": "Formel",
       "email_friendly": "Venlig",
       "email_short": "Kort",
+      "ai_prompt": "Klar prompt",
+      "ai_clean": "Ren",
+      "ai_just_my_words": "Kun mine ord",
       "other_clean": "Ren",
       "other_list": "Som liste",
       "other_just_my_words": "Kun mine ord"
@@ -31,6 +35,9 @@
       "email_formal": "Hej Sara\n\nJeg har læst udkastet. Kan vi rykke lanceringen til torsdag?\n\nTak,\nYousof",
       "email_friendly": "Hej Sara!\n\nHar kigget på udkastet. Kan vi rykke lanceringen til torsdag?\n\nYousof",
       "email_short": "Sara, kan vi rykke lanceringen til torsdag? Y",
+      "ai_prompt": "Find ud af, hvorfor login-testen fejler i `auth.ts`, og ret det.\n- Jeg har mistanke om, at tokenet udløber for tidligt",
+      "ai_clean": "Kan du tjekke, hvorfor login-testen fejler i `auth.ts`? Jeg tror, tokenet udløber for tidligt.",
+      "ai_just_my_words": "øh kan du tjekke hvorfor login-testen fejler i auth punktum ts jeg tror tokenet udløber for tidligt",
       "other_clean": "Til i morgen: ringe til banken, booke flyet til Kairo, forny domænet.",
       "other_list": "Til i morgen:\n- Ringe til banken\n- Booke flyet til Kairo\n- Forny domænet",
       "other_just_my_words": "til i morgen ringe til banken booke flyet til kairo forny domænet"
