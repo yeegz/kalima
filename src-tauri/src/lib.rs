@@ -26,6 +26,7 @@ mod language_detection;
 mod language_routing;
 mod languages;
 mod llm_client;
+mod local_llm;
 mod managers;
 mod memory;
 mod notices;
@@ -727,6 +728,46 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
         }
     }
 
+    // --discover-local-llm: safely probe localhost AI engines (Ollama, LM Studio,
+    // llama.cpp) and print hardware-adaptive model recommendations.
+    if args.discover_local_llm {
+        let report = tauri::async_runtime::block_on(local_llm::discover());
+        if args.json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report).unwrap_or_else(|_| "{}".into())
+            );
+        } else {
+            println!(
+                "System RAM: {}",
+                report
+                    .total_ram_gb
+                    .map(|g| format!("{g} GB"))
+                    .unwrap_or_else(|| "unknown".into())
+            );
+            for p in &report.providers {
+                println!(
+                    "  {} ({}) — {} ({} model(s))",
+                    p.label,
+                    p.base_url,
+                    if p.reachable { "reachable" } else { "offline" },
+                    p.models.len()
+                );
+            }
+            println!("Recommendations:");
+            for r in &report.recommendations {
+                println!("  - {} ({}): {}", r.model_tag, r.engine, r.reason);
+            }
+        }
+        if !args.list_models
+            && !args.transform_stdin
+            && args.transform_selection.is_none()
+            && args.transcribe_file.is_none()
+        {
+            return 0;
+        }
+    }
+
     // --transform-stdin or --transform-selection [--selection-stdin | --selection <TEXT>]:
     // explicitly transform selected text without affecting ordinary dictation.
     if args.transform_stdin || args.transform_selection.is_some() {
@@ -1194,6 +1235,8 @@ pub fn run(cli_args: CliArgs) {
             home::commands::delete_all_history,
             home::commands::set_history_use_said,
             home::commands::change_count_words_for_home_setting,
+            local_llm::discover_local_llm_providers,
+            local_llm::get_update_install_mode,
         ])
         .events(collect_events![
             managers::history::HistoryUpdatePayload,
@@ -1223,6 +1266,7 @@ pub fn run(cli_args: CliArgs) {
         || cli_args.status
         || cli_args.history.is_some()
         || cli_args.dictionary
+        || cli_args.discover_local_llm
         || cli_args.transform_selection.is_some()
         || cli_args.transform_stdin;
 

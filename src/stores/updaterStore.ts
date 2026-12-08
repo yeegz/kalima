@@ -206,6 +206,22 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       return;
     }
 
+    // Never attempt to overwrite an externally managed Linux package (.deb, .rpm, Flatpak, Nix, Snap).
+    try {
+      const { commands } = await import("@/bindings");
+      const mode = await commands.getUpdateInstallMode();
+      if (typeof mode === "object" && "package_manager" in mode) {
+        set({
+          status: "error",
+          errorKind: "endpoint",
+          errorMessage: `Kalima is managed by ${mode.package_manager.manager}. Update through your package manager instead.`,
+        });
+        return;
+      }
+    } catch {
+      // Proceed with standard Tauri updater if install-mode detection is unavailable.
+    }
+
     set({
       status: "downloading",
       downloadProgress: null,

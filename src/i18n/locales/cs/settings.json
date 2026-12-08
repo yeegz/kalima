@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Ikony webů",
         "detail": "Jednorázově načte ikonu webu (bez cookies) při diktování v kartě prohlížeče."
+      },
+      "voiceEdit": {
+        "name": "Hlasová úprava výběru",
+        "detail": "Vyberte text, stiskněte zkratku a řekněte, jak jej upravit."
       }
     },
     "mic": {

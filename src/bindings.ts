@@ -1366,6 +1366,12 @@ async changeCountWordsForHomeSetting(enabled: boolean) : Promise<Result<null, st
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+async discoverLocalLlmProviders() : Promise<LocalLlmDiscoveryReport> {
+    return await TAURI_INVOKE("discover_local_llm_providers");
+},
+async getUpdateInstallMode() : Promise<UpdateInstallMode> {
+    return await TAURI_INVOKE("get_update_install_mode");
 }
 }
 
@@ -1669,6 +1675,7 @@ heard: string;
  * What it writes.
  */
 written: string }
+export type DiscoveredLocalProvider = { id: string; label: string; base_url: string; reachable: boolean; models: string[] }
 export type GpuDeviceOption = { id: string; name: string; total_vram_mb: number }
 export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean; 
 /**
@@ -1825,6 +1832,8 @@ export type LanguageStatus =
  * `None` everywhere is "Any accent".
  */
 export type LanguageVariety = { dialect?: string | null; region?: string | null; script?: string | null }
+export type LocalLlmDiscoveryReport = { total_ram_gb: number | null; providers: DiscoveredLocalProvider[]; recommendations: LocalLlmRecommendation[] }
+export type LocalLlmRecommendation = { model_tag: string; engine: string; reason: string; min_ram_gb: number }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
 /**
  * Which window the frontend is showing: onboarding (fixed 720 × 620 with the
@@ -2094,6 +2103,12 @@ export type TranscriptionOutcome =
  */
 "failed"
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
+/**
+ * Detects whether Kalima should self-update in-app (`"self_update"`) or defer
+ * to the system package manager (`"package_manager"`), preventing Kalima from
+ * attempting to overwrite Linux `.deb`, `.rpm`, Flatpak, Snap, or Nix packages.
+ */
+export type UpdateInstallMode = "self_update" | { package_manager: { manager: string } }
 export type VadBackend = "silero" | "earshot"
 /**
  * The last seven days, today included.

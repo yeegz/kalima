@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Website-Symbole",
         "detail": "Lädt das Symbol einer Website einmalig (ohne Cookies), wenn du in einem Browser-Tab diktierst."
+      },
+      "voiceEdit": {
+        "name": "Auswahl per Sprache bearbeiten",
+        "detail": "Text markieren, Kurzbefehl drücken und sagen, wie er geändert werden soll."
       }
     },
     "mic": {

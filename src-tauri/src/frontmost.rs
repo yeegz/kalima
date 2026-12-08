@@ -89,8 +89,53 @@ pub use imp::frontmost;
 #[cfg(target_os = "macos")]
 pub(crate) use imp::png;
 
-/// Not drawn on other platforms yet: the pill shows no destination chip.
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "windows")]
+pub fn frontmost() -> Option<Destination> {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetWindowTextLengthW, GetWindowTextW,
+    };
+    let hwnd = unsafe { GetForegroundWindow() };
+    if hwnd.0.is_null() {
+        return None;
+    }
+    let len = unsafe { GetWindowTextLengthW(hwnd) };
+    if len <= 0 || len > 512 {
+        return None;
+    }
+    let mut buf = vec![0u16; (len as usize) + 1];
+    let written = unsafe { GetWindowTextW(hwnd, &mut buf) };
+    if written <= 0 {
+        return None;
+    }
+    let full = String::from_utf16_lossy(&buf[..written as usize]);
+    let name = full
+        .rsplit(" - ")
+        .next()
+        .unwrap_or(&full)
+        .trim()
+        .to_string();
+    (!name.is_empty()).then_some(Destination {
+        name,
+        icon_png: None,
+    })
+}
+
+#[cfg(target_os = "linux")]
+pub fn frontmost() -> Option<Destination> {
+    let title = imp_pid::active_window_name()?;
+    let name = title
+        .rsplit(" - ")
+        .next()
+        .unwrap_or(&title)
+        .trim()
+        .to_string();
+    (!name.is_empty()).then_some(Destination {
+        name,
+        icon_png: None,
+    })
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 pub fn frontmost() -> Option<Destination> {
     None
 }
@@ -158,6 +203,14 @@ pub fn return_to_start() -> bool {
         return false;
     }
     imp_pid::activate(pid)
+}
+
+/// Returns true only when the current foreground application can be verified
+/// to match the application where the take started. Used by Voice Edit so
+/// transformed text is never silently pasted into an unrelated window.
+pub fn matches_start() -> bool {
+    let pid = START_PID.load(std::sync::atomic::Ordering::SeqCst);
+    pid > 0 && imp_pid::frontmost_pid() == Some(pid)
 }
 
 #[cfg(target_os = "macos")]
@@ -267,7 +320,67 @@ mod imp_pid {
     }
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(target_os = "linux")]
+mod imp_pid {
+    use std::process::Command;
+
+    fn active_window_id() -> Option<String> {
+        if std::env::var_os("DISPLAY").is_none() {
+            return None;
+        }
+        let out = Command::new("xprop")
+            .args(["-root", "_NET_ACTIVE_WINDOW"])
+            .output()
+            .ok()?;
+        if !out.status.success() {
+            return None;
+        }
+        let line = String::from_utf8_lossy(&out.stdout);
+        let wid = line.split_whitespace().last()?.trim();
+        (wid.starts_with("0x") && wid != "0x0").then(|| wid.to_string())
+    }
+
+    pub fn active_window_name() -> Option<String> {
+        let wid = active_window_id()?;
+        let out = Command::new("xprop")
+            .args(["-id", &wid, "_NET_WM_NAME"])
+            .output()
+            .ok()?;
+        if !out.status.success() {
+            return None;
+        }
+        let line = String::from_utf8_lossy(&out.stdout);
+        let name = line
+            .split_once('=')?
+            .1
+            .trim()
+            .trim_matches('"')
+            .trim()
+            .to_string();
+        (!name.is_empty()).then_some(name)
+    }
+
+    pub fn frontmost_pid() -> Option<i32> {
+        let wid = active_window_id()?;
+        let out = Command::new("xprop")
+            .args(["-id", &wid, "_NET_WM_PID"])
+            .output()
+            .ok()?;
+        if !out.status.success() {
+            return None;
+        }
+        let line = String::from_utf8_lossy(&out.stdout);
+        line.split_once('=')?.1.trim().parse::<i32>().ok()
+    }
+
+    pub fn activate(_pid: i32) -> bool {
+        // Respect Linux compositor focus-stealing prevention; never force-raise
+        // unrelated windows without compositor authorization.
+        false
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 mod imp_pid {
     pub fn frontmost_pid() -> Option<i32> {
         None

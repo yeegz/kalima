@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Biểu tượng trang web",
         "detail": "Tải biểu tượng của trang web một lần (không dùng cookie) khi đọc chính tả trong tab trình duyệt."
+      },
+      "voiceEdit": {
+        "name": "Sửa đoạn chọn bằng giọng nói",
+        "detail": "Chọn văn bản, nhấn phím tắt này và nói cách bạn muốn thay đổi."
       }
     },
     "mic": {

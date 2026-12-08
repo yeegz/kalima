@@ -92,6 +92,12 @@ pub struct CliArgs {
     #[arg(long)]
     pub transform_stdin: bool,
 
+    /// Probe standard loopback local LLM endpoints (Ollama, LM Studio, llama.cpp)
+    /// without starting services or downloading models, and report hardware-adaptive
+    /// model recommendations. Honors --json.
+    #[arg(long)]
+    pub discover_local_llm: bool,
+
     /// Repeat the transcription N times (best_ms reports the fastest run).
     #[arg(long, value_name = "N")]
     pub repeat: Option<usize>,

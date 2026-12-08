@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Ícones de sites",
         "detail": "Obtém o ícone do site uma vez (sem cookies) ao ditar em uma aba do navegador."
+      },
+      "voiceEdit": {
+        "name": "Editar seleção por voz",
+        "detail": "Selecione um texto, pressione este atalho e diga como alterá-lo."
       }
     },
     "mic": {

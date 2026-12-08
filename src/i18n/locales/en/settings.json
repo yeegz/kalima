@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Website icons",
         "detail": "Fetch a site’s icon once (no cookies) when dictating in a browser tab."
+      },
+      "voiceEdit": {
+        "name": "Voice edit selection",
+        "detail": "Select text in any app, press this shortcut, and speak how to change it."
       }
     },
     "mic": {

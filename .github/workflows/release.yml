@@ -39,10 +39,12 @@ jobs:
               ``,
               `| Platform | Recommended installer | Notes |`,
               `| --- | --- | --- |`,
-              `| **macOS (Apple Silicon — M1 / M2 / M3 / M4)** | [\`Kalima_${v}_aarch64.dmg\`](${base}/Kalima_${v}_aarch64.dmg) | Native Apple Silicon + Metal GPU |`,
-              `| **macOS (Intel)** | [\`Kalima_${v}_x64.dmg\`](${base}/Kalima_${v}_x64.dmg) | For older Intel Macs only |`,
+              `| **macOS (Apple Silicon — M1 / M2 / M3 / M4)** | [\`Kalima_${v}_aarch64.dmg\`](${base}/Kalima_${v}_aarch64.dmg) | Native Apple Silicon + Metal GPU (Developer ID signed & notarized) |`,
+              `| **macOS (Intel)** | [\`Kalima_${v}_x64.dmg\`](${base}/Kalima_${v}_x64.dmg) | For older Intel Macs (Developer ID signed & notarized) |`,
               `| **Windows (x64 — most PCs)** | [\`Kalima_${v}_x64-setup.exe\`](${base}/Kalima_${v}_x64-setup.exe) · [\`.msi\`](${base}/Kalima_${v}_x64_en-US.msi) | Standard or portable install, Vulkan GPU |`,
               `| **Windows (ARM64)** | [\`Kalima_${v}_arm64-setup.exe\`](${base}/Kalima_${v}_arm64-setup.exe) · [\`.msi\`](${base}/Kalima_${v}_arm64_en-US.msi) | Snapdragon / ARM64 PCs |`,
+              `| **Linux (x86_64)** | [\`Kalima_${v}_amd64.AppImage\`](${base}/Kalima_${v}_amd64.AppImage) · [\`.deb\`](${base}/Kalima_${v}_amd64.deb) · [\`.rpm\`](${base}/Kalima-${v}-1.x86_64.rpm) | X11 & Wayland, Vulkan GPU + CPU fallback |`,
+              `| **Linux (ARM64)** | [\`Kalima_${v}_aarch64.AppImage\`](${base}/Kalima_${v}_aarch64.AppImage) · [\`.deb\`](${base}/Kalima_${v}_arm64.deb) · [\`.rpm\`](${base}/Kalima-${v}-1.aarch64.rpm) | ARM64 Linux desktops, Vulkan + CPU fallback |`,
               ``,
               `> **Note about other files under Assets:** \`.sig\`, \`.app.tar.gz\`, and \`latest.json\` are signed auto-updater files used by Kalima in the background — you do not need to download them manually.`,
             ].join("\n");
@@ -87,6 +89,12 @@ jobs:
           - platform: "windows-11-arm" # Windows ARM64 (NSIS installer)
             args: "--target aarch64-pc-windows-msvc"
             target: "aarch64-pc-windows-msvc"
+          - platform: "ubuntu-22.04" # Linux x86_64 (AppImage, .deb, .rpm + Vulkan)
+            args: ""
+            target: "x86_64-unknown-linux-gnu"
+          - platform: "ubuntu-24.04-arm" # Linux ARM64 (AppImage, .deb, .rpm + Vulkan)
+            args: ""
+            target: "aarch64-unknown-linux-gnu"
 
     uses: ./.github/workflows/build.yml
     with:

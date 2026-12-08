@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Icone dei siti web",
         "detail": "Scarica l’icona di un sito una sola volta (senza cookie) quando detti in una scheda del browser."
+      },
+      "voiceEdit": {
+        "name": "Modifica selezione con la voce",
+        "detail": "Seleziona del testo, premi questa scorciatoia e di’ come cambiarlo."
       }
     },
     "mic": {

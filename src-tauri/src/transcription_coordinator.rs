@@ -637,6 +637,7 @@ pub fn is_transcribe_binding(id: &str) -> bool {
         || id == "transcribe_with_post_process"
         || id == HANDS_FREE_BINDING
         || id == crate::kalima_shortcuts::TRANSLATE_BINDING
+        || id == crate::kalima_shortcuts::EDIT_SELECTION_BINDING
 }
 
 /// Kalima's "Hands-free" shortcut (fn Space by default): press once to start,

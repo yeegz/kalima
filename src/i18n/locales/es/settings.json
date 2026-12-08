@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Iconos de sitios web",
         "detail": "Obtiene el icono del sitio una sola vez (sin cookies) al dictar en una pestaña del navegador."
+      },
+      "voiceEdit": {
+        "name": "Editar selección por voz",
+        "detail": "Selecciona texto en cualquier app, pulsa este atajo y di cómo cambiarlo."
       }
     },
     "mic": {

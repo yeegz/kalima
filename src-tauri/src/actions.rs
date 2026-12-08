@@ -1119,7 +1119,15 @@ impl ShortcutAction for TranscribeAction {
     fn start(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
         let start_time = Instant::now();
         debug!("TranscribeAction::start called for binding: {}", binding_id);
-        crate::kalima_shortcuts::begin_recording_for(binding_id);
+        if !crate::kalima_shortcuts::begin_recording_for(binding_id) {
+            warn!("Voice edit started without selected text (or in a secure field); aborting");
+            notices::raise(
+                app,
+                Notice::new(NoticeCode::PostProcessFailed, NoticeSource::Dictation)
+                    .with_detail("Select text first to edit with your voice.".to_string()),
+            );
+            return;
+        }
         // Styles follow the app the words will land in.
         let take_id = crate::kalima_styles::begin_take(crate::app_catalog::frontmost_app());
         // What's on screen there, read off the start path: the rewrite and
@@ -1475,7 +1483,10 @@ impl ShortcutAction for TranscribeAction {
                                 utils::redact_text(&transcription)
                             );
 
-                            if post_process {
+                            let edit_selection = crate::kalima_shortcuts::take_edit_selection();
+                            let is_voice_edit = edit_selection.is_some();
+
+                            if post_process || is_voice_edit {
                                 if use_streaming_overlay {
                                     tm.emit_stream_working(StreamWorkKind::Polishing);
                                 } else {
@@ -1483,7 +1494,48 @@ impl ShortcutAction for TranscribeAction {
                                 }
                             }
                             let Some(processed) = complete_unless_cancelled(
-                                process_take_output(&ah, &transcription, forced, take),
+                                async {
+                                    if let Some(selected_text) = edit_selection {
+                                        let s = get_settings(&ah);
+                                        match transform_selected_text(
+                                            &s,
+                                            &transcription,
+                                            &selected_text,
+                                        )
+                                        .await
+                                        {
+                                            Ok(transformed) => ProcessedTranscription {
+                                                // Store original selection in `spoken_text` so
+                                                // Swap-to-what-I-said (⌃⌥Z) & History act as instant Undo!
+                                                spoken_text: selected_text,
+                                                raw_text: Some(transcription.clone()),
+                                                final_text: transformed.clone(),
+                                                post_processed_text: Some(transformed),
+                                                post_process_prompt: Some(format!(
+                                                    "Voice edit: {transcription}"
+                                                )),
+                                                post_process_failed: false,
+                                                tidy: crate::home::Tidy::from_settings(&s),
+                                            },
+                                            Err(err) => {
+                                                warn!("Voice edit transformation failed: {err}");
+                                                ProcessedTranscription {
+                                                    spoken_text: selected_text,
+                                                    raw_text: Some(transcription.clone()),
+                                                    final_text: String::new(),
+                                                    post_processed_text: None,
+                                                    post_process_prompt: Some(format!(
+                                                        "Voice edit: {transcription}"
+                                                    )),
+                                                    post_process_failed: true,
+                                                    tidy: None,
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        process_take_output(&ah, &transcription, forced, take).await
+                                    }
+                                },
                                 || rm.was_cancelled_since(cancel_generation),
                             )
                             .await
@@ -1574,6 +1626,32 @@ impl ShortcutAction for TranscribeAction {
                                             && crate::frontmost::return_to_start()
                                         {
                                             debug!("Returned to the app the take started in");
+                                        }
+                                        // Safety gate for Voice Edit: never replace text in an
+                                        // unrelated window if the destination cannot be verified.
+                                        if is_voice_edit && !crate::frontmost::matches_start() {
+                                            warn!("Voice edit destination changed or unverified; copying transformed text instead of pasting");
+                                            utils::copy_for_manual_paste(&ah_clone, &final_text);
+                                            if owns_ui() {
+                                                notices::raise(
+                                                    &ah_clone,
+                                                    Notice::new(
+                                                        NoticeCode::PasteFailed,
+                                                        NoticeSource::Dictation,
+                                                    )
+                                                    .with_detail(
+                                                        "Active window changed — edited text copied to clipboard.".to_string(),
+                                                    ),
+                                                );
+                                                set_tray_state(&ah_clone, TrayIconState::Idle);
+                                            }
+                                            emit_transcription_complete(
+                                                &ah_clone,
+                                                TranscriptionOutcome::Typed,
+                                                sample_count,
+                                                stop_time,
+                                            );
+                                            return;
                                         }
                                         let (outcome, notice) = match utils::paste(
                                             final_text.clone(),
@@ -1796,6 +1874,10 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
         Arc::new(TranscribeAction {
             post_process: false,
         }) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        crate::kalima_shortcuts::EDIT_SELECTION_BINDING.to_string(),
+        Arc::new(TranscribeAction { post_process: true }) as Arc<dyn ShortcutAction>,
     );
     for id in crate::kalima_shortcuts::ONE_SHOT_BINDINGS {
         map.insert(

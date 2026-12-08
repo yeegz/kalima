@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Webstedsikoner",
         "detail": "Henter et websteds ikon én gang (uden cookies) ved diktering i en browserfane."
+      },
+      "voiceEdit": {
+        "name": "Stemmestyret redigering af markering",
+        "detail": "Marker tekst, tryk på genvejen, og sig hvordan den skal ændres."
       }
     },
     "mic": {

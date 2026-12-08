@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Webbplatsikoner",
         "detail": "Hämtar en webbplats ikon en gång (utan cookies) när du dikterar i en webbläsarflik."
+      },
+      "voiceEdit": {
+        "name": "Röstredigera markering",
+        "detail": "Markera text, tryck på genvägen och säg hur du vill ändra den."
       }
     },
     "mic": {

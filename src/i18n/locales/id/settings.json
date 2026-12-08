@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Ikon situs web",
         "detail": "Ambil ikon situs sekali (tanpa cookie) saat mendikte di tab browser."
+      },
+      "voiceEdit": {
+        "name": "Edit teks terpilih dengan suara",
+        "detail": "Pilih teks di aplikasi mana pun, tekan pintasan ini, lalu ucapkan perubahannya."
       }
     },
     "mic": {

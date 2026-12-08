@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Icones de llocs web",
         "detail": "Obté la icona del lloc una sola vegada (sense galetes) en dictar en una pestanya del navegador."
+      },
+      "voiceEdit": {
+        "name": "Edició per veu de la selecció",
+        "detail": "Selecciona text, prem aquesta drecera i digues com vols canviar-lo."
       }
     },
     "mic": {

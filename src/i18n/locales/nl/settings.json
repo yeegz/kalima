@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Website-iconen",
         "detail": "Haalt het icoon van een site eenmalig op (zonder cookies) bij dicteren in een browsertabblad."
+      },
+      "voiceEdit": {
+        "name": "Selectie bewerken met spraak",
+        "detail": "Selecteer tekst, druk op deze sneltoets en zeg hoe je het wilt aanpassen."
       }
     },
     "mic": {

@@ -40,6 +40,7 @@ const HANDY_REPO = "https://github.com/cjpais/Handy";
 const SHORTCUT_ROWS = [
   ["transcribe", "hold"],
   ["hands_free", "free"],
+  ["edit_selection", "voiceEdit"],
   ["paste_last", "last"],
   ["swap_said", "swap"],
   ["switch_language", "lang"],

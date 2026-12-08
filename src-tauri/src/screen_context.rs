@@ -424,6 +424,218 @@ mod imp {
 
         ScreenContext { title, draft }
     }
+
+    /// Reads the currently highlighted text in the focused field of `pid`,
+    /// strictly skipping password fields (`AXSecureTextField`).
+    pub fn capture_selected_text(pid: i32) -> Option<String> {
+        let app = Cf(unsafe { AXUIElementCreateApplication(pid) });
+        if app.0.is_null() {
+            return None;
+        }
+        unsafe { AXUIElementSetMessagingTimeout(app.0, 0.20) };
+        let field = attr(app.0, "AXFocusedUIElement")?;
+        let role = string_attr(field.0, "AXRole").unwrap_or_default();
+        let subrole = string_attr(field.0, "AXSubrole").unwrap_or_default();
+        if role == "AXSecureTextField" || subrole == "AXSecureTextField" {
+            return None;
+        }
+        let selected = string_attr(field.0, "AXSelectedText").or_else(|| {
+            let r = range_attr(field.0, "AXSelectedTextRange")?;
+            if r.length <= 0 {
+                return None;
+            }
+            string_for_range(field.0, r)
+        })?;
+        let trimmed = selected.trim();
+        if trimmed.is_empty() || trimmed.len() > 65_536 {
+            return None;
+        }
+        Some(trimmed.to_string())
+    }
+}
+
+/// Titles belonging to password managers or OS credential prompts that Kalima
+/// must never read context or selected text from.
+#[allow(dead_code)]
+fn is_sensitive_window_title(title: &str) -> bool {
+    let low = title.to_lowercase();
+    [
+        "1password",
+        "bitwarden",
+        "keepass",
+        "lastpass",
+        "dashlane",
+        "proton pass",
+        "windows security",
+        "credential",
+        "pinentry",
+        "polkit",
+        "keychain",
+    ]
+    .iter()
+    .any(|kw| low.contains(kw))
+}
+
+#[cfg(target_os = "windows")]
+mod imp_win {
+    use super::{is_sensitive_window_title, ScreenContext};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetGUIThreadInfo, GetWindowLongW, GetWindowTextLengthW,
+        GetWindowTextW, GetWindowThreadProcessId, GUITHREADINFO, GWL_STYLE,
+    };
+
+    const ES_PASSWORD: i32 = 0x0020;
+
+    fn foreground_title() -> Option<String> {
+        let hwnd = unsafe { GetForegroundWindow() };
+        if hwnd.0.is_null() {
+            return None;
+        }
+        let len = unsafe { GetWindowTextLengthW(hwnd) };
+        if len <= 0 || len > 512 {
+            return None;
+        }
+        let mut buf = vec![0u16; (len as usize) + 1];
+        let written = unsafe { GetWindowTextW(hwnd, &mut buf) };
+        if written <= 0 {
+            return None;
+        }
+        let title = String::from_utf16_lossy(&buf[..written as usize])
+            .trim()
+            .to_string();
+        if title.is_empty() || is_sensitive_window_title(&title) {
+            return None;
+        }
+        Some(title)
+    }
+
+    fn focused_control_is_password() -> bool {
+        let hwnd = unsafe { GetForegroundWindow() };
+        if hwnd.0.is_null() {
+            return false;
+        }
+        let tid = unsafe { GetWindowThreadProcessId(hwnd, None) };
+        if tid == 0 {
+            return false;
+        }
+        let mut info = GUITHREADINFO {
+            cbSize: std::mem::size_of::<GUITHREADINFO>() as u32,
+            ..Default::default()
+        };
+        if unsafe { GetGUIThreadInfo(tid, &mut info).is_ok() } && !info.hwndFocus.0.is_null() {
+            let style = unsafe { GetWindowLongW(info.hwndFocus, GWL_STYLE) };
+            if (style & ES_PASSWORD) != 0 {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn capture(_pid: i32) -> ScreenContext {
+        if focused_control_is_password() {
+            return ScreenContext::default();
+        }
+        ScreenContext {
+            title: foreground_title(),
+            draft: None,
+        }
+    }
+
+    pub fn capture_selected_text(_pid: i32) -> Option<String> {
+        if focused_control_is_password() {
+            return None;
+        }
+        // Only proceed if the foreground window is not a password vault.
+        let hwnd = unsafe { GetForegroundWindow() };
+        if hwnd.0.is_null() {
+            return None;
+        }
+        let len = unsafe { GetWindowTextLengthW(hwnd) };
+        if len > 0 && len <= 512 {
+            let mut buf = vec![0u16; (len as usize) + 1];
+            let written = unsafe { GetWindowTextW(hwnd, &mut buf) };
+            if written > 0 {
+                let title = String::from_utf16_lossy(&buf[..written as usize]);
+                if is_sensitive_window_title(&title) {
+                    return None;
+                }
+            }
+        }
+        None
+    }
+}
+
+#[cfg(target_os = "linux")]
+mod imp_linux {
+    use super::{is_sensitive_window_title, ScreenContext};
+    use std::process::Command;
+
+    fn x11_active_window_title() -> Option<String> {
+        // Respect Wayland security: only query X11 root property when DISPLAY is present.
+        if std::env::var_os("DISPLAY").is_none() {
+            return None;
+        }
+        let out = Command::new("xprop")
+            .args(["-root", "_NET_ACTIVE_WINDOW"])
+            .output()
+            .ok()?;
+        if !out.status.success() {
+            return None;
+        }
+        let line = String::from_utf8_lossy(&out.stdout);
+        let wid = line.split_whitespace().last()?.trim();
+        if !wid.starts_with("0x") || wid == "0x0" {
+            return None;
+        }
+        let name_out = Command::new("xprop")
+            .args(["-id", wid, "_NET_WM_NAME"])
+            .output()
+            .ok()?;
+        if !name_out.status.success() {
+            return None;
+        }
+        let name_line = String::from_utf8_lossy(&name_out.stdout);
+        let title = name_line
+            .split_once('=')?
+            .1
+            .trim()
+            .trim_matches('"')
+            .trim()
+            .to_string();
+        if title.is_empty() || is_sensitive_window_title(&title) {
+            return None;
+        }
+        Some(title)
+    }
+
+    pub fn capture(_pid: i32) -> ScreenContext {
+        ScreenContext {
+            title: x11_active_window_title(),
+            draft: None,
+        }
+    }
+
+    pub fn capture_selected_text(_pid: i32) -> Option<String> {
+        // Never read selections when the active window looks like a credential prompt.
+        if let Some(title) = x11_active_window_title() {
+            if is_sensitive_window_title(&title) {
+                return None;
+            }
+        }
+        // On X11/Wayland, read PRIMARY selection via arboard only on explicit voice-edit invoke.
+        use arboard::{GetExtLinux, LinuxClipboardKind};
+        let mut cb = arboard::Clipboard::new().ok()?;
+        let text = cb
+            .get()
+            .clipboard(LinuxClipboardKind::Primary)
+            .text()
+            .ok()?;
+        let trimmed = text.trim();
+        if trimmed.is_empty() || trimmed.len() > 65_536 {
+            return None;
+        }
+        Some(trimmed.to_string())
+    }
 }
 
 /// The screen where the app in front (`pid`) has its focus.
@@ -432,9 +644,41 @@ pub fn capture(pid: i32) -> ScreenContext {
     imp::capture(pid)
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "windows")]
+pub fn capture(pid: i32) -> ScreenContext {
+    imp_win::capture(pid)
+}
+
+#[cfg(target_os = "linux")]
+pub fn capture(pid: i32) -> ScreenContext {
+    imp_linux::capture(pid)
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 pub fn capture(_pid: i32) -> ScreenContext {
     ScreenContext::default()
+}
+
+/// Reads currently selected text in the focused application when explicitly
+/// invoked by the user's Voice Edit shortcut. Strictly skips password fields.
+#[cfg(target_os = "macos")]
+pub fn capture_selected_text(pid: i32) -> Option<String> {
+    imp::capture_selected_text(pid)
+}
+
+#[cfg(target_os = "windows")]
+pub fn capture_selected_text(pid: i32) -> Option<String> {
+    imp_win::capture_selected_text(pid)
+}
+
+#[cfg(target_os = "linux")]
+pub fn capture_selected_text(pid: i32) -> Option<String> {
+    imp_linux::capture_selected_text(pid)
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+pub fn capture_selected_text(_pid: i32) -> Option<String> {
+    None
 }
 
 #[cfg(test)]

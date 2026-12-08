@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Webhelyikonok",
         "detail": "Egyszer letölti a webhely ikonját (sütik nélkül) böngészőlapon történő diktáláskor."
+      },
+      "voiceEdit": {
+        "name": "Kijelölés szerkesztése hanggal",
+        "detail": "Jelölj ki szöveget, nyomd meg a billentyűparancsot, és mondd el a változtatást."
       }
     },
     "mic": {

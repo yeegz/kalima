@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Icônes des sites web",
         "detail": "Récupère l’icône d’un site une seule fois (sans cookies) lors de la dictée dans un onglet du navigateur."
+      },
+      "voiceEdit": {
+        "name": "Modifier la sélection à la voix",
+        "detail": "Sélectionnez du texte, appuyez sur ce raccourci et dictez la modification."
       }
     },
     "mic": {

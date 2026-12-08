@@ -159,14 +159,61 @@ fn to_png(bytes: &[u8]) -> Option<Vec<u8>> {
     crate::frontmost::png(&image)
 }
 
-#[cfg(not(target_os = "macos"))]
-fn to_png(_bytes: &[u8]) -> Option<Vec<u8>> {
+/// Extracts a valid PNG image directly from a raw PNG response or from an ICO
+/// container that embeds a PNG icon entry (common across modern websites).
+/// Used on Windows and Linux without pulling in native image toolkits.
+#[allow(dead_code)]
+fn extract_png_from_bytes(bytes: &[u8]) -> Option<Vec<u8>> {
+    const PNG_SIG: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
+    if bytes.len() >= 24 && &bytes[..8] == PNG_SIG {
+        return Some(bytes.to_vec());
+    }
+    // ICO header: 2 bytes reserved (0), 2 bytes type (1 = ICO), 2 bytes count.
+    if bytes.len() >= 22 && bytes[0..4] == [0, 0, 1, 0] {
+        let count = u16::from_le_bytes([bytes[4], bytes[5]]) as usize;
+        let max_entries = count.min(32);
+        let mut best: Option<&[u8]> = None;
+        for i in 0..max_entries {
+            let entry = 6 + i * 16;
+            if entry + 16 > bytes.len() {
+                break;
+            }
+            let size = u32::from_le_bytes([
+                bytes[entry + 8],
+                bytes[entry + 9],
+                bytes[entry + 10],
+                bytes[entry + 11],
+            ]) as usize;
+            let offset = u32::from_le_bytes([
+                bytes[entry + 12],
+                bytes[entry + 13],
+                bytes[entry + 14],
+                bytes[entry + 15],
+            ]) as usize;
+            if size >= 24
+                && offset
+                    .checked_add(size)
+                    .is_some_and(|end| end <= bytes.len())
+            {
+                let slice = &bytes[offset..offset + size];
+                if &slice[..8] == PNG_SIG && best.map_or(true, |b| slice.len() > b.len()) {
+                    best = Some(slice);
+                }
+            }
+        }
+        return best.map(|s| s.to_vec());
+    }
     None
+}
+
+#[cfg(not(target_os = "macos"))]
+fn to_png(bytes: &[u8]) -> Option<Vec<u8>> {
+    extract_png_from_bytes(bytes)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::clean_host;
+    use super::{clean_host, extract_png_from_bytes};
 
     #[test]
     fn only_plain_hosts_become_file_names() {
@@ -183,5 +230,22 @@ mod tests {
         assert_eq!(clean_host("a..b.com"), None);
         assert_eq!(clean_host("evil.com/x"), None);
         assert_eq!(clean_host("evil.com:8080"), None);
+    }
+
+    #[test]
+    fn cross_platform_favicon_extracts_png_and_ico_embedded_png() {
+        let mut raw_png = b"\x89PNG\r\n\x1a\n".to_vec();
+        raw_png.extend_from_slice(&[0u8; 32]);
+        assert_eq!(extract_png_from_bytes(&raw_png), Some(raw_png.clone()));
+
+        // Build minimal 1-entry ICO wrapping raw_png at offset 22.
+        let mut ico = vec![0, 0, 1, 0, 1, 0];
+        ico.extend_from_slice(&[32, 32, 0, 0, 1, 0, 32, 0]);
+        ico.extend_from_slice(&(raw_png.len() as u32).to_le_bytes());
+        ico.extend_from_slice(&22u32.to_le_bytes());
+        ico.extend_from_slice(&raw_png);
+        assert_eq!(extract_png_from_bytes(&ico), Some(raw_png));
+
+        assert_eq!(extract_png_from_bytes(b"<html>not an icon</html>"), None);
     }
 }

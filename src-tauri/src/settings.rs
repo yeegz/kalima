@@ -1168,16 +1168,23 @@ const SWAP_SAID_OLD_DEFAULT: &str = "ctrl+option+z";
 /// Kalima's extra shortcuts: id, name, description, default keys. Translate
 /// starts with no keys ("+ Add shortcut"). The names are fallbacks; the
 /// window shows translated ones.
-fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'static str); 5] {
+fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'static str); 6] {
     #[cfg(target_os = "macos")]
     let keys = [
         "fn+space",
         "ctrl+command+v",
         SWAP_SAID_DEFAULT,
         "ctrl+option+l",
+        "ctrl+option+e",
     ];
     #[cfg(not(target_os = "macos"))]
-    let keys = ["ctrl+alt+space", "ctrl+alt+v", "ctrl+alt+z", "ctrl+alt+l"];
+    let keys = [
+        "ctrl+alt+space",
+        "ctrl+alt+v",
+        "ctrl+alt+z",
+        "ctrl+alt+l",
+        "ctrl+alt+e",
+    ];
     [
         (
             crate::transcription_coordinator::HANDS_FREE_BINDING,
@@ -1208,6 +1215,12 @@ fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'st
             "Translate to English",
             "Speak any language, get English text.",
             "",
+        ),
+        (
+            crate::kalima_shortcuts::EDIT_SELECTION_BINDING,
+            "Voice edit selection",
+            "Select text, hold or tap, and speak how to change it.",
+            keys[4],
         ),
     ]
 }

@@ -217,6 +217,10 @@
       "siteIcons": {
         "name": "Ikony stron internetowych",
         "detail": "Pobiera ikonę witryny raz (bez plików cookie) podczas dyktowania w karcie przeglądarki."
+      },
+      "voiceEdit": {
+        "name": "Edycja zaznaczenia głosem",
+        "detail": "Zaznacz tekst, naciśnij skrót i powiedz, jak go zmienić."
       }
     },
     "mic": {

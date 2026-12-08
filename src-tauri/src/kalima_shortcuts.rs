@@ -17,13 +17,43 @@ pub const SWAP_SAID_BINDING: &str = "swap_said";
 pub const SWITCH_LANGUAGE_BINDING: &str = "switch_language";
 /// Records like Hold to talk, but this one recording comes out in English.
 pub const TRANSLATE_BINDING: &str = "translate";
+/// Dedicated Voice Editing mode: captures the user's selected text in the active
+/// application, records a spoken editing instruction, transforms the text safely,
+/// verifies the destination, and preserves the original text for instant undo.
+pub const EDIT_SELECTION_BINDING: &str = "edit_selection";
 
 static TRANSLATE_THIS_RECORDING: AtomicBool = AtomicBool::new(false);
+static EDIT_SELECTION_TEXT: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
-/// Called as every recording starts: remember whether it was the Translate shortcut.
-pub fn begin_recording_for(binding_id: &str) {
+/// Called as every recording starts: remember whether it was the Translate or
+/// Voice Edit shortcut. Returns `false` if Voice Edit was invoked with no
+/// selected text (or in a password field), so the caller aborts cleanly before
+/// opening the microphone.
+pub fn begin_recording_for(binding_id: &str) -> bool {
     TRANSLATE_THIS_RECORDING.store(binding_id == TRANSLATE_BINDING, Ordering::SeqCst);
     crate::frontmost::remember_start();
+    if let Ok(mut slot) = EDIT_SELECTION_TEXT.lock() {
+        *slot = None;
+    }
+    if binding_id == EDIT_SELECTION_BINDING {
+        let selected = crate::frontmost::frontmost_pid()
+            .and_then(crate::screen_context::capture_selected_text);
+        if let Some(text) = selected {
+            if let Ok(mut slot) = EDIT_SELECTION_TEXT.lock() {
+                *slot = Some(text);
+            }
+            return true;
+        }
+        return false;
+    }
+    true
+}
+
+/// Takes the captured selection for the active Voice Edit recording, if any.
+/// Ordinary dictations always return `None`, keeping Voice Edit strictly
+/// separated from normal dictation.
+pub fn take_edit_selection() -> Option<String> {
+    EDIT_SELECTION_TEXT.lock().ok().and_then(|mut s| s.take())
 }
 
 /// Whether the recording being transcribed was started with Translate to English.
