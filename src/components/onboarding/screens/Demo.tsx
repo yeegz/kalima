@@ -14,6 +14,7 @@ import { prefersReducedMotion } from "@/lib/utils/motion";
 import { cjkSubsetFont } from "@/lib/utils/cjkFont";
 import { Button } from "../../ui/Button";
 import { CapturedKeys, captureHintKey, Keycaps } from "../../shared/Keycaps";
+import { KalimaBar } from "../../shared/KalimaBar";
 import { DesktopBar } from "../DesktopBar";
 import { WindowBar } from "../WindowBar";
 import { OnboardingShell, ScreenHeader, ScreenMain } from "../OnboardingShell";
@@ -27,7 +28,7 @@ type PillState = "hidden" | "rec" | "work";
 type Pointer = "rest" | "field" | "gone";
 /** The sentence's lit phrase: click, press and talk, the words appear. */
 type Phrase = 0 | 1 | 2;
-/** `lift` is a tap's first key-up, while Handy keeps listening. */
+/** `lift` is a tap's first key-up, while Kalima keeps listening. */
 type Beat = "reset" | "point" | "click" | "press" | "lift" | "release" | "land";
 
 /**
@@ -43,7 +44,7 @@ const CHAPTERS: Record<
       [0, "reset"],
       [300, "point"], //    the glide takes 850ms
       [1200, "click"],
-      [2400, "press"], //   the keys held, Handy listens: 2s
+      [2400, "press"], //   the keys held, Kalima listens: 2s
       [4400, "release"],
       [5200, "land"], //    the words stay 2s
     ],
@@ -56,7 +57,7 @@ const CHAPTERS: Record<
       [300, "point"],
       [1200, "click"],
       [2400, "press"],
-      [2580, "lift"], //    a tap; Handy keeps listening: 2.8s
+      [2580, "lift"], //    a tap; Kalima keeps listening: 2.8s
       [5400, "press"],
       [5580, "release"], // the second tap
       [6180, "land"], //    the words stay 2s
@@ -68,84 +69,6 @@ const CHAPTERS: Record<
 
 /** Under reduced motion: each way's still picture, in turn. */
 const STILL_MS = 5000;
-
-/* ---------------- the recording pill ---------------- */
-
-const BARS = 9;
-const STILL_BARS = [5, 9, 14, 18, 12, 16, 10, 7, 4];
-
-const DemoPill: React.FC<{ state: PillState; still: boolean }> = ({
-  state,
-  still,
-}) => {
-  const { t } = useTranslation();
-  const bars = useRef<(HTMLElement | null)[]>([]);
-  useEffect(() => {
-    const set = (h: (i: number) => number) =>
-      bars.current.forEach((b, i) => b && (b.style.height = `${h(i)}px`));
-    if (state !== "rec") return set(() => 3);
-    if (still) return set((i) => STILL_BARS[i]);
-    const t0 = performance.now();
-    let raf = 0;
-    const loop = (now: number) => {
-      const s = (now - t0) / 1000;
-      const syllable = Math.max(
-        0,
-        Math.sin(s * 9.1) * 0.5 +
-          Math.sin(s * 3.7 + 1) * 0.35 +
-          (Math.random() - 0.3) * 0.35,
-      );
-      const level = Math.min(1, 0.12 + syllable * 0.95);
-      set((i) => {
-        const shape = 0.35 + 0.65 * Math.sin(((i + 0.5) / BARS) * Math.PI);
-        return Math.max(3, level * shape * (0.65 + Math.random() * 0.35) * 18);
-      });
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [state, still]);
-
-  const close = (
-    <span className="flex items-center justify-self-end">
-      <span className="grid size-[22px] place-items-center rounded-full bg-line text-[14px] leading-none text-ink-3">
-        ×
-      </span>
-    </span>
-  );
-  return (
-    <div className="demo-pill" data-state={state} aria-hidden="true">
-      <div className="relative h-[40px] flex-none">
-        <span className="demo-pill-layer is-rec">
-          <span className="flex ps-[5px]">
-            <span className="demo-pill-dot" />
-          </span>
-          <span className="flex h-[18px] items-center gap-[3px] pe-[8px]">
-            {Array.from({ length: BARS }, (_, i) => (
-              <i
-                key={i}
-                ref={(el) => {
-                  bars.current[i] = el;
-                }}
-                className="h-[3px] w-[4px] rounded-[2px] bg-logo-primary transition-[height] duration-[80ms] ease-linear"
-              />
-            ))}
-          </span>
-          {close}
-        </span>
-        <span className="demo-pill-layer is-work">
-          <span className="flex ps-[5px]">
-            <span className="demo-pill-spin" />
-          </span>
-          <span className="whitespace-nowrap px-[8px] text-ink-2">
-            {t("overlay.transcribing")}
-          </span>
-          {close}
-        </span>
-      </div>
-    </div>
-  );
-};
 
 /* ---------------- the laptop ---------------- */
 
@@ -265,7 +188,7 @@ const DemoLaptop: React.FC<{
             </div>
           </div>
           <div className="demo-pill-wrap">
-            <DemoPill state={pill} still={still} />
+            <KalimaBar phase={pill === "rec" ? "talk" : pill} still={still} />
           </div>
           <div className="demo-keys">
             <Keycaps

@@ -1,0 +1,4477 @@
+{
+  "en": {
+    "name": "English",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-unified-en-0.6b",
+      "err": 3.99,
+      "grade": "A-",
+      "size_mb": 731,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "granite-speech-5.0-470m-turboctc",
+      "err": 4.61,
+      "grade": "A-",
+      "size_mb": 506,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.2
+    },
+    "accurate": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 3.23,
+      "grade": "A",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": true,
+    "grade_best": "A",
+    "confidence": "measured",
+    "notes": "Very good. Parakeet Unified is instant and can stream live text. Qwen3-ASR 1.7B has the lowest catalog error; Cohere Transcribe led the Open ASR Leaderboard (5.42). Strongest language in the app.",
+    "apple_fallback": {
+      "speech_transcriber": [
+        "en-AU",
+        "en-CA",
+        "en-GB",
+        "en-IE",
+        "en-IN",
+        "en-NZ",
+        "en-SG",
+        "en-US",
+        "en-ZA"
+      ],
+      "dictation_transcriber": [
+        "en-AU",
+        "en-CA",
+        "en-GB",
+        "en-IE",
+        "en-IN",
+        "en-NZ",
+        "en-SG",
+        "en-US",
+        "en-ZA"
+      ]
+    },
+    "app_current": {
+      "pick": "parakeet-unified-en-0.6b",
+      "faster": "parakeet-unified-en-0.6b",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 3.27,
+        "grade": "A",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 4.05,
+        "grade": "A-",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ]
+  },
+  "de": {
+    "name": "German",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-ultra",
+      "err": 4.58,
+      "grade": "A-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 4.58,
+      "grade": "A-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 4.13,
+      "grade": "A-",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "A-",
+    "confidence": "measured",
+    "notes": "Very good. Parakeet Ultra is instant and auto-detects 25 European languages. Canary 1B v2 is within noise (4.46). Whisper large-v3 is most accurate but ~10x slower.",
+    "apple_fallback": {
+      "speech_transcriber": ["de-AT", "de-CH", "de-DE"],
+      "dictation_transcriber": ["de-AT", "de-CH", "de-DE"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 3.31,
+        "grade": "A",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 4.4,
+        "grade": "A-",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ],
+    "best_uncurated": {
+      "model_id": "Voxtral-Small-24B-2507",
+      "err": 3.29,
+      "curated": false
+    }
+  },
+  "es": {
+    "name": "Spanish",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-ultra",
+      "err": 3.06,
+      "grade": "A+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 3.06,
+      "grade": "A+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 2.7,
+      "grade": "A+",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "A+",
+    "confidence": "measured",
+    "notes": "Excellent. Parakeet Ultra. Whisper large-v3 is a bit more accurate (2.7).",
+    "apple_fallback": {
+      "speech_transcriber": ["es-CL", "es-ES", "es-MX", "es-US"],
+      "dictation_transcriber": ["es-CL", "es-ES", "es-MX", "es-US"]
+    },
+    "app_current": {
+      "pick": "parakeet-ultra",
+      "faster": "parakeet-ultra",
+      "accurate": "parakeet-ultra",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 2.92,
+        "grade": "A+",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 3.31,
+        "grade": "A",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ]
+  },
+  "fr": {
+    "name": "French",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-ultra",
+      "err": 4.66,
+      "grade": "A-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 4.66,
+      "grade": "A-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "parakeet-ultra",
+      "err": 4.66,
+      "grade": "A-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "A-",
+    "confidence": "measured",
+    "notes": "Very good. Parakeet Ultra; nothing in the catalog is clearly more accurate within a sensible wait (Qwen3-ASR 1.7B 4.52 is within noise).",
+    "apple_fallback": {
+      "speech_transcriber": ["fr-BE", "fr-CA", "fr-CH", "fr-FR"],
+      "dictation_transcriber": ["fr-BE", "fr-CA", "fr-CH", "fr-FR"]
+    },
+    "app_current": {
+      "pick": "parakeet-ultra",
+      "faster": "parakeet-ultra",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 3.68,
+        "grade": "A",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 4.86,
+        "grade": "A-",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ],
+    "best_uncurated": {
+      "model_id": "Voxtral-Small-24B-2507",
+      "err": 3.86,
+      "curated": false
+    }
+  },
+  "pt": {
+    "name": "Portuguese",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-ultra",
+      "err": 4.16,
+      "grade": "A-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 4.16,
+      "grade": "A-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 3.88,
+      "grade": "A",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "A",
+    "confidence": "measured",
+    "notes": "Very good. Parakeet Ultra; Whisper large-v3 slightly more accurate.",
+    "apple_fallback": {
+      "speech_transcriber": ["pt-BR", "pt-PT"],
+      "dictation_transcriber": ["pt-BR", "pt-PT"]
+    },
+    "app_current": {
+      "pick": "parakeet-ultra",
+      "faster": "parakeet-ultra",
+      "accurate": "parakeet-ultra",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 3.54,
+        "grade": "A",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 4.16,
+        "grade": "A-",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ],
+    "best_uncurated": {
+      "model_id": "Voxtral-Small-24B-2507",
+      "err": 3.74,
+      "curated": false
+    }
+  },
+  "nl": {
+    "name": "Dutch",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 6.28,
+      "grade": "B+",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 6.7,
+      "grade": "B",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 5.42,
+      "grade": "B+",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": true,
+    "grade_best": "B+",
+    "confidence": "measured",
+    "notes": "Good. Canary 1B v2 for balance; Whisper large-v3 most accurate.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["nl-BE", "nl-NL"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 4.48,
+        "grade": "A-",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 5.38,
+        "grade": "B+",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ],
+    "best_uncurated": {
+      "model_id": "Voxtral-Small-24B-2507",
+      "err": 5.12,
+      "curated": false
+    }
+  },
+  "ru": {
+    "name": "Russian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "gigaam-v3-e2e-rnnt",
+      "err": 5.35,
+      "grade": "B+",
+      "size_mb": 274,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.2
+    },
+    "faster": {
+      "model_id": "gigaam-v3-e2e-rnnt",
+      "err": 5.35,
+      "grade": "B+",
+      "size_mb": 274,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.2
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 4.96,
+      "grade": "A-",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "A-",
+    "confidence": "measured",
+    "notes": "Very good. GigaAM v3 is tiny (274 MB) and nearly instant. Whisper large-v3 is only slightly more accurate. GigaAM v4 (ru 4.36) exists in transcribe.cpp but not in the app catalog.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["ru-RU"]
+    },
+    "app_current": {
+      "pick": "gigaam-v3-e2e-rnnt",
+      "faster": "gigaam-v3-e2e-rnnt",
+      "accurate": "gigaam-v3-e2e-rnnt",
+      "status": "eligible"
+    }
+  },
+  "it": {
+    "name": "Italian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-ultra",
+      "err": 2.34,
+      "grade": "A+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 2.34,
+      "grade": "A+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "parakeet-ultra",
+      "err": 2.34,
+      "grade": "A+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "A+",
+    "confidence": "measured",
+    "notes": "Excellent. Parakeet Ultra is both the balance and accuracy pick.",
+    "apple_fallback": {
+      "speech_transcriber": ["it-CH", "it-IT"],
+      "dictation_transcriber": ["it-CH", "it-IT"]
+    },
+    "app_current": {
+      "pick": "parakeet-ultra",
+      "faster": "parakeet-ultra",
+      "accurate": "parakeet-ultra",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 1.99,
+        "grade": "A+",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 2.25,
+        "grade": "A+",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ]
+  },
+  "ja": {
+    "name": "Japanese",
+    "metric": "cer",
+    "recommended": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 2.32,
+      "grade": "A+",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "faster": {
+      "model_id": "SenseVoiceSmall",
+      "err": 7.63,
+      "grade": "B",
+      "size_mb": 253,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.3
+    },
+    "accurate": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 2.32,
+      "grade": "A+",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "A+",
+    "confidence": "measured",
+    "notes": "Very good. Error is CER. Fun-ASR-MLT-Nano is far ahead in the catalog (2.3 vs ~4.8 for the next); treat the gap with some caution until tested on real dictation.",
+    "apple_fallback": {
+      "speech_transcriber": ["ja-JP"],
+      "dictation_transcriber": ["ja-JP"]
+    },
+    "app_current": {
+      "pick": "Fun-ASR-MLT-Nano-2512",
+      "faster": "SenseVoiceSmall",
+      "accurate": "Fun-ASR-MLT-Nano-2512",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 3.14,
+        "grade": "A+",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 4.57,
+        "grade": "A-",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ]
+  },
+  "zh": {
+    "name": "Mandarin (Chinese)",
+    "metric": "cer",
+    "recommended": {
+      "model_id": "Qwen3-ASR-0.6B",
+      "err": 7.57,
+      "grade": "B",
+      "size_mb": 850,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.1
+    },
+    "faster": {
+      "model_id": "SenseVoiceSmall",
+      "err": 10.12,
+      "grade": "C+",
+      "size_mb": 253,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.3
+    },
+    "accurate": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 7.14,
+      "grade": "B",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": true,
+    "grade_best": "B",
+    "confidence": "measured",
+    "notes": "Good. Error here is CER (characters). Output script (Simplified or Traditional) was not checked. Qwen3-ASR is the clear family to use and claims 22 Chinese dialects. For Taiwan Mandarin with English, Breeze-ASR-25 is an option (Traditional script, no punctuation).",
+    "apple_fallback": {
+      "speech_transcriber": ["zh-CN", "zh-HK", "zh-TW"],
+      "dictation_transcriber": ["zh-CN", "zh-HK", "zh-TW"]
+    },
+    "app_current": {
+      "pick": "Qwen3-ASR-0.6B",
+      "faster": "Fun-ASR-Nano-2512",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 7.63,
+        "grade": "B",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 10.04,
+        "grade": "C+",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ]
+  },
+  "pl": {
+    "name": "Polish",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-ultra",
+      "err": 6.16,
+      "grade": "B+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 6.16,
+      "grade": "B+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 4.69,
+      "grade": "A-",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "A-",
+    "confidence": "measured",
+    "notes": "Good. Parakeet Ultra; Whisper large-v3 clearly more accurate (4.7). Cohere 2.0 (3.7) after the catalog update.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["pl-PL"]
+    },
+    "app_current": {
+      "pick": "parakeet-ultra",
+      "faster": "parakeet-ultra",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 3.72,
+        "grade": "A",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 6.34,
+        "grade": "B",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ]
+  },
+  "ar": {
+    "name": "Arabic",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "cohere-transcribe-arabic-07-2026",
+      "err": 11.06,
+      "grade": "C+",
+      "size_mb": 2411,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.0
+    },
+    "faster": {
+      "model_id": "nemotron-3.5-asr-streaming-0.6b",
+      "err": 15.93,
+      "grade": "C-",
+      "size_mb": 751,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.6
+    },
+    "accurate": {
+      "model_id": "cohere-transcribe-arabic-07-2026",
+      "err": 11.06,
+      "grade": "C+",
+      "size_mb": 2411,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.0
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "C+",
+    "confidence": "measured",
+    "notes": "Usable but check the text. Modern Standard Arabic only. FLEURS is read MSA. Egyptian and other dialects are much worse (Cohere's own Egyptian test: 19% WER; an 8-dialect conversational test: ~50%). For Arabic+English in one sentence, pin the language to Arabic and use Cohere Transcribe Arabic. Better models (Cohere Transcribe 2.0 and 2.0 Nano) are in catalog 0.5.0, not in the app yet.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["ar-SA"]
+    },
+    "app_current": {
+      "pick": "cohere-transcribe-arabic-07-2026",
+      "faster": "nemotron-3.5-asr-streaming-0.6b",
+      "accurate": "cohere-transcribe-arabic-07-2026",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 9.19,
+        "grade": "B-",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 10.42,
+        "grade": "C+",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ],
+    "mixed_with_en": {
+      "note": "Arabic and English in one sentence. Pin the language to Arabic (do not use Auto: the app's detector picks one language per clip). Cohere Transcribe Arabic is trained for Arabic-English code-switching but its own card calls it inconsistent; Cohere's internal AR-EN test: 27.8% WER vs 36.9% for Whisper large-v3.",
+      "recommended": "cohere-transcribe-arabic-07-2026",
+      "faster": "nemotron-3.5-asr-streaming-0.6b",
+      "accurate": "cohere-transcribe-arabic-07-2026",
+      "app_current": {
+        "pick": "cohere-transcribe-arabic-07-2026",
+        "faster": "nemotron-3.5-asr-streaming-0.6b",
+        "accurate": "Qwen3-ASR-1.7B"
+      },
+      "after_catalog_0_5_0": "cohere-transcribe-2.0-nano (Recommended) / cohere-transcribe-2.0 (More accurate): SwitchLingua code-switch WER 14.91 / 7.05 vs 17.31 for the 03-2026 model (Cohere card)."
+    }
+  },
+  "cs": {
+    "name": "Czech",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 8.56,
+      "grade": "B-",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 11.04,
+      "grade": "C+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 8.56,
+      "grade": "B-",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "B-",
+    "confidence": "measured",
+    "notes": "Good: about 9 wrong words in 100 on clean read speech.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["cs-CZ"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "da": {
+    "name": "Danish",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 11.34,
+      "grade": "C+",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 15.98,
+      "grade": "C-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 11.34,
+      "grade": "C+",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "C+",
+    "confidence": "measured",
+    "notes": "Usable but check the text: about 11 wrong words in 100.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["da-DK"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "el": {
+    "name": "Greek",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "cohere-transcribe-03-2026",
+      "err": 8.96,
+      "grade": "B-",
+      "size_mb": 2411,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.0
+    },
+    "faster": {
+      "model_id": "cohere-transcribe-03-2026",
+      "err": 8.96,
+      "grade": "B-",
+      "size_mb": 2411,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.0
+    },
+    "accurate": {
+      "model_id": "cohere-transcribe-03-2026",
+      "err": 8.96,
+      "grade": "B-",
+      "size_mb": 2411,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "B-",
+    "confidence": "measured",
+    "notes": "Good. Only Cohere Transcribe is solid. Cohere 2.0 (5.3) and 2.0 Nano (8.1, 528 MB) after the catalog update.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["el-GR"]
+    },
+    "app_current": {
+      "pick": "cohere-transcribe-03-2026",
+      "faster": "cohere-transcribe-03-2026",
+      "accurate": "cohere-transcribe-03-2026",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 5.32,
+        "grade": "B+",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 8.07,
+        "grade": "B-",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ]
+  },
+  "fi": {
+    "name": "Finnish",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 8.86,
+      "grade": "B-",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 11.14,
+      "grade": "C+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 7.73,
+      "grade": "B",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": true,
+    "grade_best": "B",
+    "confidence": "measured",
+    "notes": "Good: about 8 wrong words in 100 on clean read speech.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["fi-FI"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "hu": {
+    "name": "Hungarian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-ultra",
+      "err": 13.09,
+      "grade": "C",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 13.09,
+      "grade": "C",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "parakeet-ultra",
+      "err": 13.09,
+      "grade": "C",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "C",
+    "confidence": "measured",
+    "notes": "Usable but check the text: about 13 wrong words in 100.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["hu-HU"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "ko": {
+    "name": "Korean",
+    "metric": "cer",
+    "recommended": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 5.2,
+      "grade": "B+",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "faster": {
+      "model_id": "SenseVoiceSmall",
+      "err": 8.27,
+      "grade": "B-",
+      "size_mb": 253,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.3
+    },
+    "accurate": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 4.6,
+      "grade": "A-",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": true,
+    "grade_best": "A-",
+    "confidence": "measured",
+    "notes": "Very good (CER). Fun-ASR-MLT-Nano balances speed and accuracy; Qwen3-ASR 1.7B is most accurate. SenseVoice is instant but less accurate.",
+    "apple_fallback": {
+      "speech_transcriber": ["ko-KR"],
+      "dictation_transcriber": ["ko-KR"]
+    },
+    "app_current": {
+      "pick": "Fun-ASR-MLT-Nano-2512",
+      "faster": "SenseVoiceSmall",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 4.05,
+        "grade": "A-",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 4.77,
+        "grade": "A-",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ]
+  },
+  "ro": {
+    "name": "Romanian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 6.87,
+      "grade": "B",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 10.12,
+      "grade": "C+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 6.87,
+      "grade": "B",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "B",
+    "confidence": "measured",
+    "notes": "Good: about 7 wrong words in 100 on clean read speech.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["ro-RO"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "sv": {
+    "name": "Swedish",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 9.74,
+      "grade": "B-",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 12.83,
+      "grade": "C",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 7.8,
+      "grade": "B",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": true,
+    "grade_best": "B",
+    "confidence": "measured",
+    "notes": "Good: about 8 wrong words in 100 on clean read speech.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["sv-SE"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "uk": {
+    "name": "Ukrainian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-ultra",
+      "err": 5.71,
+      "grade": "B+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 5.71,
+      "grade": "B+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "parakeet-ultra",
+      "err": 5.71,
+      "grade": "B+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "B+",
+    "confidence": "measured",
+    "notes": "Good. Parakeet Ultra.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["uk-UA"]
+    },
+    "app_current": {
+      "pick": "parakeet-ultra",
+      "faster": "parakeet-ultra",
+      "accurate": "parakeet-ultra",
+      "status": "eligible"
+    }
+  },
+  "bg": {
+    "name": "Bulgarian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 9.22,
+      "grade": "B-",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 11.04,
+      "grade": "C+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 9.22,
+      "grade": "B-",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "B-",
+    "confidence": "measured",
+    "notes": "Good: about 9 wrong words in 100 on clean read speech.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "et": {
+    "name": "Estonian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 12.72,
+      "grade": "C",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 14.44,
+      "grade": "C",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 12.72,
+      "grade": "C",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "C",
+    "confidence": "measured",
+    "notes": "Usable but check the text: about 13 wrong words in 100.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "hi": {
+    "name": "Hindi",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "nemotron-3.5-asr-streaming-0.6b",
+      "err": 8.61,
+      "grade": "B-",
+      "size_mb": 751,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.6
+    },
+    "faster": {
+      "model_id": "nemotron-3.5-asr-streaming-0.6b",
+      "err": 8.61,
+      "grade": "B-",
+      "size_mb": 751,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.6
+    },
+    "accurate": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 7.84,
+      "grade": "B",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "B",
+    "confidence": "measured",
+    "notes": "Good on read speech. Nemotron 3.5 streams and is fast; Qwen3-ASR 1.7B is most accurate. Output should be Devanagari (inferred, not checked). Hinglish (Hindi+English) is not measured. Apple SpeechTranscriber has hi-IN and a mixed Indian locale (mul-IN).",
+    "apple_fallback": {
+      "speech_transcriber": ["hi-IN"],
+      "dictation_transcriber": ["hi-IN"]
+    },
+    "app_current": {
+      "pick": "nemotron-3.5-asr-streaming-0.6b",
+      "faster": "nemotron-3.5-asr-streaming-0.6b",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    },
+    "best_uncurated": {
+      "model_id": "Voxtral-Small-24B-2507",
+      "err": 7.4,
+      "curated": false
+    }
+  },
+  "hr": {
+    "name": "Croatian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 8.4,
+      "grade": "B-",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 11.3,
+      "grade": "C+",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 8.4,
+      "grade": "B-",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "B-",
+    "confidence": "measured",
+    "notes": "Good: about 8 wrong words in 100 on clean read speech.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["hr-HR"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "sk": {
+    "name": "Slovak",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 6.84,
+      "grade": "B",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 7.83,
+      "grade": "B",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 6.84,
+      "grade": "B",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "B",
+    "confidence": "measured",
+    "notes": "Good: about 7 wrong words in 100 on clean read speech.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["sk-SK"]
+    },
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "vi": {
+    "name": "Vietnamese",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "cohere-transcribe-03-2026",
+      "err": 7.39,
+      "grade": "B",
+      "size_mb": 2411,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.0
+    },
+    "faster": {
+      "model_id": "nemotron-3.5-asr-streaming-0.6b",
+      "err": 13.96,
+      "grade": "C",
+      "size_mb": 751,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.6
+    },
+    "accurate": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 6.15,
+      "grade": "B+",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": true,
+    "grade_best": "B+",
+    "confidence": "measured",
+    "notes": "Good. Cohere Transcribe is the balance pick; Qwen3-ASR 1.7B is more accurate. Cohere 2.0 (4.15) will be better once the catalog is updated.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["vi-VN"]
+    },
+    "app_current": {
+      "pick": "cohere-transcribe-03-2026",
+      "faster": "nemotron-3.5-asr-streaming-0.6b",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    },
+    "after_catalog_0_5_0": [
+      {
+        "model_id": "cohere-transcribe-2.0",
+        "err": 4.15,
+        "grade": "A-",
+        "size_mb": 2352,
+        "ryzen_xrt": 9.41
+      },
+      {
+        "model_id": "cohere-transcribe-2.0-nano",
+        "err": 6.71,
+        "grade": "B",
+        "size_mb": 528,
+        "ryzen_xrt": 31.34
+      }
+    ]
+  },
+  "lt": {
+    "name": "Lithuanian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 13.45,
+      "grade": "C",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 17.06,
+      "grade": "C-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 13.45,
+      "grade": "C",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "C",
+    "confidence": "measured",
+    "notes": "Usable but check the text: about 13 wrong words in 100.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "lv": {
+    "name": "Latvian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 10.41,
+      "grade": "C+",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 18.04,
+      "grade": "C-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 10.41,
+      "grade": "C+",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "C+",
+    "confidence": "measured",
+    "notes": "Usable but check the text: about 10 wrong words in 100.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "mt": {
+    "name": "Maltese",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "parakeet-ultra",
+      "err": 17.01,
+      "grade": "C-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 17.01,
+      "grade": "C-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "parakeet-ultra",
+      "err": 17.01,
+      "grade": "C-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "C-",
+    "confidence": "measured",
+    "notes": "Usable but weak (17%).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "parakeet-ultra",
+      "faster": "parakeet-ultra",
+      "accurate": "parakeet-ultra",
+      "status": "eligible"
+    }
+  },
+  "sl": {
+    "name": "Slovenian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "canary-1b-v2",
+      "err": 12.76,
+      "grade": "C",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster": {
+      "model_id": "parakeet-ultra",
+      "err": 18.98,
+      "grade": "C-",
+      "size_mb": 740,
+      "speed_app_bucket": "instant",
+      "m1pro_wait_s": 0.4
+    },
+    "accurate": {
+      "model_id": "canary-1b-v2",
+      "err": 12.76,
+      "grade": "C",
+      "size_mb": 1144,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.7
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": false,
+    "grade_best": "C",
+    "confidence": "measured",
+    "notes": "Usable but check the text: about 13 wrong words in 100.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "canary-1b-v2",
+      "faster": "canary-1b-v2",
+      "accurate": "canary-1b-v2",
+      "status": "eligible"
+    }
+  },
+  "fil": {
+    "name": "Filipino",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 12.08,
+      "grade": "C+",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 12.08,
+      "grade": "C+",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 12.08,
+      "grade": "C+",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "C+",
+    "confidence": "measured",
+    "notes": "Usable (12%). Whisper turbo is best; Taglish (Tagalog+English) is not measured.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "Fun-ASR-MLT-Nano-2512",
+      "faster": "Fun-ASR-MLT-Nano-2512",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "id": {
+    "name": "Indonesian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 7.52,
+      "grade": "B",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "faster": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 7.52,
+      "grade": "B",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "accurate": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 5.37,
+      "grade": "B+",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "B+",
+    "confidence": "measured",
+    "notes": "Good. Fun-ASR-MLT-Nano is the balance pick; Qwen3-ASR 1.7B is clearly more accurate (5.4).",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["id-ID"]
+    },
+    "app_current": {
+      "pick": "Fun-ASR-MLT-Nano-2512",
+      "faster": "whisper-small",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    }
+  },
+  "ms": {
+    "name": "Malay",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 9.92,
+      "grade": "B-",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "faster": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 9.92,
+      "grade": "B-",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 7.59,
+      "grade": "B",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "B",
+    "confidence": "measured",
+    "notes": "Good. Fun-ASR-MLT-Nano is the balance pick; Whisper large-v3 is most accurate. Malay+English mixing is common and not measured.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["ms-MY"]
+    },
+    "app_current": {
+      "pick": "Fun-ASR-MLT-Nano-2512",
+      "faster": "Fun-ASR-MLT-Nano-2512",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "th": {
+    "name": "Thai",
+    "metric": "cer",
+    "recommended": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 7.99,
+      "grade": "B-",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "faster": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 7.99,
+      "grade": "B-",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "accurate": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 6.89,
+      "grade": "B",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "B",
+    "confidence": "measured",
+    "notes": "Good (CER). Fun-ASR-MLT-Nano is the balance pick; Qwen3-ASR 1.7B is more accurate.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["th-TH"]
+    },
+    "app_current": {
+      "pick": "Fun-ASR-MLT-Nano-2512",
+      "faster": "Fun-ASR-MLT-Nano-2512",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    }
+  },
+  "tr": {
+    "name": "Turkish",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 6.97,
+      "grade": "B",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "nemotron-3.5-asr-streaming-0.6b",
+      "err": 15.4,
+      "grade": "C",
+      "size_mb": 751,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.6
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 6.51,
+      "grade": "B",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": true,
+    "grade_best": "B",
+    "confidence": "measured",
+    "notes": "Good with Whisper turbo/large-v3 (6.5-7%). The app currently picks Nemotron (15.4%) because Whisper looked too slow on the Ryzen benchmark; on an M1 Pro Whisper turbo should take about 2-3 s.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["tr-TR"]
+    },
+    "app_current": {
+      "pick": "nemotron-3.5-asr-streaming-0.6b",
+      "faster": "nemotron-3.5-asr-streaming-0.6b",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "fa": {
+    "name": "Persian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 28.29,
+      "grade": "D",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 28.29,
+      "grade": "D",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "accurate": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 28.29,
+      "grade": "D",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "D",
+    "confidence": "measured",
+    "notes": "Weak: best is about 28% wrong words (D). Persian is not in Apple's on-device lists. Tell users to expect heavy editing.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "Qwen3-ASR-1.7B",
+      "faster": "Qwen3-ASR-1.7B",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "experimental"
+    }
+  },
+  "mk": {
+    "name": "Macedonian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 17.85,
+      "grade": "C-",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 17.85,
+      "grade": "C-",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 15.09,
+      "grade": "C",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "C",
+    "confidence": "measured",
+    "notes": "Usable (15-18%). Whisper large-v3 is best.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "Qwen3-ASR-1.7B",
+      "faster": "Qwen3-ASR-1.7B",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "nb": {
+    "name": "Norwegian Bokmål",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 9.1,
+      "grade": "B-",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "nemotron-3.5-asr-streaming-0.6b",
+      "err": 19.24,
+      "grade": "C-",
+      "size_mb": 751,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.6
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 8.19,
+      "grade": "B-",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": true,
+    "accurate_is_distinct": true,
+    "grade_best": "B-",
+    "confidence": "measured",
+    "notes": "Good with Whisper turbo (9%). The app currently picks Nemotron (19%) for the same Ryzen-speed reason.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["nb-NO"]
+    },
+    "app_current": {
+      "pick": "nemotron-3.5-asr-streaming-0.6b",
+      "faster": "nemotron-3.5-asr-streaming-0.6b",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "af": {
+    "name": "Afrikaans",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 32.43,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 32.43,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 32.43,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 32 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "am": {
+    "name": "Amharic",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-medium",
+      "err": 116.27,
+      "grade": "F",
+      "size_mb": 832,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.2
+    },
+    "faster": {
+      "model_id": "whisper-medium",
+      "err": 116.27,
+      "grade": "F",
+      "size_mb": 832,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.2
+    },
+    "accurate": {
+      "model_id": "whisper-medium",
+      "err": 116.27,
+      "grade": "F",
+      "size_mb": 832,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.2
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 116 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-medium",
+      "faster": "whisper-medium",
+      "accurate": "whisper-medium",
+      "status": "unsupported"
+    }
+  },
+  "as": {
+    "name": "Assamese",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 101.22,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 101.22,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 101.22,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 101 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "unsupported"
+    },
+    "best_uncurated": {
+      "model_id": "whisper-tiny",
+      "err": 100.56,
+      "curated": false
+    }
+  },
+  "az": {
+    "name": "Azerbaijani",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 21.1,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 21.1,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 21.1,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "D",
+    "confidence": "measured",
+    "notes": "Rough (21%). GigaAM Multilingual v2 (6.7%) exists in transcribe.cpp but not in the app catalog.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "experimental"
+    }
+  },
+  "ba": {
+    "name": "Bashkir",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "be": {
+    "name": "Belarusian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 43.78,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 43.78,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 43.78,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 44 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "bn": {
+    "name": "Bangla",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 55.03,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 55.03,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 55.03,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 55 wrong words in 100).",
+    "apple_fallback": {
+      "speech_transcriber": ["bn-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "bo": {
+    "name": "Tibetan",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "br": {
+    "name": "Breton",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "bs": {
+    "name": "Bosnian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 14.77,
+      "grade": "C",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 14.77,
+      "grade": "C",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 13.5,
+      "grade": "C",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "C",
+    "confidence": "measured",
+    "notes": "Usable but check the text: about 14 wrong words in 100.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "ca": {
+    "name": "Catalan",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 5.42,
+      "grade": "B+",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 5.42,
+      "grade": "B+",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 4.97,
+      "grade": "A-",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "A-",
+    "confidence": "measured",
+    "notes": "Very good with Whisper turbo (5.4). The app currently picks Whisper small (14%) because turbo looked too slow on the Ryzen benchmark.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["ca-ES"]
+    },
+    "app_current": {
+      "pick": "whisper-small",
+      "faster": "whisper-small",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "cy": {
+    "name": "Welsh",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 30.67,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 30.67,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 30.67,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable (31%+).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "experimental"
+    },
+    "best_uncurated": {
+      "model_id": "whisper-large-v2",
+      "err": 30.55,
+      "curated": false
+    }
+  },
+  "eu": {
+    "name": "Basque",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "fo": {
+    "name": "Faroese",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "gl": {
+    "name": "Galician",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 12.76,
+      "grade": "C",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 12.76,
+      "grade": "C",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 12.76,
+      "grade": "C",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "C",
+    "confidence": "measured",
+    "notes": "Usable but check the text: about 13 wrong words in 100.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "eligible"
+    }
+  },
+  "gu": {
+    "name": "Gujarati",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 66.38,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 66.38,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 66.38,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 66 wrong words in 100).",
+    "apple_fallback": {
+      "speech_transcriber": ["gu-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "ha": {
+    "name": "Hausa",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 85.65,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 85.65,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 85.65,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 86 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "haw": {
+    "name": "Hawaiian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "he": {
+    "name": "Hebrew",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 26.73,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 26.73,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 26.73,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "D",
+    "confidence": "measured",
+    "notes": "Weak: about 27% wrong words (D) with Whisper large-v3. Apple DictationTranscriber supports he-IL and may do better; test it.",
+    "apple_fallback": {
+      "speech_transcriber": [],
+      "dictation_transcriber": ["he-IL"]
+    },
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "experimental"
+    }
+  },
+  "ht": {
+    "name": "Haitian Creole",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "hy": {
+    "name": "Armenian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 43.64,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 43.64,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 43.64,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 44 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "is": {
+    "name": "Icelandic",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 21.39,
+      "grade": "D",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 21.39,
+      "grade": "D",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 21.39,
+      "grade": "D",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "D",
+    "confidence": "measured",
+    "notes": "Rough (21%).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "experimental"
+    }
+  },
+  "jv": {
+    "name": "Javanese",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 53.8,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 53.8,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 53.8,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 54 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "unsupported"
+    }
+  },
+  "ka": {
+    "name": "Georgian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 93.97,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 93.97,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 93.97,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 94 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "kk": {
+    "name": "Kazakh",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 21.27,
+      "grade": "D",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 21.27,
+      "grade": "D",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 21.27,
+      "grade": "D",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "D",
+    "confidence": "measured",
+    "notes": "Rough with Whisper (21%). GigaAM Multilingual v2 in transcribe.cpp reports 4.8% but is not in the app catalog.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "experimental"
+    }
+  },
+  "km": {
+    "name": "Khmer",
+    "metric": "cer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 95.2,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 95.2,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 95.2,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 95 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "unsupported"
+    }
+  },
+  "kn": {
+    "name": "Kannada",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 31.99,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 31.99,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 31.99,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 32 wrong words in 100).",
+    "apple_fallback": {
+      "speech_transcriber": ["kn-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "la": {
+    "name": "Latin",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "lb": {
+    "name": "Luxembourgish",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 85.67,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 85.67,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 85.67,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 86 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "ln": {
+    "name": "Lingala",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 72.22,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 72.22,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 72.22,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 72 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "lo": {
+    "name": "Lao",
+    "metric": "cer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 100.28,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 100.28,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 100.28,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 100 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "mg": {
+    "name": "Malagasy",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "mi": {
+    "name": "Māori",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 38.78,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 38.78,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 38.78,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 39 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "ml": {
+    "name": "Malayalam",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 98.75,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 98.75,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 98.75,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 99 wrong words in 100).",
+    "apple_fallback": {
+      "speech_transcriber": ["ml-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "unsupported"
+    }
+  },
+  "mn": {
+    "name": "Mongolian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 85.6,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 85.6,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 85.6,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 86 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "mr": {
+    "name": "Marathi",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 34.3,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 34.3,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 34.3,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 34 wrong words in 100).",
+    "apple_fallback": {
+      "speech_transcriber": ["mr-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "my": {
+    "name": "Burmese",
+    "metric": "cer",
+    "recommended": {
+      "model_id": "whisper-medium",
+      "err": 117.51,
+      "grade": "F",
+      "size_mb": 832,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.2
+    },
+    "faster": {
+      "model_id": "whisper-medium",
+      "err": 117.51,
+      "grade": "F",
+      "size_mb": 832,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.2
+    },
+    "accurate": {
+      "model_id": "whisper-medium",
+      "err": 117.51,
+      "grade": "F",
+      "size_mb": 832,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.2
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 118 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-medium",
+      "faster": "whisper-medium",
+      "accurate": "whisper-medium",
+      "status": "unsupported"
+    },
+    "best_uncurated": {
+      "model_id": "whisper-tiny",
+      "err": 108.53,
+      "curated": false
+    }
+  },
+  "ne": {
+    "name": "Nepali",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 40.44,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 40.44,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 40.44,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 40 wrong words in 100).",
+    "apple_fallback": {
+      "speech_transcriber": ["ne-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "nn": {
+    "name": "Norwegian Nynorsk",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "oc": {
+    "name": "Occitan",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 69.15,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 69.15,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 69.15,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 69 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "pa": {
+    "name": "Punjabi",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 57.39,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 57.39,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 57.39,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 57 wrong words in 100).",
+    "apple_fallback": {
+      "speech_transcriber": ["pa-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "ps": {
+    "name": "Pashto",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 89.14,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 89.14,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 89.14,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 89 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "sa": {
+    "name": "Sanskrit",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "sd": {
+    "name": "Sindhi",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-small",
+      "err": 112.24,
+      "grade": "F",
+      "size_mb": 270,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.8
+    },
+    "faster": {
+      "model_id": "whisper-small",
+      "err": 112.24,
+      "grade": "F",
+      "size_mb": 270,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.8
+    },
+    "accurate": {
+      "model_id": "whisper-small",
+      "err": 112.24,
+      "grade": "F",
+      "size_mb": 270,
+      "speed_app_bucket": "very fast",
+      "m1pro_wait_s": 0.8
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 112 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-small",
+      "faster": "whisper-small",
+      "accurate": "whisper-small",
+      "status": "unsupported"
+    },
+    "best_uncurated": {
+      "model_id": "whisper-base",
+      "err": 103.23,
+      "curated": false
+    }
+  },
+  "si": {
+    "name": "Sinhala",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "sn": {
+    "name": "Shona",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 110.94,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 110.94,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 110.94,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 111 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "unsupported"
+    }
+  },
+  "so": {
+    "name": "Somali",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 91.1,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 91.1,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 91.1,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 91 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "sq": {
+    "name": "Albanian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "sr": {
+    "name": "Serbian",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 28.49,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 28.49,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 28.49,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "D",
+    "confidence": "measured",
+    "notes": "Weak score, partly an artifact: Serbian is written in Cyrillic and Latin; a script mismatch counts every word wrong (inferred). Test before telling users it is bad.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "experimental"
+    }
+  },
+  "su": {
+    "name": "Sundanese",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "sw": {
+    "name": "Swahili",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 33.96,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 33.96,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 33.96,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 34 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "unsupported"
+    }
+  },
+  "ta": {
+    "name": "Tamil",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 20.04,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 20.04,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 20.04,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "D",
+    "confidence": "measured",
+    "notes": "Rough (20%). Apple SpeechTranscriber lists ta-IN; worth testing.",
+    "apple_fallback": {
+      "speech_transcriber": ["ta-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "experimental"
+    }
+  },
+  "te": {
+    "name": "Telugu",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 63.03,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 63.03,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": 63.03,
+      "grade": "F",
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 63 wrong words in 100).",
+    "apple_fallback": {
+      "speech_transcriber": ["te-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3-turbo",
+      "faster": "whisper-large-v3-turbo",
+      "accurate": "whisper-large-v3-turbo",
+      "status": "unsupported"
+    }
+  },
+  "tg": {
+    "name": "Tajik",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-medium",
+      "err": 76.32,
+      "grade": "F",
+      "size_mb": 832,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.2
+    },
+    "faster": {
+      "model_id": "whisper-medium",
+      "err": 76.32,
+      "grade": "F",
+      "size_mb": 832,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.2
+    },
+    "accurate": {
+      "model_id": "whisper-medium",
+      "err": 76.32,
+      "grade": "F",
+      "size_mb": 832,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.2
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 76 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-medium",
+      "faster": "whisper-medium",
+      "accurate": "whisper-medium",
+      "status": "unsupported"
+    }
+  },
+  "tk": {
+    "name": "Turkmen",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "tt": {
+    "name": "Tatar",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "ur": {
+    "name": "Urdu",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 21.75,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 21.75,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 21.75,
+      "grade": "D",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "D",
+    "confidence": "measured",
+    "notes": "Rough (about 1 in 5 words wrong). Only Whisper measures it. Watch for Hindi/Urdu script mix-ups. Apple SpeechTranscriber lists ur-IN; worth testing as an alternative.",
+    "apple_fallback": {
+      "speech_transcriber": ["ur-IN"],
+      "dictation_transcriber": []
+    },
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "experimental"
+    }
+  },
+  "uz": {
+    "name": "Uzbek",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 86.28,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 86.28,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 86.28,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 86 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    }
+  },
+  "yi": {
+    "name": "Yiddish",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "faster": {
+      "model_id": "whisper-large-v3-turbo",
+      "err": null,
+      "grade": null,
+      "size_mb": 886,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.4
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": null,
+      "grade": null,
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": null,
+    "confidence": "inferred",
+    "notes": "No measurement in the catalog: only Whisper claims this language. Expect poor results; let the user try it and judge.",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unbenchmarked"
+    }
+  },
+  "yo": {
+    "name": "Yoruba",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "whisper-large-v3",
+      "err": 97.26,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster": {
+      "model_id": "whisper-large-v3",
+      "err": 97.26,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "accurate": {
+      "model_id": "whisper-large-v3",
+      "err": 97.26,
+      "grade": "F",
+      "size_mb": 1669,
+      "speed_app_bucket": "slow",
+      "m1pro_wait_s": 4.0
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable for dictation (about 97 wrong words in 100).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "whisper-large-v3",
+      "faster": "whisper-large-v3",
+      "accurate": "whisper-large-v3",
+      "status": "unsupported"
+    },
+    "best_uncurated": {
+      "model_id": "whisper-large-v2",
+      "err": 96,
+      "curated": false
+    }
+  },
+  "yue": {
+    "name": "Cantonese",
+    "metric": "cer",
+    "recommended": {
+      "model_id": "Qwen3-ASR-0.6B",
+      "err": 7.91,
+      "grade": "B",
+      "size_mb": 850,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.1
+    },
+    "faster": {
+      "model_id": "Qwen3-ASR-0.6B",
+      "err": 7.91,
+      "grade": "B",
+      "size_mb": 850,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.1
+    },
+    "accurate": {
+      "model_id": "Qwen3-ASR-1.7B",
+      "err": 6.13,
+      "grade": "B+",
+      "size_mb": 2185,
+      "speed_app_bucket": "moderate",
+      "m1pro_wait_s": 2.5
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": true,
+    "grade_best": "B+",
+    "confidence": "measured",
+    "notes": "Good with Qwen3-ASR only (CER). Whisper (22%) and SenseVoice are weak at Cantonese. Written form may drift toward Standard Chinese (inferred).",
+    "apple_fallback": {
+      "speech_transcriber": ["yue-CN"],
+      "dictation_transcriber": ["yue-CN"]
+    },
+    "app_current": {
+      "pick": "Qwen3-ASR-0.6B",
+      "faster": "Fun-ASR-MLT-Nano-2512",
+      "accurate": "Qwen3-ASR-1.7B",
+      "status": "eligible"
+    }
+  },
+  "ga": {
+    "name": "Irish",
+    "metric": "wer",
+    "recommended": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 100.08,
+      "grade": "F",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "faster": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 100.08,
+      "grade": "F",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "accurate": {
+      "model_id": "Fun-ASR-MLT-Nano-2512",
+      "err": 100.08,
+      "grade": "F",
+      "size_mb": 891,
+      "speed_app_bucket": "fast",
+      "m1pro_wait_s": 1.2
+    },
+    "faster_is_distinct": false,
+    "accurate_is_distinct": false,
+    "grade_best": "F",
+    "confidence": "measured",
+    "notes": "Not usable (100%).",
+    "apple_fallback": null,
+    "app_current": {
+      "pick": "Fun-ASR-MLT-Nano-2512",
+      "faster": "Fun-ASR-MLT-Nano-2512",
+      "accurate": "Fun-ASR-MLT-Nano-2512",
+      "status": "unsupported"
+    }
+  }
+}

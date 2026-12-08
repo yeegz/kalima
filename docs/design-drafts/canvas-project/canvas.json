@@ -1,0 +1,106 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-07T13:19:43Z"
+  },
+  "title": "Dictation bar: three directions",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 560,
+      "h": 420,
+      "title": "A · Thread",
+      "is_interactive": true
+    },
+    "Words.dc.html": {
+      "x": 640,
+      "y": 0,
+      "w": 560,
+      "h": 420,
+      "title": "B · Word strokes",
+      "is_interactive": true
+    },
+    "Card.dc.html": {
+      "x": 1280,
+      "y": 0,
+      "w": 560,
+      "h": 420,
+      "title": "C · Destination card",
+      "is_interactive": true
+    },
+    "Pill.dc.html": {
+      "x": 0,
+      "y": 540,
+      "w": 900,
+      "h": 560,
+      "title": "D · Pill with options (new)",
+      "is_interactive": true
+    },
+    "Names.dc.html": {
+      "x": 0,
+      "y": 1220,
+      "w": 1200,
+      "h": 560,
+      "title": "Names and marks"
+    },
+    "Kalima.dc.html": {
+      "x": 0,
+      "y": 1860,
+      "w": 1200,
+      "h": 1040,
+      "title": "Kalima · the mark",
+      "is_interactive": true
+    },
+    "System.dc.html": {
+      "x": 1280,
+      "y": 1860,
+      "w": 1440,
+      "h": 1720,
+      "title": "Design system",
+      "is_interactive": true
+    },
+    "Onboarding.dc.html": {
+      "x": 0,
+      "y": 3000,
+      "w": 940,
+      "h": 860,
+      "title": "Onboarding · 5 steps",
+      "is_interactive": true
+    },
+    "App.dc.html": {
+      "x": 0,
+      "y": 3960,
+      "w": 1060,
+      "h": 840,
+      "title": "Main window · English and Arabic",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Words.dc.html",
+    "Card.dc.html",
+    "Pill.dc.html",
+    "Names.dc.html",
+    "Kalima.dc.html",
+    "System.dc.html",
+    "Onboarding.dc.html",
+    "App.dc.html"
+  ],
+  "notes": {
+    "heading": {
+      "x": 0,
+      "y": -260,
+      "text": "Three directions for the dictation bar",
+      "kind": "title1",
+      "maxW": 1840
+    }
+  },
+  "designSystems": []
+}

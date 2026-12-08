@@ -1,0 +1,2354 @@
+<div
+  class="ds {{theme}}"
+  dir="{{dir}}"
+  lang="{{uiLang}}"
+  style="
+    width: 1060px;
+    height: 840px;
+    box-sizing: border-box;
+    padding: 18px 40px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--stage);
+  "
+>
+  <div style="display: flex; align-items: center; gap: 22px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="font-size: 12px; font-weight: 600; color: var(--ink2)"
+        >{{t.menuLang}}</span
+      >
+      <div
+        role="tablist"
+        aria-label="{{t.menuLang}}"
+        class="seg2"
+        style="width: 180px"
+      >
+        <span class="segthumb" style="transform: translateX({{uiX}})"></span>
+        <button
+          role="tab"
+          aria-selected="{{isEn}}"
+          onClick="{{setEn}}"
+          class="segbtn"
+        >
+          English
+        </button>
+        <button
+          role="tab"
+          aria-selected="{{isAr}}"
+          onClick="{{setAr}}"
+          class="segbtn"
+          lang="ar"
+        >
+          العربية
+        </button>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="font-size: 12px; font-weight: 600; color: var(--ink2)"
+        >{{t.show}}</span
+      >
+      <div
+        role="tablist"
+        aria-label="{{t.show}}"
+        class="seg2"
+        style="width: 200px"
+      >
+        <span class="segthumb" style="transform: translateX({{dayX}})"></span>
+        <button
+          role="tab"
+          aria-selected="{{isBusy}}"
+          onClick="{{setBusy}}"
+          class="segbtn"
+        >
+          {{t.history}}
+        </button>
+        <button
+          role="tab"
+          aria-selected="{{isFirst}}"
+          onClick="{{setFirst}}"
+          class="segbtn"
+        >
+          {{t.firstDayL}}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="win">
+    <nav aria-label="{{t.nav}}" class="side">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          height: 28px;
+          padding: 0 8px 8px;
+        "
+      >
+        <span class="tl" style="background: #ff5f57"></span
+        ><span class="tl" style="background: #febc2e"></span
+        ><span class="tl" style="background: #28c840"></span>
+      </div>
+
+      <sc-if value="{{notSettings}}" hint-placeholder-val="{{ true }}">
+        <div class="sidebar-brand">
+          <span class="sidebar-mark"
+            ><svg width="23" height="19" viewBox="0 0 72 60" aria-hidden="true">
+              <rect
+                x="22"
+                y="2"
+                width="12"
+                height="12"
+                rx="2"
+                fill="currentColor"
+                transform="rotate(45 28 8)"
+              ></rect>
+              <rect
+                x="38"
+                y="2"
+                width="12"
+                height="12"
+                rx="2"
+                fill="currentColor"
+                transform="rotate(45 44 8)"
+              ></rect>
+              <rect
+                x="5"
+                y="30"
+                width="11"
+                height="22"
+                rx="5.5"
+                fill="currentColor"
+              ></rect>
+              <rect
+                x="22"
+                y="26"
+                width="11"
+                height="30"
+                rx="5.5"
+                fill="currentColor"
+              ></rect>
+              <rect
+                x="39"
+                y="26"
+                width="11"
+                height="30"
+                rx="5.5"
+                fill="currentColor"
+              ></rect>
+              <rect
+                x="56"
+                y="30"
+                width="11"
+                height="22"
+                rx="5.5"
+                fill="currentColor"
+              ></rect></svg
+          ></span>
+          <span class="sidebar-wordmark">{{t.brand}}</span>
+        </div>
+        <sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+          <button
+            onClick="{{n.go}}"
+            aria-current="{{n.current}}"
+            class="navbtn"
+            style="background: {{n.bg}}; color: {{n.ink}}; font-weight: {{n.weight}}"
+          >
+            <svg class="gi" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="{{n.ic.b}}" fill="{{n.ic.fill}}"></path>
+              <path d="{{n.ic.i}}" stroke="{{n.ic.iInk}}"></path>
+              <path d="{{n.ic.o}}"></path>
+            </svg>
+            <span>{{n.name}}</span>
+          </button>
+        </sc-for>
+        <span style="flex-grow: 1"></span>
+        <sc-if value="{{dlCard.show}}" hint-placeholder-val="{{ true }}">
+          <div
+            class="dl-card {{dlCard.cls}}"
+            role="status"
+            aria-label="{{dlCard.aria}}"
+          >
+            <button class="dl-card-text" onClick="{{dlCard.open}}">
+              <b>{{dlCard.name}}</b><span>{{dlCard.line}}</span>
+            </button>
+            <sc-if value="{{dlCard.hasAct}}" hint-placeholder-val="{{ true }}"
+              ><button
+                class="dl-card-btn"
+                onClick="{{dlCard.act}}"
+                aria-label="{{dlCard.actLabel}}"
+                title="{{dlCard.actLabel}}"
+              >
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{dlCard.actIc}}"></path>
+                </svg></button></sc-if
+            ><sc-if value="{{dlCard.done}}" hint-placeholder-val="{{ false }}"
+              ><span class="dl-card-done"
+                ><svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{A.check}}"></path></svg></span
+            ></sc-if>
+            <span class="track"
+              ><span style="width: {{dlCard.pct}}"></span
+            ></span>
+          </div>
+        </sc-if>
+        <button
+          onClick="{{goSettings}}"
+          class="navbtn"
+          style="color: var(--ink2)"
+        >
+          <svg class="gi" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="{{setIc.b}}"></path>
+            <path d="{{setIc.i}}"></path>
+            <path d="{{setIc.o}}"></path>
+          </svg>
+          <span>{{t.settings}}</span>
+        </button>
+      </sc-if>
+
+      <sc-if value="{{inSettings}}" hint-placeholder-val="{{ false }}">
+        <button
+          onClick="{{goHome}}"
+          class="navbtn"
+          style="color: var(--ink2); margin-bottom: 6px"
+        >
+          <svg class="ai flipx" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="{{A.back}}"></path>
+          </svg>
+          <span>{{t.back}}</span>
+        </button>
+        <label class="sfield" style="margin: 0 2px 10px">
+          <svg
+            class="ai"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            style="color: var(--ink3)"
+          >
+            <path d="{{A.search}}"></path>
+          </svg>
+          <input
+            placeholder="{{t.settingsSearch}}"
+            aria-label="{{t.settingsSearch}}"
+            value="{{sq}}"
+            onInput="{{onSq}}"
+          />
+          <span class="hint">⌘F</span>
+        </label>
+        <sc-for list="{{groupsNav}}" as="s" hint-placeholder-count="10">
+          <button
+            onClick="{{s.go}}"
+            aria-current="{{s.current}}"
+            class="navbtn"
+            style="height: 30px; background: {{s.bg}}; color: {{s.ink}}; font-weight: {{s.weight}}"
+          >
+            <svg class="gi" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="{{s.ic.b}}" fill="{{s.ic.fill}}"></path>
+              <path d="{{s.ic.i}}" stroke="{{s.ic.iInk}}"></path>
+              <path d="{{s.ic.o}}"></path>
+            </svg>
+            <span>{{s.name}}</span>
+          </button>
+        </sc-for>
+        <span style="flex-grow: 1"></span>
+        <sc-if value="{{dlCard.show}}" hint-placeholder-val="{{ true }}">
+          <div
+            class="dl-card {{dlCard.cls}}"
+            role="status"
+            aria-label="{{dlCard.aria}}"
+          >
+            <button class="dl-card-text" onClick="{{dlCard.open}}">
+              <b>{{dlCard.name}}</b><span>{{dlCard.line}}</span>
+            </button>
+            <sc-if value="{{dlCard.hasAct}}" hint-placeholder-val="{{ true }}"
+              ><button
+                class="dl-card-btn"
+                onClick="{{dlCard.act}}"
+                aria-label="{{dlCard.actLabel}}"
+                title="{{dlCard.actLabel}}"
+              >
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{dlCard.actIc}}"></path>
+                </svg></button></sc-if
+            ><sc-if value="{{dlCard.done}}" hint-placeholder-val="{{ false }}"
+              ><span class="dl-card-done"
+                ><svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{A.check}}"></path></svg></span
+            ></sc-if>
+            <span class="track"
+              ><span style="width: {{dlCard.pct}}"></span
+            ></span>
+          </div>
+        </sc-if>
+      </sc-if>
+    </nav>
+
+    <main
+      style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; zoom: {{zoom}}"
+    >
+      <sc-if value="{{homeBusy}}" hint-placeholder-val="{{ true }}">
+        <div
+          class="page"
+          data-step="home"
+          onClick="{{closeMenu}}"
+          style="
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 26px 30px 0;
+            height: 100%;
+            box-sizing: border-box;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 16px;
+            "
+          >
+            <h1 class="pagetitle">{{t.home}}</h1>
+            <sc-if value="{{showStats}}" hint-placeholder-val="{{ true }}"
+              ><div class="week-wrap">
+                <button
+                  class="week"
+                  onClick="{{week.toggle}}"
+                  onPointerEnter="{{week.hold}}"
+                  onPointerLeave="{{week.release}}"
+                  onFocus="{{week.hold}}"
+                  onBlur="{{week.release}}"
+                  aria-expanded="{{week.open}}"
+                  aria-haspopup="dialog"
+                  aria-label="{{week.aria}}"
+                >
+                  <span class="week-days" aria-hidden="true"
+                    ><sc-for
+                      list="{{week.days}}"
+                      as="d"
+                      hint-placeholder-count="7"
+                      ><span class="week-day {{d.cls}}"
+                        ><i style="height: {{d.h}}px"></i
+                        ><em>{{d.letter}}</em></span
+                      ></sc-for
+                    ></span
+                  >
+                  <span class="week-facts" aria-hidden="true"
+                    ><sc-for
+                      list="{{week.facts}}"
+                      as="f"
+                      hint-placeholder-count="3"
+                      ><span class="week-text {{f.cls}}"
+                        ><b>{{f.big}}</b><span>{{f.small}}</span></span
+                      ></sc-for
+                    ></span
+                  >
+                </button>
+                <sc-if value="{{week.open}}" hint-placeholder-val="{{ false }}">
+                  <div
+                    class="pop week-pop"
+                    role="dialog"
+                    aria-label="{{week.howTitle}}"
+                    onClick="{{noop}}"
+                  >
+                    <p class="week-pop-title">{{week.howTitle}}</p>
+                    <sc-for
+                      list="{{week.rows}}"
+                      as="r"
+                      hint-placeholder-count="4"
+                      ><div class="week-row">
+                        <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="{{r.ic}}"></path></svg
+                        ><span>{{r.name}}</span><b>{{r.value}}</b>
+                      </div></sc-for
+                    >
+                  </div>
+                </sc-if>
+              </div></sc-if
+            >
+          </div>
+          <sc-if value="{{modelNote.show}}" hint-placeholder-val="{{ false }}"
+            ><div class="fold {{modelNote.fold}}">
+              <div class="model-note {{modelNote.cls}}" role="status">
+                <span class="model-note-ic"
+                  ><svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="{{modelNote.ic}}"></path></svg
+                ></span>
+                <button class="model-note-text" onClick="{{modelNote.open}}">
+                  <b>{{modelNote.title}}</b><span>{{modelNote.sub}}</span
+                  ><sc-if
+                    value="{{modelNote.going}}"
+                    hint-placeholder-val="{{ false }}"
+                    ><span class="track"
+                      ><span style="width: {{modelNote.pct}}"></span></span
+                  ></sc-if>
+                </button>
+                <sc-if
+                  value="{{modelNote.hasAction}}"
+                  hint-placeholder-val="{{ false }}"
+                  ><button class="btn secondary sm" onClick="{{modelNote.act}}">
+                    <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="{{modelNote.actIc}}"></path></svg
+                    >{{modelNote.action}}
+                  </button></sc-if
+                >
+              </div>
+            </div></sc-if
+          >
+          <div style="display: flex; align-items: center; gap: 8px">
+            <label class="sfield" style="flex-grow: 1; height: 32px">
+              <svg
+                class="ai"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                style="color: var(--ink3)"
+              >
+                <path d="{{A.search}}"></path>
+              </svg>
+              <input
+                placeholder="{{t.search}}"
+                aria-label="{{t.search}}"
+                onInput="{{onSearch}}"
+                value="{{query}}"
+              />
+              <span class="hint">⌘F</span>
+            </label>
+            <div style="position: relative">
+              <button
+                onClick="{{appChip.toggle}}"
+                aria-expanded="{{appChip.open}}"
+                class="pchip"
+                style="background: {{appChip.bg}}; color: {{appChip.ink}}; box-shadow: {{appChip.ring}}"
+              >
+                {{appChip.label}}<svg
+                  class="ai"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  style="width: 12px; height: 12px"
+                >
+                  <path d="{{A.down}}"></path>
+                </svg>
+              </button>
+              <sc-if
+                value="{{appChip.open}}"
+                hint-placeholder-val="{{ false }}"
+              >
+                <div class="menu" role="menu">
+                  <sc-for list="{{appMenu}}" as="am" hint-placeholder-count="5">
+                    <button
+                      role="menuitemradio"
+                      aria-checked="{{am.on}}"
+                      onClick="{{am.pick}}"
+                      class="mitem"
+                    >
+                      <svg
+                        class="ai"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                        style="opacity: {{am.op}}"
+                      >
+                        <path d="{{A.check}}"></path>
+                      </svg>
+                      <sc-if
+                        value="{{am.hasIcon}}"
+                        hint-placeholder-val="{{ true }}"
+                        ><img src="{{am.icon}}" alt="" width="18" height="18"
+                      /></sc-if>
+                      <span>{{am.name}}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <div style="position: relative">
+              <button
+                onClick="{{langChip.toggle}}"
+                aria-expanded="{{langChip.open}}"
+                class="pchip"
+                style="background: {{langChip.bg}}; color: {{langChip.ink}}; box-shadow: {{langChip.ring}}"
+              >
+                {{langChip.label}}<svg
+                  class="ai"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  style="width: 12px; height: 12px"
+                >
+                  <path d="{{A.down}}"></path>
+                </svg>
+              </button>
+              <sc-if
+                value="{{langChip.open}}"
+                hint-placeholder-val="{{ false }}"
+              >
+                <div class="menu" role="menu">
+                  <sc-for
+                    list="{{langMenu}}"
+                    as="lm"
+                    hint-placeholder-count="4"
+                  >
+                    <button
+                      role="menuitemradio"
+                      aria-checked="{{lm.on}}"
+                      onClick="{{lm.pick}}"
+                      class="mitem"
+                    >
+                      <svg
+                        class="ai"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                        style="opacity: {{lm.op}}"
+                      >
+                        <path d="{{A.check}}"></path>
+                      </svg>
+                      <span>{{lm.name}}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <button class="btn secondary" style="height: 32px">
+              <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="{{A.file}}"></path></svg
+              >{{t.transcribeFile}}
+            </button>
+          </div>
+          <div
+            class="scroll"
+            style="
+              flex-grow: 1;
+              min-height: 0;
+              overflow: auto;
+              display: flex;
+              flex-direction: column;
+              gap: 6px;
+              padding-bottom: 24px;
+            "
+          >
+            <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+              <div style="display: flex; flex-direction: column">
+                <span class="stick">{{g.name}}</span>
+                <div
+                  class="card"
+                  style="display: flex; flex-direction: column; padding: 4px 0"
+                >
+                  <sc-for list="{{g.items}}" as="h" hint-placeholder-count="3">
+                    <div>
+                      <div
+                        style="height: 1px; margin-inline-start: 56px; margin-inline-end: 16px; background: {{h.line}}"
+                      ></div>
+                      <div
+                        class="hitem"
+                        style="margin: 0 {{h.mx}}; border-radius: {{h.radius}}; background: {{h.bgRow}}; box-shadow: {{h.lift}}"
+                      >
+                        <button
+                          onClick="{{h.toggle}}"
+                          aria-expanded="{{h.open}}"
+                          class="hrow"
+                        >
+                          <img
+                            src="{{h.icon}}"
+                            alt="{{h.appName}}"
+                            width="28"
+                            height="28"
+                            class="appicon"
+                          />
+                          <span
+                            style="
+                              display: flex;
+                              flex-direction: column;
+                              gap: 2px;
+                              min-width: 0;
+                              flex-grow: 1;
+                              text-align: start;
+                            "
+                          >
+                            <span
+                              dir="auto"
+                              style="font-size: 13px; line-height: 19px; color: {{h.ink}}; white-space: {{h.wrap}}; overflow: hidden; text-overflow: ellipsis"
+                              >{{h.text}}</span
+                            >
+                            <span class="history-meta">
+                              <span class="history-app">{{h.appName}}</span>
+                              <sc-for
+                                list="{{h.meta}}"
+                                as="meta"
+                                hint-placeholder-count="4"
+                              >
+                                <span
+                                  class="history-fact"
+                                  title="{{meta.tooltip}}"
+                                  aria-label="{{meta.tooltip}}"
+                                >
+                                  <svg
+                                    class="ai"
+                                    viewBox="0 0 16 16"
+                                    aria-hidden="true"
+                                  >
+                                    <path d="{{meta.glyph}}"></path></svg
+                                  ><bdi>{{meta.value}}</bdi>
+                                </span>
+                              </sc-for>
+                            </span>
+                          </span>
+                          <span class="rowacts"
+                            ><span class="iconbtn" title="{{t.copy}}"
+                              ><svg
+                                class="ai"
+                                viewBox="0 0 16 16"
+                                aria-hidden="true"
+                              >
+                                <path d="{{A.copy}}"></path></svg></span
+                          ></span>
+                        </button>
+                        <sc-if
+                          value="{{h.open}}"
+                          hint-placeholder-val="{{ false }}"
+                        >
+                          <div
+                            class="expand"
+                            style="
+                              display: flex;
+                              flex-direction: column;
+                              gap: 12px;
+                              padding: 0 16px 16px;
+                              padding-inline-start: 56px;
+                            "
+                          >
+                            <sc-if
+                              value="{{h.failed}}"
+                              hint-placeholder-val="{{ false }}"
+                            >
+                              <div
+                                style="
+                                  display: flex;
+                                  flex-direction: column;
+                                  gap: 10px;
+                                "
+                              >
+                                <span
+                                  style="
+                                    font-size: 13px;
+                                    line-height: 19px;
+                                    color: var(--ink);
+                                  "
+                                  >{{h.failReason}}</span
+                                >
+                                <div style="display: flex; gap: 8px">
+                                  <button
+                                    class="btn primary"
+                                    style="height: 30px"
+                                  >
+                                    <svg
+                                      class="ai"
+                                      viewBox="0 0 16 16"
+                                      aria-hidden="true"
+                                    >
+                                      <path d="{{A.retry}}"></path></svg
+                                    >{{t.retry}}</button
+                                  ><button
+                                    class="btn secondary"
+                                    style="height: 30px"
+                                  >
+                                    {{t.otherModel}}
+                                  </button>
+                                </div>
+                              </div>
+                            </sc-if>
+                            <div class="history-actions">
+                              <sc-if
+                                value="{{h.ok}}"
+                                hint-placeholder-val="{{ true }}"
+                              >
+                                <button class="btn secondary sm">
+                                  <svg
+                                    class="ai"
+                                    viewBox="0 0 16 16"
+                                    aria-hidden="true"
+                                  >
+                                    <path d="{{A.copy}}"></path></svg
+                                  >{{t.copy}}
+                                </button>
+                                <button class="act">
+                                  <svg
+                                    class="ai"
+                                    viewBox="0 0 16 16"
+                                    aria-hidden="true"
+                                  >
+                                    <path d="{{A.paste}}"></path></svg
+                                  >{{t.pasteAgain}}
+                                </button>
+                              </sc-if>
+                              <button
+                                class="act history-more"
+                                aria-expanded="{{h.details}}"
+                                onClick="{{h.toggleDetails}}"
+                              >
+                                <svg
+                                  class="ai"
+                                  viewBox="0 0 16 16"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M3 8h.1M8 8h.1m4.9 0h.1"></path></svg
+                                >{{h.more}}
+                              </button>
+                            </div>
+                            <sc-if
+                              value="{{h.details}}"
+                              hint-placeholder-val="{{ false }}"
+                            >
+                              <div class="history-details">
+                                <sc-if
+                                  value="{{h.ok}}"
+                                  hint-placeholder-val="{{ true }}"
+                                >
+                                  <div class="well">
+                                    <span class="wlabel">{{t.youSaid}}</span
+                                    ><span dir="auto" class="history-original"
+                                      >{{h.raw}}</span
+                                    >
+                                  </div>
+                                  <div class="history-actions">
+                                    <button class="act">
+                                      <svg
+                                        class="ai"
+                                        viewBox="0 0 16 16"
+                                        aria-hidden="true"
+                                      >
+                                        <path d="{{A.play}}"></path></svg
+                                      >{{t.play}}
+                                    </button>
+                                    <button class="act">
+                                      <svg
+                                        class="ai"
+                                        viewBox="0 0 16 16"
+                                        aria-hidden="true"
+                                      >
+                                        <path d="{{A.undo}}"></path></svg
+                                      >{{t.useMine}}
+                                    </button>
+                                    <button class="act">
+                                      <svg
+                                        class="ai"
+                                        viewBox="0 0 16 16"
+                                        aria-hidden="true"
+                                      >
+                                        <path d="{{A.book}}"></path></svg
+                                      >{{t.addWord}}
+                                    </button>
+                                  </div>
+                                </sc-if>
+                                <div class="history-technical">
+                                  <sc-if
+                                    value="{{h.hasProcessing}}"
+                                    hint-placeholder-val="{{ true }}"
+                                  >
+                                    <span
+                                      ><svg
+                                        class="ai"
+                                        viewBox="0 0 16 16"
+                                        aria-hidden="true"
+                                      >
+                                        <path d="{{A.bolt}}"></path></svg
+                                      ><b>{{h.processingLabel}}</b>
+                                      <bdi>{{h.processing}}</bdi></span
+                                    >
+                                  </sc-if>
+                                  <span
+                                    ><b>{{h.styleLabel}}</b>
+                                    <bdi>{{h.styleValue}}</bdi></span
+                                  >
+                                  <span>{{h.engine}}</span>
+                                  <span><b>{{t.leftMac}}</b> {{h.left}}</span>
+                                </div>
+                                <button class="act danger history-delete">
+                                  <svg
+                                    class="ai"
+                                    viewBox="0 0 16 16"
+                                    aria-hidden="true"
+                                  >
+                                    <path d="{{A.trash}}"></path></svg
+                                  >{{t.delete}}
+                                </button>
+                              </div>
+                            </sc-if>
+                          </div>
+                        </sc-if>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}"
+              ><div
+                style="
+                  padding: 40px;
+                  text-align: center;
+                  font-size: 13px;
+                  color: var(--ink2);
+                "
+              >
+                {{t.noResults}}
+              </div></sc-if
+            >
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{homeFirst}}" hint-placeholder-val="{{ false }}">
+        <div
+          class="page"
+          style="
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 26px 30px 30px;
+            height: 100%;
+            box-sizing: border-box;
+          "
+          data-step="first-day"
+        >
+          <h1 class="pagetitle">{{t.home}}</h1>
+          <div
+            class="card"
+            style="
+              flex-grow: 1;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 18px;
+              padding: 40px;
+            "
+          >
+            <div style="display: flex; gap: 14px">
+              <sc-for list="{{firstApps}}" as="fa" hint-placeholder-count="6"
+                ><img
+                  src="{{fa.icon}}"
+                  alt="{{fa.name}}"
+                  width="48"
+                  height="48"
+                  class="arrive"
+                  style="animation-delay: {{fa.delay}}"
+              /></sc-for>
+            </div>
+            <div
+              style="
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                text-align: center;
+              "
+            >
+              <span
+                style="
+                  font-family: Alexandria, sans-serif;
+                  font-size: 20px;
+                  font-weight: 600;
+                  color: var(--ink);
+                "
+                >{{t.firstTitle}}</span
+              >
+              <span
+                style="font-size: 13px; line-height: 19px; color: var(--ink2)"
+                >{{t.firstLine}}</span
+              >
+            </div>
+            <div class="first-try">
+              <button
+                class="btn primary large first-try-button"
+                onPointerDown="{{homePress}}"
+                onPointerUp="{{homeReleasePointer}}"
+                onPointerCancel="{{homeCancelPointer}}"
+                onClick="{{homeClick}}"
+              >
+                {{t.tryHere}}
+                <span class="fn-keys" dir="ltr"
+                  ><sc-for
+                    list="{{holdKeys}}"
+                    as="hk"
+                    hint-placeholder-count="1"
+                    ><kbd class="fn-key"
+                      ><sc-if
+                        value="{{hk.isFn}}"
+                        hint-placeholder-val="{{ true }}"
+                        ><svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="{{A.globe2}}"></path></svg></sc-if
+                      >{{hk.label}}</kbd
+                    ></sc-for
+                  ></span
+                >
+                {{t.trySuffix}}
+              </button>
+              <span class="first-try-example demo-{{firstDemo}}" role="status">
+                <sc-if
+                  value="{{firstDemoReady}}"
+                  hint-placeholder-val="{{ false }}"
+                  ><svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="{{A.wave}}"></path></svg></sc-if
+                >{{firstDemoStatus}}
+              </span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isStyles}}" hint-placeholder-val="{{ false }}">
+        <div
+          class="page scroll"
+          style="
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 26px 30px 24px;
+            height: 100%;
+            box-sizing: border-box;
+            overflow: auto;
+          "
+          data-step="styles"
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 16px;
+            "
+          >
+            <h1 class="pagetitle">{{t.styles}}</h1>
+            <label
+              style="
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--ink);
+              "
+              >{{t.tidy}}<button
+                role="switch"
+                aria-checked="{{tidyOn}}"
+                aria-label="{{t.tidy}}"
+                onClick="{{toggleTidy}}"
+                class="sw"
+                style="background: {{tidySw.track}}"
+              >
+                <span
+                  style="background: {{tidySw.knob}}; transform: translateX({{tidySw.x}})"
+                ></span></button
+            ></label>
+          </div>
+          <div
+            class="styles-choices"
+            role="group"
+            aria-label="{{t.styles}}"
+            style="opacity: {{styleDim}}"
+          >
+            <sc-for list="{{cats}}" as="c" hint-placeholder-count="4"
+              ><button
+                onClick="{{c.pick}}"
+                aria-pressed="{{c.on}}"
+                class="style-choice"
+                style="color: {{c.ink}}"
+              >
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{c.glyph}}"></path></svg
+                >{{c.name}}
+              </button></sc-for
+            >
+          </div>
+          <div
+            role="radiogroup"
+            aria-label="{{t.styles}}"
+            style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; opacity: {{styleDim}}"
+          >
+            <sc-for list="{{styleCards}}" as="y" hint-placeholder-count="3">
+              <button
+                role="radio"
+                aria-checked="{{y.on}}"
+                onClick="{{y.pick}}"
+                class="scard"
+                style="box-shadow: {{y.ring}}"
+              >
+                <span
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    width: 100%;
+                  "
+                  ><span
+                    style="font-size: 13px; font-weight: 600; color: var(--ink)"
+                    >{{y.name}}</span
+                  ><svg
+                    class="ai"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                    style="opacity: {{y.checkO}}; transition: opacity 160ms"
+                  >
+                    <path d="{{A.check}}"></path></svg
+                ></span>
+                <span class="bubble">{{y.sample}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div
+            style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; opacity: {{styleDim}}"
+          >
+            <div
+              class="card"
+              style="
+                display: flex;
+                flex-direction: column;
+                padding: 4px 16px 6px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  min-height: 42px;
+                "
+              >
+                <span class="h">{{t.perApp}}</span
+                ><button class="act">
+                  <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="{{A.plus}}"></path></svg
+                  >{{t.addApp}}
+                </button>
+              </div>
+              <sc-for list="{{appStyles}}" as="a" hint-placeholder-count="4">
+                <div
+                  style="display: flex; align-items: center; gap: 10px; min-height: 44px; box-shadow: inset 0 1px 0 {{a.line}}"
+                >
+                  <img
+                    src="{{a.icon}}"
+                    alt=""
+                    width="22"
+                    height="22"
+                    class="appicon"
+                  />
+                  <span style="flex-grow: 1; font-size: 13px; color: var(--ink)"
+                    >{{a.name}}</span
+                  >
+                  <span class="select"
+                    >{{a.style}}<svg
+                      class="ai"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                      style="width: 12px; height: 12px"
+                    >
+                      <path d="{{A.down}}"></path></svg
+                  ></span>
+                </div>
+              </sc-for>
+            </div>
+            <div
+              class="card"
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                padding: 14px 16px;
+              "
+            >
+              <span class="h">{{t.engine}}</span>
+              <div
+                role="radiogroup"
+                aria-label="{{t.engine}}"
+                style="display: flex; flex-direction: column; gap: 6px"
+              >
+                <sc-for list="{{engines}}" as="e" hint-placeholder-count="3">
+                  <button
+                    role="radio"
+                    aria-checked="{{e.on}}"
+                    onClick="{{e.pick}}"
+                    class="erow"
+                    style="box-shadow: {{e.ring}}"
+                  >
+                    <span
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        gap: 2px;
+                        text-align: start;
+                      "
+                      ><span
+                        style="
+                          font-size: 13px;
+                          font-weight: 600;
+                          color: var(--ink);
+                        "
+                        >{{e.name}}</span
+                      ><span style="font-size: 12px; color: var(--ink2)"
+                        >{{e.detail}}</span
+                      ></span
+                    >
+                  </button>
+                </sc-for>
+              </div>
+              <sc-if value="{{isCloud}}" hint-placeholder-val="{{ false }}">
+                <div
+                  class="expand"
+                  style="
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                    gap: 8px;
+                  "
+                >
+                  <label class="flabel"
+                    >{{t.provider}}<span class="select" style="height: 32px"
+                      >Groq<svg
+                        class="ai"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                        style="width: 12px; height: 12px"
+                      >
+                        <path d="{{A.down}}"></path></svg></span
+                  ></label>
+                  <label class="flabel"
+                    >{{t.apiKey}}<input
+                      class="field"
+                      type="password"
+                      value="••••••••••"
+                      aria-label="{{t.apiKey}}"
+                      style="height: 32px"
+                  /></label>
+                  <span
+                    style="
+                      grid-column: span 2;
+                      font-size: 12px;
+                      line-height: 17px;
+                      color: var(--ink2);
+                    "
+                    >{{t.cloudNote}}</span
+                  >
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isDict}}" hint-placeholder-val="{{ false }}">
+        <div
+          class="page scroll"
+          style="
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 26px 30px 24px;
+            height: 100%;
+            box-sizing: border-box;
+            overflow: auto;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 16px;
+            "
+          >
+            <h1 class="pagetitle">{{t.dictionary}}</h1>
+            <div style="display: flex; gap: 8px">
+              <button class="btn secondary">
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{A.upload}}"></path></svg
+                >{{t.import}}</button
+              ><button class="btn primary">
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{A.plus}}"></path></svg
+                >{{addLabel}}
+              </button>
+            </div>
+          </div>
+          <div
+            role="tablist"
+            aria-label="{{t.dictionary}}"
+            class="seg2"
+            style="width: 220px"
+          >
+            <span
+              class="segthumb"
+              style="transform: translateX({{dictX}})"
+            ></span>
+            <button
+              role="tab"
+              aria-selected="{{isWords}}"
+              onClick="{{setWords}}"
+              class="segbtn"
+            >
+              {{t.words2}}
+            </button>
+            <button
+              role="tab"
+              aria-selected="{{isSnips}}"
+              onClick="{{setSnips}}"
+              class="segbtn"
+            >
+              {{t.snippets}}
+            </button>
+          </div>
+          <sc-if value="{{dictFull}}" hint-placeholder-val="{{ true }}">
+            <div
+              class="card"
+              style="
+                display: flex;
+                flex-direction: column;
+                padding: 2px 16px 4px;
+              "
+            >
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: minmax(0, 1fr) 24px minmax(
+                      0,
+                      1.4fr
+                    ) 40px;
+                  gap: 10px;
+                  align-items: center;
+                  min-height: 34px;
+                  font-size: 11px;
+                  font-weight: 600;
+                  color: var(--ink3);
+                "
+              >
+                <span>{{dictColA}}</span><span></span><span>{{dictColB}}</span
+                ><span></span>
+              </div>
+              <sc-for list="{{dictRows}}" as="d" hint-placeholder-count="5">
+                <div
+                  class="drow"
+                  style="
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) 24px minmax(
+                        0,
+                        1.4fr
+                      ) 40px;
+                    gap: 10px;
+                    align-items: center;
+                    min-height: 44px;
+                    box-shadow: inset 0 1px 0 var(--line);
+                  "
+                >
+                  <span style="font-size: 13px; color: var(--ink2)"
+                    ><bdi>{{d.a}}</bdi></span
+                  >
+                  <svg
+                    class="ai"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                    style="color: var(--ink3); transform: scaleX({{flip}})"
+                  >
+                    <path d="M3 8 H12 M9 4.5 L12.5 8 L9 11.5"></path>
+                  </svg>
+                  <span
+                    style="
+                      font-size: 13px;
+                      font-weight: 500;
+                      color: var(--ink);
+                      white-space: pre-line;
+                    "
+                    ><bdi>{{d.b}}</bdi></span
+                  >
+                  <span class="rowacts" style="justify-content: flex-end"
+                    ><span class="iconbtn" title="{{t.edit}}"
+                      ><svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="{{A.edit}}"></path></svg></span
+                  ></span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{dictEmpty}}" hint-placeholder-val="{{ false }}">
+            <div class="card empty">
+              <span class="etile"
+                ><svg
+                  class="ai"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  style="width: 18px; height: 18px"
+                >
+                  <path d="{{A.book}}"></path></svg
+              ></span>
+              <span style="font-size: 14px; font-weight: 600; color: var(--ink)"
+                >{{emptyTitle}}</span
+              >
+              <span style="font-size: 13px; color: var(--ink2)"
+                >{{emptyLine}}</span
+              >
+              <button class="btn primary" style="margin-top: 6px">
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{A.plus}}"></path></svg
+                >{{addLabel}}
+              </button>
+            </div>
+          </sc-if>
+          <sc-if value="{{showFill}}" hint-placeholder-val="{{ true }}">
+            <div
+              class="card"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                padding: 12px 16px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 2px;
+                  flex-grow: 1;
+                "
+              >
+                <span
+                  style="font-size: 13px; font-weight: 500; color: var(--ink)"
+                  >{{t.fillers}}</span
+                ><span style="font-size: 12px; color: var(--ink2)"
+                  >{{t.fillersDetail}}</span
+                >
+              </div>
+              <button class="act">
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{A.edit}}"></path></svg
+                >{{t.editList}}
+              </button>
+              <button
+                role="switch"
+                aria-checked="{{fillOn}}"
+                aria-label="{{t.fillers}}"
+                onClick="{{toggleFill}}"
+                class="sw"
+                style="background: {{fillSw.track}}"
+              >
+                <span
+                  style="background: {{fillSw.knob}}; transform: translateX({{fillSw.x}})"
+                ></span>
+              </button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isModels}}" hint-placeholder-val="{{ false }}">
+        <div
+          class="page"
+          style="
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 26px 30px 24px;
+            height: 100%;
+            box-sizing: border-box;
+            position: relative;
+          "
+          data-step="models"
+        >
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 16px;
+            "
+          >
+            <h1 class="pagetitle">{{t.models}}</h1>
+            <div style="display: flex; align-items: center; gap: 14px">
+              <button
+                class="act quiet"
+                onClick="{{toggleGrading}}"
+                aria-expanded="{{grading}}"
+              >
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{A.info}}"></path></svg
+                >{{t.howGraded}}
+              </button>
+              <button class="btn secondary" onClick="{{toggleCompare}}">
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{compareIcon}}"></path></svg
+                >{{compareLabel}}
+              </button>
+            </div>
+          </div>
+          <sc-if value="{{grading}}" hint-placeholder-val="{{ false }}">
+            <div
+              class="pop"
+              style="
+                position: absolute;
+                top: 66px;
+                inset-inline-end: 30px;
+                width: 340px;
+                z-index: 5;
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                padding: 12px 14px;
+              "
+            >
+              <span
+                style="font-size: 12px; line-height: 18px; color: var(--ink)"
+                >{{t.gradeNote}}</span
+              >
+              <button
+                class="iconbtn"
+                onClick="{{toggleGrading}}"
+                aria-label="Close"
+                style="border: 0; background: none; flex-shrink: 0"
+              >
+                <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="{{A.close}}"></path>
+                </svg>
+              </button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+            <div class="model-layout">
+              <div
+                class="scroll"
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 10px;
+                  min-height: 0;
+                  overflow: auto;
+                  padding: 2px;
+                "
+              >
+                <span class="lbl" style="padding: 0 4px">{{pickTitle}}</span>
+                <div class="card" style="padding: 4px">
+                  <button
+                    onClick="{{pickRow.pick}}"
+                    class="mrow2"
+                    style="background: {{pickRow.bg}}"
+                  >
+                    <span
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        gap: 2px;
+                        min-width: 0;
+                        flex-grow: 1;
+                        text-align: start;
+                      "
+                      ><span class="mname">{{pickRow.name}}</span
+                      ><span class="msub">{{pickRow.sub}}</span></span
+                    >
+                    <span style="display: flex; gap: 4px"
+                      ><sc-for
+                        list="{{pickRow.grades}}"
+                        as="pg"
+                        hint-placeholder-count="2"
+                        ><span class="grade" title="{{pg.word}}"
+                          ><span>{{pg.lang}}</span
+                          ><span
+                            class="meter lv{{pg.lv}} t-{{pg.tone}}"
+                            aria-hidden="true"
+                            ><i></i><i></i><i></i><i></i></span
+                          ><span class="sr-only">{{pg.word}}</span></span
+                        ></sc-for
+                      ></span
+                    >
+                  </button>
+                </div>
+                <div class="model-filters">
+                  <sc-for list="{{mFilters}}" as="mf" hint-placeholder-count="4"
+                    ><button
+                      onClick="{{mf.pick}}"
+                      class="pchip"
+                      aria-pressed="{{mf.on}}"
+                      style="background: {{mf.bg}}; color: {{mf.ink}}; box-shadow: {{mf.ring}}"
+                    >
+                      <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="{{mf.glyph}}"></path></svg
+                      >{{mf.name}}
+                    </button></sc-for
+                  >
+                </div>
+                <div
+                  class="card"
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+                    padding: 4px;
+                  "
+                >
+                  <sc-for list="{{mList}}" as="ml" hint-placeholder-count="6">
+                    <button
+                      onClick="{{ml.pick}}"
+                      aria-pressed="{{ml.on}}"
+                      class="mrow2"
+                      style="background: {{ml.bg}}"
+                    >
+                      <span
+                        style="
+                          display: flex;
+                          flex-direction: column;
+                          gap: 2px;
+                          min-width: 0;
+                          flex-grow: 1;
+                          text-align: start;
+                        "
+                        ><span class="mname">{{ml.name}}</span
+                        ><span class="msub">{{ml.sub}}</span></span
+                      >
+                      <span style="display: flex; gap: 4px"
+                        ><sc-for
+                          list="{{ml.grades}}"
+                          as="mg"
+                          hint-placeholder-count="2"
+                          ><span class="grade" title="{{mg.word}}"
+                            ><span>{{mg.lang}}</span
+                            ><span
+                              class="meter lv{{mg.lv}} t-{{mg.tone}}"
+                              aria-hidden="true"
+                              ><i></i><i></i><i></i><i></i></span
+                            ><span class="sr-only">{{mg.word}}</span></span
+                          ></sc-for
+                        ></span
+                      >
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div
+                class="card scroll detail model-detail"
+                data-step="{{det.id}}"
+              >
+                <header class="model-detail-heading">
+                  <div class="model-detail-icon">
+                    <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3 6v4m3-6v8m4-8v8m3-6v4"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>{{det.name}}</h2>
+                    <span class="sub">{{det.maker}}</span>
+                  </div>
+                </header>
+                <div
+                  style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                >
+                  <sc-if value="{{det.inUse}}" hint-placeholder-val="{{ true }}"
+                    ><span
+                      style="
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        font-size: 13px;
+                        font-weight: 600;
+                        color: var(--ink);
+                      "
+                      ><svg
+                        class="ai"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                        style="color: var(--accent); stroke-width: 2"
+                      >
+                        <path d="{{A.check}}"></path></svg
+                      >{{det.useLine}}</span
+                    ></sc-if
+                  >
+                  <sc-if
+                    value="{{det.isChosen}}"
+                    hint-placeholder-val="{{ false }}"
+                    ><span class="chosen-line">{{det.chosenLine}}</span></sc-if
+                  >
+                  <sc-if value="{{det.isDl}}" hint-placeholder-val="{{ false }}"
+                    ><span
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        gap: 6px;
+                        width: 260px;
+                      "
+                      ><span style="font-size: 12px; color: var(--ink2)"
+                        >{{det.pctText}}</span
+                      ><span class="track"
+                        ><span style="width: {{det.pct}}"></span></span></span
+                    ><button class="btn secondary sm" onClick="{{det.pause}}">
+                      <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="{{det.pauseIc}}"></path></svg
+                      >{{det.pauseLabel}}
+                    </button></sc-if
+                  >
+                  <sc-if
+                    value="{{det.canDl}}"
+                    hint-placeholder-val="{{ false }}"
+                    ><button class="btn primary" onClick="{{det.download}}">
+                      <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="{{A.download}}"></path></svg
+                      >{{det.dlLabel}}
+                    </button></sc-if
+                  >
+                  <sc-if
+                    value="{{det.canUse}}"
+                    hint-placeholder-val="{{ false }}"
+                    ><button class="btn secondary" onClick="{{det.useAll}}">
+                      {{t.use}}
+                    </button></sc-if
+                  >
+                  <sc-if
+                    value="{{det.canRemove}}"
+                    hint-placeholder-val="{{ false }}"
+                    ><button class="act danger" onClick="{{det.remove}}">
+                      <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="{{A.trash}}"></path></svg
+                      >{{t.remove}}
+                    </button></sc-if
+                  >
+                </div>
+                <div class="dsec model-purpose"><span>{{det.best}}</span></div>
+                <div class="dsec">
+                  <span class="lbl">{{t.yourLangs}}</span>
+                  <sc-for
+                    list="{{det.grades}}"
+                    as="dg"
+                    hint-placeholder-count="2"
+                  >
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        min-height: 30px;
+                      "
+                    >
+                      <span
+                        style="width: 90px; font-size: 13px; color: var(--ink)"
+                        >{{dg.lang}}</span
+                      >
+                      <span class="rate"
+                        ><span
+                          class="meter lv{{dg.lv}} t-{{dg.tone}}"
+                          aria-hidden="true"
+                          ><i></i><i></i><i></i><i></i></span
+                        ><span class="q-word">{{dg.word}}</span></span
+                      >
+                      <span style="font-size: 12px; color: var(--ink2)"
+                        >{{dg.line}}</span
+                      >
+                    </div>
+                  </sc-for>
+                </div>
+                <div class="dsec">
+                  <span class="lbl">{{t.useFor}}</span>
+                  <div class="model-language-buttons">
+                    <sc-for
+                      list="{{det.useFor}}"
+                      as="uf"
+                      hint-placeholder-count="2"
+                      ><button
+                        onClick="{{uf.pick}}"
+                        aria-pressed="{{uf.on}}"
+                        class="pchip"
+                        style="background: {{uf.bg}}; color: {{uf.ink}}; box-shadow: {{uf.ring}}; opacity: {{uf.op}}"
+                      >
+                        {{uf.name}}
+                      </button></sc-for
+                    >
+                  </div>
+                </div>
+                <sc-if
+                  value="{{hasModelRoutes}}"
+                  hint-placeholder-val="{{ true }}"
+                >
+                  <div class="model-routing">
+                    <div class="model-routing-header">
+                      <strong>{{routeTitle}}</strong
+                      ><span class="sub">{{detectionName}}</span>
+                    </div>
+                    <sc-for
+                      list="{{modelRoutes}}"
+                      as="route"
+                      hint-placeholder-count="2"
+                    >
+                      <div class="model-route">
+                        <span>{{route.language}}</span
+                        ><bdi>{{route.model}}</bdi>
+                      </div>
+                    </sc-for>
+                    <button class="act" onClick="{{openLanguageSettings}}">
+                      <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="{{A.globe2}}"></path></svg
+                      >{{routeSettings}}
+                    </button>
+                  </div>
+                </sc-if>
+                <div class="dsec">
+                  <span class="lbl">{{t.onMac}}</span>
+                  <div class="kv">
+                    <span>{{t.speedL}}</span
+                    ><span style="display: flex; align-items: center; gap: 8px"
+                      ><span class="speed"
+                        ><sc-for
+                          list="{{det.speedBars}}"
+                          as="sb"
+                          hint-placeholder-count="5"
+                          ><i
+                            style="height: {{sb.h}}; opacity: {{sb.o}}"
+                          ></i></sc-for></span
+                      >{{det.speed}}</span
+                    >
+                  </div>
+                  <sc-if
+                    value="{{det.hasSpeedNote}}"
+                    hint-placeholder-val="{{ true }}"
+                    ><span
+                      style="
+                        font-size: 11px;
+                        color: var(--ink3);
+                        padding-inline-start: 110px;
+                      "
+                      >{{det.speedNote}}</span
+                    ></sc-if
+                  >
+                  <div class="kv">
+                    <span>{{t.sizeL}}</span><span>{{det.size}}</span>
+                  </div>
+                  <div class="kv">
+                    <span>{{t.langsL}}</span><span>{{det.langCount}}</span>
+                  </div>
+                  <div class="kv">
+                    <span>{{t.licL}}</span><span>{{det.lic}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isCompare}}" hint-placeholder-val="{{ false }}">
+            <div
+              class="card scroll"
+              style="
+                flex-grow: 1;
+                min-height: 0;
+                overflow: auto;
+                padding: 4px 0;
+              "
+            >
+              <div
+                class="cmprow"
+                style="
+                  min-height: 36px;
+                  font-size: 11px;
+                  font-weight: 600;
+                  color: var(--ink3);
+                "
+              >
+                <span>{{t.colModel}}</span>
+                <button
+                  class="sorth"
+                  onClick="{{heads.acc.pick}}"
+                  style="color: {{heads.acc.ink}}"
+                >
+                  {{heads.acc.label}}
+                </button>
+                <button
+                  class="sorth"
+                  onClick="{{heads.speed.pick}}"
+                  style="color: {{heads.speed.ink}}"
+                >
+                  {{heads.speed.label}}
+                </button>
+                <button
+                  class="sorth"
+                  onClick="{{heads.size.pick}}"
+                  style="color: {{heads.size.ink}}"
+                >
+                  {{heads.size.label}}
+                </button>
+                <span></span>
+              </div>
+              <sc-for list="{{cmp}}" as="cm" hint-placeholder-count="6">
+                <div
+                  class="cmprow cmpbtn"
+                  style="box-shadow: inset 0 1px 0 {{cm.line}}"
+                >
+                  <button class="mname cmpname" onClick="{{cm.open}}">
+                    {{cm.name}}
+                  </button>
+                  <span style="display: flex; gap: 4px"
+                    ><sc-for
+                      list="{{cm.grades}}"
+                      as="cg"
+                      hint-placeholder-count="2"
+                      ><span class="grade" title="{{cg.word}}"
+                        ><span>{{cg.lang}}</span
+                        ><span
+                          class="meter lv{{cg.lv}} t-{{cg.tone}}"
+                          aria-hidden="true"
+                          ><i></i><i></i><i></i><i></i></span
+                        ><span class="sr-only">{{cg.word}}</span></span
+                      ></sc-for
+                    ></span
+                  >
+                  <span
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      font-size: 12px;
+                      color: var(--ink);
+                    "
+                    ><span class="speed"
+                      ><sc-for
+                        list="{{cm.bars}}"
+                        as="cb"
+                        hint-placeholder-count="5"
+                        ><i
+                          style="height: {{cb.h}}; opacity: {{cb.o}}"
+                        ></i></sc-for></span
+                    >{{cm.speed}}</span
+                  >
+                  <span style="font-size: 12px; color: var(--ink2)"
+                    >{{cm.size}}</span
+                  >
+                  <sc-if
+                    value="{{cm.canDownload}}"
+                    hint-placeholder-val="{{ true }}"
+                  >
+                    <button
+                      class="act cmpdownload"
+                      onClick="{{cm.download}}"
+                      aria-label="{{cm.downloadLabel}}"
+                    >
+                      <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="{{A.download}}"></path></svg
+                      >{{t.download}}
+                    </button>
+                  </sc-if>
+                  <sc-if
+                    value="{{cm.showStatus}}"
+                    hint-placeholder-val="{{ false }}"
+                    ><span class="cmpstatus">{{cm.state}}</span></sc-if
+                  >
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
+        <div
+          class="page scroll"
+          style="
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            padding: 26px 30px 24px;
+            height: 100%;
+            box-sizing: border-box;
+            overflow: auto;
+          "
+        >
+          <sc-for list="{{results}}" as="rg" hint-placeholder-count="1">
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <h2
+                style="margin: 0; padding: 0 2px; font-family: {{rg.font}}; font-size: {{rg.size}}; font-weight: {{rg.weight}}; color: {{rg.ink}}"
+              >
+                {{rg.name}}
+              </h2>
+              <div
+                class="card"
+                style="display: flex; flex-direction: column; padding: 2px 18px"
+              >
+                <sc-for list="{{rg.rows}}" as="r" hint-placeholder-count="6">
+                  <div
+                    style="display: flex; align-items: center; gap: 16px; min-height: 54px; padding: 8px 0; box-shadow: inset 0 1px 0 {{r.line}}"
+                  >
+                    <div
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        gap: 2px;
+                        flex-grow: 1;
+                        min-width: 0;
+                      "
+                    >
+                      <span
+                        style="
+                          font-size: 13px;
+                          font-weight: 500;
+                          color: var(--ink);
+                        "
+                        >{{r.name}}</span
+                      ><sc-if
+                        value="{{r.hasDetail}}"
+                        hint-placeholder-val="{{ true }}"
+                        ><span
+                          style="
+                            font-size: 12px;
+                            line-height: 17px;
+                            color: var(--ink2);
+                          "
+                          >{{r.detail}}</span
+                        ></sc-if
+                      >
+                    </div>
+                    <sc-if
+                      value="{{r.isSwitch}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><button
+                        role="switch"
+                        aria-checked="{{r.on}}"
+                        aria-label="{{r.name}}"
+                        onClick="{{r.toggle}}"
+                        class="sw"
+                        style="background: {{r.track}}"
+                      >
+                        <span
+                          style="background: {{r.knob}}; transform: translateX({{r.x}})"
+                        ></span></button
+                    ></sc-if>
+                    <sc-if
+                      value="{{r.isSeg}}"
+                      hint-placeholder-val="{{ false }}"
+                    >
+                      <div
+                        role="tablist"
+                        aria-label="{{r.name}}"
+                        style="
+                          display: flex;
+                          padding: 2px;
+                          border-radius: 9px;
+                          background: var(--sunk);
+                        "
+                      >
+                        <sc-for
+                          list="{{r.opts}}"
+                          as="o"
+                          hint-placeholder-count="3"
+                          ><button
+                            role="tab"
+                            aria-selected="{{o.on}}"
+                            onClick="{{o.pick}}"
+                            class="segbtn"
+                            style="height: 26px; padding: 0 11px; background: {{o.bg}}; color: {{o.ink}}; box-shadow: {{o.shadow}}; transition: background-color 160ms, box-shadow 160ms"
+                          >
+                            {{o.name}}
+                          </button></sc-for
+                        >
+                      </div>
+                    </sc-if>
+                    <sc-if
+                      value="{{r.isPics}}"
+                      hint-placeholder-val="{{ false }}"
+                    >
+                      <div
+                        role="radiogroup"
+                        aria-label="{{r.name}}"
+                        style="display: flex; gap: 12px"
+                      >
+                        <sc-for
+                          list="{{r.opts}}"
+                          as="pc"
+                          hint-placeholder-count="3"
+                        >
+                          <button
+                            role="radio"
+                            aria-checked="{{pc.on}}"
+                            onClick="{{pc.pick}}"
+                            class="pic"
+                          >
+                            <span
+                              class="picbox"
+                              style="background: {{pc.pbg}}; box-shadow: {{pc.ring}}"
+                              ><span
+                                class="picside"
+                                style="background: {{pc.side}}"
+                              ></span
+                              ><sc-if
+                                value="{{pc.pill}}"
+                                hint-placeholder-val="{{ false }}"
+                                ><span
+                                  class="picpill"
+                                  style="top: {{pc.py}}"
+                                ></span></sc-if
+                            ></span>
+                            <span
+                              style="font-size: 11px; font-weight: 500; color: {{pc.ink}}"
+                              >{{pc.name}}</span
+                            >
+                          </button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                    <sc-if
+                      value="{{r.isSelect}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><span class="select"
+                        >{{r.value}}<svg
+                          class="ai"
+                          viewBox="0 0 16 16"
+                          aria-hidden="true"
+                          style="width: 12px; height: 12px"
+                        >
+                          <path d="{{A.down}}"></path></svg></span
+                    ></sc-if>
+                    <sc-if
+                      value="{{r.isKeys}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><span
+                        style="display: flex; align-items: center; gap: 4px"
+                        dir="ltr"
+                        ><sc-for
+                          list="{{r.keys}}"
+                          as="k"
+                          hint-placeholder-count="2"
+                          ><span class="key">{{k.k}}</span></sc-for
+                        ></span
+                      ><button class="act" onClick="{{r.startRec}}">
+                        <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="{{A.keys}}"></path></svg
+                        >{{t.change}}
+                      </button></sc-if
+                    >
+                    <sc-if
+                      value="{{r.isNoKeys}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><button
+                        class="btn secondary sm"
+                        onClick="{{r.startRec}}"
+                      >
+                        <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="{{A.plus}}"></path></svg
+                        >{{t.addShortcut}}
+                      </button></sc-if
+                    >
+                    <sc-if
+                      value="{{r.isRec}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><button class="recbox" onKeyDown="{{r.onKey}}" autofocus>
+                        {{t.pressKeys}}</button
+                      ><button class="act quiet" onClick="{{r.cancelRec}}">
+                        <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="{{A.close}}"></path></svg
+                        >{{t.cancel}}
+                      </button></sc-if
+                    >
+                    <sc-if
+                      value="{{r.isSlider}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><span
+                        style="display: flex; align-items: center; gap: 10px"
+                        ><span class="track" style="width: 140px; height: 4px"
+                          ><span style="width: {{r.pct}}"></span></span
+                        ><span
+                          style="
+                            width: 56px;
+                            font-size: 12px;
+                            color: var(--ink2);
+                          "
+                          >{{r.value}}</span
+                        ></span
+                      ></sc-if
+                    >
+                    <sc-if
+                      value="{{r.isValue}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><span
+                        style="
+                          font-size: 13px;
+                          color: var(--ink);
+                          text-align: end;
+                        "
+                        >{{r.value}}</span
+                      ></sc-if
+                    >
+                    <sc-if
+                      value="{{r.isLink}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><button class="act">
+                        <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="{{r.icon}}"></path></svg
+                        >{{r.value}}
+                      </button></sc-if
+                    >
+                    <sc-if
+                      value="{{r.isButton}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><button class="btn secondary sm">
+                        <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="{{r.icon}}"></path></svg
+                        >{{r.value}}
+                      </button></sc-if
+                    >
+                    <sc-if
+                      value="{{r.isLangs}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><span style="font-size: 13px; color: var(--ink)"
+                        >{{r.langList}}</span
+                      ><button
+                        class="btn secondary sm"
+                        onClick="{{r.openPicker}}"
+                      >
+                        <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="{{A.globe2}}"></path></svg
+                        >{{t.change}}
+                      </button></sc-if
+                    >
+                    <sc-if
+                      value="{{r.isDel}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><button class="act danger" onClick="{{r.askDel}}">
+                        <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="{{A.trash}}"></path></svg
+                        >{{r.value}}
+                      </button></sc-if
+                    >
+                    <sc-if
+                      value="{{r.isConfirm}}"
+                      hint-placeholder-val="{{ false }}"
+                      ><span
+                        class="expand"
+                        style="display: flex; align-items: center; gap: 10px"
+                        ><span
+                          style="
+                            max-width: 250px;
+                            font-size: 12px;
+                            line-height: 17px;
+                            color: var(--ink);
+                          "
+                          >{{t.confirmLine}}</span
+                        ><button class="btn danger sm">
+                          <svg
+                            class="ai"
+                            viewBox="0 0 16 16"
+                            aria-hidden="true"
+                          >
+                            <path d="{{A.trash}}"></path></svg
+                          >{{t.confirmBtn}}</button
+                        ><button class="act quiet" onClick="{{r.cancelDel}}">
+                          {{t.cancel}}
+                        </button></span
+                      ></sc-if
+                    >
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{noHits}}" hint-placeholder-val="{{ false }}"
+            ><div
+              style="
+                padding: 40px;
+                text-align: center;
+                font-size: 13px;
+                color: var(--ink2);
+              "
+            >
+              {{t.noResults}}
+            </div></sc-if
+          >
+          <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"
+            ><p style="margin: 0; font-size: 12px; color: var(--ink3)">
+              {{groupNote}}
+            </p></sc-if
+          >
+        </div>
+      </sc-if>
+    </main>
+
+    <sc-if value="{{picker}}" hint-placeholder-val="{{ false }}">
+      <div class="scrim" onClick="{{closePicker}}"></div>
+      <div class="sheet" role="dialog" aria-label="{{t.langsTitle}}">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px 12px;
+          "
+        >
+          <span
+            style="
+              font-family: Alexandria, sans-serif;
+              font-size: 18px;
+              font-weight: 600;
+              color: var(--ink);
+            "
+            >{{t.langsTitle}}</span
+          >
+          <button
+            class="iconbtn"
+            onClick="{{closePicker}}"
+            aria-label="Close"
+            style="border: 0; background: none"
+          >
+            <svg class="ai" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="{{A.close}}"></path>
+            </svg>
+          </button>
+        </div>
+        <label class="sfield" style="margin: 0 20px 10px; height: 34px">
+          <svg
+            class="ai"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            style="color: var(--ink3)"
+          >
+            <path d="{{A.search}}"></path>
+          </svg>
+          <input
+            placeholder="{{t.pickerSearch}}"
+            aria-label="{{t.pickerSearch}}"
+            value="{{pq}}"
+            onInput="{{onPq}}"
+          />
+        </label>
+        <div
+          class="scroll"
+          style="
+            flex-grow: 1;
+            min-height: 0;
+            overflow: auto;
+            padding: 0 12px 8px;
+          "
+        >
+          <sc-if value="{{hasKb}}" hint-placeholder-val="{{ true }}"
+            ><span class="lbl" style="display: block; padding: 8px 8px 4px"
+              >{{t.onKeyboards}}</span
+            ></sc-if
+          >
+          <sc-for list="{{kb}}" as="kl" hint-placeholder-count="2">
+            <button onClick="{{kl.pick}}" aria-pressed="{{kl.on}}" class="lrow">
+              <span
+                class="cbox"
+                style="background: {{kl.box}}; box-shadow: {{kl.boxRing}}"
+                ><svg
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  style="opacity: {{kl.checkO}}"
+                >
+                  <path d="{{A.check}}"></path></svg
+              ></span>
+              <span
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 1px;
+                  min-width: 0;
+                  flex-grow: 1;
+                  text-align: start;
+                "
+                ><span
+                  style="font-size: 14px; font-weight: 600; color: var(--ink)"
+                  ><bdi>{{kl.nat}}</bdi></span
+                ><sc-if value="{{kl.hasEn}}" hint-placeholder-val="{{ true }}"
+                  ><span style="font-size: 12px; color: var(--ink2)"
+                    >{{kl.en}}</span
+                  ></sc-if
+                ></span
+              >
+              <span style="font-size: 12px; color: var(--ink2); text-align: end"
+                >{{kl.status}}</span
+              >
+              <sc-if value="{{kl.hasGrade}}" hint-placeholder-val="{{ true }}"
+                ><span class="rate"
+                  ><span
+                    class="meter lv{{kl.lv}} t-{{kl.tone}}"
+                    aria-hidden="true"
+                    ><i></i><i></i><i></i><i></i></span
+                  ><span class="q-word">{{kl.word}}</span></span
+                ></sc-if
+              >
+            </button>
+          </sc-for>
+          <sc-if value="{{hasRest}}" hint-placeholder-val="{{ true }}"
+            ><span class="lbl" style="display: block; padding: 12px 8px 4px"
+              >{{t.allLangs}}</span
+            ></sc-if
+          >
+          <sc-for list="{{rest}}" as="rl" hint-placeholder-count="8">
+            <button onClick="{{rl.pick}}" aria-pressed="{{rl.on}}" class="lrow">
+              <span
+                class="cbox"
+                style="background: {{rl.box}}; box-shadow: {{rl.boxRing}}"
+                ><svg
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  style="opacity: {{rl.checkO}}"
+                >
+                  <path d="{{A.check}}"></path></svg
+              ></span>
+              <span
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 1px;
+                  min-width: 0;
+                  flex-grow: 1;
+                  text-align: start;
+                "
+                ><span
+                  style="font-size: 14px; font-weight: 600; color: var(--ink)"
+                  ><bdi>{{rl.nat}}</bdi></span
+                ><sc-if value="{{rl.hasEn}}" hint-placeholder-val="{{ true }}"
+                  ><span style="font-size: 12px; color: var(--ink2)"
+                    >{{rl.en}}</span
+                  ></sc-if
+                ></span
+              >
+              <span style="font-size: 12px; color: var(--ink2); text-align: end"
+                >{{rl.status}}</span
+              >
+              <sc-if value="{{rl.hasGrade}}" hint-placeholder-val="{{ true }}"
+                ><span class="rate"
+                  ><span
+                    class="meter lv{{rl.lv}} t-{{rl.tone}}"
+                    aria-hidden="true"
+                    ><i></i><i></i><i></i><i></i></span
+                  ><span class="q-word">{{rl.word}}</span></span
+                ></sc-if
+              >
+            </button>
+          </sc-for>
+        </div>
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            box-shadow: inset 0 1px 0 var(--line);
+          "
+        >
+          <span style="font-size: 12px; color: var(--ink2)"
+            >{{chosenLine}}</span
+          >
+          <button class="btn primary" onClick="{{closePicker}}">
+            {{t.done}}
+          </button>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <p
+    dir="ltr"
+    style="
+      margin: 0;
+      font-size: 12px;
+      line-height: 17px;
+      color: var(--ink2);
+      max-width: 980px;
+      text-align: left;
+    "
+  >
+    <b style="color: var(--ink)">Why this screen: </b>{{why}}
+  </p>
+</div>

@@ -1,75 +1,4 @@
-/* Demo's drawing (Demo.tsx): the recording pill is a copy of the overlay's
-   compact pill (src/overlay/RecordingOverlay.css), at full size. */
-.demo-pill {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 172px;
-  border-radius: 24px;
-  background: var(--color-background);
-  box-shadow: var(--demo-pill-shadow);
-  color: var(--color-text);
-  font-size: 12px;
-  overflow: hidden;
-  transition:
-    width 460ms var(--ease-glide),
-    border-radius 460ms var(--ease-glide),
-    opacity 220ms ease,
-    transform 360ms var(--ease-glide);
-}
-.demo-pill[data-state="hidden"] {
-  opacity: 0;
-  transform: translateY(10px) scale(0.94);
-}
-.demo-pill[data-state="work"] {
-  width: 216px;
-}
-.demo-pill-layer {
-  position: absolute;
-  inset: 0;
-  padding: 0 10px;
-  display: grid;
-  grid-template-columns: minmax(22px, 1fr) auto minmax(22px, 1fr);
-  align-items: center;
-  transition: opacity 180ms ease;
-}
-.demo-pill-layer.is-work,
-.demo-pill[data-state="work"] .demo-pill-layer.is-rec {
-  opacity: 0;
-}
-.demo-pill[data-state="work"] .demo-pill-layer.is-work {
-  opacity: 1;
-}
-.demo-pill-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-logo-primary);
-  animation: demo-pill-pulse 1.9s infinite;
-}
-@keyframes demo-pill-pulse {
-  0% {
-    box-shadow: 0 0 0 0
-      color-mix(in srgb, var(--color-background-ui) 22%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 7px transparent;
-  }
-}
-.demo-pill-spin {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 2px solid var(--color-line);
-  border-top-color: var(--color-logo-primary);
-  animation: demo-spin 0.7s linear infinite;
-}
-@keyframes demo-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
+/* Demo's drawing (Demo.tsx). The bar is Kalima's (shared/KalimaBar). */
 /* the text caret in the drawn app: only once the field is clicked */
 .demo-caret {
   animation: demo-caret 1.05s steps(1) infinite;
@@ -186,7 +115,7 @@
   background: var(--color-demo-window);
   box-shadow:
     0 0 0 0.5px var(--color-line),
-    0 10px 30px rgb(40 20 50 / 0.16);
+    0 10px 30px rgb(16 18 26 / 0.16);
 }
 .demo-screen:has(.is-task) .demo-app {
   top: 20px;
@@ -290,14 +219,17 @@
     transform: scale(1.6);
   }
 }
-/* The pill where the overlay sits, at the real overlay's size. */
+/* The bar where it sits on screen, in a dock that holds its tallest size so
+   it grows from the centre (boards: .preview-dock). */
 .demo-pill-wrap {
   position: absolute;
   left: 50%;
-  bottom: 17.5px;
+  bottom: 12px;
   z-index: 3;
-  transform: translateX(-50%) scale(0.9);
-  transform-origin: bottom center;
+  display: grid;
+  place-items: center;
+  height: 32px;
+  transform: translateX(-50%);
 }
 .demo-screen:has(.is-task) .demo-pill-wrap {
   bottom: 34px;
@@ -347,8 +279,6 @@
 
 /* Infinite loops would strobe under the global 1ms rule: stop them. */
 @media (prefers-reduced-motion: reduce) {
-  .demo-pill-dot,
-  .demo-pill-spin,
   .demo-caret,
   .demo-landed,
   .demo-swap,

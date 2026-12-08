@@ -93,13 +93,17 @@ const NoticeCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Over dialogs. Onboarding has no footer, and its Continue button is where
   // the card would be, so there it sits below the window's top bar.
   const position = footerShown ? "bottom-9" : "top-14";
+  // It arrives from the edge it sits against: rises at the bottom, drops at the top.
+  const arrive = footerShown
+    ? "motion-safe:animate-rise"
+    : "motion-safe:animate-note-in";
 
   return (
     <div
       data-notices
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`fixed ${position} end-4 z-[60] max-h-[60vh] w-80 divide-y divide-line overflow-y-auto rounded-lg border border-line bg-background text-xs text-ink-2 shadow-lg motion-safe:animate-rise`}
+      className={`fixed ${position} end-4 z-[60] max-h-[60vh] w-80 divide-y divide-line overflow-y-auto rounded-lg border border-line bg-background text-xs text-ink-2 shadow-lg ${arrive}`}
     >
       {children}
     </div>

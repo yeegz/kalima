@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kalima design system</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&amp;display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          .ds.light {
+            --ground: #f5f6f8;
+            --surface: #ffffff;
+            --sunk: #eceef2;
+            --ink: #141416;
+            --ink2: #5c5c63;
+            --ink3: #8a8a92;
+            --line: rgba(20, 22, 30, 0.08);
+            --accent: #007aff;
+            --accentRing: rgba(0, 122, 255, 0.35);
+            --select: rgba(20, 20, 22, 0.06);
+            --danger: #c8372b;
+            --glass: rgba(255, 255, 255, 0.74);
+            --ring: rgba(0, 0, 0, 0.1);
+            --pillRing: rgba(0, 0, 0, 0);
+            --raised:
+              0 1px 2px rgba(16, 18, 26, 0.05),
+              0 12px 32px rgba(16, 18, 26, 0.07);
+            --float:
+              0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
+            --btnBg: #141416;
+            --btnInk: #ffffff;
+            --btnEdge:
+              inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5c5c63,
+              0 2px 6px rgba(0, 0, 0, 0.12);
+            --knob: #ffffff;
+            --on: #141416;
+            --stage: linear-gradient(180deg, #e9ebef, #dfe2e8);
+          }
+          .ds.dark {
+            --ground: #0b0c10;
+            --surface: #15161b;
+            --sunk: #1d1e24;
+            --ink: #f3f3f5;
+            --ink2: #a3a3ac;
+            --ink3: #6e6e77;
+            --line: rgba(255, 255, 255, 0.08);
+            --accent: #0a84ff;
+            --accentRing: rgba(10, 132, 255, 0.45);
+            --select: rgba(255, 255, 255, 0.08);
+            --danger: #ff6b5e;
+            --glass: rgba(30, 31, 37, 0.74);
+            --ring: rgba(255, 255, 255, 0.1);
+            --pillRing: rgba(255, 255, 255, 0.1);
+            --raised:
+              inset 0 1px 0 rgba(255, 255, 255, 0.05),
+              0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px rgba(0, 0, 0, 0.45);
+            --float:
+              0 0 0 0.5px rgba(255, 255, 255, 0.12),
+              0 18px 44px rgba(0, 0, 0, 0.55);
+            --btnBg: #f3f3f5;
+            --btnInk: #141416;
+            --btnEdge:
+              inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.5),
+              0 6px 16px rgba(0, 0, 0, 0.35);
+            --knob: #141416;
+            --on: #f3f3f5;
+            --stage: linear-gradient(180deg, #191a20, #111216);
+          }
+          .ds {
+            background: var(--ground);
+            color: var(--ink);
+          }
+          .panel {
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: var(--raised);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-sizing: border-box;
+          }
+          .h {
+            margin: 0;
+            font-size: 15px;
+            line-height: 20px;
+            font-weight: 600;
+            color: var(--ink);
+          }
+          .sub {
+            margin: 0;
+            font-size: 12px;
+            line-height: 17px;
+            color: var(--ink2);
+          }
+          .lbl {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink2);
+          }
+          .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 32px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: 9px;
+            font:
+              600 13px/1 -apple-system,
+              BlinkMacSystemFont,
+              system-ui,
+              sans-serif;
+            cursor: pointer;
+            transition:
+              transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              background-color 120ms ease-out,
+              box-shadow 120ms ease-out;
+          }
+          .btn:active {
+            transform: scale(0.97);
+          }
+          .btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--accentRing);
+          }
+          .btn.primary {
+            background: var(--btnBg);
+            color: var(--btnInk);
+            box-shadow: var(--btnEdge);
+          }
+          .btn.primary:hover {
+            filter: brightness(1.12);
+          }
+          .btn.secondary {
+            background: var(--sunk);
+            color: var(--ink);
+          }
+          .btn.secondary:hover {
+            background: color-mix(in srgb, var(--sunk) 82%, var(--ink) 18%);
+          }
+          .btn.large {
+            height: 40px;
+            padding: 0 18px;
+            border-radius: 12px;
+            font-size: 14px;
+          }
+          .link {
+            border: 0;
+            background: none;
+            padding: 0 2px;
+            font:
+              500 13px/1 -apple-system,
+              BlinkMacSystemFont,
+              system-ui,
+              sans-serif;
+            color: var(--ink);
+            text-decoration: underline;
+            text-decoration-color: var(--line);
+            text-decoration-thickness: 1.5px;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: text-decoration-color 120ms ease-out;
+          }
+          .link:hover {
+            text-decoration-color: var(--ink);
+          }
+          .link.danger {
+            color: var(--danger);
+            font-size: 12px;
+          }
+          .field {
+            height: 34px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0 11px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--sunk);
+            color: var(--ink);
+            font:
+              400 13px -apple-system,
+              BlinkMacSystemFont,
+              system-ui,
+              sans-serif;
+            outline: none;
+            transition:
+              box-shadow 120ms ease-out,
+              background-color 120ms ease-out;
+          }
+          .field::placeholder {
+            color: var(--ink3);
+          }
+          .field:focus {
+            background: var(--surface);
+            box-shadow: 0 0 0 3px var(--accentRing);
+          }
+          .key {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            box-sizing: border-box;
+            border-radius: 6px;
+            background: var(--surface);
+            box-shadow:
+              0 0 0 0.5px var(--ring),
+              0 1.5px 0 var(--ring);
+            font:
+              600 11px/1 -apple-system,
+              BlinkMacSystemFont,
+              system-ui,
+              sans-serif;
+            color: var(--ink);
+          }
+          .row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+          }
+          .sw {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+          }
+          .chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 26px;
+            padding: 0 10px 0 6px;
+            border-radius: 999px;
+            background: var(--glass);
+            -webkit-backdrop-filter: blur(24px) saturate(1.6);
+            backdrop-filter: blur(24px) saturate(1.6);
+            box-shadow:
+              0 0 0 0.5px var(--ring),
+              0 6px 16px rgba(0, 0, 0, 0.12);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .btn,
+            .field {
+              transition: opacity 120ms;
+            }
+            .btn:active {
+              transform: none;
+            }
+          }
+        </style>
+      </helmet>
+      <div
+        class="ds {{theme}}"
+        style="
+          width: 1440px;
+          height: 1720px;
+          box-sizing: border-box;
+          padding: 36px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        "
+      >
+        <div style="display: flex; align-items: center; gap: 16px">
+          <div
+            style="
+              width: 48px;
+              height: 48px;
+              border-radius: 12px;
+              background: linear-gradient(180deg, #2a2b30 0%, #0e0e10 60%);
+              box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.18) inset,
+                0 8px 18px rgba(0, 0, 0, 0.25);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <svg
+              width="30"
+              height="25"
+              viewBox="0 0 72 60"
+              role="img"
+              aria-label="Kalima mark"
+            >
+              <rect
+                x="22"
+                y="2"
+                width="12"
+                height="12"
+                rx="2"
+                fill="#F7F6F2"
+                transform="rotate(45 28 8)"
+              ></rect>
+              <rect
+                x="38"
+                y="2"
+                width="12"
+                height="12"
+                rx="2"
+                fill="#F7F6F2"
+                transform="rotate(45 44 8)"
+              ></rect>
+              <rect
+                x="5"
+                y="30"
+                width="11"
+                height="22"
+                rx="5.5"
+                fill="#F7F6F2"
+              ></rect>
+              <rect
+                x="22"
+                y="26"
+                width="11"
+                height="30"
+                rx="5.5"
+                fill="#F7F6F2"
+              ></rect>
+              <rect
+                x="39"
+                y="26"
+                width="11"
+                height="30"
+                rx="5.5"
+                fill="#F7F6F2"
+              ></rect>
+              <rect
+                x="56"
+                y="30"
+                width="11"
+                height="22"
+                rx="5.5"
+                fill="#F7F6F2"
+              ></rect>
+            </svg>
+          </div>
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 2px;
+              flex-grow: 1;
+            "
+          >
+            <h1
+              style="
+                margin: 0;
+                font-family: Alexandria, sans-serif;
+                font-weight: 600;
+                font-size: 28px;
+                line-height: 32px;
+                letter-spacing: -0.02em;
+              "
+            >
+              Kalima design system
+            </h1>
+            <p class="sub">
+              Black and white, like Wispr Flow and Spokenly. The only colour is
+              the Mac's own accent, for focus and checkmarks. Everything here is
+              clickable.
+            </p>
+          </div>
+          <div
+            role="tablist"
+            aria-label="Appearance"
+            style="
+              display: grid;
+              grid-template-columns: repeat(2, minmax(0, 1fr));
+              width: 180px;
+              height: 30px;
+              padding: 2px;
+              box-sizing: border-box;
+              border-radius: 10px;
+              background: var(--sunk);
+              position: relative;
+            "
+          >
+            <span
+              style="position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); border-radius: 8px; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,0.12), 0 0 0 0.5px var(--ring); transform: translateX({{themeX}}); transition: transform 240ms cubic-bezier(.2,.8,.2,1)"
+            ></span>
+            <button
+              role="tab"
+              aria-selected="{{isLight}}"
+              onClick="{{setLight}}"
+              style="
+                position: relative;
+                border: 0;
+                background: none;
+                font:
+                  600 12px -apple-system,
+                  system-ui,
+                  sans-serif;
+                color: var(--ink);
+                cursor: pointer;
+              "
+            >
+              Light
+            </button>
+            <button
+              role="tab"
+              aria-selected="{{isDark}}"
+              onClick="{{setDark}}"
+              style="
+                position: relative;
+                border: 0;
+                background: none;
+                font:
+                  600 12px -apple-system,
+                  system-ui,
+                  sans-serif;
+                color: var(--ink);
+                cursor: pointer;
+              "
+            >
+              Dark
+            </button>
+          </div>
+        </div>
+
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 20px;
+          "
+        >
+          <div class="panel" style="grid-column: span 7">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 class="h">Colour</h2>
+              <p class="sub">
+                Neutral, faintly cool grounds. The pill is the same near-black
+                in both modes, with warm-white bars. Kalima has no brand colour
+                in the app: selection is a grey tint, and focus rings, the text
+                caret and checkmarks use whatever accent you picked in System
+                Settings.
+              </p>
+            </div>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 14px;
+              "
+            >
+              <sc-for list="{{swatches}}" as="s" hint-placeholder-count="12">
+                <div class="sw">
+                  <div
+                    style="height: 54px; border-radius: 12px; background: {{s.hex}}; box-shadow: inset 0 0 0 1px var(--line)"
+                  ></div>
+                  <div style="display: flex; flex-direction: column; gap: 1px">
+                    <span
+                      style="
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: var(--ink);
+                      "
+                      >{{s.name}}</span
+                    >
+                    <span style="font-size: 11px; color: var(--ink3)"
+                      >{{s.hex}}</span
+                    >
+                    <span
+                      style="
+                        font-size: 11px;
+                        line-height: 14px;
+                        color: var(--ink2);
+                      "
+                      >{{s.use}}</span
+                    >
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div class="panel" style="grid-column: span 5">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 class="h">Type</h2>
+              <p class="sub">
+                Alexandria for the name and big moments only. Everything you use
+                is SF Pro (SF Arabic for Arabic), so Kalima feels like part of
+                the Mac.
+              </p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 12px;
+                "
+              >
+                <span
+                  style="
+                    font-family: Alexandria, sans-serif;
+                    font-weight: 600;
+                    font-size: 34px;
+                    line-height: 40px;
+                    letter-spacing: -0.02em;
+                  "
+                  >Talk. Kalima writes.</span
+                >
+                <span
+                  style="
+                    font-size: 11px;
+                    color: var(--ink3);
+                    white-space: nowrap;
+                  "
+                  >Display · Alexandria 34/40</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 12px;
+                "
+              >
+                <span
+                  lang="ar"
+                  dir="rtl"
+                  style="
+                    font-family: Alexandria, sans-serif;
+                    font-weight: 600;
+                    font-size: 30px;
+                    line-height: 40px;
+                  "
+                  >تكلّم، وكلمة تكتب.</span
+                >
+                <span
+                  style="
+                    font-size: 11px;
+                    color: var(--ink3);
+                    white-space: nowrap;
+                  "
+                  >Display Arabic · 30/40</span
+                >
+              </div>
+              <div style="height: 1px; background: var(--line)"></div>
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                "
+              >
+                <span
+                  style="
+                    font-size: 22px;
+                    line-height: 28px;
+                    font-weight: 650;
+                    letter-spacing: -0.01em;
+                  "
+                  >History</span
+                ><span style="font-size: 11px; color: var(--ink3)"
+                  >Title · 22/28 semibold</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                "
+              >
+                <span
+                  style="font-size: 15px; line-height: 20px; font-weight: 600"
+                  >Writing style</span
+                ><span style="font-size: 11px; color: var(--ink3)"
+                  >Headline · 15/20</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 16px;
+                "
+              >
+                <span style="font-size: 13px; line-height: 19px"
+                  >Hold fn and talk. Let go, and the words land where your
+                  cursor is.</span
+                ><span
+                  style="
+                    font-size: 11px;
+                    color: var(--ink3);
+                    white-space: nowrap;
+                  "
+                  >Body · 13/19</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                "
+              >
+                <span
+                  style="font-size: 12px; line-height: 16px; color: var(--ink2)"
+                  >Mail · 9:41 · 18 words</span
+                ><span style="font-size: 11px; color: var(--ink3)"
+                  >Secondary · 12/16</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: baseline;
+                  justify-content: space-between;
+                "
+              >
+                <span
+                  style="
+                    font-family: Alexandria, sans-serif;
+                    font-weight: 600;
+                    font-size: 30px;
+                    line-height: 34px;
+                    letter-spacing: -0.02em;
+                  "
+                  >142
+                  <span
+                    style="
+                      font-size: 14px;
+                      font-weight: 500;
+                      color: var(--ink2);
+                      letter-spacing: 0;
+                    "
+                    >words a minute</span
+                  ></span
+                ><span style="font-size: 11px; color: var(--ink3)"
+                  >Number · Alexandria 30</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="grid-column: span 4">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 class="h">Shape and depth</h2>
+              <p class="sub">
+                A 4 pt grid. Corners grow with size. Depth is soft and wide,
+                never a hard edge.
+              </p>
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 12px">
+              <sc-for list="{{radii}}" as="r" hint-placeholder-count="5">
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 6px;
+                  "
+                >
+                  <div
+                    style="width: {{r.size}}; height: {{r.size}}; border-radius: {{r.r}}; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--line)"
+                  ></div>
+                  <span
+                    style="
+                      font-size: 11px;
+                      color: var(--ink2);
+                      text-align: center;
+                    "
+                    >{{r.r}}<br /><span style="color: var(--ink3)"
+                      >{{r.use}}</span
+                    ></span
+                  >
+                </div>
+              </sc-for>
+            </div>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+                padding: 14px;
+                border-radius: 14px;
+                background: var(--ground);
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  gap: 8px;
+                "
+              >
+                <div
+                  style="
+                    width: 64px;
+                    height: 44px;
+                    border-radius: 12px;
+                    background: var(--surface);
+                    box-shadow: inset 0 0 0 1px var(--line);
+                  "
+                ></div>
+                <span style="font-size: 11px; color: var(--ink2)"
+                  >Flat · rows</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  gap: 8px;
+                "
+              >
+                <div
+                  style="
+                    width: 64px;
+                    height: 44px;
+                    border-radius: 12px;
+                    background: var(--surface);
+                    box-shadow: var(--raised);
+                  "
+                ></div>
+                <span style="font-size: 11px; color: var(--ink2)"
+                  >Raised · panels</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  gap: 8px;
+                "
+              >
+                <div
+                  style="
+                    width: 64px;
+                    height: 44px;
+                    border-radius: 12px;
+                    background: var(--glass);
+                    -webkit-backdrop-filter: blur(24px);
+                    backdrop-filter: blur(24px);
+                    box-shadow: var(--float);
+                  "
+                ></div>
+                <span style="font-size: 11px; color: var(--ink2)"
+                  >Floating · glass</span
+                >
+              </div>
+            </div>
+            <p class="sub">
+              Glass only for things that float over other apps: the chips, the
+              style menu, the live words card. Never on a panel inside the
+              window.
+            </p>
+          </div>
+
+          <div class="panel" style="grid-column: span 8">
+            <div
+              style="
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 16px;
+              "
+            >
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <h2 class="h">Motion</h2>
+                <p class="sub">
+                  Fast in, faster out, nothing that loops. With Reduce Motion
+                  on, every move becomes a 120 ms fade.
+                </p>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 14px;
+                  flex-shrink: 0;
+                "
+              >
+                <label
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    font-size: 12px;
+                    color: var(--ink2);
+                    cursor: pointer;
+                  "
+                >
+                  <button
+                    role="switch"
+                    aria-checked="{{slowOn}}"
+                    aria-label="Slow down four times"
+                    onClick="{{toggleSlow}}"
+                    style="position: relative; width: 34px; height: 20px; border: 0; padding: 0; border-radius: 999px; background: {{slowTrack}}; cursor: pointer; transition: background-color 120ms ease-out"
+                  >
+                    <span
+                      style="position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: {{slowKnob}}; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transform: translateX({{slowX}}); transition: transform 180ms cubic-bezier(.34,1.4,.64,1)"
+                    ></span>
+                  </button>
+                  Slow ×4
+                </label>
+                <button class="btn secondary" onClick="{{replay}}">
+                  Replay
+                </button>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column">
+              <sc-for list="{{motion}}" as="m" hint-placeholder-count="6">
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: 96px 210px minmax(0, 1fr) 280px;
+                    align-items: center;
+                    gap: 14px;
+                    padding: 9px 0;
+                    border-top: 1px solid var(--line);
+                  "
+                >
+                  <span style="font-size: 13px; font-weight: 600"
+                    >{{m.name}}</span
+                  >
+                  <span style="font-size: 12px; color: var(--ink2)"
+                    >{{m.value}}</span
+                  >
+                  <span style="font-size: 12px; color: var(--ink3)"
+                    >{{m.use}}</span
+                  >
+                  <div
+                    style="
+                      position: relative;
+                      height: 16px;
+                      border-radius: 999px;
+                      background: var(--sunk);
+                    "
+                  >
+                    <span
+                      style="position: absolute; top: 3px; left: 3px; width: 22px; height: 10px; border-radius: 999px; background: var(--ink); opacity: {{m.o}}; transform: translateX({{m.x}}) scale({{m.s}})"
+                    ></span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="flex-grow: 1">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 class="h">Controls</h2>
+            <p class="sub">
+              One hover, one press (scale 0.97), one focus ring, the same
+              timings everywhere. Controls are Mac-sized (32 pt); onboarding
+              uses the 40 pt size.
+            </p>
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(12, minmax(0, 1fr));
+              gap: 24px 28px;
+            "
+          >
+            <div
+              style="
+                grid-column: span 4;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+              "
+            >
+              <span class="lbl">Buttons</span>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                  flex-wrap: wrap;
+                "
+              >
+                <button class="btn primary">Save</button>
+                <button class="btn secondary">Cancel</button>
+                <button class="link">Learn more</button>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  flex-wrap: wrap;
+                "
+              >
+                <button class="btn primary large">Continue</button>
+                <button class="link">Skip for now</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px">
+                <button class="link danger">Delete all history</button
+                ><span style="font-size: 11px; color: var(--ink3)"
+                  >always asks first</span
+                >
+              </div>
+            </div>
+
+            <div
+              style="
+                grid-column: span 4;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+              "
+            >
+              <span class="lbl">Switch and segmented control</span>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  padding: 10px 12px;
+                  border-radius: 12px;
+                  background: var(--ground);
+                "
+              >
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 13px; font-weight: 500"
+                    >Tidy up my words</span
+                  ><span style="font-size: 12px; color: var(--ink2)"
+                    >{{tidyHint}}</span
+                  >
+                </div>
+                <button
+                  role="switch"
+                  aria-checked="{{tidyOn}}"
+                  aria-label="Tidy up my words"
+                  onClick="{{toggleTidy}}"
+                  style="position: relative; flex-shrink: 0; width: 38px; height: 22px; border: 0; padding: 0; border-radius: 999px; background: {{tidyTrack}}; cursor: pointer; transition: background-color 120ms ease-out"
+                >
+                  <span
+                    style="position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 999px; background: {{tidyKnob}}; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transform: translateX({{tidyX}}); transition: transform 180ms cubic-bezier(.34,1.4,.64,1)"
+                  ></span>
+                </button>
+              </div>
+              <div
+                role="tablist"
+                aria-label="Bar position"
+                style="
+                  position: relative;
+                  display: grid;
+                  grid-template-columns: repeat(3, minmax(0, 1fr));
+                  height: 30px;
+                  padding: 2px;
+                  box-sizing: border-box;
+                  border-radius: 10px;
+                  background: var(--sunk);
+                "
+              >
+                <span
+                  style="position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3); border-radius: 8px; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,0.12), 0 0 0 0.5px var(--ring); transform: translateX({{segX}}); transition: transform 240ms cubic-bezier(.2,.8,.2,1)"
+                ></span>
+                <sc-for list="{{segs}}" as="g" hint-placeholder-count="3">
+                  <button
+                    role="tab"
+                    aria-selected="{{g.on}}"
+                    onClick="{{g.pick}}"
+                    style="position: relative; border: 0; background: none; font: 600 12px -apple-system, system-ui, sans-serif; color: {{g.ink}}; cursor: pointer; transition: color 120ms"
+                  >
+                    {{g.name}}
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div
+              style="
+                grid-column: span 4;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+              "
+            >
+              <span class="lbl">Fields and keys</span>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+                  align-items: end;
+                  gap: 8px;
+                "
+              >
+                <label style="display: flex; flex-direction: column; gap: 6px"
+                  ><span
+                    style="
+                      font-size: 12px;
+                      font-weight: 600;
+                      color: var(--ink2);
+                    "
+                    >When I say</span
+                  ><input
+                    class="field"
+                    value="cal eema"
+                    aria-label="When I say"
+                /></label>
+                <svg
+                  width="18"
+                  height="34"
+                  viewBox="0 0 18 34"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 17 H14 M10 12.5 L14.5 17 L10 21.5"
+                    fill="none"
+                    stroke="var(--ink3)"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <label style="display: flex; flex-direction: column; gap: 6px"
+                  ><span
+                    style="
+                      font-size: 12px;
+                      font-weight: 600;
+                      color: var(--ink2);
+                    "
+                    >Write</span
+                  ><input class="field" value="Kalima" aria-label="Write"
+                /></label>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  padding: 10px 12px;
+                  border-radius: 12px;
+                  background: var(--ground);
+                "
+              >
+                <span style="font-size: 13px; font-weight: 500"
+                  >Hold to talk</span
+                >
+                <span style="display: flex; align-items: center; gap: 4px"
+                  ><span class="key">fn</span></span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  padding: 10px 12px;
+                  border-radius: 12px;
+                  background: var(--ground);
+                "
+              >
+                <span style="font-size: 13px; font-weight: 500"
+                  >Paste last again</span
+                >
+                <span style="display: flex; align-items: center; gap: 4px"
+                  ><span class="key">⌃</span><span class="key">⌘</span
+                  ><span class="key">V</span></span
+                >
+              </div>
+            </div>
+
+            <div
+              style="
+                grid-column: span 5;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+              "
+            >
+              <span class="lbl"
+                >History rows (no hover highlight; selection is a grey
+                tint)</span
+              >
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  padding: 4px;
+                  border-radius: 14px;
+                  background: var(--ground);
+                "
+              >
+                <sc-for list="{{rows}}" as="w" hint-placeholder-count="3">
+                  <button
+                    onClick="{{w.pick}}"
+                    aria-pressed="{{w.on}}"
+                    class="row"
+                    style="width: 100%; border: 0; text-align: left; font-family: inherit; background: {{w.bg}}; cursor: default"
+                  >
+                    <div
+                      style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 6px; background: {{w.plate}}; box-shadow: 0 0.5px 1px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center"
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="{{w.glyph}}"
+                          fill="none"
+                          stroke="#FFFFFF"
+                          stroke-width="1.3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path>
+                      </svg>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        gap: 2px;
+                        min-width: 0;
+                        flex-grow: 1;
+                      "
+                    >
+                      <span
+                        style="
+                          font-size: 13px;
+                          line-height: 18px;
+                          color: var(--ink);
+                          white-space: nowrap;
+                          overflow: hidden;
+                          text-overflow: ellipsis;
+                        "
+                        >{{w.text}}</span
+                      >
+                      <span style="font-size: 12px; color: var(--ink2)"
+                        >{{w.meta}}</span
+                      >
+                    </div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div
+              style="
+                grid-column: span 7;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+              "
+            >
+              <span class="lbl">Writing style, picked by example</span>
+              <div
+                role="radiogroup"
+                aria-label="Writing style"
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(3, minmax(0, 1fr));
+                  gap: 12px;
+                "
+              >
+                <sc-for list="{{styles}}" as="y" hint-placeholder-count="3">
+                  <button
+                    role="radio"
+                    aria-checked="{{y.on}}"
+                    onClick="{{y.pick}}"
+                    style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 0; border-radius: 14px; background: var(--surface); box-shadow: {{y.ring}}; text-align: left; cursor: pointer; transition: box-shadow 120ms ease-out, transform 90ms cubic-bezier(.2,.8,.2,1); font-family: inherit"
+                  >
+                    <span
+                      style="
+                        font-size: 13px;
+                        font-weight: 600;
+                        color: var(--ink);
+                      "
+                      >{{y.name}}</span
+                    >
+                    <span
+                      style="
+                        font-size: 12px;
+                        line-height: 17px;
+                        color: var(--ink2);
+                        white-space: pre-line;
+                      "
+                      >{{y.sample}}</span
+                    >
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div
+              style="
+                grid-column: span 12;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+              "
+            >
+              <span class="lbl">Things that float over other apps</span>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-around;
+                  gap: 24px;
+                  height: 150px;
+                  border-radius: 16px;
+                  background: var(--stage);
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 8px;
+                  "
+                >
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div class="chip">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 18 18"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          x="0.5"
+                          y="0.5"
+                          width="17"
+                          height="17"
+                          rx="4.5"
+                          fill="#3B82F6"
+                        ></rect>
+                        <path
+                          d="M4.5 6.5 L9 9.6 L13.5 6.5 M4.5 6 H13.5 V12.5 H4.5 Z"
+                          fill="none"
+                          stroke="#FFFFFF"
+                          stroke-width="1.2"
+                          stroke-linejoin="round"
+                        ></path></svg
+                      >Mail
+                    </div>
+                    <div class="chip" style="padding: 0 9px 0 10px; gap: 5px">
+                      <span style="color: var(--ink2); font-weight: 500"
+                        >⌘1</span
+                      >Email<svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 10 10"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M2 3.5 L5 6.5 L8 3.5"
+                          fill="none"
+                          stroke="var(--ink)"
+                          stroke-width="1.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path>
+                      </svg>
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      width: 96px;
+                      height: 28px;
+                      border-radius: 999px;
+                      background: #131315;
+                      box-shadow:
+                        0 0 0 1px var(--pillRing),
+                        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+                        0 8px 22px rgba(0, 0, 0, 0.22);
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 3px;
+                    "
+                  >
+                    <sc-for
+                      list="{{liveBars}}"
+                      as="b"
+                      hint-placeholder-count="10"
+                      ><span
+                        style="width: 3px; height: {{b}}; border-radius: 2px; background: #F7F6F2"
+                      ></span
+                    ></sc-for>
+                  </div>
+                  <span style="font-size: 11px; color: var(--ink2)"
+                    >Listening: where it goes, which style</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 8px;
+                  "
+                >
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 10px;
+                      height: 32px;
+                      padding: 0 6px 0 14px;
+                      border-radius: 999px;
+                      background: #131315;
+                      box-shadow:
+                        0 0 0 1px var(--pillRing),
+                        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+                        0 8px 22px rgba(0, 0, 0, 0.22);
+                    "
+                  >
+                    <span
+                      style="font-size: 12px; font-weight: 500; color: #f3f3f5"
+                      >Couldn't paste here. It's copied.</span
+                    >
+                    <span
+                      style="
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 3px;
+                        height: 22px;
+                        padding: 0 8px;
+                        border-radius: 999px;
+                        background: rgba(255, 255, 255, 0.12);
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: #ffffff;
+                      "
+                      >⌘V</span
+                    >
+                  </div>
+                  <span style="font-size: 11px; color: var(--ink2)"
+                    >A notice, in the same pill</span
+                  >
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 8px;
+                  "
+                >
+                  <div
+                    style="
+                      width: 216px;
+                      box-sizing: border-box;
+                      padding: 5px;
+                      border-radius: 12px;
+                      background: var(--glass);
+                      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+                      backdrop-filter: blur(24px) saturate(1.6);
+                      box-shadow: var(--float);
+                      display: flex;
+                      flex-direction: column;
+                      gap: 1px;
+                    "
+                  >
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        height: 28px;
+                        padding: 0 8px;
+                        border-radius: 7px;
+                        font-size: 13px;
+                        color: var(--ink);
+                      "
+                    >
+                      <span
+                        style="font-size: 11px; color: var(--ink3); width: 22px"
+                        >⌘0</span
+                      ><span style="flex-grow: 1">Just my words</span>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        height: 28px;
+                        padding: 0 8px;
+                        border-radius: 7px;
+                        background: var(--select);
+                        font-size: 13px;
+                        color: var(--ink);
+                      "
+                    >
+                      <span
+                        style="font-size: 11px; color: var(--ink3); width: 22px"
+                        >⌘1</span
+                      ><span style="flex-grow: 1">Email</span
+                      ><svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 12 12"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M2.5 6.2 L5 8.6 L9.5 3.6"
+                          fill="none"
+                          stroke="var(--accent)"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path>
+                      </svg>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        height: 28px;
+                        padding: 0 8px;
+                        border-radius: 7px;
+                        font-size: 13px;
+                        color: var(--ink);
+                      "
+                    >
+                      <span
+                        style="font-size: 11px; color: var(--ink3); width: 22px"
+                        >⌘2</span
+                      ><span style="flex-grow: 1">Message</span>
+                    </div>
+                  </div>
+                  <span style="font-size: 11px; color: var(--ink2)"
+                    >Style menu, glass</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1720}}'
+    >
+      class Component extends DCLogic {
+        constructor(p){ super(p); this.state = { theme: null, now: 0, start: null, slow: false, tidy: true, seg: 0, row: 1, style: 1 }; }
+        componentWillUnmount(){ cancelAnimationFrame(this.raf); }
+        play(){
+          cancelAnimationFrame(this.raf);
+          const begin = performance.now();
+          this.setState({ start: begin, now: begin });
+          const tick = (now) => {
+            this.setState({ now });
+            if (now - begin < 900 * (this.state.slow ? 4 : 1) + 200) this.raf = requestAnimationFrame(tick);
+          };
+          this.raf = requestAnimationFrame(tick);
+        }
+        componentDidMount(){ this.play(); }
+        renderVals(){
+          const S = this.state;
+          const theme = S.theme ?? ((this.props.dark ?? false) ? 'dark' : 'light');
+          const dark = theme === 'dark';
+          const L = (a, b) => dark ? b : a;
+          const swatches = [
+            { name: 'Ground', hex: L('#F5F6F8', '#0B0C10'), use: 'Window background' },
+            { name: 'Surface', hex: L('#FFFFFF', '#15161B'), use: 'Panels, cards' },
+            { name: 'Sunken', hex: L('#ECEEF2', '#1D1E24'), use: 'Fields, tracks' },
+            { name: 'Pill', hex: '#131315', use: 'The dictation bar, both modes' },
+            { name: 'Ink', hex: L('#141416', '#F3F3F5'), use: 'Text, primary button' },
+            { name: 'Ink 2', hex: L('#5C5C63', '#A3A3AC'), use: 'Secondary text' },
+            { name: 'Ink 3', hex: L('#8A8A92', '#6E6E77'), use: 'Hints, placeholders' },
+            { name: 'Mark', hex: '#F7F6F2', use: 'The logo, on near-black' },
+            { name: 'Mac accent', hex: L('#007AFF', '#0A84FF'), use: 'Focus, caret, checkmarks (yours from System Settings)' },
+            { name: 'Selected', hex: L('#E7E8EA', '#23242A'), use: 'Selected row, menu item (ink tint)' },
+            { name: 'Red', hex: L('#C8372B', '#FF6B5E'), use: 'Delete links only' },
+            { name: 'Line', hex: L('#E7E8EC', '#1F2025'), use: 'Inset dividers' }
+          ];
+          const radii = [ { size: '22px', r: '6', use: 'keys' }, { size: '30px', r: '9', use: 'controls' }, { size: '38px', r: '14', use: 'cards' }, { size: '46px', r: '20', use: 'panels' }, { size: '30px', r: '999', use: 'pill' } ];
+          radii.forEach((x) => { x.r = x.r === '999' ? '999px' : x.r + 'px'; });
+          // Motion tracks
+          const slow = S.slow ? 4 : 1;
+          const t = S.start === null ? 1e9 : (S.now - S.start) / slow;
+          const back = (p) => { const c1 = 1.3, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+          const cb = (p) => { // cubic-bezier(.2,.8,.2,1) approximated by solving x for t
+            let lo = 0, hi = 1, u = p;
+            for (let i = 0; i < 20; i++) { u = (lo + hi) / 2; const x = 3 * (1 - u) * (1 - u) * u * 0.2 + 3 * (1 - u) * u * u * 0.2 + u * u * u; if (x < p) lo = u; else hi = u; }
+            return 3 * (1 - u) * (1 - u) * u * 0.8 + 3 * (1 - u) * u * u * 1 + u * u * u;
+          };
+          const W = 249;
+          const clamp = (x) => Math.max(0, Math.min(1, x));
+          const rows = [
+            { name: 'Enter', value: '180 ms · spring, 6 pt rise', use: 'The bar, chips and menus appearing', f: (ms) => ({ x: W * back(clamp(ms / 180)), o: clamp(ms / 100), s: 1 }) },
+            { name: 'Exit', value: '120 ms · ease in, no bounce', use: 'The bar leaving as the text pastes', f: (ms) => { const p = clamp(ms / 120); return { x: W * p * p, o: 1 - p, s: 1 }; } },
+            { name: 'Press', value: '90 ms · scale to 0.97', use: 'Every button, chip and card', f: (ms) => { const p = clamp(ms / 90), q = clamp((ms - 160) / 120); return { x: W / 2, o: 1, s: 1 - 0.3 * (p - q) }; } },
+            { name: 'Move', value: '240 ms · (.2, .8, .2, 1)', use: 'Segment thumbs, sheets, panes', f: (ms) => ({ x: W * cb(clamp(ms / 240)), o: 1, s: 1 }) },
+            { name: 'Switch', value: '180 ms · small overshoot', use: 'Switch knobs', f: (ms) => ({ x: W * back(clamp(ms / 180)), o: 1, s: 1 }) },
+            { name: 'Bar level', value: 'rise τ 70 ms · fall τ 140 ms', use: 'Bars following your voice', f: (ms) => { const up = 1 - Math.exp(-Math.min(ms, 400) / 70), down = ms > 400 ? Math.exp(-(ms - 400) / 140) : 1; return { x: W * up * down, o: 1, s: 1 }; } }
+          ];
+          const motion = rows.map((r) => { const v = r.f(Math.max(0, t)); return { name: r.name, value: r.value, use: r.use, x: v.x.toFixed(1) + 'px', o: v.o.toFixed(3), s: v.s.toFixed(3) }; });
+          const on = dark ? '#F3F3F5' : '#141416', off = dark ? '#3A3B42' : '#D5D7DD', knobOn = dark ? '#141416' : '#FFFFFF';
+          const segNames = ['Bottom', 'Top', 'Near cursor'];
+          const ROWS = [
+            { text: 'Can we move the review to Thursday afternoon?', meta: 'Mail · 9:41 · Email style', plate: '#3B82F6', glyph: 'M3 4.5 L7 7.3 L11 4.5 M3 4 H11 V10.5 H3 Z' },
+            { text: 'ok running ten mins late, start without me', meta: 'Messages · 9:12 · Message style', plate: '#34C759', glyph: 'M3 6.5 C3 4.5 4.8 3.5 7 3.5 C9.2 3.5 11 4.5 11 6.5 C11 8.5 9.2 9.5 7 9.5 L4.5 11 L5 9 C3.8 8.5 3 7.6 3 6.5 Z' },
+            { text: 'Fix the onboarding copy, then ship the build to testers', meta: 'Notes · Yesterday · Just my words', plate: '#E8B923', glyph: 'M4 4.5 H10 M4 7 H10 M4 9.5 H8' }
+          ];
+          const STYLES = [
+            { name: 'Just my words', sample: 'can we move the review to thursday afternoon' },
+            { name: 'Email', sample: 'Hi Sam,\nCould we move the review to Thursday afternoon?\nThanks,\nYousof' },
+            { name: 'Message', sample: 'can we move the review to thursday afternoon?' }
+          ];
+          return {
+            theme, isLight: !dark, isDark: dark, themeX: dark ? '100%' : '0%',
+            setLight: () => this.setState({ theme: 'light' }), setDark: () => this.setState({ theme: 'dark' }),
+            swatches, radii, motion,
+            replay: () => this.play(),
+            slowOn: S.slow, toggleSlow: () => this.setState({ slow: !S.slow }),
+            slowTrack: S.slow ? on : off, slowKnob: S.slow ? knobOn : '#FFFFFF', slowX: S.slow ? '14px' : '0px',
+            tidyOn: S.tidy, toggleTidy: () => this.setState({ tidy: !S.tidy }),
+            tidyTrack: S.tidy ? on : off, tidyKnob: S.tidy ? knobOn : '#FFFFFF', tidyX: S.tidy ? '16px' : '0px',
+            tidyHint: S.tidy ? 'Fixes filler words and punctuation' : 'Pastes exactly what you said',
+            segX: (S.seg * 100) + '%',
+            segs: segNames.map((name, i) => ({ name, on: i === S.seg, ink: i === S.seg ? 'var(--ink)' : 'var(--ink2)', pick: () => this.setState({ seg: i }) })),
+            rows: ROWS.map((r, i) => ({ ...r, on: i === S.row, bg: i === S.row ? 'var(--select)' : 'transparent', pick: () => this.setState({ row: i }) })),
+            styles: STYLES.map((y, i) => ({ ...y, on: i === S.style, ring: i === S.style ? '0 0 0 2px var(--ink), var(--raised)' : '0 0 0 1px var(--line)', pick: () => this.setState({ style: i }) })),
+            liveBars: ['4px', '7px', '12px', '17px', '14px', '10px', '6px', '9px', '5px', '3px']
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

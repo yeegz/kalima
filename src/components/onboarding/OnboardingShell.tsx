@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { recentStepChange } from "./stepMotion";
 
 interface OnboardingShellProps {
   /** Where this screen is in the flow; no dashes on a standalone screen. */
@@ -28,12 +29,29 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
   primary,
 }) => {
   const { t } = useTranslation();
+  const index = progress?.index ?? null;
+  // Decided once, at mount: a step change plays the entrance, unless the
+  // Demo ↔ Try it view transition (html[data-sflow]) is already moving it.
+  const [move] = useState(() => (index === null ? null : recentStepChange()));
+  const rtl = document.documentElement.dir === "rtl";
+  const enter = move ? (move.forward !== rtl ? "10px" : "-10px") : null;
+  // The dashes start where the last step left them, then slide over.
+  const [dashIndex, setDashIndex] = useState(() => move?.from ?? index);
+  useEffect(() => {
+    if (index === null) return;
+    const id = requestAnimationFrame(() => setDashIndex(index));
+    return () => cancelAnimationFrame(id);
+  }, [index]);
   return (
     <div
       data-onboarding=""
+      data-step-enter={enter ? "" : undefined}
+      style={
+        enter ? ({ "--step-dx": enter } as React.CSSProperties) : undefined
+      }
       className="h-screen w-full flex overflow-hidden bg-background select-none cursor-default"
     >
-      {/* Disabled buttons go neutral so the only pink one is the next step.
+      {/* Disabled buttons go neutral so the only filled one is the next step.
           The column is capped so a long row truncates instead of widening. */}
       <div className="relative m-auto grid h-[600px] w-[720px] shrink-0 grid-cols-[minmax(0,1fr)] grid-rows-[48px_1fr_76px] font-ui text-body leading-[1.6] text-text antialiased [&_button:disabled]:border-line [&_button:disabled]:bg-wash [&_button:disabled]:text-ink-3 [&_button:disabled]:opacity-100">
         <div className="relative flex items-center justify-between ps-[28px] pe-[20px]">
@@ -50,9 +68,9 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
                 <i
                   key={i}
                   className={`h-[4px] rounded-[2px] transition-[width,background-color] duration-300 ease-glide ${
-                    i === progress.index
+                    i === dashIndex
                       ? "w-[28px] bg-background-ui"
-                      : i < progress.index
+                      : i < (dashIndex ?? 0)
                         ? "w-[14px] bg-ink-3"
                         : "w-[14px] bg-line"
                   }`}
@@ -64,7 +82,9 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
           )}
           {pill}
         </div>
-        <div className="min-h-0">{children}</div>
+        <div data-step-part="content" className="min-h-0">
+          {children}
+        </div>
         <div className="flex items-center justify-between gap-[16px] px-[28px] pb-[4px]">
           {left ??
             (onBack ? (

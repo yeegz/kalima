@@ -9,6 +9,7 @@
   --color-text: var(--color-text);
   --color-background: var(--color-background);
   --color-background-ui: var(--color-background-ui);
+  --color-on-ui: var(--color-on-ui);
   --color-logo-primary: var(--color-logo-primary);
   --color-warning: var(--color-warning);
   --color-error: var(--color-error);
@@ -69,6 +70,100 @@
   --spacing-lead-max: 32px;
 
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Kalima motion, matched to the boards (docs/design-drafts *_css.txt). */
+  --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-mark: cubic-bezier(0.24, 0.74, 0.26, 1);
+  --spring-pop: linear(
+    0,
+    0.061,
+    0.202,
+    0.375,
+    0.546,
+    0.697,
+    0.819,
+    0.911,
+    0.975,
+    1.015,
+    1.037,
+    1.045,
+    1.045,
+    1.04,
+    1.033,
+    1.025,
+    1.017,
+    1.011,
+    1.006,
+    1.002,
+    1,
+    0.999,
+    0.998,
+    0.998,
+    1
+  );
+  --spring-smooth: linear(
+    0,
+    0.05,
+    0.16,
+    0.289,
+    0.416,
+    0.53,
+    0.629,
+    0.71,
+    0.776,
+    0.829,
+    0.87,
+    0.902,
+    0.926,
+    0.945,
+    0.959,
+    0.969,
+    0.977,
+    0.983,
+    0.988,
+    0.991,
+    0.993,
+    0.995,
+    0.996,
+    0.997,
+    1
+  );
+  --spring-snappy: linear(
+    0,
+    0.048,
+    0.159,
+    0.297,
+    0.437,
+    0.567,
+    0.68,
+    0.772,
+    0.845,
+    0.9,
+    0.941,
+    0.969,
+    0.988,
+    1,
+    1.007,
+    1.01,
+    1.011,
+    1.011,
+    1.01,
+    1.008,
+    1.006,
+    1.005,
+    1.004,
+    1.003,
+    1
+  );
+
+  /* An onboarding step's content arrives from the direction of travel. */
+  --animate-step-in: step-in 240ms var(--ease-move) both;
+  /* A main-window page rises in. */
+  --animate-page-in: page-in 210ms var(--ease-move);
+  /* A notice or toast drops into place. */
+  --animate-note-in: note-in 320ms var(--spring-smooth) both;
+  /* The Kalima mark plays once: dots land, bars squash and settle. */
+  --animate-mark-dots: mark-dots 560ms var(--ease-mark) both;
+  --animate-mark-bars: mark-bars 560ms var(--ease-mark) both;
 
   /* The mascot waves once on arrival (it rests tilted -8deg) */
   --animate-wave: wave 1100ms var(--ease-glide) 250ms both;
@@ -78,7 +173,7 @@
   /* Something new rises into place */
   --animate-rise: rise 260ms var(--ease-glide);
   /* A menu drops open from its button */
-  --animate-drop: drop 160ms var(--ease-glide);
+  --animate-drop: drop 160ms var(--ease-move);
   /* A word swapped in place (the Models page's pinned section name) */
   --animate-fade: fade 180ms ease-out;
   /* A shortcut being captured: the empty slot's dashed edge breathes */
@@ -142,6 +237,40 @@
       opacity: 0;
     }
   }
+  @keyframes step-in {
+    from {
+      opacity: 0.5;
+      translate: var(--step-dx, 10px) 0;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0.56;
+      translate: 0 5px;
+    }
+  }
+  @keyframes note-in {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  /* SVG groups: plain transform, which WebKit animates on <g>. */
+  @keyframes mark-dots {
+    from,
+    36% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes mark-bars {
+    from {
+      transform: scale(1.14, 0.42) translateY(-6px);
+    }
+    45% {
+      transform: scale(1, 1.12);
+    }
+  }
   @keyframes rise {
     from {
       opacity: 0;
@@ -160,6 +289,36 @@
     50% {
       border-color: var(--color-plum-faint);
     }
+  }
+}
+
+/* A step change moves the screen's content as one piece (the boards'
+   .step-motion). Set only on a shell that mounted from a step change. */
+[data-step-enter] [data-step-part="content"] {
+  animation: var(--animate-step-in);
+}
+
+/* The Kalima mark's one-time play (finish screen). */
+.mark-play .mark-dots {
+  animation: var(--animate-mark-dots);
+}
+.mark-play .mark-bars {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: var(--animate-mark-bars);
+}
+
+/* Less motion: entrances become plain fades, the mark just appears. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --step-dx: 0px;
+  }
+  .animate-page-in {
+    animation: fade 120ms linear;
+  }
+  .mark-play .mark-dots,
+  .mark-play .mark-bars {
+    animation: none;
   }
 }
 

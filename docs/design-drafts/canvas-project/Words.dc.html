@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Direction B: Word strokes</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          a {
+            color: #555;
+          }
+          a:hover {
+            color: #222;
+          }
+          button {
+            font: inherit;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          width: 560px;
+          height: 420px;
+          box-sizing: border-box;
+          padding: 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          background: #ffffff;
+          color: #141416;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+          "
+        >
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h1
+              style="
+                margin: 0;
+                font-size: 19px;
+                font-weight: 650;
+                letter-spacing: -0.01em;
+              "
+            >
+              B · Word strokes
+            </h1>
+            <p style="margin: 0; font-size: 13px; color: #5c5c63">
+              Every word you say lays down one stroke, like writing in
+              shorthand.
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="font-size: 12px; color: #5c5c63">{{phaseLabel}}</span>
+            <button
+              onClick="{{toggle}}"
+              aria-label="{{toggleLabel}}"
+              style="
+                height: 32px;
+                padding: 0 12px;
+                border-radius: 999px;
+                border: 0;
+                background: #141416;
+                color: #ffffff;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: default;
+              "
+            >
+              {{toggleLabel}}
+            </button>
+          </div>
+        </div>
+        <div
+          style="position: relative; flex-grow: 1; border-radius: 16px; overflow: hidden; background: {{stageBg}}"
+        >
+          <div
+            style="position: absolute; left: 40px; right: 40px; top: 26px; border-radius: 12px; background: {{winBg}}; box-shadow: 0 12px 32px rgba(0,0,0,0.14); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px"
+          >
+            <div style="font-size: 12px; color: {{winMuted}}">
+              To: Sam Rivera
+            </div>
+            <div style="height: 1px; background: {{winLine}}"></div>
+            <div
+              style="min-height: 40px; font-size: 14px; line-height: 20px; color: {{winInk}}"
+            >
+              {{fieldText}}<span
+                style="display: inline-block; width: 1.5px; height: 16px; margin-left: 1px; vertical-align: -3px; background: #2F6BFF; opacity: {{caretOpacity}}"
+              ></span>
+            </div>
+          </div>
+          <div
+            style="position: absolute; left: 50%; bottom: 22px; width: 184px; height: 40px; margin-left: -92px; border-radius: 999px; background: #121214; box-shadow: 0 0 0 0.5px rgba(255,255,255,0.14) inset, 0 1px 0 rgba(255,255,255,0.10) inset, 0 10px 28px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.18); opacity: {{barOpacity}}; transform: {{barTransform}}; transform-origin: 50% 100%; overflow: hidden"
+          >
+            <div
+              style="
+                position: absolute;
+                left: 20px;
+                right: 20px;
+                top: 0;
+                bottom: 0;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+              "
+            >
+              <div
+                style="display: flex; align-items: center; gap: {{gap}}; transform: {{rowShift}}"
+              >
+                <sc-for list="{{strokes}}" as="s" hint-placeholder-count="5">
+                  <span
+                    style="display: block; flex-shrink: 0; width: {{s.w}}; height: {{s.h}}; border-radius: 999px; background: #F4F2EC; opacity: {{s.o}}"
+                  ></span>
+                </sc-for>
+                <span
+                  style="display: block; flex-shrink: 0; width: 2px; height: 14px; border-radius: 2px; background: #F4F2EC; opacity: {{cursorOpacity}}"
+                ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p
+          style="margin: 0; font-size: 12px; line-height: 17px; color: #5c5c63"
+        >
+          Listening: a soft cursor waits; each word adds a stroke as long as the
+          word, which swells while you say it, then settles. Thinking: the
+          strokes close up into one line. Paste: the line drops into the text.
+          You can count your words without reading them.
+        </p>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":560,"height":420}}'
+    >
+      class Component extends DCLogic {
+        constructor(p){ super(p); this.state = { t: 0, running: true }; }
+        componentDidMount(){
+          this.base = performance.now(); this.last = 0;
+          const loop = (now) => {
+            this.raf = requestAnimationFrame(loop);
+            if (!this.state.running) { this.base = now - this.state.t; return; }
+            if (now - this.last < 30) return;
+            this.last = now;
+            this.setState({ t: (now - this.base) % 7600 });
+          };
+          this.raf = requestAnimationFrame(loop);
+        }
+        componentWillUnmount(){ cancelAnimationFrame(this.raf); }
+        renderVals(){
+          const t = this.state.t, dark = this.props.dark ?? false;
+          const PRESS = 700, RELEASE = 4300, THINK = 650, EXIT = 120;
+          const WORDS = [['Can',900,220],['we',1150,160],['move',1340,300],['the',1680,140],['review',1840,420],['to',2320,150],['Thursday',2520,560],['afternoon?',3140,820]];
+          const back = (p) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+          const out = (p) => 1 - Math.pow(1 - p, 3);
+          let phase = 'rest', op = 0, ty = 8, sc = 0.96;
+          if (t >= PRESS && t < RELEASE) { phase = 'listening'; const p = Math.min(1, (t - PRESS) / 180); op = Math.min(1, (t - PRESS) / 100); const b = back(p); ty = 6 * (1 - b); sc = 0.96 + 0.04 * b; }
+          else if (t >= RELEASE && t < RELEASE + THINK) { phase = 'thinking'; op = 1; ty = 0; sc = 1; }
+          else if (t >= RELEASE + THINK && t < RELEASE + THINK + EXIT) { phase = 'pasting'; const p = (t - RELEASE - THINK) / EXIT; op = 1 - p; ty = 4 * p; sc = 1 - 0.04 * p; }
+          const close = phase === 'thinking' ? out(Math.min(1, (t - RELEASE) / 420)) : (phase === 'pasting' ? 1 : 0);
+          const strokes = [];
+          let total = 0;
+          for (const [w, s, d] of WORDS) {
+            if (t < s || phase === 'rest') continue;
+            const grow = Math.min(1, (t - s) / 140);
+            const p = (t - s) / d;
+            const live = p >= 0 && p <= 1 ? Math.pow(Math.sin(Math.PI * p), 0.6) * (0.75 + 0.25 * Math.sin(t / 23)) : 0;
+            const width = (5 + w.length * 3.1) * back(grow);
+            const h = (4 + 7 * live) * (1 - close) + 3 * close;
+            strokes.push({ w: width.toFixed(2) + 'px', h: h.toFixed(2) + 'px', o: (0.55 + 0.45 * Math.min(1, grow + close)).toFixed(3) });
+            total += width + 5 * (1 - close);
+          }
+          const inner = 144;
+          const shift = Math.min(0, inner - total - 8);
+          const pasted = t >= RELEASE + THINK;
+          const labels = { rest: pasted ? 'Pasted' : 'Waiting for the hotkey', listening: 'Listening', thinking: 'Tidying up', pasting: 'Pasting' };
+          return {
+            phaseLabel: labels[phase], toggleLabel: this.state.running ? 'Pause' : 'Play',
+            toggle: () => this.setState({ running: !this.state.running }),
+            barOpacity: op.toFixed(3), barTransform: 'translateY(' + ty.toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')',
+            strokes, gap: (5 * (1 - close)).toFixed(2) + 'px', rowShift: 'translateX(' + shift.toFixed(1) + 'px)',
+            cursorOpacity: phase === 'listening' ? (0.35 + 0.35 * (0.5 + 0.5 * Math.cos(t / 160))).toFixed(3) : 0,
+            fieldText: pasted ? 'Can we move the review to Thursday afternoon?' : '',
+            caretOpacity: Math.floor(t / 530) % 2 ? 0 : 1,
+            stageBg: dark ? 'linear-gradient(160deg,#1B1D24,#0B0C0F 70%)' : 'linear-gradient(160deg,#E9ECF2,#F5F6F8 70%)',
+            winBg: dark ? '#1C1D22' : '#FFFFFF', winInk: dark ? '#F1F1F3' : '#141416', winMuted: dark ? '#9A9AA3' : '#6B6B72', winLine: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)'
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,11 +1,11 @@
 [package]
-name = "handy"
+name = "kalima"
 version = "0.10.2"
-description = "Handy"
-authors = ["cjpais"]
+description = "Kalima - speech to text, a fork of Handy"
+authors = ["Yousof Selim", "cjpais (Handy)"]
 edition = "2021"
 license = "MIT"
-default-run = "handy"
+default-run = "kalima"
 
 [profile.dev]
 incremental = true # Compile your binary in smaller steps.

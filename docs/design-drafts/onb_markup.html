@@ -1,0 +1,1657 @@
+<div class="ds {{theme}} onboarding-board">
+  <nav class="board-navigation" aria-label="Onboarding screens">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+      <button
+        aria-current="{{t.current}}"
+        onClick="{{t.go}}"
+        class="tab"
+        style="color: {{t.ink}}; background: {{t.bg}}"
+      >
+        {{t.name}}
+      </button>
+    </sc-for>
+  </nav>
+
+  <div
+    class="onboarding-window step-{{stepNumber}}"
+    dir="{{dir}}"
+    lang="{{uiLang}}"
+  >
+    <div class="onboarding-chrome">
+      <span class="back-slot">
+        <sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}">
+          <button
+            class="icon-action"
+            aria-label="{{t.back}}"
+            onClick="{{back}}"
+          >
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16">
+              <path
+                d="M10 3.5 5.5 8l4.5 4.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+        </sc-if>
+      </span>
+      <div
+        class="onboarding-progress"
+        role="progressbar"
+        aria-label="{{t.progress}}"
+        aria-valuemin="0"
+        aria-valuemax="5"
+        aria-valuenow="{{stepNumber}}"
+        aria-valuetext="{{progressLabel}}"
+      >
+        <sc-for list="{{dashes}}" as="d" hint-placeholder-count="5"
+          ><span style="opacity: {{d.o}}"></span
+        ></sc-for>
+      </div>
+      <span class="chrome-end"
+        ><sc-if value="{{isTry}}" hint-placeholder-val="{{ false }}"
+          ><button class="text-action chrome-skip" onClick="{{next}}">
+            {{t.skip}}<svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path
+                d="m4 4.5 4 3.5-4 3.5m6-7v7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.45"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg></button></sc-if
+        ><span class="ui-lang"
+          ><button
+            class="ui-lang-btn"
+            onClick="{{toggleUiMenu}}"
+            aria-haspopup="menu"
+            aria-expanded="{{uiMenu}}"
+            aria-label="{{t.appLanguage}}"
+            title="{{t.appLanguage}}"
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 2.5a5.5 5.5 0 1 1-.01 0zM2.5 8h11M8 2.5c-2.2 2.1-2.2 8.9 0 11M8 2.5c2.2 2.1 2.2 8.9 0 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path></svg
+            ><span>{{uiName}}</span></button
+          ><sc-if value="{{uiMenu}}" hint-placeholder-val="{{ false }}"
+            ><span class="ui-scrim" onClick="{{toggleUiMenu}}"></span
+            ><span class="ui-menu" role="menu" aria-label="{{t.appLanguage}}"
+              ><sc-for list="{{uiLangs}}" as="u" hint-placeholder-count="2"
+                ><button
+                  class="ui-item"
+                  role="menuitemradio"
+                  aria-checked="{{u.on}}"
+                  onClick="{{u.pick}}"
+                  lang="{{u.code}}"
+                >
+                  <span>{{u.name}}</span
+                  ><span class="ui-check"
+                    ><svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3.5 8.2 6.5 11.2 12.8 4.8"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path></svg
+                  ></span></button></sc-for></span></sc-if></span
+      ></span>
+    </div>
+
+    <main
+      class="onboarding-content scroll step-motion {{direction}}"
+      data-step="{{stepNumber}}"
+    >
+      <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+        <div class="welcome">
+          <div class="flow-heading welcome-heading">
+            <h1 class="display" tabindex="-1">{{t.hero}}</h1>
+          </div>
+          <div
+            class="welcome-preview hero-{{heroPhase}}"
+            aria-label="{{t.previewNotes}}"
+          >
+            <div class="folded-note" style="transform: {{noteTransform}}">
+              <div class="preview-app">
+                <img src="{{heroIcon}}" alt="" width="23" height="23" /><span
+                  >{{heroApp}}</span
+                >
+              </div>
+              <div class="preview-text" dir="auto">
+                <span>{{heroText}}</span
+                ><span class="caret" style="opacity: {{heroCaret}}"></span>
+              </div>
+            </div>
+            <div class="preview-dock">
+              <div
+                class="pill"
+                style="opacity: {{bar.o}}; transform: scale({{bar.s}}); width: {{bar.w}}; height: {{bar.h}}; background: {{bar.bg}}; box-shadow: 0 0 0 1px var(--pillRing), 0 1px 0 rgba(255,255,255,0.10) inset, 0 8px 22px rgba(0,0,0,{{bar.shadow}})"
+              >
+                <sc-for list="{{bar.bars}}" as="b" hint-placeholder-count="10"
+                  ><span
+                    class="pbar"
+                    style="height: {{b.h}}; opacity: {{b.o}}"
+                  ></span
+                ></sc-for>
+                <span
+                  aria-hidden="true"
+                  class="sweep"
+                  style="opacity: {{bar.sweepO}}; transform: translateX({{bar.sweepX}})"
+                ></span>
+              </div>
+            </div>
+          </div>
+          <section
+            class="welcome-options setup-summary"
+            aria-label="{{t.langsAndModel}}"
+          >
+            <div class="sum-row">
+              <span class="sum-ic" aria-hidden="true"
+                ><svg width="15" height="15" viewBox="0 0 16 16">
+                  <path
+                    d="M8 2.5a5.5 5.5 0 1 1-.01 0zM2.5 8h11M8 2.5c-2.2 2.1-2.2 8.9 0 11M8 2.5c2.2 2.1 2.2 8.9 0 11"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg></span
+              ><span class="sum-k"
+                >{{t.languages}}<span class="sub">{{mainLine}}</span></span
+              >
+              <span class="sum-v"
+                ><sc-for
+                  list="{{langPreview}}"
+                  as="wl"
+                  hint-placeholder-count="2"
+                  ><span class="sum-li"
+                    ><bdi lang="{{wl.code}}">{{wl.native}}</bdi></span
+                  ></sc-for
+                ><sc-if value="{{langExtra}}" hint-placeholder-val="{{ false }}"
+                  ><b class="sum-more">{{langExtra}}</b></sc-if
+                ><sc-if
+                  value="{{noSelection}}"
+                  hint-placeholder-val="{{ false }}"
+                  >{{t.noneYet}}</sc-if
+                ></span
+              >
+              <button
+                class="text-action row-action"
+                onClick="{{openMore}}"
+                aria-haspopup="dialog"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 13l.6-2.8 6.8-6.8a1.5 1.5 0 0 1 2.2 2.2l-6.8 6.8z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg
+                >{{t.edit}}
+              </button>
+            </div>
+            <sc-if value="{{hasLanguages}}" hint-placeholder-val="{{ true }}">
+              <div class="sum-row">
+                <span class="sum-ic" aria-hidden="true"
+                  ><svg width="15" height="15" viewBox="0 0 16 16">
+                    <path
+                      d="M3 7v2m3-5v8m4-8v8m3-5v2"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.45"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path></svg></span
+                ><span class="sum-k"
+                  >{{t.speechModel}}<span class="sub"
+                    >{{planName}} · {{modelSize}} · {{modelSpeed}}</span
+                  ></span
+                >
+                <button
+                  class="text-action row-action"
+                  onClick="{{toggleModels}}"
+                  aria-haspopup="dialog"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 5h10M3 11h10M6 3v4m4 2v4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.45"
+                      stroke-linecap="round"
+                    ></path></svg
+                  >{{t.change}}
+                </button>
+              </div>
+              <sc-if
+                value="{{partialCoverage}}"
+                hint-placeholder-val="{{ false }}"
+                ><p class="sub sum-note">{{missingLine}}</p></sc-if
+              >
+            </sc-if>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isPerms}}" hint-placeholder-val="{{ false }}">
+        <div class="flow-step">
+          <div class="flow-heading">
+            <h1 class="title" tabindex="-1">{{t.permsTitle}}</h1>
+          </div>
+          <div class="permissions-list" aria-label="{{t.permReqs}}">
+            <sc-for list="{{perms}}" as="p" hint-placeholder-count="2">
+              <article class="permission-card">
+                <span class="iconplate"
+                  ><svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 22 22"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="{{p.glyph}}"
+                      fill="none"
+                      stroke="#F7F6F2"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path></svg
+                ></span>
+                <div class="permission-copy">
+                  <h2>{{p.name}}</h2>
+                  <p>{{p.why}}</p>
+                </div>
+                <div class="permission-action">
+                  <sc-if value="{{p.idle}}" hint-placeholder-val="{{ true }}"
+                    ><button
+                      class="btn primary"
+                      onClick="{{p.allow}}"
+                      aria-label="Allow {{p.name}}"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4 7V5a4 4 0 0 1 8 0v2M3.5 7h9v6h-9zM8 9.5v1.5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.45"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path></svg
+                      >{{t.allow}}
+                    </button></sc-if
+                  >
+                  <sc-if
+                    value="{{p.waiting}}"
+                    hint-placeholder-val="{{ false }}"
+                    ><span class="permission-status" role="status"
+                      >{{t.waiting}}</span
+                    ></sc-if
+                  >
+                  <sc-if
+                    value="{{p.granted}}"
+                    hint-placeholder-val="{{ false }}"
+                    ><span class="permission-status" role="status"
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3.5 8.2 6.5 11.2 12.8 4.8"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.45"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path></svg
+                      >{{t.allowed}}</span
+                    ></sc-if
+                  >
+                </div>
+              </article>
+            </sc-for>
+          </div>
+          <sc-if
+            value="{{permissionPending}}"
+            hint-placeholder-val="{{ false }}"
+            ><p class="permission-help sub" role="status">
+              {{permissionHint}}
+            </p></sc-if
+          >
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isKeys}}" hint-placeholder-val="{{ false }}">
+        <div class="flow-step">
+          <div class="flow-heading">
+            <h1 class="title" tabindex="-1">{{t.shortcuts}}</h1>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{keyRows}}" as="k" hint-placeholder-count="2">
+              <div class="card shortcut-card" style="box-shadow: {{k.ring}}">
+                <span class="row-icon"
+                  ><svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 4h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM4.5 6.8v.1m3.5-.1v.1m3.5-.1v.1M5.5 9.5h5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.45"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path></svg
+                ></span>
+                <div class="shortcut-copy">
+                  <strong>{{k.name}}</strong>
+                  <p>{{k.how}}</p>
+                </div>
+                <span class="shortcut-keys"
+                  ><sc-for list="{{k.keys}}" as="c" hint-placeholder-count="1"
+                    ><kbd class="key big">{{c}}</kbd></sc-for
+                  ></span
+                >
+                <button
+                  class="text-action shortcut-action"
+                  onClick="{{k.change}}"
+                  aria-label="{{k.action}} {{k.name}} shortcut"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="m4 10.7-.5 2 2-.5L12 5.7l-1.5-1.5L4 10.7m5.5-5 1.5 1.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.45"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path></svg
+                  >{{k.action}}
+                </button>
+              </div>
+            </sc-for>
+          </div>
+          <div class="shortcut-presets">
+            <span class="sub">{{t.presets}}</span>
+            <div role="group" aria-label="{{t.presets}}">
+              <sc-for
+                list="{{shortcutOptions}}"
+                as="preset"
+                hint-placeholder-count="3"
+              >
+                <button
+                  class="text-action"
+                  onClick="{{preset.pick}}"
+                  aria-pressed="{{preset.on}}"
+                >
+                  {{preset.label}}
+                </button>
+              </sc-for>
+            </div>
+          </div>
+          <p
+            class="shortcut-hint sub"
+            aria-live="polite"
+            style="min-height: 17px"
+          >
+            {{keysHint}}
+          </p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{practiceWaiting}}" hint-placeholder-val="{{ false }}">
+        <div class="flow-step waiting-step">
+          <div class="flow-heading">
+            <h1 class="title" tabindex="-1">{{downloadTitle}}</h1>
+          </div>
+          <sc-if value="{{downloadStarted}}" hint-placeholder-val="{{ true }}">
+            <div class="card download-card">
+              <div class="download-card-top">
+                <span class="row-icon">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 2.5v7.7M4.9 7l3.1 3.2L11.1 7M3 13.5h10"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.45"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                </span>
+                <div>
+                  <strong>{{modelName}}</strong>
+                  <p class="sub" aria-live="{{dlLive}}">{{dlShort}}</p>
+                </div>
+                <sc-if
+                  value="{{canManageDownload}}"
+                  hint-placeholder-val="{{ true }}"
+                  ><button class="text-action" onClick="{{dlAction}}">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="{{dlIcon}}"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path></svg
+                    >{{dlButton}}
+                  </button></sc-if
+                >
+              </div>
+              <span
+                class="track"
+                role="progressbar"
+                aria-label="{{t.download}}"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="{{dlValue}}"
+                ><span style="width: {{dlPct}}"></span
+              ></span>
+            </div>
+          </sc-if>
+          <sc-if
+            value="{{needsModelChoice}}"
+            hint-placeholder-val="{{ false }}"
+          >
+            <button class="btn primary large" onClick="{{backToWelcome}}">
+              {{t.chooseModel}}
+            </button>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{isTry}}" hint-placeholder-val="{{ false }}">
+        <div class="flow-step practice-step disclosure">
+          <div class="flow-heading">
+            <h1 class="title" tabindex="-1">{{t.tryIt}}</h1>
+          </div>
+          <div class="practice-scene">
+            <div class="practice-input">
+              <span class="row-icon"
+                ><svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 10.4a2.05 2.05 0 0 0 2.05-2.05V4.7a2.05 2.05 0 0 0-4.1 0v3.65A2.05 2.05 0 0 0 8 10.4ZM4 8.5a4 4 0 0 0 8 0M8 12.5v2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg
+              ></span>
+              <div>
+                <span class="sub">{{t.microphone}}</span
+                ><strong>{{micName}}</strong>
+              </div>
+              <button
+                class="text-action"
+                onClick="{{openMics}}"
+                aria-expanded="{{micsOpen}}"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 4.5h10M3 11.5h10M6 3v3m4 4v3"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg
+                >{{micAction}}
+              </button>
+            </div>
+            <sc-if value="{{micsOpen}}" hint-placeholder-val="{{ false }}">
+              <div
+                class="mic-choices disclosure"
+                role="radiogroup"
+                aria-label="{{t.microphone}}"
+              >
+                <sc-for list="{{mics}}" as="m" hint-placeholder-count="3">
+                  <button
+                    class="list-choice"
+                    role="radio"
+                    aria-checked="{{m.on}}"
+                    onClick="{{m.pick}}"
+                  >
+                    <span>{{m.name}}</span
+                    ><span class="language-check"
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3.5 8.2 6.5 11.2 12.8 4.8"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.45"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path></svg
+                    ></span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if
+              value="{{manualPractice}}"
+              hint-placeholder-val="{{ false }}"
+            >
+              <div
+                class="practice-compare"
+                role="group"
+                aria-label="{{t.practiceLang}}"
+              >
+                <sc-for
+                  list="{{practiceOptions}}"
+                  as="language"
+                  hint-placeholder-count="2"
+                  ><button
+                    class="text-action"
+                    aria-pressed="{{language.on}}"
+                    onClick="{{language.pick}}"
+                  >
+                    {{language.name}}
+                  </button></sc-for
+                >
+              </div>
+            </sc-if>
+            <div class="practice-letter">
+              <div class="preview-app">
+                <img
+                  src="data:image/png;base64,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"
+                  alt=""
+                  width="23"
+                  height="23"
+                /><span>{{t.mailPreview}}</span>
+              </div>
+              <div class="practice-message" dir="{{practiceDirection}}">
+                <sc-if
+                  value="{{practiceEmpty}}"
+                  hint-placeholder-val="{{ true }}"
+                  ><span class="practice-prompt"
+                    >{{practicePrompt}}</span
+                  ></sc-if
+                >
+                <sc-if value="{{tryDone}}" hint-placeholder-val="{{ false }}"
+                  ><span>{{tryText}}</span></sc-if
+                >
+              </div>
+            </div>
+            <div class="practice-dock" aria-hidden="true">
+              <div
+                class="pill"
+                style="opacity: {{bar.o}}; transform: scale({{bar.s}}); width: {{bar.w}}; height: {{bar.h}}; background: {{bar.bg}}; box-shadow: 0 0 0 1px var(--pillRing), 0 1px 0 rgba(255,255,255,0.10) inset, 0 8px 22px rgba(0,0,0,{{bar.shadow}})"
+              >
+                <sc-for list="{{bar.bars}}" as="b" hint-placeholder-count="10"
+                  ><span
+                    class="pbar"
+                    style="height: {{b.h}}; opacity: {{b.o}}"
+                  ></span
+                ></sc-for>
+                <span
+                  aria-hidden="true"
+                  class="sweep"
+                  style="opacity: {{bar.sweepO}}; transform: translateX({{bar.sweepX}})"
+                ></span>
+              </div>
+            </div>
+            <div class="practice-feedback" role="status">
+              {{tryHint}}<sc-if
+                value="{{tryDone}}"
+                hint-placeholder-val="{{ false }}"
+                ><span>{{practiceResult}}</span></sc-if
+              >
+            </div>
+          </div>
+          <div class="practice-actions">
+            <button
+              class="btn primary large practice-hold"
+              onPointerDown="{{holdStart}}"
+              onPointerUp="{{holdEnd}}"
+              onPointerCancel="{{holdCancel}}"
+              data-hold-to-talk="true"
+              aria-label="{{holdLabel}}"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 10.4a2.05 2.05 0 0 0 2.05-2.05V4.7a2.05 2.05 0 0 0-4.1 0v3.65A2.05 2.05 0 0 0 8 10.4ZM4 8.5a4 4 0 0 0 8 0M8 12.5v2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.45"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              >{{holdLabel}}<sc-if
+                value="{{showPracticeKey}}"
+                hint-placeholder-val="{{ true }}"
+                ><kbd class="hold-key" aria-hidden="true">Space</kbd></sc-if
+              >
+            </button>
+            <button
+              class="text-action"
+              onClick="{{micNo}}"
+              aria-expanded="{{micHelp}}"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0ZM6.4 6.4a1.65 1.65 0 0 1 3.28.24c0 1.1-1.65 1.4-1.65 2.5M8 11.1v.1"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.45"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              >{{t.micHelp}}
+            </button>
+            <sc-if value="{{micHelp}}" hint-placeholder-val="{{ false }}"
+              ><p class="practice-help sub disclosure">{{micHint}}</p></sc-if
+            >
+          </div>
+          <sc-if value="{{tryDone}}" hint-placeholder-val="{{ false }}">
+            <div
+              class="practice-compare disclosure"
+              role="group"
+              aria-label="{{t.compare}}"
+            >
+              <button
+                aria-pressed="{{showClean}}"
+                onClick="{{setClean}}"
+                class="text-action"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 2.5h6l2 2v9H4zM6 7h4M6 9.5h4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg
+                >{{t.wrote}}
+              </button>
+              <button
+                aria-pressed="{{showRaw}}"
+                onClick="{{setRaw}}"
+                class="text-action"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 6v4m3-6v8m4-8v8m3-6v4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg
+                >{{t.said}}
+              </button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+        <div class="flow-step finish-step">
+          <div class="ready-art destination-{{launchPlace}}" aria-hidden="true">
+            <div class="ready-dock-tray">
+              <span class="dock-apps"
+                ><img
+                  src="data:image/png;base64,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"
+                  alt=""
+                  width="37"
+                  height="37" /><img
+                  src="data:image/png;base64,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"
+                  alt=""
+                  width="37"
+                  height="37"
+              /></span>
+              <span class="dock-current"></span>
+              <span class="dock-apps"
+                ><img
+                  src="data:image/png;base64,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"
+                  alt=""
+                  width="37"
+                  height="37" /><span class="dock-divider"></span
+                ><img
+                  src="data:image/png;base64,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"
+                  alt=""
+                  width="37"
+                  height="37"
+              /></span>
+            </div>
+            <span class="done-mark"
+              ><svg viewBox="0 0 72 60" width="29" height="25">
+                <g class="ready-accents" fill="currentColor">
+                  <rect
+                    x="23"
+                    y="6"
+                    width="10"
+                    height="10"
+                    rx="2"
+                    transform="rotate(45 28 11)"
+                  ></rect>
+                  <rect
+                    x="39"
+                    y="6"
+                    width="10"
+                    height="10"
+                    rx="2"
+                    transform="rotate(45 44 11)"
+                  ></rect>
+                </g>
+                <g class="ready-bars" fill="currentColor">
+                  <rect x="8" y="30" width="11" height="20" rx="5.5"></rect>
+                  <rect x="23" y="21" width="11" height="29" rx="5.5"></rect>
+                  <rect x="38" y="21" width="11" height="29" rx="5.5"></rect>
+                  <rect x="53" y="30" width="11" height="20" rx="5.5"></rect>
+                </g></svg
+            ></span>
+          </div>
+          <h1 class="title" tabindex="-1">{{t.set}}</h1>
+          <div class="setup-summary">
+            <div class="sum-row">
+              <span class="sum-ic" aria-hidden="true"
+                ><svg width="15" height="15" viewBox="0 0 16 16">
+                  <path
+                    d="M8 2.5a5.5 5.5 0 1 1-.01 0zM2.5 8h11M8 2.5c-2.2 2.1-2.2 8.9 0 11M8 2.5c2.2 2.1 2.2 8.9 0 11"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg></span
+              ><span class="sum-k">{{t.languages}}</span
+              ><span class="sum-v"
+                ><sc-for
+                  list="{{langPreview}}"
+                  as="dl"
+                  hint-placeholder-count="2"
+                  ><span class="sum-li"
+                    ><bdi lang="{{dl.code}}">{{dl.native}}</bdi></span
+                  ></sc-for
+                ><sc-if value="{{langExtra}}" hint-placeholder-val="{{ false }}"
+                  ><b class="sum-more">{{langExtra}}</b></sc-if
+                ></span
+              >
+            </div>
+            <div class="sum-row">
+              <span class="sum-ic" aria-hidden="true"
+                ><svg width="15" height="15" viewBox="0 0 16 16">
+                  <path
+                    d="M3 7v2m3-5v8m4-8v8m3-5v2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg></span
+              ><span class="sum-k">{{t.speechModel}}</span
+              ><span class="sum-v"
+                >{{planName}}<svg
+                  class="sum-ok"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  aria-label="Ready"
+                >
+                  <path
+                    d="M3.5 8.5l3 3 6-7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg
+              ></span>
+            </div>
+            <div class="sum-row">
+              <span class="sum-ic" aria-hidden="true"
+                ><svg width="15" height="15" viewBox="0 0 16 16">
+                  <path
+                    d="M2.5 4.5h11v7h-11zM5 7h.1M8 7h.1M11 7h.1M5.5 9.5h5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg></span
+              ><span class="sum-k">{{t.toTalk}}</span
+              ><span class="sum-v"
+                >{{t.hold}} <kbd class="key">{{holdKeys}}</kbd></span
+              >
+            </div>
+            <div class="sum-row">
+              <span class="sum-ic" aria-hidden="true"
+                ><svg width="15" height="15" viewBox="0 0 16 16">
+                  <path
+                    d="M2.5 3.5h11v9h-11zM2.5 6h11"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg></span
+              ><span class="sum-k"
+                >{{t.openFrom}}<span class="sub">{{launchHint}}</span></span
+              >
+              <span
+                class="ready-launch-options sum-seg"
+                role="group"
+                aria-label="{{t.openFrom}}"
+              >
+                <span
+                  class="launch-highlight destination-{{launchPlace}}"
+                  aria-hidden="true"
+                ></span>
+                <button
+                  class="text-action"
+                  aria-pressed="{{menuBar}}"
+                  onClick="{{openFromMenu}}"
+                >
+                  {{t.menuBar}}
+                </button>
+                <button
+                  class="text-action"
+                  aria-pressed="{{dock}}"
+                  onClick="{{openFromDock}}"
+                >
+                  {{t.dock}}
+                </button>
+              </span>
+            </div>
+            <button
+              class="sum-row sum-switch"
+              role="switch"
+              aria-checked="{{keepBar}}"
+              onClick="{{toggleKeepBar}}"
+            >
+              <span class="sum-ic" aria-hidden="true"
+                ><svg width="15" height="15" viewBox="0 0 16 16">
+                  <path
+                    d="M4 8h8M2.5 8a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 13.5 8 1.5 1.5 0 0 1 12 9.5H4A1.5 1.5 0 0 1 2.5 8z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.45"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg></span
+              ><span class="sum-k"
+                >{{t.keepBar}}<span class="sub">{{keepBarHint}}</span></span
+              >
+              <span class="sw" style="background: {{keepBarBg}}"
+                ><span
+                  style="background: {{keepBarKnob}}; transform: translateX({{keepBarX}})"
+                ></span
+              ></span>
+            </button>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+
+    <sc-if value="{{hasFooter}}" hint-placeholder-val="{{ false }}">
+      <footer class="onboarding-footer">
+        <div class="footer-status">
+          <sc-if value="{{ctaDl}}" hint-placeholder-val="{{ false }}"
+            ><span class="sub">{{t.keepSetting}}</span></sc-if
+          >
+          <sc-if value="{{dlVisible}}" hint-placeholder-val="{{ false }}">
+            <div class="download-status">
+              <div>
+                <span class="sub" aria-live="{{dlLive}}">{{dlLine}}</span>
+                <sc-if value="{{dlBusy}}" hint-placeholder-val="{{ false }}">
+                  <span
+                    class="track"
+                    role="progressbar"
+                    aria-label="{{t.download}}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="{{dlValue}}"
+                    ><span style="width: {{dlPct}}"></span
+                  ></span>
+                </sc-if>
+              </div>
+              <sc-if
+                value="{{canManageDownload}}"
+                hint-placeholder-val="{{ false }}"
+                ><button class="text-action" onClick="{{dlAction}}">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="{{dlIcon}}"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path></svg
+                  >{{dlButton}}
+                </button></sc-if
+              >
+            </div>
+          </sc-if>
+        </div>
+        <button
+          class="btn primary large next-action"
+          onClick="{{cta}}"
+          aria-disabled="{{ctaOff}}"
+          style="opacity: {{ctaO}}; cursor: {{ctaCursor}}"
+        >
+          <sc-if value="{{ctaDl}}" hint-placeholder-val="{{ false }}"
+            ><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 2.5v8m-3.5-3.5L8 10.5l3.5-3.5M3 13.5h10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.45"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path></svg></sc-if
+          >{{ctaLabel}}<sc-if
+            value="{{ctaArrow}}"
+            hint-placeholder-val="{{ true }}"
+            ><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M3 8h9.5M9 4.5l3.5 3.5L9 11.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.45"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path></svg
+          ></sc-if>
+        </button>
+      </footer>
+    </sc-if>
+
+    <sc-if value="{{moreOpen}}" hint-placeholder-val="{{ false }}">
+      <div class="sheet-scrim" onClick="{{openMore}}"></div>
+      <div
+        class="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="{{t.languages}}"
+      >
+        <div class="sheet-head">
+          <h2>{{t.languages}}</h2>
+          <button class="btn primary sheet-done" onClick="{{openMore}}">
+            {{t.done}}
+          </button>
+        </div>
+        <label class="sheet-search"
+          ><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.4 10.4 13.5 13.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.45"
+              stroke-linecap="round"
+            ></path></svg
+          ><input
+            placeholder="{{t.addLang}}"
+            aria-label="{{t.addLang}}"
+            onInput="{{search}}"
+            onKeyDown="{{addFirst}}"
+            value="{{query}}"
+        /></label>
+        <sc-if value="{{searching}}" hint-placeholder-val="{{ false }}">
+          <div
+            class="sheet-list scroll"
+            role="list"
+            aria-label="{{t.matching}}"
+          >
+            <sc-for list="{{langResults}}" as="sl" hint-placeholder-count="5">
+              <button class="sheet-row" onClick="{{sl.add}}">
+                <span class="lang-tile" aria-hidden="true">{{sl.tile}}</span
+                ><span class="sheet-main"
+                  ><bdi lang="{{sl.code}}">{{sl.native}}</bdi
+                  ><span class="sub">{{sl.en}}</span></span
+                ><span class="sheet-add"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 3v10M3 8h10"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    ></path></svg
+                  >{{t.add}}</span
+                >
+              </button>
+            </sc-for>
+            <sc-if value="{{noLangs}}" hint-placeholder-val="{{ false }}"
+              ><p class="sub sheet-empty">{{t.noLangs}}</p></sc-if
+            >
+          </div>
+        </sc-if>
+        <sc-if value="{{browsing}}" hint-placeholder-val="{{ true }}">
+          <p class="sheet-label">{{t.yourLangs}}</p>
+          <div
+            class="sheet-list scroll"
+            role="list"
+            aria-label="{{t.yourLangs}}"
+          >
+            <sc-for list="{{yourLangs}}" as="sl" hint-placeholder-count="2">
+              <div class="sheet-row" role="listitem">
+                <span class="lang-tile" aria-hidden="true">{{sl.tile}}</span
+                ><span class="sheet-main"
+                  ><bdi lang="{{sl.code}}">{{sl.native}}</bdi
+                  ><span class="sub">{{sl.en}}</span
+                  ><sc-if
+                    value="{{sl.speak.has}}"
+                    hint-placeholder-val="{{ true }}"
+                    ><button
+                      class="speak-btn"
+                      onClick="{{sl.speak.toggle}}"
+                      aria-expanded="{{sl.speak.open}}"
+                    >
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M2.5 8 H3.5 M5.5 5.2 V10.8 M8 2.8 V13.2 M10.5 5.2 V10.8 M12.5 8 H13.5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                        ></path></svg
+                      ><span>{{sl.speak.label}}</span
+                      ><svg
+                        class="speak-chev"
+                        width="10"
+                        height="10"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4 6l4 4 4-4"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path>
+                      </svg></button></sc-if></span
+                ><sc-if value="{{sl.isMain}}" hint-placeholder-val="{{ true }}"
+                  ><span class="plan-tag">{{t.main}}</span></sc-if
+                ><sc-if
+                  value="{{sl.notMain}}"
+                  hint-placeholder-val="{{ false }}"
+                  ><button
+                    class="text-action make-main"
+                    onClick="{{sl.makeMain}}"
+                    aria-label="{{sl.mainLabel}}"
+                  >
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M8 12.5v-9M4 7l4-4 4 4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path></svg
+                    >{{t.makeMain}}
+                  </button></sc-if
+                ><button
+                  class="sheet-remove"
+                  onClick="{{sl.remove}}"
+                  aria-label="{{sl.removeLabel}}"
+                  title="{{sl.removeLabel}}"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 4l8 8M12 4l-8 8"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    ></path>
+                  </svg>
+                </button>
+              </div>
+              <sc-if
+                value="{{sl.speak.open}}"
+                hint-placeholder-val="{{ false }}"
+              >
+                <div
+                  class="speak-panel"
+                  role="group"
+                  aria-label="{{t.howYouSpeak}}"
+                >
+                  <sc-if
+                    value="{{sl.speak.hasDialects}}"
+                    hint-placeholder-val="{{ true }}"
+                  >
+                    <p class="speak-label">{{t.dialect}}</p>
+                    <div
+                      class="speak-chips"
+                      role="radiogroup"
+                      aria-label="{{t.dialect}}"
+                    >
+                      <sc-for
+                        list="{{sl.speak.dialects}}"
+                        as="sd"
+                        hint-placeholder-count="6"
+                        ><button
+                          class="speak-chip"
+                          role="radio"
+                          aria-checked="{{sd.on}}"
+                          onClick="{{sd.pick}}"
+                        >
+                          <span>{{sd.name}}</span
+                          ><span
+                            class="meter lv{{sd.level}} t-{{sd.tone}}"
+                            aria-hidden="true"
+                            title="{{sd.word}}"
+                            ><i></i><i></i><i></i><i></i></span
+                          ><span class="sr-only">{{sd.word}}</span>
+                        </button></sc-for
+                      >
+                    </div>
+                  </sc-if>
+                  <sc-if
+                    value="{{sl.speak.hasRegions}}"
+                    hint-placeholder-val="{{ true }}"
+                  >
+                    <p class="speak-label">{{t.accent}}</p>
+                    <div
+                      class="speak-chips"
+                      role="radiogroup"
+                      aria-label="{{t.accent}}"
+                    >
+                      <sc-for
+                        list="{{sl.speak.regions}}"
+                        as="sr"
+                        hint-placeholder-count="6"
+                        ><button
+                          class="speak-chip"
+                          role="radio"
+                          aria-checked="{{sr.on}}"
+                          onClick="{{sr.pick}}"
+                        >
+                          {{sr.name}}
+                        </button></sc-for
+                      ><sc-if
+                        value="{{sl.speak.moreRegions}}"
+                        hint-placeholder-val="{{ true }}"
+                        ><button
+                          class="speak-chip more"
+                          onClick="{{sl.speak.showMore}}"
+                        >
+                          {{sl.speak.moreLabel}}
+                        </button></sc-if
+                      >
+                    </div>
+                  </sc-if>
+                  <sc-if
+                    value="{{sl.speak.hasScripts}}"
+                    hint-placeholder-val="{{ false }}"
+                  >
+                    <p class="speak-label">{{t.writeIn}}</p>
+                    <div
+                      class="speak-chips"
+                      role="radiogroup"
+                      aria-label="{{t.writeIn}}"
+                    >
+                      <sc-for
+                        list="{{sl.speak.scripts}}"
+                        as="ss"
+                        hint-placeholder-count="2"
+                        ><button
+                          class="speak-chip"
+                          role="radio"
+                          aria-checked="{{ss.on}}"
+                          onClick="{{ss.pick}}"
+                        >
+                          {{ss.name}}
+                        </button></sc-for
+                      >
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </sc-for>
+            <sc-if value="{{noneYet}}" hint-placeholder-val="{{ false }}"
+              ><p class="sub sheet-empty">{{t.searchAbove}}</p></sc-if
+            >
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{modelsOpen}}" hint-placeholder-val="{{ false }}">
+      <div class="sheet-scrim" onClick="{{toggleModels}}"></div>
+      <div
+        class="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="{{t.speechModel}}"
+      >
+        <sc-if value="{{overview}}" hint-placeholder-val="{{ true }}">
+          <div class="sheet-head">
+            <h2>{{t.speechModel}}</h2>
+            <button class="btn primary sheet-done" onClick="{{toggleModels}}">
+              {{t.done}}
+            </button>
+          </div>
+          <div class="sheet-body scroll">
+            <div
+              class="plan-list"
+              role="radiogroup"
+              aria-label="{{t.speechModel}}"
+            >
+              <sc-for list="{{choices}}" as="c" hint-placeholder-count="3">
+                <button
+                  class="plan"
+                  role="radio"
+                  aria-checked="{{c.on}}"
+                  onClick="{{c.pick}}"
+                >
+                  <span class="plan-ic t-{{c.tone}}" aria-hidden="true"
+                    ><svg width="16" height="16" viewBox="0 0 16 16">
+                      <path
+                        d="{{c.icon}}"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path></svg
+                  ></span>
+                  <span class="plan-body">
+                    <span class="plan-top"
+                      ><strong>{{c.label}}</strong
+                      ><sc-if
+                        value="{{c.pickTag}}"
+                        hint-placeholder-val="{{ true }}"
+                        ><span class="plan-tag">{{t.pick}}</span></sc-if
+                      ><span class="plan-meta"
+                        ><svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 16 16"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M8 2.5v8m-3.5-3.5L8 10.5l3.5-3.5M3 13.5h10"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          ></path></svg
+                        >{{c.size}}<svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 16 16"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M2.5 11a5.5 5.5 0 1 1 11 0M8 11l2.6-3.2"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          ></path></svg
+                        >{{c.speed}}</span
+                      ></span
+                    >
+                    <sc-if value="{{c.on}}" hint-placeholder-val="{{ true }}"
+                      ><span class="plan-langs"
+                        ><sc-for
+                          list="{{c.quality}}"
+                          as="q"
+                          hint-placeholder-count="2"
+                          ><span class="lq" title="{{q.word}}"
+                            ><span>{{q.name}}</span
+                            ><span
+                              class="meter lv{{q.level}} t-{{q.tone}}"
+                              aria-hidden="true"
+                              ><i></i><i></i><i></i><i></i></span
+                            ><span class="sr-only">{{q.word}}</span></span
+                          ></sc-for
+                        ></span
+                      ></sc-if
+                    ><sc-if value="{{c.off}}" hint-placeholder-val="{{ false }}"
+                      ><span class="plan-sum">{{c.summary}}</span></sc-if
+                    >
+                  </span>
+                  <span class="plan-radio" aria-hidden="true"
+                    ><svg width="12" height="12" viewBox="0 0 16 16">
+                      <path
+                        d="M3.5 8.2 6.5 11.2 12.8 4.8"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path></svg
+                  ></span>
+                </button>
+              </sc-for>
+            </div>
+            <p class="legend" aria-hidden="true">
+              <span
+                ><span class="meter lv4 t-ex"><i></i><i></i><i></i><i></i></span
+                >{{t.excellent}}</span
+              ><span
+                ><span class="meter lv3 t-vg"><i></i><i></i><i></i><i></i></span
+                >{{t.veryGood}}</span
+              ><span
+                ><span class="meter lv2 t-gd"><i></i><i></i><i></i><i></i></span
+                >{{t.good}}</span
+              ><span
+                ><span class="meter lv1 t-fr"><i></i><i></i><i></i><i></i></span
+                >{{t.fair}}</span
+              ><span
+                ><span class="meter lv0 t-nt"><i></i><i></i><i></i><i></i></span
+                >{{t.notTested}}</span
+              >
+            </p>
+            <button
+              class="adv-toggle"
+              onClick="{{toggleAdv}}"
+              aria-expanded="{{advOpen}}"
+            >
+              <svg
+                class="adv-chev"
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 3.5 10.5 8 6 12.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
+              >{{t.moreOptions}}
+            </button>
+            <sc-if value="{{advOpen}}" hint-placeholder-val="{{ false }}"
+              ><div class="adv">
+                <p class="sheet-label">{{t.byLanguage}}</p>
+                <div class="sheet-list">
+                  <sc-for
+                    list="{{routes}}"
+                    as="route"
+                    hint-placeholder-count="2"
+                  >
+                    <button class="sheet-row" onClick="{{route.choose}}">
+                      <span class="lang-tile" aria-hidden="true"
+                        >{{route.code}}</span
+                      ><span class="sheet-main"
+                        ><strong>{{route.language}}</strong
+                        ><span class="sub">{{route.model}}</span></span
+                      ><span
+                        class="meter lv{{route.level}} t-{{route.tone}}"
+                        aria-hidden="true"
+                        ><i></i><i></i><i></i><i></i></span
+                      ><span class="q-word">{{route.word}}</span
+                      ><svg
+                        class="sheet-chev"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M6 3.5 10.5 8 6 12.5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path>
+                      </svg>
+                    </button>
+                  </sc-for>
+                </div>
+                <div class="sheet-foot">
+                  <span class="lang-tile" aria-hidden="true"
+                    ><svg width="15" height="15" viewBox="0 0 16 16">
+                      <path
+                        d="M8 2.5a5.5 5.5 0 1 1-.01 0zM2.5 8h11M8 2.5c-2.2 2.1-2.2 8.9 0 11M8 2.5c2.2 2.1 2.2 8.9 0 11"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.45"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path></svg></span
+                  ><span class="sheet-main"
+                    ><strong>{{t.detection}}</strong
+                    ><span class="sub">{{detectionHint}}</span></span
+                  >
+                  <span
+                    class="sheet-seg"
+                    role="group"
+                    aria-label="{{t.detection}}"
+                    ><sc-for
+                      list="{{detectionOptions}}"
+                      as="option"
+                      hint-placeholder-count="2"
+                      ><button
+                        aria-pressed="{{option.on}}"
+                        onClick="{{option.pick}}"
+                      >
+                        {{option.name}}
+                      </button></sc-for
+                    ></span
+                  >
+                </div>
+              </div></sc-if
+            >
+          </div>
+        </sc-if>
+        <sc-if value="{{inScope}}" hint-placeholder-val="{{ false }}">
+          <div class="sheet-head">
+            <button
+              class="btn sheet-back"
+              onClick="{{backToModels}}"
+              aria-label="{{t.backToModel}}"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M10 3.5 5.5 8 10 12.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </button>
+            <h2 class="sheet-title">{{scopeName}}</h2>
+            <button class="btn primary sheet-done" onClick="{{toggleModels}}">
+              {{t.done}}
+            </button>
+          </div>
+          <label class="sheet-search"
+            ><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.4 10.4 13.5 13.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.45"
+                stroke-linecap="round"
+              ></path></svg
+            ><input
+              placeholder="{{scopedSearch}}"
+              aria-label="{{scopedSearch}}"
+              onInput="{{searchModels}}"
+              value="{{mquery}}"
+          /></label>
+          <div
+            class="sheet-list scroll"
+            role="radiogroup"
+            aria-label="{{t.models}}"
+          >
+            <sc-for list="{{modelRows}}" as="m" hint-placeholder-count="5">
+              <button
+                class="sheet-row"
+                role="radio"
+                onClick="{{m.select}}"
+                aria-checked="{{m.on}}"
+                aria-pressed="{{m.on}}"
+              >
+                <span class="sheet-main"
+                  ><strong>{{m.name}}</strong
+                  ><span class="sub">{{m.detail}}</span></span
+                ><span class="rate" title="{{m.title}}"
+                  ><span
+                    class="meter lv{{m.level}} t-{{m.tone}}"
+                    aria-hidden="true"
+                    ><i></i><i></i><i></i><i></i></span
+                  ><span class="q-word">{{m.word}}</span></span
+                ><span class="language-check"
+                  ><svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3.5 8.2 6.5 11.2 12.8 4.8"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path></svg
+                ></span>
+              </button>
+            </sc-for>
+            <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"
+              ><p class="sub sheet-empty">{{t.noModels}}</p></sc-if
+            >
+            <button class="text-action sheet-more" onClick="{{toggleFits}}">
+              {{fitsLabel}}
+            </button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+
+  <p class="board-note sub">
+    <b style="color: var(--ink)">Why this screen: </b>{{why}}
+  </p>
+</div>

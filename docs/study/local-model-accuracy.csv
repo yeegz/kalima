@@ -1,0 +1,370 @@
+model,language,backend,status,metric,planned_clips,scored_clips,clip_errors,error_pct,ci_low_pct,ci_high_pct,median_clip_ms
+omnilingual-ctc-1b-int8,af,ONNX Runtime CPU,Complete,WER,35,35,0,14.98,11.69,18.14,1288.0
+omnilingual-ctc-300m-int8,af,ONNX Runtime CPU,Complete,WER,35,35,0,23.85,18.87,28.64,933.5
+whisper-large-v3,af,Metal,Complete,WER,35,35,0,29.34,25.65,32.78,1720.2
+omnilingual-ctc-1b-int8,am,ONNX Runtime CPU,Complete,WER,35,35,0,29.91,23.8,36.39,1321.2
+omnilingual-ctc-300m-int8,am,ONNX Runtime CPU,Complete,WER,35,35,0,32.59,26.64,39.38,830.6
+whisper-medium,am,Metal,Complete,WER,35,35,0,112.34,104.01,122.59,8592.3
+cohere-transcribe-2.0,ar,Metal,Complete,WER,200,200,0,7.91,6.35,9.48,422.0
+cohere-transcribe-2.0-nano,ar,Metal,Complete,WER,200,200,0,9.34,7.62,10.97,170.7
+cohere-transcribe-arabic-07-2026,ar,Metal,Complete,WER,200,200,0,10.39,8.5,12.36,568.2
+nemotron-3.5-asr-streaming-0.6b,ar,Metal,Complete,WER,200,200,0,14.64,12.51,16.67,440.6
+omnilingual-ctc-1b-int8,ar,ONNX Runtime CPU,Complete,WER,200,200,0,15.51,13.61,17.49,1167.7
+omnilingual-ctc-300m-int8,ar,ONNX Runtime CPU,Complete,WER,200,200,0,23.34,21.06,25.62,757.3
+omnilingual-ctc-1b-int8,as,ONNX Runtime CPU,Complete,WER,35,35,0,15.99,13.43,18.24,1275.1
+omnilingual-ctc-300m-int8,as,ONNX Runtime CPU,Complete,WER,35,35,0,23.41,20.48,26.15,861.1
+whisper-large-v3-turbo,as,Metal,Complete,WER,35,35,0,99.46,98.03,100.35,1768.8
+omnilingual-ctc-1b-int8,ast,ONNX Runtime CPU,Complete,WER,35,35,0,26.01,21.55,30.72,877.1
+omnilingual-ctc-300m-int8,ast,ONNX Runtime CPU,Complete,WER,35,35,0,37.57,32.32,42.52,622.8
+omnilingual-ctc-1b-int8,az,ONNX Runtime CPU,Complete,WER,35,35,0,20.51,17.17,23.97,1363.1
+omnilingual-ctc-300m-int8,az,ONNX Runtime CPU,Complete,WER,35,35,0,37.32,32.76,41.8,826.3
+whisper-large-v3,az,Metal,Complete,WER,35,35,0,24.84,18.69,33.88,2088.0
+whisper-large-v3,ba,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,ba,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,be,ONNX Runtime CPU,Complete,WER,35,35,0,14.53,11.14,17.87,1665.3
+omnilingual-ctc-300m-int8,be,ONNX Runtime CPU,Complete,WER,35,35,0,26.58,22.57,30.53,1132.5
+whisper-large-v3,be,Metal,Complete,WER,35,35,0,45.96,42.11,49.87,2280.8
+canary-1b-v2,bg,Metal,Complete,WER,35,35,0,6.34,4.49,8.67,314.0
+omnilingual-ctc-1b-int8,bg,ONNX Runtime CPU,Complete,WER,35,35,0,13.91,10.89,17.72,1108.9
+omnilingual-ctc-300m-int8,bg,ONNX Runtime CPU,Complete,WER,35,35,0,28.32,24.48,32.99,613.5
+parakeet-ultra,bg,Metal,Complete,WER,35,35,0,9.32,7.04,12.17,262.1
+omnilingual-ctc-1b-int8,bn,ONNX Runtime CPU,Complete,WER,35,35,0,10.01,8.02,12.18,1346.4
+omnilingual-ctc-300m-int8,bn,ONNX Runtime CPU,Complete,WER,35,35,0,15.32,12.83,17.74,750.6
+whisper-large-v3,bn,Metal,Complete,WER,35,35,0,50.27,44.38,55.73,4039.8
+whisper-large-v3,bo,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,bo,Metal,No test clips,,35,,,,,,
+whisper-large-v3,br,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,br,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,bs,ONNX Runtime CPU,Complete,WER,35,35,0,12.42,7.07,19.38,1238.7
+omnilingual-ctc-300m-int8,bs,ONNX Runtime CPU,Complete,WER,35,35,0,24.57,19.21,32.06,646.4
+whisper-large-v3,bs,Metal,Complete,WER,35,35,0,11.76,9.09,14.67,1858.9
+whisper-large-v3-turbo,bs,Metal,Complete,WER,35,35,0,12.68,9.22,16.67,1305.1
+omnilingual-ctc-1b-int8,ca,ONNX Runtime CPU,Complete,WER,35,35,0,12.23,9.68,15.19,1088.1
+omnilingual-ctc-300m-int8,ca,ONNX Runtime CPU,Complete,WER,35,35,0,20.91,17.01,25.29,540.9
+whisper-large-v3,ca,Metal,Complete,WER,35,35,0,6.29,3.74,9.2,1690.0
+whisper-large-v3-turbo,ca,Metal,Complete,WER,35,35,0,6.29,4.07,8.65,1264.0
+omnilingual-ctc-1b-int8,ceb,ONNX Runtime CPU,Complete,WER,35,35,0,20.69,12.75,31.99,1530.0
+omnilingual-ctc-300m-int8,ceb,ONNX Runtime CPU,Complete,WER,35,35,0,29.36,21.0,40.44,896.8
+omnilingual-ctc-1b-int8,ckb,ONNX Runtime CPU,Complete,WER,35,35,0,37.32,31.33,43.27,1151.9
+omnilingual-ctc-300m-int8,ckb,ONNX Runtime CPU,Complete,WER,35,35,0,50.24,45.61,54.67,675.2
+canary-1b-v2,cs,Metal,Complete,WER,35,35,0,9.76,7.14,12.87,339.0
+omnilingual-ctc-1b-int8,cs,ONNX Runtime CPU,Complete,WER,35,35,0,15.47,11.65,20.17,1350.8
+omnilingual-ctc-300m-int8,cs,ONNX Runtime CPU,Complete,WER,35,35,0,27.93,22.85,33.43,599.4
+parakeet-ultra,cs,Metal,Complete,WER,35,35,0,10.21,7.22,13.62,276.7
+omnilingual-ctc-1b-int8,cy,ONNX Runtime CPU,Complete,WER,35,35,0,39.98,34.33,46.33,1400.5
+omnilingual-ctc-300m-int8,cy,ONNX Runtime CPU,Complete,WER,35,35,0,51.0,45.86,56.46,769.1
+whisper-large-v3,cy,Metal,Complete,WER,35,35,0,29.18,23.74,35.45,1989.5
+canary-1b-v2,da,Metal,Complete,WER,35,35,0,12.83,9.68,16.29,320.6
+omnilingual-ctc-1b-int8,da,ONNX Runtime CPU,Complete,WER,35,35,0,21.2,17.96,24.64,1088.6
+omnilingual-ctc-300m-int8,da,ONNX Runtime CPU,Complete,WER,35,35,0,39.14,34.39,44.46,634.6
+parakeet-ultra,da,Metal,Complete,WER,35,35,0,17.8,13.93,22.03,214.2
+omnilingual-ctc-1b-int8,de,ONNX Runtime CPU,Complete,WER,35,35,0,10.05,7.14,13.41,1145.0
+omnilingual-ctc-300m-int8,de,ONNX Runtime CPU,Complete,WER,35,35,0,19.36,15.34,23.71,762.5
+parakeet-ultra,de,Metal,Complete,WER,35,35,0,3.92,2.2,6.04,200.2
+whisper-large-v3,de,Metal,Complete,WER,35,35,0,3.68,1.95,5.7,1760.5
+cohere-transcribe-03-2026,el,Metal,Complete,WER,35,35,0,8.94,6.68,11.42,578.8
+omnilingual-ctc-1b-int8,el,ONNX Runtime CPU,Complete,WER,35,35,0,23.02,19.71,26.83,1139.0
+omnilingual-ctc-300m-int8,el,ONNX Runtime CPU,Complete,WER,35,35,0,39.22,35.01,43.53,640.7
+cohere-transcribe-2.0,en,Metal,Complete,WER,200,200,0,3.26,2.59,4.0,314.7
+cohere-transcribe-2.0-nano,en,Metal,Complete,WER,200,200,0,3.94,3.13,4.75,121.5
+granite-speech-5.0-470m-turboctc,en,Metal,Complete,WER,200,200,0,5.24,4.25,6.21,85.5
+omnilingual-ctc-1b-int8,en,ONNX Runtime CPU,Complete,WER,200,200,0,11.35,10.08,12.74,912.9
+omnilingual-ctc-300m-int8,en,ONNX Runtime CPU,Complete,WER,200,200,0,18.45,16.66,20.18,573.2
+parakeet-unified-en-0.6b,en,Metal,Complete,WER,200,200,0,3.73,3.0,4.46,253.8
+Qwen3-ASR-1.7B,en,Metal,Complete,WER,200,200,0,2.78,2.22,3.44,601.4
+omnilingual-ctc-1b-int8,es,ONNX Runtime CPU,Complete,WER,35,35,0,5.57,3.46,8.06,1145.0
+omnilingual-ctc-300m-int8,es,ONNX Runtime CPU,Complete,WER,35,35,0,11.83,9.26,14.92,674.4
+parakeet-ultra,es,Metal,Complete,WER,35,35,0,2.44,1.15,4.05,340.8
+whisper-large-v3,es,Metal,Complete,WER,35,35,0,2.44,0.81,4.48,1673.4
+canary-1b-v2,et,Metal,Complete,WER,35,35,0,12.19,9.15,15.86,305.2
+omnilingual-ctc-1b-int8,et,ONNX Runtime CPU,Complete,WER,35,35,0,17.52,13.56,21.95,1027.0
+omnilingual-ctc-300m-int8,et,ONNX Runtime CPU,Complete,WER,35,35,0,32.95,26.42,39.72,691.9
+parakeet-ultra,et,Metal,Complete,WER,35,35,0,15.62,11.72,19.77,223.7
+whisper-large-v3,eu,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,eu,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,fa,ONNX Runtime CPU,Complete,WER,35,35,0,19.68,15.89,23.85,1638.1
+omnilingual-ctc-300m-int8,fa,ONNX Runtime CPU,Complete,WER,35,35,0,27.76,23.37,32.26,935.7
+Qwen3-ASR-1.7B,fa,Metal,Complete,WER,35,35,0,27.99,23.44,32.9,1492.5
+omnilingual-ctc-1b-int8,ff,ONNX Runtime CPU,Complete,WER,35,35,0,56.46,48.74,64.43,1596.0
+omnilingual-ctc-300m-int8,ff,ONNX Runtime CPU,Complete,WER,35,35,0,62.63,53.76,71.24,787.3
+canary-1b-v2,fi,Metal,Complete,WER,35,35,0,10.1,7.41,12.8,383.6
+omnilingual-ctc-1b-int8,fi,ONNX Runtime CPU,Complete,WER,35,35,0,18.15,14.12,22.26,1552.8
+omnilingual-ctc-300m-int8,fi,ONNX Runtime CPU,Complete,WER,35,35,0,28.08,22.31,34.57,762.7
+parakeet-ultra,fi,Metal,Complete,WER,35,35,0,10.27,7.49,13.19,255.4
+whisper-large-v3,fi,Metal,Complete,WER,35,35,0,7.36,5.39,9.56,1806.8
+omnilingual-ctc-1b-int8,fil,ONNX Runtime CPU,Complete,WER,35,35,0,14.49,11.57,17.57,2371.2
+omnilingual-ctc-300m-int8,fil,ONNX Runtime CPU,Complete,WER,35,35,0,21.13,17.3,25.21,1103.5
+whisper-large-v3-turbo,fil,Metal,Runner error,,35,,,,,,
+whisper-large-v3,fo,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,fo,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,fr,ONNX Runtime CPU,Complete,WER,35,35,0,13.76,11.25,16.54,1313.0
+omnilingual-ctc-300m-int8,fr,ONNX Runtime CPU,Complete,WER,35,35,0,23.59,19.82,27.67,699.2
+parakeet-ultra,fr,Metal,Complete,WER,35,35,0,6.02,4.14,8.06,202.2
+Fun-ASR-MLT-Nano-2512,ga,Metal,Partial score,WER,35,35,1,93.94,91.49,96.14,670.7
+omnilingual-ctc-1b-int8,ga,ONNX Runtime CPU,Complete,WER,35,35,0,62.36,58.76,66.22,1930.9
+omnilingual-ctc-300m-int8,ga,ONNX Runtime CPU,Complete,WER,35,35,0,70.02,66.7,73.54,974.9
+omnilingual-ctc-1b-int8,gl,ONNX Runtime CPU,Complete,WER,35,35,0,13.21,10.43,15.98,1356.3
+omnilingual-ctc-300m-int8,gl,ONNX Runtime CPU,Complete,WER,35,35,0,23.29,18.74,27.45,627.7
+whisper-large-v3-turbo,gl,Metal,Complete,WER,35,35,0,11.16,8.07,14.2,1416.1
+omnilingual-ctc-1b-int8,gu,ONNX Runtime CPU,Complete,WER,35,35,0,9.73,7.62,11.94,1357.2
+omnilingual-ctc-300m-int8,gu,ONNX Runtime CPU,Complete,WER,35,35,0,15.87,13.5,18.4,642.6
+whisper-large-v3,gu,Metal,Complete,WER,35,35,0,76.76,68.85,83.36,19288.4
+omnilingual-ctc-1b-int8,ha,ONNX Runtime CPU,Complete,WER,35,35,0,23.9,20.71,27.28,2240.8
+omnilingual-ctc-300m-int8,ha,ONNX Runtime CPU,Complete,WER,35,35,0,31.94,27.02,36.79,1087.0
+whisper-large-v3,ha,Metal,Complete,WER,35,35,0,84.48,80.89,88.3,1816.9
+whisper-large-v3,haw,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,haw,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,he,ONNX Runtime CPU,Complete,WER,35,35,0,38.55,31.51,45.72,986.4
+omnilingual-ctc-300m-int8,he,ONNX Runtime CPU,Complete,WER,35,35,0,53.87,47.64,60.38,519.2
+whisper-large-v3,he,Metal,Complete,WER,35,35,0,28.01,21.19,35.41,1893.4
+nemotron-3.5-asr-streaming-0.6b,hi,Metal,Complete,WER,35,35,0,6.94,4.77,9.49,444.4
+omnilingual-ctc-1b-int8,hi,ONNX Runtime CPU,Complete,WER,35,35,0,9.63,6.2,14.03,1318.8
+omnilingual-ctc-300m-int8,hi,ONNX Runtime CPU,Complete,WER,35,35,0,18.66,12.01,27.38,657.6
+Qwen3-ASR-1.7B,hi,Metal,Complete,WER,35,35,0,7.12,4.79,9.91,2394.8
+canary-1b-v2,hr,Metal,Complete,WER,35,35,0,6.36,4.44,8.44,321.9
+omnilingual-ctc-1b-int8,hr,ONNX Runtime CPU,Complete,WER,35,35,0,29.63,18.08,42.3,1810.4
+omnilingual-ctc-300m-int8,hr,ONNX Runtime CPU,Complete,WER,35,35,0,30.04,22.28,40.49,616.7
+parakeet-ultra,hr,Metal,Complete,WER,35,35,0,7.04,5.14,9.16,198.6
+whisper-large-v3,ht,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,ht,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,hu,ONNX Runtime CPU,Complete,WER,35,35,0,20.67,16.32,26.21,2342.1
+omnilingual-ctc-300m-int8,hu,ONNX Runtime CPU,Complete,WER,35,35,0,39.59,33.77,45.85,747.9
+parakeet-ultra,hu,Metal,Complete,WER,35,35,0,12.32,9.47,15.47,232.2
+omnilingual-ctc-1b-int8,hy,ONNX Runtime CPU,Complete,WER,35,35,0,13.1,9.91,16.62,1500.0
+omnilingual-ctc-300m-int8,hy,ONNX Runtime CPU,Complete,WER,35,35,0,21.08,16.98,25.57,577.1
+whisper-large-v3,hy,Metal,Complete,WER,35,35,0,44.58,37.72,52.19,2892.7
+Fun-ASR-MLT-Nano-2512,id,Metal,Complete,WER,35,35,0,4.1,2.54,5.92,659.9
+omnilingual-ctc-1b-int8,id,ONNX Runtime CPU,Complete,WER,35,35,0,9.05,6.49,11.99,1825.8
+omnilingual-ctc-300m-int8,id,ONNX Runtime CPU,Complete,WER,35,35,0,17.4,14.05,21.43,741.3
+Qwen3-ASR-1.7B,id,Metal,Complete,WER,35,35,0,4.1,2.41,6.05,923.3
+omnilingual-ctc-1b-int8,ig,ONNX Runtime CPU,Complete,WER,35,35,0,51.17,46.14,56.47,2283.7
+omnilingual-ctc-300m-int8,ig,ONNX Runtime CPU,Complete,WER,35,35,0,57.97,53.17,62.93,1027.8
+omnilingual-ctc-1b-int8,is,ONNX Runtime CPU,Complete,WER,35,35,0,25.2,21.53,29.35,4031.9
+omnilingual-ctc-300m-int8,is,ONNX Runtime CPU,Complete,WER,35,35,0,36.68,31.82,41.24,2777.3
+whisper-large-v3-turbo,is,Metal,Complete,WER,35,35,0,22.06,18.07,26.62,1509.3
+omnilingual-ctc-1b-int8,it,ONNX Runtime CPU,Complete,WER,35,35,0,6.65,4.59,8.8,2374.0
+omnilingual-ctc-300m-int8,it,ONNX Runtime CPU,Complete,WER,35,35,0,9.75,7.14,12.53,2273.0
+parakeet-ultra,it,Metal,Complete,WER,35,35,0,1.61,0.72,2.62,230.7
+Fun-ASR-MLT-Nano-2512,ja,Metal,Complete,CER,35,35,0,2.09,0.97,3.71,1081.4
+omnilingual-ctc-1b-int8,ja,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ja,ONNX Runtime CPU,Complete,CER,35,35,0,21.4,18.4,24.72,583.8
+SenseVoiceSmall,ja,Metal,Complete,CER,35,35,0,7.91,5.42,10.6,140.5
+omnilingual-ctc-1b-int8,jv,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,jv,ONNX Runtime CPU,Complete,WER,35,35,0,24.73,20.16,29.93,650.7
+whisper-large-v3-turbo,jv,Metal,Runner error,,35,,,,,,
+omnilingual-ctc-1b-int8,ka,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ka,ONNX Runtime CPU,Complete,WER,35,35,0,34.77,30.16,39.51,516.3
+whisper-large-v3,ka,Metal,Complete,WER,35,35,0,97.35,91.68,104.66,23065.7
+omnilingual-ctc-1b-int8,kam,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,kam,ONNX Runtime CPU,Complete,WER,35,35,0,61.47,56.13,67.47,785.2
+omnilingual-ctc-1b-int8,kea,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,kea,ONNX Runtime CPU,Complete,WER,35,35,0,31.25,27.66,35.0,723.9
+omnilingual-ctc-1b-int8,kk,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,kk,ONNX Runtime CPU,Complete,WER,35,35,0,21.14,17.63,25.13,827.1
+whisper-large-v3-turbo,kk,Metal,Complete,WER,35,35,0,20.19,16.2,24.28,1457.6
+omnilingual-ctc-1b-int8,km,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,km,ONNX Runtime CPU,Complete,CER,35,35,0,14.45,11.49,18.42,694.5
+whisper-large-v3-turbo,km,Metal,Complete,CER,35,35,0,104.8,95.86,115.63,5477.9
+omnilingual-ctc-1b-int8,kn,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,kn,ONNX Runtime CPU,Complete,WER,35,35,0,8.87,6.76,11.22,588.0
+whisper-large-v3,kn,Metal,Complete,WER,35,35,0,34.05,26.86,41.79,4523.3
+Fun-ASR-MLT-Nano-2512,ko,Metal,Complete,CER,35,35,0,4.57,2.36,7.27,1510.6
+omnilingual-ctc-1b-int8,ko,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ko,ONNX Runtime CPU,Complete,CER,35,35,0,14.81,11.69,18.08,590.2
+Qwen3-ASR-1.7B,ko,Metal,Complete,CER,35,35,0,2.41,1.13,4.15,947.5
+SenseVoiceSmall,ko,Metal,Complete,CER,35,35,0,8.21,5.09,11.56,145.4
+omnilingual-ctc-1b-int8,ky,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ky,ONNX Runtime CPU,Complete,WER,35,35,0,26.03,21.49,30.72,540.4
+whisper-large-v3,la,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,la,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,lb,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,lb,ONNX Runtime CPU,Complete,WER,35,35,0,56.07,51.44,60.91,482.1
+whisper-large-v3,lb,Metal,Complete,WER,35,35,0,84.43,80.75,88.5,1696.4
+omnilingual-ctc-1b-int8,lg,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,lg,ONNX Runtime CPU,Complete,WER,35,35,0,49.5,44.28,54.97,1011.3
+omnilingual-ctc-1b-int8,ln,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ln,ONNX Runtime CPU,Complete,WER,35,35,0,21.76,18.23,25.92,902.6
+whisper-large-v3,ln,Metal,Complete,WER,35,35,0,73.19,67.61,79.08,2636.5
+omnilingual-ctc-1b-int8,lo,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,lo,ONNX Runtime CPU,Complete,CER,35,35,0,19.46,14.85,24.98,653.4
+whisper-large-v3,lo,Metal,Complete,CER,35,35,0,99.64,98.27,100.74,2729.3
+canary-1b-v2,lt,Metal,Complete,WER,35,35,0,13.98,10.66,17.43,320.5
+omnilingual-ctc-1b-int8,lt,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,lt,ONNX Runtime CPU,Complete,WER,35,35,0,43.16,39.0,47.44,564.4
+parakeet-ultra,lt,Metal,Complete,WER,35,35,0,20.67,17.56,23.77,163.7
+omnilingual-ctc-1b-int8,luo,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,luo,ONNX Runtime CPU,Complete,WER,35,35,0,37.44,32.18,43.1,565.3
+canary-1b-v2,lv,Metal,Complete,WER,35,35,0,9.43,6.71,12.3,360.2
+omnilingual-ctc-1b-int8,lv,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,lv,ONNX Runtime CPU,Complete,WER,35,35,0,32.52,26.99,38.54,554.6
+parakeet-ultra,lv,Metal,Complete,WER,35,35,0,19.35,15.49,23.19,160.6
+whisper-large-v3,mg,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,mg,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,mi,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,mi,ONNX Runtime CPU,Complete,WER,35,35,0,41.97,36.82,48.4,1210.9
+whisper-large-v3,mi,Metal,Complete,WER,35,35,0,38.53,32.78,44.25,1910.8
+omnilingual-ctc-1b-int8,mk,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,mk,ONNX Runtime CPU,Complete,WER,35,35,0,19.5,13.74,25.83,541.3
+whisper-large-v3,mk,Metal,Complete,WER,35,35,0,15.6,11.15,20.11,1861.7
+whisper-large-v3-turbo,mk,Metal,Complete,WER,35,35,0,18.52,13.13,24.89,1156.0
+omnilingual-ctc-1b-int8,ml,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ml,ONNX Runtime CPU,Complete,WER,35,35,0,13.66,11.35,16.33,712.2
+whisper-large-v3-turbo,ml,Metal,Complete,WER,35,35,0,96.29,91.66,100.28,1551.1
+omnilingual-ctc-1b-int8,mn,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,mn,ONNX Runtime CPU,Complete,WER,35,35,0,55.93,51.84,59.7,474.7
+whisper-large-v3,mn,Metal,Complete,WER,35,35,0,85.26,80.72,89.66,2150.6
+omnilingual-ctc-1b-int8,mr,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,mr,ONNX Runtime CPU,Complete,WER,35,35,0,17.5,14.2,22.24,644.9
+whisper-large-v3,mr,Metal,Complete,WER,35,35,0,33.93,29.8,38.29,3022.4
+Fun-ASR-MLT-Nano-2512,ms,Metal,Complete,WER,35,35,0,8.65,5.39,12.26,1197.1
+omnilingual-ctc-1b-int8,ms,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ms,ONNX Runtime CPU,Complete,WER,35,35,0,28.45,23.68,33.15,875.8
+whisper-large-v3,ms,Metal,Complete,WER,35,35,0,8.23,5.97,10.77,1803.0
+omnilingual-ctc-1b-int8,mt,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,mt,ONNX Runtime CPU,Complete,WER,35,35,0,31.49,27.71,35.51,1714.4
+parakeet-ultra,mt,Metal,Complete,WER,35,35,0,17.47,14.19,20.78,196.7
+omnilingual-ctc-1b-int8,my,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,my,ONNX Runtime CPU,Complete,CER,35,35,0,15.78,13.15,18.55,1855.2
+whisper-medium,my,Metal,Complete,CER,35,35,0,129.3,106.74,169.3,1110.7
+nemotron-3.5-asr-streaming-0.6b,nb,Metal,Complete,WER,35,35,0,21.14,16.9,25.56,388.6
+omnilingual-ctc-1b-int8,nb,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,nb,ONNX Runtime CPU,Complete,WER,35,35,0,24.25,20.49,28.8,983.1
+whisper-large-v3,nb,Metal,Runner error,,35,,,,,,
+whisper-large-v3-turbo,nb,Metal,Runner error,,35,,,,,,
+omnilingual-ctc-1b-int8,ne,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ne,ONNX Runtime CPU,Complete,WER,35,35,0,20.81,17.32,24.18,1506.2
+whisper-large-v3,ne,Metal,Complete,WER,35,35,0,37.76,34.57,40.8,2912.4
+canary-1b-v2,nl,Metal,Complete,WER,35,35,0,7.07,4.89,9.57,314.4
+omnilingual-ctc-1b-int8,nl,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,nl,ONNX Runtime CPU,Complete,WER,35,35,0,29.51,24.71,34.16,1190.3
+parakeet-ultra,nl,Metal,Complete,WER,35,35,0,6.59,4.31,9.13,178.4
+whisper-large-v3,nl,Metal,Complete,WER,35,35,0,6.22,3.88,8.54,2490.9
+whisper-large-v3,nn,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,nn,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,nso,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,nso,ONNX Runtime CPU,Complete,WER,35,35,0,44.82,40.73,48.72,1401.3
+omnilingual-ctc-1b-int8,ny,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ny,ONNX Runtime CPU,Complete,WER,35,35,0,52.65,47.44,57.7,1629.9
+omnilingual-ctc-1b-int8,oc,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,oc,ONNX Runtime CPU,Complete,WER,35,35,0,57.17,53.2,60.86,1145.3
+whisper-large-v3,oc,Metal,Complete,WER,35,35,0,70.89,66.33,75.25,2677.6
+omnilingual-ctc-1b-int8,om,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,om,ONNX Runtime CPU,Complete,WER,35,35,0,80.11,75.0,85.27,516.2
+omnilingual-ctc-1b-int8,or,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,or,ONNX Runtime CPU,Complete,WER,35,35,0,27.2,23.01,32.14,699.3
+omnilingual-ctc-1b-int8,pa,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,pa,ONNX Runtime CPU,Complete,WER,35,35,0,19.8,16.46,23.62,736.2
+whisper-large-v3,pa,Metal,Complete,WER,35,35,0,57.46,51.7,63.38,4504.0
+omnilingual-ctc-1b-int8,pl,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,pl,ONNX Runtime CPU,Complete,WER,35,35,0,26.17,21.85,30.32,529.7
+parakeet-ultra,pl,Metal,Complete,WER,35,35,0,7.55,5.44,9.7,268.7
+whisper-large-v3,pl,Metal,Complete,WER,35,35,0,4.19,2.32,6.43,1896.2
+omnilingual-ctc-1b-int8,ps,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ps,ONNX Runtime CPU,Complete,WER,35,35,0,44.46,39.32,50.82,756.0
+whisper-large-v3,ps,Metal,Complete,WER,35,35,0,91.24,88.12,94.55,2424.6
+omnilingual-ctc-1b-int8,pt,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,pt,ONNX Runtime CPU,Complete,WER,35,35,0,13.58,10.1,18.06,828.4
+parakeet-ultra,pt,Metal,Complete,WER,35,35,0,3.64,2.2,5.2,289.7
+whisper-large-v3,pt,Metal,Complete,WER,35,35,0,3.75,2.35,5.36,1825.3
+canary-1b-v2,ro,Metal,Complete,WER,35,35,0,7.47,4.86,10.21,336.1
+omnilingual-ctc-1b-int8,ro,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ro,ONNX Runtime CPU,Complete,WER,35,35,0,27.65,21.74,34.02,750.2
+parakeet-ultra,ro,Metal,Complete,WER,35,35,0,12.14,8.76,15.49,271.9
+gigaam-v3-e2e-rnnt,ru,Metal,Complete,WER,35,35,0,5.42,3.03,8.12,90.9
+omnilingual-ctc-1b-int8,ru,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ru,ONNX Runtime CPU,Complete,WER,35,35,0,31.67,25.71,38.18,1909.8
+whisper-large-v3,ru,Metal,Complete,WER,35,35,0,5.42,3.58,7.88,1858.8
+whisper-large-v3,sa,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,sa,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,sd,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,sd,ONNX Runtime CPU,Complete,WER,35,35,0,37.31,32.46,42.24,1878.7
+whisper-small,sd,Metal,Complete,WER,35,35,0,108.81,104.47,114.23,511.7
+whisper-large-v3,si,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,si,Metal,No test clips,,35,,,,,,
+canary-1b-v2,sk,Metal,Complete,WER,35,35,0,6.02,3.85,9.08,360.6
+omnilingual-ctc-1b-int8,sk,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,sk,ONNX Runtime CPU,Complete,WER,35,35,0,19.19,16.28,22.24,1267.8
+parakeet-ultra,sk,Metal,Complete,WER,35,35,0,6.72,4.58,9.01,264.4
+canary-1b-v2,sl,Metal,Complete,WER,35,35,0,15.45,11.25,20.03,258.9
+omnilingual-ctc-1b-int8,sl,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,sl,ONNX Runtime CPU,Complete,WER,35,35,0,36.42,31.03,42.39,626.5
+parakeet-ultra,sl,Metal,Complete,WER,35,35,0,21.79,15.78,28.62,217.4
+omnilingual-ctc-1b-int8,sn,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,sn,ONNX Runtime CPU,Complete,WER,35,35,0,41.53,35.7,46.73,1148.5
+whisper-large-v3-turbo,sn,Metal,Complete,WER,35,35,0,112.37,105.59,120.69,1496.7
+omnilingual-ctc-1b-int8,so,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,so,ONNX Runtime CPU,Complete,WER,35,35,0,45.99,39.84,52.42,917.8
+whisper-large-v3,so,Metal,Complete,WER,35,35,0,93.51,87.96,99.6,1922.7
+whisper-large-v3,sq,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,sq,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,sr,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,sr,ONNX Runtime CPU,Complete,WER,35,35,0,91.75,82.01,100.3,745.8
+whisper-large-v3,sr,Metal,Complete,WER,35,35,0,24.59,14.46,36.56,1953.4
+whisper-large-v3,su,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,su,Metal,No test clips,,35,,,,,,
+canary-1b-v2,sv,Metal,Complete,WER,35,35,0,12.1,7.89,16.81,329.6
+omnilingual-ctc-1b-int8,sv,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,sv,ONNX Runtime CPU,Complete,WER,35,35,0,39.2,34.07,45.16,766.2
+parakeet-ultra,sv,Metal,Complete,WER,35,35,0,16.08,11.16,21.51,219.8
+whisper-large-v3,sv,Metal,Complete,WER,35,35,0,10.26,6.51,14.35,1726.0
+omnilingual-ctc-1b-int8,sw,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,sw,ONNX Runtime CPU,Complete,WER,35,35,0,23.55,20.0,27.58,793.9
+whisper-large-v3-turbo,sw,Metal,Complete,WER,35,35,0,36.36,31.03,41.92,1164.1
+omnilingual-ctc-1b-int8,ta,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ta,ONNX Runtime CPU,Complete,WER,35,35,0,19.37,14.48,27.39,575.5
+whisper-large-v3,ta,Metal,Complete,WER,35,35,0,17.61,15.04,20.38,3182.0
+omnilingual-ctc-1b-int8,te,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,te,ONNX Runtime CPU,Complete,WER,35,35,0,12.12,10.09,14.5,498.9
+whisper-large-v3-turbo,te,Metal,Complete,WER,35,35,0,62.95,52.46,73.38,2165.9
+omnilingual-ctc-1b-int8,tg,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,tg,ONNX Runtime CPU,Complete,WER,35,35,0,21.74,15.51,30.39,740.3
+whisper-medium,tg,Metal,Complete,WER,35,35,0,77.06,72.12,82.59,1197.3
+Fun-ASR-MLT-Nano-2512,th,Metal,Complete,CER,35,35,0,7.84,3.75,14.22,1719.8
+omnilingual-ctc-1b-int8,th,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,th,ONNX Runtime CPU,Complete,CER,35,35,0,15.58,11.97,21.03,541.5
+Qwen3-ASR-1.7B,th,Metal,Complete,CER,35,35,0,9.23,5.43,15.54,1301.7
+whisper-large-v3,tk,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,tk,Metal,No test clips,,35,,,,,,
+nemotron-3.5-asr-streaming-0.6b,tr,Metal,Complete,WER,35,35,0,15.05,11.37,18.93,290.2
+omnilingual-ctc-1b-int8,tr,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,tr,ONNX Runtime CPU,Complete,WER,35,35,0,29.03,24.31,34.27,643.3
+whisper-large-v3,tr,Metal,Complete,WER,35,35,0,7.37,5.07,9.82,1825.5
+whisper-large-v3-turbo,tr,Metal,Complete,WER,35,35,0,10.14,7.4,13.22,1087.3
+whisper-large-v3,tt,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,tt,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,uk,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,uk,ONNX Runtime CPU,Complete,WER,35,35,0,35.38,30.55,40.03,445.8
+parakeet-ultra,uk,Metal,Complete,WER,35,35,0,5.01,3.28,6.98,166.9
+omnilingual-ctc-1b-int8,umb,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,umb,ONNX Runtime CPU,Complete,WER,35,35,0,58.08,50.0,66.62,1193.7
+omnilingual-ctc-1b-int8,ur,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,ur,ONNX Runtime CPU,Complete,WER,35,35,0,149.7,137.05,160.94,443.9
+whisper-large-v3,ur,Metal,Complete,WER,35,35,0,22.11,19.01,24.91,2542.7
+omnilingual-ctc-1b-int8,uz,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,uz,ONNX Runtime CPU,Complete,WER,35,35,0,56.41,50.68,63.12,634.0
+whisper-large-v3,uz,Metal,Complete,WER,35,35,0,87.79,82.81,93.23,2200.3
+cohere-transcribe-03-2026,vi,Metal,Complete,WER,35,35,0,6.54,4.72,8.7,639.0
+nemotron-3.5-asr-streaming-0.6b,vi,Metal,Runner error,,35,,,,,,
+omnilingual-ctc-1b-int8,vi,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,vi,ONNX Runtime CPU,Complete,WER,35,35,0,27.43,23.18,31.93,538.6
+Qwen3-ASR-1.7B,vi,Metal,Complete,WER,35,35,0,5.77,3.83,8.17,1051.2
+omnilingual-ctc-1b-int8,wo,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,wo,ONNX Runtime CPU,Complete,WER,35,35,0,47.89,43.18,52.51,932.9
+omnilingual-ctc-1b-int8,xh,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,xh,ONNX Runtime CPU,Complete,WER,35,35,0,52.99,48.48,57.77,502.8
+whisper-large-v3,yi,Metal,No test clips,,35,,,,,,
+whisper-large-v3-turbo,yi,Metal,No test clips,,35,,,,,,
+omnilingual-ctc-1b-int8,yo,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,yo,ONNX Runtime CPU,Complete,WER,35,35,0,51.92,45.73,58.83,776.7
+whisper-large-v3,yo,Metal,Complete,WER,35,35,0,99.45,95.61,103.64,1960.4
+omnilingual-ctc-1b-int8,yue,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,yue,ONNX Runtime CPU,Complete,CER,35,35,0,25.28,22.19,28.83,506.4
+Qwen3-ASR-0.6B,yue,Metal,Complete,CER,35,35,0,7.22,4.63,10.45,786.3
+Qwen3-ASR-1.7B,yue,Metal,Complete,CER,35,35,0,5.76,3.39,8.81,785.7
+omnilingual-ctc-1b-int8,zh,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,zh,ONNX Runtime CPU,Complete,CER,35,35,0,23.69,17.78,29.16,429.1
+Qwen3-ASR-0.6B,zh,Metal,Complete,CER,35,35,0,9.78,4.19,15.64,691.2
+Qwen3-ASR-1.7B,zh,Metal,Complete,CER,35,35,0,9.46,4.04,15.47,712.3
+SenseVoiceSmall,zh,Metal,Complete,CER,35,35,0,13.02,7.86,18.56,140.2
+omnilingual-ctc-1b-int8,zu,ONNX Runtime CPU,Pending,,35,,,,,,
+omnilingual-ctc-300m-int8,zu,ONNX Runtime CPU,Complete,WER,35,35,0,42.6,35.36,49.8,738.2

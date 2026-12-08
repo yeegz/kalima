@@ -1,0 +1,25 @@
+.ds.light{--ground:#F5F6F8;--surface:#FFFFFF;--sunk:#ECEEF2;--ink:#141416;--ink2:#5C5C63;--ink3:#8A8A92;--line:rgba(20,22,30,0.08);--accent:#007AFF;--accentRing:rgba(0,122,255,0.35);--select:rgba(20,20,22,0.06);--danger:#C8372B;--glass:rgba(255,255,255,0.74);--ring:rgba(0,0,0,0.10);--pillRing:rgba(0,0,0,0);--raised:0 1px 2px rgba(16,18,26,0.05),0 12px 32px rgba(16,18,26,0.07);--float:0 0 0 0.5px rgba(0,0,0,0.10),0 16px 40px rgba(16,18,26,0.18);--btnBg:#141416;--btnInk:#FFFFFF;--btnEdge:inset 0 1px 0 rgba(255,255,255,0.14),0 1.5px 0 #5C5C63,0 2px 6px rgba(0,0,0,0.12);--knob:#FFFFFF;--on:#141416;--stage:linear-gradient(180deg,#E9EBEF,#DFE2E8)}
+.ds.dark{--ground:#0B0C10;--surface:#15161B;--sunk:#1D1E24;--ink:#F3F3F5;--ink2:#A3A3AC;--ink3:#6E6E77;--line:rgba(255,255,255,0.08);--accent:#0A84FF;--accentRing:rgba(10,132,255,0.45);--select:rgba(255,255,255,0.08);--danger:#FF6B5E;--glass:rgba(30,31,37,0.74);--ring:rgba(255,255,255,0.10);--pillRing:rgba(255,255,255,0.10);--raised:inset 0 1px 0 rgba(255,255,255,0.05),0 1px 2px rgba(0,0,0,0.4),0 14px 34px rgba(0,0,0,0.45);--float:0 0 0 0.5px rgba(255,255,255,0.12),0 18px 44px rgba(0,0,0,0.55);--btnBg:#F3F3F5;--btnInk:#141416;--btnEdge:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(0,0,0,0.5),0 6px 16px rgba(0,0,0,0.35);--knob:#141416;--on:#F3F3F5;--stage:linear-gradient(180deg,#191A20,#111216)}
+.ds{background:var(--ground);color:var(--ink)}
+.panel{background:var(--surface);border-radius:20px;box-shadow:var(--raised);padding:24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
+.h{margin:0;font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+.sub{margin:0;font-size:12px;line-height:17px;color:var(--ink2)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 14px;border:0;border-radius:9px;font:600 13px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;transition:transform 90ms cubic-bezier(.2,.8,.2,1),background-color 120ms ease-out,box-shadow 120ms ease-out}
+.btn:active{transform:scale(0.97)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accentRing)}
+.btn.primary{background:var(--btnBg);color:var(--btnInk);box-shadow:var(--btnEdge)}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.secondary{background:var(--sunk);color:var(--ink)}
+.btn.secondary:hover{background:color-mix(in srgb,var(--sunk) 82%,var(--ink) 18%)}
+.btn.large{height:40px;padding:0 18px;border-radius:12px;font-size:14px}
+.link{border:0;background:none;padding:0 2px;font:500 13px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;border-radius:4px;transition:text-decoration-color 120ms ease-out}
+.link:hover{text-decoration-color:var(--ink)}
+.link.danger{color:var(--danger);font-size:12px}
+.field{height:34px;width:100%;box-sizing:border-box;padding:0 11px;border:0;border-radius:9px;background:var(--sunk);color:var(--ink);font:400 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;outline:none;transition:box-shadow 120ms ease-out,background-color 120ms ease-out}
+.field::placeholder{color:var(--ink3)}
+.field:focus{background:var(--surface);box-shadow:0 0 0 3px var(--accentRing)}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:6px;background:var(--surface);box-shadow:0 0 0 0.5px var(--ring),0 1.5px 0 var(--ring);font:600 11px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px}
+.sw{display:flex;flex-direction:column;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 6px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 0 0 0.5px var(--ring),0 6px 16px rgba(0,0,0,0.12);font-size:12px;font-weight:600;color:var(--ink)}
