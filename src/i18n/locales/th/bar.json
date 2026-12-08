@@ -7,15 +7,15 @@
       "switch": "สลับสไตล์"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "กำลังถอดเสียง",
+      "refiningPrompt": "กำลังปรับแต่งพรอมต์",
+      "polishing": "กำลังเกลาข้อความ",
+      "editing": "กำลังแก้ไขข้อความ",
+      "completed": "ปรับปรุงแล้ว",
+      "promptRefined": "ปรับพรอมต์แล้ว",
+      "edited": "แก้ไขแล้ว",
+      "originalKept": "คงข้อความเดิม",
+      "originalUsed": "ใช้ข้อความเดิม"
     }
   }
 }

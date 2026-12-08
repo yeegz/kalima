@@ -1,0 +1,174 @@
+{
+  "version_target": "0.1.7",
+  "generated_at": "2026-12-08",
+  "commit_baseline": "b168330c",
+  "targets": [
+    "macos-aarch64",
+    "macos-x86_64",
+    "windows-x86_64",
+    "windows-aarch64",
+    "linux-x86_64",
+    "linux-aarch64"
+  ],
+  "legend": {
+    "native_runtime_verified": "Implemented and verified on real hardware OS runtime",
+    "automated_test_verified": "Implemented and verified by automated unit/integration tests on native CI runner",
+    "ci_compiled_only": "Implemented and compiled in CI; physical desktop runtime verification pending",
+    "platform_specific_alternative": "Implemented via platform-appropriate native alternative (e.g. Ollama/LM Studio instead of Apple Intelligence)",
+    "partially_supported": "Supported with documented OS/compositor constraints (e.g. Wayland focus/window restrictions)",
+    "unsupported": "Not implemented for this target"
+  },
+  "features": [
+    {
+      "feature": "Local speech-to-text (Whisper, Parakeet, Cohere, Moonshine, Silero VAD)",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "automated_test_verified",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "automated_test_verified",
+      "linux-aarch64": "ci_compiled_only"
+    },
+    {
+      "feature": "GPU acceleration (Metal on Apple Silicon, Vulkan on Win x64 & Linux, CPU fallback everywhere)",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "platform_specific_alternative",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "platform_specific_alternative",
+      "linux-x86_64": "automated_test_verified",
+      "linux-aarch64": "ci_compiled_only"
+    },
+    {
+      "feature": "On-device AI rewriting (Apple Intelligence on macOS ARM64; Ollama/LM Studio/llama.cpp discovery cross-platform)",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "platform_specific_alternative",
+      "windows-x86_64": "platform_specific_alternative",
+      "windows-aarch64": "platform_specific_alternative",
+      "linux-x86_64": "platform_specific_alternative",
+      "linux-aarch64": "platform_specific_alternative"
+    },
+    {
+      "feature": "Backend-driven AI enhancement indicator (floating pill + history badges + session guard)",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "automated_test_verified",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "automated_test_verified",
+      "linux-aarch64": "ci_compiled_only"
+    },
+    {
+      "feature": "Native Voice Editing shortcut (edit_selection) with destination verification & undo",
+      "macos-aarch64": "automated_test_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "partially_supported",
+      "windows-aarch64": "partially_supported",
+      "linux-x86_64": "partially_supported",
+      "linux-aarch64": "partially_supported"
+    },
+    {
+      "feature": "Destination tracking & Paste where I started (AX on macOS, HWND on Windows, X11 xprop on Linux)",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "partially_supported",
+      "linux-aarch64": "partially_supported"
+    },
+    {
+      "feature": "Privacy-preserving screen context & secure-field filtering (AXSecureTextField / ES_PASSWORD / password manager blocklist)",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "partially_supported",
+      "linux-aarch64": "partially_supported"
+    },
+    {
+      "feature": "Website favicon decoding with privacy toggle (fetch_website_icons, no redirects, private IP block)",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "automated_test_verified",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "automated_test_verified",
+      "linux-aarch64": "ci_compiled_only"
+    },
+    {
+      "feature": "Hardened MCP server (opt-in permissions, --transform-stdin, max 2 concurrent, protocol 2025-03-26/2024-11-05)",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "automated_test_verified",
+      "windows-x86_64": "automated_test_verified",
+      "windows-aarch64": "automated_test_verified",
+      "linux-x86_64": "automated_test_verified",
+      "linux-aarch64": "automated_test_verified"
+    },
+    {
+      "feature": "Signed software updater with active-transcription guard & Linux package-manager ownership detection",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "automated_test_verified",
+      "linux-aarch64": "ci_compiled_only"
+    },
+    {
+      "feature": "Code signing & notarization (Apple Developer ID on macOS; unsigned/community SmartScreen on Windows until Azure Trusted Signing configured)",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "native_runtime_verified",
+      "windows-x86_64": "partially_supported",
+      "windows-aarch64": "partially_supported",
+      "linux-x86_64": "platform_specific_alternative",
+      "linux-aarch64": "platform_specific_alternative"
+    },
+    {
+      "feature": "29-locale UI internationalization including full RTL Arabic",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "automated_test_verified",
+      "windows-x86_64": "automated_test_verified",
+      "windows-aarch64": "automated_test_verified",
+      "linux-x86_64": "automated_test_verified",
+      "linux-aarch64": "automated_test_verified"
+    }
+  ],
+  "issue_register": [
+    {
+      "id": "ISS-001",
+      "severity": "high",
+      "title": "Clear Prompt raw-text fallback caused by ChatGPT screen context contaminating Apple Intelligence output (Entry #47)",
+      "affected_platforms": ["macos-aarch64"],
+      "root_cause": "screen_context::capture injected unrelated multi-line text ('output high memory usage 908 mb') from ChatGPT into system_prompt; Apple Intelligence copied it and the 6-word leak detector correctly rejected it, falling back to raw dictation with no UI indicator.",
+      "resolution": "Scoped AiPrompt draft context to <=240 single-line chars, added 1-time automatic clean retry without screen context on Rejected validation, strengthened Clear Prompt rules (KALIMA_PROMPTS_VERSION=3), and shipped backend-driven AI enhancement indicator.",
+      "regression_test": "eval_entry_47_clear_prompt_real_world_regression (3/3 live pass)",
+      "status": "resolved_verified"
+    },
+    {
+      "id": "ISS-002",
+      "severity": "high",
+      "title": "MCP sensitive data exposure & CLI argv leakage",
+      "affected_platforms": [
+        "macos-aarch64",
+        "macos-x86_64",
+        "windows-x86_64",
+        "windows-aarch64",
+        "linux-x86_64",
+        "linux-aarch64"
+      ],
+      "root_cause": "Initial MCP prototype exposed history/dictionary/mic by default and passed selection via CLI argv.",
+      "resolution": "Default-deny for history/dictionary/mic (opt-in KALIMA_MCP_ALLOW_*), explicit confirm_microphone=true requirement, secure --transform-stdin JSON transport, bounded payload & concurrency limits, 6 automated protocol/security tests.",
+      "regression_test": "integrations/mcp/kalima-mcp.test.ts (6/6 pass on macOS & Linux CI)",
+      "status": "resolved_verified"
+    },
+    {
+      "id": "ISS-003",
+      "severity": "medium",
+      "title": "Physical Windows & Linux desktop interactive QA pending hardware access",
+      "affected_platforms": [
+        "windows-x86_64",
+        "windows-aarch64",
+        "linux-x86_64",
+        "linux-aarch64"
+      ],
+      "root_cause": "Development host is Apple M1 Pro macOS; Windows and Linux are verified via native GitHub Actions runners (compilation + unit tests + packaging) rather than physical desktop microphone/paste sessions.",
+      "resolution": "Honestly classified as automated_test_verified / ci_compiled_only in all docs and release matrices; no macOS benchmarks extrapolated to Windows or Linux.",
+      "status": "open_hardware_blocked"
+    }
+  ]
+}

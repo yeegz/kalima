@@ -96,10 +96,10 @@
       "cancel": "Zrušit",
       "audioUnavailable": "Tato nahrávka není dostupná.",
       "leftCloudFailed": "Kalima se pokusil odeslat text službě {{provider}} k úpravě.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Vylepšeno",
+      "aiEnhancedBy": "Vylepšeno pomocí {{provider}}",
+      "aiOriginalKept": "Originál zachován",
+      "aiOriginalUsed": "Použit originál"
     },
     "first": {
       "title": "Řekněte svá první slova",

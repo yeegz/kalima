@@ -7,15 +7,15 @@
       "switch": "Cambia stile"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Trascrizione",
+      "refiningPrompt": "Affinamento prompt",
+      "polishing": "Rifinitura testo",
+      "editing": "Modifica testo",
+      "completed": "Migliorato",
+      "promptRefined": "Prompt affinato",
+      "edited": "Modificato",
+      "originalKept": "Originale mantenuto",
+      "originalUsed": "Originale usato"
     }
   }
 }

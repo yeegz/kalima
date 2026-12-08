@@ -7,15 +7,15 @@
       "switch": "Смяна на стила"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Транскрибиране",
+      "refiningPrompt": "Уточняване на промпт",
+      "polishing": "Изглаждане",
+      "editing": "Редактиране",
+      "completed": "Подобрено",
+      "promptRefined": "Промптът е уточнен",
+      "edited": "Редактирано",
+      "originalKept": "Запазен оригинал",
+      "originalUsed": "Използван оригинал"
     }
   }
 }

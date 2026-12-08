@@ -7,15 +7,15 @@
       "switch": "Zmień styl"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Transkrypcja",
+      "refiningPrompt": "Dopracowanie promptu",
+      "polishing": "Szlifowanie tekstu",
+      "editing": "Edycja tekstu",
+      "completed": "Ulepszono",
+      "promptRefined": "Prompt dopracowany",
+      "edited": "Zmieniono",
+      "originalKept": "Zachowano oryginał",
+      "originalUsed": "Użyto oryginału"
     }
   }
 }

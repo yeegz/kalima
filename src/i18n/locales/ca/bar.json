@@ -7,15 +7,15 @@
       "switch": "Canvia l'estil"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Transcrivint",
+      "refiningPrompt": "Afinant el prompt",
+      "polishing": "Polint el text",
+      "editing": "Editant text",
+      "completed": "Millorat",
+      "promptRefined": "Prompt afinat",
+      "edited": "Editat",
+      "originalKept": "Original conservat",
+      "originalUsed": "Original usat"
     }
   }
 }

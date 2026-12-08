@@ -96,10 +96,10 @@
       "cancel": "Отказ",
       "audioUnavailable": "Този запис не е наличен.",
       "leftCloudFailed": "Kalima опита да изпрати текста към {{provider}} за подреждане.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Подобрено",
+      "aiEnhancedBy": "Подобрено от {{provider}}",
+      "aiOriginalKept": "Запазен оригинал",
+      "aiOriginalUsed": "Използван оригинал"
     },
     "first": {
       "title": "Кажете първите си думи",

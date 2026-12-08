@@ -96,10 +96,10 @@
       "cancel": "Annullér",
       "audioUnavailable": "Denne optagelse er utilgængelig.",
       "leftCloudFailed": "Kalima forsøgte at sende teksten til {{provider}} til efterbehandling.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Forbedret",
+      "aiEnhancedBy": "Forbedret af {{provider}}",
+      "aiOriginalKept": "Original beholdt",
+      "aiOriginalUsed": "Original brugt"
     },
     "first": {
       "title": "Sig dine første ord",

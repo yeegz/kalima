@@ -96,10 +96,10 @@
       "cancel": "Mégse",
       "audioUnavailable": "Ez a felvétel nem érhető el.",
       "leftCloudFailed": "A Kalima megpróbálta elküldeni a szöveget a(z) {{provider}} szolgáltatónak rendezésre.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Javítva",
+      "aiEnhancedBy": "Javította: {{provider}}",
+      "aiOriginalKept": "Eredeti megtartva",
+      "aiOriginalUsed": "Eredeti használva"
     },
     "first": {
       "title": "Mondja ki az első szavait",

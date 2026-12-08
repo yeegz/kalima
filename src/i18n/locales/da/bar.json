@@ -7,15 +7,15 @@
       "switch": "Skift stil"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Transskriberer",
+      "refiningPrompt": "Forfiner prompt",
+      "polishing": "Finpudser tekst",
+      "editing": "Redigerer tekst",
+      "completed": "Forbedret",
+      "promptRefined": "Prompt forfinet",
+      "edited": "Redigeret",
+      "originalKept": "Original beholdt",
+      "originalUsed": "Original brugt"
     }
   }
 }

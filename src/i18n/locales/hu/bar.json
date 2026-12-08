@@ -7,15 +7,15 @@
       "switch": "Stílus váltása"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Átírás",
+      "refiningPrompt": "Prompt finomítása",
+      "polishing": "Szöveg csiszolása",
+      "editing": "Szöveg szerkesztése",
+      "completed": "Javítva",
+      "promptRefined": "Prompt finomítva",
+      "edited": "Szerkesztve",
+      "originalKept": "Eredeti megtartva",
+      "originalUsed": "Eredeti használva"
     }
   }
 }

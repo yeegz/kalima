@@ -7,15 +7,15 @@
       "switch": "Змінити стиль"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Розпізнавання",
+      "refiningPrompt": "Уточнення промпту",
+      "polishing": "Шліфування тексту",
+      "editing": "Редагування тексту",
+      "completed": "Покращено",
+      "promptRefined": "Промпт уточнено",
+      "edited": "Змінено",
+      "originalKept": "Оригінал збережено",
+      "originalUsed": "Використано оригінал"
     }
   }
 }

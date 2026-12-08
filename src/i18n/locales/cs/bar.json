@@ -7,15 +7,15 @@
       "switch": "Přepnout styl"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Přepisování",
+      "refiningPrompt": "Zpřesňování promptu",
+      "polishing": "Úprava textu",
+      "editing": "Úprava výběru",
+      "completed": "Vylepšeno",
+      "promptRefined": "Prompt zpřesněn",
+      "edited": "Upraveno",
+      "originalKept": "Originál zachován",
+      "originalUsed": "Použit originál"
     }
   }
 }

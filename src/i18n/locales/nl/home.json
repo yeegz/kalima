@@ -96,10 +96,10 @@
       "cancel": "Annuleren",
       "audioUnavailable": "Deze opname is niet beschikbaar.",
       "leftCloudFailed": "Kalima probeerde de tekst naar {{provider}} te sturen om op te schonen.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Verbeterd",
+      "aiEnhancedBy": "Verbeterd door {{provider}}",
+      "aiOriginalKept": "Origineel behouden",
+      "aiOriginalUsed": "Origineel gebruikt"
     },
     "first": {
       "title": "Zeg je eerste woorden",

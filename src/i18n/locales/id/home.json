@@ -96,10 +96,10 @@
       "cancel": "Batal",
       "audioUnavailable": "Rekaman ini tidak tersedia.",
       "leftCloudFailed": "Kalima mencoba mengirim teks ke {{provider}} untuk dirapikan.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Disempurnakan",
+      "aiEnhancedBy": "Disempurnakan oleh {{provider}}",
+      "aiOriginalKept": "Asli dipertahankan",
+      "aiOriginalUsed": "Asli digunakan"
     },
     "first": {
       "title": "Ucapkan kata pertama Anda",

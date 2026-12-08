@@ -7,15 +7,15 @@
       "switch": "Stili değiştir"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Yazıya dökülüyor",
+      "refiningPrompt": "İstem iyileştiriliyor",
+      "polishing": "Metin düzenleniyor",
+      "editing": "Metin değiştiriliyor",
+      "completed": "İyileştirildi",
+      "promptRefined": "İstem iyileştirildi",
+      "edited": "Düzenlendi",
+      "originalKept": "Orijinal korundu",
+      "originalUsed": "Orijinal kullanıldı"
     }
   }
 }

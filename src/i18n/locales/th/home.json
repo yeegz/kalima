@@ -96,10 +96,10 @@
       "cancel": "ยกเลิก",
       "audioUnavailable": "ไม่พบไฟล์เสียงที่บันทึกไว้นี้",
       "leftCloudFailed": "Kalima พยายามส่งข้อความไปยัง {{provider}} เพื่อเกลาข้อความ",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "ปรับปรุงแล้ว",
+      "aiEnhancedBy": "ปรับปรุงโดย {{provider}}",
+      "aiOriginalKept": "คงข้อความเดิม",
+      "aiOriginalUsed": "ใช้ข้อความเดิม"
     },
     "first": {
       "title": "พูดคำแรกของคุณ",

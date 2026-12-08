@@ -7,15 +7,15 @@
       "switch": "Ganti gaya"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Mentranskripsi",
+      "refiningPrompt": "Menyempurnakan prompt",
+      "polishing": "Merapikan teks",
+      "editing": "Mengedit teks",
+      "completed": "Disempurnakan",
+      "promptRefined": "Prompt disempurnakan",
+      "edited": "Diedit",
+      "originalKept": "Asli dipertahankan",
+      "originalUsed": "Asli digunakan"
     }
   }
 }

@@ -96,10 +96,10 @@
       "cancel": "Отмена",
       "audioUnavailable": "Эта запись недоступна.",
       "leftCloudFailed": "Kalima пыталась отправить текст в {{provider}} для обработки.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Улучшено",
+      "aiEnhancedBy": "Улучшено с {{provider}}",
+      "aiOriginalKept": "Оригинал сохранён",
+      "aiOriginalUsed": "Использован оригинал"
     },
     "first": {
       "title": "Произнесите первые слова",

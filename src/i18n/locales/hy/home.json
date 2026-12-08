@@ -96,10 +96,10 @@
       "cancel": "Չեղարկել",
       "audioUnavailable": "Այս ձայնագրությունը հասանելի չէ։",
       "leftCloudFailed": "Kalima-ն փորձեց ուղարկել տեքստը {{provider}}-ին՝ խմբագրելու համար։",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Բարելավված",
+      "aiEnhancedBy": "Բարելավված՝ {{provider}}",
+      "aiOriginalKept": "Բնօրինակը պահված է",
+      "aiOriginalUsed": "Օգտագործվեց բնօրինակը"
     },
     "first": {
       "title": "Ասեք ձեր առաջին բառերը",

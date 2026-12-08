@@ -96,10 +96,10 @@
       "cancel": "Скасувати",
       "audioUnavailable": "Цей запис недоступний.",
       "leftCloudFailed": "Kalima намагалася надіслати текст до {{provider}} для впорядкування.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Покращено",
+      "aiEnhancedBy": "Покращено за допомогою {{provider}}",
+      "aiOriginalKept": "Оригінал збережено",
+      "aiOriginalUsed": "Використано оригінал"
     },
     "first": {
       "title": "Промовте свої перші слова",

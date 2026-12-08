@@ -96,10 +96,10 @@
       "cancel": "Vazgeç",
       "audioUnavailable": "Bu kayıt kullanılamıyor.",
       "leftCloudFailed": "Kalima düzenleme için metni {{provider}} sağlayıcısına göndermeyi denedi.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "İyileştirildi",
+      "aiEnhancedBy": "{{provider}} ile iyileştirildi",
+      "aiOriginalKept": "Orijinal korundu",
+      "aiOriginalUsed": "Orijinal kullanıldı"
     },
     "first": {
       "title": "İlk sözcüklerinizi söyleyin",

@@ -7,15 +7,15 @@
       "switch": "Сменить стиль"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Распознавание",
+      "refiningPrompt": "Уточнение промпта",
+      "polishing": "Шлифовка текста",
+      "editing": "Редактирование",
+      "completed": "Улучшено",
+      "promptRefined": "Промпт уточнён",
+      "edited": "Изменено",
+      "originalKept": "Оригинал сохранён",
+      "originalUsed": "Использован оригинал"
     }
   }
 }

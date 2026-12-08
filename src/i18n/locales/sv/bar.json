@@ -7,15 +7,15 @@
       "switch": "Byt stil"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Transkriberar",
+      "refiningPrompt": "Förfinar prompt",
+      "polishing": "Finputsar text",
+      "editing": "Redigerar text",
+      "completed": "Förbättrad",
+      "promptRefined": "Prompt förfinad",
+      "edited": "Redigerad",
+      "originalKept": "Original behållet",
+      "originalUsed": "Original använt"
     }
   }
 }

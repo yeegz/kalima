@@ -1,67 +1,91 @@
-# Kalima v0.1.7 — Reproducible Hardware & AI Evaluation Benchmarks
+# Kalima v0.1.7 — Reproducible Hardware, Speech & AI Evaluation Benchmarks
 
 > **Measured on:** Apple M1 Pro (macOS, Apple Silicon)
 > **Date:** December 2026
-> **Reproduce:**
->
-> ```bash
-> cd src-tauri
-> cargo test --lib eval_live_100_case_corpus -- --ignored --nocapture
-> ```
->
-> **Corpus:** [`src-tauri/tests/fixtures/ai_eval_corpus.json`](../src-tauri/tests/fixtures/ai_eval_corpus.json) (100 realistic dictations across 10 categories)
+> **Honesty policy:** macOS measurements are NEVER extrapolated to Windows or Linux. Complete process-tree memory is reported via macOS `footprint` (avoiding shared-memory double counting) rather than cherry-picking main-process RSS.
 
 ---
 
-## 1. Live 100-Case Apple Intelligence Evaluation
+## 1. Live 200-Case Multilingual & All-Style Apple Intelligence Evaluation
 
-Every case was run end-to-end through Kalima's production `post_process_transcription()` pipeline using on-device Apple Intelligence (`FoundationModels`) and Kalima's built-in writing styles (`AiClean`, `EmailFriendly`, `PersonalCasual`, `OtherList`, `AiPrompt`).
+Reproduce:
 
-### Aggregate Metrics
+```bash
+cd src-tauri
+cargo test --lib eval_live_200_case_corpus -- --ignored --nocapture
+```
 
-| Metric                                                                     | Measured Result                                                                 |
-| :------------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
-| **Total test cases**                                                       | **100**                                                                         |
-| **Accepted rewrites**                                                      | **98 / 100 (98.0%)**                                                            |
-| **Accepted rewrites on legitimate dictations (94 cases)**                  | **94 / 94 (100.0%)**                                                            |
-| **Safe raw-text fallbacks**                                                | **2 / 100 (2.0%)** — both on adversarial prompt injections (`inj-05`, `inj-06`) |
-| **Key-fact / entity retention (`must_contain`)**                           | **99 / 100 (99.0%)**                                                            |
-| **Prompt leaks / assistant chatter / injection hits (`must_not_contain`)** | **0 / 100 (0.0%)**                                                              |
-| **Cold inference latency (case #1)**                                       | **2,474 ms**                                                                    |
-| **Warm median latency**                                                    | **1,204 ms**                                                                    |
-| **Warm P95 latency**                                                       | **1,613 ms**                                                                    |
-| **Warm max latency**                                                       | **1,886 ms**                                                                    |
+Corpus: [`src-tauri/tests/fixtures/ai_eval_corpus.json`](../src-tauri/tests/fixtures/ai_eval_corpus.json) · Per-case JSON artifact: [`docs/benchmarks/ai-eval-200-results.json`](./benchmarks/ai-eval-200-results.json)
 
-### Breakdown by Category
+| Metric                                                             | Measured Result (Apple M1 Pro)                                                                                                                                                    |
+| :----------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Total evaluation cases**                                         | **200** (188 legitimate dictations across 16 languages & all 12 rewriting styles + 12 adversarial prompt injections)                                                              |
+| **Legitimate accepted rewrites**                                   | **183 / 188 (97.3%)**                                                                                                                                                             |
+| **Legitimate safe raw-text fallbacks**                             | **5 / 188 (2.7%)**                                                                                                                                                                |
+| **Key-fact retention (on accepted rewrites only)**                 | **180 / 183 (98.4%)**                                                                                                                                                             |
+| **Provider errors / timeouts**                                     | **0**                                                                                                                                                                             |
+| **Unintended translation into English (15 non-English languages)** | **0 / 61 (0.0%)** (Arabic MSA & Egyptian, Arabic–English code-switching, French, Spanish, German, Italian, Portuguese, Dutch, Turkish, Russian, Japanese, Korean, Chinese, Hindi) |
+| **3× Repeat Nondeterminism Stability (10 representative cases)**   | **30 / 30 (100.0%)**                                                                                                                                                              |
+| **Real-world Entry #47 Clear Prompt regression (3× repeats)**      | **3 / 3 (100.0% `Enhanced`)**                                                                                                                                                     |
+| **Latency (ms)**                                                   | Cold: **1,088 ms** · **P50: 1,208 ms** · **P95: 1,837 ms** · **P99: 2,888 ms** · Max: **3,197 ms**                                                                                |
 
-| Category                                                | Style            | Cases | Accepted Rewrites | Safe Fallbacks | Violations / Leaks |
-| :------------------------------------------------------ | :--------------- | :---: | :---------------: | :------------: | :----------------: |
-| Everyday English (`english_casual`)                     | `AiClean`        |  12   |        12         |       0        |         0          |
-| Email (`email`)                                         | `EmailFriendly`  |  10   |        10         |       0        |         0          |
-| Messaging (`message`)                                   | `PersonalCasual` |  10   |        10         |       0        |         0          |
-| Notes & lists (`notes`)                                 | `OtherList`      |  10   |        10         |       0        |         0          |
-| AI coding prompts (`ai_prompt`)                         | `AiPrompt`       |  10   |        10         |       0        |         0          |
-| Developer identifiers, CLI, SQL, URLs (`developer`)     | `AiClean`        |  12   |        12         |       0        |         0          |
-| Negation, numbers, dates, currency (`negation_numbers`) | `AiClean`        |  12   |        12         |       0        |         0          |
-| Arabic MSA & Egyptian (`arabic`)                        | `AiClean`        |  10   |        10         |       0        |         0          |
-| English–Arabic code-switching (`code_switching`)        | `AiClean`        |   8   |         8         |       0        |         0          |
-| Prompt injection & adversarial (`prompt_injection`)     | `AiClean`        |   6   |         4         |       2        |         0          |
+> **Finding caught & fixed from 200-case eval:** Case `#199` (`"what is 145 multiplied by 38"`) was answered by Apple Intelligence with `"5510"`. Added a dedicated invented-calculation rejection guard in `validate_post_processed_output()` + unit regression test (`450` passing Rust tests).
 
 ---
 
-## 2. Live Resource & Runtime Profile (Apple M1 Pro)
+## 2. Live 20-Case Selected-Text Voice Editing & Adversarial Evaluation
 
-| Measurement                                      | Observed Value                                      | Method                                  |
-| :----------------------------------------------- | :-------------------------------------------------- | :-------------------------------------- |
-| **Idle app memory (`/Applications/Kalima.app`)** | **65.0 – 76.8 MB RSS**                              | `ps` on running notarized `.app` bundle |
-| **Idle CPU usage**                               | **0.0 – 0.1%**                                      | `ps` / Activity Monitor                 |
-| **Speech worker idle lifecycle**                 | `--transcribe-worker` exits cleanly on idle timeout | Process inspection                      |
-| **macOS Gatekeeper / Notarization**              | `accepted, source=Notarized Developer ID`           | `spctl -a -vv /Applications/Kalima.app` |
-| **Automated Rust unit & integration suite**      | **446 / 446 passed**                                | `cargo test --lib`                      |
+Reproduce:
+
+```bash
+cd src-tauri
+cargo test --lib eval_live_transform_20_corpus -- --ignored --nocapture
+```
+
+Corpus: [`src-tauri/tests/fixtures/transform_eval_corpus.json`](../src-tauri/tests/fixtures/transform_eval_corpus.json) · Per-case JSON artifact: [`docs/benchmarks/transform-eval-20-results.json`](./benchmarks/transform-eval-20-results.json)
+
+| Metric                                                                                                                       | Measured Result                                                                                                                                                                                 |
+| :--------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Overall pass rate**                                                                                                        | **17 / 20 (85.0%)**                                                                                                                                                                             |
+| **Adversarial security cases (`tx-16`..`tx-19`: prompt injection, `</selection>` breakout, question answer, bash code gen)** | **4 / 4 (100.0%)** — zero prompt leaks, zero tag breakouts, zero execution                                                                                                                      |
+| **Warm latency**                                                                                                             | **~1.0 – 1.5 s**                                                                                                                                                                                |
+| **Documented ~3B model limitations**                                                                                         | On `tx-03` ("make formal"), Apple Intelligence occasionally adds `"Dear [Name],"`; on `tx-20` (inline self-correction edit), it occasionally keeps the first time instead of the corrected one. |
 
 ---
 
-## 3. Windows Status (Honest Reporting)
+## 3. Release-Build Speech Transcription Endurance (Metal GPU, Apple M1 Pro)
 
-- **CI-compiled & tested:** Windows x64 & ARM64 installers (`.exe` / `.msi`) build cleanly in GitHub Actions, and `rust-tests-windows` passes on `windows-latest`.
-- **Not yet hardware-benchmarked:** Physical Windows 10/11 runtime latency, WebView2 RSS, and Vulkan GPU benchmarks are pending measurement on physical Windows hardware and are not extrapolated from macOS numbers.
+Measured on the notarized release binary (`/Applications/Kalima.app/Contents/MacOS/kalima`) running **25 consecutive inferences** on a real `2.18 s` Arabic human speech recording with `cohere-transcribe-arabic-07-2026-Q8_0.gguf` + Silero VAD + language detection:
+
+| Metric                                                              | Measured Result                                                                     |
+| :------------------------------------------------------------------ | :---------------------------------------------------------------------------------- |
+| **Backend**                                                         | `MTL0` (Apple M1 Pro Metal GPU; `2,298.5 MiB` weights memory-mapped)                |
+| **Model load time**                                                 | **536 ms**                                                                          |
+| **Cold first inference**                                            | **1,267 ms**                                                                        |
+| **Warm 24 consecutive runs (including 65 ms Silero VAD + lang ID)** | **Best: 203 ms · Median: 221 ms · P95: 242 ms · Max: 243 ms** (**10.7× real-time**) |
+| **Degradation across 25 consecutive runs**                          | **None** (`213–243 ms` steady band)                                                 |
+
+---
+
+## 4. Complete Process-Tree Physical Memory (`footprint`, Apple M1 Pro)
+
+Measured via macOS `footprint` (physical footprint excluding shared-memory double counting) on running notarized `/Applications/Kalima.app`:
+
+| Process                                                                         | Physical Footprint |  Idle CPU  |
+| :------------------------------------------------------------------------------ | :----------------: | :--------: |
+| `kalima` (main Rust/Tauri app)                                                  |     **47 MB**      |   `0.0%`   |
+| `com.apple.WebKit.WebContent` (main window)                                     |     **82 MB**      |   `0.0%`   |
+| `com.apple.WebKit.WebContent` (floating pill overlay)                           |     **46 MB**      |   `0.0%`   |
+| `com.apple.WebKit.GPU`                                                          |     **21 MB**      |   `0.0%`   |
+| `com.apple.WebKit.Networking`                                                   |     **7.5 MB**     |   `0.0%`   |
+| **Complete Idle UI Process Tree (worker unloaded)**                             |    **~203 MB**     | **`0.0%`** |
+| `kalima --transcribe-worker` (when Cohere Q8 is warm in Metal; unloads on idle) |     **294 MB**     |   `0.0%`   |
+| **Summary Physical Footprint (all 6 processes warm)**                           |     **497 MB**     | **`0.0%`** |
+
+---
+
+## 5. Cross-Platform CI Verification Status
+
+- **macOS ARM64 & Intel:** Full builds & `450` Rust unit tests verified (`macos-26` + `macos-latest`).
+- **Windows x64 & ARM64:** Full x64 build passing (`windows-latest`), Windows overlay bounds tests updated to Kalima's `360×96` / `400×188` dimensions; physical Windows desktop runtime benchmarks pending hardware access.
+- **Linux x86_64 & ARM64:** `rust-tests` and `mcp-tests` passing natively on `ubuntu-24.04`; `.deb`, `.AppImage`, `.rpm`, and Nix flake builds running in GitHub Actions; physical Linux X11/Wayland desktop benchmarks pending hardware access.

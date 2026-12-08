@@ -96,10 +96,10 @@
       "cancel": "रद्द गर्नुहोस्",
       "audioUnavailable": "यो रेकर्डिङ उपलब्ध छैन।",
       "leftCloudFailed": "Kalima ले मिलाउनका लागि टेक्स्ट {{provider}} मा पठाउने प्रयास गर्‍यो।",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "सुधारियो",
+      "aiEnhancedBy": "{{provider}} द्वारा सुधारियो",
+      "aiOriginalKept": "मूल पाठ राखियो",
+      "aiOriginalUsed": "मूल पाठ प्रयोग भयो"
     },
     "first": {
       "title": "आफ्ना पहिला शब्द बोल्नुहोस्",

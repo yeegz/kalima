@@ -7,15 +7,15 @@
       "switch": "Stijl wisselen"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Transcriberen",
+      "refiningPrompt": "Prompt verfijnen",
+      "polishing": "Tekst bijschaven",
+      "editing": "Tekst bewerken",
+      "completed": "Verbeterd",
+      "promptRefined": "Prompt verfijnd",
+      "edited": "Bewerkt",
+      "originalKept": "Origineel behouden",
+      "originalUsed": "Origineel gebruikt"
     }
   }
 }

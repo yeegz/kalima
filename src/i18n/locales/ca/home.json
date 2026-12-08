@@ -96,10 +96,10 @@
       "cancel": "Cancel·la",
       "audioUnavailable": "Aquesta gravació no està disponible.",
       "leftCloudFailed": "Kalima ha intentat enviar el text a {{provider}} per polir-lo.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Millorat",
+      "aiEnhancedBy": "Millorat per {{provider}}",
+      "aiOriginalKept": "Original conservat",
+      "aiOriginalUsed": "Original usat"
     },
     "first": {
       "title": "Digues les teves primeres paraules",

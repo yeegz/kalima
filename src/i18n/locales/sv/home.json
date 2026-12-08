@@ -96,10 +96,10 @@
       "cancel": "Avbryt",
       "audioUnavailable": "Den här inspelningen är inte tillgänglig.",
       "leftCloudFailed": "Kalima försökte skicka texten till {{provider}} för uppstädning.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Förbättrad",
+      "aiEnhancedBy": "Förbättrad av {{provider}}",
+      "aiOriginalKept": "Original behållet",
+      "aiOriginalUsed": "Original använt"
     },
     "first": {
       "title": "Säg dina första ord",

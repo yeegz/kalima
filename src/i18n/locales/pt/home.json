@@ -96,10 +96,10 @@
       "cancel": "Cancelar",
       "audioUnavailable": "Esta gravação está indisponível.",
       "leftCloudFailed": "O Kalima tentou enviar o texto para {{provider}} para organização.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Aprimorado",
+      "aiEnhancedBy": "Aprimorado por {{provider}}",
+      "aiOriginalKept": "Original mantido",
+      "aiOriginalUsed": "Original usado"
     },
     "first": {
       "title": "Diga suas primeiras palavras",

@@ -7,15 +7,15 @@
       "switch": "Đổi phong cách"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Đang chép lời",
+      "refiningPrompt": "Đang tinh chỉnh prompt",
+      "polishing": "Đang trau chuốt",
+      "editing": "Đang chỉnh sửa",
+      "completed": "Đã cải thiện",
+      "promptRefined": "Đã tinh chỉnh prompt",
+      "edited": "Đã sửa",
+      "originalKept": "Giữ nguyên bản gốc",
+      "originalUsed": "Dùng bản gốc"
     }
   }
 }

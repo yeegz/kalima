@@ -96,10 +96,10 @@
       "cancel": "Hủy",
       "audioUnavailable": "Bản ghi này không khả dụng.",
       "leftCloudFailed": "Kalima đã thử gửi văn bản tới {{provider}} để trau chuốt.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "Đã cải thiện",
+      "aiEnhancedBy": "Cải thiện bởi {{provider}}",
+      "aiOriginalKept": "Giữ nguyên bản gốc",
+      "aiOriginalUsed": "Dùng bản gốc"
     },
     "first": {
       "title": "Nói những từ đầu tiên của bạn",

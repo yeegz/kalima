@@ -7,15 +7,15 @@
       "switch": "החלפת סגנון"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "מתמלל",
+      "refiningPrompt": "משפר פרומפט",
+      "polishing": "מלטש טקסט",
+      "editing": "עורך טקסט",
+      "completed": "שופר",
+      "promptRefined": "הפרומפט שופר",
+      "edited": "נערך",
+      "originalKept": "המקור נשמר",
+      "originalUsed": "נעשה שימוש במקור"
     }
   }
 }

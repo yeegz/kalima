@@ -96,10 +96,10 @@
       "cancel": "ביטול",
       "audioUnavailable": "הקלטה זו אינה זמינה.",
       "leftCloudFailed": "Kalima ניסה לשלוח את הטקסט אל {{provider}} לסידור.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiEnhanced": "שופר",
+      "aiEnhancedBy": "שופר על ידי {{provider}}",
+      "aiOriginalKept": "המקור נשמר",
+      "aiOriginalUsed": "נעשה שימוש במקור"
     },
     "first": {
       "title": "אמרו את המילים הראשונות",

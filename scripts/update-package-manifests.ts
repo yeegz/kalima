@@ -27,12 +27,34 @@ async function sha256Of(filename: string): Promise<string> {
   return createHash("sha256").update(buf).digest("hex");
 }
 
+async function optionalSha256Of(filename: string): Promise<string | null> {
+  const url = `${base}/${filename}`;
+  const res = await fetch(url, { redirect: "follow" });
+  if (!res.ok) return null;
+  const buf = Buffer.from(await res.arrayBuffer());
+  return createHash("sha256").update(buf).digest("hex");
+}
+
 const [armDmg, x64Dmg, x64Exe, armExe] = await Promise.all([
   sha256Of(`Kalima_${version}_aarch64.dmg`),
   sha256Of(`Kalima_${version}_x64.dmg`),
   sha256Of(`Kalima_${version}_x64-setup.exe`),
   sha256Of(`Kalima_${version}_arm64-setup.exe`),
 ]);
+
+const linuxCandidates = [
+  `Kalima_${version}_amd64.AppImage`,
+  `Kalima_${version}_amd64.deb`,
+  `Kalima-${version}-1.x86_64.rpm`,
+  `Kalima_${version}_aarch64.AppImage`,
+  `Kalima_${version}_arm64.deb`,
+  `Kalima-${version}-1.aarch64.rpm`,
+];
+const linuxHashes: Record<string, string> = {};
+for (const file of linuxCandidates) {
+  const h = await optionalSha256Of(file);
+  if (h) linuxHashes[file] = h;
+}
 
 const caskPath = "packaging/homebrew/Casks/kalima.rb";
 let cask = readFileSync(caskPath, "utf8");
@@ -75,5 +97,16 @@ ManifestVersion: 1.6.0
 `;
 writeFileSync(installerPath, installer);
 
-console.log(`Updated Homebrew Cask and WinGet manifests for v${version}`);
-console.log({ armDmg, x64Dmg, x64Exe, armExe });
+const checksumLines = [
+  `${armDmg}  Kalima_${version}_aarch64.dmg`,
+  `${x64Dmg}  Kalima_${version}_x64.dmg`,
+  `${x64Exe}  Kalima_${version}_x64-setup.exe`,
+  `${armExe}  Kalima_${version}_arm64-setup.exe`,
+  ...Object.entries(linuxHashes).map(([f, h]) => `${h}  ${f}`),
+];
+writeFileSync("packaging/SHA256SUMS.txt", checksumLines.join("\n") + "\n");
+
+console.log(
+  `Updated Homebrew Cask, WinGet manifests, and SHA256SUMS.txt for v${version}`,
+);
+console.log({ armDmg, x64Dmg, x64Exe, armExe, linuxHashes });

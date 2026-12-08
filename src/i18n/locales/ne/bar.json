@@ -7,15 +7,15 @@
       "switch": "शैली बदल्नुहोस्"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "ट्रान्सक्राइब हुँदैछ",
+      "refiningPrompt": "प्रम्प्ट परिष्कृत गर्दै",
+      "polishing": "पाठ परिमार्जन गर्दै",
+      "editing": "पाठ सम्पादन गर्दै",
+      "completed": "सुधारियो",
+      "promptRefined": "प्रम्प्ट सुधारियो",
+      "edited": "सम्पादित",
+      "originalKept": "मूल पाठ राखियो",
+      "originalUsed": "मूल पाठ प्रयोग भयो"
     }
   }
 }

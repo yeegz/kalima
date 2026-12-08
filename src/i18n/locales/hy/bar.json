@@ -7,15 +7,15 @@
       "switch": "Փոխել ոճը"
     },
     "enhance": {
-      "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
-      "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "transcribing": "Վերծանում",
+      "refiningPrompt": "Հարցման հստակեցում",
+      "polishing": "Տեքստի հղկում",
+      "editing": "Տեքստի խմբագրում",
+      "completed": "Բարելավված",
+      "promptRefined": "Հարցումը հստակեցվեց",
+      "edited": "Խմբագրված",
+      "originalKept": "Բնօրինակը պահված է",
+      "originalUsed": "Օգտագործվեց բնօրինակը"
     }
   }
 }
