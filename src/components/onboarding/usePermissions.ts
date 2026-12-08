@@ -220,6 +220,7 @@ export const usePermissions = (preview: boolean): Permissions => {
     if (preview) return;
     try {
       await requestAccessibilityPermission();
+      await commands.openAccessibilityPrivacySettings().catch(() => {});
       setAccessibility("waiting");
       startPolling();
     } catch (error) {
