@@ -3,6 +3,7 @@
  */
 
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import i18next from "i18next";
 
 export type OSType = "macos" | "windows" | "linux" | "unknown";
 
@@ -201,17 +202,27 @@ const capitalizeKey = (key: string): string => {
 const formatKeyPart = (part: string): string => {
   const trimmed = part.trim();
   if (!trimmed) return "";
+  const { key, side } = splitSide(trimmed);
+  return withSide(capitalizeKey(key), side);
+};
 
-  if (trimmed.endsWith("_left")) {
-    const name = trimmed.slice(0, -5);
-    return `Left ${capitalizeKey(name)}`;
-  }
-  if (trimmed.endsWith("_right")) {
-    const name = trimmed.slice(0, -6);
-    return `Right ${capitalizeKey(name)}`;
-  }
+/** "command_right" → { key: "command", side: "right" }. */
+const splitSide = (
+  part: string,
+): { key: string; side: "left" | "right" | null } => {
+  const m = part.match(/^(.*)_(left|right)$/);
+  return m
+    ? { key: m[1], side: m[2] as "left" | "right" }
+    : { key: part, side: null };
+};
 
-  return capitalizeKey(trimmed);
+/** "⌘" + "right" → "Right ⌘" (in the interface language). */
+const withSide = (label: string, side: "left" | "right" | null): string => {
+  if (!side) return label;
+  if (i18next.isInitialized && i18next.exists(`keys.${side}`)) {
+    return i18next.t(`keys.${side}`, { key: label });
+  }
+  return `${side === "left" ? "Left" : "Right"} ${label}`;
 };
 
 /**
@@ -264,9 +275,13 @@ export const bindingKeys = (binding: string | null | undefined): string[] =>
 
 /** Only modifiers are held so far: the binding still needs a key. */
 export const isOnlyModifiers = (keys: string[]): boolean =>
-  keys.length > 0 && keys.every((k) => MODIFIERS.includes(k.toLowerCase()));
+  keys.length > 0 &&
+  keys.every((k) =>
+    MODIFIERS.includes(k.toLowerCase().replace(/_(left|right)$/, "")),
+  );
 
-// Labels as printed on the keys; a key's side (option_left) isn't printed.
+// Labels as printed on the keys. A side-specific key (command_right) says
+// which side, so Right ⌘ and Left ⌘ can be told apart.
 const MAC_KEYCAPS: Record<string, string> = {
   option: "⌥",
   alt: "⌥",
@@ -296,9 +311,9 @@ export const keycapLabels = (binding: string, osType: OSType): string[] =>
     .map((part) => part.trim())
     .filter(Boolean)
     .map((part) => {
-      const key = part.replace(/_(left|right)$/, "");
+      const { key, side } = splitSide(part);
       const glyphs = osType === "macos" ? MAC_KEYCAPS : PC_KEYCAPS;
-      return glyphs[key] ?? capitalizeKey(key);
+      return withSide(glyphs[key] ?? capitalizeKey(key), side);
     });
 
 /** "⌥ Space" on macOS, "Alt + Space" elsewhere. */

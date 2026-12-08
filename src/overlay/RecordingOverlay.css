@@ -72,18 +72,19 @@
   padding: 12px 10px 10px;
 }
 
-/* The bar keeps one 28px slot so the chips never jump as it grows. */
+/* The bar keeps one slot (its largest size) so the chips never jump as it
+   grows. */
 .kp-bar {
   display: grid;
   place-items: center;
-  height: 28px;
+  height: 36px;
   flex: none;
 }
 
 /* Kept on screen: the docked handle is a button (hover grows it, click
    starts hands-free). Wide enough to hover easily. */
 .kp-handle {
-  min-width: 96px;
+  min-width: 128px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -264,10 +265,10 @@
 .kp-notice {
   display: flex;
   align-items: center;
-  gap: 7px;
-  height: 28px;
-  max-width: 280px;
-  padding: 0 13px;
+  gap: 8px;
+  height: 34px;
+  max-width: 320px;
+  padding: 0 15px;
   flex: none;
   border: 0;
   border-radius: 999px;
@@ -279,7 +280,7 @@
     0 8px 22px rgba(0, 0, 0, 0.18);
   color: var(--kp-ink);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   animation: kp-drop 160ms cubic-bezier(0.2, 0.8, 0.2, 1);

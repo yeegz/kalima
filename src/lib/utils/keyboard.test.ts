@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { formatKeyCombination, getKeyName } from "./keyboard";
+import {
+  formatKeyCombination,
+  getKeyName,
+  isOnlyModifiers,
+  keycapLabel,
+  keycapLabels,
+} from "./keyboard";
 
 const keyboardEvent = (value: { code?: string; key?: string }): KeyboardEvent =>
   value as KeyboardEvent;
@@ -23,5 +29,27 @@ assert.equal(
   getKeyName(keyboardEvent({ code: "AudioVolumeUp" })),
   "audiovolumeup",
 );
+
+// Left and right modifiers can be told apart.
+assert.deepEqual(keycapLabels("command_right", "macos"), ["Right ⌘"]);
+assert.deepEqual(keycapLabels("command_left", "macos"), ["Left ⌘"]);
+assert.deepEqual(keycapLabels("command_left+space", "macos"), [
+  "Left ⌘",
+  "Space",
+]);
+assert.deepEqual(keycapLabels("command", "macos"), ["⌘"]);
+assert.deepEqual(keycapLabels("command+space", "macos"), ["⌘", "Space"]);
+assert.deepEqual(keycapLabels("option_right+space", "macos"), [
+  "Right ⌥",
+  "Space",
+]);
+assert.equal(keycapLabel("command_right", "macos"), "Right ⌘");
+assert.equal(keycapLabel("command_left", "windows"), "Left ⊞");
+assert.equal(
+  formatKeyCombination("option_left+shift", "macos"),
+  "Left Option + Shift",
+);
+assert.equal(isOnlyModifiers(["command_right"]), true);
+assert.equal(isOnlyModifiers(["command_left", "space"]), false);
 
 console.log("keyboard: all assertions passed");
