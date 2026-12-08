@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { type, version as osVersion } from "@tauri-apps/plugin-os";
-import { check } from "@tauri-apps/plugin-updater";
+import { check, type Update } from "@tauri-apps/plugin-updater";
+import { installAppUpdate } from "@/hooks/useAutoUpdater";
 import {
   commands,
   type ModelUnloadTimeout,
@@ -68,7 +69,7 @@ const isLocal = (baseUrl: string | undefined) =>
 /** Opens the issue form with the macOS and Kalima versions filled in. */
 const reportProblem = async () => {
   const app = await getVersion().catch(() => "");
-  const body = `\n\n---\nKalima ${app}\nmacOS ${osVersion()}`;
+  const body = `\n\n---\nKalima ${app}\n${type()} ${osVersion()}`;
   await openUrl(`${KALIMA_REPO}/issues/new?body=${encodeURIComponent(body)}`);
 };
 
@@ -99,6 +100,7 @@ export const useSettingsGroups = (extra: {
   const [dataDir, setDataDir] = useState("");
   const [appVersion, setAppVersion] = useState("");
   const [updateLine, setUpdateLine] = useState<string | null>(null);
+  const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
@@ -702,9 +704,23 @@ export const useSettingsGroups = (extra: {
       setUpdateLine(t("kalimaSettings.rows.updatesNow.detail"));
       return;
     }
+    if (pendingUpdate) {
+      setChecking(true);
+      try {
+        await installAppUpdate(pendingUpdate, (pct) =>
+          setUpdateLine(t("footer.downloadingUpdate", { progress: pct })),
+        );
+      } catch {
+        setUpdateLine(t("kalimaSettings.about.checkFailed"));
+      } finally {
+        setChecking(false);
+      }
+      return;
+    }
     setChecking(true);
     try {
       const update = await check();
+      setPendingUpdate(update ?? null);
       setUpdateLine(
         update
           ? t("kalimaSettings.about.available", { version: update.version })
@@ -733,7 +749,11 @@ export const useSettingsGroups = (extra: {
       control: (
         <ButtonAction
           icon="retry"
-          label={t("kalimaSettings.about.checkNow")}
+          label={
+            pendingUpdate
+              ? t("footer.updateAvailableShort")
+              : t("kalimaSettings.about.checkNow")
+          }
           onClick={checkNow}
           disabled={checking}
         />

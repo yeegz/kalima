@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
+import { useAutoUpdater } from "@/hooks/useAutoUpdater";
 import { getLanguageDirection } from "@/lib/utils/rtl";
 import SecureInputWarning from "@/components/SecureInputWarning";
 import type { OnboardingStep } from "@/components/onboarding/onboardingStore";
@@ -45,6 +46,7 @@ export const MainWindow: React.FC<{
   const [route, setRoute] = useState<Route>({ kind: "page", page: "home" });
   const [query, setQuery] = useState("");
   useAppWindowFrame();
+  useAutoUpdater();
 
   useEffect(() => {
     if (routeRequest) setRoute(routeRequest);

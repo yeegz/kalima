@@ -1701,7 +1701,7 @@ fn self_update_possible() -> bool {
 /// `tauri.conf.json` still carries Handy's public key, which cannot verify a
 /// Kalima build, so checks stay off until Kalima's own key and release feed
 /// exist. Flip this when `plugins.updater.pubkey` is Kalima's.
-const KALIMA_UPDATE_FEED_READY: bool = false;
+const KALIMA_UPDATE_FEED_READY: bool = true;
 
 /// Update checks are forced off (without touching the persisted setting) when
 /// `HANDY_DISABLE_UPDATER` is set — e.g. by the Nix package, since self-update
