@@ -8,7 +8,7 @@ import {
   Toast,
 } from "@raycast/api";
 import { useEffect, useState } from "react";
-import { parseJsonOutput, runKalima } from "./kalima";
+import { parseJsonOutput, runKalimaWithStdin } from "./kalima";
 
 interface TransformResponse {
   instruction: string;
@@ -52,8 +52,9 @@ export default function TransformSelectionCommand() {
 
     setLoading(true);
     try {
-      const raw = await runKalima(
-        ["--transform-selection", inst, "--selection", sel, "--json"],
+      const raw = await runKalimaWithStdin(
+        ["--transform-stdin", "--json"],
+        JSON.stringify({ instruction: inst, selection: sel }),
         45_000,
       );
       const parsed = parseJsonOutput<TransformResponse>(raw);

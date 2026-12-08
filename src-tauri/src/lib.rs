@@ -718,24 +718,93 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
                 println!("  - {} => {}", sn.said, sn.written);
             }
         }
-        if !args.list_models && args.transform_selection.is_none() && args.transcribe_file.is_none()
+        if !args.list_models
+            && !args.transform_stdin
+            && args.transform_selection.is_none()
+            && args.transcribe_file.is_none()
         {
             return 0;
         }
     }
 
-    // --transform-selection <INSTRUCTION> --selection <TEXT>: explicitly
-    // transform selected text without affecting ordinary dictation.
-    if let Some(ref instruction) = args.transform_selection {
-        let Some(ref selection) = args.selection else {
-            eprintln!("error: --transform-selection requires --selection <TEXT>");
-            return 2;
+    // --transform-stdin or --transform-selection [--selection-stdin | --selection <TEXT>]:
+    // explicitly transform selected text without affecting ordinary dictation.
+    if args.transform_stdin || args.transform_selection.is_some() {
+        use std::io::Read;
+        const MAX_STDIN_BYTES: usize = 65_536;
+
+        let (instruction, selection) = if args.transform_stdin {
+            let mut buf = Vec::new();
+            if let Err(e) = std::io::stdin()
+                .take((MAX_STDIN_BYTES + 1) as u64)
+                .read_to_end(&mut buf)
+            {
+                eprintln!("error: failed to read stdin: {}", e);
+                return 2;
+            }
+            if buf.len() > MAX_STDIN_BYTES {
+                eprintln!(
+                    "error: stdin payload exceeds {} bytes limit",
+                    MAX_STDIN_BYTES
+                );
+                return 2;
+            }
+            #[derive(serde::Deserialize)]
+            struct TransformStdinPayload {
+                instruction: String,
+                selection: String,
+            }
+            match serde_json::from_slice::<TransformStdinPayload>(&buf) {
+                Ok(p) => (p.instruction, p.selection),
+                Err(e) => {
+                    eprintln!(
+                        "error: --transform-stdin expects JSON {{\"instruction\":\"...\",\"selection\":\"...\"}}: {}",
+                        e
+                    );
+                    return 2;
+                }
+            }
+        } else {
+            let instruction = args.transform_selection.clone().unwrap_or_default();
+            let selection = if args.selection_stdin {
+                let mut buf = Vec::new();
+                if let Err(e) = std::io::stdin()
+                    .take((MAX_STDIN_BYTES + 1) as u64)
+                    .read_to_end(&mut buf)
+                {
+                    eprintln!("error: failed to read selection from stdin: {}", e);
+                    return 2;
+                }
+                if buf.len() > MAX_STDIN_BYTES {
+                    eprintln!(
+                        "error: selection stdin exceeds {} bytes limit",
+                        MAX_STDIN_BYTES
+                    );
+                    return 2;
+                }
+                match String::from_utf8(buf) {
+                    Ok(s) => s,
+                    Err(_) => {
+                        eprintln!("error: selection stdin is not valid UTF-8");
+                        return 2;
+                    }
+                }
+            } else if let Some(ref s) = args.selection {
+                s.clone()
+            } else {
+                eprintln!(
+                    "error: --transform-selection requires --selection-stdin or --selection <TEXT>"
+                );
+                return 2;
+            };
+            (instruction, selection)
         };
+
         let s = settings::get_settings(app);
         match tauri::async_runtime::block_on(actions::transform_selected_text(
             &s,
-            instruction,
-            selection,
+            &instruction,
+            &selection,
         )) {
             Ok(transformed) => {
                 if args.json {
@@ -1154,7 +1223,8 @@ pub fn run(cli_args: CliArgs) {
         || cli_args.status
         || cli_args.history.is_some()
         || cli_args.dictionary
-        || cli_args.transform_selection.is_some();
+        || cli_args.transform_selection.is_some()
+        || cli_args.transform_stdin;
 
     #[allow(unused_mut)]
     let mut builder = tauri::Builder::default()
