@@ -39,6 +39,8 @@ python3 docs/design-drafts/render-preview.py main /tmp/kalima-main-window.html
 
 Append `?dark` to either preview URL for the dark theme. The onboarding preview also accepts `?fail-download` to exercise the retry state. The component markup, styles and scripts are mirrored in the sibling `app_*` and `onb_*` files. The preview generator reads the canvas files directly.
 
+**v0.1.8 (9 Dec 2026):** a livelier bar (voice ripple, instant stop, blue working crest, done check, "Can't hear you"), emails laid out in code with the speaker's own greeting and sign-off, real subjects, a cleaner Clear prompt, language lines for every script, a stricter AI safety net with a guided second try, and a re-decode for look-alike languages. What changed and the measured numbers: [V018-NOTES.md](V018-NOTES.md).
+
 **v0.1.3 release (8 Dec 2026):**
 
 - Left/Right modifier keycaps (`Right ⌘` / `Left ⌘`) and hold-only Right ⌘ tap guard (< 250 ms dropped).
