@@ -9,13 +9,23 @@
     "enhance": {
       "transcribing": "받아쓰는 중",
       "refiningPrompt": "프롬프트 다듬는 중",
-      "polishing": "문장 다듬는 중",
+      "polishing": "정리하는 중",
       "editing": "텍스트 편집 중",
-      "completed": "개선 완료",
-      "promptRefined": "프롬프트 개선됨",
+      "completed": "정리 완료",
+      "promptRefined": "프롬프트 준비됨",
       "edited": "편집 완료",
-      "originalKept": "원문 유지",
-      "originalUsed": "원문 사용"
+      "originalKept": "고칠 것이 없어요",
+      "originalUsed": "말한 그대로 붙여넣음",
+      "email": "이메일 작성 중",
+      "subject": "제목 작성 중",
+      "message": "메시지 다듬는 중",
+      "notes": "메모 작성 중",
+      "emailReady": "이메일 준비됨",
+      "subjectReady": "제목 준비됨"
+    },
+    "quiet": "목소리가 들리지 않아요",
+    "context": {
+      "subject": "제목 줄"
     }
   }
 }

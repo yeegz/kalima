@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Розпізнавання",
-      "refiningPrompt": "Уточнення промпту",
-      "polishing": "Шліфування тексту",
-      "editing": "Редагування тексту",
-      "completed": "Покращено",
-      "promptRefined": "Промпт уточнено",
+      "refiningPrompt": "Формую промпт",
+      "polishing": "Упорядковую",
+      "editing": "Редагую текст",
+      "completed": "Упорядковано",
+      "promptRefined": "Промпт готовий",
       "edited": "Змінено",
-      "originalKept": "Оригінал збережено",
-      "originalUsed": "Використано оригінал"
+      "originalKept": "Нічого виправляти",
+      "originalUsed": "Вставлено як сказано",
+      "email": "Пишу лист",
+      "subject": "Пишу тему",
+      "message": "Шліфую повідомлення",
+      "notes": "Роблю нотатки",
+      "emailReady": "Лист готовий",
+      "subjectReady": "Тема готова"
+    },
+    "quiet": "Не чую вас",
+    "context": {
+      "subject": "Рядок теми"
     }
   }
 }

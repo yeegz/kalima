@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "กำลังถอดเสียง",
-      "refiningPrompt": "กำลังปรับแต่งพรอมต์",
-      "polishing": "กำลังเกลาข้อความ",
+      "refiningPrompt": "กำลังเรียบเรียงพรอมต์",
+      "polishing": "กำลังจัดให้เรียบร้อย",
       "editing": "กำลังแก้ไขข้อความ",
-      "completed": "ปรับปรุงแล้ว",
-      "promptRefined": "ปรับพรอมต์แล้ว",
+      "completed": "เรียบร้อยแล้ว",
+      "promptRefined": "พรอมต์พร้อมแล้ว",
       "edited": "แก้ไขแล้ว",
-      "originalKept": "คงข้อความเดิม",
-      "originalUsed": "ใช้ข้อความเดิม"
+      "originalKept": "ไม่มีอะไรต้องแก้",
+      "originalUsed": "วางตามที่พูด",
+      "email": "กำลังเขียนอีเมล",
+      "subject": "กำลังเขียนหัวเรื่อง",
+      "message": "กำลังขัดเกลาข้อความ",
+      "notes": "กำลังจดโน้ต",
+      "emailReady": "อีเมลพร้อมแล้ว",
+      "subjectReady": "หัวเรื่องพร้อมแล้ว"
+    },
+    "quiet": "ไม่ได้ยินเสียงคุณ",
+    "context": {
+      "subject": "บรรทัดหัวเรื่อง"
     }
   }
 }

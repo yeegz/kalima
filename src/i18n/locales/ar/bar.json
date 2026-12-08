@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "جارٍ التفريغ",
-      "refiningPrompt": "تحسين البرومبت",
-      "polishing": "تهذيب النص",
+      "refiningPrompt": "صياغة البرومبت",
+      "polishing": "ترتيب النص",
       "editing": "تعديل النص",
-      "completed": "تم التحسين",
-      "promptRefined": "تم تحسين البرومبت",
+      "completed": "تم الترتيب",
+      "promptRefined": "البرومبت جاهز",
       "edited": "تم التعديل",
-      "originalKept": "أُبقي النص الأصلي",
-      "originalUsed": "استُخدم النص الأصلي"
+      "originalKept": "لا شيء يحتاج تعديلًا",
+      "originalUsed": "لُصق كما قيل",
+      "email": "كتابة البريد",
+      "subject": "كتابة الموضوع",
+      "message": "تحسين الرسالة",
+      "notes": "تدوين الملاحظات",
+      "emailReady": "البريد جاهز",
+      "subjectReady": "الموضوع جاهز"
+    },
+    "quiet": "لا أسمعك",
+    "context": {
+      "subject": "سطر الموضوع"
     }
   }
 }

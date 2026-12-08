@@ -337,114 +337,51 @@
   box-shadow: inset 0 0 0 1px var(--kp-ring);
 }
 
-/* Backend-driven AI enhancement indicator chip (reuses the fixed 26px .kp-chips slot
-   with zero layout shift and GPU-composited custom spring & shimmer transitions). */
+/* What the pill is doing after you let go (the 26px chip slot, so nothing
+   moves). Ink for words, the accent only on the nib and the check; no
+   traffic-light colours. */
 .kp-enhance {
   position: relative;
-  overflow: hidden;
   padding: 0 11px 0 9px;
-  gap: 5.5px;
-  font-size: 11.5px;
+  gap: 6px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  animation: kp-enhance-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: kp-enhance-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .top .kp-enhance {
   animation-name: kp-enhance-in-top;
 }
-
-.kp-enhance-working {
-  color: var(--kp-muted);
-}
-
-.kp-enhance-active {
-  color: var(--kp-ink);
-  box-shadow:
-    0 0 0 0.5px rgba(99, 102, 241, 0.34),
-    0 6px 18px rgba(79, 70, 229, 0.14);
-}
-.kp-enhance-active::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 20%,
-    rgba(129, 140, 248, 0.18) 50%,
-    transparent 80%
-  );
-  transform: translateX(-110%);
-  animation: kp-enhance-shimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  pointer-events: none;
-}
-
-.kp-enhance-done {
-  color: #0f766e;
-  box-shadow:
-    0 0 0 0.5px rgba(16, 185, 129, 0.36),
-    0 6px 18px rgba(16, 185, 129, 0.14);
-  animation: kp-enhance-pop 320ms cubic-bezier(0.18, 1.32, 0.32, 1) both;
-}
-@media (prefers-color-scheme: dark) {
-  .kp-enhance-done {
-    color: #5eead4;
-  }
-}
-:root[data-theme="light"] .kp-enhance-done {
-  color: #0f766e;
-}
-:root[data-theme="dark"] .kp-enhance-done {
-  color: #5eead4;
-}
-
+.kp-enhance-working,
 .kp-enhance-neutral {
   color: var(--kp-muted);
+  padding-inline-start: 11px;
 }
-
-.kp-enhance-fallback {
-  color: #b45309;
-  box-shadow:
-    0 0 0 0.5px rgba(245, 158, 11, 0.38),
-    0 6px 16px rgba(245, 158, 11, 0.12);
+.kp-enhance-active {
+  color: var(--kp-ink);
 }
-@media (prefers-color-scheme: dark) {
-  .kp-enhance-fallback {
-    color: #fbbf24;
-  }
-}
-:root[data-theme="light"] .kp-enhance-fallback {
-  color: #b45309;
-}
-:root[data-theme="dark"] .kp-enhance-fallback {
-  color: #fbbf24;
-}
-
-.kp-sparkle {
+.kp-nib {
   flex: none;
-  color: #6366f1;
+  color: var(--color-logo-primary, #0a84ff);
+  animation: kp-nib-write 900ms cubic-bezier(0.45, 0, 0.55, 1) 3;
+  transform-origin: 50% 90%;
 }
-.kp-enhance-done .kp-sparkle {
-  color: currentColor;
-}
-.kp-sparkle-pulse {
-  animation: kp-sparkle-breathe 1.5s ease-in-out infinite;
-}
-.kp-sparkle-pop {
-  animation: kp-sparkle-burst 360ms cubic-bezier(0.18, 1.4, 0.32, 1) both;
+.kp-enhance-done {
+  color: var(--kp-ink);
+  animation: kp-enhance-pop 340ms cubic-bezier(0.18, 1.32, 0.32, 1) both;
 }
 .kp-enhance-check {
   flex: none;
-  opacity: 0.9;
+  color: var(--color-logo-primary, #0a84ff);
   animation: kp-check-in 260ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-
-.kp-dot-pulse {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--kp-muted);
+.kp-quiet {
+  color: var(--kp-ink);
+  padding-inline-start: 9px;
+}
+.kp-quiet-glyph {
   flex: none;
-  animation: kp-dot-breathe 1.2s ease-in-out infinite;
+  color: var(--kp-muted);
 }
 
 @keyframes kp-enhance-in {
@@ -474,58 +411,34 @@
   }
   65% {
     opacity: 1;
-    transform: translateY(0) scale(1.03);
+    transform: translateY(0) scale(1.04);
   }
   100% {
     opacity: 1;
     transform: none;
   }
 }
-@keyframes kp-enhance-shimmer {
-  to {
-    transform: translateX(120%);
-  }
-}
-@keyframes kp-sparkle-breathe {
+/* The nib writes a few strokes while the rewrite runs, then rests. */
+@keyframes kp-nib-write {
   0%,
   100% {
-    transform: scale(0.88) rotate(0deg);
-    opacity: 0.72;
+    transform: rotate(0deg) translateX(0);
   }
-  50% {
-    transform: scale(1.12) rotate(12deg);
-    opacity: 1;
+  30% {
+    transform: rotate(-14deg) translateX(-0.5px);
   }
-}
-@keyframes kp-sparkle-burst {
-  0% {
-    transform: scale(0.5) rotate(-28deg);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
+  65% {
+    transform: rotate(8deg) translateX(0.5px);
   }
 }
 @keyframes kp-check-in {
   from {
     opacity: 0;
-    transform: scale(0.6);
+    transform: scale(0.5) rotate(-12deg);
   }
   to {
-    opacity: 0.9;
-    transform: none;
-  }
-}
-@keyframes kp-dot-breathe {
-  0%,
-  100% {
-    opacity: 0.4;
-    transform: scale(0.85);
-  }
-  50% {
     opacity: 1;
-    transform: scale(1.1);
+    transform: none;
   }
 }
 
@@ -557,11 +470,8 @@
   .kp-notice,
   .kp-enhance,
   .kp-enhance-done,
-  .kp-enhance-active::after,
-  .kp-sparkle-pulse,
-  .kp-sparkle-pop,
-  .kp-enhance-check,
-  .kp-dot-pulse {
+  .kp-nib,
+  .kp-enhance-check {
     animation: none;
   }
 }

@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Yazıya dökülüyor",
-      "refiningPrompt": "İstem iyileştiriliyor",
-      "polishing": "Metin düzenleniyor",
-      "editing": "Metin değiştiriliyor",
-      "completed": "İyileştirildi",
-      "promptRefined": "İstem iyileştirildi",
+      "refiningPrompt": "İstem şekillendiriliyor",
+      "polishing": "Düzenleniyor",
+      "editing": "Metin düzenleniyor",
+      "completed": "Düzenlendi",
+      "promptRefined": "İstem hazır",
       "edited": "Düzenlendi",
-      "originalKept": "Orijinal korundu",
-      "originalUsed": "Orijinal kullanıldı"
+      "originalKept": "Düzeltilecek bir şey yok",
+      "originalUsed": "Söylendiği gibi yapıştırıldı",
+      "email": "E-posta yazılıyor",
+      "subject": "Konu yazılıyor",
+      "message": "Mesaj parlatılıyor",
+      "notes": "Not alınıyor",
+      "emailReady": "E-posta hazır",
+      "subjectReady": "Konu hazır"
+    },
+    "quiet": "Sesini duyamıyorum",
+    "context": {
+      "subject": "Konu satırı"
     }
   }
 }

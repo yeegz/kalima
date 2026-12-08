@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Transcribing",
-      "refiningPrompt": "Refining prompt",
-      "polishing": "Polishing",
-      "editing": "Editing",
-      "completed": "Enhanced",
-      "promptRefined": "Prompt refined",
+      "refiningPrompt": "Shaping your prompt",
+      "polishing": "Tidying up",
+      "editing": "Editing your text",
+      "completed": "Tidied up",
+      "promptRefined": "Prompt ready",
       "edited": "Edited",
-      "originalKept": "Original kept",
-      "originalUsed": "Original used"
+      "originalKept": "Nothing to fix",
+      "originalUsed": "Pasted as said",
+      "email": "Writing your email",
+      "subject": "Writing a subject",
+      "message": "Polishing your message",
+      "notes": "Making notes",
+      "emailReady": "Email ready",
+      "subjectReady": "Subject ready"
+    },
+    "quiet": "Can't hear you",
+    "context": {
+      "subject": "Subject line"
     }
   }
 }

@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Přepisování",
-      "refiningPrompt": "Zpřesňování promptu",
-      "polishing": "Úprava textu",
-      "editing": "Úprava výběru",
-      "completed": "Vylepšeno",
-      "promptRefined": "Prompt zpřesněn",
+      "refiningPrompt": "Ladím prompt",
+      "polishing": "Uklízím text",
+      "editing": "Upravuji text",
+      "completed": "Uklizeno",
+      "promptRefined": "Prompt je hotový",
       "edited": "Upraveno",
-      "originalKept": "Originál zachován",
-      "originalUsed": "Použit originál"
+      "originalKept": "Není co opravit",
+      "originalUsed": "Vloženo, jak jste řekli",
+      "email": "Píšu e-mail",
+      "subject": "Píšu předmět",
+      "message": "Uhlazuji zprávu",
+      "notes": "Dělám poznámky",
+      "emailReady": "E-mail je hotový",
+      "subjectReady": "Předmět je hotový"
+    },
+    "quiet": "Neslyším vás",
+    "context": {
+      "subject": "Řádek předmětu"
     }
   }
 }

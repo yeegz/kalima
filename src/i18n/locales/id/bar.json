@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Mentranskripsi",
-      "refiningPrompt": "Menyempurnakan prompt",
-      "polishing": "Merapikan teks",
+      "refiningPrompt": "Membentuk prompt",
+      "polishing": "Merapikan",
       "editing": "Mengedit teks",
-      "completed": "Disempurnakan",
-      "promptRefined": "Prompt disempurnakan",
+      "completed": "Sudah rapi",
+      "promptRefined": "Prompt siap",
       "edited": "Diedit",
-      "originalKept": "Asli dipertahankan",
-      "originalUsed": "Asli digunakan"
+      "originalKept": "Tidak ada yang perlu diperbaiki",
+      "originalUsed": "Ditempel apa adanya",
+      "email": "Menulis email",
+      "subject": "Menulis subjek",
+      "message": "Memoles pesan",
+      "notes": "Membuat catatan",
+      "emailReady": "Email siap",
+      "subjectReady": "Subjek siap"
+    },
+    "quiet": "Suara tidak terdengar",
+    "context": {
+      "subject": "Baris subjek"
     }
   }
 }

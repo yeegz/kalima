@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Trascrizione",
-      "refiningPrompt": "Affinamento prompt",
-      "polishing": "Rifinitura testo",
-      "editing": "Modifica testo",
-      "completed": "Migliorato",
-      "promptRefined": "Prompt affinato",
+      "refiningPrompt": "Do forma al prompt",
+      "polishing": "Riordino",
+      "editing": "Modifico il testo",
+      "completed": "Riordinato",
+      "promptRefined": "Prompt pronto",
       "edited": "Modificato",
-      "originalKept": "Originale mantenuto",
-      "originalUsed": "Originale usato"
+      "originalKept": "Niente da correggere",
+      "originalUsed": "Incollato così com'è",
+      "email": "Scrivo l'email",
+      "subject": "Scrivo l'oggetto",
+      "message": "Rifinisco il messaggio",
+      "notes": "Prendo appunti",
+      "emailReady": "Email pronta",
+      "subjectReady": "Oggetto pronto"
+    },
+    "quiet": "Non ti sento",
+    "context": {
+      "subject": "Riga dell'oggetto"
     }
   }
 }

@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Транскрибиране",
-      "refiningPrompt": "Уточняване на промпт",
-      "polishing": "Изглаждане",
-      "editing": "Редактиране",
-      "completed": "Подобрено",
-      "promptRefined": "Промптът е уточнен",
+      "refiningPrompt": "Оформям промпта",
+      "polishing": "Подреждам",
+      "editing": "Редактирам текста",
+      "completed": "Подредено",
+      "promptRefined": "Промптът е готов",
       "edited": "Редактирано",
-      "originalKept": "Запазен оригинал",
-      "originalUsed": "Използван оригинал"
+      "originalKept": "Няма какво да се поправя",
+      "originalUsed": "Поставено както е казано",
+      "email": "Пиша имейла",
+      "subject": "Пиша тема",
+      "message": "Изглаждам съобщението",
+      "notes": "Правя бележки",
+      "emailReady": "Имейлът е готов",
+      "subjectReady": "Темата е готова"
+    },
+    "quiet": "Не те чувам",
+    "context": {
+      "subject": "Ред за тема"
     }
   }
 }

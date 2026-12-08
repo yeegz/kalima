@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "正在转写",
-      "refiningPrompt": "正在优化提示词",
-      "polishing": "正在润色文本",
+      "refiningPrompt": "正在打磨提示词",
+      "polishing": "正在整理",
       "editing": "正在编辑文本",
-      "completed": "已优化",
-      "promptRefined": "提示词已优化",
+      "completed": "已整理",
+      "promptRefined": "提示词已就绪",
       "edited": "已编辑",
-      "originalKept": "保留原文",
-      "originalUsed": "使用原文"
+      "originalKept": "无需修改",
+      "originalUsed": "已按原话粘贴",
+      "email": "正在写邮件",
+      "subject": "正在写主题",
+      "message": "正在润色消息",
+      "notes": "正在记笔记",
+      "emailReady": "邮件已就绪",
+      "subjectReady": "主题已就绪"
+    },
+    "quiet": "听不到你的声音",
+    "context": {
+      "subject": "主题行"
     }
   }
 }

@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "ट्रांसक्राइब हो रहा है",
-      "refiningPrompt": "प्रॉम्प्ट सुधार रहा है",
-      "polishing": "टेक्स्ट संवार रहा है",
-      "editing": "टेक्स्ट संपादित हो रहा है",
-      "completed": "बेहतर बनाया गया",
-      "promptRefined": "प्रॉम्प्ट सुधारा गया",
+      "refiningPrompt": "प्रॉम्प्ट को आकार दे रहे हैं",
+      "polishing": "साफ़ कर रहे हैं",
+      "editing": "टेक्स्ट संपादित कर रहे हैं",
+      "completed": "साफ़ हो गया",
+      "promptRefined": "प्रॉम्प्ट तैयार",
       "edited": "संपादित",
-      "originalKept": "मूल पाठ रखा गया",
-      "originalUsed": "मूल पाठ उपयोग हुआ"
+      "originalKept": "सुधारने को कुछ नहीं",
+      "originalUsed": "जैसा कहा वैसा चिपकाया",
+      "email": "ईमेल लिख रहे हैं",
+      "subject": "विषय लिख रहे हैं",
+      "message": "संदेश निखार रहे हैं",
+      "notes": "नोट्स बना रहे हैं",
+      "emailReady": "ईमेल तैयार",
+      "subjectReady": "विषय तैयार"
+    },
+    "quiet": "आपकी आवाज़ नहीं आ रही",
+    "context": {
+      "subject": "विषय पंक्ति"
     }
   }
 }

@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Átírás",
-      "refiningPrompt": "Prompt finomítása",
-      "polishing": "Szöveg csiszolása",
+      "refiningPrompt": "Prompt formálása",
+      "polishing": "Rendezés",
       "editing": "Szöveg szerkesztése",
-      "completed": "Javítva",
-      "promptRefined": "Prompt finomítva",
+      "completed": "Rendezve",
+      "promptRefined": "Prompt kész",
       "edited": "Szerkesztve",
-      "originalKept": "Eredeti megtartva",
-      "originalUsed": "Eredeti használva"
+      "originalKept": "Nincs mit javítani",
+      "originalUsed": "Ahogy elhangzott, beillesztve",
+      "email": "E-mail írása",
+      "subject": "Tárgy írása",
+      "message": "Üzenet csiszolása",
+      "notes": "Jegyzetelés",
+      "emailReady": "E-mail kész",
+      "subjectReady": "Tárgy kész"
+    },
+    "quiet": "Nem hallak",
+    "context": {
+      "subject": "Tárgysor"
     }
   }
 }

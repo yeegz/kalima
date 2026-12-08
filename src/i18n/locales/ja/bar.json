@@ -9,13 +9,23 @@
     "enhance": {
       "transcribing": "文字起こし中",
       "refiningPrompt": "プロンプトを整えています",
-      "polishing": "文章を整えています",
-      "editing": "テキスト編集中",
-      "completed": "整形完了",
-      "promptRefined": "プロンプト整形完了",
+      "polishing": "整えています",
+      "editing": "テキストを編集中",
+      "completed": "整えました",
+      "promptRefined": "プロンプト完成",
       "edited": "編集完了",
-      "originalKept": "原文を維持",
-      "originalUsed": "原文を使用"
+      "originalKept": "直すところはありません",
+      "originalUsed": "話したとおりに貼り付けました",
+      "email": "メールを作成中",
+      "subject": "件名を作成中",
+      "message": "メッセージを整えています",
+      "notes": "メモを作成中",
+      "emailReady": "メール完成",
+      "subjectReady": "件名完成"
+    },
+    "quiet": "声が聞こえません",
+    "context": {
+      "subject": "件名"
     }
   }
 }

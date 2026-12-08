@@ -23,7 +23,11 @@ import type {
   StreamWorkKind,
 } from "@/bindings";
 import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
-import { KalimaBar, type KalimaBarPhase } from "@/components/shared/KalimaBar";
+import {
+  KalimaBar,
+  type KalimaBarPhase,
+  type KalimaBarTone,
+} from "@/components/shared/KalimaBar";
 import i18n, { syncLanguageFromSettings } from "@/i18n";
 import { languageName } from "@/lib/constants/languages";
 import { noticeDisplay } from "@/lib/notices";
@@ -66,7 +70,18 @@ const MENU_CHROME = 10 + 8 + 27;
 /** The app the words go to: `frontmost::Destination` in Rust (an event payload). */
 type Destination = { name: string; icon_png: number[] | null };
 /** What the rewrite reads on screen: `screen_context::ContextChip` in Rust. */
-type ContextChip = { title: string | null; draft: boolean };
+type ContextChip = {
+  title: string | null;
+  draft: boolean;
+  field?: "body" | "subject" | "recipients" | "search";
+};
+
+/** A rewrite that lands holds its check this long before the bar folds. */
+const DONE_MS = 520;
+/** "Can't hear you" after this long of silence in a take. */
+const QUIET_MS = 3000;
+/** A mic level above this counts as sound (the smoothed 0–1 level). */
+const QUIET_LEVEL = 0.06;
 
 /** Notices whose text was left on the clipboard: they show the paste keys. */
 const COPIED_NOTICES = new Set<string>(["PasteFailed", "PasteBlockedElevated"]);
@@ -107,17 +122,43 @@ const reduceMotion =
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Custom crisp 4-point sparkle icon for active/completed AI enhancement. */
-const SparkleGlyph: React.FC<{ className?: string }> = ({ className = "" }) => (
+/** A pen nib, drawn: the words are being written. */
+const NibGlyph: React.FC = () => (
   <svg
-    className={`kp-sparkle ${className}`}
+    className="kp-nib"
     width="12"
     height="12"
-    viewBox="0 0 16 16"
-    fill="currentColor"
+    viewBox="0 0 12 12"
     aria-hidden="true"
   >
-    <path d="M8 1.2L9.65 6.35L14.8 8L9.65 9.65L8 14.8L6.35 9.65L1.2 8L6.35 6.35Z" />
+    <path
+      d="M6 1.2 L9.6 5.4 L6 10.8 L2.4 5.4 Z M6 5.6 V10.4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
+    <circle cx="6" cy="5.4" r="0.95" fill="currentColor" />
+  </svg>
+);
+
+/** A microphone with a line through it: nothing is coming in. */
+const QuietGlyph: React.FC = () => (
+  <svg
+    className="kp-quiet-glyph"
+    width="12"
+    height="12"
+    viewBox="0 0 12 12"
+    aria-hidden="true"
+  >
+    <path
+      d="M6 1.4a1.7 1.7 0 0 1 1.7 1.7v2.6a1.7 1.7 0 0 1-3.4 0V3.1A1.7 1.7 0 0 1 6 1.4Z M2.9 5.6a3.1 3.1 0 0 0 6.2 0 M6 8.7v1.9 M1.6 1.6l8.8 8.8"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
   </svg>
 );
 
@@ -182,6 +223,12 @@ const RecordingOverlay: React.FC = () => {
   );
   const enhancementSessionRef = useRef<number>(0);
   const enhancementTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  // A rewrite just landed: the bar fills and draws its check.
+  const [doneFlash, setDoneFlash] = useState(false);
+  const doneTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  // Nothing has come through the microphone for a while.
+  const [quiet, setQuiet] = useState(false);
+  const lastSoundRef = useRef(0);
   // Brief pill badge when the user switches dictation language (⌃⌥L / Ctrl+Alt+L).
   const [switchedLang, setSwitchedLang] = useState<string | null>(null);
   const langToastTimerRef = useRef<ReturnType<typeof setTimeout>>();
@@ -226,6 +273,14 @@ const RecordingOverlay: React.FC = () => {
           }
 
           setEnhancement(payload);
+          if (payload.stage === "enhanced") {
+            clearTimeout(doneTimerRef.current);
+            setDoneFlash(true);
+            doneTimerRef.current = setTimeout(
+              () => setDoneFlash(false),
+              DONE_MS,
+            );
+          }
           if (isTerminalEnhancement(payload.stage)) {
             enhancementTimerRef.current = setTimeout(() => {
               setEnhancement((curr) =>
@@ -307,6 +362,10 @@ const RecordingOverlay: React.FC = () => {
             setMenuOpen(false);
             clearTimeout(enhancementTimerRef.current);
             setEnhancement(null);
+            clearTimeout(doneTimerRef.current);
+            setDoneFlash(false);
+            setQuiet(false);
+            lastSoundRef.current = performance.now();
             levelRef.current = 0;
             setStreamText({ committed: "", tentative: "" });
             pinnedRef.current = true;
@@ -386,7 +445,12 @@ const RecordingOverlay: React.FC = () => {
         }),
       );
 
-      add(await listen("recording-ready", () => setCaptureReady(true)));
+      add(
+        await listen("recording-ready", () => {
+          lastSoundRef.current = performance.now();
+          setCaptureReady(true);
+        }),
+      );
 
       add(
         await listen<number[]>("mic-level", (event) => {
@@ -397,6 +461,8 @@ const RecordingOverlay: React.FC = () => {
             Math.max(1, buckets.length);
           const target = Math.min(1, Math.pow(avg, 0.7) * 1.6);
           levelRef.current = levelRef.current * 0.6 + target * 0.4;
+          if (levelRef.current > QUIET_LEVEL)
+            lastSoundRef.current = performance.now();
         }),
       );
 
@@ -443,6 +509,7 @@ const RecordingOverlay: React.FC = () => {
       offs.forEach((off) => off());
       clearTimeout(modelLoadTimerRef.current);
       clearTimeout(fadeTimerRef.current);
+      clearTimeout(doneTimerRef.current);
       if (iconUrlRef.current) URL.revokeObjectURL(iconUrlRef.current);
     };
   }, []);
@@ -503,6 +570,21 @@ const RecordingOverlay: React.FC = () => {
     (isActiveEnhancement(enhancement.stage) ||
       isTerminalEnhancement(enhancement.stage));
   const docked = (resting || (pasted && keepOnScreen)) && !isVisible;
+
+  // "Can't hear you": the take is live but nothing loud enough has come in
+  // for a while. Checked only while talking, so it never runs between takes.
+  const listening = talking && isVisible && captureReady;
+  useEffect(() => {
+    if (!listening) {
+      setQuiet(false);
+      return;
+    }
+    const id = setInterval(() => {
+      setQuiet(performance.now() - lastSoundRef.current > QUIET_MS);
+    }, 250);
+    return () => clearInterval(id);
+  }, [listening]);
+
   if (!isVisible && !shownNotice && !pasted && !docked && !hasEnhancementChip)
     return null;
 
@@ -512,16 +594,26 @@ const RecordingOverlay: React.FC = () => {
     commands.setWritingStyle(id);
   };
 
-  const barPhase: KalimaBarPhase =
-    pasted || !isVisible
+  const barPhase: KalimaBarPhase = doneFlash
+    ? "done"
+    : pasted || !isVisible
       ? docked && peek
         ? "peek"
         : "hidden"
       : working
         ? "work"
         : "talk";
+  // Blue while the words are rewritten, and as a finished rewrite folds.
+  const barTone: KalimaBarTone =
+    enhancement &&
+    (isActiveEnhancement(enhancement.stage) ||
+      enhancement.stage === "enhanced") &&
+    enhancement.stage !== "transcribing"
+      ? "ai"
+      : "plain";
   // The chips come in as you start talking and leave as the work starts.
   const chipsOn = showChips && talking && isVisible;
+  const subjectField = context?.field === "subject";
 
   const hasText =
     streamText.committed.length > 0 || streamText.tentative.length > 0;
@@ -544,58 +636,64 @@ const RecordingOverlay: React.FC = () => {
     ? t(noticeDisplay(shownNotice.code).title)
     : "";
 
+  // What the rewrite is writing, from the field and the take's style.
+  const writing = (() => {
+    const label = enhancement?.style_label ?? "";
+    if (label === "Voice Edit") return "edit";
+    if (subjectField || label === "Subject line") return "subject";
+    const row = pillRowFor(styleId);
+    if (row === "kalima_style_email") return "email";
+    if (row === "kalima_style_prompt" || label.toLowerCase().includes("prompt"))
+      return "prompt";
+    if (row === "kalima_style_message") return "message";
+    if (row === "kalima_style_notes") return "notes";
+    return "tidy";
+  })();
+
   const enhancementBadge = (() => {
     if (!hasEnhancementChip || !enhancement) return null;
-    const styleNameLower = (enhancement.style_label ?? "").toLowerCase();
-    const isPrompt = styleNameLower.includes("prompt");
-    const isEdit = styleNameLower.includes("voice edit");
-
     switch (enhancement.stage) {
       case "transcribing":
         return {
           tone: "working" as const,
-          sparkle: false,
-          check: false,
           label: t("overlay.enhance.transcribing"),
         };
       case "refining_prompt":
-        return {
-          tone: "active" as const,
-          sparkle: true,
-          check: false,
-          label: t("overlay.enhance.refiningPrompt"),
-        };
       case "polishing":
-        return {
-          tone: "active" as const,
-          sparkle: true,
-          check: false,
-          label: t("overlay.enhance.polishing"),
-        };
       case "editing":
         return {
           tone: "active" as const,
-          sparkle: true,
-          check: false,
-          label: t("overlay.enhance.editing"),
+          label: t(
+            {
+              edit: "overlay.enhance.editing",
+              subject: "overlay.enhance.subject",
+              email: "overlay.enhance.email",
+              prompt: "overlay.enhance.refiningPrompt",
+              message: "overlay.enhance.message",
+              notes: "overlay.enhance.notes",
+              tidy: "overlay.enhance.polishing",
+            }[writing],
+          ),
         };
       case "enhanced":
         return {
           tone: "done" as const,
-          sparkle: true,
-          check: true,
-          label: isEdit
-            ? t("overlay.enhance.edited")
-            : isPrompt
-              ? t("overlay.enhance.promptRefined")
-              : t("overlay.enhance.completed"),
+          label: t(
+            {
+              edit: "overlay.enhance.edited",
+              subject: "overlay.enhance.subjectReady",
+              email: "overlay.enhance.emailReady",
+              prompt: "overlay.enhance.promptRefined",
+              message: "overlay.enhance.completed",
+              notes: "overlay.enhance.completed",
+              tidy: "overlay.enhance.completed",
+            }[writing],
+          ),
         };
       case "unchanged":
       case "skipped_fast_path":
         return {
           tone: "neutral" as const,
-          sparkle: false,
-          check: false,
           label: t("overlay.enhance.originalKept"),
         };
       case "unavailable":
@@ -603,9 +701,7 @@ const RecordingOverlay: React.FC = () => {
       case "rejected":
       case "failed":
         return {
-          tone: "fallback" as const,
-          sparkle: false,
-          check: false,
+          tone: "neutral" as const,
           label: t("overlay.enhance.originalUsed"),
         };
       default:
@@ -699,6 +795,7 @@ const RecordingOverlay: React.FC = () => {
             data-on={
               chipsOn ||
               menuOpen ||
+              (quiet && talking) ||
               !!enhancementBadge ||
               !!switchedLang ||
               undefined
@@ -719,32 +816,30 @@ const RecordingOverlay: React.FC = () => {
               </div>
             ) : enhancementBadge ? (
               <div
-                key={enhancement?.stage}
+                key={`${enhancement?.stage}-${writing}`}
                 className={`kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`}
                 role="status"
                 aria-live="polite"
               >
-                {enhancementBadge.sparkle && (
-                  <SparkleGlyph
-                    className={
-                      enhancementBadge.tone === "active"
-                        ? "kp-sparkle-pulse"
-                        : "kp-sparkle-pop"
-                    }
-                  />
-                )}
-                {enhancementBadge.tone === "working" && (
-                  <span className="kp-dot-pulse" aria-hidden="true" />
-                )}
-                <span>{enhancementBadge.label}</span>
-                {enhancementBadge.check && (
+                {enhancementBadge.tone === "active" && <NibGlyph />}
+                {enhancementBadge.tone === "done" && (
                   <Check
                     className="kp-enhance-check"
-                    size={11}
-                    strokeWidth={2.4}
+                    size={12}
+                    strokeWidth={2.6}
                     aria-hidden="true"
                   />
                 )}
+                <span>{enhancementBadge.label}</span>
+              </div>
+            ) : quiet && talking ? (
+              <div
+                className="kp-chip kp-enhance kp-quiet"
+                role="status"
+                aria-live="polite"
+              >
+                <QuietGlyph />
+                <span>{t("overlay.quiet")}</span>
               </div>
             ) : (
               <>
@@ -799,33 +894,55 @@ const RecordingOverlay: React.FC = () => {
                     />
                   </svg>
                 </button>
-                {context && styleId !== null && (
-                  <div
-                    className="kp-chip kp-context"
-                    title={t("overlay.context.label")}
-                    aria-label={`${t("overlay.context.label")}: ${
-                      context.title ?? t("overlay.context.draft")
-                    }`}
-                  >
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 12 12"
-                      aria-hidden="true"
+                {context &&
+                  styleId !== null &&
+                  (subjectField ? (
+                    <div className="kp-chip kp-context">
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 12 12"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M2.5 4h7M2.5 7.5h5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <span className="kp-context-text">
+                        {t("overlay.context.subject")}
+                      </span>
+                    </div>
+                  ) : (
+                    <div
+                      className="kp-chip kp-context"
+                      title={t("overlay.context.label")}
+                      aria-label={`${t("overlay.context.label")}: ${
+                        context.title ?? t("overlay.context.draft")
+                      }`}
                     >
-                      <path
-                        d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.3"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <span className="kp-context-text" dir="auto">
-                      {context.title ?? t("overlay.context.draft")}
-                    </span>
-                  </div>
-                )}
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 12 12"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.3"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <span className="kp-context-text" dir="auto">
+                        {context.title ?? t("overlay.context.draft")}
+                      </span>
+                    </div>
+                  ))}
               </>
             )}
           </div>
@@ -850,6 +967,7 @@ const RecordingOverlay: React.FC = () => {
             >
               <KalimaBar
                 phase={barPhase}
+                tone={barTone}
                 level={level}
                 still={reduceMotion}
                 stay
@@ -859,6 +977,7 @@ const RecordingOverlay: React.FC = () => {
             <div className={`kp-bar ${captureReady ? "" : "arming"}`}>
               <KalimaBar
                 phase={barPhase}
+                tone={barTone}
                 level={level}
                 still={reduceMotion}
                 stay={keepOnScreen}

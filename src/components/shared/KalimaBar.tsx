@@ -2,29 +2,51 @@ import React, { useEffect, useRef } from "react";
 import "./kalimaBar.css";
 
 /**
- * Kalima's bar: a 54x8 handle that grows to a 128x36 capsule while you talk,
- * its ten bars waking from the start outward; then an 88x14 working band with
- * a light sweep; on paste it folds back into the handle, rests, and fades.
+ * Kalima's bar. A 54x8 handle grows into a 128x36 capsule while you talk:
+ * its ten bars wake from the centre out and carry the voice outward, so the
+ * newest sound sits in the middle and the row keeps a floor through short
+ * pauses. Letting go snaps the bars to dots at once. When you let go the capsule settles to
+ * 112x32 and the bars drop to dots, with one crest running across them in
+ * reading order while the words are worked on (blue when the AI rewrites).
+ * A rewrite that lands fills the capsule blue and draws a check; then it
+ * folds back into the handle, rests and fades.
  */
-export type KalimaBarPhase = "hidden" | "talk" | "work" | "peek";
+export type KalimaBarPhase = "hidden" | "talk" | "work" | "done" | "peek";
+/** "ai": the words are being rewritten (the crest and the done fill). */
+export type KalimaBarTone = "plain" | "ai";
 
 const BARS = 10;
+const MID = (BARS - 1) / 2;
 const BASE_BAR_H = 4;
-/** Bar heights for the reduced-motion still of a take. */
-const STILL = [7, 11, 16, 20, 15, 19, 12, 16, 9, 6];
+const HANDLE = { w: 54, h: 8 };
+const TALK = { w: 128, h: 36 };
+const WORK = { w: 112, h: 32 };
+/** Bar heights for the reduced-motion still of a take (centre-weighted). */
+const STILL = [6, 9, 13, 18, 22, 20, 16, 12, 8, 6];
 /** After the paste, the handle rests this long, then fades. */
 const REST_MS = 1800;
 const FADE_MS = 260;
-const PASTE_MS = 130;
-const DISMISS_MS = 220;
+const FOLD_MS = 180;
+/** Closing with nothing to paste is quicker than opening (Wispr: ~130 ms). */
+const DISMISS_MS = 150;
+/** While talking, the bars keep a floor this long after a sound, so a
+ * pause between syllables never reads as "stopped" (Wispr floors at ~40%). */
+const SPEAKING_HOLD_MS = 450;
+/** One crest across the dots. */
+const CREST_MS = 1050;
+const INK = [247, 246, 242];
+const ACCENT = [10, 132, 255];
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
+const outCubic = (p: number) => 1 - Math.pow(1 - clamp(p), 3);
 /** easeOutBack, the board's `back()`. */
 const back = (p: number) => {
   const c1 = 1.3;
   const c3 = c1 + 1;
   return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
 };
+const mix = (a: number[], b: number[], k: number) =>
+  `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(" ")})`;
 
 /** A voice-like level: syllables inside phrases, pauses between (the board's `voice()`). */
 export const voiceLevel = (t: number, gain = 1) => {
@@ -37,75 +59,131 @@ export const voiceLevel = (t: number, gain = 1) => {
   );
 };
 
+type Dim = { w: number; h: number };
+
 type Frame = {
   vis: number;
   w: number;
   h: number;
+  scale: number;
   rest: boolean;
   shadow: number;
-  sweepX: number;
-  sweepO: number;
+  /** The blue fill of a finished rewrite, 0–1. */
+  fill: number;
+  /** How much of the check is drawn, 0–1, and how visible it is. */
+  check: number;
+  checkO: number;
   goals: number[];
   barO: number[];
+  colors: string[];
 };
 
-type Inner = "rest" | "talk" | "work" | "paste" | "dismiss" | "peek" | "unpeek";
+type Inner =
+  | "rest"
+  | "talk"
+  | "work"
+  | "done"
+  | "fold"
+  | "dismiss"
+  | "peek"
+  | "unpeek";
+
+/** How far bar `i` sits from the centre, 0 (middle) to 1 (an end). */
+const fromMid = (i: number) => Math.abs(i - MID) / MID;
 
 const frame = (
   phase: Inner,
   tp: number,
   idle: number,
   level: (ms: number) => number,
-  fromDim: { w: number; h: number } = { w: 128, h: 36 },
-  stay = false,
+  tone: KalimaBarTone,
+  start: Dim,
+  stay: boolean,
+  /** How much they are speaking right now, held through short pauses. */
+  speaking = 0,
 ): Frame => {
   let k = 0;
-  if (phase === "talk" || phase === "peek") k = back(clamp(tp / 200));
-  else if (phase === "work") k = 1;
-  else if (phase === "unpeek") k = 1 - (1 - Math.pow(1 - clamp(tp / 200), 3));
-  let w = 54 + 74 * k;
-  let h = 8 + 28 * k;
-  let sweepX = -48;
-  let sweepO = 0;
-  if (phase === "work") {
-    const e = 1 - Math.pow(1 - clamp(tp / 200), 3);
-    w = 128 - 40 * e;
-    h = 36 - 22 * e;
-    sweepX = -48 + (w + 48) * Math.max(0, ((tp - 140) % 620) / 620);
-    sweepO = tp > 140 ? 1 : 0;
-  } else if (phase === "paste") {
-    const e = Math.pow(clamp(tp / PASTE_MS), 2);
-    w = 88 - 34 * e;
-    h = 14 - 6 * e;
+  let w = HANDLE.w;
+  let h = HANDLE.h;
+  let scale = 1;
+  let fill = 0;
+  let check = 0;
+  let checkO = 0;
+  if (phase === "talk" || phase === "peek") {
+    k = back(clamp(tp / 200));
+    w = HANDLE.w + (TALK.w - HANDLE.w) * k;
+    h = HANDLE.h + (TALK.h - HANDLE.h) * k;
+  } else if (phase === "unpeek") {
+    k = 1 - outCubic(tp / 200);
+    w = HANDLE.w + (TALK.w - HANDLE.w) * k;
+    h = HANDLE.h + (TALK.h - HANDLE.h) * k;
+  } else if (phase === "work") {
+    // Settle from wherever the capsule was (a short take may not be full).
+    const e = outCubic(tp / 220);
+    k = 1;
+    w = start.w + (WORK.w - start.w) * e;
+    h = start.h + (WORK.h - start.h) * e;
+  } else if (phase === "done") {
+    const e = outCubic(tp / 160);
+    k = 1;
+    w = start.w + (WORK.w - start.w) * e;
+    h = start.h + (WORK.h - start.h) * e;
+    // One soft pop as it lands, then still.
+    scale = 1 + 0.07 * Math.sin(Math.PI * clamp(tp / 280));
+    fill = tone === "ai" ? outCubic(tp / 160) : 0;
+    check = outCubic((tp - 60) / 240);
+    checkO = clamp((tp - 40) / 80);
+  } else if (phase === "fold" || phase === "dismiss") {
+    const dur = phase === "fold" ? FOLD_MS : DISMISS_MS;
+    const e = outCubic(tp / dur);
+    w = start.w + (HANDLE.w - start.w) * e;
+    h = start.h + (HANDLE.h - start.h) * e;
     k = 1 - e;
-  } else if (phase === "dismiss") {
-    // Smoothly fold from the exact current listening size back to the handle
-    // (no snap to the working capsule size when nothing was detected).
-    const e = 1 - Math.pow(1 - clamp(tp / DISMISS_MS), 3);
-    w = fromDim.w + (54 - fromDim.w) * e;
-    h = fromDim.h + (8 - fromDim.h) * e;
-    k = 1 - e;
+    // A finished rewrite keeps its fill and check as it folds, fading.
+    fill = phase === "fold" && tone === "ai" ? 1 - e : 0;
+    check = 1;
+    checkO = phase === "fold" ? Math.max(0, 1 - tp / 90) : 0;
   }
+
   const goals: number[] = [];
   const barO: number[] = [];
+  const colors: string[] = [];
+  // The crest's place along the dots, in bar widths (starts off one end).
+  const crest =
+    ((Math.max(0, tp - 160) % CREST_MS) / CREST_MS) * (BARS + 4) - 2;
   for (let i = 0; i < BARS; i++) {
+    const d = fromMid(i);
     let goal = BASE_BAR_H;
     let o = 0;
+    let ck = 0;
     if (phase === "talk") {
-      const wake = tp - 120 - i * 30;
-      o = wake > 0 ? Math.min(1, 0.45 + wake / 120) : 0.45 * Math.min(1, k);
-      const ripple = 0.5 + 0.5 * Math.cos(2 * Math.PI * (i / BARS - tp / 1100));
-      goal =
-        wake > 0
-          ? BASE_BAR_H + level(tp - i * 30) * (8 + 15 * ripple)
-          : BASE_BAR_H;
-    } else if (phase === "work") o = Math.max(0, 1 - tp / 90);
+      // Centre first, the ends ~130 ms later.
+      const wake = tp - 110 - d * 130;
+      o = wake > 0 ? Math.min(1, 0.5 + wake / 120) : 0.4 * Math.min(1, k);
+      if (wake > 0) {
+        // The voice travels outward: an end shows what the middle showed
+        // a moment ago, and the ends move less.
+        const lv = level(tp - d * 140);
+        const shimmer = 0.86 + 0.14 * Math.sin(tp / 130 + i * 1.9);
+        const spread = 1 - 0.45 * d;
+        goal = BASE_BAR_H + lv * spread * 22 * shimmer;
+        // Mid-sentence floor: the row dips between words but stays up.
+        goal = Math.max(goal, BASE_BAR_H + speaking * spread * 7 * shimmer);
+      }
+    } else if (phase === "work") {
+      const bump = Math.exp(-Math.pow(i - crest, 2) / 1.5);
+      const settled = clamp((tp - 120) / 160);
+      goal = BASE_BAR_H + 5 * bump * settled;
+      o = 0.5 + 0.5 * Math.max(bump * settled, 1 - settled);
+      if (tone === "ai") ck = settled * (0.3 + 0.7 * bump);
+    } else if (phase === "done") o = Math.max(0, 1 - tp / 90);
     else if (phase === "dismiss") o = Math.max(0, 1 - tp / 110);
-    // Hover on the resting handle: it opens and its dots wake left to right.
-    else if (phase === "peek") o = clamp((tp - 60 - i * 30) / 120);
+    // Hover on the resting handle: it opens and its dots wake from the centre.
+    else if (phase === "peek") o = clamp((tp - 60 - d * 130) / 120);
     else if (phase === "unpeek") o = Math.max(0, 1 - tp / 90);
     goals.push(goal);
     barO.push(o);
+    colors.push(ck > 0 ? mix(INK, ACCENT, ck) : "");
   }
   const vis =
     phase === "talk"
@@ -121,20 +199,25 @@ const frame = (
     vis,
     w,
     h,
+    scale,
     rest:
       phase === "rest" ||
-      ((phase === "paste" || phase === "dismiss" || phase === "unpeek") &&
+      ((phase === "fold" || phase === "dismiss" || phase === "unpeek") &&
         k < 0.05),
     shadow: 0.24 * Math.min(1, k),
-    sweepX,
-    sweepO,
+    fill,
+    check,
+    checkO,
     goals,
     barO,
+    colors,
   };
 };
 
 export const KalimaBar: React.FC<{
   phase: KalimaBarPhase;
+  /** "ai" while the words are rewritten: the crest and the done fill go blue. */
+  tone?: KalimaBarTone;
   /** Reduced motion: hold one still picture per phase. */
   still?: boolean;
   /** The voice level for a time in ms; defaults to a speaking voice. */
@@ -144,6 +227,7 @@ export const KalimaBar: React.FC<{
   stay?: boolean;
 }> = ({
   phase,
+  tone = "plain",
   still = false,
   level = voiceLevel,
   className = "",
@@ -151,12 +235,16 @@ export const KalimaBar: React.FC<{
 }) => {
   const root = useRef<HTMLDivElement>(null);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
-  const sweep = useRef<HTMLSpanElement>(null);
+  const fillEl = useRef<HTMLSpanElement>(null);
+  const checkEl = useRef<SVGSVGElement>(null);
+  const checkPath = useRef<SVGPathElement>(null);
   const heights = useRef<number[]>(Array(BARS).fill(BASE_BAR_H));
-  const lastDim = useRef<{ w: number; h: number }>({ w: 54, h: 8 });
+  const lastDim = useRef<Dim>({ ...HANDLE });
   const prev = useRef<KalimaBarPhase>("hidden");
   const levelRef = useRef(level);
   levelRef.current = level;
+  const toneRef = useRef(tone);
+  toneRef.current = tone;
 
   useEffect(() => {
     const el = root.current;
@@ -164,7 +252,7 @@ export const KalimaBar: React.FC<{
     const paint = (f: Frame, hs: number[]) => {
       lastDim.current = { w: f.w, h: f.h };
       el.style.opacity = f.vis.toFixed(3);
-      el.style.transform = `scale(${(0.92 + 0.08 * f.vis).toFixed(3)})`;
+      el.style.transform = `scale(${((0.92 + 0.08 * f.vis) * f.scale).toFixed(3)})`;
       el.style.width = `${f.w.toFixed(1)}px`;
       el.style.height = `${f.h.toFixed(1)}px`;
       el.style.setProperty("--bar-shadow", f.shadow.toFixed(3));
@@ -173,41 +261,46 @@ export const KalimaBar: React.FC<{
         if (!b) return;
         b.style.height = `${hs[i].toFixed(2)}px`;
         b.style.opacity = f.barO[i].toFixed(3);
+        b.style.background = f.colors[i];
       });
-      if (sweep.current) {
-        sweep.current.style.opacity = String(f.sweepO);
-        sweep.current.style.transform = `translateX(${f.sweepX.toFixed(1)}px)`;
-      }
+      if (fillEl.current) fillEl.current.style.opacity = f.fill.toFixed(3);
+      if (checkEl.current) checkEl.current.style.opacity = f.checkO.toFixed(3);
+      if (checkPath.current)
+        checkPath.current.style.strokeDashoffset = (1 - f.check).toFixed(3);
     };
 
     const from = prev.current;
     prev.current = phase;
 
     if (still) {
+      const t = toneRef.current;
       if (phase === "talk") {
-        const f = frame("talk", 1200, 0, () => 0);
-        paint(
-          { ...f, barO: f.barO.map(() => 1) },
-          STILL.map((h) => h),
-        );
+        const f = frame("talk", 1200, 0, () => 0, t, TALK, stay);
+        paint({ ...f, barO: f.barO.map(() => 1) }, STILL);
       } else if (phase === "work") {
+        const f = frame("work", 400, 0, () => 0, t, WORK, stay);
         paint(
-          { ...frame("work", 400, 0, () => 0), sweepO: 0 },
+          { ...f, barO: f.barO.map(() => 0.9) },
+          Array(BARS).fill(BASE_BAR_H),
+        );
+      } else if (phase === "done") {
+        paint(
+          frame("done", 400, 0, () => 0, t, WORK, stay),
           Array(BARS).fill(BASE_BAR_H),
         );
       } else {
         paint(
-          { ...frame("rest", 0, Infinity, () => 0) },
+          frame("rest", 0, Infinity, () => 0, t, HANDLE, stay),
           Array(BARS).fill(BASE_BAR_H),
         );
       }
       return;
     }
 
-    // Hidden after a take: fold from work into the handle, rest, fade.
-    // Hidden directly from talk (nothing detected / cancelled): smoothly fold
-    // from the live pill size without snapping to the work capsule dimensions.
-    const startDim = { ...lastDim.current };
+    // Hidden after a take: fold from the capsule into the handle, rest, fade.
+    // Hidden straight from talk (nothing heard, or cancelled): fold from the
+    // live size and fade with it.
+    const start = { ...lastDim.current };
     let inner: Inner =
       phase === "hidden"
         ? from === "hidden"
@@ -216,33 +309,45 @@ export const KalimaBar: React.FC<{
             ? "unpeek"
             : from === "talk"
               ? "dismiss"
-              : "paste"
+              : "fold"
         : phase;
     if (inner === "rest") {
       if (stay)
         paint(
-          frame("rest", 0, 0, () => 0),
+          frame("rest", 0, 0, () => 0, toneRef.current, HANDLE, stay),
           Array(BARS).fill(BASE_BAR_H),
         );
       return;
     }
+    // Let go: the bars are dots at once, so it feels stopped (Wispr snaps
+    // them in one frame); the working crest then rises from there.
+    if (inner === "work" && from === "talk") heights.current.fill(BASE_BAR_H);
     let t0 = performance.now();
     let last = t0;
     let restAt = 0;
     let raf = 0;
+    let speaking = 0;
+    // The last half second of the voice: the ends of the row show what the
+    // middle showed a moment ago, for a live mic as for the demo voice.
+    const heard: { t: number; v: number }[] = [];
+    const heardAt = (ms: number) => {
+      for (let j = heard.length - 1; j >= 0; j--)
+        if (heard[j].t <= ms) return heard[j].v;
+      return heard.length ? heard[0].v : 0;
+    };
     const tick = (now: number) => {
       const dt = Math.min(64, Math.max(0, now - last));
       last = now;
       let tp = now - t0;
       if (
-        (inner === "paste" && tp >= PASTE_MS) ||
+        (inner === "fold" && tp >= FOLD_MS) ||
         (inner === "dismiss" && tp >= DISMISS_MS) ||
         (inner === "unpeek" && tp >= 200)
       ) {
         if (inner === "dismiss" && !stay) {
           paint(
             {
-              ...frame("rest", 0, Infinity, () => 0),
+              ...frame("rest", 0, Infinity, () => 0, "plain", HANDLE, stay),
               vis: 0,
             },
             Array(BARS).fill(BASE_BAR_H),
@@ -254,26 +359,38 @@ export const KalimaBar: React.FC<{
         t0 = now;
         tp = 0;
       }
+      if (inner === "talk") {
+        const lv = levelRef.current(tp);
+        heard.push({ t: tp, v: lv });
+        while (heard.length > 2 && heard[0].t < tp - 500) heard.shift();
+        // Held peak of the voice: up at once, down over SPEAKING_HOLD_MS.
+        speaking = Math.max(lv, speaking * Math.exp(-dt / SPEAKING_HOLD_MS));
+      }
       const f = frame(
         inner,
         tp,
         stay ? 0 : now - restAt,
-        levelRef.current,
-        startDim,
+        heardAt,
+        toneRef.current,
+        start,
         stay,
+        speaking,
       );
       const hs = heights.current;
       for (let i = 0; i < BARS; i++) {
         const goal = f.goals[i];
-        const tau = goal > hs[i] ? 70 : 140;
+        // Rise fast, fall slower: speech attacks and decays.
+        const tau = goal > hs[i] ? 55 : 130;
         hs[i] =
           inner === "rest"
             ? BASE_BAR_H
             : hs[i] + (goal - hs[i]) * (1 - Math.exp(-dt / tau));
       }
       paint(f, hs);
-      // A take ends when it fades; talk and work run until the phase changes.
+      // A take ends when it fades; done holds its last frame until the phase
+      // changes; talk and work run until it does.
       if (inner === "rest" && (f.vis <= 0 || stay)) return;
+      if (inner === "done" && tp > 420) return;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -284,9 +401,12 @@ export const KalimaBar: React.FC<{
     <div
       ref={root}
       className={`kalima-bar ${className}`}
-      style={{ opacity: 0, width: 54, height: 8 }}
+      data-tone={tone}
+      data-phase={phase}
+      style={{ opacity: 0, width: HANDLE.w, height: HANDLE.h }}
       aria-hidden="true"
     >
+      <span ref={fillEl} className="kalima-bar-fill" />
       {Array.from({ length: BARS }, (_, i) => (
         <span
           key={i}
@@ -296,7 +416,24 @@ export const KalimaBar: React.FC<{
           className="kalima-bar-tick"
         />
       ))}
-      <span ref={sweep} className="kalima-bar-sweep" />
+      <svg
+        ref={checkEl}
+        className="kalima-bar-check"
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+      >
+        <path
+          ref={checkPath}
+          d="M3.5 8.4 L6.6 11.3 L12.6 4.9"
+          pathLength={1}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
     </div>
   );
 };

@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Transcriberen",
-      "refiningPrompt": "Prompt verfijnen",
-      "polishing": "Tekst bijschaven",
+      "refiningPrompt": "Prompt vormgeven",
+      "polishing": "Opschonen",
       "editing": "Tekst bewerken",
-      "completed": "Verbeterd",
-      "promptRefined": "Prompt verfijnd",
+      "completed": "Opgeschoond",
+      "promptRefined": "Prompt klaar",
       "edited": "Bewerkt",
-      "originalKept": "Origineel behouden",
-      "originalUsed": "Origineel gebruikt"
+      "originalKept": "Niets te verbeteren",
+      "originalUsed": "Geplakt zoals gezegd",
+      "email": "E-mail schrijven",
+      "subject": "Onderwerp schrijven",
+      "message": "Bericht oppoetsen",
+      "notes": "Notities maken",
+      "emailReady": "E-mail klaar",
+      "subjectReady": "Onderwerp klaar"
+    },
+    "quiet": "Ik hoor je niet",
+    "context": {
+      "subject": "Onderwerpregel"
     }
   }
 }

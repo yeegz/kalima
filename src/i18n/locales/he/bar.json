@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "מתמלל",
-      "refiningPrompt": "משפר פרומפט",
-      "polishing": "מלטש טקסט",
-      "editing": "עורך טקסט",
-      "completed": "שופר",
-      "promptRefined": "הפרומפט שופר",
+      "refiningPrompt": "מנסח את הפרומפט",
+      "polishing": "מסדר",
+      "editing": "עורך את הטקסט",
+      "completed": "סודר",
+      "promptRefined": "הפרומפט מוכן",
       "edited": "נערך",
-      "originalKept": "המקור נשמר",
-      "originalUsed": "נעשה שימוש במקור"
+      "originalKept": "אין מה לתקן",
+      "originalUsed": "הודבק כפי שנאמר",
+      "email": "כותב את המייל",
+      "subject": "כותב נושא",
+      "message": "מלטש את ההודעה",
+      "notes": "רושם הערות",
+      "emailReady": "המייל מוכן",
+      "subjectReady": "הנושא מוכן"
+    },
+    "quiet": "לא שומע אותך",
+    "context": {
+      "subject": "שורת נושא"
     }
   }
 }

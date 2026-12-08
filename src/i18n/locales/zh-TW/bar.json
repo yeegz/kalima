@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "正在轉寫",
-      "refiningPrompt": "正在最佳化提示詞",
-      "polishing": "正在潤飾文字",
+      "refiningPrompt": "正在打磨提示詞",
+      "polishing": "正在整理",
       "editing": "正在編輯文字",
-      "completed": "已最佳化",
-      "promptRefined": "提示詞已最佳化",
+      "completed": "已整理",
+      "promptRefined": "提示詞已就緒",
       "edited": "已編輯",
-      "originalKept": "保留原文",
-      "originalUsed": "使用原文"
+      "originalKept": "無需修改",
+      "originalUsed": "已按原話貼上",
+      "email": "正在寫郵件",
+      "subject": "正在寫主旨",
+      "message": "正在潤飾訊息",
+      "notes": "正在做筆記",
+      "emailReady": "郵件已就緒",
+      "subjectReady": "主旨已就緒"
+    },
+    "quiet": "聽不到你的聲音",
+    "context": {
+      "subject": "主旨行"
     }
   }
 }

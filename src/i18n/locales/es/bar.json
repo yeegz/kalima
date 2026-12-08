@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Transcribiendo",
-      "refiningPrompt": "Refinando prompt",
-      "polishing": "Puliendo texto",
-      "editing": "Editando texto",
-      "completed": "Mejorado",
-      "promptRefined": "Prompt refinado",
+      "refiningPrompt": "Dando forma al prompt",
+      "polishing": "Ordenando",
+      "editing": "Editando el texto",
+      "completed": "Ordenado",
+      "promptRefined": "Prompt listo",
       "edited": "Editado",
-      "originalKept": "Original conservado",
-      "originalUsed": "Original usado"
+      "originalKept": "Nada que corregir",
+      "originalUsed": "Pegado tal cual",
+      "email": "Escribiendo tu correo",
+      "subject": "Escribiendo un asunto",
+      "message": "Puliendo tu mensaje",
+      "notes": "Tomando notas",
+      "emailReady": "Correo listo",
+      "subjectReady": "Asunto listo"
+    },
+    "quiet": "No te oigo",
+    "context": {
+      "subject": "Línea de asunto"
     }
   }
 }

@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Transskriberer",
-      "refiningPrompt": "Forfiner prompt",
-      "polishing": "Finpudser tekst",
-      "editing": "Redigerer tekst",
-      "completed": "Forbedret",
-      "promptRefined": "Prompt forfinet",
+      "refiningPrompt": "Former din prompt",
+      "polishing": "Rydder op",
+      "editing": "Redigerer teksten",
+      "completed": "Ryddet op",
+      "promptRefined": "Prompt klar",
       "edited": "Redigeret",
-      "originalKept": "Original beholdt",
-      "originalUsed": "Original brugt"
+      "originalKept": "Intet at rette",
+      "originalUsed": "Indsat som sagt",
+      "email": "Skriver din e-mail",
+      "subject": "Skriver et emne",
+      "message": "Pudser beskeden",
+      "notes": "Tager noter",
+      "emailReady": "E-mail klar",
+      "subjectReady": "Emne klar"
+    },
+    "quiet": "Kan ikke høre dig",
+    "context": {
+      "subject": "Emnelinje"
     }
   }
 }

@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Đang chép lời",
-      "refiningPrompt": "Đang tinh chỉnh prompt",
-      "polishing": "Đang trau chuốt",
-      "editing": "Đang chỉnh sửa",
-      "completed": "Đã cải thiện",
-      "promptRefined": "Đã tinh chỉnh prompt",
+      "refiningPrompt": "Đang chỉnh prompt",
+      "polishing": "Đang sắp xếp",
+      "editing": "Đang sửa văn bản",
+      "completed": "Đã sắp xếp",
+      "promptRefined": "Prompt đã sẵn sàng",
       "edited": "Đã sửa",
-      "originalKept": "Giữ nguyên bản gốc",
-      "originalUsed": "Dùng bản gốc"
+      "originalKept": "Không có gì cần sửa",
+      "originalUsed": "Đã dán đúng như lời nói",
+      "email": "Đang viết email",
+      "subject": "Đang viết tiêu đề",
+      "message": "Đang trau chuốt tin nhắn",
+      "notes": "Đang ghi chú",
+      "emailReady": "Email đã sẵn sàng",
+      "subjectReady": "Tiêu đề đã sẵn sàng"
+    },
+    "quiet": "Không nghe thấy bạn",
+    "context": {
+      "subject": "Dòng tiêu đề"
     }
   }
 }

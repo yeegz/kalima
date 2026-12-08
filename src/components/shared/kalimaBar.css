@@ -1,5 +1,5 @@
-/* Kalima's bar (KalimaBar.tsx), the boards' .pill / .pbar / .sweep. Size,
-   opacity and bar heights are set per frame from the component. */
+/* Kalima's bar (KalimaBar.tsx). Size, opacity, bar heights and colours are
+   set per frame from the component. */
 .kalima-bar {
   position: relative;
   display: flex;
@@ -14,11 +14,20 @@
     0 1px 0 rgb(255 255 255 / 0.1) inset,
     0 8px 22px rgb(0 0 0 / var(--bar-shadow, 0));
   transform-origin: center;
+  transition: box-shadow 220ms ease-out;
 }
 .kalima-bar[data-rest] {
   background: var(--bar-rest);
 }
+/* The words are being rewritten: a blue edge, lit from below. */
+.kalima-bar[data-tone="ai"]:is([data-phase="work"], [data-phase="done"]) {
+  box-shadow:
+    0 0 0 1px rgb(10 132 255 / 0.55),
+    0 1px 0 rgb(255 255 255 / 0.12) inset,
+    0 8px 22px rgb(10 132 255 / 0.22);
+}
 .kalima-bar-tick {
+  position: relative;
   display: block;
   flex-shrink: 0;
   width: 3.5px;
@@ -27,17 +36,25 @@
   background: #f7f6f2;
   opacity: 0;
 }
-.kalima-bar-sweep {
+/* A finished rewrite: the capsule fills blue under a drawn check. */
+.kalima-bar-fill {
   position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 48px;
-  background: linear-gradient(
-    90deg,
-    rgb(255 255 255 / 0),
-    rgb(255 255 255 / 0.5),
-    rgb(255 255 255 / 0)
-  );
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #3d9bff, #0a7cf2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28);
   opacity: 0;
   pointer-events: none;
+}
+.kalima-bar-check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+.kalima-bar-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }

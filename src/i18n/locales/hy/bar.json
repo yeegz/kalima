@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Վերծանում",
-      "refiningPrompt": "Հարցման հստակեցում",
-      "polishing": "Տեքստի հղկում",
-      "editing": "Տեքստի խմբագրում",
-      "completed": "Բարելավված",
-      "promptRefined": "Հարցումը հստակեցվեց",
+      "refiningPrompt": "Ձևավորում եմ պրոմպտը",
+      "polishing": "Կարգի եմ բերում",
+      "editing": "Խմբագրում եմ տեքստը",
+      "completed": "Կարգի է բերված",
+      "promptRefined": "Պրոմպտը պատրաստ է",
       "edited": "Խմբագրված",
-      "originalKept": "Բնօրինակը պահված է",
-      "originalUsed": "Օգտագործվեց բնօրինակը"
+      "originalKept": "Ուղղելու բան չկա",
+      "originalUsed": "Տեղադրվեց ինչպես ասվեց",
+      "email": "Գրում եմ նամակը",
+      "subject": "Գրում եմ թեման",
+      "message": "Հղկում եմ հաղորդագրությունը",
+      "notes": "Նշումներ եմ անում",
+      "emailReady": "Նամակը պատրաստ է",
+      "subjectReady": "Թեման պատրաստ է"
+    },
+    "quiet": "Չեմ լսում քեզ",
+    "context": {
+      "subject": "Թեմայի տող"
     }
   }
 }

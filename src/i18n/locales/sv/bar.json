@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Transkriberar",
-      "refiningPrompt": "Förfinar prompt",
-      "polishing": "Finputsar text",
-      "editing": "Redigerar text",
-      "completed": "Förbättrad",
-      "promptRefined": "Prompt förfinad",
+      "refiningPrompt": "Formar prompten",
+      "polishing": "Snyggar till",
+      "editing": "Redigerar texten",
+      "completed": "Tillsnyggat",
+      "promptRefined": "Prompten klar",
       "edited": "Redigerad",
-      "originalKept": "Original behållet",
-      "originalUsed": "Original använt"
+      "originalKept": "Inget att rätta",
+      "originalUsed": "Inklistrat som sagt",
+      "email": "Skriver mejlet",
+      "subject": "Skriver ett ämne",
+      "message": "Putsar meddelandet",
+      "notes": "Gör anteckningar",
+      "emailReady": "Mejlet klart",
+      "subjectReady": "Ämnet klart"
+    },
+    "quiet": "Hör dig inte",
+    "context": {
+      "subject": "Ämnesrad"
     }
   }
 }

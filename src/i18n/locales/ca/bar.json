@@ -8,14 +8,24 @@
     },
     "enhance": {
       "transcribing": "Transcrivint",
-      "refiningPrompt": "Afinant el prompt",
-      "polishing": "Polint el text",
-      "editing": "Editant text",
-      "completed": "Millorat",
-      "promptRefined": "Prompt afinat",
+      "refiningPrompt": "Donant forma al prompt",
+      "polishing": "Endreçant",
+      "editing": "Editant el text",
+      "completed": "Endreçat",
+      "promptRefined": "Prompt a punt",
       "edited": "Editat",
-      "originalKept": "Original conservat",
-      "originalUsed": "Original usat"
+      "originalKept": "Res a corregir",
+      "originalUsed": "Enganxat tal com ho has dit",
+      "email": "Escrivint el correu",
+      "subject": "Escrivint un assumpte",
+      "message": "Polint el missatge",
+      "notes": "Prenent notes",
+      "emailReady": "Correu a punt",
+      "subjectReady": "Assumpte a punt"
+    },
+    "quiet": "No et sento",
+    "context": {
+      "subject": "Línia d'assumpte"
     }
   }
 }

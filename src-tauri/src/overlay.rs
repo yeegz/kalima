@@ -934,10 +934,11 @@ pub fn hide_recording_overlay(app_handle: &AppHandle) {
     hide_overlay_after(app_handle, "hide-overlay", OVERLAY_FADE_MS);
 }
 
-/// How long the pill takes after a paste: it folds into the handle (130 ms),
-/// rests (1.8 s) and fades (260 ms, `FADE_MS`). Kept in step with
+/// How long the pill takes after a paste: a finished rewrite holds its check
+/// (up to 520 ms, `DONE_MS` in RecordingOverlay.tsx), then it folds into the
+/// handle (180 ms), rests (1.8 s) and fades (260 ms). Kept in step with
 /// `KalimaBar.tsx`.
-const OVERLAY_SETTLE_MS: u64 = 130 + 1800 + 260 + 40;
+const OVERLAY_SETTLE_MS: u64 = 520 + 180 + 1800 + 260 + 40;
 const OVERLAY_FADE_MS: u64 = 160;
 
 /// The take landed: the pill folds into its handle, rests and fades, and the
