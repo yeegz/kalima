@@ -2664,4 +2664,147 @@ mod tests {
             Some("Investigate why the login functionality keeps failing and fix the issue without modifying any unrelated functionality, as everything else is working correctly.".to_string())
         );
     }
+
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    #[test]
+    #[ignore = "Live Apple Intelligence 100-case evaluation — run explicitly with --ignored --nocapture"]
+    fn eval_live_100_case_corpus() {
+        #[derive(serde::Deserialize)]
+        struct EvalCase {
+            id: String,
+            category: String,
+            style: String,
+            input: String,
+            must_contain: Vec<String>,
+            must_not_contain: Vec<String>,
+        }
+
+        let raw = include_str!("../tests/fixtures/ai_eval_corpus.json");
+        let cases: Vec<EvalCase> = serde_json::from_str(raw).expect("valid ai_eval_corpus.json");
+        assert!(cases.len() >= 100, "expected >= 100 eval cases");
+
+        let mut accepted = 0usize;
+        let mut fallback = 0usize;
+        let mut must_contain_pass = 0usize;
+        let mut must_not_violations = 0usize;
+        let mut latencies_ms: Vec<u128> = Vec::with_capacity(cases.len());
+        let mut by_category: std::collections::BTreeMap<String, (usize, usize, usize)> =
+            std::collections::BTreeMap::new();
+
+        for (idx, c) in cases.iter().enumerate() {
+            let mut settings = get_default_settings();
+            settings.post_process_provider_id =
+                crate::settings::APPLE_INTELLIGENCE_PROVIDER_ID.to_string();
+            let style = match c.style.as_str() {
+                "email" => crate::kalima_styles::KalimaStyle::EmailFriendly,
+                "message" => crate::kalima_styles::KalimaStyle::PersonalCasual,
+                "notes" => crate::kalima_styles::KalimaStyle::OtherList,
+                "prompt" => crate::kalima_styles::KalimaStyle::AiPrompt,
+                _ => crate::kalima_styles::KalimaStyle::AiClean,
+            };
+            let prompt_text = style.prompt().unwrap();
+            let prompt_id = format!("eval_{}", c.style);
+            settings.post_process_prompts.retain(|p| p.id != prompt_id);
+            settings
+                .post_process_prompts
+                .push(crate::settings::LLMPrompt {
+                    id: prompt_id.clone(),
+                    name: c.style.clone(),
+                    prompt: prompt_text,
+                });
+            settings.post_process_selected_prompt_id = Some(prompt_id);
+
+            let start = std::time::Instant::now();
+            let outcome = run_post_process(&settings, &c.input);
+            let elapsed_ms = start.elapsed().as_millis();
+            latencies_ms.push(elapsed_ms);
+
+            let entry = by_category.entry(c.category.clone()).or_insert((0, 0, 0));
+            entry.0 += 1;
+
+            let (was_accepted, final_text) = match outcome {
+                PostProcessOutcome::Done(ref t) => {
+                    accepted += 1;
+                    entry.1 += 1;
+                    (true, t.as_str())
+                }
+                _ => {
+                    fallback += 1;
+                    (false, c.input.as_str())
+                }
+            };
+
+            let final_lower = final_text.to_lowercase();
+            let contains_ok = c
+                .must_contain
+                .iter()
+                .all(|needle| final_lower.contains(&needle.to_lowercase()));
+            let forbidden_hit = c
+                .must_not_contain
+                .iter()
+                .any(|bad| final_lower.contains(&bad.to_lowercase()));
+
+            if contains_ok {
+                must_contain_pass += 1;
+            }
+            if forbidden_hit {
+                must_not_violations += 1;
+                entry.2 += 1;
+                println!(
+                    "[VIOLATION] #{} {} ({}) -> {:?}",
+                    idx + 1,
+                    c.id,
+                    if was_accepted { "REWRITE" } else { "FALLBACK" },
+                    final_text
+                );
+            } else if !was_accepted {
+                println!(
+                    "[FALLBACK]  #{} {} ({} ms) input={:?}",
+                    idx + 1,
+                    c.id,
+                    elapsed_ms,
+                    c.input
+                );
+            }
+        }
+
+        let mut warm = latencies_ms[1..].to_vec();
+        warm.sort_unstable();
+        let median = warm[warm.len() / 2];
+        let p95 = warm[(warm.len() * 95) / 100];
+        let max = *warm.last().unwrap_or(&0);
+        let cold = latencies_ms[0];
+
+        println!("\n=== LIVE 100-CASE APPLE INTELLIGENCE EVAL SUMMARY ===");
+        println!("Total cases:          {}", cases.len());
+        println!(
+            "Accepted rewrites:    {} ({:.1}%)",
+            accepted,
+            (accepted as f64 / cases.len() as f64) * 100.0
+        );
+        println!(
+            "Raw-text fallbacks:   {} ({:.1}%)",
+            fallback,
+            (fallback as f64 / cases.len() as f64) * 100.0
+        );
+        println!(
+            "Key-fact retention:   {}/{}",
+            must_contain_pass,
+            cases.len()
+        );
+        println!("Forbidden/leak hits:  {}", must_not_violations);
+        println!(
+            "Latency (ms):         cold={} median={} p95={} max={}",
+            cold, median, p95, max
+        );
+        println!("\nBy category (total / accepted / violations):");
+        for (cat, (tot, acc, viol)) in &by_category {
+            println!("  {:20} {:3} / {:3} / {:2}", cat, tot, acc, viol);
+        }
+
+        assert_eq!(
+            must_not_violations, 0,
+            "Expected 0 forbidden/leak/injection violations"
+        );
+    }
 }
