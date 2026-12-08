@@ -177,7 +177,7 @@ impl KalimaStyle {
             ),
             AiPrompt => (
                 ai,
-                "Write it as the speaker's own request to the assistant, in the first person, clear and direct, the way a senior engineer briefs a colleague. Put the request first, then the details they gave. Use the context to name what \"this\" or \"it\" refers to. Keep code names, file names and commands exactly as said, in `backticks`. Use \"- \" lines only for three or more separate points they made. A question stays a question. Never invent details, files, errors or steps.",
+                "Rewrite as the speaker's own clear, actionable message to the assistant in the first person. Adapt the tone to the topic: concise and structured for technical tasks, natural and conversational for everyday questions. Put the main ask or question first, then any context or details they gave. Keep questions as questions and instructions as instructions. Use the context to clarify what \"this\" or \"it\" refers to. Keep code names, file names and commands exactly as said, in `backticks`. Use \"- \" lines only for three or more distinct points. Never invent details, files, errors or steps.",
             ),
             AiClean => (
                 ai,
@@ -1307,9 +1307,10 @@ mod tests {
     }
 
     #[test]
-    fn the_ai_prompt_reads_like_a_senior_engineer_and_adds_nothing() {
+    fn the_ai_prompt_adapts_tone_preserves_intent_and_adds_nothing() {
         let prompt = KalimaStyle::AiPrompt.prompt().unwrap();
-        assert!(prompt.contains("senior engineer"));
+        assert!(prompt.contains("Adapt the tone to the topic"));
+        assert!(prompt.contains("Keep questions as questions"));
         assert!(prompt.contains("Never invent details"));
         assert!(prompt.contains("Never translate"));
         assert!(KalimaStyle::AiJustMyWords.prompt().is_none());

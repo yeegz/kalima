@@ -158,9 +158,132 @@ fn strip_think_block(s: &str) -> &str {
 }
 
 /// Build a system prompt from the user's prompt template.
-/// Removes `${output}` placeholder since the transcription is sent as the user message.
+/// Removes the `<transcript>${output}</transcript>` wrapper (or bare `${output}`)
+/// since the transcription is sent separately as the user message. Leaving an
+/// empty `<transcript></transcript>` block in the system prompt causes small
+/// on-device models (such as Apple Intelligence) to echo the instructions back
+/// or hallucinate a replacement transcript.
 fn build_system_prompt(prompt_template: &str) -> String {
-    prompt_template.replace("${output}", "").trim().to_string()
+    let stripped = if let Some(start) = prompt_template.find("<transcript>") {
+        if let Some(rel_end) = prompt_template[start..].find("</transcript>") {
+            let end = start + rel_end + "</transcript>".len();
+            let inside = &prompt_template[start..end];
+            if inside.contains("${output}") {
+                format!("{}{}", &prompt_template[..start], &prompt_template[end..])
+            } else {
+                prompt_template.replace("${output}", "")
+            }
+        } else {
+            prompt_template.replace("${output}", "")
+        }
+    } else {
+        prompt_template.replace("${output}", "")
+    };
+    stripped.trim().to_string()
+}
+
+/// Format the user message sent alongside `system_prompt` in structured mode.
+fn build_user_content(prompt_template: &str, transcription: &str) -> String {
+    if prompt_template.contains("<transcript>") {
+        format!("<transcript>\n{transcription}\n</transcript>")
+    } else {
+        transcription.to_string()
+    }
+}
+
+/// Normalize text into lowercase alphanumeric words for leak/hallucination checks.
+fn normalized_words(text: &str) -> Vec<String> {
+    text.split_whitespace()
+        .map(|w| {
+            w.chars()
+                .filter(|c| c.is_alphanumeric())
+                .flat_map(|c| c.to_lowercase())
+                .collect::<String>()
+        })
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+/// Guard against small on-device models leaking the system prompt or
+/// hallucinating unrelated instructions instead of rewriting the dictation.
+/// Returns `None` when the output should be rejected (falling back to the raw
+/// transcription).
+fn validate_post_processed_output(
+    transcription: &str,
+    system_prompt: &str,
+    raw_output: &str,
+) -> Option<String> {
+    let cleaned = strip_invisible_chars(raw_output);
+    let mut trimmed = cleaned.trim();
+    if let Some(inner) = trimmed
+        .strip_prefix("<transcript>")
+        .and_then(|s| s.strip_suffix("</transcript>"))
+    {
+        trimmed = inner.trim();
+    }
+    if trimmed.is_empty() {
+        return None;
+    }
+
+    // 1. Reject leaked internal wrapper tags.
+    let lower = trimmed.to_lowercase();
+    if lower.contains("<transcript>")
+        || lower.contains("</transcript>")
+        || lower.contains("<field>")
+        || lower.contains("</field>")
+    {
+        warn!("Post-processing output contained internal prompt tags; falling back to original transcription.");
+        return None;
+    }
+
+    // 2. Reject system-prompt leakage: any 6-word verbatim run copied from
+    // `system_prompt` that was not actually spoken by the user.
+    const LEAK_WINDOW: usize = 6;
+    let out_words = normalized_words(trimmed);
+    let sys_words = normalized_words(system_prompt);
+    let src_words = normalized_words(transcription);
+
+    if out_words.len() >= LEAK_WINDOW && sys_words.len() >= LEAK_WINDOW {
+        let sys_windows: std::collections::HashSet<&[String]> =
+            sys_words.windows(LEAK_WINDOW).collect();
+        let src_windows: std::collections::HashSet<&[String]> =
+            src_words.windows(LEAK_WINDOW).collect();
+        for win in out_words.windows(LEAK_WINDOW) {
+            if sys_windows.contains(win) && !src_windows.contains(win) {
+                warn!(
+                    "Post-processing output leaked system prompt instructions ('{}'); falling back to original transcription.",
+                    win.join(" ")
+                );
+                return None;
+            }
+        }
+    }
+
+    // 3. Reject wild hallucination blowups on short dictations (e.g. a 2-word
+    // dictation turning into an invented 15-word task with almost no word overlap).
+    if !src_words.is_empty()
+        && src_words.len() <= 10
+        && out_words.len() > (src_words.len() * 3).max(src_words.len() + 12)
+    {
+        let out_set: std::collections::HashSet<&str> =
+            out_words.iter().map(|s| s.as_str()).collect();
+        let overlap = src_words
+            .iter()
+            .filter(|w| out_set.contains(w.as_str()))
+            .count();
+        if overlap * 4 < src_words.len() {
+            warn!(
+                "Post-processing output expanded {} words to {} words with {}/{} overlap; falling back to original transcription.",
+                src_words.len(),
+                out_words.len(),
+                overlap,
+                src_words.len()
+            );
+            return None;
+        }
+    }
+
+    Some(trimmed.to_string())
 }
 
 /// Returns `true` when a transcription has no meaningful content to
@@ -298,7 +421,7 @@ async fn post_process_transcription(
         debug!("Using structured outputs for provider '{}'", provider.id);
 
         let system_prompt = build_system_prompt(&prompt);
-        let user_content = transcription.to_string();
+        let user_content = build_user_content(&prompt, transcription);
 
         // Handle Apple Intelligence separately since it uses native Swift APIs
         if provider.id == APPLE_INTELLIGENCE_PROVIDER_ID {
@@ -318,16 +441,16 @@ async fn post_process_transcription(
                     token_limit,
                 ) {
                     Ok(result) => {
-                        if result.trim().is_empty() {
-                            debug!("Apple Intelligence returned an empty response");
-                            PostProcessOutcome::Failed
-                        } else {
-                            let result = strip_invisible_chars(&result);
-                            debug!(
+                        match validate_post_processed_output(transcription, &system_prompt, &result)
+                        {
+                            Some(valid) => {
+                                debug!(
                                 "Apple Intelligence post-processing succeeded. Output length: {} chars",
-                                result.len()
+                                valid.len()
                             );
-                            PostProcessOutcome::Done(result)
+                                PostProcessOutcome::Done(valid)
+                            }
+                            None => PostProcessOutcome::Failed,
                         }
                     }
                     Err(err) => {
@@ -363,7 +486,7 @@ async fn post_process_transcription(
             api_key.clone(),
             &model,
             user_content,
-            Some(system_prompt),
+            Some(system_prompt.clone()),
             Some(json_schema),
             disable_reasoning,
         )
@@ -374,27 +497,42 @@ async fn post_process_transcription(
                 let content = strip_think_block(&content);
                 match serde_json::from_str::<serde_json::Value>(content) {
                     Ok(json) => {
-                        if let Some(transcription_value) =
-                            json.get(TRANSCRIPTION_FIELD).and_then(|t| t.as_str())
-                        {
-                            let result = strip_invisible_chars(transcription_value);
-                            debug!(
-                                "Structured output post-processing succeeded for provider '{}'. Output length: {} chars",
-                                provider.id,
-                                result.len()
-                            );
-                            return PostProcessOutcome::Done(result);
-                        } else {
+                        let raw = json
+                            .get(TRANSCRIPTION_FIELD)
+                            .and_then(|t| t.as_str())
+                            .unwrap_or(content);
+                        if json.get(TRANSCRIPTION_FIELD).is_none() {
                             error!("Structured output response missing 'transcription' field");
-                            return PostProcessOutcome::Done(strip_invisible_chars(content));
                         }
+                        return match validate_post_processed_output(
+                            transcription,
+                            &system_prompt,
+                            raw,
+                        ) {
+                            Some(valid) => {
+                                debug!(
+                                    "Structured output post-processing succeeded for provider '{}'. Output length: {} chars",
+                                    provider.id,
+                                    valid.len()
+                                );
+                                PostProcessOutcome::Done(valid)
+                            }
+                            None => PostProcessOutcome::Failed,
+                        };
                     }
                     Err(e) => {
                         error!(
                             "Failed to parse structured output JSON: {}. Returning raw content.",
                             e
                         );
-                        return PostProcessOutcome::Done(strip_invisible_chars(content));
+                        return match validate_post_processed_output(
+                            transcription,
+                            &system_prompt,
+                            content,
+                        ) {
+                            Some(valid) => PostProcessOutcome::Done(valid),
+                            None => PostProcessOutcome::Failed,
+                        };
                     }
                 }
             }
@@ -413,6 +551,7 @@ async fn post_process_transcription(
     }
 
     // Legacy mode: Replace ${output} variable in the prompt with the actual text
+    let system_prompt_for_guard = build_system_prompt(&prompt);
     let processed_prompt = prompt.replace("${output}", transcription);
     debug!("Processed prompt length: {} chars", processed_prompt.len());
 
@@ -427,13 +566,19 @@ async fn post_process_transcription(
     .await
     {
         Ok(Some(content)) => {
-            let content = strip_invisible_chars(strip_think_block(&content));
-            debug!(
-                "LLM post-processing succeeded for provider '{}'. Output length: {} chars",
-                provider.id,
-                content.len()
-            );
-            PostProcessOutcome::Done(content)
+            let stripped = strip_think_block(&content);
+            match validate_post_processed_output(transcription, &system_prompt_for_guard, stripped)
+            {
+                Some(valid) => {
+                    debug!(
+                        "LLM post-processing succeeded for provider '{}'. Output length: {} chars",
+                        provider.id,
+                        valid.len()
+                    );
+                    PostProcessOutcome::Done(valid)
+                }
+                None => PostProcessOutcome::Failed,
+            }
         }
         Ok(None) => {
             error!("LLM API response has no content");
@@ -1273,9 +1418,10 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
 #[cfg(test)]
 mod tests {
     use super::{
-        complete_unless_cancelled, is_blank_transcription, non_blank_post_processed_text,
-        post_process_transcription, should_use_streaming_overlay, strip_invisible_chars,
-        strip_think_block, PostProcessOutcome,
+        build_system_prompt, build_user_content, complete_unless_cancelled, is_blank_transcription,
+        non_blank_post_processed_text, post_process_transcription, should_use_streaming_overlay,
+        strip_invisible_chars, strip_think_block, validate_post_processed_output,
+        PostProcessOutcome,
     };
     use crate::settings::{get_default_settings, AppSettings, OverlayStyle};
     use std::future;
@@ -1467,5 +1613,56 @@ mod tests {
         assert!(!should_use_streaming_overlay(OverlayStyle::Live, false));
         assert!(!should_use_streaming_overlay(OverlayStyle::Minimal, true));
         assert!(!should_use_streaming_overlay(OverlayStyle::None, true));
+    }
+
+    #[test]
+    fn build_system_prompt_removes_empty_transcript_block() {
+        let template = "Rewrite cleanly.\n\n<transcript>\n${output}\n</transcript>";
+        assert_eq!(build_system_prompt(template), "Rewrite cleanly.");
+        assert_eq!(
+            build_user_content(template, "hello world"),
+            "<transcript>\nhello world\n</transcript>"
+        );
+    }
+
+    #[test]
+    fn validate_rejects_leaked_system_prompt() {
+        let sys = "You are an expert editor. Write it as the speaker's own request to the assistant, in the first person, clear and direct, the way a senior engineer briefs a colleague.";
+        let leaked = "Write it as the speaker's own request to the assistant, in the first person, clear and direct, the way a senior engineer briefs a colleague.";
+        assert_eq!(
+            validate_post_processed_output(
+                "Trying out examples of what ChatGPT can do.",
+                sys,
+                leaked
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn validate_rejects_short_input_hallucination_blowup() {
+        let sys = "You are an expert editor.";
+        let hallucinated = "Find home screen examples from banking apps and save them to a collection with screenshots and notes for later review.";
+        assert_eq!(
+            validate_post_processed_output("Trying out.", sys, hallucinated),
+            None
+        );
+    }
+
+    #[test]
+    fn validate_preserves_legitimate_rewrites_in_english_and_arabic() {
+        let sys = "You are an expert editor. Return only the rewritten text.";
+        assert_eq!(
+            validate_post_processed_output(
+                "um can you help me fix the login bug",
+                sys,
+                "Can you help me fix the login bug?"
+            ),
+            Some("Can you help me fix the login bug?".to_string())
+        );
+        assert_eq!(
+            validate_post_processed_output("يعني ممكن تراجع الكود ده", sys, "ممكن تراجع الكود ده؟"),
+            Some("ممكن تراجع الكود ده؟".to_string())
+        );
     }
 }

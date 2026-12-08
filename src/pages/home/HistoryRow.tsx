@@ -134,16 +134,6 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
       ? t("home.row.failReason", { model: entry.model_name })
       : t("home.row.failReasonNoModel");
 
-  const pasteAgain = async () => {
-    try {
-      const result = await commands.pasteAgain(entry.id);
-      if (result.status === "error") throw new Error(result.error);
-    } catch (error) {
-      console.error("Failed to paste history entry:", error);
-      notify({ title: t("home.row.pasteFailed") });
-    }
-  };
-
   const swap = async () => {
     try {
       const result = await commands.setHistoryUseSaid(
@@ -331,20 +321,14 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
             )}
             <div className="history-actions">
               {ok && (
-                <>
-                  <button
-                    type="button"
-                    className="btn secondary sm"
-                    onClick={copy}
-                  >
-                    <ActionGlyph name={copied ? "check" : "copy"} />
-                    {copied ? t("home.row.copied") : t("home.row.copy")}
-                  </button>
-                  <button type="button" className="act" onClick={pasteAgain}>
-                    <ActionGlyph name="paste" />
-                    {t("home.row.pasteAgain")}
-                  </button>
-                </>
+                <button
+                  type="button"
+                  className="btn secondary sm"
+                  onClick={copy}
+                >
+                  <ActionGlyph name={copied ? "check" : "copy"} />
+                  {copied ? t("home.row.copied") : t("home.row.copy")}
+                </button>
               )}
               {writing && (
                 <button
