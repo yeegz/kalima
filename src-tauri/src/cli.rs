@@ -57,6 +57,16 @@ pub struct CliArgs {
     #[arg(long)]
     pub list_models: bool,
 
+    /// Print Kalima's version, active model, spoken languages, and tidy-up status and exit.
+    /// Honors --json for machine-readable output.
+    #[arg(long)]
+    pub status: bool,
+
+    /// Print the N most recent dictation history entries and exit (capped at 100).
+    /// Honors --json for machine-readable output.
+    #[arg(long, value_name = "N")]
+    pub history: Option<usize>,
+
     /// Repeat the transcription N times (best_ms reports the fastest run).
     #[arg(long, value_name = "N")]
     pub repeat: Option<usize>,

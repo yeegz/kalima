@@ -1,0 +1,22 @@
+PackageIdentifier: yeegz.Kalima
+PackageVersion: 0.1.7
+PackageLocale: en-US
+Publisher: Yousof Selim
+PublisherUrl: https://github.com/yeegz
+PublisherSupportUrl: https://github.com/yeegz/kalima/issues
+PackageName: Kalima
+PackageUrl: https://github.com/yeegz/kalima
+License: MIT
+LicenseUrl: https://github.com/yeegz/kalima/blob/main/LICENSE
+ShortDescription: Local-first, privacy-first multilingual speech-to-text for Windows and macOS
+Description: Hold a key, talk, and the text lands where your cursor is. Kalima runs speech transcription locally on your computer with multilingual and Arabic-first support, per-app writing styles, and personal dictionary rules.
+Tags:
+  - speech-to-text
+  - dictation
+  - whisper
+  - transcription
+  - local-ai
+  - arabic
+  - open-source
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "kalima",
+  "title": "Kalima",
+  "description": "Control Kalima local speech-to-text, trigger dictation, search history, and check status via the Kalima CLI.",
+  "icon": "icon.png",
+  "author": "yeegz",
+  "license": "MIT",
+  "platforms": [
+    "macOS",
+    "Windows"
+  ],
+  "categories": [
+    "Productivity",
+    "Developer Tools"
+  ],
+  "commands": [
+    {
+      "name": "toggle-dictation",
+      "title": "Toggle Dictation",
+      "description": "Start or stop local speech-to-text dictation in Kalima",
+      "mode": "no-view"
+    },
+    {
+      "name": "toggle-tidy-dictation",
+      "title": "Toggle Dictation (Tidy Up)",
+      "description": "Start or stop dictation with Kalima's AI tidy-up style enabled",
+      "mode": "no-view"
+    },
+    {
+      "name": "cancel-dictation",
+      "title": "Cancel Dictation",
+      "description": "Cancel the active recording or transcription in Kalima",
+      "mode": "no-view"
+    },
+    {
+      "name": "search-history",
+      "title": "Search Dictation History",
+      "description": "Search recent Kalima dictations and copy or paste them",
+      "mode": "view"
+    },
+    {
+      "name": "status",
+      "title": "Kalima Status",
+      "description": "View active speech model, spoken languages, and tidy-up settings",
+      "mode": "view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.93.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}

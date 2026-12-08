@@ -615,6 +615,77 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
         }
     }
 
+    // --status: print Kalima version, selected model, spoken languages, and
+    // tidy-up state, then exit. Honors --json for scripting & Raycast.
+    if args.status {
+        let s = settings::get_settings(app);
+        let payload = serde_json::json!({
+            "version": app.package_info().version.to_string(),
+            "selected_model": s.selected_model,
+            "spoken_languages": s.spoken_languages,
+            "selected_language": s.selected_language,
+            "post_process_enabled": s.post_process_enabled,
+            "post_process_provider_id": s.post_process_provider_id,
+            "autostart_enabled": s.autostart_enabled,
+            "update_checks_enabled": s.update_checks_enabled,
+        });
+        if args.json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&payload).unwrap_or_else(|_| "{}".into())
+            );
+        } else {
+            println!("Kalima {}", app.package_info().version);
+            println!("  Model:     {}", s.selected_model);
+            println!("  Languages: {:?}", s.spoken_languages);
+            println!(
+                "  Tidy up:   {} ({})",
+                if s.post_process_enabled { "on" } else { "off" },
+                s.post_process_provider_id
+            );
+        }
+        if args.history.is_none() && !args.list_models && args.transcribe_file.is_none() {
+            return 0;
+        }
+    }
+
+    // --history N: print the N most recent history entries (read-only) and exit.
+    // Honors --json for scripting & Raycast.
+    if let Some(limit) = args.history {
+        let limit = limit.clamp(1, 100);
+        match managers::history::HistoryManager::new(app).and_then(|hm| {
+            tauri::async_runtime::block_on(hm.get_history_entries(None, Some(limit)))
+        }) {
+            Ok(page) => {
+                let entries = page.entries;
+                if args.json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&entries).unwrap_or_else(|_| "[]".into())
+                    );
+                } else if entries.is_empty() {
+                    println!("No history entries.");
+                } else {
+                    for e in entries {
+                        let text = e
+                            .post_processed_text
+                            .as_deref()
+                            .filter(|t| !t.trim().is_empty() && !e.use_said)
+                            .unwrap_or(&e.transcription_text);
+                        println!("[{}] {}", e.title, text);
+                    }
+                }
+            }
+            Err(e) => {
+                eprintln!("error: failed to read history: {}", e);
+                return 1;
+            }
+        }
+        if !args.list_models && args.transcribe_file.is_none() {
+            return 0;
+        }
+    }
+
     // --list-models: print the model registry (catalog + on-disk + custom) with
     // their ids — the same ids `--model` accepts — then exit. `--json` emits the
     // full ModelInfo array for scripting.
@@ -1001,8 +1072,11 @@ pub fn run(cli_args: CliArgs) {
 
     // The headless path must run as its own instance (see the single-instance
     // note below), not forward to an already-running app.
-    let headless_mode =
-        cli_args.transcribe_file.is_some() || cli_args.list_devices || cli_args.list_models;
+    let headless_mode = cli_args.transcribe_file.is_some()
+        || cli_args.list_devices
+        || cli_args.list_models
+        || cli_args.status
+        || cli_args.history.is_some();
 
     #[allow(unused_mut)]
     let mut builder = tauri::Builder::default()
