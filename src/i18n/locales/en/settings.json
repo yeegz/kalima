@@ -34,7 +34,9 @@
         "name": "Switch language",
         "detail": "Cycle through your dictation languages."
       },
-      "tr": { "name": "Translate to English" },
+      "tr": {
+        "name": "Translate to English"
+      },
       "esc": {
         "name": "Cancel",
         "detail": "Throws away the recording in progress."
@@ -47,7 +49,9 @@
         "name": "Microphone",
         "detail": "Kalima comes back to this one when AirPods disconnect."
       },
-      "lid": { "name": "When the lid is closed" },
+      "lid": {
+        "name": "When the lid is closed"
+      },
       "ready": {
         "name": "Keep the microphone ready",
         "detail": "Starts faster, but the orange mic light stays on."
@@ -68,7 +72,9 @@
         "name": "Show the bar",
         "detail": "The small pill that listens."
       },
-      "pos": { "name": "Where it sits" },
+      "pos": {
+        "name": "Where it sits"
+      },
       "live": {
         "name": "Show words as I talk",
         "detail": "Only with models that can stream, like Parakeet Unified."
@@ -85,9 +91,15 @@
         "name": "Start and stop sounds",
         "detail": "So you know it heard you without looking."
       },
-      "sound": { "name": "Sound" },
-      "volume": { "name": "Volume" },
-      "out": { "name": "Play through" },
+      "sound": {
+        "name": "Sound"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "out": {
+        "name": "Play through"
+      },
       "paste": {
         "name": "How the text goes in",
         "detail": "Type it works in apps that block pasting."
@@ -112,7 +124,9 @@
         "name": "What leaves this Mac",
         "detail": "Speech and tidy-up both run here. This changes only if you pick a cloud provider in Styles."
       },
-      "keepHistory": { "name": "Keep history" },
+      "keepHistory": {
+        "name": "Keep history"
+      },
       "keepRecordings": {
         "name": "Keep recordings",
         "detail": "So a dictation that failed can be tried again."
@@ -129,21 +143,33 @@
         "name": "Kalima's language",
         "detail": "Menus follow the first language you speak."
       },
-      "appearance": { "name": "Appearance" },
-      "textsize": { "name": "Text size" },
-      "login": { "name": "Start at login" },
-      "window": { "name": "Open this window at start" },
+      "appearance": {
+        "name": "Appearance"
+      },
+      "textsize": {
+        "name": "Text size"
+      },
+      "login": {
+        "name": "Start at login"
+      },
+      "window": {
+        "name": "Open this window at start"
+      },
       "menubar": {
         "name": "Show in the menu bar",
         "detail": "When off, reopen Kalima from the Dock, Applications, or Spotlight.",
         "detailTray": "When off, closing the window quits Kalima."
       },
-      "tray": { "name": "Show in the system tray" },
+      "tray": {
+        "name": "Show in the system tray"
+      },
       "updates": {
         "name": "Automatic update checks",
         "detail": "Once a day. Asks before installing."
       },
-      "accel": { "name": "Acceleration" },
+      "accel": {
+        "name": "Acceleration"
+      },
       "vad": {
         "name": "Skip silence",
         "detail": "Faster, and stops made-up words in pauses."
@@ -156,27 +182,51 @@
         "name": "Free model memory",
         "detail": "Your Mac gets memory back; the next dictation takes a second longer."
       },
-      "exp": { "name": "Experimental features" },
-      "data": { "name": "Data folder" },
-      "logs": { "name": "Logs", "detail": "For bug reports. Nothing is sent." },
-      "version": { "name": "Version" },
+      "exp": {
+        "name": "Experimental features"
+      },
+      "data": {
+        "name": "Data folder"
+      },
+      "logs": {
+        "name": "Logs",
+        "detail": "For bug reports. Nothing is sent."
+      },
+      "version": {
+        "name": "Version"
+      },
       "updatesNow": {
         "name": "Updates",
         "detail": "You have the latest version."
       },
-      "licence": { "name": "Licence", "detail": "Free and open source." },
+      "licence": {
+        "name": "Licence",
+        "detail": "Free and open source."
+      },
       "builtOn": {
         "name": "Built on",
         "detail": "Kalima is a fork of Handy. It is not made or endorsed by the Handy project."
       },
-      "source": { "name": "Source code" },
+      "source": {
+        "name": "Source code"
+      },
       "help": {
         "name": "Help",
         "detail": "Opens a form with your macOS and Kalima versions filled in."
+      },
+      "siteIcons": {
+        "name": "Website icons",
+        "detail": "Fetch a site’s icon once (no cookies) when dictating in a browser tab."
       }
     },
-    "mic": { "system": "Same as the Mac" },
-    "bar": { "bottom": "Bottom", "top": "Top", "near_text": "Near the text" },
+    "mic": {
+      "system": "Same as the Mac"
+    },
+    "bar": {
+      "bottom": "Bottom",
+      "top": "Top",
+      "near_text": "Near the text"
+    },
     "sound": {
       "marimba": "Soft",
       "click": "Click",
@@ -184,7 +234,11 @@
       "custom": "Your own",
       "sameAsMac": "Same as the Mac"
     },
-    "paste": { "paste": "Paste", "type": "Type it", "copy": "Copy only" },
+    "paste": {
+      "paste": "Paste",
+      "type": "Type it",
+      "copy": "Copy only"
+    },
     "privacy": {
       "nothing": "Nothing",
       "textTo": "Text to {{provider}}",
@@ -207,7 +261,11 @@
       "system": "System",
       "light": "Light",
       "dark": "Dark",
-      "size": { "default": "Default", "large": "Large", "larger": "Larger" }
+      "size": {
+        "default": "Default",
+        "large": "Large",
+        "larger": "Larger"
+      }
     },
     "advanced": {
       "autoMetal": "Automatic (Metal)",

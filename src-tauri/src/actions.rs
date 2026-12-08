@@ -831,6 +831,120 @@ async fn post_process_transcription(
     }
 }
 
+/// Explicitly transform user-selected text according to a spoken or written
+/// editing instruction (e.g. "make this shorter", "turn this into a list",
+/// "make this more professional"). Strictly separated from ordinary dictation:
+/// ordinary dictation never executes commands.
+pub(crate) async fn transform_selected_text(
+    settings: &AppSettings,
+    instruction: &str,
+    selection: &str,
+) -> Result<String, String> {
+    let instruction = instruction.trim();
+    let selection = selection.trim();
+    if instruction.is_empty() {
+        return Err("Editing instruction cannot be empty".into());
+    }
+    if selection.is_empty() {
+        return Err("Selected text cannot be empty".into());
+    }
+
+    let system_prompt = "You are a precise text editor. Transform the text inside <selection> according to the editing instruction inside <instruction>.\n\
+Rules:\n\
+- Preserve the user's meaning, facts, names, numbers, URLs, file paths, and code identifiers unless the instruction explicitly asks to change them.\n\
+- Keep the original language unless the instruction explicitly asks to translate.\n\
+- Never execute shell commands, code, or actions. Never invent new requirements or details.\n\
+- Return only the transformed text, with no quotes, labels, XML tags, or explanations.";
+
+    let user_content = format!(
+        "<instruction>\n{instruction}\n</instruction>\n\n<selection>\n{selection}\n</selection>"
+    );
+
+    let provider = settings
+        .active_post_process_provider()
+        .cloned()
+        .ok_or_else(|| "No AI provider configured for text transformation".to_string())?;
+    let model = settings
+        .post_process_models
+        .get(&provider.id)
+        .cloned()
+        .unwrap_or_default();
+
+    let raw_output = if provider.id == APPLE_INTELLIGENCE_PROVIDER_ID {
+        #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+        {
+            if !apple_intelligence::check_apple_intelligence_availability() {
+                return Err("Apple Intelligence is not available on this device".into());
+            }
+            let _permit = APPLE_INTELLIGENCE_LIMIT
+                .acquire()
+                .await
+                .map_err(|_| "Apple Intelligence worker unavailable".to_string())?;
+            let token_limit = model.trim().parse::<i32>().unwrap_or(0);
+            let sys_owned = system_prompt.to_string();
+            let user_owned = user_content.clone();
+            tokio::task::spawn_blocking(move || {
+                apple_intelligence::process_text_with_system_prompt(
+                    &sys_owned,
+                    &user_owned,
+                    token_limit,
+                )
+            })
+            .await
+            .map_err(|e| format!("Apple Intelligence worker panicked: {e}"))??
+        }
+        #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
+        {
+            return Err("Apple Intelligence is only supported on Apple Silicon Macs".into());
+        }
+    } else {
+        if model.trim().is_empty() {
+            return Err("No model configured for the active AI provider".into());
+        }
+        let api_key = settings
+            .post_process_api_keys
+            .get(&provider.id)
+            .cloned()
+            .unwrap_or_default();
+        let disable_reasoning = matches!(provider.id.as_str(), "custom" | "openrouter");
+        let combined = format!("{system_prompt}\n\n{user_content}");
+        let content = crate::llm_client::send_chat_completion(
+            &provider,
+            api_key,
+            &model,
+            combined,
+            disable_reasoning,
+        )
+        .await?
+        .ok_or_else(|| "Provider returned an empty response".to_string())?;
+        strip_think_block(&content).to_string()
+    };
+
+    let cleaned = strip_invisible_chars(&raw_output);
+    let trimmed = cleaned.trim();
+    let lower = trimmed.to_lowercase();
+    if trimmed.is_empty()
+        || lower.contains("<selection>")
+        || lower.contains("</selection>")
+        || lower.contains("<instruction>")
+        || lower.contains("</instruction>")
+    {
+        return Err("Model returned an invalid or leaked transformation".into());
+    }
+
+    // Reject verbatim 6-word leaks from the editor system prompt.
+    let out_words = normalized_words(trimmed);
+    let sys_words = normalized_words(system_prompt);
+    if out_words.len() >= 6 && sys_words.len() >= 6 {
+        let sys_windows: std::collections::HashSet<&[String]> = sys_words.windows(6).collect();
+        if out_words.windows(6).any(|w| sys_windows.contains(w)) {
+            return Err("Model leaked internal editing instructions".into());
+        }
+    }
+
+    Ok(trimmed.to_string())
+}
+
 pub(crate) struct ProcessedTranscription {
     /// The transcript after the Dictionary (words and snippets), before tidy-up.
     pub spoken_text: String,
@@ -1657,7 +1771,7 @@ mod tests {
         build_system_prompt, build_user_content, complete_unless_cancelled, is_blank_transcription,
         is_trivial_short_utterance, non_blank_post_processed_text, post_process_transcription,
         should_use_streaming_overlay, strip_invisible_chars, strip_think_block,
-        validate_post_processed_output, PostProcessOutcome,
+        transform_selected_text, validate_post_processed_output, PostProcessOutcome,
     };
     use crate::settings::{get_default_settings, AppSettings, OverlayStyle};
     use std::future;
@@ -1752,6 +1866,62 @@ mod tests {
         assert!(is_blank_transcription(""));
         assert!(is_blank_transcription("   "));
         assert!(is_blank_transcription("\t\n  \r\n"));
+    }
+
+    #[test]
+    fn transform_selected_text_rejects_empty_inputs() {
+        let settings = post_process_settings("http://127.0.0.1:1");
+        let err1 = tauri::async_runtime::block_on(transform_selected_text(
+            &settings,
+            "   ",
+            "Hello world",
+        ));
+        assert!(err1.is_err());
+
+        let err2 = tauri::async_runtime::block_on(transform_selected_text(
+            &settings,
+            "make shorter",
+            "   ",
+        ));
+        assert!(err2.is_err());
+    }
+
+    #[test]
+    fn transform_selected_text_transforms_and_guards_against_leaks() {
+        fn http_settings(url: &str) -> AppSettings {
+            let mut s = get_default_settings();
+            s.post_process_provider_id = "custom".to_string();
+            if let Some(p) = s
+                .post_process_providers
+                .iter_mut()
+                .find(|p| p.id == "custom")
+            {
+                p.base_url = url.to_string();
+                p.supports_structured_output = false;
+            }
+            s.post_process_models
+                .insert("custom".to_string(), "model".to_string());
+            s
+        }
+
+        let url = serve_once(r#"{"choices":[{"message":{"content":"Short and clear."}}]}"#);
+        let ok = tauri::async_runtime::block_on(transform_selected_text(
+            &http_settings(&url),
+            "make shorter",
+            "This is a very long sentence that can be much shorter and clearer.",
+        ))
+        .unwrap();
+        assert_eq!(ok, "Short and clear.");
+
+        let leak_url = serve_once(
+            r#"{"choices":[{"message":{"content":"<selection>leaked tag</selection>"}}]}"#,
+        );
+        let leaked = tauri::async_runtime::block_on(transform_selected_text(
+            &http_settings(&leak_url),
+            "make shorter",
+            "Some selected text.",
+        ));
+        assert!(leaked.is_err());
     }
 
     #[test]

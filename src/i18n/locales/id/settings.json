@@ -213,6 +213,10 @@
       "help": {
         "name": "Bantuan",
         "detail": "Membuka formulir dengan versi macOS dan Kalima Anda yang sudah terisi."
+      },
+      "siteIcons": {
+        "name": "Ikon situs web",
+        "detail": "Ambil ikon situs sekali (tanpa cookie) saat mendikte di tab browser."
       }
     },
     "mic": {

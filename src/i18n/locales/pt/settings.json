@@ -213,6 +213,10 @@
       "help": {
         "name": "Ajuda",
         "detail": "Abre um formulário com suas versões do macOS e do Kalima preenchidas."
+      },
+      "siteIcons": {
+        "name": "Ícones de sites",
+        "detail": "Obtém o ícone do site uma vez (sem cookies) ao ditar em uma aba do navegador."
       }
     },
     "mic": {

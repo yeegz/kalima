@@ -213,6 +213,10 @@
       "help": {
         "name": "Pomoc",
         "detail": "Otwiera formularz z wpisanymi wersjami macOS i Kalimy."
+      },
+      "siteIcons": {
+        "name": "Ikony stron internetowych",
+        "detail": "Pobiera ikonę witryny raz (bez plików cookie) podczas dyktowania w karcie przeglądarki."
       }
     },
     "mic": {

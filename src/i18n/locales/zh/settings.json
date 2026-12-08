@@ -213,6 +213,10 @@
       "help": {
         "name": "帮助",
         "detail": "打开一份表单，已填好你的 macOS 和 Kalima 版本。"
+      },
+      "siteIcons": {
+        "name": "网站图标",
+        "detail": "在浏览器标签页中听写时获取一次网站图标（不发送 Cookie）。"
       }
     },
     "mic": {

@@ -681,6 +681,81 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
                 return 1;
             }
         }
+        if !args.list_models
+            && !args.dictionary
+            && args.transform_selection.is_none()
+            && args.transcribe_file.is_none()
+        {
+            return 0;
+        }
+    }
+
+    // --dictionary: export personal dictionary words, custom vocabulary hints, and snippets.
+    if args.dictionary {
+        let s = settings::get_settings(app);
+        let payload = serde_json::json!({
+            "dictionary_words": s.dictionary_words,
+            "custom_words": s.custom_words,
+            "word_correction_threshold": s.word_correction_threshold,
+            "dictionary_snippets": s.dictionary_snippets,
+        });
+        if args.json {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&payload).unwrap_or_else(|_| "{}".into())
+            );
+        } else {
+            println!("Dictionary words ({}):", s.dictionary_words.len());
+            for w in &s.dictionary_words {
+                if w.heard == w.written {
+                    println!("  - {}", w.written);
+                } else {
+                    println!("  - {} => {}", w.heard, w.written);
+                }
+            }
+            println!("Snippets ({}):", s.dictionary_snippets.len());
+            for sn in &s.dictionary_snippets {
+                println!("  - {} => {}", sn.said, sn.written);
+            }
+        }
+        if !args.list_models && args.transform_selection.is_none() && args.transcribe_file.is_none()
+        {
+            return 0;
+        }
+    }
+
+    // --transform-selection <INSTRUCTION> --selection <TEXT>: explicitly
+    // transform selected text without affecting ordinary dictation.
+    if let Some(ref instruction) = args.transform_selection {
+        let Some(ref selection) = args.selection else {
+            eprintln!("error: --transform-selection requires --selection <TEXT>");
+            return 2;
+        };
+        let s = settings::get_settings(app);
+        match tauri::async_runtime::block_on(actions::transform_selected_text(
+            &s,
+            instruction,
+            selection,
+        )) {
+            Ok(transformed) => {
+                if args.json {
+                    println!(
+                        "{}",
+                        serde_json::json!({
+                            "instruction": instruction,
+                            "selection": selection,
+                            "transformed": transformed,
+                        })
+                    );
+                } else {
+                    println!("{}", transformed);
+                }
+            }
+            Err(e) => {
+                eprintln!("error: {}", e);
+                return 1;
+            }
+        }
         if !args.list_models && args.transcribe_file.is_none() {
             return 0;
         }
@@ -942,6 +1017,7 @@ pub fn run(cli_args: CliArgs) {
             kalima_settings::change_kalima_setting,
             overlay::toggle_dictation_from_bar,
             shortcut::change_update_checks_setting,
+            shortcut::change_fetch_website_icons_setting,
             shortcut::change_show_whats_new_on_update_setting,
             shortcut::change_whats_new_last_seen_version_setting,
             shortcut::change_keyboard_implementation_setting,
@@ -1076,7 +1152,9 @@ pub fn run(cli_args: CliArgs) {
         || cli_args.list_devices
         || cli_args.list_models
         || cli_args.status
-        || cli_args.history.is_some();
+        || cli_args.history.is_some()
+        || cli_args.dictionary
+        || cli_args.transform_selection.is_some();
 
     #[allow(unused_mut)]
     let mut builder = tauri::Builder::default()

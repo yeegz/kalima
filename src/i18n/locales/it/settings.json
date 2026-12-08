@@ -213,6 +213,10 @@
       "help": {
         "name": "Aiuto",
         "detail": "Apre un modulo con le tue versioni di macOS e Kalima già compilate."
+      },
+      "siteIcons": {
+        "name": "Icone dei siti web",
+        "detail": "Scarica l’icona di un sito una sola volta (senza cookie) quando detti in una scheda del browser."
       }
     },
     "mic": {

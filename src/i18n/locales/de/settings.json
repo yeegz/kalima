@@ -213,6 +213,10 @@
       "help": {
         "name": "Hilfe",
         "detail": "Öffnet ein Formular mit deinen macOS- und Kalima-Versionen."
+      },
+      "siteIcons": {
+        "name": "Website-Symbole",
+        "detail": "Lädt das Symbol einer Website einmalig (ohne Cookies), wenn du in einem Browser-Tab diktierst."
       }
     },
     "mic": {

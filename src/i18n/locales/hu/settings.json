@@ -213,6 +213,10 @@
       "help": {
         "name": "Súgó",
         "detail": "Megnyit egy űrlapot a macOS és a Kalima verziójával kitöltve."
+      },
+      "siteIcons": {
+        "name": "Webhelyikonok",
+        "detail": "Egyszer letölti a webhely ikonját (sütik nélkül) böngészőlapon történő diktáláskor."
       }
     },
     "mic": {

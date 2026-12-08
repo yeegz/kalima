@@ -22,9 +22,12 @@ export function resolveKalimaBin(): string {
   return "kalima";
 }
 
-export async function runKalima(args: string[]): Promise<string> {
+export async function runKalima(
+  args: string[],
+  timeoutMs = 15_000,
+): Promise<string> {
   const bin = resolveKalimaBin();
-  const { stdout } = await execFileAsync(bin, args, { timeout: 10_000 });
+  const { stdout } = await execFileAsync(bin, args, { timeout: timeoutMs });
   return stdout.trim();
 }
 

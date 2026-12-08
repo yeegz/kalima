@@ -213,6 +213,10 @@
       "help": {
         "name": "Yardım",
         "detail": "macOS ve Kalima sürümlerinizin doldurulduğu bir form açar."
+      },
+      "siteIcons": {
+        "name": "Web sitesi simgeleri",
+        "detail": "Bir tarayıcı sekmesinde dikte ederken sitenin simgesini bir kez (çerez olmadan) alır."
       }
     },
     "mic": {

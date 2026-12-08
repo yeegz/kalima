@@ -67,6 +67,20 @@ pub struct CliArgs {
     #[arg(long, value_name = "N")]
     pub history: Option<usize>,
 
+    /// Print personal dictionary custom words and snippets and exit.
+    /// Honors --json for machine-readable output.
+    #[arg(long)]
+    pub dictionary: bool,
+
+    /// Explicitly transform selected text using a spoken/written editing instruction
+    /// (e.g. "make this shorter", "turn this into a list") and exit. Requires --selection.
+    #[arg(long, value_name = "INSTRUCTION")]
+    pub transform_selection: Option<String>,
+
+    /// Selected text to transform with --transform-selection.
+    #[arg(long, value_name = "TEXT")]
+    pub selection: Option<String>,
+
     /// Repeat the transcription N times (best_ms reports the fastest run).
     #[arg(long, value_name = "N")]
     pub repeat: Option<usize>,

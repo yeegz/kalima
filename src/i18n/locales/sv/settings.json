@@ -213,6 +213,10 @@
       "help": {
         "name": "Hjälp",
         "detail": "Öppnar ett formulär med dina macOS- och Kalima-versioner ifyllda."
+      },
+      "siteIcons": {
+        "name": "Webbplatsikoner",
+        "detail": "Hämtar en webbplats ikon en gång (utan cookies) när du dikterar i en webbläsarflik."
       }
     },
     "mic": {

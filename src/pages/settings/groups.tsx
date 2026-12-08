@@ -499,6 +499,7 @@ export const useSettingsGroups = (extra: {
         />
       ),
     },
+    sw("siteIcons", "fetch_website_icons", true, d("siteIcons")),
     {
       id: "deleteHistory",
       name: t("home.privacy.deleteName"),

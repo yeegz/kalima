@@ -2,8 +2,8 @@ cask "kalima" do
   arch arm: "aarch64", intel: "x64"
 
   version "0.1.6"
-  sha256 arm:   :no_check, # Replace with exact SHA-256 from v0.1.6 release assets before publishing tap
-         intel: :no_check
+  sha256 arm:   "1a6e1a6c1fe60c6ed8f7678ab8437b93dd6e8d0287a840f1afd03dc96f4c1c9c",
+         intel: "6bebc3d5428bd83084eee9b8a16b8d778f190f2c5604b1a5e862b144e63b34de"
 
   url "https://github.com/yeegz/kalima/releases/download/v#{version}/Kalima_#{version}_#{arch}.dmg",
       verified: "github.com/yeegz/kalima/"

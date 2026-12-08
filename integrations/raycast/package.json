@@ -44,6 +44,12 @@
       "title": "Kalima Status",
       "description": "View active speech model, spoken languages, and tidy-up settings",
       "mode": "view"
+    },
+    {
+      "name": "transform-selection",
+      "title": "Transform Selected Text",
+      "description": "Rewrite or edit selected text using Kalima's local AI (Apple Intelligence or configured LLM)",
+      "mode": "view"
     }
   ],
   "dependencies": {

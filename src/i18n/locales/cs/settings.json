@@ -213,6 +213,10 @@
       "help": {
         "name": "Nápověda",
         "detail": "Otevře formulář s vyplněnými verzemi macOS a Kalimy."
+      },
+      "siteIcons": {
+        "name": "Ikony webů",
+        "detail": "Jednorázově načte ikonu webu (bez cookies) při diktování v kartě prohlížeče."
       }
     },
     "mic": {

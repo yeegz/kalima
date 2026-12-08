@@ -213,6 +213,10 @@
       "help": {
         "name": "Ajuda",
         "detail": "Obre un formulari amb les teves versions de macOS i Kalima ja emplenades."
+      },
+      "siteIcons": {
+        "name": "Icones de llocs web",
+        "detail": "Obté la icona del lloc una sola vegada (sense galetes) en dictar en una pestanya del navegador."
       }
     },
     "mic": {

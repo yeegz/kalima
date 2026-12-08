@@ -74,6 +74,9 @@ pub fn fetch<F>(app: &AppHandle, host: &str, then: F)
 where
     F: FnOnce(Vec<u8>) + Send + 'static,
 {
+    if !crate::settings::get_settings(app).fetch_website_icons {
+        return;
+    }
     let Some(host) = clean_host(host) else {
         return;
     };
