@@ -18,8 +18,8 @@ interface ShortcutProps {
 
 const MAC_PRESETS = [
   { binding: "fn", labelKey: "onboarding.shortcut.presetFn" },
-  { binding: "right_command", labelKey: "onboarding.shortcut.presetRightCmd" },
-  { binding: "ctrl+alt", labelKey: "onboarding.shortcut.presetCtrlOpt" },
+  { binding: "command_right", labelKey: "onboarding.shortcut.presetRightCmd" },
+  { binding: "ctrl+option", labelKey: "onboarding.shortcut.presetCtrlOpt" },
 ] as const;
 
 const isSpotlightClash = (binding: string) => {

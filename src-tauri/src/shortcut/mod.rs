@@ -43,14 +43,10 @@ pub fn init_shortcuts(app: &AppHandle) {
         KeyboardImplementation::HandyKeys => {
             if let Err(e) = handy_keys::init_shortcuts(app) {
                 error!("Failed to initialize handy-keys shortcuts: {}", e);
-                // Fall back to Tauri implementation and persist this fallback
-                warn!("Falling back to Tauri global shortcut implementation and saving fallback to settings");
-
-                // Update settings to persist the fallback so we don't retry HandyKeys on next launch
-                let mut settings = settings::get_settings(app);
-                settings.keyboard_implementation = KeyboardImplementation::Tauri;
-                settings::write_settings(app, settings);
-
+                // Fall back to Tauri for this session without overwriting the
+                // persisted setting, so granting Accessibility + relaunching
+                // automatically restores HandyKeys (Right ⌘, fn, single modifiers).
+                warn!("Falling back to Tauri global shortcut implementation for this session");
                 tauri_impl::init_shortcuts(app);
             }
         }
@@ -327,12 +323,39 @@ pub fn change_binding(
         error!("change_binding error: {}", error_msg);
     }
 
-    // Validate the new shortcut for the current keyboard implementation
+    // Validate the new shortcut for the current keyboard implementation.
+    // On macOS/Windows, if the user picks a modifier-only or fn shortcut while
+    // running on Tauri fallback, transparently upgrade to HandyKeys so any key works.
     if let Err(e) = validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
     {
-        warn!("change_binding validation error: {}", e);
-        restore_registration(&app, &binding_to_modify);
-        return Err(e);
+        #[cfg(not(target_os = "linux"))]
+        let upgraded = if settings.keyboard_implementation == KeyboardImplementation::Tauri
+            && handy_keys::validate_shortcut(&binding).is_ok()
+        {
+            match initialize_handy_keys_with_rollback(&app) {
+                Ok(true) => {
+                    unregister_all_shortcuts(&app, KeyboardImplementation::Tauri);
+                    settings.keyboard_implementation = KeyboardImplementation::HandyKeys;
+                    settings::write_settings(&app, settings.clone());
+                    register_all_shortcuts_for_implementation(
+                        &app,
+                        KeyboardImplementation::HandyKeys,
+                    );
+                    true
+                }
+                _ => false,
+            }
+        } else {
+            false
+        };
+        #[cfg(target_os = "linux")]
+        let upgraded = false;
+
+        if !upgraded {
+            warn!("change_binding validation error: {}", e);
+            restore_registration(&app, &binding_to_modify);
+            return Err(e);
+        }
     }
 
     // Create an updated binding

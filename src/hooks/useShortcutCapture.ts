@@ -142,13 +142,21 @@ export const useShortcutCapture = (
     if (!capturing || !handyKeys) return;
     let keyed = "";
     let modifierOnly = "";
+    let maxModCount = 0;
     let stopped = false;
     const pending = listen<HandyKeysEvent>("handy-keys-event", (event) => {
       if (stopped) return;
       const { hotkey_string, is_key_down, key, modifiers } = event.payload;
       if (is_key_down && hotkey_string) {
-        if (key) keyed = hotkey_string;
-        else modifierOnly = hotkey_string;
+        if (key) {
+          keyed = hotkey_string;
+        } else {
+          const count = hotkey_string.split("+").filter(Boolean).length;
+          if (count >= maxModCount) {
+            maxModCount = count;
+            modifierOnly = hotkey_string;
+          }
+        }
         setPartial(hotkey_string);
       } else if (!is_key_down && key) {
         // Commit the keyed combo, never bare modifiers (that overwrote bindings).

@@ -375,28 +375,57 @@ impl Drop for HandyKeysState {
     }
 }
 
-/// Convert handy-keys Modifiers to a list of strings
+/// Convert handy-keys Modifiers to a list of strings (preserving left/right sides).
 fn modifiers_to_strings(modifiers: handy_keys::Modifiers) -> Vec<String> {
     let mut result = Vec::new();
+    let mut push_mod = |left: handy_keys::Modifiers,
+                        right: handy_keys::Modifiers,
+                        both: handy_keys::Modifiers,
+                        name: &str| {
+        if modifiers.contains(both) {
+            result.push(name.to_string());
+        } else {
+            if modifiers.contains(left) {
+                result.push(format!("{name}_left"));
+            }
+            if modifiers.contains(right) {
+                result.push(format!("{name}_right"));
+            }
+        }
+    };
 
-    if modifiers.contains(handy_keys::Modifiers::CTRL) {
-        result.push("ctrl".to_string());
-    }
-    if modifiers.contains(handy_keys::Modifiers::OPT) {
-        #[cfg(target_os = "macos")]
-        result.push("option".to_string());
-        #[cfg(not(target_os = "macos"))]
-        result.push("alt".to_string());
-    }
-    if modifiers.contains(handy_keys::Modifiers::SHIFT) {
-        result.push("shift".to_string());
-    }
-    if modifiers.contains(handy_keys::Modifiers::CMD) {
-        #[cfg(target_os = "macos")]
-        result.push("command".to_string());
-        #[cfg(not(target_os = "macos"))]
-        result.push("super".to_string());
-    }
+    push_mod(
+        handy_keys::Modifiers::CTRL_LEFT,
+        handy_keys::Modifiers::CTRL_RIGHT,
+        handy_keys::Modifiers::CTRL,
+        "ctrl",
+    );
+    #[cfg(target_os = "macos")]
+    let opt_name = "option";
+    #[cfg(not(target_os = "macos"))]
+    let opt_name = "alt";
+    push_mod(
+        handy_keys::Modifiers::OPT_LEFT,
+        handy_keys::Modifiers::OPT_RIGHT,
+        handy_keys::Modifiers::OPT,
+        opt_name,
+    );
+    push_mod(
+        handy_keys::Modifiers::SHIFT_LEFT,
+        handy_keys::Modifiers::SHIFT_RIGHT,
+        handy_keys::Modifiers::SHIFT,
+        "shift",
+    );
+    #[cfg(target_os = "macos")]
+    let cmd_name = "command";
+    #[cfg(not(target_os = "macos"))]
+    let cmd_name = "super";
+    push_mod(
+        handy_keys::Modifiers::CMD_LEFT,
+        handy_keys::Modifiers::CMD_RIGHT,
+        handy_keys::Modifiers::CMD,
+        cmd_name,
+    );
     if modifiers.contains(handy_keys::Modifiers::FN) {
         result.push("fn".to_string());
     }
@@ -525,4 +554,23 @@ pub fn stop_handy_keys_recording(app: AppHandle) -> Result<(), String> {
     let result = state.stop_recording();
     super::resume_all_shortcuts(&app);
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn side_specific_modifiers_validate_and_serialize() {
+        assert!(validate_shortcut("command_right").is_ok());
+        assert!(validate_shortcut("option_right").is_ok());
+        assert!(validate_shortcut("fn").is_ok());
+        assert!(validate_shortcut("ctrl+option").is_ok());
+
+        let right_cmd = modifiers_to_strings(handy_keys::Modifiers::CMD_RIGHT);
+        #[cfg(target_os = "macos")]
+        assert_eq!(right_cmd, vec!["command_right".to_string()]);
+        #[cfg(not(target_os = "macos"))]
+        assert_eq!(right_cmd, vec!["super_right".to_string()]);
+    }
 }
