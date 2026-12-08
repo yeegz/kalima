@@ -64,16 +64,36 @@ public func processTextWithSystemPrompt(
     }
 
     let tokenLimit = max(0, Int(maxTokens))
+    let timeoutSeconds = 20
     let semaphore = DispatchSemaphore(value: 0)
 
     // Thread-safe container to pass results from async task back to calling thread
     final class ResultBox: @unchecked Sendable {
-        var response: String?
-        var error: String?
+        private let lock = NSLock()
+        private var _response: String?
+        private var _error: String?
+
+        func setResponse(_ value: String) {
+            lock.lock()
+            _response = value
+            lock.unlock()
+        }
+
+        func setError(_ value: String) {
+            lock.lock()
+            _error = value
+            lock.unlock()
+        }
+
+        func snapshot() -> (String?, String?) {
+            lock.lock()
+            defer { lock.unlock() }
+            return (_response, _error)
+        }
     }
     let box = ResultBox()
 
-    Task.detached(priority: .userInitiated) {
+    let task = Task.detached(priority: .userInitiated) {
         defer { semaphore.signal() }
         do {
             let session = LanguageModelSession(
@@ -93,6 +113,7 @@ public func processTextWithSystemPrompt(
                 )
                 output = structured.content.cleanedText
             } catch {
+                if Task.isCancelled { return }
                 let fallbackGeneration = try await session.respond(
                     to: swiftUserContent,
                     options: options
@@ -100,20 +121,32 @@ public func processTextWithSystemPrompt(
                 output = fallbackGeneration.content
             }
 
-            box.response = output
+            if !Task.isCancelled {
+                box.setResponse(output)
+            }
         } catch {
-            box.error = error.localizedDescription
+            if !Task.isCancelled {
+                box.setError(error.localizedDescription)
+            }
         }
     }
 
-    semaphore.wait()
+    let waitResult = semaphore.wait(timeout: .now() + .seconds(timeoutSeconds))
+    if waitResult == .timedOut {
+        task.cancel()
+        responsePtr.pointee.error_message = duplicateCString(
+            "Apple Intelligence timed out after \(timeoutSeconds)s."
+        )
+        return responsePtr
+    }
 
     // Write to responsePtr on the calling thread after task completes
-    if let response = box.response {
+    let (responseText, errorText) = box.snapshot()
+    if let response = responseText {
         responsePtr.pointee.response = duplicateCString(response)
         responsePtr.pointee.success = 1
     } else {
-        responsePtr.pointee.error_message = duplicateCString(box.error ?? "Unknown error")
+        responsePtr.pointee.error_message = duplicateCString(errorText ?? "Unknown error")
     }
 
     return responsePtr

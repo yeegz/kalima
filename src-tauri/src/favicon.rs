@@ -21,15 +21,29 @@ static FETCHING: Mutex<Vec<String>> = Mutex::new(Vec::new());
 const MAX_BYTES: usize = 256 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(4);
 
-/// A host safe to use as a file name and in an address: letters, digits,
-/// dots and dashes, at least one dot.
+/// A public host safe to use as a file name and in an address: letters, digits,
+/// dots and dashes, at least one dot, and never a private/intranet host or raw IP.
 fn clean_host(host: &str) -> Option<String> {
     let host = host.trim().to_lowercase();
+    let private_suffix = [
+        ".local",
+        ".internal",
+        ".lan",
+        ".home",
+        ".corp",
+        ".localhost",
+    ]
+    .iter()
+    .any(|s| host.ends_with(s));
+    let is_ip = host.parse::<std::net::IpAddr>().is_ok();
     let ok = !host.is_empty()
         && host.len() <= 253
         && host.contains('.')
         && !host.starts_with('.')
+        && !host.ends_with('.')
         && !host.contains("..")
+        && !private_suffix
+        && !is_ip
         && host
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-');
@@ -157,6 +171,10 @@ mod tests {
             Some("mail.google.com".into())
         );
         assert_eq!(clean_host("localhost"), None);
+        assert_eq!(clean_host("jira.internal"), None);
+        assert_eq!(clean_host("router.local"), None);
+        assert_eq!(clean_host("app.localhost"), None);
+        assert_eq!(clean_host("192.168.1.1"), None);
         assert_eq!(clean_host("../etc/passwd"), None);
         assert_eq!(clean_host("a..b.com"), None);
         assert_eq!(clean_host("evil.com/x"), None);
