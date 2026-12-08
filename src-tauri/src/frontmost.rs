@@ -226,7 +226,48 @@ mod imp_pid {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "windows")]
+mod imp_pid {
+    use std::sync::atomic::{AtomicIsize, Ordering};
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetWindowThreadProcessId, IsWindow, SetForegroundWindow,
+    };
+
+    static START_HWND: AtomicIsize = AtomicIsize::new(0);
+
+    pub fn frontmost_pid() -> Option<i32> {
+        let hwnd = unsafe { GetForegroundWindow() };
+        if hwnd.0.is_null() {
+            return None;
+        }
+        let mut pid = 0u32;
+        unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid as *mut u32)) };
+        if pid == 0 {
+            return None;
+        }
+        START_HWND.store(hwnd.0 as isize, Ordering::SeqCst);
+        Some(pid as i32)
+    }
+
+    pub fn activate(_pid: i32) -> bool {
+        let raw = START_HWND.load(Ordering::SeqCst);
+        if raw == 0 {
+            return false;
+        }
+        let hwnd = HWND(raw as *mut std::ffi::c_void);
+        if unsafe { !IsWindow(Some(hwnd)).as_bool() } {
+            return false;
+        }
+        let ok = unsafe { SetForegroundWindow(hwnd).as_bool() };
+        if ok {
+            std::thread::sleep(std::time::Duration::from_millis(120));
+        }
+        ok
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 mod imp_pid {
     pub fn frontmost_pid() -> Option<i32> {
         None

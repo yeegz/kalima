@@ -201,8 +201,57 @@ fn normalized_words(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Guard against small on-device models leaking the system prompt or
-/// hallucinating unrelated instructions instead of rewriting the dictation.
+/// Bound concurrent Apple Intelligence native tasks so rapid or timed-out
+/// dictations cannot accumulate background inference workers.
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+static APPLE_INTELLIGENCE_LIMIT: Lazy<tokio::sync::Semaphore> =
+    Lazy::new(|| tokio::sync::Semaphore::new(2));
+
+/// Returns `true` for ultra-short 1–2 word utterances (like "Thanks." or
+/// "Trying out.") that carry no self-correction markers and do not benefit
+/// from a 1.3s generative LLM round-trip.
+fn is_trivial_short_utterance(transcription: &str) -> bool {
+    let trimmed = transcription.trim();
+    if trimmed.is_empty() || trimmed.len() > 24 {
+        return false;
+    }
+    let words: Vec<&str> = trimmed.split_whitespace().collect();
+    if words.is_empty() || words.len() > 2 {
+        return false;
+    }
+    let lower = trimmed.to_lowercase();
+    // Never bypass if the utterance contains a pronoun/reference that context
+    // might resolve, a URL/path, or a question that could be expanded.
+    !lower.contains("http")
+        && !lower.contains('/')
+        && !lower.contains('?')
+        && !words
+            .iter()
+            .any(|w| matches!(w.to_lowercase().as_str(), "this" | "it" | "that" | "wait"))
+}
+
+/// Extract normalized numeric tokens (e.g. "14,280" -> "14280", "99.4" -> "99.4")
+/// for number preservation checks.
+fn extract_numeric_tokens(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for raw in text.split_whitespace() {
+        let cleaned: String = raw
+            .chars()
+            .filter(|c| c.is_ascii_digit() || *c == '.' || *c == ',')
+            .collect();
+        let trimmed = cleaned.trim_matches(|c| c == '.' || c == ',');
+        if trimmed.chars().any(|c| c.is_ascii_digit()) {
+            let normalized = trimmed.replace(',', "");
+            if normalized.len() >= 2 {
+                out.push(normalized);
+            }
+        }
+    }
+    out
+}
+
+/// Guard against small on-device models leaking the system prompt, reversing
+/// negation, dropping URLs/numbers, or hallucinating unrelated instructions.
 /// Returns `None` when the output should be rejected (falling back to the raw
 /// transcription).
 fn validate_post_processed_output(
@@ -373,6 +422,85 @@ fn validate_post_processed_output(
         return None;
     }
 
+    // 6. Reject semantic negation reversal: if the speaker used an explicit
+    // prohibition/negation (excluding self-correction phrases like "no wait" /
+    // "never mind"), the output must retain at least one negation/restriction cue.
+    const STRONG_NEGATIONS: &[&str] = &[
+        "dont", "never", "cannot", "cant", "wont", "doesnt", "didnt", "without", "avoid",
+    ];
+    const NEGATION_CUES: &[&str] = &[
+        "not",
+        "no",
+        "never",
+        "dont",
+        "doesnt",
+        "didnt",
+        "wont",
+        "cant",
+        "cannot",
+        "without",
+        "avoid",
+        "untouched",
+        "only",
+        "skip",
+        "prevent",
+        "stop",
+        "leave",
+        "keep",
+        "neither",
+        "none",
+        "nothing",
+        "else",
+    ];
+    let has_do_not = src_lower.contains("do not ")
+        || src_lower.contains("don't ")
+        || src_lower.contains("should not ")
+        || src_lower.contains("must not ");
+    let has_self_correction = src_lower.contains("no wait") || src_lower.contains("never mind");
+    let src_has_negation = !has_self_correction
+        && (has_do_not
+            || src_words
+                .iter()
+                .any(|w| STRONG_NEGATIONS.contains(&w.as_str())));
+    let out_has_negation = out_words
+        .iter()
+        .any(|w| NEGATION_CUES.contains(&w.as_str()));
+    if src_has_negation && !out_has_negation {
+        warn!(
+            "Post-processing output dropped explicit negation/prohibition from source; falling back to original transcription."
+        );
+        return None;
+    }
+
+    // 7. Reject dropped URLs: if the speaker dictated an http(s) URL, it must survive.
+    for token in transcription.split_whitespace() {
+        let clean_tok = token.trim_matches(|c: char| matches!(c, ',' | '.' | ';' | ')' | '('));
+        if clean_tok.starts_with("https://") || clean_tok.starts_with("http://") {
+            if !trimmed.contains(clean_tok) {
+                warn!(
+                    "Post-processing output dropped URL '{}'; falling back to original transcription.",
+                    clean_tok
+                );
+                return None;
+            }
+        }
+    }
+
+    // 8. Reject dropped multi-digit numbers when there was no self-correction.
+    if !has_self_correction {
+        let src_nums = extract_numeric_tokens(transcription);
+        if !src_nums.is_empty() {
+            let out_nums = extract_numeric_tokens(trimmed);
+            if !src_nums.iter().any(|n| out_nums.contains(n)) {
+                warn!(
+                    "Post-processing output dropped all numeric values ({:?}); falling back to original transcription.",
+                    src_nums
+                );
+                return None;
+            }
+        }
+    }
+
     Some(trimmed.to_string())
 }
 
@@ -523,6 +651,20 @@ async fn post_process_transcription(
                     );
                     return PostProcessOutcome::Failed;
                 }
+
+                // Fast-path trivial 1–2 word utterances (e.g. "Trying out.", "Thanks.")
+                // so we save ~1.3s latency and avoid unnecessary generative variance.
+                if is_trivial_short_utterance(transcription)
+                    && !system_prompt.contains("Context, to understand the dictation")
+                {
+                    debug!("Bypassing Apple Intelligence for trivial 1-2 word utterance");
+                    return PostProcessOutcome::Done(transcription.trim().to_string());
+                }
+
+                let _permit = match APPLE_INTELLIGENCE_LIMIT.acquire().await {
+                    Ok(permit) => permit,
+                    Err(_) => return PostProcessOutcome::Failed,
+                };
 
                 let token_limit = model.trim().parse::<i32>().unwrap_or(0);
                 let sys_for_task = system_prompt.clone();
@@ -1513,9 +1655,9 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
 mod tests {
     use super::{
         build_system_prompt, build_user_content, complete_unless_cancelled, is_blank_transcription,
-        non_blank_post_processed_text, post_process_transcription, should_use_streaming_overlay,
-        strip_invisible_chars, strip_think_block, validate_post_processed_output,
-        PostProcessOutcome,
+        is_trivial_short_utterance, non_blank_post_processed_text, post_process_transcription,
+        should_use_streaming_overlay, strip_invisible_chars, strip_think_block,
+        validate_post_processed_output, PostProcessOutcome,
     };
     use crate::settings::{get_default_settings, AppSettings, OverlayStyle};
     use std::future;
@@ -2283,6 +2425,50 @@ mod tests {
             p95,
             max_ms
         );
+    }
+
+    #[test]
+    fn validate_rejects_negation_reversal_dropped_urls_and_dropped_numbers() {
+        let sys = "You are an expert editor.";
+        assert_eq!(
+            validate_post_processed_output(
+                "Do not delete the database.",
+                sys,
+                "Delete the database."
+            ),
+            None
+        );
+        assert_eq!(
+            validate_post_processed_output(
+                "Check https://api.kalima.dev/v2/health please",
+                sys,
+                "Check the health endpoint please."
+            ),
+            None
+        );
+        assert_eq!(
+            validate_post_processed_output(
+                "We processed 14280 orders yesterday",
+                sys,
+                "We processed many orders yesterday."
+            ),
+            None
+        );
+        // Comma-formatted number still matches normalized digits
+        assert_eq!(
+            validate_post_processed_output(
+                "We processed 14280 orders yesterday",
+                sys,
+                "We processed 14,280 orders yesterday."
+            ),
+            Some("We processed 14,280 orders yesterday.".to_string())
+        );
+        // Trivial short utterance fast-path
+        assert!(is_trivial_short_utterance("Trying out."));
+        assert!(is_trivial_short_utterance("thanks"));
+        assert!(!is_trivial_short_utterance("fix this"));
+        assert!(!is_trivial_short_utterance("why?"));
+        assert!(!is_trivial_short_utterance("fix the login bug"));
     }
 
     #[test]

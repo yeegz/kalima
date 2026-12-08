@@ -141,9 +141,9 @@ pub fn open_microphone_privacy_settings() -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
         use std::process::Command;
-        Command::new("cmd")
+        let _ = Command::new("cmd")
             .args(["/C", "start", "", "ms-settings:privacy-microphone"])
-            .spawn()
+            .status()
             .map_err(|e| format!("Failed to open Windows microphone privacy settings: {}", e))?;
         return Ok(());
     }
@@ -151,9 +151,9 @@ pub fn open_microphone_privacy_settings() -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
         use std::process::Command;
-        Command::new("open")
+        let _ = Command::new("open")
             .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
-            .spawn()
+            .status()
             .map_err(|e| format!("Failed to open macOS microphone privacy settings: {}", e))?;
         Ok(())
     }
@@ -184,9 +184,9 @@ pub fn open_accessibility_privacy_settings() -> Result<(), String> {
             let _ = CGRequestListenEventAccess();
         }
         use std::process::Command;
-        Command::new("open")
+        let _ = Command::new("open")
             .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
-            .spawn()
+            .status()
             .map_err(|e| format!("Failed to open macOS accessibility privacy settings: {}", e))?;
     }
     Ok(())

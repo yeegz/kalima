@@ -35,3 +35,31 @@ jobs:
       - name: Run Rust tests
         working-directory: src-tauri
         run: cargo test
+
+  rust-tests-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Vulkan SDK
+        uses: humbletim/install-vulkan-sdk@v1.2
+        with:
+          version: 1.4.309.0
+          cache: true
+
+      - name: Install SPIRV-Headers
+        shell: pwsh
+        run: |
+          $dir = "C:\spirv-headers"
+          git clone --depth 1 https://github.com/KhronosGroup/SPIRV-Headers.git $dir
+          cmake -S $dir -B "$dir\build" -DCMAKE_INSTALL_PREFIX="$dir\install"
+          cmake --build "$dir\build" --target install
+          echo "CMAKE_PREFIX_PATH=$dir\install" >> $env:GITHUB_ENV
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Run Windows Rust unit tests
+        working-directory: src-tauri
+        run: cargo test --lib

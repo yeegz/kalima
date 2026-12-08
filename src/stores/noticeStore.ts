@@ -14,6 +14,7 @@ export interface LocalNotice {
   title: string;
   detail?: string;
   action?: { label: string; onClick: () => void };
+  onDismiss?: () => void;
   /** Waits in the footer after its toast, like a backend notice. */
   kept: boolean;
 }
@@ -23,6 +24,7 @@ export interface NotifyOptions {
   detail?: string;
   level?: NoticeLevel;
   action?: LocalNotice["action"];
+  onDismiss?: () => void;
   /**
    * Keeps the notice in the footer until it's dismissed or cleared with this
    * key. Without one it's a click's result, and ends with its toast.
@@ -101,13 +103,21 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
     if (!changed) set({ notices });
   },
 
-  notify: ({ title, detail, level = "error", action, key }) =>
+  notify: ({ title, detail, level = "error", action, onDismiss, key }) =>
     set(({ local, toasts, panelOpen }) => {
       // The same failure twice is one row.
       const id = key ?? `${title}|${detail ?? ""}`;
       return {
         local: [
-          { id, level, title, detail, action, kept: key !== undefined },
+          {
+            id,
+            level,
+            title,
+            detail,
+            action,
+            onDismiss,
+            kept: key !== undefined,
+          },
           ...local.filter((notice) => notice.id !== id),
         ],
         toasts: panelOpen ? toasts : [...new Set([...toasts, id])],
@@ -128,12 +138,14 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
   },
 
   clearLocal: (id) =>
-    set((state) =>
-      prune({
+    set((state) => {
+      const target = state.local.find((notice) => notice.id === id);
+      target?.onDismiss?.();
+      return prune({
         ...state,
         local: state.local.filter((notice) => notice.id !== id),
-      }),
-    ),
+      });
+    }),
 
   setFooterShown: (footerShown) => set({ footerShown }),
 }));

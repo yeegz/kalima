@@ -120,6 +120,7 @@ where
 async fn download(host: &str) -> Option<Vec<u8>> {
     let client = reqwest::Client::builder()
         .timeout(TIMEOUT)
+        .redirect(reqwest::redirect::Policy::none())
         .user_agent("Kalima")
         .build()
         .ok()?;

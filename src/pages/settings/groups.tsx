@@ -548,9 +548,11 @@ export const useSettingsGroups = (extra: {
           version: updater.availableVersion ?? "",
         })}`;
       case "downloading":
-        return t("footer.downloadingUpdate", {
-          progress: updater.downloadProgress,
-        });
+        return updater.downloadProgress !== null
+          ? t("footer.downloadingUpdate", {
+              progress: updater.downloadProgress,
+            })
+          : t("footer.checkingUpdates");
       case "installing":
         return t("footer.installingUpdate");
       case "up-to-date":

@@ -25,13 +25,20 @@ export const useAutoUpdater = () => {
         return;
       }
       const version = state.availableVersion;
+      let installingFromNotice = false;
       notify({
         key: UPDATE_NOTICE_KEY,
         title: t("kalimaSettings.about.available", { version }),
         detail: state.releaseNotes?.split("\n")[0]?.trim() || undefined,
+        onDismiss: () => {
+          if (!installingFromNotice) {
+            useUpdaterStore.getState().dismissVersion(version);
+          }
+        },
         action: {
           label: t("footer.updateAvailableShort"),
           onClick: () => {
+            installingFromNotice = true;
             useNoticeStore.getState().clearLocal(UPDATE_NOTICE_KEY);
             useUpdaterStore
               .getState()

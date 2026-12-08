@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { areModelsLocked } from "@/stores/transcriptionJobsStore";
 
 export type UpdateStatus =
   | "idle"
@@ -11,6 +12,14 @@ export type UpdateStatus =
   | "installing"
   | "error"
   | "offline";
+
+export type UpdateErrorKind =
+  | "offline"
+  | "timeout"
+  | "invalid_metadata"
+  | "endpoint"
+  | "busy"
+  | null;
 
 const LAST_CHECKED_KEY = "kalima.updater.lastCheckedAt";
 const DISMISSED_VERSION_KEY = "kalima.updater.dismissedVersion";
@@ -36,19 +45,33 @@ function writeStorage(key: string, value: string | null): void {
   }
 }
 
-function isLikelyOfflineError(err: unknown): boolean {
+export function classifyUpdateError(err: unknown): UpdateErrorKind {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    return true;
+    return "offline";
   }
   const msg = String(err ?? "").toLowerCase();
-  return (
+  if (msg.includes("timed out") || msg.includes("timeout")) {
+    return "timeout";
+  }
+  if (
     msg.includes("network") ||
     msg.includes("dns") ||
     msg.includes("offline") ||
     msg.includes("failed to send request") ||
-    msg.includes("connection refused") ||
-    msg.includes("timed out")
-  );
+    msg.includes("connection refused")
+  ) {
+    return "offline";
+  }
+  if (
+    msg.includes("signature") ||
+    msg.includes("json") ||
+    msg.includes("manifest") ||
+    msg.includes("semver") ||
+    msg.includes("invalid")
+  ) {
+    return "invalid_metadata";
+  }
+  return "endpoint";
 }
 
 interface UpdaterState {
@@ -56,16 +79,18 @@ interface UpdaterState {
   availableUpdate: Update | null;
   availableVersion: string | null;
   releaseNotes: string | null;
-  downloadProgress: number;
+  /** `null` when contentLength is unknown (indeterminate progress); `0..100` when known. */
+  downloadProgress: number | null;
   lastCheckedAt: string | null;
   dismissedVersion: string | null;
+  errorKind: UpdateErrorKind;
   errorMessage: string | null;
   /** Run an update check. Manual checks always run; automatic checks respect the 24h cadence. */
   checkForUpdates: (opts: {
     manual: boolean;
     locked?: boolean;
   }) => Promise<Update | null>;
-  /** Download, verify, install, and relaunch the available update. */
+  /** Download, verify, install, and relaunch the available update. Refuses if a transcription is active. */
   installAvailableUpdate: () => Promise<void>;
   /** Suppress repeated automatic notifications for the currently available version. */
   dismissVersion: (version: string) => void;
@@ -76,9 +101,10 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
   availableUpdate: null,
   availableVersion: null,
   releaseNotes: null,
-  downloadProgress: 0,
+  downloadProgress: null,
   lastCheckedAt: readStorage(LAST_CHECKED_KEY),
   dismissedVersion: readStorage(DISMISSED_VERSION_KEY),
+  errorKind: null,
   errorMessage: null,
 
   checkForUpdates: async ({ manual, locked = false }) => {
@@ -103,6 +129,7 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       set({
         status: "offline",
+        errorKind: "offline",
         errorMessage: "No internet connection",
       });
       return null;
@@ -110,11 +137,16 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
 
     set({
       status: "checking",
+      errorKind: null,
       errorMessage: null,
     });
 
     try {
+      const prev = get().availableUpdate;
       const update = await check();
+      if (prev && prev !== update) {
+        await prev.close().catch(() => {});
+      }
       const nowIso = new Date().toISOString();
       writeStorage(LAST_CHECKED_KEY, nowIso);
 
@@ -124,7 +156,9 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
           availableUpdate: update,
           availableVersion: update.version,
           releaseNotes: update.body ?? null,
+          downloadProgress: null,
           lastCheckedAt: nowIso,
+          errorKind: null,
           errorMessage: null,
         });
         return update;
@@ -135,14 +169,17 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         availableUpdate: null,
         availableVersion: null,
         releaseNotes: null,
+        downloadProgress: null,
         lastCheckedAt: nowIso,
+        errorKind: null,
         errorMessage: null,
       });
       return null;
     } catch (err) {
-      const offline = isLikelyOfflineError(err);
+      const kind = classifyUpdateError(err);
       set({
-        status: offline ? "offline" : "error",
+        status: kind === "offline" ? "offline" : "error",
+        errorKind: kind,
         errorMessage: err instanceof Error ? err.message : String(err),
       });
       return null;
@@ -159,9 +196,20 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       return;
     }
 
+    // Never interrupt an active transcription job.
+    if (areModelsLocked()) {
+      set({
+        errorKind: "busy",
+        errorMessage:
+          "Wait for the active transcription to finish before updating.",
+      });
+      return;
+    }
+
     set({
       status: "downloading",
-      downloadProgress: 0,
+      downloadProgress: null,
+      errorKind: null,
       errorMessage: null,
     });
 
@@ -172,14 +220,19 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         if (event.event === "Started") {
           total = event.data.contentLength ?? 0;
           downloaded = 0;
-          set({ status: "downloading", downloadProgress: 0 });
+          set({
+            status: "downloading",
+            downloadProgress: total > 0 ? 0 : null,
+          });
         } else if (event.event === "Progress") {
           downloaded += event.data.chunkLength;
-          const pct =
-            total > 0
-              ? Math.min(100, Math.round((downloaded / total) * 100))
-              : 0;
-          set({ status: "downloading", downloadProgress: pct });
+          set({
+            status: "downloading",
+            downloadProgress:
+              total > 0
+                ? Math.min(100, Math.round((downloaded / total) * 100))
+                : null,
+          });
         } else if (event.event === "Finished") {
           set({ status: "installing", downloadProgress: 100 });
         }
@@ -187,8 +240,10 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       set({ status: "installing", downloadProgress: 100 });
       await relaunch();
     } catch (err) {
+      const kind = classifyUpdateError(err);
       set({
-        status: isLikelyOfflineError(err) ? "offline" : "error",
+        status: kind === "offline" ? "offline" : "error",
+        errorKind: kind,
         errorMessage: err instanceof Error ? err.message : String(err),
       });
       throw err;
