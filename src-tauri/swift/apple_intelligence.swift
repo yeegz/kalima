@@ -22,19 +22,6 @@ private func duplicateCString(_ text: String) -> UnsafeMutablePointer<CChar>? {
     }
 }
 
-private func truncatedText(_ text: String, limit: Int) -> String {
-    guard limit > 0 else { return text }
-    let words = text.split(
-        maxSplits: .max,
-        omittingEmptySubsequences: true,
-        whereSeparator: { $0.isWhitespace || $0.isNewline }
-    )
-    if words.count <= limit {
-        return text
-    }
-    return words.prefix(limit).joined(separator: " ")
-}
-
 @_cdecl("is_apple_intelligence_available")
 public func isAppleIntelligenceAvailable() -> Int32 {
     guard #available(macOS 26.0, *) else {
@@ -93,22 +80,26 @@ public func processTextWithSystemPrompt(
                 model: model,
                 instructions: swiftSystemPrompt
             )
+            let options = tokenLimit > 0
+                ? GenerationOptions(maximumResponseTokens: tokenLimit)
+                : GenerationOptions()
             var output: String
 
             do {
                 let structured = try await session.respond(
                     to: swiftUserContent,
-                    generating: CleanedTranscript.self
+                    generating: CleanedTranscript.self,
+                    options: options
                 )
                 output = structured.content.cleanedText
             } catch {
-                let fallbackGeneration = try await session.respond(to: swiftUserContent)
+                let fallbackGeneration = try await session.respond(
+                    to: swiftUserContent,
+                    options: options
+                )
                 output = fallbackGeneration.content
             }
 
-            if tokenLimit > 0 {
-                output = truncatedText(output, limit: tokenLimit)
-            }
             box.response = output
         } catch {
             box.error = error.localizedDescription

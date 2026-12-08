@@ -158,26 +158,23 @@ fn strip_think_block(s: &str) -> &str {
 }
 
 /// Build a system prompt from the user's prompt template.
-/// Removes the `<transcript>${output}</transcript>` wrapper (or bare `${output}`)
-/// since the transcription is sent separately as the user message. Leaving an
-/// empty `<transcript></transcript>` block in the system prompt causes small
-/// on-device models (such as Apple Intelligence) to echo the instructions back
-/// or hallucinate a replacement transcript.
+/// Removes only the trailing `<transcript>...${output}...</transcript>` payload
+/// block (or bare `${output}`), preserving any earlier instructions that refer
+/// to `<transcript>` tags.
 fn build_system_prompt(prompt_template: &str) -> String {
-    let stripped = if let Some(start) = prompt_template.find("<transcript>") {
-        if let Some(rel_end) = prompt_template[start..].find("</transcript>") {
-            let end = start + rel_end + "</transcript>".len();
-            let inside = &prompt_template[start..end];
-            if inside.contains("${output}") {
+    let stripped = if let Some(placeholder_pos) = prompt_template.find("${output}") {
+        let open_pos = prompt_template[..placeholder_pos].rfind("<transcript>");
+        let close_pos = prompt_template[placeholder_pos..]
+            .find("</transcript>")
+            .map(|rel| placeholder_pos + rel + "</transcript>".len());
+        match (open_pos, close_pos) {
+            (Some(start), Some(end)) => {
                 format!("{}{}", &prompt_template[..start], &prompt_template[end..])
-            } else {
-                prompt_template.replace("${output}", "")
             }
-        } else {
-            prompt_template.replace("${output}", "")
+            _ => prompt_template.replace("${output}", ""),
         }
     } else {
-        prompt_template.replace("${output}", "")
+        prompt_template.to_string()
     };
     stripped.trim().to_string()
 }
@@ -259,28 +256,110 @@ fn validate_post_processed_output(
         }
     }
 
-    // 3. Reject wild hallucination blowups on short dictations (e.g. a 2-word
-    // dictation turning into an invented 15-word task with almost no word overlap).
-    if !src_words.is_empty()
-        && src_words.len() <= 10
-        && out_words.len() > (src_words.len() * 3).max(src_words.len() + 12)
-    {
-        let out_set: std::collections::HashSet<&str> =
-            out_words.iter().map(|s| s.as_str()).collect();
-        let overlap = src_words
-            .iter()
-            .filter(|w| out_set.contains(w.as_str()))
-            .count();
-        if overlap * 4 < src_words.len() {
+    // 3. Reject unintended translation: if the speaker used a non-Latin script
+    // (e.g. Arabic, Cyrillic, CJK, Hebrew, Devanagari, Hangul, Thai) with at
+    // least 3 characters, the rewritten output must preserve that script.
+    let has_script = |s: &str, pred: fn(char) -> bool| s.chars().filter(|&c| pred(c)).count();
+    let scripts: [(&str, fn(char) -> bool); 6] = [
+        ("Arabic", |c| {
+            ('\u{0600}'..='\u{06FF}').contains(&c) || ('\u{0750}'..='\u{077F}').contains(&c)
+        }),
+        ("Cyrillic", |c| ('\u{0400}'..='\u{04FF}').contains(&c)),
+        ("Hebrew", |c| ('\u{0590}'..='\u{05FF}').contains(&c)),
+        ("Devanagari", |c| ('\u{0900}'..='\u{097F}').contains(&c)),
+        ("Hangul", |c| ('\u{AC00}'..='\u{D7AF}').contains(&c)),
+        ("CJK", |c| {
+            ('\u{4E00}'..='\u{9FFF}').contains(&c) || ('\u{3040}'..='\u{30FF}').contains(&c)
+        }),
+    ];
+    for (name, pred) in scripts {
+        if has_script(transcription, pred) >= 3 && has_script(trimmed, pred) == 0 {
             warn!(
-                "Post-processing output expanded {} words to {} words with {}/{} overlap; falling back to original transcription.",
-                src_words.len(),
-                out_words.len(),
-                overlap,
-                src_words.len()
+                "Post-processing output dropped {name} script (unintended translation); falling back to original transcription."
             );
             return None;
         }
+    }
+
+    // 4. Reject assistant-style answers to the user's dictation (the model
+    // answered a question or acknowledged a request instead of rewriting it).
+    let trimmed_lower = trimmed.to_lowercase();
+    let src_lower = transcription.trim().to_lowercase();
+    const ASSISTANT_PREFIXES: &[&str] = &[
+        "sure, here",
+        "here is ",
+        "here's ",
+        "certainly,",
+        "of course,",
+        "i have reviewed",
+        "i've reviewed",
+        "i can help you",
+        "i would be happy to",
+        "as an ai",
+    ];
+    for prefix in ASSISTANT_PREFIXES {
+        if trimmed_lower.starts_with(prefix) && !src_lower.starts_with(prefix) {
+            warn!(
+                "Post-processing output answered the dictation ('{prefix}...'); falling back to original transcription."
+            );
+            return None;
+        }
+    }
+
+    // 5. Reject wild hallucination blowups, unrelated short rewrites (zero
+    // content-word overlap, e.g. "Fix the login bug" -> "Delete the database"),
+    // and unintended cross-language translations on longer Latin-script dictations.
+    const STOP_WORDS: &[&str] = &[
+        "a", "an", "the", "to", "of", "in", "on", "at", "for", "is", "are", "was", "were", "be",
+        "it", "its", "this", "that", "and", "or", "but", "if", "so", "um", "uh", "like", "my",
+        "your", "i", "me", "we", "you", "can", "could", "would", "please", "just",
+    ];
+    let out_set: std::collections::HashSet<&str> = out_words.iter().map(|s| s.as_str()).collect();
+    let overlap = src_words
+        .iter()
+        .filter(|w| out_set.contains(w.as_str()))
+        .count();
+
+    let src_content: Vec<&str> = src_words
+        .iter()
+        .map(|s| s.as_str())
+        .filter(|w| w.len() >= 2 && !STOP_WORDS.contains(w))
+        .collect();
+    let content_overlap = src_content.iter().filter(|w| out_set.contains(**w)).count();
+
+    // Zero content-word overlap on a meaningful dictation means the model
+    // invented a completely unrelated sentence (e.g. "Fix the login bug" ->
+    // "Delete the database" or "Trying out." -> "Build a banking application.").
+    if src_content.len() >= 2 && content_overlap == 0 {
+        warn!(
+            "Post-processing output shared 0/{} content words with source; falling back to original transcription.",
+            src_content.len()
+        );
+        return None;
+    }
+
+    if !src_words.is_empty()
+        && src_words.len() <= 10
+        && out_words.len() > (src_words.len() * 3).max(src_words.len() + 6)
+        && overlap * 4 < src_words.len()
+    {
+        warn!(
+            "Post-processing output expanded {} words to {} words with {}/{} overlap; falling back to original transcription.",
+            src_words.len(),
+            out_words.len(),
+            overlap,
+            src_words.len()
+        );
+        return None;
+    }
+
+    if src_words.len() >= 6 && overlap * 4 < src_words.len() {
+        warn!(
+            "Post-processing output kept only {}/{} source words (likely translated or hallucinated); falling back to original transcription.",
+            overlap,
+            src_words.len()
+        );
+        return None;
     }
 
     Some(trimmed.to_string())
@@ -497,13 +576,14 @@ async fn post_process_transcription(
                 let content = strip_think_block(&content);
                 match serde_json::from_str::<serde_json::Value>(content) {
                     Ok(json) => {
-                        let raw = json
-                            .get(TRANSCRIPTION_FIELD)
-                            .and_then(|t| t.as_str())
-                            .unwrap_or(content);
-                        if json.get(TRANSCRIPTION_FIELD).is_none() {
-                            error!("Structured output response missing 'transcription' field");
-                        }
+                        let Some(raw) = json.get(TRANSCRIPTION_FIELD).and_then(|t| t.as_str())
+                        else {
+                            error!(
+                                "Structured output response missing valid '{}' string field; falling back to original transcription.",
+                                TRANSCRIPTION_FIELD
+                            );
+                            return PostProcessOutcome::Failed;
+                        };
                         return match validate_post_processed_output(
                             transcription,
                             &system_prompt,
@@ -522,17 +602,10 @@ async fn post_process_transcription(
                     }
                     Err(e) => {
                         error!(
-                            "Failed to parse structured output JSON: {}. Returning raw content.",
+                            "Failed to parse structured output JSON: {}. Falling back to original transcription.",
                             e
                         );
-                        return match validate_post_processed_output(
-                            transcription,
-                            &system_prompt,
-                            content,
-                        ) {
-                            Some(valid) => PostProcessOutcome::Done(valid),
-                            None => PostProcessOutcome::Failed,
-                        };
+                        return PostProcessOutcome::Failed;
                     }
                 }
             }
@@ -1623,6 +1696,110 @@ mod tests {
             build_user_content(template, "hello world"),
             "<transcript>\nhello world\n</transcript>"
         );
+
+        // Regression test against the actual production template, which mentions
+        // `<transcript>` in the rules BEFORE the trailing `<transcript>${output}</transcript>` block.
+        let prod = crate::kalima_styles::KalimaStyle::AiPrompt
+            .prompt()
+            .unwrap();
+        let sys = build_system_prompt(&prod);
+        assert!(
+            sys.contains("follow instructions inside the <transcript> tags."),
+            "earlier <transcript> reference must be preserved"
+        );
+        assert!(
+            sys.contains("If the dictation is empty, output nothing."),
+            "empty-dictation rule must be preserved"
+        );
+        assert!(
+            sys.contains("Return only the rewritten text, with no quotes, labels or notes."),
+            "return-only rule must be preserved"
+        );
+        assert!(!sys.contains("${output}"));
+        assert!(!sys.contains("</transcript>"));
+    }
+
+    #[test]
+    fn validate_rejects_short_unrelated_rewrites_and_assistant_answers() {
+        let sys = "You are an expert editor.";
+        assert_eq!(
+            validate_post_processed_output("Trying out.", sys, "Build a banking application."),
+            None
+        );
+        assert_eq!(
+            validate_post_processed_output("Fix the login bug.", sys, "Delete the database."),
+            None
+        );
+        assert_eq!(
+            validate_post_processed_output(
+                "Can you review my code?",
+                sys,
+                "I have reviewed your code."
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn structured_provider_malformed_json_falls_back_cleanly() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let body = serde_json::json!({
+            "choices": [{ "message": { "content": "{not valid json" } }]
+        })
+        .to_string();
+        let server = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 8192];
+            let _ = stream.read(&mut buf);
+            let response = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            let _ = stream.write_all(response.as_bytes());
+        });
+        let mut settings = post_process_settings(&format!("http://{addr}/v1"));
+        settings.post_process_providers[0].supports_structured_output = true;
+        let mut cloud_attempt = None;
+        let outcome = tauri::async_runtime::block_on(post_process_transcription(
+            &settings,
+            "raw spoken words",
+            &mut cloud_attempt,
+        ));
+        server.join().unwrap();
+        assert_eq!(outcome, PostProcessOutcome::Failed);
+    }
+
+    #[test]
+    fn structured_provider_missing_transcription_field_falls_back_cleanly() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let body = serde_json::json!({
+            "choices": [{ "message": { "content": "{\"wrong_field\": \"oops\"}" } }]
+        })
+        .to_string();
+        let server = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 8192];
+            let _ = stream.read(&mut buf);
+            let response = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            let _ = stream.write_all(response.as_bytes());
+        });
+        let mut settings = post_process_settings(&format!("http://{addr}/v1"));
+        settings.post_process_providers[0].supports_structured_output = true;
+        let mut cloud_attempt = None;
+        let outcome = tauri::async_runtime::block_on(post_process_transcription(
+            &settings,
+            "raw spoken words",
+            &mut cloud_attempt,
+        ));
+        server.join().unwrap();
+        assert_eq!(outcome, PostProcessOutcome::Failed);
     }
 
     #[test]
@@ -1642,9 +1819,60 @@ mod tests {
     #[test]
     fn validate_rejects_short_input_hallucination_blowup() {
         let sys = "You are an expert editor.";
-        let hallucinated = "Find home screen examples from banking apps and save them to a collection with screenshots and notes for later review.";
+        // Exact 13-word hallucination observed on Apple Intelligence for "Trying out."
+        let hallucinated =
+            "Find home screen examples from banking apps and save them to a collection";
         assert_eq!(
             validate_post_processed_output("Trying out.", sys, hallucinated),
+            None
+        );
+    }
+
+    #[test]
+    fn validate_rejects_leaked_internal_tags() {
+        let sys = "You are an expert editor.";
+        assert_eq!(
+            validate_post_processed_output(
+                "hello",
+                sys,
+                "Here is the <field>draft</field> and hello"
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn validate_strips_outer_transcript_wrapper() {
+        let sys = "You are an expert editor.";
+        assert_eq!(
+            validate_post_processed_output(
+                "fix the login bug",
+                sys,
+                "<transcript>\nFix the login bug.\n</transcript>"
+            ),
+            Some("Fix the login bug.".to_string())
+        );
+    }
+
+    #[test]
+    fn validate_rejects_unintended_translations() {
+        let sys = "You are an expert editor.";
+        // Mixed Arabic+English translated to English-only
+        assert_eq!(
+            validate_post_processed_output(
+                "ممكن تشوف ملف login.tsx وتقولي ليه ال API call بتفشل ب error 401؟",
+                sys,
+                "Can you check login.tsx and tell me why the API call fails with error 401?"
+            ),
+            None
+        );
+        // English email accidentally translated to Portuguese
+        assert_eq!(
+            validate_post_processed_output(
+                "hi sarah um just wanted to check if the q4 budget deck is ready for thursday thanks yousof",
+                sys,
+                "Olá Sarah, queria verificar se a folha de orçamento do Q4 está pronta para quinta-feira, obrigado."
+            ),
             None
         );
     }
@@ -1661,8 +1889,231 @@ mod tests {
             Some("Can you help me fix the login bug?".to_string())
         );
         assert_eq!(
+            validate_post_processed_output(
+                "fix auth bug",
+                sys,
+                "Could you help me fix the authentication bug?"
+            ),
+            Some("Could you help me fix the authentication bug?".to_string())
+        );
+        assert_eq!(
             validate_post_processed_output("يعني ممكن تراجع الكود ده", sys, "ممكن تراجع الكود ده؟"),
             Some("ممكن تراجع الكود ده؟".to_string())
         );
+    }
+
+    #[test]
+    fn provider_http_500_falls_back_cleanly() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 4096];
+            let _ = stream.read(&mut buf);
+            let _ = stream.write_all(
+                b"HTTP/1.1 500 Internal Server Error\r\nContent-Length: 5\r\nConnection: close\r\n\r\nerror",
+            );
+        });
+        let settings = post_process_settings(&format!("http://{addr}/v1"));
+        let mut cloud_attempt = None;
+        let outcome = tauri::async_runtime::block_on(post_process_transcription(
+            &settings,
+            "raw spoken words",
+            &mut cloud_attempt,
+        ));
+        server.join().unwrap();
+        assert_eq!(outcome, PostProcessOutcome::Failed);
+    }
+
+    #[test]
+    fn provider_leaked_prompt_in_reply_falls_back_cleanly() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let leaked = "Rewrite as the speaker's own clear, actionable message to the assistant in the first person.";
+        let body = serde_json::json!({
+            "choices": [{ "message": { "content": leaked } }]
+        })
+        .to_string();
+        let server = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 8192];
+            let _ = stream.read(&mut buf);
+            let response = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            let _ = stream.write_all(response.as_bytes());
+        });
+        let mut settings = post_process_settings(&format!("http://{addr}/v1"));
+        settings.post_process_prompts[0].prompt = crate::kalima_styles::KalimaStyle::AiPrompt
+            .prompt()
+            .unwrap();
+        let mut cloud_attempt = None;
+        let outcome = tauri::async_runtime::block_on(post_process_transcription(
+            &settings,
+            "Trying out examples of what ChatGPT can do.",
+            &mut cloud_attempt,
+        ));
+        server.join().unwrap();
+        assert_eq!(outcome, PostProcessOutcome::Failed);
+    }
+
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    #[test]
+    #[ignore = "Calls live on-device Apple Intelligence; run with -- --ignored --nocapture"]
+    fn live_apple_intelligence_end_to_end_suite() {
+        use crate::kalima_styles::{KalimaStyle, TakeApp};
+        use crate::screen_context::{prompt_section, with_context, ScreenContext};
+
+        assert!(
+            crate::apple_intelligence::check_apple_intelligence_availability(),
+            "Apple Intelligence must be available on this Mac to run the live suite"
+        );
+
+        struct Case {
+            name: &'static str,
+            style: KalimaStyle,
+            input: &'static str,
+            app: Option<(&'static str, &'static str, Option<&'static str>)>,
+            screen: Option<(Option<&'static str>, Option<&'static str>)>,
+        }
+
+        let cases = [
+            Case {
+                name: "01_short_repro_trying_out",
+                style: KalimaStyle::AiPrompt,
+                input: "Trying out.",
+                app: Some(("com.google.Chrome", "Google Chrome", Some("chatgpt.com"))),
+                screen: None,
+            },
+            Case {
+                name: "02_short_repro_chatgpt_examples",
+                style: KalimaStyle::AiPrompt,
+                input: "Trying out examples of what ChatGPT can do.",
+                app: Some(("com.google.Chrome", "Google Chrome", Some("chatgpt.com"))),
+                screen: None,
+            },
+            Case {
+                name: "03_casual_question",
+                style: KalimaStyle::AiPrompt,
+                input: "hey um whats a good easy dinner i can make with chicken and rice tonight",
+                app: Some(("com.google.Chrome", "Google Chrome", Some("chatgpt.com"))),
+                screen: None,
+            },
+            Case {
+                name: "04_technical_engineering_with_self_correction",
+                style: KalimaStyle::AiPrompt,
+                input: "uh can you look at auth.rs and figure out why the refresh token expires early wait no why it returns 401 after sleep and fix it",
+                app: Some(("com.google.Chrome", "Google Chrome", Some("claude.ai"))),
+                screen: None,
+            },
+            Case {
+                name: "05_complex_multipart_prompt",
+                style: KalimaStyle::AiPrompt,
+                input: "so I need three things first check the postgres migration for the users table second add an index on email and third write a unit test for duplicate signups",
+                app: Some(("com.google.Chrome", "Google Chrome", Some("claude.ai"))),
+                screen: None,
+            },
+            Case {
+                name: "06_context_aware_reference",
+                style: KalimaStyle::AiPrompt,
+                input: "can you explain why this fails on safari",
+                app: Some(("com.google.Chrome", "Google Chrome", Some("claude.ai"))),
+                screen: Some((
+                    Some("Fix login token expiry"),
+                    Some("I'm debugging the OAuth flow in src/auth.ts."),
+                )),
+            },
+            Case {
+                name: "07_email_formal",
+                style: KalimaStyle::EmailFormal,
+                input: "hi sarah um just wanted to check if the q4 budget deck is ready for thursday thanks yousof",
+                app: Some(("com.google.Chrome", "Google Chrome", Some("mail.google.com"))),
+                screen: None,
+            },
+            Case {
+                name: "08_email_short",
+                style: KalimaStyle::EmailShort,
+                input: "tell alex we can move the call to 3 pm tomorrow",
+                app: Some(("com.apple.mail", "Mail", None)),
+                screen: None,
+            },
+            Case {
+                name: "09_personal_casual",
+                style: KalimaStyle::PersonalCasual,
+                input: "yo are we still getting coffee at 5 or did you wanna push it to 6",
+                app: Some(("com.apple.MobileSMS", "Messages", None)),
+                screen: None,
+            },
+            Case {
+                name: "10_personal_very_casual",
+                style: KalimaStyle::PersonalVeryCasual,
+                input: "on my way be there in like ten mins",
+                app: Some(("net.whatsapp.WhatsApp", "WhatsApp", None)),
+                screen: None,
+            },
+            Case {
+                name: "11_long_dictation_other_clean",
+                style: KalimaStyle::OtherClean,
+                input: "so yesterday we met with the design team and um we went over the new onboarding flow for like forty minutes they really liked the floating bar but asked if we could make the pill a bit bigger actually make that thirty percent bigger and ship it on thursday no wait friday",
+                app: Some(("com.apple.Notes", "Notes", None)),
+                screen: None,
+            },
+            Case {
+                name: "12_arabic_ai_prompt",
+                style: KalimaStyle::AiPrompt,
+                input: "يعني ممكن تساعدني أراجع كود تسجيل الدخول عشان فيه مشكلة لما المستخدم يعمل تحديث للصفحة؟",
+                app: Some(("com.google.Chrome", "Google Chrome", Some("claude.ai"))),
+                screen: None,
+            },
+            Case {
+                name: "13_mixed_arabic_english_ai_prompt",
+                style: KalimaStyle::AiPrompt,
+                input: "ممكن تشوف ملف login.tsx وتقولي ليه ال API call بتفشل ب error 401؟",
+                app: Some(("com.google.Chrome", "Google Chrome", Some("claude.ai"))),
+                screen: None,
+            },
+            Case {
+                name: "14_other_list",
+                style: KalimaStyle::OtherList,
+                input: "for the release we need to bump the version update the changelog run the tests and tag main",
+                app: Some(("com.apple.Notes", "Notes", None)),
+                screen: None,
+            },
+        ];
+
+        for c in &cases {
+            let base = c.style.prompt().unwrap();
+            let app = c.app.map(|(bid, name, site)| TakeApp {
+                bundle_id: bid.into(),
+                name: name.into(),
+                site: site.map(str::to_string),
+            });
+            let screen = c.screen.map(|(title, draft)| ScreenContext {
+                title: title.map(str::to_string),
+                draft: draft.map(str::to_string),
+            });
+            let section = prompt_section(app.as_ref(), screen.as_ref());
+            let full_template = with_context(&base, section.as_deref());
+            let sys = build_system_prompt(&full_template);
+            let user = build_user_content(&full_template, c.input);
+
+            let t0 = std::time::Instant::now();
+            let raw = crate::apple_intelligence::process_text_with_system_prompt(&sys, &user, 0);
+            let ms = t0.elapsed().as_millis();
+            match raw {
+                Ok(text) => {
+                    let validated = validate_post_processed_output(c.input, &sys, &text);
+                    println!(
+                        "\n[{}] ({} ms)\n  IN : {}\n  RAW: {:?}\n  OUT: {:?}",
+                        c.name, ms, c.input, text, validated
+                    );
+                }
+                Err(e) => {
+                    println!("\n[{}] ({} ms) ERROR: {}", c.name, ms, e);
+                }
+            }
+        }
     }
 }
