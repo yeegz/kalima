@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { type, version as osVersion } from "@tauri-apps/plugin-os";
-import { check, type Update } from "@tauri-apps/plugin-updater";
-import { installAppUpdate } from "@/hooks/useAutoUpdater";
+import { useUpdaterStore } from "@/stores/updaterStore";
 import {
   commands,
   type ModelUnloadTimeout,
@@ -99,9 +98,7 @@ export const useSettingsGroups = (extra: {
   const [accelerators, setAccelerators] = useState<Option<string>[]>([]);
   const [dataDir, setDataDir] = useState("");
   const [appVersion, setAppVersion] = useState("");
-  const [updateLine, setUpdateLine] = useState<string | null>(null);
-  const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
-  const [checking, setChecking] = useState(false);
+  const updater = useUpdaterStore();
 
   useEffect(() => {
     commands.getAvailableAccelerators().then((available) => {
@@ -518,6 +515,88 @@ export const useSettingsGroups = (extra: {
   const uiChoice = followsMain ? "main" : appLanguage === "ar" ? "ar" : "en";
   const themeValue = getSetting("theme") ?? "system";
   const textSize = getSetting("text_size") ?? "default";
+
+  const updaterBusy =
+    updater.status === "checking" ||
+    updater.status === "downloading" ||
+    updater.status === "installing";
+
+  const formatLastChecked = (iso: string | null): string | null => {
+    if (!iso) return null;
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) return null;
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }).format(new Date(ms));
+    } catch {
+      return null;
+    }
+  };
+
+  const updateStatusDetail = (() => {
+    const versionPrefix = appVersion ? `v${appVersion} · ` : "";
+    const lastChecked = formatLastChecked(updater.lastCheckedAt);
+    switch (updater.status) {
+      case "checking":
+        return `${versionPrefix}${t("footer.checkingUpdates")}`;
+      case "available":
+        return `${versionPrefix}${t("kalimaSettings.about.available", {
+          version: updater.availableVersion ?? "",
+        })}`;
+      case "downloading":
+        return t("footer.downloadingUpdate", {
+          progress: updater.downloadProgress,
+        });
+      case "installing":
+        return t("footer.installingUpdate");
+      case "up-to-date":
+        return lastChecked
+          ? `${versionPrefix}${t("kalimaSettings.rows.updatesNow.detail")} (${lastChecked})`
+          : `${versionPrefix}${t("kalimaSettings.rows.updatesNow.detail")}`;
+      case "offline":
+      case "error":
+        return `${versionPrefix}${t("kalimaSettings.about.checkFailed")}`;
+      default:
+        return lastChecked
+          ? `${versionPrefix}${t("kalimaSettings.rows.updatesNow.detail")} (${lastChecked})`
+          : `${versionPrefix}${d("updatesNow")}`;
+    }
+  })();
+
+  const handleUpdateAction = async () => {
+    if (s.updateChecksLocked) return;
+    if (updater.availableUpdate) {
+      await updater.installAvailableUpdate().catch(() => {});
+      return;
+    }
+    await updater.checkForUpdates({
+      manual: true,
+      locked: false,
+    });
+  };
+
+  const updateActionRow = (id: string): RowDef => ({
+    id,
+    name: n("updatesNow"),
+    detail: updateStatusDetail,
+    control: (
+      <ButtonAction
+        icon="retry"
+        label={
+          updater.availableUpdate
+            ? t("footer.updateAvailableShort")
+            : t("kalimaSettings.about.checkNow")
+        }
+        onClick={handleUpdateAction}
+        disabled={updaterBusy || s.updateChecksLocked === true}
+      />
+    ),
+  });
+
   const app: RowDef[] = [
     {
       id: "uilang",
@@ -593,6 +672,7 @@ export const useSettingsGroups = (extra: {
       false,
       s.updateChecksLocked === true,
     ),
+    updateActionRow("updatesCheck"),
   ];
   if (!isMac) app[5] = { ...app[5], name: n("tray") };
 
@@ -701,39 +781,6 @@ export const useSettingsGroups = (extra: {
   ];
 
   // ---- About ---------------------------------------------------------------
-  const checkNow = async () => {
-    if (s.updateChecksLocked) {
-      setUpdateLine(t("kalimaSettings.rows.updatesNow.detail"));
-      return;
-    }
-    if (pendingUpdate) {
-      setChecking(true);
-      try {
-        await installAppUpdate(pendingUpdate, (pct) =>
-          setUpdateLine(t("footer.downloadingUpdate", { progress: pct })),
-        );
-      } catch {
-        setUpdateLine(t("kalimaSettings.about.checkFailed"));
-      } finally {
-        setChecking(false);
-      }
-      return;
-    }
-    setChecking(true);
-    try {
-      const update = await check();
-      setPendingUpdate(update ?? null);
-      setUpdateLine(
-        update
-          ? t("kalimaSettings.about.available", { version: update.version })
-          : t("kalimaSettings.rows.updatesNow.detail"),
-      );
-    } catch {
-      setUpdateLine(t("kalimaSettings.about.checkFailed"));
-    } finally {
-      setChecking(false);
-    }
-  };
   const about: RowDef[] = [
     {
       id: "version",
@@ -744,23 +791,7 @@ export const useSettingsGroups = (extra: {
         </Value>
       ),
     },
-    {
-      id: "updatesNow",
-      name: n("updatesNow"),
-      detail: updateLine ?? d("updatesNow"),
-      control: (
-        <ButtonAction
-          icon="retry"
-          label={
-            pendingUpdate
-              ? t("footer.updateAvailableShort")
-              : t("kalimaSettings.about.checkNow")
-          }
-          onClick={checkNow}
-          disabled={checking}
-        />
-      ),
-    },
+    updateActionRow("updatesNow"),
     {
       id: "licence",
       name: n("licence"),

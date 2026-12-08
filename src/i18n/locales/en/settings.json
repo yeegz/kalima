@@ -140,7 +140,7 @@
       },
       "tray": { "name": "Show in the system tray" },
       "updates": {
-        "name": "Check for updates",
+        "name": "Automatic update checks",
         "detail": "Once a day. Asks before installing."
       },
       "accel": { "name": "Acceleration" },
