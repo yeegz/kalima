@@ -19,7 +19,7 @@ Download the latest release from [GitHub Releases](https://github.com/yeegz/kali
 - **macOS (Apple silicon & Intel):** download the `.dmg` (`aarch64` for M1+, `x64` for Intel) and drag **Kalima** to Applications. Requires macOS 10.15+.
 - **Windows (x64 & ARM64):** download the NSIS `-setup.exe` (standard or portable mode) or `.msi` installer. Requires Windows 10 or 11.
 
-Kalima checks for signed updates automatically in the background (or from the menu bar and Settings › About). First-launch notes for unsigned binaries (macOS Gatekeeper / Windows SmartScreen) and the macOS `fn` key live in [docs/troubleshooting.md](docs/troubleshooting.md).
+Kalima checks for signed updates automatically in the background (or from the menu bar and Settings › About). macOS releases are signed with an Apple Developer ID and notarized by Apple; first-launch notes for Windows SmartScreen and the macOS `fn` key live in [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## What's different from Handy
 

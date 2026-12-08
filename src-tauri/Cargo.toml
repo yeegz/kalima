@@ -1,6 +1,6 @@
 [package]
 name = "kalima"
-version = "0.1.3"
+version = "0.1.4"
 description = "Kalima - speech to text, a fork of Handy"
 authors = ["Yousof Selim", "cjpais (Handy)"]
 edition = "2021"
