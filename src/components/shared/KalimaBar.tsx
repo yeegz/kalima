@@ -16,6 +16,7 @@ const STILL = [7, 11, 16, 20, 15, 19, 12, 16, 9, 6];
 const REST_MS = 1800;
 const FADE_MS = 260;
 const PASTE_MS = 130;
+const DISMISS_MS = 220;
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 /** easeOutBack, the board's `back()`. */
@@ -48,13 +49,15 @@ type Frame = {
   barO: number[];
 };
 
-type Inner = "rest" | "talk" | "work" | "paste" | "peek" | "unpeek";
+type Inner = "rest" | "talk" | "work" | "paste" | "dismiss" | "peek" | "unpeek";
 
 const frame = (
   phase: Inner,
   tp: number,
   idle: number,
   level: (ms: number) => number,
+  fromDim: { w: number; h: number } = { w: 128, h: 36 },
+  stay = false,
 ): Frame => {
   let k = 0;
   if (phase === "talk" || phase === "peek") k = back(clamp(tp / 200));
@@ -75,6 +78,13 @@ const frame = (
     w = 88 - 34 * e;
     h = 14 - 6 * e;
     k = 1 - e;
+  } else if (phase === "dismiss") {
+    // Smoothly fold from the exact current listening size back to the handle
+    // (no snap to the working capsule size when nothing was detected).
+    const e = 1 - Math.pow(1 - clamp(tp / DISMISS_MS), 3);
+    w = fromDim.w + (54 - fromDim.w) * e;
+    h = fromDim.h + (8 - fromDim.h) * e;
+    k = 1 - e;
   }
   const goals: number[] = [];
   const barO: number[] = [];
@@ -90,6 +100,7 @@ const frame = (
           ? BASE_BAR_H + level(tp - i * 30) * (8 + 15 * ripple)
           : BASE_BAR_H;
     } else if (phase === "work") o = Math.max(0, 1 - tp / 90);
+    else if (phase === "dismiss") o = Math.max(0, 1 - tp / 110);
     // Hover on the resting handle: it opens and its dots wake left to right.
     else if (phase === "peek") o = clamp((tp - 60 - i * 30) / 120);
     else if (phase === "unpeek") o = Math.max(0, 1 - tp / 90);
@@ -99,16 +110,21 @@ const frame = (
   const vis =
     phase === "talk"
       ? clamp(tp / 90)
-      : phase !== "rest"
-        ? 1
-        : 1 - clamp((idle - REST_MS) / FADE_MS);
+      : phase === "dismiss"
+        ? stay
+          ? 1
+          : 1 - clamp((tp - 80) / (DISMISS_MS - 80))
+        : phase !== "rest"
+          ? 1
+          : 1 - clamp((idle - REST_MS) / FADE_MS);
   return {
     vis,
     w,
     h,
     rest:
       phase === "rest" ||
-      ((phase === "paste" || phase === "unpeek") && k < 0.05),
+      ((phase === "paste" || phase === "dismiss" || phase === "unpeek") &&
+        k < 0.05),
     shadow: 0.24 * Math.min(1, k),
     sweepX,
     sweepO,
@@ -137,6 +153,7 @@ export const KalimaBar: React.FC<{
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const sweep = useRef<HTMLSpanElement>(null);
   const heights = useRef<number[]>(Array(BARS).fill(BASE_BAR_H));
+  const lastDim = useRef<{ w: number; h: number }>({ w: 54, h: 8 });
   const prev = useRef<KalimaBarPhase>("hidden");
   const levelRef = useRef(level);
   levelRef.current = level;
@@ -145,6 +162,7 @@ export const KalimaBar: React.FC<{
     const el = root.current;
     if (!el) return;
     const paint = (f: Frame, hs: number[]) => {
+      lastDim.current = { w: f.w, h: f.h };
       el.style.opacity = f.vis.toFixed(3);
       el.style.transform = `scale(${(0.92 + 0.08 * f.vis).toFixed(3)})`;
       el.style.width = `${f.w.toFixed(1)}px`;
@@ -186,16 +204,19 @@ export const KalimaBar: React.FC<{
       return;
     }
 
-    // Hidden after a take: fold into the handle, rest, fade. Hidden from the
-    // start (or again after fading): nothing to draw, or the handle when it
-    // stays on screen.
+    // Hidden after a take: fold from work into the handle, rest, fade.
+    // Hidden directly from talk (nothing detected / cancelled): smoothly fold
+    // from the live pill size without snapping to the work capsule dimensions.
+    const startDim = { ...lastDim.current };
     let inner: Inner =
       phase === "hidden"
         ? from === "hidden"
           ? "rest"
           : from === "peek"
             ? "unpeek"
-            : "paste"
+            : from === "talk"
+              ? "dismiss"
+              : "paste"
         : phase;
     if (inner === "rest") {
       if (stay)
@@ -215,14 +236,32 @@ export const KalimaBar: React.FC<{
       let tp = now - t0;
       if (
         (inner === "paste" && tp >= PASTE_MS) ||
+        (inner === "dismiss" && tp >= DISMISS_MS) ||
         (inner === "unpeek" && tp >= 200)
       ) {
+        if (inner === "dismiss" && !stay) {
+          paint(
+            {
+              ...frame("rest", 0, Infinity, () => 0),
+              vis: 0,
+            },
+            Array(BARS).fill(BASE_BAR_H),
+          );
+          return;
+        }
         inner = "rest";
         restAt = now;
         t0 = now;
         tp = 0;
       }
-      const f = frame(inner, tp, stay ? 0 : now - restAt, levelRef.current);
+      const f = frame(
+        inner,
+        tp,
+        stay ? 0 : now - restAt,
+        levelRef.current,
+        startDim,
+        stay,
+      );
       const hs = heights.current;
       for (let i = 0; i < BARS; i++) {
         const goal = f.goals[i];
