@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": "、",
+    "speak": {
+      "title": "你说的语言",
+      "detail": "Kalima 会为每种语言挑选模型。",
+      "change": "更改",
+      "howYouSpeak": "你说{{language}}的方式",
+      "howDetail": "方言、口音以及书写方式。",
+      "any": "任何口音",
+      "dialect": "方言",
+      "accent": "口音",
+      "writeIn": "书写方式",
+      "standard": "标准",
+      "modernStandard": "现代标准",
+      "anyRegion": "任意",
+      "usualScript": "常规",
+      "more_one": "另外 {{count}} 个",
+      "more_other": "另外 {{count}} 个"
+    },
+    "learn": {
+      "title": "从我的纠正中学习",
+      "detail": "你纠正过的词语会加入词典，下次就能准确识别。"
+    },
+    "detection": {
+      "title": "语言检测",
+      "automatic": "自动",
+      "manual": "手动",
+      "automaticDetail": "每次录音自动识别一种语言，并使用为它分配的模型。",
+      "manualDetail": "在录音前选择语言。",
+      "detectorTitle": "语言检测器",
+      "detectorDetail": "下载后即可为你说的语言自动选择模型。"
+    },
+    "dictation": {
+      "title": "听写语言"
+    },
+    "translate": {
+      "title": "翻译成英文",
+      "detail": "说任何语言，输出英文文本。"
+    },
+    "sheet": {
+      "title": "你说的语言",
+      "close": "关闭",
+      "search_one": "搜索 {{n}} 种语言",
+      "search_other": "搜索 {{n}} 种语言",
+      "searchAll": "搜索所有语言",
+      "keyboards": "你的键盘语言",
+      "all": "所有语言",
+      "chosen_one": "已选 {{count}} 种",
+      "chosen_other": "已选 {{count}} 种",
+      "done": "完成",
+      "noMatch": "没有匹配的语言。",
+      "more": "显示更多语言"
+    },
+    "status": {
+      "needsDownload": "{{model}} · 需要下载",
+      "downloading": "{{model}} · 正在下载 {{pct}}%",
+      "paused": "{{model}} · 已暂停 {{pct}}%",
+      "omnilingual": "Omnilingual · 尚未在 Mac 上评分",
+      "noModel": "暂无模型",
+      "closest": "暂无模型 · 最接近：{{name}}"
+    },
+    "errors": {
+      "saveFailed": "无法保存语言设置"
+    }
+  }
+}

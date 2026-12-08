@@ -130,6 +130,7 @@ impl TranscriptionJobManager {
         if samples.is_empty() {
             return Err(anyhow!("The file has no audio"));
         }
+        let duration_ms = crate::home::details::samples_to_ms(samples.len());
 
         let hm = self.app.state::<Arc<HistoryManager>>();
         let file_name = format!("handy-file-{}.wav", chrono::Utc::now().timestamp_millis());
@@ -148,7 +149,7 @@ impl TranscriptionJobManager {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_else(|| path.display().to_string());
-        let entry = match hm.save_file_entry(file_name, source_name) {
+        let entry = match hm.save_file_entry(file_name, source_name, duration_ms) {
             Ok(entry) => entry,
             Err(e) => {
                 remove_recording(&recording);
@@ -299,6 +300,7 @@ impl TranscriptionJobManager {
     }
 
     fn run_job(&self, entry_id: i64, cancelled: &AtomicBool) -> Result<JobEnd> {
+        let started = std::time::Instant::now();
         let hm = Arc::clone(&self.app.state::<Arc<HistoryManager>>());
         let tm = Arc::clone(&self.app.state::<Arc<TranscriptionManager>>());
         let entry = tauri::async_runtime::block_on(hm.get_entry_by_id(entry_id))?
@@ -308,6 +310,7 @@ impl TranscriptionJobManager {
         if samples.is_empty() {
             return Err(anyhow!("Recording has no audio samples"));
         }
+        let duration_ms = crate::home::details::samples_to_ms(samples.len());
 
         let control = Control {
             manager: self,
@@ -326,6 +329,7 @@ impl TranscriptionJobManager {
             return Ok(JobEnd::Cancelled);
         }
 
+        let heard_by = crate::home::details::current_model(&self.app);
         let processed = tauri::async_runtime::block_on(process_transcription_output(
             &self.app,
             &text,
@@ -336,12 +340,17 @@ impl TranscriptionJobManager {
             return Ok(JobEnd::Cancelled);
         }
         let post_process_failed = processed.post_process_failed;
+        let mut details =
+            crate::home::TakeDetails::for_retry(heard_by, started.elapsed(), processed.tidy);
+        details.duration_ms = Some(duration_ms);
+        details.raw_transcription_text = processed.raw_text;
         hm.update_transcription(
             entry.id,
-            text,
+            processed.spoken_text,
             processed.post_processed_text,
             processed.post_process_prompt,
             language,
+            details,
         )?;
         Ok(JobEnd::Finished {
             post_process_failed,

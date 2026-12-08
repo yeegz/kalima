@@ -19,3 +19,6 @@ src-tauri/src/catalog/catalog.json
 # Misc
 .DS_Store
 *.log
+# Generated language data (scripts/build-kalima-language-data.py)
+src/lib/languages/registry.json
+src/lib/languages/varieties.json

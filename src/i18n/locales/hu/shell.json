@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Szakaszok",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Beállítások",
+    "settingsSearch": "Keresés a beállításokban",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Kezdőlap",
+      "styles": "Stílusok",
+      "dictionary": "Szótár",
+      "models": "Modellek"
+    },
+    "groups": {
+      "shortcuts": "Billentyűparancsok",
+      "languages": "Nyelvek",
+      "microphone": "Mikrofon",
+      "bar": "Sáv",
+      "sound": "Hang",
+      "pasting": "Beillesztés",
+      "privacy": "Adatvédelem",
+      "app": "App",
+      "advanced": "Haladó",
+      "about": "Névjegy",
+      "debug": "Hibakeresés"
+    },
+    "download": {
+      "downloading": "Letöltés · {{pct}}%",
+      "paused": "Szüneteltetve · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "A Maceden",
+      "doneAria": "{{name}} a Maceden van",
+      "pause": "{{name}} szüneteltetése",
+      "resume": "{{name}} folytatása"
+    }
+  }
+}

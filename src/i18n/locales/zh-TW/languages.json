@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": "、",
+    "speak": {
+      "title": "你說的語言",
+      "detail": "Kalima 會為每種語言挑選一個模型。",
+      "change": "變更",
+      "howYouSpeak": "你說{{language}}的方式",
+      "howDetail": "方言、口音與書寫方式。",
+      "any": "任何口音",
+      "dialect": "方言",
+      "accent": "口音",
+      "writeIn": "書寫方式",
+      "standard": "標準",
+      "modernStandard": "現代標準",
+      "anyRegion": "任意",
+      "usualScript": "常用",
+      "more_one": "另有 {{count}} 種",
+      "more_other": "另有 {{count}} 種"
+    },
+    "learn": {
+      "title": "從我的修正中學習",
+      "detail": "你修正過的詞語會加入詞典，下次就能正確辨識。"
+    },
+    "detection": {
+      "title": "語言偵測",
+      "automatic": "自動",
+      "manual": "手動",
+      "automaticDetail": "每次錄音偵測一種語言，並使用為其指派的模型。",
+      "manualDetail": "錄音前先選擇語言。",
+      "detectorTitle": "語言偵測器",
+      "detectorDetail": "下載後即可為你說的語言自動挑選模型。"
+    },
+    "dictation": {
+      "title": "聽寫語言"
+    },
+    "translate": {
+      "title": "翻譯成英文",
+      "detail": "說任何語言，取得英文文字。"
+    },
+    "sheet": {
+      "title": "你說的語言",
+      "close": "關閉",
+      "search_one": "搜尋 {{n}} 種語言",
+      "search_other": "搜尋 {{n}} 種語言",
+      "searchAll": "搜尋所有語言",
+      "keyboards": "你的鍵盤語言",
+      "all": "所有語言",
+      "chosen_one": "已選 {{count}} 種",
+      "chosen_other": "已選 {{count}} 種",
+      "done": "完成",
+      "noMatch": "沒有符合的語言。",
+      "more": "顯示更多語言"
+    },
+    "status": {
+      "needsDownload": "{{model}} · 需要下載",
+      "downloading": "{{model}} · 正在下載 {{pct}}%",
+      "paused": "{{model}} · 已暫停 {{pct}}%",
+      "omnilingual": "Omnilingual · 尚未在 Mac 上評分",
+      "noModel": "尚無模型",
+      "closest": "尚無模型 · 最接近：{{name}}"
+    },
+    "errors": {
+      "saveFailed": "無法儲存語言設定"
+    }
+  }
+}

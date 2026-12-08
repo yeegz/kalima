@@ -48,12 +48,12 @@ tauri_panel! {
 // width from 172 (--ov-rest-w) to 216 (--ov-work-w) and expands from center, so
 // the window must fit the widest state plus a little slack. The longest notice
 // titles need nearly all of it.
-const OVERLAY_WIDTH: f64 = 266.0;
-const OVERLAY_HEIGHT: f64 = 50.0;
+const OVERLAY_WIDTH: f64 = 320.0;
+const OVERLAY_HEIGHT: f64 = 84.0;
 
 // Actual is 394x118, just a little extra
 const OVERLAY_STREAM_WIDTH: f64 = 400.0;
-const OVERLAY_STREAM_HEIGHT: f64 = 120.0;
+const OVERLAY_STREAM_HEIGHT: f64 = 176.0;
 
 const NOTICE_STATE: &str = "notice";
 const LIVE_NOTICE_STATE: &str = "live_notice";
@@ -85,6 +85,17 @@ fn overlay_dimensions(state: &str) -> (f64, f64) {
 }
 
 static LAST_MIC_LEVEL_EMIT: AtomicU64 = AtomicU64::new(0);
+/// Onboarding's Practice screen shows the live bar, so it asks for levels
+/// too while it is open (see `watch_mic_levels`). Off otherwise, to keep the
+/// per-callback webview work to the overlay alone.
+static MAIN_WANTS_LEVELS: AtomicBool = AtomicBool::new(false);
+
+/// Send mic levels to the main window as well, while `on`.
+#[tauri::command]
+#[specta::specta]
+pub fn watch_mic_levels(on: bool) {
+    MAIN_WANTS_LEVELS.store(on, Ordering::Relaxed);
+}
 const EMIT_THROTTLE_MS: u64 = 33; // ~30 FPS
 
 #[cfg(target_os = "macos")]
@@ -105,7 +116,9 @@ const OVERLAY_BOTTOM_OFFSET: f64 = 40.0;
 fn configure_layer_shell_position(gtk_window: &gtk::ApplicationWindow, position: OverlayPosition) {
     let (edge, opposite_edge, margin) = match position {
         OverlayPosition::Top => (Edge::Top, Edge::Bottom, OVERLAY_TOP_OFFSET),
-        OverlayPosition::Bottom => (Edge::Bottom, Edge::Top, OVERLAY_BOTTOM_OFFSET),
+        OverlayPosition::Bottom | OverlayPosition::NearText => {
+            (Edge::Bottom, Edge::Top, OVERLAY_BOTTOM_OFFSET)
+        }
     };
 
     gtk_window.set_anchor(edge, true);
@@ -278,10 +291,23 @@ fn calculate_overlay_position(
 
     let settings = settings::get_settings(app_handle);
 
+    // Near the text: under the caret of the app you're dictating into.
+    if settings.overlay_position == OverlayPosition::NearText {
+        if let Some(caret) = crate::caret::caret_rect() {
+            let screen = (
+                monitor_x,
+                monitor_y,
+                monitor_width,
+                monitor.size().height as f64 / scale,
+            );
+            return Some(crate::caret::place_near(caret, screen, width, height, 6.0));
+        }
+    }
+
     let x = monitor_x + (monitor_width - width) / 2.0;
     let y = match settings.overlay_position {
         OverlayPosition::Top => monitor_y + OVERLAY_TOP_OFFSET,
-        OverlayPosition::Bottom => {
+        OverlayPosition::Bottom | OverlayPosition::NearText => {
             // work_area.position shares monitor.position's global coordinate
             // space, so no monitor offset is added.
             #[cfg(target_os = "macos")]
@@ -346,7 +372,8 @@ fn windows_overlay_bounds(
         OverlayPosition::Top => {
             (monitor_position.y as f64 + OVERLAY_TOP_OFFSET * scale).round() as i32
         }
-        OverlayPosition::Bottom => (monitor_position.y as f64 + monitor_size.height as f64
+        OverlayPosition::Bottom | OverlayPosition::NearText => (monitor_position.y as f64
+            + monitor_size.height as f64
             - height as f64
             - OVERLAY_BOTTOM_OFFSET * scale)
             .round() as i32,
@@ -523,7 +550,7 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
     }
 }
 
-fn show_overlay_state(app_handle: &AppHandle, state: &str) {
+fn show_overlay_state(app_handle: &AppHandle, state: &str, style: Option<String>) {
     // Whether the overlay shows at all is governed by overlay_style; position
     // only chooses Top vs Bottom placement. Checked here (off the main thread)
     // so the common overlay-disabled case never pays for a main-thread hop.
@@ -544,7 +571,12 @@ fn show_overlay_state(app_handle: &AppHandle, state: &str) {
     // inline when already on the main thread, so this never deadlocks.
     let handle = app_handle.clone();
     let state = state.to_string();
-    let _ = app_handle.run_on_main_thread(move || show_overlay_state_on_main(&handle, &state));
+    let _ = app_handle.run_on_main_thread(move || {
+        if state == "recording" || state == "streaming" {
+            let _ = handle.emit_to("recording_overlay", "overlay-style", style);
+        }
+        show_overlay_state_on_main(&handle, &state);
+    });
 }
 
 fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str) {
@@ -629,8 +661,87 @@ fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str) {
             );
         }
 
-        let _ = overlay_window.emit("show-overlay", state);
+        // A take starting: say where its words will land (the destination chip).
+        if state == "recording" || state == "streaming" {
+            let _ = overlay_window.emit("overlay-destination", crate::frontmost::frontmost());
+        }
+        if state == "rest" {
+            let _ = overlay_window.emit("overlay-rest", ());
+        } else {
+            let _ = overlay_window.emit("show-overlay", state);
+        }
     }
+}
+
+/// "Keep the bar on screen": whether the pill stays docked as its handle
+/// between takes instead of hiding.
+fn keeps_rest(app_handle: &AppHandle) -> bool {
+    let s = settings::get_settings(app_handle);
+    s.overlay_keep_on_screen && s.overlay_style != OverlayStyle::None
+}
+
+/// Show or hide the resting handle to match "Keep the bar on screen", unless
+/// a take is on screen (it docks or hides by itself when it ends).
+pub fn apply_rest_setting(app_handle: &AppHandle) {
+    if OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst) {
+        return;
+    }
+    if keeps_rest(app_handle) {
+        let handle = app_handle.clone();
+        let _ = app_handle.run_on_main_thread(move || show_overlay_state_on_main(&handle, "rest"));
+    } else {
+        hide_recording_overlay(app_handle);
+    }
+}
+
+/// Clicking the resting handle starts a hands-free take; clicking the bar
+/// again ends it.
+#[tauri::command]
+#[specta::specta]
+pub fn toggle_dictation_from_bar(app: AppHandle) {
+    crate::signal_handle::send_transcription_input(
+        &app,
+        crate::transcription_coordinator::HANDS_FREE_BINDING,
+        "bar",
+    );
+}
+
+/// The pill grows its window for the style menu and back: the overlay asks for
+/// its own size, kept on the same edge of the screen. Bounded so a bad request
+/// can't cover the screen.
+#[tauri::command]
+#[specta::specta]
+pub fn resize_recording_overlay(app: AppHandle, width: f64, height: f64) {
+    let width = width.clamp(OVERLAY_WIDTH, 480.0);
+    let height = height.clamp(OVERLAY_HEIGHT, 400.0);
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let Some(window) = handle.get_webview_window("recording_overlay") else {
+            return;
+        };
+        #[cfg(target_os = "linux")]
+        if LAYER_SHELL_ACTIVE.load(Ordering::SeqCst) {
+            if let Ok(gtk_window) = window.gtk_window() {
+                let position = settings::get_settings(&handle).overlay_position;
+                configure_layer_shell_surface(&gtk_window, position, width, height);
+            }
+            return;
+        }
+        #[cfg(target_os = "windows")]
+        {
+            if let Err(error) = place_windows_overlay(&handle, &window, width, height) {
+                log::error!("Failed to resize recording overlay: {error}");
+            }
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let _ = window.set_size(tauri::Size::Logical(tauri::LogicalSize { width, height }));
+            if let Some((x, y)) = calculate_overlay_position(&handle, width, height) {
+                let _ =
+                    window.set_position(tauri::Position::Logical(tauri::LogicalPosition { x, y }));
+            }
+        }
+    });
 }
 
 /// Notify the visible recording overlay that the input stream has delivered its
@@ -651,23 +762,23 @@ pub fn emit_recording_ready(app_handle: &AppHandle) {
 }
 
 /// Shows the recording overlay window with fade-in animation
-pub fn show_recording_overlay(app_handle: &AppHandle) {
-    show_overlay_state(app_handle, "recording");
+pub fn show_recording_overlay(app_handle: &AppHandle, style: Option<String>) {
+    show_overlay_state(app_handle, "recording", style);
 }
 
 /// Shows the larger streaming overlay that displays live transcription text
-pub fn show_streaming_overlay(app_handle: &AppHandle) {
-    show_overlay_state(app_handle, "streaming");
+pub fn show_streaming_overlay(app_handle: &AppHandle, style: Option<String>) {
+    show_overlay_state(app_handle, "streaming", style);
 }
 
 /// Shows the transcribing overlay window
 pub fn show_transcribing_overlay(app_handle: &AppHandle) {
-    show_overlay_state(app_handle, "transcribing");
+    show_overlay_state(app_handle, "transcribing", None);
 }
 
 /// Shows the processing overlay window
 pub fn show_processing_overlay(app_handle: &AppHandle) {
-    show_overlay_state(app_handle, "processing");
+    show_overlay_state(app_handle, "processing", None);
 }
 
 /// Shows `notice` in place of the session's overlay and fades it after
@@ -779,8 +890,39 @@ static OVERLAY_SESSION_LIVE: AtomicBool = AtomicBool::new(false);
 
 /// Hides the recording overlay window with fade-out animation
 pub fn hide_recording_overlay(app_handle: &AppHandle) {
+    hide_overlay_after(app_handle, "hide-overlay", OVERLAY_FADE_MS);
+}
+
+/// How long the pill takes after a paste: it folds into the handle (130 ms),
+/// rests (1.8 s) and fades (120 ms), as on the board. Kept in step with
+/// `KalimaBar.tsx`.
+const OVERLAY_SETTLE_MS: u64 = 130 + 1800 + 120 + 40;
+const OVERLAY_FADE_MS: u64 = 160;
+
+/// The take landed: the pill folds into its handle, rests and fades, and the
+/// window hides once it has.
+pub fn settle_recording_overlay(app_handle: &AppHandle) {
+    hide_overlay_after(app_handle, "overlay-pasted", OVERLAY_SETTLE_MS);
+}
+
+fn hide_overlay_after(app_handle: &AppHandle, event: &str, delay_ms: u64) {
     OVERLAY_SESSION_SHOWING.store(false, Ordering::SeqCst);
     OVERLAY_SESSION_LIVE.store(false, Ordering::SeqCst);
+    // Kept on screen: the pill docks as its handle instead of hiding (after a
+    // take it folds in first; otherwise straight back to rest).
+    if keeps_rest(app_handle) {
+        if let Some(overlay_window) = app_handle.get_webview_window("recording_overlay") {
+            OVERLAY_SHOW_GENERATION.fetch_add(1, Ordering::SeqCst);
+            if event == "overlay-pasted" {
+                let _ = overlay_window.emit(event, ());
+            } else {
+                let handle = app_handle.clone();
+                let _ = app_handle
+                    .run_on_main_thread(move || show_overlay_state_on_main(&handle, "rest"));
+            }
+        }
+        return;
+    }
     // Always hide the overlay regardless of settings - if setting was changed while recording,
     // we still want to hide it properly
     if let Some(overlay_window) = app_handle.get_webview_window("recording_overlay") {
@@ -788,12 +930,12 @@ pub fn hide_recording_overlay(app_handle: &AppHandle) {
         // after this point invalidates the delayed hide below.
         let scheduled_at = OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst);
         // Emit event to trigger fade-out animation
-        let _ = overlay_window.emit("hide-overlay", ());
+        let _ = overlay_window.emit(event, ());
         // Hide the window after a short delay to allow animation to complete,
         // unless a newer session has shown the overlay again by then.
         let window_clone = overlay_window.clone();
         std::thread::spawn(move || {
-            std::thread::sleep(std::time::Duration::from_millis(300));
+            std::thread::sleep(std::time::Duration::from_millis(delay_ms));
             if OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst) != scheduled_at {
                 log::debug!("Skipping stale overlay hide: a newer session is showing the overlay");
                 return;
@@ -858,6 +1000,9 @@ pub fn emit_levels(app_handle: &AppHandle, levels: &[f32]) {
     // eval_script call per callback, cutting the per-callback WebKit
     // dispatch work in half.
     let _ = app_handle.emit_to("recording_overlay", "mic-level", levels);
+    if MAIN_WANTS_LEVELS.load(Ordering::Relaxed) {
+        let _ = app_handle.emit_to("main", "mic-level", levels);
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,195 @@
+//! The app the words will land in: the frontmost app when a take starts, shown
+//! as the pill's destination chip (name and a small icon).
+
+use serde::Serialize;
+use specta::Type;
+
+#[derive(Clone, Debug, Serialize, Type)]
+pub struct Destination {
+    pub name: String,
+    /// A 64 px PNG of the app's icon, when one could be drawn.
+    pub icon_png: Option<Vec<u8>>,
+}
+
+#[cfg(target_os = "macos")]
+mod imp {
+    use super::Destination;
+    use objc2::AllocAnyThread;
+    use objc2_app_kit::{
+        NSBitmapImageFileType, NSBitmapImageRep, NSCompositingOperation, NSDeviceRGBColorSpace,
+        NSGraphicsContext, NSImage, NSWorkspace,
+    };
+    use objc2_foundation::{NSDictionary, NSPoint, NSRect, NSSize};
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+
+    const ICON_PX: isize = 64;
+
+    /// Icons by bundle id: drawing one costs a few ms, and the same few apps
+    /// come up again and again.
+    static ICONS: Mutex<Option<HashMap<String, Option<Vec<u8>>>>> = Mutex::new(None);
+
+    pub(crate) fn png(image: &NSImage) -> Option<Vec<u8>> {
+        // SAFETY: a fresh RGBA bitmap with no external planes (null), drawn into
+        // through its own graphics context, which is saved and restored around
+        // the draw so no other drawing sees it.
+        unsafe {
+            let rep = NSBitmapImageRep::initWithBitmapDataPlanes_pixelsWide_pixelsHigh_bitsPerSample_samplesPerPixel_hasAlpha_isPlanar_colorSpaceName_bytesPerRow_bitsPerPixel(
+                NSBitmapImageRep::alloc(),
+                std::ptr::null_mut(),
+                ICON_PX,
+                ICON_PX,
+                8,
+                4,
+                true,
+                false,
+                NSDeviceRGBColorSpace,
+                0,
+                0,
+            )?;
+            let context = NSGraphicsContext::graphicsContextWithBitmapImageRep(&rep)?;
+            NSGraphicsContext::saveGraphicsState_class();
+            NSGraphicsContext::setCurrentContext(Some(&context));
+            let side = ICON_PX as f64;
+            image.drawInRect_fromRect_operation_fraction(
+                NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(side, side)),
+                NSRect::ZERO,
+                NSCompositingOperation::SourceOver,
+                1.0,
+            );
+            context.flushGraphics();
+            NSGraphicsContext::restoreGraphicsState_class();
+            let data = rep.representationUsingType_properties(
+                NSBitmapImageFileType::PNG,
+                &NSDictionary::new(),
+            )?;
+            Some(data.to_vec())
+        }
+    }
+
+    pub fn frontmost() -> Option<Destination> {
+        let app = NSWorkspace::sharedWorkspace().frontmostApplication()?;
+        let name = app.localizedName()?.to_string();
+        let key = app
+            .bundleIdentifier()
+            .map(|id| id.to_string())
+            .unwrap_or_else(|| name.clone());
+        let mut cache = ICONS.lock().ok()?;
+        let icons = cache.get_or_insert_with(HashMap::new);
+        let icon_png = icons
+            .entry(key)
+            .or_insert_with(|| app.icon().and_then(|image| png(&image)))
+            .clone();
+        Some(Destination { name, icon_png })
+    }
+}
+
+#[cfg(target_os = "macos")]
+pub use imp::frontmost;
+#[cfg(target_os = "macos")]
+pub(crate) use imp::png;
+
+/// Not drawn on other platforms yet: the pill shows no destination chip.
+#[cfg(not(target_os = "macos"))]
+pub fn frontmost() -> Option<Destination> {
+    None
+}
+
+/// The app that was in front when the take started, for "Paste where I
+/// started": if the user switched apps while Kalima worked, that app comes
+/// back to the front before the paste.
+static START_PID: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+/// Notes the frontmost app as the one this take started in.
+pub fn remember_start() {
+    START_PID.store(
+        imp_pid::frontmost_pid().unwrap_or(0),
+        std::sync::atomic::Ordering::SeqCst,
+    );
+}
+
+/// Brings the app the take started in back to the front, if another app has
+/// taken its place. Returns whether it switched apps.
+pub fn return_to_start() -> bool {
+    let pid = START_PID.load(std::sync::atomic::Ordering::SeqCst);
+    if pid <= 0 || imp_pid::frontmost_pid() == Some(pid) {
+        return false;
+    }
+    imp_pid::activate(pid)
+}
+
+#[cfg(target_os = "macos")]
+mod imp_pid {
+    use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication, NSWorkspace};
+    use std::ffi::c_void;
+
+    pub fn frontmost_pid() -> Option<i32> {
+        let app = NSWorkspace::sharedWorkspace().frontmostApplication()?;
+        Some(app.processIdentifier())
+    }
+
+    #[link(name = "ApplicationServices", kind = "framework")]
+    extern "C" {
+        fn AXUIElementCreateApplication(pid: i32) -> *const c_void;
+        fn AXUIElementSetAttributeValue(
+            element: *const c_void,
+            attribute: *const c_void,
+            value: *const c_void,
+        ) -> i32;
+    }
+    #[link(name = "CoreFoundation", kind = "framework")]
+    extern "C" {
+        static kCFBooleanTrue: *const c_void;
+        fn CFStringCreateWithCString(
+            alloc: *const c_void,
+            c_str: *const std::os::raw::c_char,
+            encoding: u32,
+        ) -> *const c_void;
+        fn CFRelease(cf: *const c_void);
+    }
+
+    pub fn activate(pid: i32) -> bool {
+        // Through Accessibility first: Kalima has that permission (it pastes
+        // with it), and since macOS 14 a background app's plain activation
+        // request can be turned down.
+        let ax_ok = unsafe {
+            let element = AXUIElementCreateApplication(pid);
+            if element.is_null() {
+                false
+            } else {
+                let name = CFStringCreateWithCString(
+                    std::ptr::null(),
+                    c"AXFrontmost".as_ptr(),
+                    0x0800_0100,
+                );
+                let err = AXUIElementSetAttributeValue(element, name, kCFBooleanTrue);
+                CFRelease(name);
+                CFRelease(element);
+                err == 0
+            }
+        };
+        if !ax_ok {
+            let Some(app) = NSRunningApplication::runningApplicationWithProcessIdentifier(pid)
+            else {
+                return false;
+            };
+            #[allow(deprecated)]
+            if !app.activateWithOptions(NSApplicationActivationOptions::empty()) {
+                return false;
+            }
+        }
+        // Give the app a moment to take keyboard focus before the paste.
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        true
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+mod imp_pid {
+    pub fn frontmost_pid() -> Option<i32> {
+        None
+    }
+    pub fn activate(_pid: i32) -> bool {
+        false
+    }
+}

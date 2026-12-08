@@ -329,7 +329,7 @@ impl CoordinatorState {
         // Releases in the hold modes are deferred above to absorb X11 auto-repeat.
         // External triggers are exempt: each one is a deliberate edge from the
         // user's own integration, and dropping it desyncs toggle parity.
-        if input.is_pressed && !input.external {
+        if input.is_pressed && !input.external && input.binding_id != HANDS_FREE_BINDING {
             if self
                 .last_press
                 .is_some_and(|t| now.duration_since(t) < DEBOUNCE)
@@ -394,6 +394,26 @@ impl CoordinatorState {
                         now,
                         locked,
                     ));
+                }
+                // Hands-free pressed while talking with the hold key (fn, then
+                // Space): the same recording carries on, locked on, and the
+                // next hands-free or talk-key press ends it.
+                Stage::Recording(id)
+                    if input.binding_id == HANDS_FREE_BINDING && id == "transcribe" =>
+                {
+                    self.stage = Stage::Recording(input.binding_id);
+                    self.pending_release = None;
+                    if let Some(hold) = self.hold.as_mut() {
+                        hold.locked = true;
+                    }
+                    return None;
+                }
+                // The talk key ends a hands-free recording too.
+                Stage::Recording(id)
+                    if id == HANDS_FREE_BINDING && input.binding_id == "transcribe" =>
+                {
+                    let id = id.clone();
+                    return Some(self.begin_processing(id, input.hotkey_string));
                 }
                 Stage::Recording(id) if id == &input.binding_id => {
                     // A locked session ends on the next press. In toggle mode
@@ -577,8 +597,16 @@ pub struct TranscriptionCoordinator {
 }
 
 pub fn is_transcribe_binding(id: &str) -> bool {
-    id == "transcribe" || id == "transcribe_with_post_process"
+    id == "transcribe"
+        || id == "transcribe_with_post_process"
+        || id == HANDS_FREE_BINDING
+        || id == crate::kalima_shortcuts::TRANSLATE_BINDING
 }
+
+/// Kalima's "Hands-free" shortcut (fn Space by default): press once to start,
+/// again to stop. Pressed while the talk key is held, it keeps that recording
+/// going after the talk key is let go.
+pub const HANDS_FREE_BINDING: &str = "hands_free";
 
 impl TranscriptionCoordinator {
     pub fn new(app: AppHandle) -> Self {
@@ -1285,6 +1313,81 @@ mod tests {
     // ---------------------------------------------------------------------
 
     const HOLD_THRESHOLD: Duration = Duration::from_millis(300);
+
+    fn input_for(id: &str, mode: ShortcutActivation, is_pressed: bool) -> InputEvent {
+        InputEvent {
+            binding_id: id.to_string(),
+            hotkey_string: id.to_string(),
+            ..input(mode, is_pressed)
+        }
+    }
+
+    /// fn held, then Space: hands-free takes over the running recording, the
+    /// fn release no longer stops it, and the next hands-free press does.
+    #[test]
+    fn hands_free_pressed_while_holding_talk_key_locks_recording() {
+        let hold = ShortcutActivation::HoldOrToggle;
+        let mut state = CoordinatorState::new();
+        let t0 = Instant::now();
+        assert!(matches!(
+            state.on_input(input_for("transcribe", hold, true), t0),
+            Some(Effect::Start { .. })
+        ));
+        assert_eq!(
+            state.on_input(
+                input_for(super::HANDS_FREE_BINDING, ShortcutActivation::Toggle, true),
+                t0 + ms(10)
+            ),
+            None
+        );
+        assert_eq!(
+            state.stage,
+            Stage::Recording(super::HANDS_FREE_BINDING.into())
+        );
+        // fn let go long after the threshold: still recording.
+        assert_eq!(
+            state.on_input(input_for("transcribe", hold, false), t0 + ms(900)),
+            None
+        );
+        assert_eq!(state.on_grace_expired(), None);
+        assert_eq!(
+            state.stage,
+            Stage::Recording(super::HANDS_FREE_BINDING.into())
+        );
+        // Next hands-free press stops it.
+        assert!(matches!(
+            state.on_input(
+                input_for(super::HANDS_FREE_BINDING, ShortcutActivation::Toggle, true),
+                t0 + ms(3000)
+            ),
+            Some(Effect::Stop { .. })
+        ));
+    }
+
+    /// Hands-free from idle starts locked; the talk key also ends it.
+    #[test]
+    fn hands_free_from_idle_stops_on_talk_key() {
+        let mut state = CoordinatorState::new();
+        let t0 = Instant::now();
+        assert!(matches!(
+            state.on_input(
+                input_for(super::HANDS_FREE_BINDING, ShortcutActivation::Toggle, true),
+                t0
+            ),
+            Some(Effect::Start { .. })
+        ));
+        assert_eq!(
+            state.on_input(
+                input_for(super::HANDS_FREE_BINDING, ShortcutActivation::Toggle, false),
+                t0 + ms(80)
+            ),
+            None
+        );
+        assert!(matches!(
+            state.on_input(input_for("transcribe", ShortcutActivation::HoldOrToggle, true), t0 + ms(4000)),
+            Some(Effect::Stop { binding_id, .. }) if binding_id == super::HANDS_FREE_BINDING
+        ));
+    }
 
     fn input(mode: ShortcutActivation, is_pressed: bool) -> InputEvent {
         InputEvent {

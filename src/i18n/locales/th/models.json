@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "ตัวเลือกที่ Kalima แนะนำสำหรับ{{languages}}",
+    "yourLanguages": "ภาษาของคุณ",
+    "howGraded": "วิธีให้คะแนน",
+    "compare": "เปรียบเทียบ",
+    "list": "รายการ",
+    "close": "ปิด",
+    "gradeNote": "ยอดเยี่ยม: ผิดน้อยกว่า 5 คำใน 100 คำ ดีมาก: น้อยกว่า 10 คำ ดี: น้อยกว่า 20 คำ พอใช้: น้อยกว่า 30 คำ อ่อน: 30 คำขึ้นไป วัดคะแนนจากชุดเสียงทดสอบ FLEURS ของ Google",
+    "state": {
+      "inUse": "กำลังใช้งาน",
+      "onMac": "อยู่ใน Mac เครื่องนี้",
+      "paused": "หยุดชั่วคราว · {{pct}}%",
+      "downloading": "กำลังดาวน์โหลด {{pct}}%",
+      "needsDownload": "ต้องดาวน์โหลด · {{size}}"
+    },
+    "filters": {
+      "all": "ทั้งหมด",
+      "mac": "บน Mac",
+      "fast": "เร็วที่สุด",
+      "acc": "แม่นยำที่สุด",
+      "emptyAll": "ยังไม่มีโมเดล",
+      "emptyMac": "ยังไม่มีโมเดลบน Mac เครื่องนี้",
+      "emptyFast": "ยังไม่มีโมเดลที่วัดความเร็วได้เร็วขนาดนั้น",
+      "emptyAcc": "ยังไม่มีโมเดลที่รองรับทุกภาษาของคุณ"
+    },
+    "compareTable": {
+      "model": "โมเดล",
+      "accuracy": "ความแม่นยำ",
+      "speed": "ความเร็ว",
+      "size": "ขนาด",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} วิ",
+      "noValue": "—",
+      "download": "ดาวน์โหลด",
+      "downloadName": "ดาวน์โหลด {{name}}",
+      "status": "สถานะ"
+    },
+    "rating": {
+      "excellent": "ยอดเยี่ยม",
+      "veryGood": "ดีมาก",
+      "good": "ดี",
+      "fair": "พอใช้",
+      "poor": "อ่อน",
+      "notCovered": "ไม่รองรับ",
+      "notTested": "ยังไม่ทดสอบ"
+    },
+    "detail": {
+      "useLine": "กำลังใช้สำหรับ{{languages}}",
+      "chosenReady": "เลือกไว้สำหรับ{{languages}} · พร้อมใช้เมื่อดาวน์โหลดเสร็จ",
+      "chosenDownload": "เลือกไว้สำหรับ{{languages}} · ดาวน์โหลดเพื่อเริ่มต้นใช้งาน",
+      "pctText": "กำลังดาวน์โหลด · {{pct}}% จาก {{size}}",
+      "pausedText": "หยุดชั่วคราว · {{pct}}% จาก {{size}}",
+      "pause": "หยุดชั่วคราว",
+      "resume": "ดำเนินการต่อ",
+      "download": "ดาวน์โหลด · {{size}}",
+      "useAll": "ใช้กับทุกภาษาของฉัน",
+      "remove": "ลบออก",
+      "removeAsk": "ลบ {{name}} ออกจาก Mac เครื่องนี้หรือไม่? จะเพิ่มพื้นที่ว่าง {{size}} และสามารถดาวน์โหลดใหม่ได้ภายหลัง",
+      "removeConfirm": "ลบออก",
+      "cancel": "ยกเลิก",
+      "yourLanguages": "ภาษาของคุณ",
+      "doesNotKnow": "ไม่รู้จักภาษานี้",
+      "notMeasuredLanguage": "ยังไม่ได้วัดผลในภาษานี้",
+      "wrongWords": "ผิด {{n}} คำใน 100 คำ",
+      "wrongCharacters": "ผิด {{n}} ตัวอักษรใน 100 ตัวอักษร",
+      "useFor": "ใช้สำหรับ"
+    },
+    "routing": {
+      "title": "โมเดลที่กำหนดไว้",
+      "automatic": "อัตโนมัติ",
+      "manual": "ด้วยตนเอง",
+      "choose": "ยังไม่ได้เลือก",
+      "settings": "การตั้งค่าภาษา"
+    },
+    "facts": {
+      "onMac": "บน Mac เครื่องนี้",
+      "speed": "ความเร็ว",
+      "notMeasured": "ยังไม่ได้วัดบน Mac เครื่องนี้",
+      "speedLine": "{{s}} วินาทีต่อเสียงพูด 10 วินาที",
+      "measured": "วัดบน MacBook Pro (M1 Pro) เครื่องนี้ ค่ามัธยฐานจากการทดสอบ 5 ครั้ง",
+      "size": "ขนาดดาวน์โหลด",
+      "languages": "ภาษา",
+      "languageCount_one": "{{count}} ภาษา",
+      "languageCount_other": "{{count}} ภาษา",
+      "licence": "สัญญาอนุญาต",
+      "ownLicence": "สัญญาอนุญาตเฉพาะ"
+    },
+    "errors": {
+      "assignFailed": "ไม่สามารถเปลี่ยนโมเดลได้",
+      "pauseFailed": "ไม่สามารถหยุดการดาวน์โหลดชั่วคราวได้",
+      "removeFailed": "ไม่สามารถลบโมเดลได้"
+    },
+    "notice": {
+      "needs_one": "{{languages}} ต้องใช้โมเดลเสียงพูด",
+      "needs_other": "{{languages}} ต้องใช้โมเดลเสียงพูด",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "กำลังเตรียม{{languages}}ให้พร้อม",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · หยุดชั่วคราวที่ {{pct}}%",
+      "ready_one": "{{languages}} พร้อมใช้งานแล้ว",
+      "ready_other": "{{languages}} พร้อมใช้งานแล้ว",
+      "readySub": "กำลังพิมพ์ด้วยเสียงด้วย {{model}}",
+      "onMac": "{{model}} อยู่ใน Mac ของคุณแล้ว",
+      "pickIt": "เลือกในหน้าโมเดลเพื่อใช้งาน",
+      "download": "ดาวน์โหลด"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "ภาษาอังกฤษและอาหรับ แม้พูดปนในประโยคเดียว",
+      "Qwen3-ASR-1_7B": "ภาษาอังกฤษแม่นยำที่สุด และรองรับ 30 ภาษา",
+      "Qwen3-ASR-0_6B": "ภาษาจีนและกวางตุ้งบน Mac สเปกเริ่มต้น",
+      "parakeet-unified-en-0_6b": "ภาษาอังกฤษเท่านั้น เร็วมาก ข้อความขึ้นทันทีขณะพูด",
+      "parakeet-ultra": "ภาษายุโรป ทำงานรวดเร็ว",
+      "whisper-large-v3": "100 ภาษา เมื่อไม่มีโมเดลอื่นรองรับภาษาของคุณ",
+      "whisper-large-v3-turbo": "100 ภาษา เร็วกว่า Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "ข้อความขึ้นทันทีขณะพูด รองรับ 32 ภาษา",
+      "granite-speech-5_0-470m-turboctc": "ภาษาอังกฤษที่เร็วที่สุด",
+      "Fun-ASR-MLT-Nano-2512": "ภาษาญี่ปุ่น เกาหลี และภาษาในเอเชียตะวันออกเฉียงใต้",
+      "canary-1b-v2": "ภาษาดัตช์และภาษายุโรปอื่นๆ"
+    }
+  }
+}

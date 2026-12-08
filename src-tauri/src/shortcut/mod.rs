@@ -130,11 +130,108 @@ fn reconcile_cancel_shortcut(app: &AppHandle) {
                 Err(e) => error!("Failed to unregister cancel shortcut: {}", e),
             }
         }
+        reconcile_style_shortcuts(app, requested);
+    }
+}
+
+/// Prefix of the pill's writing-style keys (⌘0–⌘3), live only while recording.
+pub const STYLE_BINDING_PREFIX: &str = "kalima_style_";
+const STYLE_KEY_COUNT: usize = 4;
+
+/// The style keys registered right now.
+#[cfg(not(target_os = "linux"))]
+static STYLE_REGISTERED: std::sync::Mutex<Vec<ShortcutBinding>> = std::sync::Mutex::new(Vec::new());
+
+/// ⌘0–⌘3, plus the same keys with the talk shortcut's modifiers still held, so
+/// they work in the middle of push-to-talk (both backends match modifiers exactly).
+#[cfg(not(target_os = "linux"))]
+fn style_bindings(app: &AppHandle) -> Vec<ShortcutBinding> {
+    let settings = get_settings(app);
+    let talk_mods: Vec<String> = settings
+        .bindings
+        .get("transcribe")
+        .map(|b| {
+            let parts: Vec<&str> = b.current_binding.split('+').collect();
+            parts[..parts.len().saturating_sub(1)]
+                .iter()
+                .map(|m| m.trim().to_lowercase())
+                .filter(|m| {
+                    !m.is_empty() && !matches!(m.as_str(), "command" | "cmd" | "super" | "meta")
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let mut out = Vec::new();
+    for n in 0..STYLE_KEY_COUNT {
+        let mut combos = vec![format!("command+{n}")];
+        if !talk_mods.is_empty() {
+            combos.push(format!("{}+command+{n}", talk_mods.join("+")));
+        }
+        for (i, combo) in combos.into_iter().enumerate() {
+            out.push(ShortcutBinding {
+                id: format!("{STYLE_BINDING_PREFIX}{n}_{i}"),
+                name: format!("Writing style {n}"),
+                description: String::new(),
+                default_binding: combo.clone(),
+                current_binding: combo,
+            });
+        }
+    }
+    out
+}
+
+#[cfg(not(target_os = "linux"))]
+fn reconcile_style_shortcuts(app: &AppHandle, requested: bool) {
+    if !cfg!(target_os = "macos") {
+        // The ⌘ keys are a macOS convention; elsewhere Ctrl+digit belongs to the app.
+        return;
+    }
+    let mut registered = STYLE_REGISTERED.lock().unwrap_or_else(|e| e.into_inner());
+    if requested && registered.is_empty() {
+        for binding in style_bindings(app) {
+            match register_shortcut(app, binding.clone()) {
+                Ok(()) => registered.push(binding),
+                Err(e) => debug!(
+                    "Style key {} not registered: {}",
+                    binding.current_binding, e
+                ),
+            }
+        }
+    } else if !requested {
+        for binding in registered.drain(..) {
+            if let Err(e) = unregister_shortcut(app, binding.clone()) {
+                warn!(
+                    "Failed to unregister style key {}: {}",
+                    binding.current_binding, e
+                );
+            }
+        }
+    }
+}
+
+/// Apply style key `index` (0 = "Just my words", then the prompts in order) and tell the pill.
+pub fn apply_style_key(app: &AppHandle, index: usize) {
+    let settings = get_settings(app);
+    let id = if index == 0 {
+        None
+    } else {
+        match crate::settings::writing_style_order(&settings.post_process_prompts).get(index - 1) {
+            Some(id) => Some(id.clone()),
+            None => return,
+        }
+    };
+    if set_writing_style(app.clone(), id.clone()).is_ok() {
+        let _ = app.emit("overlay-style", id);
     }
 }
 
 /// Register a shortcut using the appropriate implementation
 pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
+    // A shortcut with no keys yet (Translate starts that way) has nothing to register.
+    if binding.current_binding.trim().is_empty() {
+        return Ok(());
+    }
     let settings = get_settings(app);
     match settings.keyboard_implementation {
         KeyboardImplementation::Tauri => tauri_impl::register_shortcut(app, binding),
@@ -145,6 +242,9 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
 
 /// Unregister a shortcut using the appropriate implementation
 pub fn unregister_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
+    if binding.current_binding.trim().is_empty() {
+        return Ok(());
+    }
     let settings = get_settings(app);
     match settings.keyboard_implementation {
         KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
@@ -516,6 +616,9 @@ fn register_all_shortcuts_for_implementation(
             .get(id)
             .cloned()
             .unwrap_or_else(|| default_binding.clone());
+        if binding.current_binding.trim().is_empty() {
+            continue;
+        }
 
         // Validate the shortcut for the target implementation
         if let Err(e) =
@@ -723,9 +826,20 @@ pub fn change_spoken_languages_setting(
     languages: Vec<String>,
 ) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
+    if settings
+        .spoken_languages
+        .contains(&settings.selected_language)
+        && !languages.contains(&settings.selected_language)
+    {
+        settings.selected_language = languages.first().cloned().unwrap_or_else(|| "auto".into());
+    }
     settings.spoken_languages = languages;
     settings::write_settings(&app, settings);
     tray::update_tray_menu(&app);
+    let _ = app.emit(
+        "settings-changed",
+        serde_json::json!({ "setting": "spoken_languages" }),
+    );
     Ok(())
 }
 
@@ -1376,6 +1490,23 @@ pub fn set_post_process_selected_prompt(app: AppHandle, id: String) -> Result<()
     }
 
     settings.post_process_selected_prompt_id = Some(id);
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// The pill's writing style: a prompt id, or `None` for "Just my words".
+#[tauri::command]
+#[specta::specta]
+pub fn set_writing_style(app: AppHandle, id: Option<String>) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    if let Some(id) = &id {
+        if !settings.post_process_prompts.iter().any(|p| &p.id == id) {
+            return Err(format!("Prompt with id '{}' not found", id));
+        }
+    }
+    // The pick shapes the take in progress (Styles, per recording).
+    crate::kalima_styles::pill_picked(id.clone());
+    settings.writing_style = id;
     settings::write_settings(&app, settings);
     Ok(())
 }

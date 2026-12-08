@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Nyelvek, amelyeken beszél",
+      "detail": "A Kalima mindegyikhez kiválaszt egy modellt.",
+      "change": "Váltás",
+      "howYouSpeak": "Hogyan beszéli ezt: {{language}}",
+      "howDetail": "Nyelvjárás, akcentus és írásmód.",
+      "any": "Bármely akcentus",
+      "dialect": "Nyelvjárás",
+      "accent": "Akcentus",
+      "writeIn": "Írásmód",
+      "standard": "Normatív",
+      "modernStandard": "Modern normatív",
+      "anyRegion": "Bármely",
+      "usualScript": "Szokásos",
+      "more_one": "Még {{count}}",
+      "more_other": "Még {{count}}"
+    },
+    "learn": {
+      "title": "Tanulás a javításaimból",
+      "detail": "A kijavított szavak bekerülnek a Szótárba, és legközelebb helyesen hallja őket."
+    },
+    "detection": {
+      "title": "Nyelvfelismerés",
+      "automatic": "Automatikus",
+      "manual": "Kézi",
+      "automaticDetail": "Egy nyelv felismerése felvételenként, és a hozzá rendelt modell használata.",
+      "manualDetail": "Válassza ki a nyelvet a felvétel előtt.",
+      "detectorTitle": "Nyelvfelismerő",
+      "detectorDetail": "Töltse le, hogy a beszélt nyelvhez megfelelő modellt választhasson."
+    },
+    "dictation": {
+      "title": "Diktálási nyelv"
+    },
+    "translate": {
+      "title": "Fordítás angolra",
+      "detail": "Beszéljen bármilyen nyelven, és kapjon angol szöveget."
+    },
+    "sheet": {
+      "title": "Nyelvek, amelyeken beszél",
+      "close": "Bezárás",
+      "search_one": "Keresés {{n}} nyelv között",
+      "search_other": "Keresés {{n}} nyelv között",
+      "searchAll": "Keresés az összes nyelv között",
+      "keyboards": "A billentyűzetein",
+      "all": "Összes nyelv",
+      "chosen_one": "{{count}} kiválasztva",
+      "chosen_other": "{{count}} kiválasztva",
+      "done": "Kész",
+      "noMatch": "Nincs egyező nyelv.",
+      "more": "További nyelvek megjelenítése"
+    },
+    "status": {
+      "needsDownload": "{{model}} · letöltés szükséges",
+      "downloading": "{{model}} · letöltés {{pct}}%",
+      "paused": "{{model}} · szüneteltetve {{pct}}%",
+      "omnilingual": "Omnilingual · még nincs értékelve Macen",
+      "noModel": "Még nincs modell",
+      "closest": "Még nincs modell · legközelebbi: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Nem sikerült menteni a nyelvi beállítást"
+    }
+  }
+}

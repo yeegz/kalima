@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "שפות שאתם מדברים",
+      "detail": "Kalima בוחר מודל עבור כל אחת מהן.",
+      "change": "שינוי",
+      "howYouSpeak": "איך אתם מדברים {{language}}",
+      "howDetail": "ניב, מבטא וצורת הכתיבה.",
+      "any": "כל מבטא",
+      "dialect": "ניב",
+      "accent": "מבטא",
+      "writeIn": "כתיבה ב",
+      "standard": "תקני",
+      "modernStandard": "תקני מודרני",
+      "anyRegion": "הכול",
+      "usualScript": "רגיל",
+      "more_one": "עוד {{count}}",
+      "more_other": "עוד {{count}}"
+    },
+    "learn": {
+      "title": "למידה מהתיקונים שלי",
+      "detail": "מילים שתתקנו ייכנסו למילון וייקלטו נכון בפעם הבאה."
+    },
+    "detection": {
+      "title": "זיהוי שפה",
+      "automatic": "אוטומטי",
+      "manual": "ידני",
+      "automaticDetail": "זיהוי שפה אחת בכל הקלטה ושימוש במודל שהוקצה לה.",
+      "manualDetail": "בחירת השפה לפני ההקלטה.",
+      "detectorTitle": "מזהה שפה",
+      "detectorDetail": "הורידו אותו כדי לבחור את המודל לשפה שאתם מדברים."
+    },
+    "dictation": {
+      "title": "שפת הכתבה"
+    },
+    "translate": {
+      "title": "תרגום לאנגלית",
+      "detail": "דברו בכל שפה, קבלו טקסט באנגלית."
+    },
+    "sheet": {
+      "title": "שפות שאתם מדברים",
+      "close": "סגירה",
+      "search_one": "חיפוש ב-{{n}} שפה",
+      "search_other": "חיפוש ב-{{n}} שפות",
+      "searchAll": "חיפוש בכל השפות",
+      "keyboards": "במקלדות שלכם",
+      "all": "כל השפות",
+      "chosen_one": "נבחרה {{count}}",
+      "chosen_other": "נבחרו {{count}}",
+      "done": "סיום",
+      "noMatch": "אין שפות תואמות.",
+      "more": "הצגת עוד שפות"
+    },
+    "status": {
+      "needsDownload": "{{model}} · דרושה הורדה",
+      "downloading": "{{model}} · בהורדה {{pct}}%",
+      "paused": "{{model}} · מושהה {{pct}}%",
+      "omnilingual": "Omnilingual · עדיין לא דורג ב-Mac",
+      "noModel": "עדיין אין מודל",
+      "closest": "עדיין אין מודל · הקרוב ביותר: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "לא ניתן לשמור את הגדרת השפה"
+    }
+  }
+}

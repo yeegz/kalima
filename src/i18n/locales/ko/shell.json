@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "섹션",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "설정",
+    "settingsSearch": "설정 검색",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "홈",
+      "styles": "스타일",
+      "dictionary": "사전",
+      "models": "모델"
+    },
+    "groups": {
+      "shortcuts": "단축키",
+      "languages": "언어",
+      "microphone": "마이크",
+      "bar": "막대",
+      "sound": "사운드",
+      "pasting": "붙여넣기",
+      "privacy": "개인정보 보호",
+      "app": "앱",
+      "advanced": "고급",
+      "about": "정보",
+      "debug": "디버그"
+    },
+    "download": {
+      "downloading": "다운로드 중 · {{pct}}%",
+      "paused": "일시 정지됨 · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "Mac에 있음",
+      "doneAria": "{{name}}이(가) Mac에 있습니다",
+      "pause": "{{name}} 일시 정지",
+      "resume": "{{name}} 재개"
+    }
+  }
+}

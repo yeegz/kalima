@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": "، ",
+    "speak": {
+      "title": "اللغات التي تتحدثها",
+      "detail": "يختار Kalima نموذجاً لكل لغة.",
+      "change": "غيّر",
+      "howYouSpeak": "طريقة كلامك بـ{{language}}",
+      "howDetail": "اللهجة والنبرة وطريقة الكتابة.",
+      "any": "أي لهجة",
+      "dialect": "اللهجة",
+      "accent": "النبرة",
+      "writeIn": "اكتب بـ",
+      "standard": "القياسية",
+      "modernStandard": "الفصحى",
+      "anyRegion": "أي",
+      "usualScript": "المعتاد",
+      "more_one": "{{count}} أخرى",
+      "more_other": "{{count}} أخرى"
+    },
+    "learn": {
+      "title": "تعلّم من تصحيحاتي",
+      "detail": "الكلمات التي تصحّحها تُضاف إلى القاموس وتُسمع صحيحة في المرة التالية."
+    },
+    "detection": {
+      "title": "اكتشاف اللغة",
+      "automatic": "تلقائي",
+      "manual": "يدوي",
+      "automaticDetail": "اكتشف لغة واحدة لكل تسجيل واستخدم نموذجها.",
+      "manualDetail": "اختر اللغة قبل التسجيل.",
+      "detectorTitle": "كاشف اللغة",
+      "detectorDetail": "نزّله لاختيار النموذج المناسب للغة التي تتحدثها."
+    },
+    "dictation": {
+      "title": "لغة الإملاء"
+    },
+    "translate": {
+      "title": "ترجم إلى الإنجليزية",
+      "detail": "تحدّث بأي لغة واحصل على نص إنجليزي."
+    },
+    "sheet": {
+      "title": "اللغات التي تتحدثها",
+      "close": "إغلاق",
+      "search_one": "ابحث في {{n}} لغة",
+      "search_other": "ابحث في {{n}} لغة",
+      "searchAll": "ابحث في كل اللغات",
+      "keyboards": "على لوحات مفاتيحك",
+      "all": "كل اللغات",
+      "chosen_one": "{{count}} مختارة",
+      "chosen_other": "{{count}} مختارة",
+      "done": "تم",
+      "noMatch": "لا توجد لغات مطابقة.",
+      "more": "أظهر المزيد من اللغات"
+    },
+    "status": {
+      "needsDownload": "{{model}} · يحتاج تنزيلاً",
+      "downloading": "{{model}} · يُنزّل {{pct}}%",
+      "paused": "{{model}} · متوقف {{pct}}%",
+      "omnilingual": "Omnilingual · لم يُقيّم على Mac بعد",
+      "noModel": "لا نموذج بعد",
+      "closest": "لا نموذج بعد · الأقرب: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "تعذّر حفظ إعداد اللغة"
+    }
+  }
+}

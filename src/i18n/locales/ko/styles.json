@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "내 말 다듬기",
+    "cats": {
+      "personal": "개인 메시지",
+      "work": "업무 메시지",
+      "email": "이메일",
+      "other": "그 밖의 모든 것"
+    },
+    "names": {
+      "personal_formal": "격식 있게",
+      "personal_casual": "편하게",
+      "personal_very_casual": "아주 편하게",
+      "work_formal": "격식 있게",
+      "work_casual": "편하게",
+      "work_just_my_words": "말한 그대로",
+      "email_formal": "격식 있게",
+      "email_friendly": "다정하게",
+      "email_short": "짧게",
+      "other_clean": "깔끔하게",
+      "other_list": "목록으로",
+      "other_just_my_words": "말한 그대로"
+    },
+    "samples": {
+      "personal_formal": "안녕, 내일 점심 시간 돼? 괜찮으면 12시에 보자.",
+      "personal_casual": "안녕 내일 점심 시간 돼? 괜찮으면 12시에 보자",
+      "personal_very_casual": "안녕 내일 점심 시간 돼? 괜찮으면 12시에 보자",
+      "work_formal": "팀 여러분, 빌드가 검토 준비되었습니다. 3시 전에 한번 봐 주실 수 있을까요?",
+      "work_casual": "팀, 빌드 검토 준비됐어요. 3시 전에 봐줄래요?",
+      "work_just_my_words": "팀 빌드 검토 준비됐어요 3시 전에 봐줄래요",
+      "email_formal": "사라 님께,\n\n초안을 검토했습니다. 출시를 목요일로 옮길 수 있을까요?\n\n감사합니다.\nYousof",
+      "email_friendly": "사라 님!\n\n초안 봤어요. 출시 목요일로 옮길까요?\n\nYousof",
+      "email_short": "사라 님, 출시 목요일로 옮길까요? Y",
+      "other_clean": "내일 할 일: 은행에 전화, 카이로행 항공권 예약, 도메인 갱신.",
+      "other_list": "내일 할 일:\n- 은행에 전화\n- 카이로행 항공권 예약\n- 도메인 갱신",
+      "other_just_my_words": "내일 할 일 은행에 전화 카이로행 항공권 예약 도메인 갱신"
+    },
+    "perApp": "앱별로",
+    "addApp": "앱 추가",
+    "noApps": "아직 앱이 없습니다",
+    "chooseApp": "앱 선택…",
+    "removeApp": "빼기",
+    "engine": "누가 다듬나요",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "이 Mac에서. 무료, 키 없음, 아무것도 나가지 않습니다.",
+        "unavailable": "사용하려면 시스템 설정에서 Apple Intelligence를 켜세요."
+      },
+      "local": {
+        "name": "이 Mac의 모델",
+        "detail": "Ollama 또는 LM Studio를 통해, 127.0.0.1에서."
+      },
+      "cloud": {
+        "name": "클라우드 제공업체",
+        "detail": "내 키를 사용. 가장 빠르지만 텍스트가 전송됩니다."
+      }
+    },
+    "provider": "제공업체",
+    "apiKey": "내 키",
+    "model": "모델",
+    "cloudNote": "텍스트(오디오는 절대 아님)가 이 제공업체로 전송됩니다. 홈의 각 항목에 언제 그랬는지 표시됩니다.",
+    "localApp": "앱",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "모델을 찾는 중…",
+    "noServer": "{{app}}을(를) 연 다음 다시 시도하세요.",
+    "retry": "다시 시도",
+    "noModels": "모델을 찾지 못했습니다",
+    "pickModel": "모델 선택"
+  }
+}

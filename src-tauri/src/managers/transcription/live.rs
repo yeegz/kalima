@@ -168,7 +168,13 @@ impl<'a> StreamSession<'a> {
         let on_progress = {
             let perf = Arc::clone(&perf);
             let app_handle = tm.app_handle.clone();
-            let preview_script = PreviewScript::new(settings.chinese_script, &output_language);
+            let script = output_language
+                .language()
+                .and_then(crate::chinese_script::ChineseVariety::from_language)
+                .map_or(settings.chinese_script, |language| {
+                    crate::language_routing::chinese_output_script(&settings, language)
+                });
+            let preview_script = PreviewScript::new(script, &output_language);
             move |progress: StreamProgress| {
                 let mut perf = lock_perf(&perf);
                 perf.record_compute(progress.elapsed);

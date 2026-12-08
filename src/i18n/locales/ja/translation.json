@@ -2,9 +2,7 @@
   "tray": {
     "settings": "設定…",
     "checkUpdates": "アップデートを確認…",
-    "copyLastTranscript": "最新の文字起こしをコピー",
-    "unloadModel": "モデルをアンロード",
-    "model": "モデル",
+    "pasteLast": "最後の音声入力をペースト",
     "quit": "終了",
     "cancel": "キャンセル",
     "secureInputWarning": "⚠ Secure Input でショートカットがブロック中",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "マイク",
-        "why": "Kalima があなたの声を聞くために必要です。音声はこのコンピューター上でテキストに変換され、アップロードされることはありません。"
+        "why": "Kalima があなたの声を聞くために必要です。音声はこのコンピューター上でテキストに変換され、アップロードされることはありません。",
+        "boardWhy": "音声入力中に声を聞き取ります。"
       },
       "accessibility": {
         "name": "アクセシビリティ",
-        "why": "どのアプリでもショートカットが使え、Kalima がカーソル位置にテキストを入力できるようにします。"
+        "why": "どのアプリでもショートカットが使え、Kalima がカーソル位置にテキストを入力できるようにします。",
+        "boardName": "ほかのアプリを制御",
+        "boardWhy": "ショートカットを使い、カーソル位置に入力します。"
       },
       "errors": {
         "checkFailed": "権限の確認に失敗しました。もう一度お試しください。",
@@ -85,12 +86,16 @@
       "hintBoth": "続けるには両方を許可してください",
       "hintMicrophone": "続けるにはマイクを許可してください",
       "welcomeBack": "おかえりなさい。前回の続きから始めます。",
-      "relaunch": "このあとショートカットが反応しない場合は、<relaunch>Kalima を再起動</relaunch>してください。この画面にすぐ戻れます。"
+      "relaunch": "このあとショートカットが反応しない場合は、<relaunch>Kalima を再起動</relaunch>してください。この画面にすぐ戻れます。",
+      "boardTitle": "Kalima に音声の聞き取りと入力を許可",
+      "listLabel": "権限のリクエスト",
+      "clickAllowMac": "macOS が表示するダイアログで「許可」をクリックしてください。"
     },
     "shell": {
       "back": "戻る",
       "continue": "続ける",
-      "progress": "ステップ {{step}} / {{count}}"
+      "progress": "ステップ {{step}} / {{count}}",
+      "progressLabel": "セットアップの進捗"
     },
     "welcome": {
       "title": "どのアプリでも、入力のかわりに話すだけ",
@@ -110,7 +115,19 @@
         "pickOne": "言語を1つ以上選んでください",
         "weak_one": "{{languages}}: まだこの言語をうまく聞き取れるモデルはありません",
         "weak_other": "{{languages}}: まだこれらの言語をうまく聞き取れるモデルはありません"
-      }
+      },
+      "boardTitle": "話すだけ。Kalima が書きます。",
+      "previewLabel": "音声入力のプレビュー",
+      "summaryLabel": "音声入力の言語と音声モデル",
+      "mainLang": "メイン: {{name}}",
+      "noneYet": "未設定",
+      "moreCount": "+{{count}}件",
+      "edit": "編集",
+      "change": "変更",
+      "downloadSize": "ダウンロード {{size}}",
+      "downloadHint": "ダウンロード中もこのまま設定を続けられます。",
+      "pickOneHint": "少なくとも1つの言語を選択してください",
+      "untestedNote": "{{langs}} にはこのモデルでの公開テスト結果がありません。"
     },
     "download": {
       "checking": "ダウンロードを確認中…",
@@ -126,7 +143,14 @@
       "retryDownload": "ダウンロードを再試行",
       "cardProgress": "ダウンロード中 {{percent}}%、{{done}} / {{total}}",
       "timeLeft": "残り {{time}}",
-      "speedLeft": "{{speed}}、残り {{time}}"
+      "speedLeft": "{{speed}}、残り {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · 残り {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} を {{percent}}% で一時停止中",
+      "installing": "{{name}} をインストール中…",
+      "pause": "一時停止",
+      "resume": "再開",
+      "retry": "再試行"
     },
     "model": {
       "title": "音声モデルを選ぶ",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "うまくいかない場合は <guide>Linux セットアップガイド</guide>",
       "done": "ほかのアプリで動かない場合は <guide>Linux セットアップガイド</guide>"
+    },
+    "practice": {
+      "title": "試してみる",
+      "message": "新規メッセージ",
+      "changeMic": "マイクを変更",
+      "micDone": "完了",
+      "holdToTalk": "押したまま話す",
+      "release": "離すと入力",
+      "holdAgain": "押したままもう一度",
+      "micHelp": "マイクのヘルプ",
+      "micHintMac": "バーが動かない場合は、別のマイクを選ぶか「システム設定 › サウンド › 入力」を確認してください。",
+      "micHintOther": "バーが動かない場合は、別のマイクを選ぶか、システムのサウンド入力設定を確認してください。",
+      "writing": "入力中…",
+      "inserted": "入力しました。",
+      "wrote": "Kalimaが書いた内容",
+      "said": "あなたが話した内容",
+      "compare": "ディクテーションを比較",
+      "mailPreview": "メールのプレビュー",
+      "listening": "聞き取り中。離すとテキストを入力します。",
+      "tooShort": "離す前にもう少し長く押し続けてください。",
+      "practiceLanguage": "練習する言語",
+      "micHintAirPods": "AirPods は接続に少し時間がかかることがあります。バーが動かない場合は内蔵マイクをお試しください。"
+    },
+    "finish": {
+      "title": "準備ができました。",
+      "toTalk": "話すには",
+      "hold": "<keys/> を押したまま",
+      "openFrom": "Kalimaを開く場所",
+      "menuBar": "メニューバー",
+      "dock": "Dock",
+      "menuHint": "アイコンはメニューバーにあります。",
+      "dockHint": "アイコンはDockにあります。",
+      "startUsing": "Kalima を使い始める",
+      "keepBar": "バーを画面に表示したままにする",
+      "keepBarOn": "クリックできる小さなバーとして表示され続けます。",
+      "keepBarOff": "オフ: 話し終わってから 2 秒後に隠れます。"
+    },
+    "sheets": {
+      "done": "完了",
+      "languages": {
+        "title": "言語",
+        "searchPlaceholder": "言語を追加",
+        "matching": "一致する言語",
+        "noMatch": "一致する言語がありません。",
+        "add": "追加",
+        "yours": "選択済みの言語",
+        "empty": "上から検索して言語を追加してください。",
+        "main": "メイン",
+        "makeMain": "メインにする",
+        "makeMainAria": "{{name}} をメイン言語にする",
+        "removeAria": "{{name}} を削除",
+        "howYouSpeak": "話し方の設定"
+      },
+      "model": {
+        "title": "音声モデル",
+        "backToModel": "音声モデルに戻る",
+        "searchPlaceholder": "モデルを検索",
+        "noMatch": "一致するモデルがありません。",
+        "hideUntested": "未テストのモデルを隠す",
+        "showUntested": "未テストのモデルを表示",
+        "recommended": "おすすめ",
+        "fastest": "最速",
+        "mostAccurate": "最高精度",
+        "kalimaPick": "Kalima のおすすめ",
+        "speedVeryFast": "非常に速い",
+        "speedFast": "速い",
+        "speedModerate": "標準",
+        "speedSlow": "遅い",
+        "speedVerySlow": "非常に遅い",
+        "singleSummary": "{{language}}に{{quality}}",
+        "greatAll": "すべての {{count}} 言語で優秀",
+        "greatSome": "{{total}} 言語中 {{great}} 言語で優秀",
+        "moreOptions": "詳細オプション",
+        "byLanguage": "言語別",
+        "detection": "言語の検出",
+        "detectionAutoHint": "Kalima が話している言語を自動で聞き分けます。",
+        "detectionManualHint": "話す前に言語を手動で選びます。",
+        "automatic": "自動",
+        "manual": "手動"
+      }
+    },
+    "shortcut": {
+      "title": "ショートカット",
+      "holdTitle": "押したまま話す",
+      "holdDesc": "キーを押したまま話し、離すとペーストします。",
+      "freeTitle": "ハンズフリー",
+      "freeDesc": "1回押して開始し、もう一度押して停止します。",
+      "change": "変更",
+      "cancel": "キャンセル",
+      "captureHint": "新しいキーを押してください。Esc でキャンセルします。",
+      "spotlightWarning": "⌘ Space は Spotlight を開きます。別のキーを選ぶか、「システム設定 › キーボード」で Spotlight のショートカットをオフにしてください。",
+      "presetsLabel": "押したまま話すプリセット",
+      "presetFn": "Fn / 地球儀",
+      "presetRightCmd": "右 ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "macOS で fn / 地球儀キーを使うには、「システム設定 › キーボード」を開き、「🌐キーを押して」を「何もしない」に設定してください。"
+    },
+    "waiting": {
+      "gettingReady": "音声入力を準備しています",
+      "installing": "音声モデルをインストール中",
+      "paused": "ダウンロード一時停止中",
+      "interrupted": "ダウンロードが中断されました",
+      "chooseModel": "音声モデルを選択"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "モデル",
           "demo": "デモ",
           "try": "お試し",
-          "done": "準備完了"
+          "done": "準備完了",
+          "shortcut": "ショートカット"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "設定 > モデルでモデルをダウンロードまたは選択してください。",
     "noModelSelectedTitle": "モデルが選択されていません",
     "modelDownloadFailed": "ダウンロードに失敗しました",
-    "pasteFailedTitle": "テキストの貼り付けに失敗しました",
-    "pasteFailed": "アクティブなアプリにテキストを貼り付けられませんでした。",
-    "pasteBlockedElevatedTitle": "管理者アプリに貼り付けできません",
-    "pasteBlockedElevated": "アクティブなアプリが管理者として実行されているため、Kalima は貼り付けできません。文字起こしは履歴からコピーできます。",
+    "pasteFailedTitle": "ここには貼り付けられませんでした。コピー済みです。",
+    "pasteFailed": "Kalima はアクティブなアプリに貼り付けできませんでした。テキストはクリップボードにあり、貼り付けできます。",
+    "pasteBlockedElevatedTitle": "管理者アプリには貼り付けできません。コピー済みです。",
+    "pasteBlockedElevated": "アクティブなアプリが管理者として実行されているため、Kalima は貼り付けできません。テキストはクリップボードにあり、貼り付けできます。",
     "postProcessFailedTitle": "後処理なしで貼り付けました",
     "postProcessFailed": "後処理が完了しなかったため、文字起こしをそのまま貼り付けました。",
     "filePostProcessFailedTitle": "後処理なしで文字起こししました",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "文字起こし中…",
     "processing": "処理中…",
-    "loadingModel": "モデルを読み込み中…"
+    "loadingModel": "モデルを読み込み中…",
+    "style": {
+      "label": "文体",
+      "justMyWords": "話したとおり",
+      "tidy": "整える",
+      "email": "メール",
+      "message": "メッセージ",
+      "notes": "メモ"
+    },
+    "destination": "入力先: {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} が1個のショートカットをブロックしている可能性があります",

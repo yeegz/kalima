@@ -1,0 +1,280 @@
+import React from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { useSettings } from "@/hooks/useSettings";
+import { keycapLabel, type OSType } from "@/lib/utils/keyboard";
+import { getLanguage } from "@/lib/constants/languages";
+import type { CatalogModel } from "@/lib/models/catalog";
+import finderIcon from "../assets/finder.png";
+import mailIcon from "../assets/mail.png";
+import notesIcon from "../assets/notes.png";
+import terminalIcon from "../assets/terminal.png";
+import KalimaMark from "../../icons/KalimaMark";
+import { G, Glyph } from "../icons";
+import {
+  OnboardingShell,
+  PrimaryButton,
+  ScreenMain,
+  ScreenTitle,
+} from "../OnboardingShell";
+import { useOnboardingStore } from "../onboardingStore";
+import { LinuxGuide } from "../LinuxGuide";
+import "./finish.css";
+
+/** Languages shown by name before "+N more". */
+const SHOWN = 4;
+
+interface FinishProps {
+  progress: { index: number; count: number };
+  os: OSType;
+  model: CatalogModel | undefined;
+  ready: boolean;
+  download: React.ReactNode;
+  onEdit: (sheet: "languages" | "model") => void;
+  onBack: () => void;
+  onDone: () => void;
+}
+
+/** Step 5: You're set — what's set up, Menu bar or Dock, Keep the bar on screen, Start at login. */
+export const Finish: React.FC<FinishProps> = ({
+  progress,
+  os,
+  model,
+  ready,
+  download,
+  onEdit,
+  onBack,
+  onDone,
+}) => {
+  const { t, i18n } = useTranslation();
+  const { languages, atLogin, set } = useOnboardingStore();
+  const settings = useSettings();
+  const shortcut =
+    settings.getSetting("bindings")?.transcribe?.current_binding ?? "fn";
+  const inMenuBar = settings.getSetting("show_tray_icon") ?? true;
+  const setMenuBar = (on: boolean) =>
+    settings.updateSetting("show_tray_icon", on);
+  const keepBar = settings.getSetting("overlay_keep_on_screen") ?? false;
+  const setKeepBar = (on: boolean) =>
+    settings.updateSetting("overlay_keep_on_screen", on);
+  const mac = os === "macos";
+
+  const shown = languages.slice(0, SHOWN);
+  const extra = languages.length - shown.length;
+  const more =
+    extra > 0
+      ? t("onboarding.welcome.moreCount", {
+          count: extra,
+        })
+      : null;
+
+  return (
+    <OnboardingShell
+      progress={progress}
+      onBack={onBack}
+      hint={
+        os === "linux" ? <LinuxGuide i18nKey="onboarding.linux.done" /> : null
+      }
+      primary={
+        <PrimaryButton arrow={false} onClick={onDone}>
+          {t("onboarding.finish.startUsing")}
+        </PrimaryButton>
+      }
+    >
+      <ScreenMain>
+        <div className="finish-step">
+          <div
+            className="ready-art"
+            data-place={mac && !inMenuBar ? "dock" : "menu"}
+            aria-hidden="true"
+          >
+            <div className="ready-dock">
+              <img
+                src={finderIcon}
+                alt=""
+                className="ready-dock-app"
+                style={{ background: "none", objectFit: "contain" }}
+              />
+              <img
+                src={notesIcon}
+                alt=""
+                className="ready-dock-app"
+                style={{ background: "none", objectFit: "contain" }}
+              />
+              <span className="ready-dock-gap" />
+              <img
+                src={mailIcon}
+                alt=""
+                className="ready-dock-app"
+                style={{ background: "none", objectFit: "contain" }}
+              />
+              <img
+                src={terminalIcon}
+                alt=""
+                className="ready-dock-app"
+                style={{ background: "none", objectFit: "contain" }}
+              />
+            </div>
+            <span className="done-mark">
+              <KalimaMark play width={43} height={37} />
+            </span>
+          </div>
+          <ScreenTitle>{t("onboarding.finish.title")}</ScreenTitle>
+          <div className="setup-summary">
+            <button
+              type="button"
+              className="sum-row sum-link"
+              onClick={() => onEdit("languages")}
+            >
+              <span className="sum-ic">
+                <Glyph d={G.globe} size={15} />
+              </span>
+              <span className="sum-k">
+                {t("onboarding.done.panel.languages")}
+              </span>
+              <span className="sum-v">
+                {shown.map((code) => (
+                  <bdi key={code} lang={code} className="sum-li">
+                    {getLanguage(code).native}
+                  </bdi>
+                ))}
+                {more && <b className="sum-more">{more}</b>}
+                <span className="sum-go">
+                  <Glyph d={G.chevronEnd} size={13} className="flip-rtl" />
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="sum-row sum-link"
+              onClick={() => onEdit("model")}
+            >
+              <span className="sum-ic">
+                <Glyph d={G.wave} size={15} />
+              </span>
+              <span className="sum-k">{t("onboarding.done.panel.model")}</span>
+              <span className="sum-v">
+                {ready ? (
+                  <>
+                    {model?.name}
+                    <span
+                      className="sum-ok"
+                      role="img"
+                      aria-label={t("onboarding.done.panel.ready")}
+                    >
+                      <Glyph d={G.ok} size={14} />
+                    </span>
+                  </>
+                ) : (
+                  download
+                )}
+                <span className="sum-go">
+                  <Glyph d={G.chevronEnd} size={13} className="flip-rtl" />
+                </span>
+              </span>
+            </button>
+            <div className="sum-row">
+              <span className="sum-ic">
+                <Glyph d={G.keyboard} size={15} />
+              </span>
+              <span className="sum-k">{t("onboarding.finish.toTalk")}</span>
+              <span className="sum-v">
+                <Trans
+                  i18nKey="onboarding.finish.hold"
+                  components={{
+                    keys: (
+                      <kbd className="sum-key">{keycapLabel(shortcut, os)}</kbd>
+                    ),
+                  }}
+                />
+              </span>
+            </div>
+            {mac ? (
+              <div className="sum-row">
+                <span className="sum-ic">
+                  <Glyph d={G.window} size={15} />
+                </span>
+                <span className="sum-k">
+                  {t("onboarding.finish.openFrom")}
+                  <span className="sum-sub">
+                    {inMenuBar
+                      ? t("onboarding.finish.menuHint")
+                      : t("onboarding.finish.dockHint")}
+                  </span>
+                </span>
+                <span
+                  className="sum-seg"
+                  role="group"
+                  aria-label={t("onboarding.finish.openFrom")}
+                  data-place={inMenuBar ? "menu" : "dock"}
+                >
+                  <span className="sum-seg-thumb" aria-hidden="true" />
+                  <button
+                    type="button"
+                    aria-pressed={inMenuBar}
+                    onClick={() => setMenuBar(true)}
+                  >
+                    {t("onboarding.finish.menuBar")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={!inMenuBar}
+                    onClick={() => setMenuBar(false)}
+                  >
+                    {t("onboarding.finish.dock")}
+                  </button>
+                </span>
+              </div>
+            ) : null}
+            <div
+              className="sum-row sum-switch"
+              role="switch"
+              tabIndex={0}
+              aria-checked={keepBar}
+              onClick={() => setKeepBar(!keepBar)}
+              onKeyDown={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  setKeepBar(!keepBar);
+                }
+              }}
+            >
+              <span className="sum-ic">
+                <Glyph d={G.bar} size={15} />
+              </span>
+              <span className="sum-k">
+                {t("onboarding.finish.keepBar")}
+                <span className="sum-sub">
+                  {keepBar
+                    ? t("onboarding.finish.keepBarOn")
+                    : t("onboarding.finish.keepBarOff")}
+                </span>
+              </span>
+              <span className="sum-toggle" aria-hidden="true" />
+            </div>
+            <div
+              className="sum-row sum-switch"
+              role="switch"
+              tabIndex={0}
+              aria-checked={atLogin}
+              onClick={() => set({ atLogin: !atLogin })}
+              onKeyDown={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  set({ atLogin: !atLogin });
+                }
+              }}
+            >
+              <span className="sum-ic">
+                <Glyph d={G.power} size={15} />
+              </span>
+              <span className="sum-k">{t("settings.app.autostart.title")}</span>
+              <span className="sum-toggle" aria-hidden="true" />
+            </div>
+          </div>
+          {/* Keep i18n reference used for future formatting */}
+          <span className="sr-only">{i18n.language}</span>
+        </div>
+      </ScreenMain>
+    </OnboardingShell>
+  );
+};

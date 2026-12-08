@@ -696,14 +696,20 @@ impl TranscriptionManager {
     /// Starts loading the model in the background unless it's loaded or
     /// loading, and returns whether it did. Only a dictation sets
     /// `raise_notice`: file jobs and Settings report their own failures.
-    pub fn initiate_model_load(&self, raise_notice: bool) -> bool {
+    pub fn initiate_model_load(&self, target: String, raise_notice: bool) -> bool {
         let mut is_loading = self.is_loading.lock().unwrap();
         if *is_loading {
             return false;
         }
 
         let reload_pending = self.reload_model_on_next_use.load(Ordering::Acquire);
-        if !reload_pending && self.is_model_loaded() {
+        if !reload_pending
+            && self.is_model_loaded()
+            && self.get_current_model().as_deref() == Some(target.as_str())
+        {
+            return false;
+        }
+        if target.is_empty() {
             return false;
         }
 
@@ -715,11 +721,10 @@ impl TranscriptionManager {
                     .reload_model_on_next_use
                     .store(false, Ordering::Release);
             }
-            let settings = get_settings(&self_clone.app_handle);
-            if let Err(e) = self_clone.load_model(&settings.selected_model) {
-                error!("Failed to load model {}: {}", settings.selected_model, e);
+            if let Err(e) = self_clone.load_model(&target) {
+                error!("Failed to load model {}: {}", target, e);
                 if raise_notice {
-                    self_clone.raise_model_load_failed(&settings.selected_model, &e);
+                    self_clone.raise_model_load_failed(&target, &e);
                 }
             }
             let mut is_loading = self_clone.is_loading.lock().unwrap();
@@ -727,6 +732,115 @@ impl TranscriptionManager {
             self_clone.loading_condvar.notify_all();
         });
         true
+    }
+
+    // --- Models & languages (Kalima) ---
+
+    fn is_downloaded(&self, model_id: &str) -> bool {
+        self.model_manager
+            .get_model_info(model_id)
+            .is_some_and(|m| m.is_downloaded)
+    }
+
+    /// The model a recording starts on: the dictation language's in Manual,
+    /// in Automatic the loaded one when it serves a spoken language, else
+    /// the first language's. Falls back to `selected_model`.
+    pub fn recording_model(&self) -> String {
+        let settings = get_settings(&self.app_handle);
+        let loaded = self.get_current_model();
+        if self.job_active() {
+            return loaded.unwrap_or(settings.selected_model);
+        }
+        crate::language_routing::Routing::from_settings(&settings)
+            .recording_model(loaded.as_deref(), &|id| self.is_downloaded(id))
+    }
+
+    /// True when the recording has to finish before we know which model to run.
+    pub fn needs_model_routing(&self) -> bool {
+        if self.job_active() {
+            return false;
+        }
+        let settings = get_settings(&self.app_handle);
+        crate::language_routing::Routing::from_settings(&settings)
+            .needs_detection(&|id| self.is_downloaded(id))
+    }
+
+    /// Picks the model after one language decision, for recordings whose
+    /// preferred languages use different models.
+    fn route_by_language(&self, audio: &[f32]) -> Option<(LanguageDecision, String)> {
+        if self.job_active() {
+            return None;
+        }
+        let settings = get_settings(&self.app_handle);
+        let routing = crate::language_routing::Routing::from_settings(&settings);
+        let downloaded = |id: &str| self.is_downloaded(id);
+        if !routing.needs_detection(&downloaded) {
+            return None;
+        }
+        let preferred = routing.detection_languages();
+        let labels = crate::catalog::LANGUAGE_DETECTOR
+            .as_ref()
+            .map(|d| d.labels.as_slice())
+            .unwrap_or_default();
+        let plan = preferred
+            .iter()
+            .map(|language| crate::language_detection::policy::detector_label(labels, language))
+            .collect::<Option<Vec<_>>>()
+            .map(|allowed| Plan::Detect {
+                languages: preferred.clone(),
+                allowed,
+                fallback: crate::language_detection::DetectFallback::FirstLanguage,
+            })
+            .or_else(|| {
+                preferred.first().map(|language| Plan::Fixed {
+                    language: language.clone(),
+                    source: LanguageSource::Fallback,
+                })
+            })?;
+        let detector = self.model_manager.language_detector_path();
+        let speech = detector
+            .as_ref()
+            .filter(|_| plan.detects())
+            .map(|_| self.detection_speech(&settings, audio));
+        let decision = plan.decide(speech.as_deref(), |speech, allowed| {
+            self.language_detector
+                .identify(
+                    detector.as_deref().ok_or(IdentifyError::Missing)?,
+                    speech,
+                    allowed,
+                )
+                .map_err(IdentifyError::Failed)
+        });
+        let model = routing.model_after_detection(decision.language.as_deref(), &downloaded);
+        info!("Language routing: {} → {}", decision.intent(), model);
+        Some((decision, model))
+    }
+
+    /// Loads `model_id` for this transcription, after any load under way.
+    /// On failure the model that was loaded is put back.
+    fn switch_model_for_run(&self, model_id: &str) -> Result<()> {
+        let guard = loop {
+            if let Some(guard) = self.try_start_loading() {
+                break guard;
+            }
+            let mut is_loading = self.is_loading.lock().unwrap();
+            while *is_loading {
+                is_loading = self.loading_condvar.wait(is_loading).unwrap();
+            }
+        };
+        let previous = self.get_current_model();
+        if previous.as_deref() == Some(model_id) && self.is_model_loaded() {
+            return Ok(());
+        }
+        let result = self.load_model(model_id);
+        if let Err(e) = &result {
+            error!("Language routing: failed to load {model_id}: {e}");
+            if let Some(previous) = previous.filter(|p| p != model_id) {
+                let _ = self.load_model(&previous);
+            }
+        }
+        drop(guard);
+        result
     }
 
     /// Ends when a model next loads.
@@ -979,24 +1093,33 @@ impl TranscriptionManager {
     /// Transcribe a whole clip in batch: a re-transcribed history entry, or
     /// a file from the CLI.
     pub fn transcribe(&self, audio: Vec<f32>) -> Result<String> {
-        Ok(self.complete(Instant::now(), audio, None)?.text)
+        Ok(self.complete(Instant::now(), audio, None, None)?.text)
     }
 
     /// Transcribe a finished recording: what its live decode produced, or a
     /// batch run of the whole recording when there is no live result.
     pub fn transcribe_recording(&self, samples: Vec<f32>) -> Result<Transcription> {
         let started = Instant::now();
+        if !samples.is_empty() {
+            if let Some((decision, model)) = self.route_by_language(&samples) {
+                self.cancel_stream();
+                self.switch_model_for_run(&model)?;
+                return self.complete(started, samples, None, Some(decision));
+            }
+        }
         let live = self.finalize_live(samples.len())?;
-        self.complete(started, samples, live)
+        self.complete(started, samples, live, None)
     }
 
     /// The final text of one transcription, from its live result or else a
     /// batch run of `audio`. Every transcription finishes here.
+    /// `routed` is the language decision already made for a routed batch.
     fn complete(
         &self,
         started: Instant,
         audio: Vec<f32>,
         live: Option<RunOutcome>,
+        routed: Option<LanguageDecision>,
     ) -> Result<Transcription> {
         #[cfg(debug_assertions)]
         if std::env::var("HANDY_FORCE_TRANSCRIPTION_FAILURE").is_ok() {
@@ -1018,7 +1141,7 @@ impl TranscriptionManager {
 
         let outcome = match live {
             Some(outcome) => outcome,
-            None => self.decode_batch(audio)?,
+            None => self.decode_batch(audio, routed)?,
         };
         let settings = get_settings(&self.app_handle);
         let language = outcome
@@ -1061,19 +1184,27 @@ impl TranscriptionManager {
 
     /// Decode a whole clip with the loaded model, loading it first if a load
     /// is under way.
-    fn decode_batch(&self, audio: Vec<f32>) -> Result<RunOutcome> {
+    fn decode_batch(
+        &self,
+        audio: Vec<f32>,
+        routed: Option<LanguageDecision>,
+    ) -> Result<RunOutcome> {
         // A cancel from here on (during the model-load wait or chunk planning
         // included) stops every run of this transcription.
         let mark = self.engine.cancel_mark();
         self.touch_activity();
-        let batch = self.batch_context(&audio)?;
+        let batch = self.batch_context(&audio, routed)?;
         self.transcribe_cpp(mark, batch, audio)
     }
 
     /// Waits out any model load, then reads what a batch transcription of
     /// `audio` runs with: the loaded model, the settings, and the language
     /// resolved for it.
-    fn batch_context(&self, audio: &[f32]) -> Result<BatchContext> {
+    fn batch_context(
+        &self,
+        audio: &[f32],
+        routed: Option<LanguageDecision>,
+    ) -> Result<BatchContext> {
         {
             let mut is_loading = self.is_loading.lock().unwrap();
             while *is_loading {
@@ -1092,8 +1223,13 @@ impl TranscriptionManager {
         let active_model = self
             .get_current_model()
             .unwrap_or_else(|| settings.selected_model.clone());
-        let plan = self.language_plan(&settings, &active_model, &info);
-        let setup = self.setup_for(&info, &settings, &plan, audio);
+        let setup = match routed {
+            Some(decision) => run_setup(&info, &settings, decision),
+            None => {
+                let plan = self.language_plan(&settings, &active_model, &info);
+                self.setup_for(&info, &settings, &plan, audio)
+            }
+        };
         Ok(BatchContext {
             info,
             settings,
@@ -1228,6 +1364,10 @@ impl TranscriptionManager {
                     info!("The model returned the custom words, not speech; dropping them");
                     transcript.text.clear();
                 }
+                if echoes_prompt(&transcript.text, run_options.prompt.as_deref()) {
+                    info!("The model returned the dialect hint, not speech; dropping it");
+                    transcript.text.clear();
+                }
                 transcript
             })
     }
@@ -1344,7 +1484,7 @@ fn run_setup(info: &LoadedInfo, settings: &AppSettings, language: LanguageDecisi
     );
 
     let run_plan = transcribe_cpp_run_plan(
-        settings.translate_to_english,
+        settings.translate_to_english || crate::kalima_shortcuts::translating_this_recording(),
         language.intent(),
         &languages,
         model_supports_translate,
@@ -1374,11 +1514,31 @@ fn run_setup(info: &LoadedInfo, settings: &AppSettings, language: LanguageDecisi
         language
     };
 
+    let hint_language = run_plan.language.as_deref().or_else(|| {
+        if let [language] = settings.spoken_languages.as_slice() {
+            Some(language.as_str())
+        } else {
+            None
+        }
+    });
+    let hint = crate::language_routing::prompt_for(settings, hint_language);
+    let prompt = if info.supports_initial_prompt {
+        hint.clone()
+    } else {
+        None
+    };
+    let mut vocabulary = vocabulary_for_model(info.supports_vocabulary, &settings.custom_words);
+    if !info.supports_initial_prompt && info.supports_vocabulary {
+        if let Some(hint) = hint {
+            vocabulary.push(hint);
+        }
+    }
     let run_options = RunOptions {
         task: run_plan.task,
         language: run_plan.language,
         target_language: run_plan.target_language,
-        vocabulary: vocabulary_for_model(info.supports_vocabulary, &settings.custom_words),
+        vocabulary,
+        prompt,
         ..Default::default()
     };
 
@@ -1650,6 +1810,20 @@ fn echoes_vocabulary(text: &str, vocabulary: &[String]) -> bool {
     found >= 3 && covered * 4 >= said.len() * 3
 }
 
+/// Whether `text` is only the prompt read back (audio with no speech).
+fn echoes_prompt(text: &str, prompt: Option<&str>) -> bool {
+    let bare = |s: &str| {
+        s.chars()
+            .filter(|c| c.is_alphanumeric() || c.is_whitespace())
+            .collect::<String>()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase()
+    };
+    prompt.is_some_and(|p| !p.is_empty() && bare(text) == bare(p))
+}
+
 struct TranscribeCppRunPlan {
     task: Task,
     language: Option<String>,
@@ -1717,7 +1891,11 @@ fn post_process_transcription_text(
         // the user writes in. Decided from the text, since mixed Mandarin/English
         // is often detected as English; Japanese is never rewritten.
         let raw = match chinese_variety_for_text(&raw, &output_language) {
-            Some(variety) => convert_chinese_script(&raw, variety, settings.chinese_script),
+            Some(variety) => convert_chinese_script(
+                &raw,
+                variety,
+                crate::language_routing::chinese_output_script(settings, variety),
+            ),
             None => raw,
         };
 

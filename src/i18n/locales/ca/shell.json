@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Seccions",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Configuració",
+    "settingsSearch": "Cerca a la configuració",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Inici",
+      "styles": "Estils",
+      "dictionary": "Diccionari",
+      "models": "Models"
+    },
+    "groups": {
+      "shortcuts": "Dreceres",
+      "languages": "Idiomes",
+      "microphone": "Micròfon",
+      "bar": "Barra",
+      "sound": "So",
+      "pasting": "Enganxar",
+      "privacy": "Privadesa",
+      "app": "App",
+      "advanced": "Avançat",
+      "about": "Quant a",
+      "debug": "Depuració"
+    },
+    "download": {
+      "downloading": "Baixant · {{pct}}%",
+      "paused": "En pausa · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "Al teu Mac",
+      "doneAria": "{{name}} és al teu Mac",
+      "pause": "Posa en pausa {{name}}",
+      "resume": "Reprèn {{name}}"
+    }
+  }
+}

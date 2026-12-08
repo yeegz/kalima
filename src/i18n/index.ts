@@ -9,19 +9,40 @@ import {
   updateDocumentLanguage,
 } from "@/lib/utils/rtl";
 
-// Auto-discover translation files using Vite's glob import
+// Auto-discover translation files using Vite's glob import. Each locale has
+// translation.json plus one file per Kalima feature (home.json, models.json…),
+// all merged into the one "translation" namespace.
 const localeModules = import.meta.glob<{ default: Record<string, unknown> }>(
-  "./locales/*/translation.json",
+  "./locales/*/*.json",
   { eager: true },
 );
 
-// Build resources from discovered locale files
-const resources: Record<string, { translation: Record<string, unknown> }> = {};
-for (const [path, module] of Object.entries(localeModules)) {
-  const langCode = path.match(/\.\/locales\/(.+)\/translation\.json/)?.[1];
-  if (langCode) {
-    resources[langCode] = { translation: module.default };
+type Strings = Record<string, unknown>;
+const isObject = (v: unknown): v is Strings =>
+  !!v && typeof v === "object" && !Array.isArray(v);
+const deepMerge = (dst: Strings, src: Strings): Strings => {
+  for (const [k, v] of Object.entries(src)) {
+    const cur = dst[k];
+    if (isObject(v) && isObject(cur)) deepMerge(cur, v);
+    else dst[k] = v;
   }
+  return dst;
+};
+
+// Build resources from discovered locale files (translation.json first).
+const resources: Record<string, { translation: Strings }> = {};
+const ordered = Object.entries(localeModules).sort(([a], [b]) =>
+  a.endsWith("/translation.json") === b.endsWith("/translation.json")
+    ? a.localeCompare(b)
+    : a.endsWith("/translation.json")
+      ? -1
+      : 1,
+);
+for (const [path, module] of ordered) {
+  const langCode = path.match(/\.\/locales\/([^/]+)\/[^/]+\.json/)?.[1];
+  if (!langCode) continue;
+  resources[langCode] ??= { translation: {} };
+  deepMerge(resources[langCode].translation, structuredClone(module.default));
 }
 
 // Build supported languages list from discovered locales + metadata

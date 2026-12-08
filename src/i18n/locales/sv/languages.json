@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Språk du talar",
+      "detail": "Kalima väljer en modell för vart och ett.",
+      "change": "Ändra",
+      "howYouSpeak": "Hur du talar {{language}}",
+      "howDetail": "Dialekt, brytning och skrivsätt.",
+      "any": "Vilken brytning som helst",
+      "dialect": "Dialekt",
+      "accent": "Brytning",
+      "writeIn": "Skriv med",
+      "standard": "Standard",
+      "modernStandard": "Modern standard",
+      "anyRegion": "Valfri",
+      "usualScript": "Vanlig",
+      "more_one": "{{count}} till",
+      "more_other": "{{count}} till"
+    },
+    "learn": {
+      "title": "Lär av mina rättelser",
+      "detail": "Ord du rättar hamnar i Ordlistan och uppfattas rätt nästa gång."
+    },
+    "detection": {
+      "title": "Språkigenkänning",
+      "automatic": "Automatiskt",
+      "manual": "Manuellt",
+      "automaticDetail": "Känn igen ett språk per inspelning och använd dess tilldelade modell.",
+      "manualDetail": "Välj språket innan du spelar in.",
+      "detectorTitle": "Språkdetektor",
+      "detectorDetail": "Hämta den för att välja modell för språket du talar."
+    },
+    "dictation": {
+      "title": "Dikteringsspråk"
+    },
+    "translate": {
+      "title": "Översätt till engelska",
+      "detail": "Tala vilket språk som helst, få engelsk text."
+    },
+    "sheet": {
+      "title": "Språk du talar",
+      "close": "Stäng",
+      "search_one": "Sök bland {{n}} språk",
+      "search_other": "Sök bland {{n}} språk",
+      "searchAll": "Sök bland alla språk",
+      "keyboards": "På dina tangentbord",
+      "all": "Alla språk",
+      "chosen_one": "{{count}} valt",
+      "chosen_other": "{{count}} valda",
+      "done": "Klar",
+      "noMatch": "Inga språk matchar.",
+      "more": "Visa fler språk"
+    },
+    "status": {
+      "needsDownload": "{{model}} · behöver hämtas",
+      "downloading": "{{model}} · hämtar {{pct}} %",
+      "paused": "{{model}} · pausad {{pct}} %",
+      "omnilingual": "Omnilingual · inte betygsatt på Mac än",
+      "noModel": "Ingen modell än",
+      "closest": "Ingen modell än · närmast: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Det gick inte att spara språkinställningen"
+    }
+  }
+}

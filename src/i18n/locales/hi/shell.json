@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "अनुभाग",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "सेटिंग्स",
+    "settingsSearch": "सेटिंग्स खोजें",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "होम",
+      "styles": "शैलियाँ",
+      "dictionary": "शब्दकोश",
+      "models": "मॉडल"
+    },
+    "groups": {
+      "shortcuts": "शॉर्टकट",
+      "languages": "भाषाएँ",
+      "microphone": "माइक्रोफ़ोन",
+      "bar": "बार",
+      "sound": "ध्वनि",
+      "pasting": "पेस्ट करना",
+      "privacy": "गोपनीयता",
+      "app": "ऐप",
+      "advanced": "उन्नत",
+      "about": "परिचय",
+      "debug": "डीबग"
+    },
+    "download": {
+      "downloading": "डाउनलोड हो रहा है · {{pct}}%",
+      "paused": "रुका हुआ · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "आपके Mac पर",
+      "doneAria": "{{name}} आपके Mac पर है",
+      "pause": "{{name}} रोकें",
+      "resume": "{{name}} जारी रखें"
+    }
+  }
+}

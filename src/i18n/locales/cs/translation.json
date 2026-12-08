@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Nastavení...",
     "checkUpdates": "Zkontrolovat aktualizace...",
-    "copyLastTranscript": "Zkopírovat poslední přepis",
-    "unloadModel": "Uvolnit model",
-    "model": "Model",
+    "pasteLast": "Vložit poslední diktát",
     "quit": "Ukončit",
     "cancel": "Zrušit",
     "secureInputWarning": "⚠ Zkratky blokuje Secure Input",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Aby vás Kalima slyšel. Zvuk se mění na text přímo v tomto počítači a nikam se neodesílá."
+        "why": "Aby vás Kalima slyšel. Zvuk se mění na text přímo v tomto počítači a nikam se neodesílá.",
+        "boardWhy": "Slyšet váš hlas při diktování."
       },
       "accessibility": {
         "name": "Zpřístupnění",
-        "why": "Aby vaše zkratka fungovala v každé aplikaci a Kalima mohl psát text tam, kde máte kurzor."
+        "why": "Aby vaše zkratka fungovala v každé aplikaci a Kalima mohl psát text tam, kde máte kurzor.",
+        "boardName": "Ovládat ostatní aplikace",
+        "boardWhy": "Používat zkratku a psát na místě kurzoru."
       },
       "errors": {
         "checkFailed": "Nepodařilo se zkontrolovat oprávnění. Zkuste to prosím znovu.",
@@ -85,12 +86,16 @@
       "hintBoth": "Pro pokračování povolte obojí",
       "hintMicrophone": "Pro pokračování povolte mikrofon",
       "welcomeBack": "Vítejte zpět. Pokračujeme tam, kde jste skončili.",
-      "relaunch": "Zkratka po tomhle nereaguje? <relaunch>Restartujte Kalima</relaunch> a skončíte hned zase tady."
+      "relaunch": "Zkratka po tomhle nereaguje? <relaunch>Restartujte Kalima</relaunch> a skončíte hned zase tady.",
+      "boardTitle": "Nechte Kalimu poslouchat a psát",
+      "listLabel": "Žádosti o oprávnění",
+      "clickAllowMac": "Klikněte na Povolit v dialogu macOS."
     },
     "shell": {
       "back": "Zpět",
       "continue": "Pokračovat",
-      "progress": "Krok {{step}} z {{count}}"
+      "progress": "Krok {{step}} z {{count}}",
+      "progressLabel": "Průběh nastavení"
     },
     "welcome": {
       "title": "Mluvte místo psaní, v jakékoli aplikaci",
@@ -110,7 +115,19 @@
         "pickOne": "Vyberte alespoň jeden jazyk",
         "weak_one": "{{languages}}: zatím ho žádný model dobře neslyší",
         "weak_other": "{{languages}}: zatím je žádný model dobře neslyší"
-      }
+      },
+      "boardTitle": "Mluvte. Kalima píše.",
+      "previewLabel": "Náhled diktování",
+      "summaryLabel": "Jazyky diktování a hlasový model",
+      "mainLang": "Hlavní: {{name}}",
+      "noneYet": "Zatím žádný",
+      "moreCount": "+{{count}} dalších",
+      "edit": "Upravit",
+      "change": "Změnit",
+      "downloadSize": "Stáhnout {{size}}",
+      "downloadHint": "Během stahování můžete pokračovat v nastavování.",
+      "pickOneHint": "Vyberte alespoň jeden jazyk",
+      "untestedNote": "Pro {{langs}} s tímto modelem není publikovaný žádný test."
     },
     "download": {
       "checking": "Kontrola stahování…",
@@ -126,7 +143,14 @@
       "retryDownload": "Zkusit stáhnout znovu",
       "cardProgress": "Stahuje se {{percent}} %, {{done}} z {{total}}",
       "timeLeft": "zbývá {{time}}",
-      "speedLeft": "{{speed}}, zbývá {{time}}"
+      "speedLeft": "{{speed}}, zbývá {{time}}",
+      "footerEta": "{{name}} · {{percent}} % · zbývá {{time}}",
+      "footerPct": "{{name}} · {{percent}} %",
+      "pausedAt": "{{name}} pozastaveno na {{percent}} %",
+      "installing": "Instalace {{name}}…",
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "retry": "Zkusit znovu"
     },
     "model": {
       "title": "Vyberte model řeči",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Nefunguje to? <guide>Průvodce nastavením pro Linux</guide>",
       "done": "Nefunguje to v jiných aplikacích? <guide>Průvodce nastavením pro Linux</guide>"
+    },
+    "practice": {
+      "title": "Vyzkoušejte",
+      "message": "Nová zpráva",
+      "changeMic": "Změnit mikrofon",
+      "micDone": "Hotovo",
+      "holdToTalk": "Podržte a mluvte",
+      "release": "Pusťte pro vložení",
+      "holdAgain": "Podržte a zkuste znovu",
+      "micHelp": "Nápověda k mikrofonu",
+      "micHintMac": "Pokud se pruh nehýbe, zvolte jiný mikrofon nebo zkontrolujte Nastavení systému › Zvuk › Vstup.",
+      "micHintOther": "Pokud se pruh nehýbe, zvolte jiný mikrofon nebo zkontrolujte nastavení zvukového vstupu v systému.",
+      "writing": "Píše…",
+      "inserted": "Vloženo.",
+      "wrote": "Co napsala Kalima",
+      "said": "Co jste řekli",
+      "compare": "Porovnat diktát",
+      "mailPreview": "Náhled aplikace Mail",
+      "listening": "Naslouchá. Pusťte pro vložení textu.",
+      "tooShort": "Před puštěním podržte tlačítko o chvíli déle.",
+      "practiceLanguage": "Jazyk cvičení",
+      "micHintAirPods": "Připojení AirPods může chvíli trvat. Pokud se pruh nehýbe, zkuste vestavěný mikrofon."
+    },
+    "finish": {
+      "title": "Hotovo, můžete začít.",
+      "toTalk": "Pro mluvení",
+      "hold": "Podržte <keys/>",
+      "openFrom": "Otevírat Kalimu z",
+      "menuBar": "Řádku nabídek",
+      "dock": "Docku",
+      "menuHint": "Ikona je v řádku nabídek.",
+      "dockHint": "Ikona je v Docku.",
+      "startUsing": "Začít používat Kalimu",
+      "keepBar": "Nechat lištu na obrazovce",
+      "keepBarOn": "Zůstane jako malá čárka, na kterou můžete kliknout.",
+      "keepBarOff": "Vypnuto: skryje se 2 s poté, co domluvíte."
+    },
+    "sheets": {
+      "done": "Hotovo",
+      "languages": {
+        "title": "Jazyky",
+        "searchPlaceholder": "Přidat jazyk",
+        "matching": "Odpovídající jazyky",
+        "noMatch": "Žádný jazyk neodpovídá.",
+        "add": "Přidat",
+        "yours": "Vaše jazyky",
+        "empty": "Vyhledejte výše a přidejte jazyk.",
+        "main": "Hlavní",
+        "makeMain": "Nastavit jako hlavní",
+        "makeMainAria": "Nastavit {{name}} jako hlavní jazyk",
+        "removeAria": "Odebrat {{name}}",
+        "howYouSpeak": "Jak mluvíte"
+      },
+      "model": {
+        "title": "Hlasový model",
+        "backToModel": "Zpět na hlasový model",
+        "searchPlaceholder": "Hledat modely",
+        "noMatch": "Žádný model neodpovídá.",
+        "hideUntested": "Skrýt netestované modely",
+        "showUntested": "Zobrazit netestované modely",
+        "recommended": "Doporučený",
+        "fastest": "Nejrychlejší",
+        "mostAccurate": "Nejpřesnější",
+        "kalimaPick": "Volba Kalimy",
+        "speedVeryFast": "Velmi rychlý",
+        "speedFast": "Rychlý",
+        "speedModerate": "Střední",
+        "speedSlow": "Pomalý",
+        "speedVerySlow": "Velmi pomalý",
+        "singleSummary": "{{quality}} pro jazyk {{language}}",
+        "greatAll": "Skvělý pro všech {{count}} jazyků",
+        "greatSome": "Skvělý pro {{great}} z {{total}} jazyků",
+        "moreOptions": "Další možnosti",
+        "byLanguage": "Podle jazyka",
+        "detection": "Rozpoznání jazyka",
+        "detectionAutoHint": "Kalima pozná, jakým jazykem mluvíte.",
+        "detectionManualHint": "Jazyk vyberete před mluvením.",
+        "automatic": "Automatické",
+        "manual": "Ruční"
+      }
+    },
+    "shortcut": {
+      "title": "Vaše zkratky",
+      "holdTitle": "Podržte a mluvte",
+      "holdDesc": "Podržte klávesu a mluvte. Puštěním text vložíte.",
+      "freeTitle": "Hands-free",
+      "freeDesc": "Klepnutím spusťte. Dalším klepnutím zastavte.",
+      "change": "Změnit",
+      "cancel": "Zrušit",
+      "captureHint": "Stiskněte nové klávesy. Esc akci zruší.",
+      "spotlightWarning": "⌘ Mezerník otevírá Spotlight. Zvolte jiné klávesy nebo vypněte zkratku Spotlightu v Nastavení systému › Klávesnice.",
+      "presetsLabel": "Předvolby pro podržení",
+      "presetFn": "Fn / Glóbus",
+      "presetRightCmd": "Pravý ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "Chcete-li na macOS používat klávesu fn / Glóbus, otevřete Nastavení systému › Klávesnice a nastavte „Stisknutí klávesy 🌐“ na „Nedělat nic“."
+    },
+    "waiting": {
+      "gettingReady": "Příprava diktování",
+      "installing": "Instalace hlasového modelu",
+      "paused": "Stahování pozastaveno",
+      "interrupted": "Stahování přerušeno",
+      "chooseModel": "Vyberte hlasový model"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Model",
           "demo": "Ukázka",
           "try": "Vyzkoušet",
-          "done": "Hotovo"
+          "done": "Hotovo",
+          "shortcut": "Zkratka"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Stáhněte nebo vyberte model v Nastavení > Modely.",
     "noModelSelectedTitle": "Není vybrán žádný model",
     "modelDownloadFailed": "Stahování selhalo",
-    "pasteFailedTitle": "Vložení textu se nezdařilo",
-    "pasteFailed": "Text nebylo možné vložit do aktivní aplikace.",
-    "pasteBlockedElevatedTitle": "Nelze vložit do aplikace správce",
-    "pasteBlockedElevated": "Aktivní aplikace běží jako správce, takže do ní Kalima nemůže vkládat. Přepis můžete zkopírovat z Historie.",
+    "pasteFailedTitle": "Sem nešlo vložit. Je zkopírováno.",
+    "pasteFailed": "Kalima nemohla vložit text do aktivní aplikace. Text je ve schránce, připravený k vložení.",
+    "pasteBlockedElevatedTitle": "Do aplikací správce nelze vkládat. Je zkopírováno.",
+    "pasteBlockedElevated": "Aktivní aplikace běží jako správce, takže do ní Kalima nemůže vkládat. Text je ve schránce, připravený k vložení.",
     "postProcessFailedTitle": "Vloženo bez následného zpracování",
     "postProcessFailed": "Následné zpracování se nedokončilo, takže byl přepis vložen beze změn.",
     "filePostProcessFailedTitle": "Přepsáno bez následného zpracování",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Přepisuji...",
     "processing": "Zpracovávám...",
-    "loadingModel": "Načítání modelu..."
+    "loadingModel": "Načítání modelu...",
+    "style": {
+      "label": "Styl psaní",
+      "justMyWords": "Jen moje slova",
+      "tidy": "Uklidit",
+      "email": "E-mail",
+      "message": "Zpráva",
+      "notes": "Poznámky"
+    },
+    "destination": "Slova jdou do {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} může blokovat 1 zkratku",

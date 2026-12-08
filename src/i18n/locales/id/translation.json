@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Pengaturan...",
     "checkUpdates": "Periksa Pembaruan...",
-    "copyLastTranscript": "Salin Transkripsi Terakhir",
-    "unloadModel": "Keluarkan Model dari Memori",
-    "model": "Model",
+    "pasteLast": "Tempel dikte terakhir",
     "quit": "Keluar",
     "cancel": "Batal",
     "secureInputWarning": "⚠ Pintasan diblokir oleh Secure Input",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Agar Kalima dapat mendengar Anda. Audio diubah menjadi teks di komputer ini dan tidak pernah diunggah."
+        "why": "Agar Kalima dapat mendengar Anda. Audio diubah menjadi teks di komputer ini dan tidak pernah diunggah.",
+        "boardWhy": "Mendengar suara Anda saat mendikte."
       },
       "accessibility": {
         "name": "Aksesibilitas",
-        "why": "Agar pintasan Anda berfungsi di semua aplikasi, dan Kalima dapat mengetik teks di tempat kursor Anda berada."
+        "why": "Agar pintasan Anda berfungsi di semua aplikasi, dan Kalima dapat mengetik teks di tempat kursor Anda berada.",
+        "boardName": "Kendalikan aplikasi lain",
+        "boardWhy": "Gunakan pintasan Anda dan ketik di posisi kursor."
       },
       "errors": {
         "checkFailed": "Gagal memeriksa izin. Silakan coba lagi.",
@@ -85,12 +86,16 @@
       "hintBoth": "Izinkan keduanya untuk melanjutkan",
       "hintMicrophone": "Izinkan mikrofon untuk melanjutkan",
       "welcomeBack": "Selamat datang kembali. Kita lanjutkan dari tadi.",
-      "relaunch": "Pintasan tidak merespons setelah ini? <relaunch>Luncurkan ulang Kalima</relaunch> dan Anda akan kembali tepat ke sini."
+      "relaunch": "Pintasan tidak merespons setelah ini? <relaunch>Luncurkan ulang Kalima</relaunch> dan Anda akan kembali tepat ke sini.",
+      "boardTitle": "Izinkan Kalima mendengar dan mengetik",
+      "listLabel": "Permintaan izin",
+      "clickAllowMac": "Klik Izinkan pada kotak yang ditampilkan macOS."
     },
     "shell": {
       "back": "Kembali",
       "continue": "Lanjutkan",
-      "progress": "Langkah {{step}} dari {{count}}"
+      "progress": "Langkah {{step}} dari {{count}}",
+      "progressLabel": "Progres pengaturan"
     },
     "welcome": {
       "title": "Bicara, bukan mengetik, di aplikasi apa pun",
@@ -110,7 +115,19 @@
         "pickOne": "Pilih setidaknya satu bahasa",
         "weak_one": "{{languages}}: belum ada model yang mengenalinya dengan baik",
         "weak_other": "{{languages}}: belum ada model yang mengenalinya dengan baik"
-      }
+      },
+      "boardTitle": "Bicara. Kalima menulis.",
+      "previewLabel": "Pratinjau dikte",
+      "summaryLabel": "Bahasa dikte dan model ucapan",
+      "mainLang": "Utama: {{name}}",
+      "noneYet": "Belum ada",
+      "moreCount": "+{{count}} lainnya",
+      "edit": "Ubah",
+      "change": "Ganti",
+      "downloadSize": "Unduh {{size}}",
+      "downloadHint": "Anda bisa tetap melanjutkan pengaturan selagi mengunduh.",
+      "pickOneHint": "Pilih setidaknya satu bahasa",
+      "untestedNote": "Belum ada pengujian terpublikasi untuk {{langs}} dengan model ini."
     },
     "download": {
       "checking": "Memeriksa unduhan…",
@@ -126,7 +143,14 @@
       "retryDownload": "Coba unduh lagi",
       "cardProgress": "Mengunduh {{percent}}%, {{done}} dari {{total}}",
       "timeLeft": "sisa {{time}}",
-      "speedLeft": "{{speed}}, sisa {{time}}"
+      "speedLeft": "{{speed}}, sisa {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · sisa {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} dijeda di {{percent}}%",
+      "installing": "Memasang {{name}}…",
+      "pause": "Jeda",
+      "resume": "Lanjutkan",
+      "retry": "Coba lagi"
     },
     "model": {
       "title": "Pilih model ucapan",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Tidak berfungsi? <guide>Panduan penyiapan Linux</guide>",
       "done": "Tidak berfungsi di aplikasi lain? <guide>Panduan penyiapan Linux</guide>"
+    },
+    "practice": {
+      "title": "Coba",
+      "message": "Pesan baru",
+      "changeMic": "Ganti mik",
+      "micDone": "Selesai",
+      "holdToTalk": "Tahan untuk bicara",
+      "release": "Lepas untuk menyisipkan",
+      "holdAgain": "Tahan untuk mencoba lagi",
+      "micHelp": "Bantuan mikrofon",
+      "micHintMac": "Jika bilah tetap diam, pilih mikrofon lain atau periksa Pengaturan Sistem › Suara › Input.",
+      "micHintOther": "Jika bilah tetap diam, pilih mikrofon lain atau periksa pengaturan input suara sistem Anda.",
+      "writing": "Menulis…",
+      "inserted": "Disisipkan.",
+      "wrote": "Yang ditulis Kalima",
+      "said": "Yang Anda ucapkan",
+      "compare": "Bandingkan dikte",
+      "mailPreview": "Pratinjau Mail",
+      "listening": "Mendengarkan. Lepas untuk menyisipkan teks.",
+      "tooShort": "Tahan sedikit lebih lama sebelum melepas.",
+      "practiceLanguage": "Bahasa latihan",
+      "micHintAirPods": "AirPods mungkin butuh sesaat untuk tersambung. Coba mikrofon bawaan jika bilah tetap diam."
+    },
+    "finish": {
+      "title": "Semua siap.",
+      "toTalk": "Untuk bicara",
+      "hold": "Tahan <keys/>",
+      "openFrom": "Buka Kalima dari",
+      "menuBar": "Bar menu",
+      "dock": "Dock",
+      "menuHint": "Ikonnya ada di bar menu.",
+      "dockHint": "Ikonnya ada di Dock.",
+      "startUsing": "Mulai gunakan Kalima",
+      "keepBar": "Tampilkan bilah di layar",
+      "keepBarOn": "Tetap tampil sebagai garis kecil yang bisa diklik.",
+      "keepBarOff": "Nonaktif: sembunyi 2 dtk setelah Anda bicara."
+    },
+    "sheets": {
+      "done": "Selesai",
+      "languages": {
+        "title": "Bahasa",
+        "searchPlaceholder": "Tambah bahasa",
+        "matching": "Bahasa yang cocok",
+        "noMatch": "Tidak ada bahasa yang cocok.",
+        "add": "Tambah",
+        "yours": "Bahasa Anda",
+        "empty": "Cari di atas untuk menambahkan bahasa.",
+        "main": "Utama",
+        "makeMain": "Jadikan utama",
+        "makeMainAria": "Jadikan {{name}} sebagai bahasa utama",
+        "removeAria": "Hapus {{name}}",
+        "howYouSpeak": "Cara Anda berbicara"
+      },
+      "model": {
+        "title": "Model ucapan",
+        "backToModel": "Kembali ke model ucapan",
+        "searchPlaceholder": "Cari model",
+        "noMatch": "Tidak ada model yang cocok.",
+        "hideUntested": "Sembunyikan model yang belum diuji",
+        "showUntested": "Tampilkan model yang belum diuji",
+        "recommended": "Direkomendasikan",
+        "fastest": "Tercepat",
+        "mostAccurate": "Paling akurat",
+        "kalimaPick": "Pilihan Kalima",
+        "speedVeryFast": "Sangat cepat",
+        "speedFast": "Cepat",
+        "speedModerate": "Sedang",
+        "speedSlow": "Lambat",
+        "speedVerySlow": "Sangat lambat",
+        "singleSummary": "{{quality}} untuk {{language}}",
+        "greatAll": "Bagus untuk semua {{count}} bahasa",
+        "greatSome": "Bagus untuk {{great}} dari {{total}} bahasa",
+        "moreOptions": "Opsi lainnya",
+        "byLanguage": "Per bahasa",
+        "detection": "Deteksi bahasa",
+        "detectionAutoHint": "Kalima mengenali bahasa yang Anda ucapkan.",
+        "detectionManualHint": "Anda memilih bahasa sebelum berbicara.",
+        "automatic": "Otomatis",
+        "manual": "Manual"
+      }
+    },
+    "shortcut": {
+      "title": "Pintasan Anda",
+      "holdTitle": "Tahan untuk bicara",
+      "holdDesc": "Tahan tombol untuk bicara. Lepas untuk menempel.",
+      "freeTitle": "Bebas genggam",
+      "freeDesc": "Ketuk untuk mulai. Ketuk lagi untuk berhenti.",
+      "change": "Ubah",
+      "cancel": "Batal",
+      "captureHint": "Tekan tombol baru. Esc untuk batal.",
+      "spotlightWarning": "⌘ Spasi membuka Spotlight. Pilih tombol lain, atau matikan pintasan Spotlight di Pengaturan Sistem › Papan Ketik.",
+      "presetsLabel": "Preset tahan-untuk-bicara",
+      "presetFn": "Fn / Bola Dunia",
+      "presetRightCmd": "⌘ Kanan",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "Untuk memakai fn / Bola Dunia di macOS, buka Pengaturan Sistem › Papan Ketik lalu atur “Tekan tombol 🌐 untuk” ke “Jangan Lakukan Apa Pun”."
+    },
+    "waiting": {
+      "gettingReady": "Menyiapkan dikte",
+      "installing": "Memasang model ucapan Anda",
+      "paused": "Unduhan dijeda",
+      "interrupted": "Unduhan terganggu",
+      "chooseModel": "Pilih model ucapan"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Model",
           "demo": "Demo",
           "try": "Coba",
-          "done": "Selesai"
+          "done": "Selesai",
+          "shortcut": "Pintasan"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Unduh atau pilih model di Pengaturan > Model.",
     "noModelSelectedTitle": "Tidak Ada Model Dipilih",
     "modelDownloadFailed": "Unduhan gagal",
-    "pasteFailedTitle": "Gagal Menempelkan Teks",
-    "pasteFailed": "Teks tidak dapat ditempelkan ke aplikasi aktif.",
-    "pasteBlockedElevatedTitle": "Gagal Tempel ke Aplikasi Admin",
-    "pasteBlockedElevated": "Aplikasi aktif berjalan sebagai administrator, jadi Kalima tidak dapat menempel ke dalamnya. Anda dapat menyalin transkrip dari Riwayat.",
+    "pasteFailedTitle": "Tidak bisa menempel di sini. Sudah disalin.",
+    "pasteFailed": "Kalima tidak bisa menempel ke aplikasi aktif. Teksnya ada di papan klip, siap ditempel.",
+    "pasteBlockedElevatedTitle": "Tidak bisa menempel ke aplikasi admin. Sudah disalin.",
+    "pasteBlockedElevated": "Aplikasi aktif berjalan sebagai administrator, jadi Kalima tidak bisa menempel ke sana. Teksnya ada di papan klip, siap ditempel.",
     "postProcessFailedTitle": "Ditempel Tanpa Pascaproses",
     "postProcessFailed": "Pascaproses tidak selesai, jadi transkrip ditempelkan apa adanya.",
     "filePostProcessFailedTitle": "Ditranskripsi Tanpa Pascaproses",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Mentranskripsikan...",
     "processing": "Memproses...",
-    "loadingModel": "Memuat model..."
+    "loadingModel": "Memuat model...",
+    "style": {
+      "label": "Gaya tulisan",
+      "justMyWords": "Kata-kata saya saja",
+      "tidy": "Rapikan",
+      "email": "Email",
+      "message": "Pesan",
+      "notes": "Catatan"
+    },
+    "destination": "Kata-kata masuk ke {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} mungkin memblokir 1 pintasan",

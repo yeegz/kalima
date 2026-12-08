@@ -1,0 +1,20 @@
+{
+  "Fun-ASR-MLT-Nano-2512": 0.47,
+  "Qwen3-ASR-0.6B": 0.47,
+  "Qwen3-ASR-1.7B": 0.8,
+  "SenseVoiceSmall": 0.12,
+  "canary-1b-v2": 0.34,
+  "cohere-transcribe-03-2026": 0.43,
+  "cohere-transcribe-2.0": 0.37,
+  "cohere-transcribe-2.0-nano": 0.14,
+  "cohere-transcribe-arabic-07-2026": 0.48,
+  "gigaam-v3-e2e-rnnt": 0.09,
+  "granite-speech-5.0-470m-turboctc": 0.09,
+  "nemotron-3.5-asr-streaming-0.6b": 0.45,
+  "parakeet-ultra": 0.24,
+  "parakeet-unified-en-0.6b": 0.15,
+  "whisper-large-v3": 1.19,
+  "whisper-large-v3-turbo": 0.74,
+  "whisper-medium": 0.68,
+  "whisper-small": 0.29
+}

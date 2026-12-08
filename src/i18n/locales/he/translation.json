@@ -2,9 +2,7 @@
   "tray": {
     "settings": "הגדרות...",
     "checkUpdates": "בדוק עדכונים...",
-    "copyLastTranscript": "העתק את התמלול האחרון",
-    "unloadModel": "פרוק מודל",
-    "model": "מודל",
+    "pasteLast": "הדבק את ההכתבה האחרונה",
     "quit": "יציאה",
     "cancel": "ביטול",
     "secureInputWarning": "⚠ קיצורי המקשים חסומים על ידי Secure Input",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "מיקרופון",
-        "why": "כדי ש-Kalima ישמע אותך. השמע הופך לטקסט במחשב הזה ולא מועלה לשום מקום."
+        "why": "כדי ש-Kalima ישמע אותך. השמע הופך לטקסט במחשב הזה ולא מועלה לשום מקום.",
+        "boardWhy": "כדי לשמוע את הקול שלך בזמן ההכתבה."
       },
       "accessibility": {
         "name": "נגישות",
-        "why": "כדי שקיצור המקשים שלך יעבוד בכל אפליקציה, ו-Kalima יוכל להקליד את הטקסט איפה שהסמן נמצא."
+        "why": "כדי שקיצור המקשים שלך יעבוד בכל אפליקציה, ו-Kalima יוכל להקליד את הטקסט איפה שהסמן נמצא.",
+        "boardName": "שליטה באפליקציות אחרות",
+        "boardWhy": "להשתמש בקיצור המקשים ולהקליד במקום הסמן."
       },
       "errors": {
         "checkFailed": "בדיקת ההרשאות נכשלה. נסה שוב.",
@@ -85,12 +86,16 @@
       "hintBoth": "אשר את שתיהן כדי להמשיך",
       "hintMicrophone": "אשר את המיקרופון כדי להמשיך",
       "welcomeBack": "ברוך שובך. ממשיכים מהמקום שבו עצרת.",
-      "relaunch": "קיצור המקשים לא מגיב אחרי זה? <relaunch>הפעל מחדש את Kalima</relaunch> ותחזור בדיוק לכאן."
+      "relaunch": "קיצור המקשים לא מגיב אחרי זה? <relaunch>הפעל מחדש את Kalima</relaunch> ותחזור בדיוק לכאן.",
+      "boardTitle": "אפשרו ל-Kalima להאזין ולהקליד",
+      "listLabel": "בקשות הרשאה",
+      "clickAllowMac": "לחצו על ׳אפשר׳ בחלון שמציגה macOS."
     },
     "shell": {
       "back": "חזרה",
       "continue": "המשך",
-      "progress": "שלב {{step}} מתוך {{count}}"
+      "progress": "שלב {{step}} מתוך {{count}}",
+      "progressLabel": "התקדמות ההגדרה"
     },
     "welcome": {
       "title": "דבר במקום להקליד, בכל אפליקציה",
@@ -110,7 +115,19 @@
         "pickOne": "בחר לפחות שפה אחת",
         "weak_one": "{{languages}}: עדיין אין מודל ששומע אותה היטב",
         "weak_other": "{{languages}}: עדיין אין מודל ששומע אותן היטב"
-      }
+      },
+      "boardTitle": "מדברים. Kalima כותב.",
+      "previewLabel": "תצוגה מקדימה של הכתבה",
+      "summaryLabel": "שפות הכתבה ומודל דיבור",
+      "mainLang": "ראשית: {{name}}",
+      "noneYet": "עדיין אין",
+      "moreCount": "עוד {{count}}+",
+      "edit": "עריכה",
+      "change": "שינוי",
+      "downloadSize": "הורדה ({{size}})",
+      "downloadHint": "אפשר להמשיך בהגדרה בזמן ההורדה.",
+      "pickOneHint": "בחרו לפחות שפה אחת",
+      "untestedNote": "אין בדיקה מפורסמת עבור {{langs}} עם מודל זה."
     },
     "download": {
       "checking": "בודק את ההורדה…",
@@ -126,7 +143,14 @@
       "retryDownload": "נסה להוריד שוב",
       "cardProgress": "מוריד {{percent}}%, {{done}} מתוך {{total}}",
       "timeLeft": "נותרו {{time}}",
-      "speedLeft": "{{speed}}, נותרו {{time}}"
+      "speedLeft": "{{speed}}, נותרו {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · נותרו {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} מושהה ב-{{percent}}%",
+      "installing": "מתקין את {{name}}…",
+      "pause": "השהיה",
+      "resume": "המשך",
+      "retry": "ניסיון חוזר"
     },
     "model": {
       "title": "בחר מודל דיבור",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "לא עובד? <guide>מדריך ההתקנה ללינוקס</guide>",
       "done": "לא עובד באפליקציות אחרות? <guide>מדריך ההתקנה ללינוקס</guide>"
+    },
+    "practice": {
+      "title": "נסו את זה",
+      "message": "הודעה חדשה",
+      "changeMic": "החלפת מיקרופון",
+      "micDone": "סיום",
+      "holdToTalk": "החזיקו כדי לדבר",
+      "release": "שחררו כדי להוסיף",
+      "holdAgain": "החזיקו כדי לנסות שוב",
+      "micHelp": "עזרה עם המיקרופון",
+      "micHintMac": "אם הסרגל לא זז, בחרו מיקרופון אחר או בדקו ב׳הגדרות המערכת › צליל › קלט׳.",
+      "micHintOther": "אם הסרגל לא זז, בחרו מיקרופון אחר או בדקו את הגדרות קלט הצליל של המערכת.",
+      "writing": "כותב…",
+      "inserted": "הוכנס.",
+      "wrote": "מה ש-Kalima כתב",
+      "said": "מה שאמרתם",
+      "compare": "השוואת הכתבה",
+      "mailPreview": "תצוגה מקדימה של Mail",
+      "listening": "מאזין. שחררו כדי להזין את הטקסט.",
+      "tooShort": "החזיקו מעט יותר זמן לפני השחרור.",
+      "practiceLanguage": "שפת תרגול",
+      "micHintAirPods": "ל-AirPods לוקח רגע להתחבר. נסו את המיקרופון המובנה אם הסרגל נשאר דומם."
+    },
+    "finish": {
+      "title": "הכול מוכן.",
+      "toTalk": "כדי לדבר",
+      "hold": "החזיקו את <keys/>",
+      "openFrom": "פתיחת Kalima מ",
+      "menuBar": "שורת התפריטים",
+      "dock": "Dock",
+      "menuHint": "הצלמית נמצאת בשורת התפריטים.",
+      "dockHint": "הצלמית נמצאת ב-Dock.",
+      "startUsing": "להתחיל להשתמש ב-Kalima",
+      "keepBar": "השארת הסרגל על המסך",
+      "keepBarOn": "נשאר כקו קטן שאפשר ללחוץ עליו.",
+      "keepBarOff": "כבוי: מוסתר 2 שנ׳ אחרי שמסיימים לדבר."
+    },
+    "sheets": {
+      "done": "סיום",
+      "languages": {
+        "title": "שפות",
+        "searchPlaceholder": "הוספת שפה",
+        "matching": "שפות מתאימות",
+        "noMatch": "אין שפות תואמות.",
+        "add": "הוספה",
+        "yours": "השפות שלך",
+        "empty": "חפשו למעלה כדי להוסיף שפה.",
+        "main": "ראשית",
+        "makeMain": "הפוך לראשית",
+        "makeMainAria": "הגדרת {{name}} כשפה הראשית",
+        "removeAria": "הסרת {{name}}",
+        "howYouSpeak": "איך אתם מדברים"
+      },
+      "model": {
+        "title": "מודל דיבור",
+        "backToModel": "חזרה למודל הדיבור",
+        "searchPlaceholder": "חיפוש מודלים",
+        "noMatch": "אין מודלים תואמים.",
+        "hideUntested": "הסתרת מודלים שלא נבדקו",
+        "showUntested": "הצגת מודלים שלא נבדקו",
+        "recommended": "מומלץ",
+        "fastest": "המהיר ביותר",
+        "mostAccurate": "המדויק ביותר",
+        "kalimaPick": "הבחירה של Kalima",
+        "speedVeryFast": "מהיר מאוד",
+        "speedFast": "מהיר",
+        "speedModerate": "בינוני",
+        "speedSlow": "איטי",
+        "speedVerySlow": "איטי מאוד",
+        "singleSummary": "{{quality}} ב{{language}}",
+        "greatAll": "מצוין לכל {{count}} השפות",
+        "greatSome": "מצוין ל-{{great}} מתוך {{total}} שפות",
+        "moreOptions": "אפשרויות נוספות",
+        "byLanguage": "לפי שפה",
+        "detection": "זיהוי שפה",
+        "detectionAutoHint": "Kalima מזהה איזו שפה אתם מדברים.",
+        "detectionManualHint": "בוחרים את השפה לפני שמדברים.",
+        "automatic": "אוטומטי",
+        "manual": "ידני"
+      }
+    },
+    "shortcut": {
+      "title": "קיצורי המקשים שלך",
+      "holdTitle": "החזיקו כדי לדבר",
+      "holdDesc": "החזיקו את המקש כדי לדבר. שחררו כדי להדביק.",
+      "freeTitle": "ללא ידיים",
+      "freeDesc": "הקישו להתחלה. הקישו שוב לעצירה.",
+      "change": "שינוי",
+      "cancel": "ביטול",
+      "captureHint": "לחצו על המקשים החדשים. Esc לביטול.",
+      "spotlightWarning": "⌘ Space פותח את Spotlight. בחרו מקשים אחרים, או כבו את הקיצור של Spotlight בהגדרות המערכת › מקלדת.",
+      "presetsLabel": "קיצורי לחיצה לדיבור",
+      "presetFn": "Fn / גלובוס",
+      "presetRightCmd": "⌘ ימני",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "כדי להשתמש ב-fn / גלובוס ב-macOS, פתחו את הגדרות המערכת › מקלדת והגדירו את ״לחיצה על מקש 🌐 תבצע״ ל״אל תעשה כלום״."
+    },
+    "waiting": {
+      "gettingReady": "מכינים את ההכתבה",
+      "installing": "מתקינים את מודל הדיבור",
+      "paused": "ההורדה הושהתה",
+      "interrupted": "ההורדה הופסקה",
+      "chooseModel": "בחירת מודל דיבור"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "מודל",
           "demo": "הדגמה",
           "try": "נסה",
-          "done": "הכול מוכן"
+          "done": "הכול מוכן",
+          "shortcut": "קיצור"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "הורידו או בחרו מודל בהגדרות > מודלים.",
     "noModelSelectedTitle": "לא נבחר מודל",
     "modelDownloadFailed": "ההורדה נכשלה",
-    "pasteFailedTitle": "ההדבקה נכשלה",
-    "pasteFailed": "לא ניתן היה להדביק את הטקסט ביישום הפעיל.",
-    "pasteBlockedElevatedTitle": "לא ניתן להדביק ביישומי מנהל",
-    "pasteBlockedElevated": "היישום הפעיל רץ כמנהל מערכת, ולכן Kalima לא יכול להדביק בו. אפשר להעתיק את התמלול מההיסטוריה.",
+    "pasteFailedTitle": "לא ניתן להדביק כאן. הטקסט הועתק.",
+    "pasteFailed": "Kalima לא הצליח להדביק באפליקציה הפעילה. הטקסט נמצא בלוח, מוכן להדבקה.",
+    "pasteBlockedElevatedTitle": "לא ניתן להדביק באפליקציות מנהל. הטקסט הועתק.",
+    "pasteBlockedElevated": "האפליקציה הפעילה רצה כמנהל, ולכן Kalima לא יכול להדביק בה. הטקסט נמצא בלוח, מוכן להדבקה.",
     "postProcessFailedTitle": "הודבק ללא עיבוד משלים",
     "postProcessFailed": "העיבוד המשלים לא הסתיים, ולכן התמלול הודבק כפי שהוא.",
     "filePostProcessFailedTitle": "תומלל ללא עיבוד משלים",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "מתמלל...",
     "processing": "מעבד...",
-    "loadingModel": "טוען מודל..."
+    "loadingModel": "טוען מודל...",
+    "style": {
+      "label": "סגנון כתיבה",
+      "justMyWords": "רק המילים שלי",
+      "tidy": "סידור",
+      "email": "אימייל",
+      "message": "הודעה",
+      "notes": "פתקים"
+    },
+    "destination": "המילים הולכות אל {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "ייתכן ש-{{name}} חוסם קיצור דרך אחד",

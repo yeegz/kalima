@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Inställningar...",
     "checkUpdates": "Sök efter uppdateringar...",
-    "copyLastTranscript": "Kopiera senaste transkriptionen",
-    "unloadModel": "Avlasta modell",
-    "model": "Modell",
+    "pasteLast": "Klistra in senaste dikteringen",
     "quit": "Avsluta",
     "cancel": "Avbryt",
     "secureInputWarning": "⚠ Kortkommandon blockeras av Secure Input",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Så att Kalima kan höra dig. Ljudet omvandlas till text på den här datorn och laddas aldrig upp."
+        "why": "Så att Kalima kan höra dig. Ljudet omvandlas till text på den här datorn och laddas aldrig upp.",
+        "boardWhy": "Hör din röst medan du dikterar."
       },
       "accessibility": {
         "name": "Hjälpmedel",
-        "why": "Så att din genväg fungerar i alla appar och Kalima kan skriva texten där markören står."
+        "why": "Så att din genväg fungerar i alla appar och Kalima kan skriva texten där markören står.",
+        "boardName": "Styr andra appar",
+        "boardWhy": "Använd ditt kortkommando och skriv vid markören."
       },
       "errors": {
         "checkFailed": "Misslyckades med att kontrollera behörigheter. Försök igen.",
@@ -85,12 +86,16 @@
       "hintBoth": "Tillåt båda för att fortsätta",
       "hintMicrophone": "Tillåt mikrofonen för att fortsätta",
       "welcomeBack": "Välkommen tillbaka. Vi fortsätter där du slutade.",
-      "relaunch": "Svarar inte genvägen efter detta? <relaunch>Starta om Kalima</relaunch> så hamnar du direkt här igen."
+      "relaunch": "Svarar inte genvägen efter detta? <relaunch>Starta om Kalima</relaunch> så hamnar du direkt här igen.",
+      "boardTitle": "Låt Kalima lyssna och skriva",
+      "listLabel": "Behörighetsbegäranden",
+      "clickAllowMac": "Klicka på Tillåt i rutan som macOS visar."
     },
     "shell": {
       "back": "Tillbaka",
       "continue": "Fortsätt",
-      "progress": "Steg {{step}} av {{count}}"
+      "progress": "Steg {{step}} av {{count}}",
+      "progressLabel": "Installationsförlopp"
     },
     "welcome": {
       "title": "Tala i stället för att skriva, i vilken app som helst",
@@ -110,7 +115,19 @@
         "pickOne": "Välj minst ett språk",
         "weak_one": "{{languages}}: ingen modell hör det bra ännu",
         "weak_other": "{{languages}}: ingen modell hör dem bra ännu"
-      }
+      },
+      "boardTitle": "Prata. Kalima skriver.",
+      "previewLabel": "Förhandsvisning av diktering",
+      "summaryLabel": "Dikteringsspråk och talmodell",
+      "mainLang": "Huvudspråk: {{name}}",
+      "noneYet": "Inget än",
+      "moreCount": "+{{count}} till",
+      "edit": "Redigera",
+      "change": "Ändra",
+      "downloadSize": "Hämta {{size}}",
+      "downloadHint": "Du kan fortsätta ställa in medan den hämtas.",
+      "pickOneHint": "Välj minst ett språk",
+      "untestedNote": "Inget publicerat test för {{langs}} med den här modellen."
     },
     "download": {
       "checking": "Kontrollerar nedladdningen…",
@@ -126,7 +143,14 @@
       "retryDownload": "Försök ladda ner igen",
       "cardProgress": "Laddar ner {{percent}} %, {{done}} av {{total}}",
       "timeLeft": "{{time}} kvar",
-      "speedLeft": "{{speed}}, {{time}} kvar"
+      "speedLeft": "{{speed}}, {{time}} kvar",
+      "footerEta": "{{name}} · {{percent}} % · {{time}} kvar",
+      "footerPct": "{{name}} · {{percent}} %",
+      "pausedAt": "{{name}} pausad vid {{percent}} %",
+      "installing": "Installerar {{name}}…",
+      "pause": "Pausa",
+      "resume": "Återuppta",
+      "retry": "Försök igen"
     },
     "model": {
       "title": "Välj en talmodell",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Fungerar det inte? <guide>Installationsguide för Linux</guide>",
       "done": "Fungerar det inte i andra appar? <guide>Installationsguide för Linux</guide>"
+    },
+    "practice": {
+      "title": "Prova",
+      "message": "Nytt meddelande",
+      "changeMic": "Byt mikrofon",
+      "micDone": "Klar",
+      "holdToTalk": "Håll ned för att prata",
+      "release": "Släpp för att infoga",
+      "holdAgain": "Håll ned för att försöka igen",
+      "micHelp": "Hjälp med mikrofonen",
+      "micHintMac": "Om fältet står still väljer du en annan mikrofon eller kollar Systeminställningar › Ljud › Ingång.",
+      "micHintOther": "Om fältet står still väljer du en annan mikrofon eller kollar systemets inställningar för ljudingång.",
+      "writing": "Skriver…",
+      "inserted": "Infogat.",
+      "wrote": "Vad Kalima skrev",
+      "said": "Vad du sa",
+      "compare": "Jämför diktering",
+      "mailPreview": "Förhandsvisning av Mail",
+      "listening": "Lyssnar. Släpp för att infoga texten.",
+      "tooShort": "Håll ned lite längre innan du släpper.",
+      "practiceLanguage": "Övningsspråk",
+      "micHintAirPods": "AirPods kan ta en stund att ansluta. Prova den inbyggda mikrofonen om fältet står still."
+    },
+    "finish": {
+      "title": "Allt är klart.",
+      "toTalk": "För att prata",
+      "hold": "Håll ned <keys/>",
+      "openFrom": "Öppna Kalima från",
+      "menuBar": "Menyraden",
+      "dock": "Dock",
+      "menuHint": "Symbolen finns i menyraden.",
+      "dockHint": "Symbolen finns i Dock.",
+      "startUsing": "Börja använda Kalima",
+      "keepBar": "Behåll fältet på skärmen",
+      "keepBarOn": "Det ligger kvar som en liten linje du kan klicka på.",
+      "keepBarOff": "Av: det döljs 2 s efter att du har pratat."
+    },
+    "sheets": {
+      "done": "Klar",
+      "languages": {
+        "title": "Språk",
+        "searchPlaceholder": "Lägg till ett språk",
+        "matching": "Matchande språk",
+        "noMatch": "Inga språk matchar.",
+        "add": "Lägg till",
+        "yours": "Dina språk",
+        "empty": "Sök ovan för att lägga till ett språk.",
+        "main": "Huvudspråk",
+        "makeMain": "Gör till huvudspråk",
+        "makeMainAria": "Gör {{name}} till huvudspråk",
+        "removeAria": "Ta bort {{name}}",
+        "howYouSpeak": "Hur du talar"
+      },
+      "model": {
+        "title": "Talmodell",
+        "backToModel": "Tillbaka till talmodell",
+        "searchPlaceholder": "Sök modeller",
+        "noMatch": "Inga modeller matchar.",
+        "hideUntested": "Dölj otestade modeller",
+        "showUntested": "Visa otestade modeller",
+        "recommended": "Rekommenderad",
+        "fastest": "Snabbast",
+        "mostAccurate": "Mest exakt",
+        "kalimaPick": "Kalimas val",
+        "speedVeryFast": "Mycket snabb",
+        "speedFast": "Snabb",
+        "speedModerate": "Medel",
+        "speedSlow": "Långsam",
+        "speedVerySlow": "Mycket långsam",
+        "singleSummary": "{{quality}} för {{language}}",
+        "greatAll": "Utmärkt för alla {{count}} språk",
+        "greatSome": "Utmärkt för {{great}} av {{total}} språk",
+        "moreOptions": "Fler alternativ",
+        "byLanguage": "Per språk",
+        "detection": "Språkigenkänning",
+        "detectionAutoHint": "Kalima hör vilket språk du talar.",
+        "detectionManualHint": "Du väljer språk innan du pratar.",
+        "automatic": "Automatiskt",
+        "manual": "Manuellt"
+      }
+    },
+    "shortcut": {
+      "title": "Dina kortkommandon",
+      "holdTitle": "Håll för att prata",
+      "holdDesc": "Håll ned tangenten för att prata. Släpp för att klistra in.",
+      "freeTitle": "Handsfree",
+      "freeDesc": "Tryck för att starta. Tryck igen för att stoppa.",
+      "change": "Ändra",
+      "cancel": "Avbryt",
+      "captureHint": "Tryck på de nya tangenterna. Esc avbryter.",
+      "spotlightWarning": "⌘ Mellanslag öppnar Spotlight. Välj andra tangenter eller stäng av Spotlights kortkommando i Systeminställningar › Tangentbord.",
+      "presetsLabel": "Förval för Håll för att prata",
+      "presetFn": "Fn / Glob",
+      "presetRightCmd": "Höger ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "För att använda fn / Glob i macOS öppnar du Systeminställningar › Tangentbord och ställer in ”Tryck på 🌐-tangenten för att” på ”Gör ingenting”."
+    },
+    "waiting": {
+      "gettingReady": "Gör diktering redo",
+      "installing": "Installerar din talmodell",
+      "paused": "Hämtning pausad",
+      "interrupted": "Hämtning avbruten",
+      "chooseModel": "Välj en talmodell"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Modell",
           "demo": "Demo",
           "try": "Testa",
-          "done": "Klart"
+          "done": "Klart",
+          "shortcut": "Kortkommando"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Ladda ned eller välj en modell under Inställningar > Modeller.",
     "noModelSelectedTitle": "Ingen modell vald",
     "modelDownloadFailed": "Nedladdningen misslyckades",
-    "pasteFailedTitle": "Det gick inte att klistra in texten",
-    "pasteFailed": "Texten kunde inte klistras in i det aktiva programmet.",
-    "pasteBlockedElevatedTitle": "Kan inte klistra in i admin-appar",
-    "pasteBlockedElevated": "Det aktiva programmet körs som administratör, så Kalima kan inte klistra in i det. Du kan kopiera transkriptionen från Historik.",
+    "pasteFailedTitle": "Kunde inte klistra in här. Den är kopierad.",
+    "pasteFailed": "Kalima kunde inte klistra in i den aktiva appen. Texten ligger i urklipp, redo att klistras in.",
+    "pasteBlockedElevatedTitle": "Kan inte klistra in i administratörsappar. Den är kopierad.",
+    "pasteBlockedElevated": "Den aktiva appen körs som administratör, så Kalima kan inte klistra in i den. Texten ligger i urklipp, redo att klistras in.",
     "postProcessFailedTitle": "Inklistrat utan efterbearbetning",
     "postProcessFailed": "Efterbearbetningen slutfördes inte, så transkriptionen klistrades in som den är.",
     "filePostProcessFailedTitle": "Transkriberat utan efterbearbetning",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Transkriberar...",
     "processing": "Bearbetar...",
-    "loadingModel": "Laddar modell..."
+    "loadingModel": "Laddar modell...",
+    "style": {
+      "label": "Skrivstil",
+      "justMyWords": "Bara mina ord",
+      "tidy": "Snygga till",
+      "email": "E-post",
+      "message": "Meddelande",
+      "notes": "Anteckningar"
+    },
+    "destination": "Orden hamnar i {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} kanske blockerar 1 kortkommando",

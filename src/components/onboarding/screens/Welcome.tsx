@@ -1,159 +1,364 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../../ui/Button";
-import { Radio } from "../../ui/Radio";
-import {
-  LanguageOptions,
-  LanguageSearchField,
-  useLanguagePicker,
-} from "../../shared/LanguagePicker";
-import HandyTextLogo from "../../icons/HandyTextLogo";
-import { OnboardingShell, ScreenHeader } from "../OnboardingShell";
-import { AppLanguageMenu } from "../AppLanguageMenu";
-import { useOnboardingStore } from "../onboardingStore";
-import { CHINESE_SCRIPTS, isChinese } from "@/lib/utils/languageSuggestions";
-import { CURATED_ASR, isWeakLanguage } from "@/lib/models/catalog";
-import { modelMatchesLanguage } from "@handy-computer/models";
-import { getSupportedLanguage } from "@/i18n";
-import { languageList } from "@/lib/constants/languages";
+import { SUPPORTED_LANGUAGES } from "@/i18n";
 import { useSettings } from "@/hooks/useSettings";
+import { getLanguage, languageName } from "@/lib/constants/languages";
+import { errorFor } from "@/lib/models/catalog";
+import { formatSize } from "@/lib/models/rating";
+import {
+  KalimaBar,
+  voiceLevel,
+  type KalimaBarPhase,
+} from "../../shared/KalimaBar";
+import { AppLanguageMenu } from "../AppLanguageMenu";
+import { G, Glyph } from "../icons";
+import { OnboardingShell, PrimaryButton } from "../OnboardingShell";
+import { useOnboardingStore } from "../onboardingStore";
+import { welcomeExamples } from "../data/samples";
+import { LanguagesSheet } from "../sheets/LanguagesSheet";
+import { ModelSheet } from "../sheets/ModelSheet";
+import type { useOnboardingModels } from "../useOnboardingModels";
+
+const SHOWN_LANGUAGES = 4;
+
+// Example timing from onb_script.js: press 380ms, talk until 2150ms, paste at 2700ms,
+// words land over 545ms, then 2300ms rest before the next sample.
+const PRESS_MS = 380;
+const RELEASE_MS = 2150;
+const PASTE_MS = 2700;
+const LAND_MS = 545;
+const PERIOD_MS = PASTE_MS + LAND_MS + 2300;
+
+const CJK_RE = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
+/** Split text into reveal chunks: 1-3 chars for CJK, words for spaced scripts. */
+const chunksOf = (text: string): string[] => {
+  if (CJK_RE.test(text)) {
+    const out: string[] = [];
+    let i = 0;
+    while (i < text.length) {
+      const step = i % 3 === 0 ? 2 : i % 2 === 0 ? 3 : 1;
+      out.push(text.slice(i, i + step));
+      i += step;
+    }
+    return out;
+  }
+  return text.split(/(\s+)/).filter(Boolean);
+};
 
 interface WelcomeProps {
   progress: { index: number; count: number };
-  onContinue: () => void;
+  models: ReturnType<typeof useOnboardingModels>;
+  initialSheet?: "languages" | "model" | null;
+  onStart: (modelId: string) => void;
 }
 
-/** Screen 1: greeting, spoken languages, and Chinese script. */
-export const Welcome: React.FC<WelcomeProps> = ({ progress, onContinue }) => {
+/** Step 1: Welcome — title, live preview card, Languages & Speech model summary rows + sheets. */
+export const Welcome: React.FC<WelcomeProps> = ({
+  progress,
+  models,
+  initialSheet = null,
+  onStart,
+}) => {
   const { t, i18n } = useTranslation();
   const { updateSetting } = useSettings();
-  const { languages, script, modelId, preview, set } = useOnboardingStore();
-  const picker = useLanguagePicker({
+  const {
     languages,
-    onChange: (next) => {
-      // A model picked for other languages no longer counts as the pick.
-      const picked = CURATED_ASR.find((m) => m.id === modelId);
-      const stillFits =
-        !picked || next.every((l) => modelMatchesLanguage(picked, l));
-      set({
-        languages: next,
-        ...(stillFits ? {} : { modelId: null }),
-      });
-    },
-  });
-  useEffect(() => {
-    const id = setTimeout(
-      () => picker.inputRef.current?.focus({ preventScroll: true }),
-      50,
-    );
-    return () => clearTimeout(id);
-  }, []);
+    script,
+    modelId,
+    downloadId,
+    speak,
+    detection,
+    preview,
+    set,
+  } = useOnboardingStore();
+  const [sheet, setSheet] = useState<"languages" | "model" | null>(
+    initialSheet,
+  );
 
-  const ui = i18n.language;
-  const chinese = languages.filter(isChinese);
-  const weak = languages.filter(isWeakLanguage);
-
-  const hint = !languages.length
-    ? t("onboarding.welcome.hint.pickOne")
-    : weak.length
-      ? t("onboarding.welcome.hint.weak", {
-          count: weak.length,
-          languages: languageList(weak, ui),
-        })
-      : "";
-
-  // What the menus are in right now (a preview never writes the setting).
-  const uiLanguage = getSupportedLanguage(ui) || "en";
+  // Sync Kalima's UI language when the user picks a new interface language from the globe menu,
+  // AND make it their main (first) spoken language.
   const changeUiLanguage = (code: string) => {
+    const base = code.split("-")[0];
     i18n.changeLanguage(code);
+    const nextLangs = [base, ...languages.filter((l) => l !== base)];
+    set({ languages: nextLangs });
     if (!preview) updateSetting("app_language", code);
   };
+
+  // When main spoken language changes in the sheet, follow it if Kalima has that locale.
+  const updateLanguages = (next: string[]) => {
+    set({ languages: next });
+    const main = next[0];
+    if (main) {
+      const match = SUPPORTED_LANGUAGES.find(
+        (l) => l.code === main || l.code.split("-")[0] === main,
+      );
+      if (match && match.code !== i18n.language) {
+        i18n.changeLanguage(match.code);
+        if (!preview) updateSetting("app_language", match.code);
+      }
+    }
+  };
+
+  const selectedModel =
+    models.offered.find((m) => m.id === modelId) ??
+    models.picks[0]?.model ??
+    models.offered[0];
+  const selectedInfo = selectedModel && models.infoFor(selectedModel);
+  const dlState = selectedModel
+    ? models.downloadState(selectedModel)
+    : ({ state: "none" } as const);
+  const alreadyStarted =
+    Boolean(selectedModel && downloadId === selectedModel.id) &&
+    dlState.state !== "none" &&
+    dlState.state !== "failed";
+  const alreadyOnDisk = Boolean(selectedInfo?.is_downloaded);
+
+  // Untested languages warning for the selected model.
+  const untestedNames = useMemo(() => {
+    if (!selectedModel || !languages.length) return [];
+    return languages
+      .filter((c) => errorFor(selectedModel, c) == null)
+      .map((c) => languageName(c, i18n.language));
+  }, [selectedModel, languages, i18n.language]);
+
+  // Preview card cycle: plays once through the user's languages, then rests.
+  const { examples, restAt } = useMemo(
+    () => welcomeExamples(languages, script),
+    [languages, script],
+  );
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [elapsed, setElapsed] = useState(0);
+  const startRef = useRef<number>(performance.now());
+
+  useEffect(() => {
+    startRef.current = performance.now();
+    setElapsed(0);
+    if (reducedMotion) return;
+    const totalMs = PERIOD_MS * examples.length;
+    let raf = 0;
+    const tick = () => {
+      const now = performance.now() - startRef.current;
+      if (now >= totalMs) {
+        setElapsed(totalMs);
+        return;
+      }
+      setElapsed(now);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [examples, reducedMotion]);
+
+  const totalRound = PERIOD_MS * examples.length;
+  const finished = reducedMotion || elapsed >= totalRound;
+  const idx = finished
+    ? restAt
+    : Math.min(examples.length - 1, Math.floor(elapsed / PERIOD_MS));
+  const localT = finished ? PASTE_MS + LAND_MS : elapsed % PERIOD_MS;
+  const sample = examples[idx] ?? examples[0];
+
+  const barPhase: KalimaBarPhase = finished
+    ? "hidden"
+    : localT < PRESS_MS
+      ? "hidden"
+      : localT < RELEASE_MS
+        ? "talk"
+        : localT < PASTE_MS
+          ? "work"
+          : "hidden";
+
+  const visibleText = useMemo(() => {
+    if (finished || localT >= PASTE_MS + LAND_MS) return sample.text;
+    if (localT < PASTE_MS) return "";
+    const chunks = chunksOf(sample.text);
+    const p = Math.min(1, (localT - PASTE_MS) / LAND_MS);
+    return chunks.slice(0, Math.max(1, Math.ceil(chunks.length * p))).join("");
+  }, [finished, localT, sample.text]);
+
+  const noteLift =
+    !finished && localT >= PASTE_MS && localT < PASTE_MS + LAND_MS;
+  const shownLangs = languages.slice(0, SHOWN_LANGUAGES);
+  const extraLangs = Math.max(0, languages.length - shownLangs.length);
+  const sizeLabel = selectedInfo?.size_mb
+    ? formatSize(selectedInfo.size_mb, i18n.language)
+    : "";
+
+  const canContinue = languages.length > 0 && Boolean(selectedModel);
 
   return (
     <OnboardingShell
       progress={progress}
-      pill={<AppLanguageMenu value={uiLanguage} onChange={changeUiLanguage} />}
-      hint={hint}
-      hintTone={weak.length ? "warning" : "quiet"}
+      pill={
+        <AppLanguageMenu value={i18n.language} onChange={changeUiLanguage} />
+      }
+      hint={
+        !languages.length
+          ? t("onboarding.welcome.pickOneHint")
+          : alreadyOnDisk
+            ? ""
+            : t("onboarding.welcome.downloadHint")
+      }
       primary={
-        <Button
-          variant="primary"
-          size="lg"
-          disabled={!languages.length}
-          onClick={onContinue}
+        <PrimaryButton
+          disabled={!canContinue}
+          icon={
+            !alreadyStarted && !alreadyOnDisk ? (
+              <Glyph d={G.download} size={15} />
+            ) : undefined
+          }
+          arrow={alreadyStarted || alreadyOnDisk}
+          onClick={() => selectedModel && onStart(selectedModel.id)}
         >
-          {t("onboarding.shell.continue")}
-        </Button>
+          {alreadyStarted || alreadyOnDisk
+            ? t("onboarding.shell.continue")
+            : sizeLabel
+              ? t("onboarding.welcome.downloadSize", { size: sizeLabel })
+              : t("onboarding.shell.continue")}
+        </PrimaryButton>
+      }
+      overlay={
+        sheet === "languages" ? (
+          <LanguagesSheet
+            languages={languages}
+            speak={speak}
+            onChangeLanguages={updateLanguages}
+            onChangeSpeak={(code, next) =>
+              set({ speak: { ...speak, [code]: next } })
+            }
+            onClose={() => setSheet(null)}
+          />
+        ) : sheet === "model" ? (
+          <ModelSheet
+            languages={languages}
+            models={models}
+            selectedId={selectedModel?.id ?? null}
+            detection={detection}
+            onSelectModel={(id) => set({ modelId: id })}
+            onChangeDetection={(mode) => set({ detection: mode })}
+            onClose={() => setSheet(null)}
+          />
+        ) : null
       }
     >
-      <div className="flex h-full min-h-0 flex-col items-center px-gutter pt-[6px] pb-[4px] text-center">
-        <HandyTextLogo width={132} className="mb-[12px] block" />
-        <ScreenHeader
-          title={t("onboarding.welcome.title")}
-          sub={t("onboarding.welcome.subtitle")}
-        />
+      <div className="welcome">
+        <div className="welcome-heading">
+          <h1 className="display">{t("onboarding.welcome.boardTitle")}</h1>
+        </div>
 
-        <div className="mt-lead flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-panel border-[1.5px] border-line-strong bg-background">
-          <LanguageSearchField
-            picker={picker}
-            className="border-b border-line"
-            inputClassName="min-w-[120px] text-body"
-          />
+        <div
+          className="welcome-preview"
+          aria-label={t("onboarding.welcome.previewLabel")}
+        >
           <div
-            role="group"
-            aria-label={t("onboarding.welcome.languagesLabel")}
-            className="grid min-h-0 flex-1 grid-cols-3 content-start gap-[2px] overflow-y-auto p-[6px] pb-[14px] text-start [mask-image:linear-gradient(to_bottom,black_calc(100%-40px),transparent_calc(100%-6px))]"
+            className="folded-note"
+            style={{
+              transform: noteLift ? "translateY(-4px)" : "translateY(0)",
+              transition: "transform 220ms var(--ease-move)",
+            }}
           >
-            <LanguageOptions
-              picker={picker}
-              noMatch={t("onboarding.welcome.noMatch", {
-                query: picker.query,
-              })}
-              emptyClassName="p-[24px]"
+            <div className="preview-app">
+              <img src={sample.icon} alt="" aria-hidden="true" />
+              <span>{sample.app}</span>
+            </div>
+            <div
+              className="preview-text"
+              dir={sample.rtl ? "rtl" : "ltr"}
+              lang={sample.lang}
+            >
+              {visibleText}
+              <span className="caret" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="preview-dock" aria-hidden="true">
+            <KalimaBar
+              phase={barPhase}
+              stay
+              still={reducedMotion}
+              level={(ms) => voiceLevel(ms)}
             />
           </div>
         </div>
 
-        {chinese.length > 0 && (
-          <div className="w-full animate-rise pt-[12px] text-start">
-            <p className="mt-0 mb-[8px] text-small font-semibold text-text">
-              {t("onboarding.welcome.chinese.question", {
-                languages: languageList(chinese, ui),
-              })}
-            </p>
-            <div
-              role="radiogroup"
-              aria-label={t("onboarding.welcome.chinese.label")}
-              className="flex flex-wrap gap-[8px]"
-            >
-              {CHINESE_SCRIPTS.map((s) => {
-                const picked = script === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={picked}
-                    onClick={() => set({ script: s.id })}
-                    className={`inline-flex h-[34px] cursor-pointer items-center gap-[8px] rounded-control border-[1.5px] bg-background ps-[10px] pe-[14px] text-small font-semibold text-text ${
-                      picked
-                        ? "border-plum-pick"
-                        : "border-line-strong hover:border-ink-3"
-                    }`}
-                  >
-                    <Radio checked={picked} />
-                    <span>
-                      <span lang={s.lang} className="font-cjk-subset">
-                        {s.native}
-                      </span>{" "}
-                      {t(`onboarding.welcome.chinese.${s.id}`)}
+        <div
+          className="setup-summary"
+          aria-label={t("onboarding.welcome.summaryLabel")}
+        >
+          <div className="sum-row">
+            <span className="sum-ic" aria-hidden="true">
+              <Glyph d={G.globe} size={15} />
+            </span>
+            <span className="sum-k">
+              {t("onboarding.sheets.languages.title")}
+              {languages.length > 0 && (
+                <span className="sub">
+                  {t("onboarding.welcome.mainLang", {
+                    name: getLanguage(languages[0]).native,
+                  })}
+                </span>
+              )}
+            </span>
+            <span className="sum-v">
+              {shownLangs.length === 0 ? (
+                <span className="sum-more">
+                  {t("onboarding.welcome.noneYet")}
+                </span>
+              ) : (
+                <>
+                  {shownLangs.map((code) => (
+                    <bdi key={code} lang={code} className="sum-li">
+                      {getLanguage(code).native}
+                    </bdi>
+                  ))}
+                  {extraLangs > 0 && (
+                    <span className="sum-more">
+                      {t("onboarding.welcome.moreCount", { count: extraLangs })}
                     </span>
-                  </button>
-                );
+                  )}
+                </>
+              )}
+            </span>
+            <button
+              type="button"
+              className="text-action row-action"
+              onClick={() => setSheet("languages")}
+            >
+              {t("onboarding.welcome.edit")}
+            </button>
+          </div>
+
+          <div className="sum-row">
+            <span className="sum-ic" aria-hidden="true">
+              <Glyph d={G.wave} size={15} />
+            </span>
+            <span className="sum-k">
+              {t("onboarding.sheets.model.title")}
+              <span className="sub">
+                {selectedModel
+                  ? [selectedModel.name, sizeLabel].filter(Boolean).join(" · ")
+                  : ""}
+              </span>
+            </span>
+            <button
+              type="button"
+              className="text-action row-action"
+              onClick={() => setSheet("model")}
+            >
+              {t("onboarding.welcome.change")}
+            </button>
+          </div>
+
+          {untestedNames.length > 0 && (
+            <div className="sum-note sub">
+              {t("onboarding.welcome.untestedNote", {
+                langs: untestedNames.join(", "),
               })}
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </OnboardingShell>
   );

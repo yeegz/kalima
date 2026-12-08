@@ -1,0 +1,7 @@
+{
+  "overlay": {
+    "rest": {
+      "label": "Tieni premuto {{keys}} per dettare"
+    }
+  }
+}

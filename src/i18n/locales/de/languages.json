@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Sprachen, die du sprichst",
+      "detail": "Kalima wählt für jede ein Modell.",
+      "change": "Ändern",
+      "howYouSpeak": "So sprichst du {{language}}",
+      "howDetail": "Dialekt, Akzent und Schreibweise.",
+      "any": "Jeder Akzent",
+      "dialect": "Dialekt",
+      "accent": "Akzent",
+      "writeIn": "Schreiben in",
+      "standard": "Standard",
+      "modernStandard": "Hocharabisch",
+      "anyRegion": "Beliebig",
+      "usualScript": "Üblich",
+      "more_one": "{{count}} weitere",
+      "more_other": "{{count}} weitere"
+    },
+    "learn": {
+      "title": "Aus meinen Korrekturen lernen",
+      "detail": "Wörter, die du korrigierst, kommen ins Wörterbuch und werden beim nächsten Mal richtig erkannt."
+    },
+    "detection": {
+      "title": "Spracherkennung",
+      "automatic": "Automatisch",
+      "manual": "Manuell",
+      "automaticDetail": "Pro Aufnahme eine Sprache erkennen und ihr zugewiesenes Modell verwenden.",
+      "manualDetail": "Wähle die Sprache vor der Aufnahme.",
+      "detectorTitle": "Spracherkenner",
+      "detectorDetail": "Lade ihn herunter, um das Modell für deine gesprochene Sprache zu wählen."
+    },
+    "dictation": {
+      "title": "Diktiersprache"
+    },
+    "translate": {
+      "title": "Ins Englische übersetzen",
+      "detail": "Sprich eine beliebige Sprache, erhalte englischen Text."
+    },
+    "sheet": {
+      "title": "Sprachen, die du sprichst",
+      "close": "Schließen",
+      "search_one": "{{n}} Sprache durchsuchen",
+      "search_other": "{{n}} Sprachen durchsuchen",
+      "searchAll": "Alle Sprachen durchsuchen",
+      "keyboards": "Auf deinen Tastaturen",
+      "all": "Alle Sprachen",
+      "chosen_one": "{{count}} gewählt",
+      "chosen_other": "{{count}} gewählt",
+      "done": "Fertig",
+      "noMatch": "Keine passenden Sprachen.",
+      "more": "Weitere Sprachen anzeigen"
+    },
+    "status": {
+      "needsDownload": "{{model}} · Download nötig",
+      "downloading": "{{model}} · lädt {{pct}} %",
+      "paused": "{{model}} · pausiert {{pct}} %",
+      "omnilingual": "Omnilingual · auf dem Mac noch nicht bewertet",
+      "noModel": "Noch kein Modell",
+      "closest": "Noch kein Modell · am nächsten: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Die Spracheinstellung konnte nicht gespeichert werden"
+    }
+  }
+}

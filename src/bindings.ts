@@ -336,6 +336,17 @@ async setPostProcessSelectedPrompt(id: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * The pill's writing style: a prompt id, or `None` for "Just my words".
+ */
+async setWritingStyle(id: string | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_writing_style", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async updateCustomWords(words: string[]) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_custom_words", { words }) };
@@ -438,6 +449,21 @@ async changeAppLanguageSetting(language: string) : Promise<Result<null, string>>
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+async changeKalimaSetting(key: string, value: KalimaSettingValue) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_kalima_setting", { key, value }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Clicking the resting handle starts a hands-free take; clicking the bar
+ * again ends it.
+ */
+async toggleDictationFromBar() : Promise<void> {
+    await TAURI_INVOKE("toggle_dictation_from_bar");
 },
 async changeUpdateChecksSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
@@ -562,6 +588,14 @@ async triggerUpdateCheck() : Promise<Result<null, string>> {
 async showMainWindowCommand() : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("show_main_window_command") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setMainWindowMode(mode: MainWindowMode) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_main_window_mode", { mode }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -953,6 +987,27 @@ async unloadModelManually() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Practice's Hold to talk button: the transcribe shortcut, held with the
+ * pointer instead of the keys (press starts, release stops).
+ */
+async practiceHold(pressed: boolean) : Promise<void> {
+    await TAURI_INVOKE("practice_hold", { pressed });
+},
+/**
+ * Send mic levels to the main window as well, while `on`.
+ */
+async watchMicLevels(on: boolean) : Promise<void> {
+    await TAURI_INVOKE("watch_mic_levels", { on });
+},
+/**
+ * The pill grows its window for the style menu and back: the overlay asks for
+ * its own size, kept on the same edge of the screen. Bounded so a bad request
+ * can't cover the screen.
+ */
+async resizeRecordingOverlay(width: number, height: number) : Promise<void> {
+    await TAURI_INVOKE("resize_recording_overlay", { width, height });
+},
 async getHistoryEntries(cursor: number | null, limit: number | null) : Promise<Result<PaginatedHistory, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_history_entries", { cursor, limit }) };
@@ -1057,6 +1112,240 @@ async dismissNotice(source: NoticeSource, code: NoticeCode) : Promise<void> {
  */
 async dismissOverlayNotice() : Promise<void> {
     await TAURI_INVOKE("dismiss_overlay_notice");
+},
+/**
+ * Gives `language` its own model, or (`None`) returns it to the default.
+ */
+async setLanguageModel(language: string, modelId: string | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_language_model", { language, modelId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * "Use for all my languages": the model becomes every spoken language's
+ * model that it can hear. Returns those languages.
+ */
+async setModelForAllLanguages(modelId: string) : Promise<Result<string[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_model_for_all_languages", { modelId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * How `language` is spoken; `None` (or nothing chosen) is "Any accent".
+ * A Chinese variety also sets the Chinese script it means.
+ */
+async setLanguageVariety(language: string, variety: LanguageVariety | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_language_variety", { language, variety }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeLearnFromFixesSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_learn_from_fixes_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Learns only the pair explicitly submitted in a Kalima transcript.
+ */
+async learnDictationCorrection(heard: string, written: string) : Promise<Result<boolean, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("learn_dictation_correction", { heard, written }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The languages of the keyboards turned on in macOS (app codes, menu
+ * order); elsewhere, the OS's preferred languages.
+ */
+async getKeyboardLanguages() : Promise<Result<string[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_keyboard_languages") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The style picked for each kind of app.
+ */
+async setCategoryStyles(styles: CategoryStyles) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_category_styles", { styles }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The apps with their own style ("For each app"), in the order shown.
+ */
+async setAppStyles(apps: AppStyle[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_app_styles", { apps }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The apps open now, for "Add an app".
+ */
+async listRunningApps() : Promise<AppChoice[]> {
+    return await TAURI_INVOKE("list_running_apps");
+},
+/**
+ * The app at a path picked in the file dialog (an `.app` bundle).
+ */
+async appFromPath(path: string) : Promise<Result<AppChoice, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("app_from_path", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The kind of app this is (Mail is Email, Slack is Work messages…).
+ */
+async getAppCategory(bundleId: string, name: string) : Promise<StyleCategory> {
+    return await TAURI_INVOKE("get_app_category", { bundleId, name });
+},
+/**
+ * A 64 px PNG of an app's icon, when the app is on this Mac.
+ */
+async getAppIconPng(bundleId: string) : Promise<number[] | null> {
+    return await TAURI_INVOKE("get_app_icon_png", { bundleId });
+},
+/**
+ * Replaces the word list ("Kalima hears → It writes").
+ */
+async setDictionaryWords(words: DictionaryWord[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_dictionary_words", { words }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Replaces the snippet list ("When I say → It writes").
+ */
+async setDictionarySnippets(snippets: DictionarySnippet[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_dictionary_snippets", { snippets }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Adds the words or snippets in a .txt or .csv file; returns how many were
+ * new or changed.
+ */
+async importDictionaryFile(path: string, kind: DictionaryImportKind) : Promise<Result<number, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("import_dictionary_file", { path, kind }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The filler words removed when "Remove filler words" is on.
+ */
+async changeCustomFillerWordsSetting(words: string[] | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_custom_filler_words_setting", { words }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The week line beside Home's title: this week's words, talking time, pace
+ * and time saved, per day and against last week. `None` when "Count words
+ * for Home" is off.
+ */
+async getWeekStats() : Promise<Result<WeekStats | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_week_stats") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Paste an entry's text into the app you were in before Kalima: Kalima steps
+ * aside first. If it can't paste, the text is left on the clipboard and the
+ * pill says so.
+ */
+async pasteAgain(id: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("paste_again", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * How many entries "Delete all history" would remove, for its confirm line.
+ */
+async countHistoryEntries() : Promise<Result<number, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("count_history_entries") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Privacy › Delete everything: every entry, its recording, and the week's
+ * word counts. Returns how many entries went.
+ */
+async deleteAllHistory() : Promise<Result<number, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_all_history") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * "Use what I said": show and paste the words as said instead of the tidied
+ * text (or back again).
+ */
+async setHistoryUseSaid(id: number, useSaid: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_history_use_said", { id, useSaid }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Privacy › Count words for Home.
+ */
+async changeCountWordsForHomeSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_count_words_for_home_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -1087,6 +1376,14 @@ transcriptionJob: "transcription-job"
 
 /** user-defined types **/
 
+/**
+ * An app the user can give its own style.
+ */
+export type AppChoice = { bundle_id: string; name: string; 
+/**
+ * The kind of app it is, which decides its style until it gets its own.
+ */
+category: StyleCategory }
 /**
  * The container-level `serde(default)` (backed by the `Default` impl below)
  * guarantees every field — including ones added in the future — falls back to
@@ -1132,7 +1429,17 @@ selected_channel?: number | null; clamshell_microphone?: string | null; selected
  * Every language the person dictates in (codes, e.g. ["en", "zh"]),
  * picked during onboarding. Empty until then.
  */
-spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
+spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; 
+/**
+ * The pill's writing style: a prompt id, or `None` for "Just my words".
+ * Every take uses it, whichever shortcut started it.
+ */
+writing_style?: string | null; 
+/**
+ * Kalima's styles (Email, Message, Notes) were added once; a style the
+ * user deletes stays deleted.
+ */
+kalima_styles_seeded?: boolean; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
 /**
  * Experimental, macOS only: move a Bluetooth headset (AirPods) to this
  * Mac while recording, so its microphone does not return silence while
@@ -1176,7 +1483,76 @@ language_detection_window_secs?: number;
  * not gated on this — that follows model capability. Migrated from the old
  * `overlay_position` (position `none` → style `None`).
  */
-overlay_style?: OverlayStyle }
+overlay_style?: OverlayStyle; 
+/**
+ * Per-language speech model overrides, keyed by language code.
+ */
+language_models?: Partial<{ [key in string]: string }>; 
+/**
+ * The dialect, accent and script chosen for each spoken language.
+ */
+language_varieties?: Partial<{ [key in string]: LanguageVariety }>; 
+/**
+ * Whether explicit transcript corrections add words to the Dictionary.
+ */
+learn_from_fixes?: boolean; 
+/**
+ * Keep daily word and talking-time totals for Home.
+ */
+count_words_for_home?: boolean; 
+/**
+ * Bar: keep the pill on screen after you finish talking.
+ */
+overlay_keep_on_screen?: boolean; 
+/**
+ * Bar: the destination app and style chips beside the pill.
+ */
+overlay_show_chips?: boolean; 
+/**
+ * Pasting: the text goes to the app that was in front when you started.
+ */
+paste_where_started?: boolean; 
+/**
+ * App: main window text size.
+ */
+text_size?: TextSize; 
+/**
+ * App: Kalima's language follows the first language you speak.
+ */
+app_language_follows_main?: boolean; 
+/**
+ * The style picked for each kind of app (Styles page).
+ */
+category_styles?: CategoryStyles; 
+/**
+ * Apps with their own style ("For each app"), overriding their kind's.
+ */
+app_styles?: AppStyle[]; 
+/**
+ * Dictionary words: what Kalima hears → what it writes. `custom_words`
+ * mirrors the written side as the model's vocabulary hint.
+ */
+dictionary_words?: DictionaryWord[]; 
+/**
+ * Dictionary snippets: when I say → it writes.
+ */
+dictionary_snippets?: DictionarySnippet[]; 
+/**
+ * `custom_words` became dictionary words, once.
+ */
+kalima_dictionary_migrated?: boolean }
+/**
+ * An app with its own style ("For each app").
+ */
+export type AppStyle = { 
+/**
+ * The app's bundle id (e.g. `com.apple.mail`).
+ */
+bundle_id: string; 
+/**
+ * Its name as the Mac shows it.
+ */
+name: string; style: KalimaStyle }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AutoUnavailableReason = 
@@ -1194,6 +1570,10 @@ export type AutoUnavailableReason =
 { kind: "no_match" }
 export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDeviceOption[] }
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
+/**
+ * The style picked for each kind of app.
+ */
+export type CategoryStyles = { personal: KalimaStyle; work: KalimaStyle; email: KalimaStyle; other: KalimaStyle }
 /**
  * Script applied to Mandarin and Cantonese output. Traditional carries its region
  * (Taiwan vs Hong Kong forms, e.g. 裡/裏) rather than guessing it.
@@ -1213,6 +1593,39 @@ export type ChineseScript =
 "traditional_hk"
 export type ClipboardHandling = "dont_modify" | "copy_to_clipboard"
 export type CustomSounds = { start: boolean; stop: boolean }
+export type DayWords = { 
+/**
+ * Local date, `YYYY-MM-DD`.
+ */
+date: string; words: number }
+/**
+ * Which list an imported file fills.
+ */
+export type DictionaryImportKind = "words" | "snippets"
+/**
+ * A short phrase that becomes a longer text.
+ */
+export type DictionarySnippet = { 
+/**
+ * When I say…
+ */
+said: string; 
+/**
+ * …it writes (may span lines).
+ */
+written: string }
+/**
+ * A word Kalima should always spell right.
+ */
+export type DictionaryWord = { 
+/**
+ * What Kalima hears (often the same as `written`).
+ */
+heard: string; 
+/**
+ * What it writes.
+ */
+written: string }
 export type GpuDeviceOption = { id: string; name: string; total_vram_mb: number }
 export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean; 
 /**
@@ -1227,8 +1640,56 @@ language: string | null;
 /**
  * How that language was chosen; `None` before it was recorded.
  */
-language_source: LanguageSource | null }
-export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
+language_source: LanguageSource | null; 
+/**
+ * How long the recording is.
+ */
+duration_ms: number | null; 
+/**
+ * The entry's contribution to the daily word totals, when counting was on.
+ */
+word_count: number | null; 
+/**
+ * The app the words went to.
+ */
+app_name: string | null; 
+/**
+ * That app's bundle id (or path), to draw its icon by.
+ */
+app_id: string | null; 
+/**
+ * The model that heard it, by id and by name.
+ */
+model_id: string | null; model_name: string | null; 
+/**
+ * From releasing the keys to the text being ready.
+ */
+processing_ms: number | null; 
+/**
+ * The style it was tidied in, if it was.
+ */
+style_name: string | null; 
+/**
+ * Who tidied it (a provider's name), if anyone did.
+ */
+tidied_by: string | null; 
+/**
+ * Whether the text went to a cloud provider for tidy-up.
+ */
+sent_to_cloud: boolean | null; 
+/**
+ * Show and paste what was said instead of the tidied text.
+ */
+use_said: boolean; 
+/**
+ * Words heard before the Dictionary ran, when it changed the transcript.
+ */
+raw_transcription_text: string | null }
+export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number } | 
+/**
+ * Every entry and recording was deleted.
+ */
+{ action: "cleared" }
 /**
  * Result of changing keyboard implementation
  */
@@ -1237,6 +1698,14 @@ export type ImplementationChangeResult = { success: boolean;
  * List of binding IDs that were reset to defaults due to incompatibility
  */
 reset_bindings: string[] }
+/**
+ * A switch or a choice.
+ */
+export type KalimaSettingValue = boolean | string
+/**
+ * One of the twelve built-in styles.
+ */
+export type KalimaStyle = "personal_formal" | "personal_casual" | "personal_very_casual" | "work_formal" | "work_casual" | "work_just_my_words" | "email_formal" | "email_friendly" | "email_short" | "other_clean" | "other_list" | "other_just_my_words"
 export type KeyboardDiagnosticReport = { secure_input_enabled: boolean; culprit_pid: number | null; culprit_name: string | null; 
 /**
  * Counts only — key identity is deliberately never captured.
@@ -1307,7 +1776,19 @@ export type LanguageStatus =
  * Auto can't work here; `language` is used instead.
  */
 { kind: "auto_unavailable"; language: string; reason: AutoUnavailableReason }
+/**
+ * How someone speaks one language: dialect (a registry code such as `arz`),
+ * accent (a region such as `EG`) and script (`Hans`, `Hant`, `Cyrl`…).
+ * `None` everywhere is "Any accent".
+ */
+export type LanguageVariety = { dialect?: string | null; region?: string | null; script?: string | null }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
+/**
+ * Which window the frontend is showing: onboarding (fixed 720 × 620 with the
+ * system title bar) or the main window (980 × 680, resizable, title hidden so
+ * the traffic lights sit over the sidebar).
+ */
+export type MainWindowMode = "onboarding" | "app"
 export type ModelInfo = { id: string; name: string; description: string; filename: string; source: ModelSource; size_mb: number; is_downloaded: boolean; is_downloading: boolean; partial_size: number; accuracy_score: number; speed_score: number; supports_translation: boolean; is_recommended: boolean; supported_languages: string[]; supports_language_selection: boolean; is_custom: boolean; supports_streaming: boolean; supports_language_detection: boolean }
 export type ModelLoadStatus = { is_loaded: boolean; current_model: string | null }
 /**
@@ -1368,7 +1849,12 @@ notices: Notice[];
  * `None` when a notice was cleared.
  */
 raised: Notice | null }
-export type OverlayPosition = "top" | "bottom"
+export type OverlayPosition = "top" | "bottom" | 
+/**
+ * Kalima: just below the text caret in the app you're dictating into,
+ * falling back to the bottom when the caret can't be found.
+ */
+"near_text"
 /**
  * Which recording overlay to display. `Minimal` and `Live` share one base
  * (the pill); `Live` grows into the panel that shows live transcription text.
@@ -1472,7 +1958,11 @@ export type ShortcutActivation =
  */
 "hold_or_toggle"
 export type ShortcutBinding = { id: string; name: string; description: string; default_binding: string; current_binding: string }
-export type SoundTheme = "marimba" | "pop" | "custom"
+export type SoundTheme = "marimba" | "pop" | 
+/**
+ * Kalima's "Click": two short, dry ticks.
+ */
+"click" | "custom"
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.
  */
@@ -1505,6 +1995,14 @@ export type StreamTextEvent = { committed: string; tentative: string }
  * Semantic kind of "working" phase, used to localize the spinner label.
  */
 export type StreamWorkKind = "transcribing" | "polishing"
+/**
+ * A kind of app, as the Styles page groups them.
+ */
+export type StyleCategory = "personal" | "work" | "email" | "other"
+/**
+ * Main window text size (Settings › App › Text size).
+ */
+export type TextSize = "default" | "large" | "larger"
 /**
  * UI appearance mode. `System` follows the OS `prefers-color-scheme`; `Light`
  * and `Dark` force one of the two palettes Handy already ships.
@@ -1554,6 +2052,27 @@ export type TranscriptionOutcome =
 "failed"
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 export type VadBackend = "silero" | "earshot"
+/**
+ * The last seven days, today included.
+ */
+export type WeekStats = { words: number; talk_seconds: number; 
+/**
+ * The seven days before these.
+ */
+last_week_words: number; 
+/**
+ * Oldest first; the last one is today.
+ */
+days: DayWords[]; 
+/**
+ * Words a minute of talking; `None` with too little talking to say.
+ */
+pace_wpm: number | null; 
+/**
+ * Minutes typing these words at [`TYPING_WPM`] would have taken, less
+ * the time spent saying them.
+ */
+saved_minutes: number }
 export type WindowsMicrophonePermissionStatus = { supported: boolean; overall_access: PermissionAccess; device_access: PermissionAccess; app_access: PermissionAccess; desktop_app_access: PermissionAccess }
 
 /** tauri-specta globals **/

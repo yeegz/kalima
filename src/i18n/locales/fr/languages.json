@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Langues que vous parlez",
+      "detail": "Kalima choisit un modèle pour chacune.",
+      "change": "Modifier",
+      "howYouSpeak": "Votre façon de parler {{language}}",
+      "howDetail": "Dialecte, accent et façon d’écrire.",
+      "any": "Tout accent",
+      "dialect": "Dialecte",
+      "accent": "Accent",
+      "writeIn": "Écrire en",
+      "standard": "Standard",
+      "modernStandard": "Standard moderne",
+      "anyRegion": "Tous",
+      "usualScript": "Habituel",
+      "more_one": "{{count}} de plus",
+      "more_other": "{{count}} de plus"
+    },
+    "learn": {
+      "title": "Apprendre de mes corrections",
+      "detail": "Les mots que vous corrigez vont dans le Dictionnaire et sont bien entendus la fois suivante."
+    },
+    "detection": {
+      "title": "Détection de la langue",
+      "automatic": "Automatique",
+      "manual": "Manuel",
+      "automaticDetail": "Détecter une langue par enregistrement et utiliser son modèle attribué.",
+      "manualDetail": "Choisissez la langue avant d’enregistrer.",
+      "detectorTitle": "Détecteur de langue",
+      "detectorDetail": "Téléchargez-le pour choisir le modèle adapté à la langue que vous parlez."
+    },
+    "dictation": {
+      "title": "Langue de dictée"
+    },
+    "translate": {
+      "title": "Traduire en anglais",
+      "detail": "Parlez n’importe quelle langue, obtenez du texte en anglais."
+    },
+    "sheet": {
+      "title": "Langues que vous parlez",
+      "close": "Fermer",
+      "search_one": "Rechercher parmi {{n}} langue",
+      "search_other": "Rechercher parmi {{n}} langues",
+      "searchAll": "Rechercher dans toutes les langues",
+      "keyboards": "Sur vos claviers",
+      "all": "Toutes les langues",
+      "chosen_one": "{{count}} choisie",
+      "chosen_other": "{{count}} choisies",
+      "done": "OK",
+      "noMatch": "Aucune langue ne correspond.",
+      "more": "Afficher plus de langues"
+    },
+    "status": {
+      "needsDownload": "{{model}} · à télécharger",
+      "downloading": "{{model}} · téléchargement {{pct}} %",
+      "paused": "{{model}} · en pause {{pct}} %",
+      "omnilingual": "Omnilingual · pas encore noté sur Mac",
+      "noModel": "Pas encore de modèle",
+      "closest": "Pas encore de modèle · le plus proche : {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Impossible d’enregistrer le réglage de langue"
+    }
+  }
+}

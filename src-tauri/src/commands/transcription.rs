@@ -57,3 +57,21 @@ pub fn unload_model_manually(
     transcription_manager.request_unload();
     Ok(())
 }
+
+/// Practice's Hold to talk button: the transcribe shortcut, held with the
+/// pointer instead of the keys (press starts, release stops).
+#[tauri::command]
+#[specta::specta]
+pub fn practice_hold(app: AppHandle, pressed: bool) {
+    use tauri::Manager;
+    match app.try_state::<crate::transcription_coordinator::TranscriptionCoordinator>() {
+        Some(coordinator) => coordinator.send_input(
+            "transcribe",
+            "Practice",
+            pressed,
+            crate::settings::ShortcutActivation::PushToTalk,
+            std::time::Duration::ZERO,
+        ),
+        None => log::warn!("TranscriptionCoordinator not initialized"),
+    }
+}

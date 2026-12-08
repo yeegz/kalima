@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Hủy",
+    "change": "Đổi",
+    "addShortcut": "Thêm phím tắt",
+    "pressKeys": "Nhấn các phím mới",
+    "noResults": "Không có kết quả. Hãy thử ít từ hơn.",
+    "open": "Mở",
+    "openLogs": "Mở nhật ký",
+    "debugNote": "Công cụ gỡ lỗi: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} giây",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Giữ để nói",
+        "detail": "Nói trong khi giữ. Thả ra là văn bản được dán."
+      },
+      "free": {
+        "name": "Rảnh tay",
+        "detail": "Nhấn một lần để bắt đầu và nhấn lại để dừng."
+      },
+      "last": {
+        "name": "Dán đoạn đọc chính tả gần nhất",
+        "detail": "Dùng khi văn bản rơi vào sai chỗ."
+      },
+      "swap": {
+        "name": "Đổi về đúng lời tôi nói",
+        "detail": "Thay văn bản đã chỉnh bằng chính xác lời bạn nói."
+      },
+      "lang": {
+        "name": "Chuyển ngôn ngữ",
+        "detail": "Lần lượt chuyển qua các ngôn ngữ đọc chính tả của bạn."
+      },
+      "tr": {
+        "name": "Dịch sang tiếng Anh"
+      },
+      "esc": {
+        "name": "Hủy",
+        "detail": "Bỏ bản ghi âm đang thực hiện."
+      },
+      "holdThreshold": {
+        "name": "Ngưỡng giữ",
+        "detail": "Chạm ngắn hơn mức này sẽ bắt đầu chế độ rảnh tay."
+      },
+      "mic": {
+        "name": "Micrô",
+        "detail": "Kalima quay lại micrô này khi AirPods ngắt kết nối."
+      },
+      "lid": {
+        "name": "Khi đóng nắp"
+      },
+      "ready": {
+        "name": "Giữ micrô sẵn sàng",
+        "detail": "Bắt đầu nhanh hơn, nhưng đèn micrô màu cam vẫn sáng."
+      },
+      "airpods": {
+        "name": "Chế độ AirPods",
+        "detail": "Tránh chế độ gọi chất lượng thấp khi bạn nói."
+      },
+      "mute": {
+        "name": "Giảm âm thanh khác khi tôi nói",
+        "detail": "Nhạc và video im lặng, rồi tiếp tục."
+      },
+      "buffer": {
+        "name": "Giữ thêm một chút ở cuối",
+        "detail": "Tránh việc từ cuối cùng của bạn bị cắt."
+      },
+      "bar": {
+        "name": "Hiện thanh",
+        "detail": "Viên thuốc nhỏ đang lắng nghe."
+      },
+      "pos": {
+        "name": "Vị trí"
+      },
+      "live": {
+        "name": "Hiện chữ khi tôi nói",
+        "detail": "Chỉ với các mô hình có thể phát trực tiếp, như Parakeet Unified."
+      },
+      "chips": {
+        "name": "Hiện ứng dụng và kiểu",
+        "detail": "Hai nhãn nhỏ cạnh thanh."
+      },
+      "handle": {
+        "name": "Giữ thanh trên màn hình",
+        "detail": "Tắt: thanh ẩn sau 2 giây khi bạn nói xong."
+      },
+      "sounds": {
+        "name": "Âm thanh bắt đầu và dừng",
+        "detail": "Để bạn biết nó đã nghe mà không cần nhìn."
+      },
+      "sound": {
+        "name": "Âm thanh"
+      },
+      "volume": {
+        "name": "Âm lượng"
+      },
+      "out": {
+        "name": "Phát qua"
+      },
+      "paste": {
+        "name": "Cách đưa văn bản vào",
+        "detail": "Gõ hoạt động trong các ứng dụng chặn dán."
+      },
+      "restore": {
+        "name": "Khôi phục bảng nhớ tạm của tôi",
+        "detail": "Những gì bạn đã sao chép trước đó vẫn được giữ."
+      },
+      "enter": {
+        "name": "Nhấn Return sau khi dán",
+        "detail": "Gửi tin nhắn trong các ứng dụng trò chuyện."
+      },
+      "space": {
+        "name": "Thêm dấu cách sau đó",
+        "detail": "Để câu tiếp theo không dính vào câu này."
+      },
+      "wait": {
+        "name": "Dán tại nơi tôi bắt đầu",
+        "detail": "Nếu bạn chuyển ứng dụng khi Kalima đang xử lý, văn bản vẫn vào ứng dụng đầu tiên."
+      },
+      "leaves": {
+        "name": "Những gì rời khỏi máy Mac này",
+        "detail": "Nhận dạng giọng nói và chỉnh sửa đều chạy tại đây. Điều này chỉ thay đổi nếu bạn chọn nhà cung cấp đám mây trong Kiểu."
+      },
+      "keepHistory": {
+        "name": "Giữ lịch sử"
+      },
+      "keepRecordings": {
+        "name": "Giữ bản ghi âm",
+        "detail": "Để có thể thử lại một lần đọc chính tả bị lỗi."
+      },
+      "stats": {
+        "name": "Đếm từ cho Trang chủ",
+        "detail": "Chỉ tổng số, lưu trên máy Mac này."
+      },
+      "deleteAll": {
+        "name": "Xóa tất cả",
+        "detail": "Lịch sử, bản ghi âm và số từ."
+      },
+      "uilang": {
+        "name": "Ngôn ngữ của Kalima",
+        "detail": "Menu theo ngôn ngữ đầu tiên bạn nói."
+      },
+      "appearance": {
+        "name": "Giao diện"
+      },
+      "textsize": {
+        "name": "Cỡ chữ"
+      },
+      "login": {
+        "name": "Mở khi đăng nhập"
+      },
+      "window": {
+        "name": "Mở cửa sổ này khi khởi động"
+      },
+      "menubar": {
+        "name": "Hiện trên thanh menu",
+        "detail": "Khi tắt, hãy mở lại Kalima từ Dock, Ứng dụng hoặc Spotlight.",
+        "detailTray": "Khi tắt, đóng cửa sổ sẽ thoát Kalima."
+      },
+      "tray": {
+        "name": "Hiện trong khay hệ thống"
+      },
+      "updates": {
+        "name": "Kiểm tra bản cập nhật",
+        "detail": "Mỗi ngày một lần. Hỏi trước khi cài."
+      },
+      "accel": {
+        "name": "Tăng tốc"
+      },
+      "vad": {
+        "name": "Bỏ qua khoảng lặng",
+        "detail": "Nhanh hơn, và tránh từ bịa ra trong lúc ngắt."
+      },
+      "chunks": {
+        "name": "Bản ghi dài theo từng phần",
+        "detail": "Sau 30 giây, Kalima bắt đầu xử lý khi bạn đang nói."
+      },
+      "unload": {
+        "name": "Giải phóng bộ nhớ mô hình",
+        "detail": "Máy Mac lấy lại bộ nhớ; lần đọc chính tả tiếp theo lâu hơn một giây."
+      },
+      "exp": {
+        "name": "Tính năng thử nghiệm"
+      },
+      "data": {
+        "name": "Thư mục dữ liệu"
+      },
+      "logs": {
+        "name": "Nhật ký",
+        "detail": "Dùng cho báo cáo lỗi. Không có gì được gửi đi."
+      },
+      "version": {
+        "name": "Phiên bản"
+      },
+      "updatesNow": {
+        "name": "Cập nhật",
+        "detail": "Bạn đang dùng phiên bản mới nhất."
+      },
+      "licence": {
+        "name": "Giấy phép",
+        "detail": "Miễn phí và mã nguồn mở."
+      },
+      "builtOn": {
+        "name": "Xây dựng trên",
+        "detail": "Kalima là một bản fork của Handy. Dự án Handy không tạo ra hay chứng thực nó."
+      },
+      "source": {
+        "name": "Mã nguồn"
+      },
+      "help": {
+        "name": "Trợ giúp",
+        "detail": "Mở một biểu mẫu đã điền sẵn phiên bản macOS và Kalima của bạn."
+      }
+    },
+    "mic": {
+      "system": "Giống máy Mac"
+    },
+    "bar": {
+      "bottom": "Dưới",
+      "top": "Trên",
+      "near_text": "Gần văn bản"
+    },
+    "sound": {
+      "marimba": "Nhẹ nhàng",
+      "click": "Nhấp",
+      "pop": "Pop",
+      "custom": "Của riêng bạn",
+      "sameAsMac": "Giống máy Mac"
+    },
+    "paste": {
+      "paste": "Dán",
+      "type": "Gõ",
+      "copy": "Chỉ sao chép"
+    },
+    "privacy": {
+      "nothing": "Không gì cả",
+      "textTo": "Văn bản tới {{provider}}",
+      "last_one": "{{formatted}} gần nhất",
+      "last_other": "{{formatted}} gần nhất",
+      "retention": {
+        "days_3": "3 ngày",
+        "weeks_2": "14 ngày",
+        "months_3": "3 tháng",
+        "preserve_limit": "Bằng lịch sử",
+        "never": "Không giữ"
+      },
+      "deleteAll": "Xóa toàn bộ lịch sử",
+      "confirmLine_one": "Xóa {{formatted}} lần đọc chính tả và bản ghi âm của nó? Không thể hoàn tác.",
+      "confirmLine_other": "Xóa {{formatted}} lần đọc chính tả và các bản ghi âm của chúng? Không thể hoàn tác.",
+      "confirm": "Xóa tất cả"
+    },
+    "app": {
+      "main": "Ngôn ngữ chính",
+      "system": "Hệ thống",
+      "light": "Sáng",
+      "dark": "Tối",
+      "size": {
+        "default": "Mặc định",
+        "large": "Lớn",
+        "larger": "Lớn hơn"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Tự động (Metal)",
+      "autoVulkan": "Tự động (Vulkan)",
+      "cpu": "Chỉ bộ xử lý",
+      "unloadOptions": {
+        "never": "Không bao giờ",
+        "immediately": "Ngay sau mỗi lần đọc chính tả",
+        "min2": "Sau 2 phút",
+        "min5": "Sau 5 phút",
+        "min10": "Sau 10 phút",
+        "min15": "Sau 15 phút",
+        "hour1": "Sau 1 giờ",
+        "sec15": "Sau 15 giây"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Kiểm tra ngay",
+      "available": "Kalima {{version}} đã sẵn sàng để cài đặt.",
+      "checkFailed": "Không thể kiểm tra bản cập nhật. Hãy thử lại sau.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Xem mã nguồn",
+      "report": "Báo cáo sự cố"
+    }
+  }
+}

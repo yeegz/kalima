@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Zrušit",
+    "change": "Změnit",
+    "addShortcut": "Přidat zkratku",
+    "pressKeys": "Stiskněte nové klávesy",
+    "noResults": "Nic nenalezeno. Zkuste méně slov.",
+    "open": "Otevřít",
+    "openLogs": "Otevřít protokoly",
+    "debugNote": "Nástroje pro ladění: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} s",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Držet a mluvit",
+        "detail": "Mluvte, dokud držíte. Pusťte a text se vloží."
+      },
+      "free": {
+        "name": "Bez rukou",
+        "detail": "Stiskněte jednou pro start a znovu pro zastavení."
+      },
+      "last": {
+        "name": "Vložit poslední diktát",
+        "detail": "Když text skončil na špatném místě."
+      },
+      "swap": {
+        "name": "Vrátit k tomu, co jsem řekl",
+        "detail": "Nahradí upravený text vašimi přesnými slovy."
+      },
+      "lang": {
+        "name": "Přepnout jazyk",
+        "detail": "Prochází vaše jazyky diktování."
+      },
+      "tr": {
+        "name": "Přeložit do angličtiny"
+      },
+      "esc": {
+        "name": "Zrušit",
+        "detail": "Zahodí probíhající nahrávání."
+      },
+      "holdThreshold": {
+        "name": "Doba podržení",
+        "detail": "Kratší klepnutí místo toho spustí režim bez rukou."
+      },
+      "mic": {
+        "name": "Mikrofon",
+        "detail": "Kalima se k tomuto vrátí, když se odpojí AirPods."
+      },
+      "lid": {
+        "name": "Při zavřeném víku"
+      },
+      "ready": {
+        "name": "Mít mikrofon připravený",
+        "detail": "Startuje rychleji, ale oranžová kontrolka mikrofonu zůstane svítit."
+      },
+      "airpods": {
+        "name": "Režim AirPods",
+        "detail": "Při mluvení se vyhne režimu hovoru s nízkou kvalitou."
+      },
+      "mute": {
+        "name": "Ztišit ostatní zvuky, když mluvím",
+        "detail": "Hudba a videa ztichnou a pak pokračují."
+      },
+      "buffer": {
+        "name": "Nechat na konci trochu navíc",
+        "detail": "Zabrání useknutí posledního slova."
+      },
+      "bar": {
+        "name": "Zobrazit lištu",
+        "detail": "Malá pilulka, která poslouchá."
+      },
+      "pos": {
+        "name": "Kde je umístěna"
+      },
+      "live": {
+        "name": "Zobrazovat slova při mluvení",
+        "detail": "Jen s modely, které umí streamovat, jako Parakeet Unified."
+      },
+      "chips": {
+        "name": "Zobrazit aplikaci a styl",
+        "detail": "Dva malé štítky vedle lišty."
+      },
+      "handle": {
+        "name": "Nechat lištu na obrazovce",
+        "detail": "Vypnuto: schová se 2 sekundy po dokončení mluvení."
+      },
+      "sounds": {
+        "name": "Zvuky startu a konce",
+        "detail": "Abyste poznali, že vás slyšel, aniž byste se dívali."
+      },
+      "sound": {
+        "name": "Zvuk"
+      },
+      "volume": {
+        "name": "Hlasitost"
+      },
+      "out": {
+        "name": "Přehrávat přes"
+      },
+      "paste": {
+        "name": "Jak se text vkládá",
+        "detail": "Psaní funguje v aplikacích, které blokují vkládání."
+      },
+      "restore": {
+        "name": "Vrátit mou schránku",
+        "detail": "To, co jste dříve zkopírovali, zůstane zkopírováno."
+      },
+      "enter": {
+        "name": "Po vložení stisknout Return",
+        "detail": "Odešle zprávu v chatovacích aplikacích."
+      },
+      "space": {
+        "name": "Přidat za text mezeru",
+        "detail": "Aby se další věta nelepila na tuto."
+      },
+      "wait": {
+        "name": "Vložit tam, kde jsem začal",
+        "detail": "Když přepnete aplikaci, zatímco Kalima pracuje, text půjde stejně do první."
+      },
+      "leaves": {
+        "name": "Co opouští tento Mac",
+        "detail": "Rozpoznání řeči i úpravy běží tady. Změní se to, jen když ve Stylech zvolíte cloudovou službu."
+      },
+      "keepHistory": {
+        "name": "Uchovávat historii"
+      },
+      "keepRecordings": {
+        "name": "Uchovávat nahrávky",
+        "detail": "Aby šlo neúspěšný diktát zkusit znovu."
+      },
+      "stats": {
+        "name": "Počítat slova pro Domů",
+        "detail": "Jen součty, uložené v tomto Macu."
+      },
+      "deleteAll": {
+        "name": "Smazat vše",
+        "detail": "Historie, nahrávky a počty slov."
+      },
+      "uilang": {
+        "name": "Jazyk Kalimy",
+        "detail": "Nabídky se řídí prvním jazykem, kterým mluvíte."
+      },
+      "appearance": {
+        "name": "Vzhled"
+      },
+      "textsize": {
+        "name": "Velikost textu"
+      },
+      "login": {
+        "name": "Spustit při přihlášení"
+      },
+      "window": {
+        "name": "Otevřít toto okno při spuštění"
+      },
+      "menubar": {
+        "name": "Zobrazit v řádku nabídek",
+        "detail": "Když je vypnuto, otevřete Kalimu znovu z Docku, Aplikací nebo Spotlightu.",
+        "detailTray": "Když je vypnuto, zavřením okna se Kalima ukončí."
+      },
+      "tray": {
+        "name": "Zobrazit v systémové liště"
+      },
+      "updates": {
+        "name": "Hledat aktualizace",
+        "detail": "Jednou denně. Před instalací se zeptá."
+      },
+      "accel": {
+        "name": "Akcelerace"
+      },
+      "vad": {
+        "name": "Přeskakovat ticho",
+        "detail": "Rychlejší a bez vymyšlených slov v pauzách."
+      },
+      "chunks": {
+        "name": "Dlouhé nahrávky po částech",
+        "detail": "Po 30 sekundách začne Kalima pracovat, zatímco mluvíte."
+      },
+      "unload": {
+        "name": "Uvolnit paměť modelu",
+        "detail": "Mac dostane paměť zpět; další diktát potrvá o vteřinu déle."
+      },
+      "exp": {
+        "name": "Experimentální funkce"
+      },
+      "data": {
+        "name": "Složka s daty"
+      },
+      "logs": {
+        "name": "Protokoly",
+        "detail": "Pro hlášení chyb. Nic se neodesílá."
+      },
+      "version": {
+        "name": "Verze"
+      },
+      "updatesNow": {
+        "name": "Aktualizace",
+        "detail": "Máte nejnovější verzi."
+      },
+      "licence": {
+        "name": "Licence",
+        "detail": "Zdarma a s otevřeným kódem."
+      },
+      "builtOn": {
+        "name": "Postaveno na",
+        "detail": "Kalima je fork aplikace Handy. Projekt Handy ji nevytvořil ani neschválil."
+      },
+      "source": {
+        "name": "Zdrojový kód"
+      },
+      "help": {
+        "name": "Nápověda",
+        "detail": "Otevře formulář s vyplněnými verzemi macOS a Kalimy."
+      }
+    },
+    "mic": {
+      "system": "Jako Mac"
+    },
+    "bar": {
+      "bottom": "Dole",
+      "top": "Nahoře",
+      "near_text": "U textu"
+    },
+    "sound": {
+      "marimba": "Jemný",
+      "click": "Klik",
+      "pop": "Lupnutí",
+      "custom": "Vlastní",
+      "sameAsMac": "Jako Mac"
+    },
+    "paste": {
+      "paste": "Vložit",
+      "type": "Psát",
+      "copy": "Jen kopírovat"
+    },
+    "privacy": {
+      "nothing": "Nic",
+      "textTo": "Text do {{provider}}",
+      "last_one": "Posledních {{formatted}}",
+      "last_other": "Posledních {{formatted}}",
+      "retention": {
+        "days_3": "3 dny",
+        "weeks_2": "14 dní",
+        "months_3": "3 měsíce",
+        "preserve_limit": "Jak dlouho historie",
+        "never": "Neuchovávat"
+      },
+      "deleteAll": "Smazat celou historii",
+      "confirmLine_one": "Smazat diktát ({{formatted}}) a jeho nahrávku? Nelze to vrátit zpět.",
+      "confirmLine_other": "Smazat diktáty ({{formatted}}) a jejich nahrávky? Nelze to vrátit zpět.",
+      "confirm": "Smazat vše"
+    },
+    "app": {
+      "main": "Hlavní jazyk",
+      "system": "Systém",
+      "light": "Světlý",
+      "dark": "Tmavý",
+      "size": {
+        "default": "Výchozí",
+        "large": "Velký",
+        "larger": "Větší"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Automaticky (Metal)",
+      "autoVulkan": "Automaticky (Vulkan)",
+      "cpu": "Jen procesor",
+      "unloadOptions": {
+        "never": "Nikdy",
+        "immediately": "Hned po každém diktátu",
+        "min2": "Po 2 minutách",
+        "min5": "Po 5 minutách",
+        "min10": "Po 10 minutách",
+        "min15": "Po 15 minutách",
+        "hour1": "Po hodině",
+        "sec15": "Po 15 sekundách"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Zkontrolovat",
+      "available": "Kalima {{version}} je připravena k instalaci.",
+      "checkFailed": "Aktualizace se nepodařilo zkontrolovat. Zkuste to později.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Zobrazit zdrojový kód",
+      "report": "Nahlásit problém"
+    }
+  }
+}

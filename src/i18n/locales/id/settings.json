@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Batal",
+    "change": "Ubah",
+    "addShortcut": "Tambah pintasan",
+    "pressKeys": "Tekan tombol baru",
+    "noResults": "Tidak ada yang cocok. Coba lebih sedikit kata.",
+    "open": "Buka",
+    "openLogs": "Buka log",
+    "debugNote": "Alat debug: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} dtk",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Tahan untuk bicara",
+        "detail": "Bicaralah selagi menahan. Lepas dan teks akan ditempel."
+      },
+      "free": {
+        "name": "Tanpa tangan",
+        "detail": "Tekan sekali untuk mulai dan sekali lagi untuk berhenti."
+      },
+      "last": {
+        "name": "Tempel dikte terakhir",
+        "detail": "Untuk saat teks masuk ke tempat yang salah."
+      },
+      "swap": {
+        "name": "Ganti ke yang saya ucapkan",
+        "detail": "Mengganti teks yang sudah dirapikan dengan kata-kata Anda persis."
+      },
+      "lang": {
+        "name": "Ganti bahasa",
+        "detail": "Beralih di antara bahasa dikte Anda."
+      },
+      "tr": {
+        "name": "Terjemahkan ke Inggris"
+      },
+      "esc": {
+        "name": "Batal",
+        "detail": "Membuang rekaman yang sedang berjalan."
+      },
+      "holdThreshold": {
+        "name": "Durasi tahan",
+        "detail": "Ketukan yang lebih singkat akan memulai mode tanpa tangan."
+      },
+      "mic": {
+        "name": "Mikrofon",
+        "detail": "Kalima kembali ke mikrofon ini saat AirPods terputus."
+      },
+      "lid": {
+        "name": "Saat penutup ditutup"
+      },
+      "ready": {
+        "name": "Siagakan mikrofon",
+        "detail": "Mulai lebih cepat, tetapi lampu mikrofon oranye tetap menyala."
+      },
+      "airpods": {
+        "name": "Mode AirPods",
+        "detail": "Menghindari mode panggilan berkualitas rendah saat Anda bicara."
+      },
+      "mute": {
+        "name": "Pelankan suara lain saat saya bicara",
+        "detail": "Musik dan video diam, lalu lanjut lagi."
+      },
+      "buffer": {
+        "name": "Sisakan sedikit lebih lama di akhir",
+        "detail": "Agar kata terakhir Anda tidak terpotong."
+      },
+      "bar": {
+        "name": "Tampilkan bilah",
+        "detail": "Pil kecil yang mendengarkan."
+      },
+      "pos": {
+        "name": "Letaknya"
+      },
+      "live": {
+        "name": "Tampilkan kata saat saya bicara",
+        "detail": "Hanya dengan model yang bisa streaming, seperti Parakeet Unified."
+      },
+      "chips": {
+        "name": "Tampilkan app dan gaya",
+        "detail": "Dua label kecil di samping bilah."
+      },
+      "handle": {
+        "name": "Biarkan bilah di layar",
+        "detail": "Mati: bilah tersembunyi 2 detik setelah Anda selesai bicara."
+      },
+      "sounds": {
+        "name": "Suara mulai dan berhenti",
+        "detail": "Agar Anda tahu suara Anda terdengar tanpa melihat."
+      },
+      "sound": {
+        "name": "Suara"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "out": {
+        "name": "Putar melalui"
+      },
+      "paste": {
+        "name": "Cara teks dimasukkan",
+        "detail": "Ketik berfungsi di app yang memblokir tempel."
+      },
+      "restore": {
+        "name": "Kembalikan papan klip saya",
+        "detail": "Yang Anda salin sebelumnya tetap tersalin."
+      },
+      "enter": {
+        "name": "Tekan Return setelah menempel",
+        "detail": "Mengirim pesan di app obrolan."
+      },
+      "space": {
+        "name": "Tambah spasi setelahnya",
+        "detail": "Agar kalimat berikutnya tidak menempel."
+      },
+      "wait": {
+        "name": "Tempel di tempat saya mulai",
+        "detail": "Jika Anda berganti app saat Kalima bekerja, teks tetap masuk ke app pertama."
+      },
+      "leaves": {
+        "name": "Apa yang keluar dari Mac ini",
+        "detail": "Pengenalan suara dan perapian berjalan di sini. Ini hanya berubah jika Anda memilih penyedia cloud di Gaya."
+      },
+      "keepHistory": {
+        "name": "Simpan riwayat"
+      },
+      "keepRecordings": {
+        "name": "Simpan rekaman",
+        "detail": "Agar dikte yang gagal bisa dicoba lagi."
+      },
+      "stats": {
+        "name": "Hitung kata untuk Beranda",
+        "detail": "Hanya total, disimpan di Mac ini."
+      },
+      "deleteAll": {
+        "name": "Hapus semuanya",
+        "detail": "Riwayat, rekaman, dan jumlah kata."
+      },
+      "uilang": {
+        "name": "Bahasa Kalima",
+        "detail": "Menu mengikuti bahasa pertama yang Anda ucapkan."
+      },
+      "appearance": {
+        "name": "Tampilan"
+      },
+      "textsize": {
+        "name": "Ukuran teks"
+      },
+      "login": {
+        "name": "Mulai saat login"
+      },
+      "window": {
+        "name": "Buka jendela ini saat mulai"
+      },
+      "menubar": {
+        "name": "Tampilkan di bilah menu",
+        "detail": "Saat mati, buka Kalima lagi dari Dock, Aplikasi, atau Spotlight.",
+        "detailTray": "Saat mati, menutup jendela akan keluar dari Kalima."
+      },
+      "tray": {
+        "name": "Tampilkan di baki sistem"
+      },
+      "updates": {
+        "name": "Periksa pembaruan",
+        "detail": "Sehari sekali. Bertanya sebelum memasang."
+      },
+      "accel": {
+        "name": "Akselerasi"
+      },
+      "vad": {
+        "name": "Lewati hening",
+        "detail": "Lebih cepat, dan mencegah kata karangan saat jeda."
+      },
+      "chunks": {
+        "name": "Rekaman panjang dalam bagian",
+        "detail": "Setelah 30 detik, Kalima mulai bekerja selagi Anda bicara."
+      },
+      "unload": {
+        "name": "Bebaskan memori model",
+        "detail": "Mac Anda mendapat memori kembali; dikte berikutnya butuh satu detik lebih lama."
+      },
+      "exp": {
+        "name": "Fitur eksperimental"
+      },
+      "data": {
+        "name": "Folder data"
+      },
+      "logs": {
+        "name": "Log",
+        "detail": "Untuk laporan bug. Tidak ada yang dikirim."
+      },
+      "version": {
+        "name": "Versi"
+      },
+      "updatesNow": {
+        "name": "Pembaruan",
+        "detail": "Anda memakai versi terbaru."
+      },
+      "licence": {
+        "name": "Lisensi",
+        "detail": "Gratis dan open source."
+      },
+      "builtOn": {
+        "name": "Dibangun di atas",
+        "detail": "Kalima adalah fork dari Handy. Bukan dibuat atau didukung oleh proyek Handy."
+      },
+      "source": {
+        "name": "Kode sumber"
+      },
+      "help": {
+        "name": "Bantuan",
+        "detail": "Membuka formulir dengan versi macOS dan Kalima Anda yang sudah terisi."
+      }
+    },
+    "mic": {
+      "system": "Sama seperti Mac"
+    },
+    "bar": {
+      "bottom": "Bawah",
+      "top": "Atas",
+      "near_text": "Dekat teks"
+    },
+    "sound": {
+      "marimba": "Lembut",
+      "click": "Klik",
+      "pop": "Pop",
+      "custom": "Milik Anda",
+      "sameAsMac": "Sama seperti Mac"
+    },
+    "paste": {
+      "paste": "Tempel",
+      "type": "Ketik",
+      "copy": "Salin saja"
+    },
+    "privacy": {
+      "nothing": "Tidak ada",
+      "textTo": "Teks ke {{provider}}",
+      "last_one": "{{formatted}} terakhir",
+      "last_other": "{{formatted}} terakhir",
+      "retention": {
+        "days_3": "3 hari",
+        "weeks_2": "14 hari",
+        "months_3": "3 bulan",
+        "preserve_limit": "Selama riwayat",
+        "never": "Jangan simpan"
+      },
+      "deleteAll": "Hapus semua riwayat",
+      "confirmLine_one": "Hapus {{formatted}} dikte dan rekamannya? Tindakan ini tidak bisa dibatalkan.",
+      "confirmLine_other": "Hapus {{formatted}} dikte dan rekamannya? Tindakan ini tidak bisa dibatalkan.",
+      "confirm": "Hapus semuanya"
+    },
+    "app": {
+      "main": "Bahasa utama",
+      "system": "Sistem",
+      "light": "Terang",
+      "dark": "Gelap",
+      "size": {
+        "default": "Default",
+        "large": "Besar",
+        "larger": "Lebih besar"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Otomatis (Metal)",
+      "autoVulkan": "Otomatis (Vulkan)",
+      "cpu": "Prosesor saja",
+      "unloadOptions": {
+        "never": "Tidak pernah",
+        "immediately": "Segera setelah tiap dikte",
+        "min2": "Setelah 2 menit",
+        "min5": "Setelah 5 menit",
+        "min10": "Setelah 10 menit",
+        "min15": "Setelah 15 menit",
+        "hour1": "Setelah 1 jam",
+        "sec15": "Setelah 15 detik"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Periksa sekarang",
+      "available": "Kalima {{version}} siap dipasang.",
+      "checkFailed": "Tidak bisa memeriksa pembaruan. Coba lagi nanti.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Lihat kode sumber",
+      "report": "Laporkan masalah"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": "、",
+    "speak": {
+      "title": "話す言語",
+      "detail": "Kalima が言語ごとにモデルを選びます。",
+      "change": "変更",
+      "howYouSpeak": "{{language}}の話し方",
+      "howDetail": "方言、アクセント、表記方法。",
+      "any": "指定なし",
+      "dialect": "方言",
+      "accent": "アクセント",
+      "writeIn": "表記",
+      "standard": "標準",
+      "modernStandard": "現代標準",
+      "anyRegion": "指定なし",
+      "usualScript": "通常",
+      "more_one": "ほか {{count}} 件",
+      "more_other": "ほか {{count}} 件"
+    },
+    "learn": {
+      "title": "修正から学習する",
+      "detail": "修正した単語は辞書に追加され、次回から正しく聞き取られます。"
+    },
+    "detection": {
+      "title": "言語の検出",
+      "automatic": "自動",
+      "manual": "手動",
+      "automaticDetail": "録音ごとに1つの言語を検出し、割り当てられたモデルを使います。",
+      "manualDetail": "録音前に言語を選択します。",
+      "detectorTitle": "言語検出モデル",
+      "detectorDetail": "話している言語に合ったモデルを選ぶためにダウンロードします。"
+    },
+    "dictation": {
+      "title": "音声入力の言語"
+    },
+    "translate": {
+      "title": "英語に翻訳",
+      "detail": "どの言語で話しても英語のテキストになります。"
+    },
+    "sheet": {
+      "title": "話す言語",
+      "close": "閉じる",
+      "search_one": "{{n}}件の言語を検索",
+      "search_other": "{{n}}件の言語を検索",
+      "searchAll": "すべての言語を検索",
+      "keyboards": "お使いのキーボードから",
+      "all": "すべての言語",
+      "chosen_one": "{{count}}件選択中",
+      "chosen_other": "{{count}}件選択中",
+      "done": "完了",
+      "noMatch": "一致する言語がありません。",
+      "more": "さらに言語を表示"
+    },
+    "status": {
+      "needsDownload": "{{model}} · ダウンロードが必要",
+      "downloading": "{{model}} · ダウンロード中 {{pct}}%",
+      "paused": "{{model}} · 一時停止 {{pct}}%",
+      "omnilingual": "Omnilingual · Mac で未評価",
+      "noModel": "モデル未設定",
+      "closest": "モデル未設定 · 最も近い言語: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "言語設定を保存できませんでした"
+    }
+  }
+}

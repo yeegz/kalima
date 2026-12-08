@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "L’elecció del Kalima per a {{languages}}",
+    "yourLanguages": "els teus idiomes",
+    "howGraded": "Com funcionen les notes",
+    "compare": "Compara",
+    "list": "Llista",
+    "close": "Tanca",
+    "gradeNote": "Excel·lent: menys de 5 paraules errònies de cada 100. Molt bo: menys de 10. Bo: menys de 20. Acceptable: menys de 30. Dolent: 30 o més. Mesurat amb les gravacions de prova FLEURS de Google.",
+    "state": {
+      "inUse": "En ús",
+      "onMac": "En aquest Mac",
+      "paused": "En pausa · {{pct}} %",
+      "downloading": "Baixant {{pct}} %",
+      "needsDownload": "Cal baixar-lo · {{size}}"
+    },
+    "filters": {
+      "all": "Tots",
+      "mac": "Al Mac",
+      "fast": "Més ràpids",
+      "acc": "Més precisos",
+      "emptyAll": "Encara no hi ha models.",
+      "emptyMac": "Encara no hi ha models en aquest Mac.",
+      "emptyFast": "Encara no s’ha mesurat cap model tan ràpid.",
+      "emptyAcc": "Cap model no cobreix encara tots els teus idiomes."
+    },
+    "compareTable": {
+      "model": "Model",
+      "accuracy": "Precisió",
+      "speed": "Velocitat",
+      "size": "Mida",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} s",
+      "noValue": "—",
+      "download": "Baixa",
+      "downloadName": "Baixa {{name}}",
+      "status": "Estat"
+    },
+    "rating": {
+      "excellent": "Excel·lent",
+      "veryGood": "Molt bo",
+      "good": "Bo",
+      "fair": "Acceptable",
+      "poor": "Dolent",
+      "notCovered": "No compatible",
+      "notTested": "Sense provar"
+    },
+    "detail": {
+      "useLine": "En ús per a {{languages}}",
+      "chosenReady": "Triat per a {{languages}} · a punt quan acabi la baixada",
+      "chosenDownload": "Triat per a {{languages}} · baixa’l per començar",
+      "pctText": "Baixant · {{pct}} % de {{size}}",
+      "pausedText": "En pausa · {{pct}} % de {{size}}",
+      "pause": "Pausa",
+      "resume": "Reprèn",
+      "download": "Baixa · {{size}}",
+      "useAll": "Fes-lo servir per a tots els meus idiomes",
+      "remove": "Elimina",
+      "removeAsk": "Vols eliminar {{name}} d’aquest Mac? Allibera {{size}}. El pots tornar a baixar.",
+      "removeConfirm": "Elimina",
+      "cancel": "Cancel·la",
+      "yourLanguages": "Els teus idiomes",
+      "doesNotKnow": "No coneix aquest idioma",
+      "notMeasuredLanguage": "Encara no mesurat en aquest idioma",
+      "wrongWords": "{{n}} paraules errònies de cada 100",
+      "wrongCharacters": "{{n}} caràcters erronis de cada 100",
+      "useFor": "Fes-lo servir per a"
+    },
+    "routing": {
+      "title": "Models assignats",
+      "automatic": "Automàtic",
+      "manual": "Manual",
+      "choose": "Cap encara",
+      "settings": "Configuració d’idioma"
+    },
+    "facts": {
+      "onMac": "En aquest Mac",
+      "speed": "Velocitat",
+      "notMeasured": "Encara no mesurat en aquest Mac",
+      "speedLine": "{{s}} s per cada 10 s de veu",
+      "measured": "Mesurat en aquest MacBook Pro (M1 Pro), mediana de 5 execucions",
+      "size": "Baixada",
+      "languages": "Idiomes",
+      "languageCount_one": "{{count}} idioma",
+      "languageCount_other": "{{count}} idiomes",
+      "licence": "Llicència",
+      "ownLicence": "Llicència pròpia"
+    },
+    "errors": {
+      "assignFailed": "No s’ha pogut canviar el model",
+      "pauseFailed": "No s'ha pogut posar la baixada en pausa",
+      "removeFailed": "No s'ha pogut suprimir el model"
+    },
+    "notice": {
+      "needs_one": "{{languages}} necessita el seu model de veu",
+      "needs_other": "{{languages}} necessiten el seu model de veu",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "Preparant {{languages}}",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · en pausa al {{pct}} %",
+      "ready_one": "{{languages}} ja és a punt",
+      "ready_other": "{{languages}} ja són a punt",
+      "readySub": "Dictant amb {{model}}",
+      "onMac": "{{model}} és al teu Mac",
+      "pickIt": "Tria’l a Models per fer-lo servir",
+      "download": "Baixa"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Anglès i àrab, fins i tot en una mateixa frase",
+      "Qwen3-ASR-1_7B": "L’anglès més precís, i 30 idiomes",
+      "Qwen3-ASR-0_6B": "Xinès i cantonès en un Mac petit",
+      "parakeet-unified-en-0_6b": "Només anglès, molt ràpid, les paraules apareixen mentre parles",
+      "parakeet-ultra": "Idiomes europeus, ràpid",
+      "whisper-large-v3": "100 idiomes, quan cap altre no cobreix el teu",
+      "whisper-large-v3-turbo": "100 idiomes, més ràpid que Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "Les paraules apareixen mentre parles, en 32 idiomes",
+      "granite-speech-5_0-470m-turboctc": "L’anglès més ràpid",
+      "Fun-ASR-MLT-Nano-2512": "Japonès, coreà i idiomes del Sud-est asiàtic",
+      "canary-1b-v2": "Neerlandès i altres idiomes europeus"
+    }
+  }
+}

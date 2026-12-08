@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "Изборът на Kalima за {{languages}}",
+    "yourLanguages": "вашите езици",
+    "howGraded": "Как се изчисляват оценките",
+    "compare": "Сравни",
+    "list": "Списък",
+    "close": "Затвори",
+    "gradeNote": "Отлично: под 5 сгрешени думи на 100. Много добро: под 10. Добро: под 20. Задоволително: под 30. Слабо: 30 или повече. Оценено върху тестовите записи FLEURS на Google.",
+    "state": {
+      "inUse": "Използва се",
+      "onMac": "На този Mac",
+      "paused": "На пауза · {{pct}}%",
+      "downloading": "Изтегляне {{pct}}%",
+      "needsDownload": "Трябва изтегляне · {{size}}"
+    },
+    "filters": {
+      "all": "Всички",
+      "mac": "На Mac",
+      "fast": "Най-бързи",
+      "acc": "Най-точни",
+      "emptyAll": "Все още няма модели.",
+      "emptyMac": "Все още няма модели на този Mac.",
+      "emptyFast": "Никой модел все още не е измерен толкова бързо.",
+      "emptyAcc": "Никой модел все още не покрива всички ваши езици."
+    },
+    "compareTable": {
+      "model": "Модел",
+      "accuracy": "Точност",
+      "speed": "Скорост",
+      "size": "Размер",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} сек",
+      "noValue": "—",
+      "download": "Изтегли",
+      "downloadName": "Изтегли {{name}}",
+      "status": "Състояние"
+    },
+    "rating": {
+      "excellent": "Отлично",
+      "veryGood": "Много добро",
+      "good": "Добро",
+      "fair": "Задоволително",
+      "poor": "Слабо",
+      "notCovered": "Не се поддържа",
+      "notTested": "Не е тестван"
+    },
+    "detail": {
+      "useLine": "Използва се за {{languages}}",
+      "chosenReady": "Избран за {{languages}} · готов след края на изтеглянето",
+      "chosenDownload": "Избран за {{languages}} · изтеглете го, за да започнете",
+      "pctText": "Изтегляне · {{pct}}% от {{size}}",
+      "pausedText": "На пауза · {{pct}}% от {{size}}",
+      "pause": "Пауза",
+      "resume": "Продължи",
+      "download": "Изтегли · {{size}}",
+      "useAll": "Използвай за всички мои езици",
+      "remove": "Премахни",
+      "removeAsk": "Да се премахне ли {{name}} от този Mac? Освобождава {{size}}. Можете да го изтеглите отново.",
+      "removeConfirm": "Премахни",
+      "cancel": "Отказ",
+      "yourLanguages": "Вашите езици",
+      "doesNotKnow": "Не познава този език",
+      "notMeasuredLanguage": "Все още не е измерен за този език",
+      "wrongWords": "{{n}} сгрешени думи на 100",
+      "wrongCharacters": "{{n}} сгрешени знака на 100",
+      "useFor": "Използвай го за"
+    },
+    "routing": {
+      "title": "Зададени модели",
+      "automatic": "Автоматично",
+      "manual": "Ръчно",
+      "choose": "Няма все още",
+      "settings": "Настройки на езика"
+    },
+    "facts": {
+      "onMac": "На този Mac",
+      "speed": "Скорост",
+      "notMeasured": "Все още не е измерен на този Mac",
+      "speedLine": "{{s}} сек за 10 сек говор",
+      "measured": "Измерено на този MacBook Pro (M1 Pro), медиана от 5 опита",
+      "size": "Изтегляне",
+      "languages": "Езици",
+      "languageCount_one": "{{count}} език",
+      "languageCount_other": "{{count}} езика",
+      "licence": "Лиценз",
+      "ownLicence": "Собствен лиценз"
+    },
+    "errors": {
+      "assignFailed": "Моделът не можа да бъде сменен",
+      "pauseFailed": "Изтеглянето не можа да бъде поставено на пауза",
+      "removeFailed": "Моделът не можа да бъде премахнат"
+    },
+    "notice": {
+      "needs_one": "{{languages}} се нуждае от своя гласов модел",
+      "needs_other": "{{languages}} се нуждаят от своя гласов модел",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "Подготовка на {{languages}}",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · на пауза при {{pct}}%",
+      "ready_one": "{{languages}} е готов",
+      "ready_other": "{{languages}} са готови",
+      "readySub": "Диктовка с {{model}}",
+      "onMac": "{{model}} е на вашия Mac",
+      "pickIt": "Изберете го в Модели, за да го използвате",
+      "download": "Изтегли"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Английски и арабски, дори в едно изречение",
+      "Qwen3-ASR-1_7B": "Най-точният за английски и още 30 езика",
+      "Qwen3-ASR-0_6B": "Китайски и кантонски на по-малък Mac",
+      "parakeet-unified-en-0_6b": "Само английски, много бърз, думите се появяват докато говорите",
+      "parakeet-ultra": "Европейски езици, бърз",
+      "whisper-large-v3": "100 езика, когато нищо друго не покрива вашия",
+      "whisper-large-v3-turbo": "100 езика, по-бърз от Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "Думите се появяват докато говорите, на 32 езика",
+      "granite-speech-5_0-470m-turboctc": "Най-бързият английски",
+      "Fun-ASR-MLT-Nano-2512": "Японски, корейски и езици от Югоизточна Азия",
+      "canary-1b-v2": "Нидерландски и други европейски езици"
+    }
+  }
+}

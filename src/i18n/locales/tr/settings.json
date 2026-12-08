@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "İptal",
+    "change": "Değiştir",
+    "addShortcut": "Kısayol ekle",
+    "pressKeys": "Yeni tuşlara basın",
+    "noResults": "Eşleşen bir şey yok. Daha az sözcük deneyin.",
+    "open": "Aç",
+    "openLogs": "Günlükleri aç",
+    "debugNote": "Hata ayıklama araçları: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} sn",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Konuşmak için basılı tut",
+        "detail": "Basılı tutarken konuşun. Bırakınca metin yapıştırılır."
+      },
+      "free": {
+        "name": "Eller serbest",
+        "detail": "Başlatmak için bir kez, durdurmak için tekrar basın."
+      },
+      "last": {
+        "name": "Son dikteyi yapıştır",
+        "detail": "Metin yanlış yere gittiğinde."
+      },
+      "swap": {
+        "name": "Söylediğime geri dön",
+        "detail": "Düzeltilmiş metni tam sözlerinizle değiştirir."
+      },
+      "lang": {
+        "name": "Dili değiştir",
+        "detail": "Dikte dilleriniz arasında geçiş yapar."
+      },
+      "tr": {
+        "name": "İngilizceye çevir"
+      },
+      "esc": {
+        "name": "İptal",
+        "detail": "Süren kaydı atar."
+      },
+      "holdThreshold": {
+        "name": "Basılı tutma süresi",
+        "detail": "Bundan kısa bir dokunuş bunun yerine eller serbest modunu başlatır."
+      },
+      "mic": {
+        "name": "Mikrofon",
+        "detail": "AirPods bağlantısı kesilince Kalima bu mikrofona döner."
+      },
+      "lid": {
+        "name": "Kapak kapalıyken"
+      },
+      "ready": {
+        "name": "Mikrofonu hazır tut",
+        "detail": "Daha hızlı başlar, ama turuncu mikrofon ışığı yanık kalır."
+      },
+      "airpods": {
+        "name": "AirPods modu",
+        "detail": "Konuşurken düşük kaliteli arama modundan kaçınır."
+      },
+      "mute": {
+        "name": "Konuşurken diğer sesleri kıs",
+        "detail": "Müzik ve videolar susar, sonra devam eder."
+      },
+      "buffer": {
+        "name": "Sonda biraz daha fazla tut",
+        "detail": "Son sözcüğünüzün kesilmesini önler."
+      },
+      "bar": {
+        "name": "Çubuğu göster",
+        "detail": "Dinleyen küçük hap."
+      },
+      "pos": {
+        "name": "Nerede durur"
+      },
+      "live": {
+        "name": "Konuşurken sözcükleri göster",
+        "detail": "Yalnızca Parakeet Unified gibi akış yapabilen modellerle."
+      },
+      "chips": {
+        "name": "Uygulamayı ve stili göster",
+        "detail": "Çubuğun yanında iki küçük etiket."
+      },
+      "handle": {
+        "name": "Çubuğu ekranda tut",
+        "detail": "Kapalı: konuşmayı bitirdikten 2 saniye sonra gizlenir."
+      },
+      "sounds": {
+        "name": "Başlama ve bitiş sesleri",
+        "detail": "Bakmadan duyduğunu anlamanız için."
+      },
+      "sound": {
+        "name": "Ses"
+      },
+      "volume": {
+        "name": "Ses düzeyi"
+      },
+      "out": {
+        "name": "Şuradan çal"
+      },
+      "paste": {
+        "name": "Metin nasıl girilir",
+        "detail": "Yazma, yapıştırmayı engelleyen uygulamalarda çalışır."
+      },
+      "restore": {
+        "name": "Panomu geri koy",
+        "detail": "Daha önce kopyaladığınız şey kopyalı kalır."
+      },
+      "enter": {
+        "name": "Yapıştırdıktan sonra Return'e bas",
+        "detail": "Sohbet uygulamalarında mesajı gönderir."
+      },
+      "space": {
+        "name": "Sonuna boşluk ekle",
+        "detail": "Sonraki cümle bunun yanına yapışmasın diye."
+      },
+      "wait": {
+        "name": "Başladığım yere yapıştır",
+        "detail": "Kalima çalışırken uygulama değiştirirseniz metin yine ilkine gider."
+      },
+      "leaves": {
+        "name": "Bu Mac'ten ne çıkar",
+        "detail": "Konuşma tanıma ve düzeltme ikisi de burada çalışır. Bu, yalnızca Stiller'de bir bulut sağlayıcı seçerseniz değişir."
+      },
+      "keepHistory": {
+        "name": "Geçmişi tut"
+      },
+      "keepRecordings": {
+        "name": "Kayıtları tut",
+        "detail": "Başarısız bir dikteyi yeniden deneyebilmeniz için."
+      },
+      "stats": {
+        "name": "Ana Sayfa için sözcükleri say",
+        "detail": "Yalnızca toplamlar, bu Mac'te tutulur."
+      },
+      "deleteAll": {
+        "name": "Her şeyi sil",
+        "detail": "Geçmiş, kayıtlar ve sözcük sayıları."
+      },
+      "uilang": {
+        "name": "Kalima dili",
+        "detail": "Menüler konuştuğunuz ilk dili izler."
+      },
+      "appearance": {
+        "name": "Görünüm"
+      },
+      "textsize": {
+        "name": "Metin boyutu"
+      },
+      "login": {
+        "name": "Girişte başlat"
+      },
+      "window": {
+        "name": "Bu pencereyi açılışta aç"
+      },
+      "menubar": {
+        "name": "Menü çubuğunda göster",
+        "detail": "Kapalıyken Kalima'yı Dock, Uygulamalar veya Spotlight'tan yeniden açın.",
+        "detailTray": "Kapalıyken pencereyi kapatmak Kalima'dan çıkar."
+      },
+      "tray": {
+        "name": "Sistem tepsisinde göster"
+      },
+      "updates": {
+        "name": "Güncellemeleri denetle",
+        "detail": "Günde bir kez. Yüklemeden önce sorar."
+      },
+      "accel": {
+        "name": "Hızlandırma"
+      },
+      "vad": {
+        "name": "Sessizliği atla",
+        "detail": "Daha hızlı ve duraklamalarda uydurma sözcükleri engeller."
+      },
+      "chunks": {
+        "name": "Uzun kayıtları parçalara böl",
+        "detail": "30 saniyeyi geçince Kalima siz konuşurken çalışmaya başlar."
+      },
+      "unload": {
+        "name": "Model belleğini boşalt",
+        "detail": "Mac'iniz belleği geri alır; sonraki dikte bir saniye daha uzun sürer."
+      },
+      "exp": {
+        "name": "Deneysel özellikler"
+      },
+      "data": {
+        "name": "Veri klasörü"
+      },
+      "logs": {
+        "name": "Günlükler",
+        "detail": "Hata raporları için. Hiçbir şey gönderilmez."
+      },
+      "version": {
+        "name": "Sürüm"
+      },
+      "updatesNow": {
+        "name": "Güncellemeler",
+        "detail": "En son sürüme sahipsiniz."
+      },
+      "licence": {
+        "name": "Lisans",
+        "detail": "Ücretsiz ve açık kaynak."
+      },
+      "builtOn": {
+        "name": "Dayandığı proje",
+        "detail": "Kalima, Handy'nin bir çatalıdır. Handy projesi tarafından yapılmamış veya onaylanmamıştır."
+      },
+      "source": {
+        "name": "Kaynak kodu"
+      },
+      "help": {
+        "name": "Yardım",
+        "detail": "macOS ve Kalima sürümlerinizin doldurulduğu bir form açar."
+      }
+    },
+    "mic": {
+      "system": "Mac ile aynı"
+    },
+    "bar": {
+      "bottom": "Altta",
+      "top": "Üstte",
+      "near_text": "Metnin yanında"
+    },
+    "sound": {
+      "marimba": "Yumuşak",
+      "click": "Tık",
+      "pop": "Pop",
+      "custom": "Kendi sesiniz",
+      "sameAsMac": "Mac ile aynı"
+    },
+    "paste": {
+      "paste": "Yapıştır",
+      "type": "Yaz",
+      "copy": "Yalnızca kopyala"
+    },
+    "privacy": {
+      "nothing": "Hiçbir şey",
+      "textTo": "{{provider}} sağlayıcısına metin",
+      "last_one": "Son {{formatted}}",
+      "last_other": "Son {{formatted}}",
+      "retention": {
+        "days_3": "3 gün",
+        "weeks_2": "14 gün",
+        "months_3": "3 ay",
+        "preserve_limit": "Geçmiş kadar",
+        "never": "Tutma"
+      },
+      "deleteAll": "Tüm geçmişi sil",
+      "confirmLine_one": "{{formatted}} dikte ve kaydı silinsin mi? Bu geri alınamaz.",
+      "confirmLine_other": "{{formatted}} dikte ve kayıtları silinsin mi? Bu geri alınamaz.",
+      "confirm": "Her şeyi sil"
+    },
+    "app": {
+      "main": "Ana dil",
+      "system": "Sistem",
+      "light": "Açık",
+      "dark": "Koyu",
+      "size": {
+        "default": "Varsayılan",
+        "large": "Büyük",
+        "larger": "Daha büyük"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Otomatik (Metal)",
+      "autoVulkan": "Otomatik (Vulkan)",
+      "cpu": "Yalnızca işlemci",
+      "unloadOptions": {
+        "never": "Asla",
+        "immediately": "Her diktenin hemen ardından",
+        "min2": "2 dakika sonra",
+        "min5": "5 dakika sonra",
+        "min10": "10 dakika sonra",
+        "min15": "15 dakika sonra",
+        "hour1": "Bir saat sonra",
+        "sec15": "15 saniye sonra"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Şimdi denetle",
+      "available": "Kalima {{version}} yüklenmeye hazır.",
+      "checkFailed": "Güncellemeler denetlenemedi. Daha sonra tekrar deneyin.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Kaynağı gör",
+      "report": "Sorun bildir"
+    }
+  }
+}

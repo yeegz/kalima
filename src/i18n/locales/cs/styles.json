@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Uklidit moje slova",
+    "cats": {
+      "personal": "Osobní zprávy",
+      "work": "Pracovní zprávy",
+      "email": "E-mail",
+      "other": "Vše ostatní"
+    },
+    "names": {
+      "personal_formal": "Formální",
+      "personal_casual": "Neformální",
+      "personal_very_casual": "Hodně neformální",
+      "work_formal": "Formální",
+      "work_casual": "Neformální",
+      "work_just_my_words": "Jen moje slova",
+      "email_formal": "Formální",
+      "email_friendly": "Přátelský",
+      "email_short": "Stručný",
+      "other_clean": "Čistý",
+      "other_list": "Jako seznam",
+      "other_just_my_words": "Jen moje slova"
+    },
+    "samples": {
+      "personal_formal": "Ahoj, máš zítra čas na oběd? Dáme to ve 12, jestli ti to vyhovuje.",
+      "personal_casual": "Ahoj máš zítra čas na oběd? Dáme to ve 12, jestli ti to vyhovuje",
+      "personal_very_casual": "ahoj máš zítra čas na oběd? dáme to ve 12, jestli ti to vyhovuje",
+      "work_formal": "Dobrý den všem, build je připraven ke kontrole. Mohli byste se na něj podívat do 15 hodin?",
+      "work_casual": "Ahoj týme, build je připravený ke kontrole. Mrknete na to do 3?",
+      "work_just_my_words": "ahoj týme build je připravený ke kontrole mrknete na to do 3",
+      "email_formal": "Dobrý den, Saro,\n\nprošel jsem návrh. Mohli bychom posunout spuštění na čtvrtek?\n\nDěkuji,\nYousof",
+      "email_friendly": "Ahoj Saro!\n\nKoukal jsem na návrh. Posuneme spuštění na čtvrtek?\n\nYousof",
+      "email_short": "Saro, posuneme spuštění na čtvrtek? Y",
+      "other_clean": "Na zítra: zavolat do banky, zarezervovat let do Káhiry, prodloužit doménu.",
+      "other_list": "Na zítra:\n- Zavolat do banky\n- Zarezervovat let do Káhiry\n- Prodloužit doménu",
+      "other_just_my_words": "na zítra zavolat do banky zarezervovat let do káhiry prodloužit doménu"
+    },
+    "perApp": "Pro každou aplikaci",
+    "addApp": "Přidat aplikaci",
+    "noApps": "Zatím žádné aplikace",
+    "chooseApp": "Vybrat aplikaci…",
+    "removeApp": "Odebrat",
+    "engine": "Kdo text uklidí",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Na tomto Macu. Zdarma, bez klíče, nic neodchází.",
+        "unavailable": "Zapněte Apple Intelligence v Nastavení systému."
+      },
+      "local": {
+        "name": "Model na tomto Macu",
+        "detail": "Přes Ollama nebo LM Studio, na 127.0.0.1."
+      },
+      "cloud": {
+        "name": "Cloudový poskytovatel",
+        "detail": "Vlastní klíč. Nejrychlejší, ale text se odesílá."
+      }
+    },
+    "provider": "Poskytovatel",
+    "apiKey": "Váš klíč",
+    "model": "Model",
+    "cloudNote": "Váš text (nikdy ne zvuk) se odesílá tomuto poskytovateli. Každá položka na Domů ukazuje, kdy se to stalo.",
+    "localApp": "Aplikace",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Hledám modely…",
+    "noServer": "Otevřete {{app}} a zkuste to znovu.",
+    "retry": "Zkusit znovu",
+    "noModels": "Žádné modely nenalezeny",
+    "pickModel": "Vyberte model"
+  }
+}

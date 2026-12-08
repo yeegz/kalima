@@ -1,0 +1,238 @@
+{
+  "kalimaSettings": {
+    "cancel": "Cancel",
+    "change": "Change",
+    "addShortcut": "Add shortcut",
+    "pressKeys": "Press the new keys",
+    "noResults": "Nothing matches. Try fewer words.",
+    "open": "Open",
+    "openLogs": "Open logs",
+    "debugNote": "Debug tools: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} s",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Hold to talk",
+        "detail": "Talk while you hold it. Let go and the text is pasted."
+      },
+      "free": {
+        "name": "Hands-free",
+        "detail": "Press once to start and again to stop."
+      },
+      "last": {
+        "name": "Paste the last dictation",
+        "detail": "For when the text landed in the wrong place."
+      },
+      "swap": {
+        "name": "Swap to what I said",
+        "detail": "Replaces the tidied text with your exact words."
+      },
+      "lang": {
+        "name": "Switch language",
+        "detail": "Cycle through your dictation languages."
+      },
+      "tr": { "name": "Translate to English" },
+      "esc": {
+        "name": "Cancel",
+        "detail": "Throws away the recording in progress."
+      },
+      "holdThreshold": {
+        "name": "Hold threshold",
+        "detail": "A tap shorter than this starts hands-free instead."
+      },
+      "mic": {
+        "name": "Microphone",
+        "detail": "Kalima comes back to this one when AirPods disconnect."
+      },
+      "lid": { "name": "When the lid is closed" },
+      "ready": {
+        "name": "Keep the microphone ready",
+        "detail": "Starts faster, but the orange mic light stays on."
+      },
+      "airpods": {
+        "name": "AirPods mode",
+        "detail": "Avoids the low-quality call mode while you talk."
+      },
+      "mute": {
+        "name": "Quiet other sound while I talk",
+        "detail": "Music and videos go silent, then carry on."
+      },
+      "buffer": {
+        "name": "Keep a little more at the end",
+        "detail": "Stops your last word being cut off."
+      },
+      "bar": {
+        "name": "Show the bar",
+        "detail": "The small pill that listens."
+      },
+      "pos": { "name": "Where it sits" },
+      "live": {
+        "name": "Show words as I talk",
+        "detail": "Only with models that can stream, like Parakeet Unified."
+      },
+      "chips": {
+        "name": "Show the app and style",
+        "detail": "Two small chips beside the bar."
+      },
+      "handle": {
+        "name": "Keep the bar on screen",
+        "detail": "Off: it hides 2 seconds after you finish talking."
+      },
+      "sounds": {
+        "name": "Start and stop sounds",
+        "detail": "So you know it heard you without looking."
+      },
+      "sound": { "name": "Sound" },
+      "volume": { "name": "Volume" },
+      "out": { "name": "Play through" },
+      "paste": {
+        "name": "How the text goes in",
+        "detail": "Type it works in apps that block pasting."
+      },
+      "restore": {
+        "name": "Put my clipboard back",
+        "detail": "What you copied before stays copied."
+      },
+      "enter": {
+        "name": "Press Return after pasting",
+        "detail": "Sends the message in chat apps."
+      },
+      "space": {
+        "name": "Add a space after",
+        "detail": "So the next sentence does not stick to this one."
+      },
+      "wait": {
+        "name": "Paste where I started",
+        "detail": "If you switch apps while Kalima works, the text still goes to the first one."
+      },
+      "leaves": {
+        "name": "What leaves this Mac",
+        "detail": "Speech and tidy-up both run here. This changes only if you pick a cloud provider in Styles."
+      },
+      "keepHistory": { "name": "Keep history" },
+      "keepRecordings": {
+        "name": "Keep recordings",
+        "detail": "So a dictation that failed can be tried again."
+      },
+      "stats": {
+        "name": "Count words for Home",
+        "detail": "Only totals, kept on this Mac."
+      },
+      "deleteAll": {
+        "name": "Delete everything",
+        "detail": "History, recordings and word counts."
+      },
+      "uilang": {
+        "name": "Kalima's language",
+        "detail": "Menus follow the first language you speak."
+      },
+      "appearance": { "name": "Appearance" },
+      "textsize": { "name": "Text size" },
+      "login": { "name": "Start at login" },
+      "window": { "name": "Open this window at start" },
+      "menubar": {
+        "name": "Show in the menu bar",
+        "detail": "When off, reopen Kalima from the Dock, Applications, or Spotlight.",
+        "detailTray": "When off, closing the window quits Kalima."
+      },
+      "tray": { "name": "Show in the system tray" },
+      "updates": {
+        "name": "Check for updates",
+        "detail": "Once a day. Asks before installing."
+      },
+      "accel": { "name": "Acceleration" },
+      "vad": {
+        "name": "Skip silence",
+        "detail": "Faster, and stops made-up words in pauses."
+      },
+      "chunks": {
+        "name": "Long recordings in parts",
+        "detail": "Past 30 seconds, Kalima starts working while you talk."
+      },
+      "unload": {
+        "name": "Free model memory",
+        "detail": "Your Mac gets memory back; the next dictation takes a second longer."
+      },
+      "exp": { "name": "Experimental features" },
+      "data": { "name": "Data folder" },
+      "logs": { "name": "Logs", "detail": "For bug reports. Nothing is sent." },
+      "version": { "name": "Version" },
+      "updatesNow": {
+        "name": "Updates",
+        "detail": "You have the latest version."
+      },
+      "licence": { "name": "Licence", "detail": "Free and open source." },
+      "builtOn": {
+        "name": "Built on",
+        "detail": "Kalima is a fork of Handy. It is not made or endorsed by the Handy project."
+      },
+      "source": { "name": "Source code" },
+      "help": {
+        "name": "Help",
+        "detail": "Opens a form with your macOS and Kalima versions filled in."
+      }
+    },
+    "mic": { "system": "Same as the Mac" },
+    "bar": { "bottom": "Bottom", "top": "Top", "near_text": "Near the text" },
+    "sound": {
+      "marimba": "Soft",
+      "click": "Click",
+      "pop": "Pop",
+      "custom": "Your own",
+      "sameAsMac": "Same as the Mac"
+    },
+    "paste": { "paste": "Paste", "type": "Type it", "copy": "Copy only" },
+    "privacy": {
+      "nothing": "Nothing",
+      "textTo": "Text to {{provider}}",
+      "last_one": "Last {{formatted}}",
+      "last_other": "Last {{formatted}}",
+      "retention": {
+        "days_3": "3 days",
+        "weeks_2": "14 days",
+        "months_3": "3 months",
+        "preserve_limit": "As long as history",
+        "never": "Don't keep"
+      },
+      "deleteAll": "Delete all history",
+      "confirmLine_one": "Delete {{formatted}} dictation and its recording? This cannot be undone.",
+      "confirmLine_other": "Delete {{formatted}} dictations and their recordings? This cannot be undone.",
+      "confirm": "Delete everything"
+    },
+    "app": {
+      "main": "Main language",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "size": { "default": "Default", "large": "Large", "larger": "Larger" }
+    },
+    "advanced": {
+      "autoMetal": "Automatic (Metal)",
+      "autoVulkan": "Automatic (Vulkan)",
+      "cpu": "Processor only",
+      "unloadOptions": {
+        "never": "Never",
+        "immediately": "Right after each dictation",
+        "min2": "After 2 minutes",
+        "min5": "After 5 minutes",
+        "min10": "After 10 minutes",
+        "min15": "After 15 minutes",
+        "hour1": "After an hour",
+        "sec15": "After 15 seconds"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Check now",
+      "available": "Kalima {{version}} is ready to install.",
+      "checkFailed": "Couldn't check for updates. Try again later.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "View source",
+      "report": "Report a problem"
+    }
+  }
+}

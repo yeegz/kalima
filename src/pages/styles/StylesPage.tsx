@@ -1,0 +1,616 @@
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useTranslation } from "react-i18next";
+import { open } from "@tauri-apps/plugin-dialog";
+import {
+  commands,
+  type AppChoice,
+  type AppStyle,
+  type CategoryStyles,
+  type KalimaStyle,
+  type StyleCategory,
+} from "@/bindings";
+import { useSettings } from "@/hooks/useSettings";
+import { useSettingsStore } from "@/stores/settingsStore";
+import { ActionGlyph } from "@/components/shell/Glyph";
+import { PageFrame } from "../PageFrame";
+import {
+  AppIcon,
+  BoardMenu,
+  BoardSelect,
+  BoardSwitch,
+  useDismiss,
+  type MenuItem,
+} from "./controls";
+import "./styles.css";
+
+const CATEGORIES: StyleCategory[] = ["personal", "work", "email", "other"];
+
+/** Each kind's three styles, in the board's order. */
+const STYLES: Record<StyleCategory, KalimaStyle[]> = {
+  personal: ["personal_formal", "personal_casual", "personal_very_casual"],
+  work: ["work_formal", "work_casual", "work_just_my_words"],
+  email: ["email_formal", "email_friendly", "email_short"],
+  other: ["other_clean", "other_list", "other_just_my_words"],
+};
+
+/** The board's category glyphs (`styleIcons`). */
+const CATEGORY_GLYPHS: Record<StyleCategory, string> = {
+  personal: "M3 3.5h10v7H7l-3 2v-2H3zM5.5 7h5",
+  work: "M2.5 5h11v7.5h-11zM5.5 5V3h5v2m-8 3h11m-6.5 0v1.5h2V8",
+  email: "M2.5 4.2h11v7.6h-11zM3 4.8l5 3.6 5-3.6",
+  other: "M3 4.2h10M3 8h10m-10 3.8h7",
+};
+
+const categoryOf = (style: KalimaStyle) => style.split("_")[0] as StyleCategory;
+
+const DEFAULT_PICKS: CategoryStyles = {
+  personal: "personal_casual",
+  work: "work_formal",
+  email: "email_formal",
+  other: "other_clean",
+};
+
+const APPLE = "apple_intelligence";
+const LOCAL = "custom";
+const LOCAL_SERVERS = {
+  ollama: "http://127.0.0.1:11434/v1",
+  lmStudio: "http://127.0.0.1:1234/v1",
+} as const;
+type LocalServer = keyof typeof LOCAL_SERVERS;
+type Engine = "apple" | "local" | "cloud";
+
+const serverOf = (url: string): LocalServer | null =>
+  url.includes(":11434") ? "ollama" : url.includes(":1234") ? "lmStudio" : null;
+
+/** Styles (main-window board `isStyles`): how Kalima writes in each kind of app. */
+export const StylesPage: React.FC<{ focus?: string }> = () => {
+  const { t } = useTranslation();
+  const { settings, updateSetting } = useSettings();
+  const [cat, setCat] = useState<StyleCategory>("personal");
+
+  const tidyOn = settings?.post_process_enabled ?? false;
+  const picks = settings?.category_styles ?? DEFAULT_PICKS;
+  const dim: React.CSSProperties = { opacity: tidyOn ? 1 : 0.4 };
+
+  return (
+    <PageFrame
+      title={t("shell.pages.styles")}
+      aside={
+        <label className="k-tidy">
+          {t("styles.tidy")}
+          <BoardSwitch
+            on={tidyOn}
+            label={t("styles.tidy")}
+            onChange={(on) => updateSetting("post_process_enabled", on)}
+          />
+        </label>
+      }
+    >
+      <div
+        className="styles-choices k-dim"
+        role="group"
+        aria-label={t("shell.pages.styles")}
+        style={dim}
+      >
+        {CATEGORIES.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-pressed={cat === c}
+            className="style-choice"
+            style={{ color: cat === c ? "var(--ground)" : "var(--ink)" }}
+            onClick={() => setCat(c)}
+          >
+            <svg className="ai" viewBox="0 0 16 16" aria-hidden="true">
+              <path d={CATEGORY_GLYPHS[c]} />
+            </svg>
+            {t(`styles.cats.${c}`)}
+          </button>
+        ))}
+      </div>
+
+      <div
+        role="radiogroup"
+        aria-label={t(`styles.cats.${cat}`)}
+        className="k-cards k-dim"
+        style={dim}
+      >
+        {STYLES[cat].map((style) => {
+          const on = picks[cat] === style;
+          return (
+            <button
+              key={style}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              className="scard"
+              style={{
+                boxShadow: on
+                  ? "0 0 0 1.5px var(--ink), var(--raised)"
+                  : "0 0 0 1px var(--line), var(--raised)",
+              }}
+              onClick={() =>
+                !on &&
+                updateSetting("category_styles", { ...picks, [cat]: style })
+              }
+            >
+              <span className="k-card-head">
+                <span className="k-card-name">
+                  {t(`styles.names.${style}`)}
+                </span>
+                <ActionGlyph
+                  name="check"
+                  style={{ opacity: on ? 1 : 0, transition: "opacity 160ms" }}
+                />
+              </span>
+              <span className="bubble" dir="auto">
+                {t(`styles.samples.${style}`)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="k-two k-dim" style={dim}>
+        <PerAppCard picks={picks} />
+        <EngineCard />
+      </div>
+    </PageFrame>
+  );
+};
+
+/** "For each app": apps with their own style. */
+const PerAppCard: React.FC<{ picks: CategoryStyles }> = ({ picks }) => {
+  const { t } = useTranslation();
+  const { settings, updateSetting } = useSettings();
+  const apps = settings?.app_styles ?? [];
+  const [adding, setAdding] = useState(false);
+  const [running, setRunning] = useState<AppChoice[] | null>(null);
+  const addRef = useRef<HTMLDivElement>(null);
+  const closeAdd = useCallback(() => setAdding(false), []);
+  useDismiss(adding, addRef, closeAdd);
+
+  useEffect(() => {
+    if (!adding) return;
+    let live = true;
+    commands
+      .listRunningApps()
+      .then((list) => live && setRunning(list))
+      .catch(() => live && setRunning([]));
+    return () => {
+      live = false;
+    };
+  }, [adding]);
+
+  const save = (next: AppStyle[]) => updateSetting("app_styles", next);
+  const add = (app: AppChoice) => {
+    if (apps.some((a) => a.bundle_id === app.bundle_id)) return;
+    save([
+      ...apps,
+      {
+        bundle_id: app.bundle_id,
+        name: app.name,
+        style: picks[app.category],
+      },
+    ]);
+  };
+  const choose = async () => {
+    const path = await open({
+      multiple: false,
+      directory: false,
+      defaultPath: "/Applications",
+      filters: [{ name: t("styles.addApp"), extensions: ["app"] }],
+    });
+    if (typeof path !== "string") return;
+    const app = await commands.appFromPath(path);
+    if (app.status === "ok") add(app.data);
+  };
+
+  const addItems: MenuItem[] = [
+    ...(running ?? [])
+      .filter((app) => !apps.some((a) => a.bundle_id === app.bundle_id))
+      .map<MenuItem>((app) => ({
+        key: app.bundle_id,
+        label: app.name,
+        icon: <AppIcon bundleId={app.bundle_id} name={app.name} size={18} />,
+        onPick: () => add(app),
+      })),
+  ];
+  if (addItems.length) addItems.push({ kind: "sep", key: "sep" });
+  addItems.push({
+    key: "choose",
+    label: t("styles.chooseApp"),
+    onPick: choose,
+  });
+
+  return (
+    <div className="card k-perapp">
+      <div className="k-perapp-head">
+        <span className="h">{t("styles.perApp")}</span>
+        <div ref={addRef} className="k-select-wrap">
+          <button
+            type="button"
+            className="act"
+            aria-haspopup="menu"
+            aria-expanded={adding}
+            onClick={() => setAdding((a) => !a)}
+          >
+            <ActionGlyph name="plus" />
+            {t("styles.addApp")}
+          </button>
+          {adding && running !== null && (
+            <BoardMenu
+              items={addItems}
+              label={t("styles.addApp")}
+              align="end"
+              onClose={closeAdd}
+            />
+          )}
+        </div>
+      </div>
+      {apps.length === 0 ? (
+        <p className="k-perapp-empty">{t("styles.noApps")}</p>
+      ) : (
+        apps.map((app, i) => (
+          <div
+            key={app.bundle_id}
+            className="k-perapp-row"
+            style={{
+              boxShadow: `inset 0 1px 0 ${i === 0 ? "transparent" : "var(--line)"}`,
+            }}
+          >
+            <AppIcon bundleId={app.bundle_id} name={app.name} size={22} />
+            <span className="k-perapp-name">{app.name}</span>
+            <BoardSelect
+              value={t(`styles.names.${app.style}`)}
+              label={app.name}
+              align="end"
+              items={[
+                ...STYLES[categoryOf(app.style)].map<MenuItem>((style) => ({
+                  key: style,
+                  label: t(`styles.names.${style}`),
+                  checked: style === app.style,
+                  onPick: () =>
+                    save(
+                      apps.map((a) =>
+                        a.bundle_id === app.bundle_id ? { ...a, style } : a,
+                      ),
+                    ),
+                })),
+                { kind: "sep", key: "sep" },
+                {
+                  key: "remove",
+                  label: t("styles.removeApp"),
+                  danger: true,
+                  onPick: () =>
+                    save(apps.filter((a) => a.bundle_id !== app.bundle_id)),
+                },
+              ]}
+            />
+          </div>
+        ))
+      )}
+    </div>
+  );
+};
+
+type ModelsState =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "ok"; models: string[] }
+  | { kind: "error" };
+
+/** Asks a provider for its models whenever `key` changes. */
+const useModels = (providerId: string | null, key: string) => {
+  const [state, setState] = useState<ModelsState>({ kind: "idle" });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!providerId) {
+      setState({ kind: "idle" });
+      return;
+    }
+    let live = true;
+    setState({ kind: "loading" });
+    commands
+      .fetchPostProcessModels(providerId)
+      .then((r) => {
+        if (!live) return;
+        setState(
+          r.status === "ok"
+            ? { kind: "ok", models: r.data }
+            : { kind: "error" },
+        );
+      })
+      .catch(() => live && setState({ kind: "error" }));
+    return () => {
+      live = false;
+    };
+  }, [providerId, key, attempt]);
+  return { state, retry: () => setAttempt((a) => a + 1) };
+};
+
+/** "Who tidies it up": Apple Intelligence, a model on this Mac, or a cloud provider. */
+const EngineCard: React.FC = () => {
+  const { t } = useTranslation();
+  const {
+    settings,
+    setPostProcessProvider,
+    updatePostProcessBaseUrl,
+    updatePostProcessApiKey,
+    updatePostProcessModel,
+  } = useSettings();
+  const [appleReady, setAppleReady] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    commands
+      .checkAppleIntelligenceAvailable()
+      .then(setAppleReady)
+      .catch(() => setAppleReady(false));
+  }, []);
+
+  const providers = settings?.post_process_providers ?? [];
+  const providerId = settings?.post_process_provider_id ?? "";
+  const engine: Engine =
+    providerId === APPLE ? "apple" : providerId === LOCAL ? "local" : "cloud";
+  const cloud = useMemo(
+    () => providers.filter((p) => p.id !== APPLE && p.id !== LOCAL),
+    [providers],
+  );
+  const hasApple = providers.some((p) => p.id === APPLE);
+  const keys = settings?.post_process_api_keys ?? {};
+  const models = settings?.post_process_models ?? {};
+  const localUrl = providers.find((p) => p.id === LOCAL)?.base_url ?? "";
+  const server = serverOf(localUrl);
+
+  const pick = async (next: Engine) => {
+    if (next === engine) return;
+    if (next === "apple") {
+      await setPostProcessProvider(APPLE);
+    } else if (next === "local") {
+      if (!server) await updatePostProcessBaseUrl(LOCAL, LOCAL_SERVERS.ollama);
+      await setPostProcessProvider(LOCAL);
+    } else {
+      const withKey = cloud.find((p) => (keys[p.id] ?? "").trim());
+      const target = withKey ?? cloud.find((p) => p.id === "groq") ?? cloud[0];
+      if (target) await setPostProcessProvider(target.id);
+    }
+  };
+
+  const engines: { id: Engine; detail: string; disabled: boolean }[] = [
+    ...(hasApple
+      ? [
+          {
+            id: "apple" as const,
+            detail:
+              appleReady === false
+                ? t("styles.engines.apple.unavailable")
+                : t("styles.engines.apple.detail"),
+            disabled: appleReady === false && engine !== "apple",
+          },
+        ]
+      : []),
+    { id: "local", detail: t("styles.engines.local.detail"), disabled: false },
+    { id: "cloud", detail: t("styles.engines.cloud.detail"), disabled: false },
+  ];
+
+  return (
+    <div className="card k-engine">
+      <span className="h">{t("styles.engine")}</span>
+      <div
+        role="radiogroup"
+        aria-label={t("styles.engine")}
+        className="k-erows"
+      >
+        {engines.map((e) => {
+          const on = engine === e.id;
+          return (
+            <button
+              key={e.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-disabled={e.disabled || undefined}
+              className="erow"
+              style={{
+                boxShadow: on
+                  ? "0 0 0 1.5px var(--ink)"
+                  : "0 0 0 1px var(--line)",
+              }}
+              onClick={() => !e.disabled && pick(e.id)}
+            >
+              <span className="k-erow-text">
+                <span className="k-erow-name">
+                  {t(`styles.engines.${e.id}.name`)}
+                </span>
+                <span className="k-erow-detail">{e.detail}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {engine === "local" && (
+        <LocalFields
+          key="local"
+          server={server}
+          model={models[LOCAL] ?? ""}
+          onServer={(s) => updatePostProcessBaseUrl(LOCAL, LOCAL_SERVERS[s])}
+          onModel={(m) => updatePostProcessModel(LOCAL, m)}
+          url={localUrl}
+        />
+      )}
+      {engine === "cloud" && (
+        <CloudFields
+          key="cloud"
+          providerId={providerId}
+          providers={cloud.map((p) => ({ id: p.id, label: p.label }))}
+          apiKey={keys[providerId] ?? ""}
+          model={models[providerId] ?? ""}
+          onProvider={(id) => setPostProcessProvider(id)}
+          onKey={(k) => updatePostProcessApiKey(providerId, k)}
+          onModel={(m) => updatePostProcessModel(providerId, m)}
+        />
+      )}
+    </div>
+  );
+};
+
+const ModelSelect: React.FC<{
+  state: ModelsState;
+  model: string;
+  onModel: (model: string) => void;
+}> = ({ state, model, onModel }) => {
+  const { t } = useTranslation();
+  const list = state.kind === "ok" ? state.models : [];
+  const value =
+    model ||
+    (state.kind === "loading"
+      ? t("styles.modelsLoading")
+      : list.length
+        ? t("styles.pickModel")
+        : t("styles.noModels"));
+  return (
+    <label className="flabel">
+      {t("styles.model")}
+      <BoardSelect
+        value={value}
+        label={t("styles.model")}
+        height={32}
+        wide
+        disabled={state.kind === "loading" || list.length === 0}
+        items={list.map((m) => ({
+          key: m,
+          label: m,
+          checked: m === model,
+          onPick: () => onModel(m),
+        }))}
+      />
+    </label>
+  );
+};
+
+const LocalFields: React.FC<{
+  server: LocalServer | null;
+  url: string;
+  model: string;
+  onServer: (s: LocalServer) => void;
+  onModel: (m: string) => void;
+}> = ({ server, url, model, onServer, onModel }) => {
+  const { t } = useTranslation();
+  const { state, retry } = useModels(LOCAL, url);
+  const appName = server ? t(`styles.${server}`) : url;
+
+  // No model picked yet: use the first one the app has, once.
+  const picked = useRef(false);
+  useEffect(() => {
+    if (
+      !model &&
+      !picked.current &&
+      state.kind === "ok" &&
+      state.models.length
+    ) {
+      picked.current = true;
+      onModel(state.models[0]);
+    }
+  }, [model, state, onModel]);
+
+  return (
+    <div className="expand k-fields">
+      <label className="flabel">
+        {t("styles.localApp")}
+        <BoardSelect
+          value={appName}
+          label={t("styles.localApp")}
+          height={32}
+          wide
+          items={(Object.keys(LOCAL_SERVERS) as LocalServer[]).map((s) => ({
+            key: s,
+            label: t(`styles.${s}`),
+            checked: s === server,
+            onPick: () => s !== server && onServer(s),
+          }))}
+        />
+      </label>
+      <ModelSelect state={state} model={model} onModel={onModel} />
+      {state.kind === "error" && (
+        <span className="k-note k-span2">
+          {t("styles.noServer", { app: appName })}
+          <button type="button" className="act" onClick={retry}>
+            <ActionGlyph name="retry" />
+            {t("styles.retry")}
+          </button>
+        </span>
+      )}
+    </div>
+  );
+};
+
+const CloudFields: React.FC<{
+  providerId: string;
+  providers: { id: string; label: string }[];
+  apiKey: string;
+  model: string;
+  onProvider: (id: string) => void;
+  onKey: (key: string) => void;
+  onModel: (m: string) => void;
+}> = ({ providerId, providers, apiKey, model, onProvider, onKey, onModel }) => {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState(apiKey);
+  useEffect(() => setDraft(apiKey), [apiKey, providerId]);
+  const { state } = useModels(apiKey.trim() ? providerId : null, apiKey);
+  const label = providers.find((p) => p.id === providerId)?.label ?? providerId;
+  const commit = () => {
+    if (draft !== apiKey) onKey(draft.trim());
+  };
+  // Model options are cached per provider in the store for other screens.
+  const setOptions = useSettingsStore((s) => s.setPostProcessModelOptions);
+  useEffect(() => {
+    if (state.kind === "ok") setOptions(providerId, state.models);
+  }, [state, providerId, setOptions]);
+
+  return (
+    <div className="expand k-fields">
+      <label className="flabel">
+        {t("styles.provider")}
+        <BoardSelect
+          value={label}
+          label={t("styles.provider")}
+          height={32}
+          wide
+          items={providers.map((p) => ({
+            key: p.id,
+            label: p.label,
+            checked: p.id === providerId,
+            onPick: () => p.id !== providerId && onProvider(p.id),
+          }))}
+        />
+      </label>
+      <label className="flabel">
+        {t("styles.apiKey")}
+        <input
+          className="field"
+          type="password"
+          value={draft}
+          autoComplete="off"
+          spellCheck={false}
+          aria-label={t("styles.apiKey")}
+          style={{ height: 32 }}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => e.key === "Enter" && commit()}
+        />
+      </label>
+      {apiKey.trim() !== "" && (
+        <div className="k-span2">
+          <ModelSelect state={state} model={model} onModel={onModel} />
+        </div>
+      )}
+      <span className="k-note k-span2">{t("styles.cloudNote")}</span>
+    </div>
+  );
+};

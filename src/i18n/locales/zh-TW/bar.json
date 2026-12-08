@@ -1,0 +1,7 @@
+{
+  "overlay": {
+    "rest": {
+      "label": "按住 {{keys}} 聽寫"
+    }
+  }
+}

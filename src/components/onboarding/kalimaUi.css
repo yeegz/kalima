@@ -1,0 +1,74 @@
+/* Small pieces the boards share across onboarding screens (onb_css.txt):
+   text actions, icon wells, list choices, and the open-up for disclosures. */
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 600;
+  cursor: pointer;
+}
+.text-action:hover,
+.text-action[aria-pressed="true"] {
+  background: var(--select);
+}
+.text-action:focus-visible,
+.list-choice:focus-visible {
+  outline: 2px solid var(--color-logo-primary);
+  outline-offset: 2px;
+}
+.row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--sunk);
+  color: var(--color-text);
+}
+.list-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+}
+.list-choice:hover,
+.list-choice[aria-checked="true"] {
+  background: var(--select);
+}
+.disclosure {
+  animation: kalima-open 180ms var(--ease-move) both;
+}
+@keyframes kalima-open {
+  from {
+    opacity: 0.45;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disclosure {
+    animation: none;
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Tidy up my words",
+    "cats": {
+      "personal": "Personal messages",
+      "work": "Work messages",
+      "email": "Email",
+      "other": "Everything else"
+    },
+    "names": {
+      "personal_formal": "Formal",
+      "personal_casual": "Casual",
+      "personal_very_casual": "Very casual",
+      "work_formal": "Formal",
+      "work_casual": "Casual",
+      "work_just_my_words": "Just my words",
+      "email_formal": "Formal",
+      "email_friendly": "Friendly",
+      "email_short": "Short",
+      "other_clean": "Clean",
+      "other_list": "As a list",
+      "other_just_my_words": "Just my words"
+    },
+    "samples": {
+      "personal_formal": "Hey, are you free for lunch tomorrow? Let's do 12 if that works for you.",
+      "personal_casual": "Hey are you free for lunch tomorrow? Let's do 12 if that works for you",
+      "personal_very_casual": "hey are you free for lunch tomorrow? let's do 12 if that works for you",
+      "work_formal": "Hi team, the build is ready for review. Could you take a look before 3?",
+      "work_casual": "Hey team, build is ready for review. Can you look before 3?",
+      "work_just_my_words": "hey team the build is ready for review can you look before 3",
+      "email_formal": "Hi Sara,\n\nI looked at the draft. Could we move the launch to Thursday?\n\nThanks,\nYousof",
+      "email_friendly": "Hi Sara!\n\nLooked at the draft. Can we move the launch to Thursday?\n\nYousof",
+      "email_short": "Sara, can we move the launch to Thursday? Y",
+      "other_clean": "For tomorrow: call the bank, book the flight to Cairo, renew the domain.",
+      "other_list": "For tomorrow:\n- Call the bank\n- Book the flight to Cairo\n- Renew the domain",
+      "other_just_my_words": "for tomorrow call the bank book the flight to cairo renew the domain"
+    },
+    "perApp": "For each app",
+    "addApp": "Add an app",
+    "noApps": "No apps yet",
+    "chooseApp": "Choose an app…",
+    "removeApp": "Remove",
+    "engine": "Who tidies it up",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "On this Mac. Free, no key, nothing leaves.",
+        "unavailable": "Turn on Apple Intelligence in System Settings to use it."
+      },
+      "local": {
+        "name": "A model on this Mac",
+        "detail": "Through Ollama or LM Studio, at 127.0.0.1."
+      },
+      "cloud": {
+        "name": "A cloud provider",
+        "detail": "Your own key. Fastest, but your text is sent."
+      }
+    },
+    "provider": "Provider",
+    "apiKey": "Your key",
+    "model": "Model",
+    "cloudNote": "Your text (never the audio) is sent to this provider. Each item in Home shows when that happened.",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Looking for models…",
+    "noServer": "Open {{app}}, then try again.",
+    "retry": "Try again",
+    "noModels": "No models found",
+    "pickModel": "Pick a model"
+  }
+}

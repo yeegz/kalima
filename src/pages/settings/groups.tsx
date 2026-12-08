@@ -1,0 +1,805 @@
+import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { getVersion } from "@tauri-apps/api/app";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { type, version as osVersion } from "@tauri-apps/plugin-os";
+import { check } from "@tauri-apps/plugin-updater";
+import {
+  commands,
+  type ModelUnloadTimeout,
+  type OverlayPosition,
+  type PasteMethod,
+  type RecordingRetentionPeriod,
+  type SoundTheme,
+  type Theme,
+  type TranscribeAcceleratorSetting,
+} from "@/bindings";
+import { useSettings } from "@/hooks/useSettings";
+import { getSupportedLanguage } from "@/i18n";
+import type { SettingsGroupId } from "@/components/shell/routes";
+import { DeleteAllHistory } from "@/pages/home/privacy/DeleteAllHistory";
+import {
+  ButtonAction,
+  LinkAction,
+  Pictures,
+  Segmented,
+  Select,
+  ShortcutKeys,
+  Slider,
+  Switch,
+  Value,
+  type Option,
+  type PicDef,
+  type RowDef,
+} from "./rows";
+
+export const KALIMA_REPO = "https://github.com/yeegz/kalima";
+const HANDY_REPO = "https://github.com/cjpais/Handy";
+
+/** Shortcuts in the board's order (Settings › Shortcuts). */
+const SHORTCUT_ROWS = [
+  ["transcribe", "hold"],
+  ["hands_free", "free"],
+  ["paste_last", "last"],
+  ["swap_said", "swap"],
+  ["switch_language", "lang"],
+  ["translate", "tr"],
+  ["cancel", "esc"],
+] as const;
+
+// Board PIC (app_script.js): window pictures for Appearance and Where it sits.
+const THEME_PICS: PicDef[] = [
+  { bg: "linear-gradient(90deg,#F5F6F8 50%,#0B0C10 50%)", side: "transparent" },
+  { bg: "#F5F6F8", side: "#E3E5EA" },
+  { bg: "#0B0C10", side: "#17181D" },
+];
+const BAR_PICS: PicDef[] = [
+  { bg: "var(--sunk)", side: "transparent", pillTop: 33 },
+  { bg: "var(--sunk)", side: "transparent", pillTop: 5 },
+  { bg: "var(--sunk)", side: "transparent", pillTop: 19 },
+];
+
+/** "Soft" is Handy's marimba pair; Click and Pop are their own sounds. */
+const SOUNDS: SoundTheme[] = ["marimba", "click", "pop"];
+
+const isLocal = (baseUrl: string | undefined) =>
+  !!baseUrl && /\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(baseUrl);
+
+/** Opens the issue form with the macOS and Kalima versions filled in. */
+const reportProblem = async () => {
+  const app = await getVersion().catch(() => "");
+  const body = `\n\n---\nKalima ${app}\nmacOS ${osVersion()}`;
+  await openUrl(`${KALIMA_REPO}/issues/new?body=${encodeURIComponent(body)}`);
+};
+
+export type SettingsGroupDef = {
+  id: SettingsGroupId;
+  rows: RowDef[];
+  /** A group's own component instead of rows (Languages, Debug). */
+  custom?: React.ReactNode;
+  note?: string;
+};
+
+/**
+ * Every settings group as rows, so the page can show one group or search
+ * across all of them (board `G`, `results`).
+ */
+export const useSettingsGroups = (extra: {
+  languages?: React.ReactNode;
+  debug?: React.ReactNode;
+}): SettingsGroupDef[] => {
+  const { t } = useTranslation();
+  const s = useSettings();
+  const { getSetting, updateSetting, audioDevices, outputDevices } = s;
+  const os = type();
+  const isMac = os === "macos";
+  const debug = getSetting("debug_mode") ?? false;
+
+  const [accelerators, setAccelerators] = useState<Option<string>[]>([]);
+  const [dataDir, setDataDir] = useState("");
+  const [appVersion, setAppVersion] = useState("");
+  const [updateLine, setUpdateLine] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  useEffect(() => {
+    commands.getAvailableAccelerators().then((available) => {
+      const opts: Option<string>[] = [];
+      if (available.transcribe.includes("auto"))
+        opts.push({
+          value: "auto",
+          label: t(
+            isMac
+              ? "kalimaSettings.advanced.autoMetal"
+              : "kalimaSettings.advanced.autoVulkan",
+          ),
+        });
+      if (available.transcribe.includes("gpu"))
+        for (const dev of available.gpu_devices)
+          opts.push({ value: `gpu:${dev.id}`, label: dev.name });
+      if (available.transcribe.includes("cpu"))
+        opts.push({ value: "cpu", label: t("kalimaSettings.advanced.cpu") });
+      setAccelerators(opts);
+    });
+    commands.getAppDirPath().then((r) => {
+      if (r.status === "ok") setDataDir(r.data);
+    });
+    getVersion()
+      .then(setAppVersion)
+      .catch(() => {});
+  }, [t, isMac]);
+
+  const sw = (
+    id: string,
+    key: Parameters<typeof getSetting>[0],
+    fallback: boolean,
+    detail?: string,
+    invert = false,
+    disabled = false,
+  ): RowDef => {
+    const raw = (getSetting(key) as boolean | undefined) ?? fallback;
+    const on = invert ? !raw : raw;
+    const name = t(`kalimaSettings.rows.${id}.name`);
+    return {
+      id,
+      name,
+      detail,
+      control: (
+        <Switch
+          on={on}
+          label={name}
+          disabled={disabled}
+          onChange={(v) =>
+            updateSetting(key, (invert ? !v : v) as never).catch(() => {})
+          }
+        />
+      ),
+    };
+  };
+  const d = (id: string) => t(`kalimaSettings.rows.${id}.detail`);
+  const n = (id: string) => t(`kalimaSettings.rows.${id}.name`);
+
+  // ---- Shortcuts -----------------------------------------------------------
+  const bindings = getSetting("bindings") ?? {};
+  const shortcuts: RowDef[] = SHORTCUT_ROWS.filter(
+    ([binding]) => binding !== "cancel" || os !== "linux",
+  )
+    .filter(([binding]) => bindings[binding])
+    .map(([binding, id]) => ({
+      id,
+      name: n(id),
+      detail: id === "tr" ? undefined : d(id),
+      control: (
+        <ShortcutKeys
+          bindingId={binding}
+          binding={bindings[binding]?.current_binding ?? ""}
+        />
+      ),
+    }));
+  const holdMs = getSetting("hold_threshold_ms") ?? 250;
+  shortcuts.push({
+    id: "holdThreshold",
+    name: n("holdThreshold"),
+    detail: d("holdThreshold"),
+    control: (
+      <Slider
+        label={n("holdThreshold")}
+        value={holdMs}
+        min={100}
+        max={600}
+        step={25}
+        format={(v) => t("kalimaSettings.units.ms", { count: v })}
+        onChange={(v) => updateSetting("hold_threshold_ms", v)}
+      />
+    ),
+  });
+
+  // ---- Microphone ----------------------------------------------------------
+  const micOptions = audioDevices.map((dev) => ({
+    value: dev.name,
+    label: dev.name === "Default" ? t("kalimaSettings.mic.system") : dev.name,
+  }));
+  const selectedMic = getSetting("selected_microphone");
+  const clamshellMic = getSetting("clamshell_microphone");
+  const bufferMs = getSetting("extra_recording_buffer_ms") ?? 200;
+  const microphone: RowDef[] = [
+    {
+      id: "mic",
+      name: n("mic"),
+      detail: d("mic"),
+      control: (
+        <Select
+          label={n("mic")}
+          value={
+            !selectedMic || selectedMic === "default" ? "Default" : selectedMic
+          }
+          options={micOptions}
+          onChange={(v) => updateSetting("selected_microphone", v)}
+        />
+      ),
+    },
+    ...(isMac
+      ? [
+          {
+            id: "lid",
+            name: n("lid"),
+            control: (
+              <Select
+                label={n("lid")}
+                value={clamshellMic || "Default"}
+                options={micOptions}
+                onChange={(v) => updateSetting("clamshell_microphone", v)}
+              />
+            ),
+          },
+        ]
+      : []),
+    sw("ready", "always_on_microphone", false, d("ready")),
+    ...(isMac ? [sw("airpods", "airpods_mode", true, d("airpods"))] : []),
+    sw("mute", "mute_while_recording", true, d("mute")),
+    {
+      id: "buffer",
+      name: n("buffer"),
+      detail: d("buffer"),
+      control: (
+        <Slider
+          label={n("buffer")}
+          value={bufferMs}
+          min={0}
+          max={1000}
+          step={100}
+          format={(v) =>
+            t("kalimaSettings.units.seconds", { value: (v / 1000).toFixed(1) })
+          }
+          onChange={(v) => updateSetting("extra_recording_buffer_ms", v)}
+        />
+      ),
+    },
+  ];
+
+  // ---- Bar -----------------------------------------------------------------
+  const overlayStyle = getSetting("overlay_style") ?? "live";
+  const barOn = overlayStyle !== "none";
+  const position = getSetting("overlay_position") ?? "bottom";
+  const bar: RowDef[] = [
+    {
+      id: "bar",
+      name: n("bar"),
+      detail: d("bar"),
+      control: (
+        <Switch
+          on={barOn}
+          label={n("bar")}
+          onChange={(on) =>
+            updateSetting("overlay_style", on ? "minimal" : "none")
+          }
+        />
+      ),
+    },
+    ...(barOn
+      ? [
+          {
+            id: "pos",
+            name: n("pos"),
+            control: (
+              <Pictures<OverlayPosition>
+                label={n("pos")}
+                value={position}
+                onChange={(v) => updateSetting("overlay_position", v)}
+                options={(["bottom", "top", "near_text"] as const).map(
+                  (value, i) => ({
+                    value,
+                    label: t(`kalimaSettings.bar.${value}`),
+                    pic: BAR_PICS[i],
+                  }),
+                )}
+              />
+            ),
+          },
+          {
+            id: "live",
+            name: n("live"),
+            detail: d("live"),
+            control: (
+              <Switch
+                on={overlayStyle === "live"}
+                label={n("live")}
+                onChange={(on) =>
+                  updateSetting("overlay_style", on ? "live" : "minimal")
+                }
+              />
+            ),
+          },
+          sw("chips", "overlay_show_chips", true, d("chips")),
+          sw("handle", "overlay_keep_on_screen", false, d("handle")),
+        ]
+      : []),
+  ];
+
+  // ---- Sound ---------------------------------------------------------------
+  const soundsOn = getSetting("audio_feedback") ?? true;
+  const theme = getSetting("sound_theme") ?? "marimba";
+  const volume = getSetting("audio_feedback_volume") ?? 0.6;
+  const outputOptions = outputDevices.map((dev) => ({
+    value: dev.name,
+    label:
+      dev.name === "Default" ? t("kalimaSettings.sound.sameAsMac") : dev.name,
+  }));
+  const sound: RowDef[] = [
+    sw("sounds", "audio_feedback", true, d("sounds")),
+    ...(soundsOn
+      ? [
+          {
+            id: "sound",
+            name: n("sound"),
+            control: (
+              <Segmented<SoundTheme>
+                label={n("sound")}
+                value={SOUNDS.includes(theme) ? theme : "marimba"}
+                onChange={(v) => updateSetting("sound_theme", v)}
+                options={SOUNDS.map((value) => ({
+                  value,
+                  label: t(`kalimaSettings.sound.${value}`),
+                }))}
+              />
+            ),
+          },
+          {
+            id: "volume",
+            name: n("volume"),
+            control: (
+              <Slider
+                label={n("volume")}
+                value={Math.round(volume * 100)}
+                min={0}
+                max={100}
+                step={5}
+                format={(v) => t("kalimaSettings.units.percent", { value: v })}
+                onChange={(v) =>
+                  updateSetting("audio_feedback_volume", v / 100)
+                }
+              />
+            ),
+          },
+          {
+            id: "out",
+            name: n("out"),
+            control: (
+              <Select
+                label={n("out")}
+                value={getSetting("selected_output_device") || "Default"}
+                options={outputOptions}
+                onChange={(v) => updateSetting("selected_output_device", v)}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  // ---- Pasting -------------------------------------------------------------
+  const pasteMethod = getSetting("paste_method") ?? "ctrl_v";
+  const pasteChoice: PasteMethod =
+    pasteMethod === "direct" || pasteMethod === "none" ? pasteMethod : "ctrl_v";
+  const pasting: RowDef[] = [
+    {
+      id: "paste",
+      name: n("paste"),
+      detail: d("paste"),
+      control: (
+        <Segmented<PasteMethod>
+          label={n("paste")}
+          value={pasteChoice}
+          onChange={(v) => updateSetting("paste_method", v)}
+          options={[
+            { value: "ctrl_v", label: t("kalimaSettings.paste.paste") },
+            { value: "direct", label: t("kalimaSettings.paste.type") },
+            { value: "none", label: t("kalimaSettings.paste.copy") },
+          ]}
+        />
+      ),
+    },
+    {
+      id: "restore",
+      name: n("restore"),
+      detail: d("restore"),
+      control: (
+        <Switch
+          on={getSetting("clipboard_handling") !== "copy_to_clipboard"}
+          label={n("restore")}
+          onChange={(on) =>
+            updateSetting(
+              "clipboard_handling",
+              on ? "dont_modify" : "copy_to_clipboard",
+            )
+          }
+        />
+      ),
+    },
+    sw("enter", "auto_submit", true, d("enter")),
+    sw("space", "append_trailing_space", true, d("space")),
+    sw("wait", "paste_where_started", true, d("wait")),
+  ];
+
+  // ---- Privacy -------------------------------------------------------------
+  const providerId = getSetting("post_process_provider_id");
+  const provider = getSetting("post_process_providers")?.find(
+    (p) => p.id === providerId,
+  );
+  const tidyOn = getSetting("post_process_enabled") ?? false;
+  const leaves =
+    !tidyOn ||
+    !provider ||
+    provider.id === "apple_intelligence" ||
+    isLocal(provider.base_url)
+      ? t("kalimaSettings.privacy.nothing")
+      : t("kalimaSettings.privacy.textTo", { provider: provider.label });
+  const historyLimit = getSetting("history_limit") ?? 500;
+  const HISTORY_LIMITS = [50, 200, 500, 2000, 10000];
+  const privacy: RowDef[] = [
+    {
+      id: "leaves",
+      name: n("leaves"),
+      detail: d("leaves"),
+      control: <Value>{leaves}</Value>,
+    },
+    {
+      id: "keepHistory",
+      name: n("keepHistory"),
+      control: (
+        <Select
+          label={n("keepHistory")}
+          value={String(historyLimit)}
+          options={[
+            ...new Set([...HISTORY_LIMITS, historyLimit].sort((a, b) => a - b)),
+          ].map((v) => ({
+            value: String(v),
+            label: t("kalimaSettings.privacy.last", {
+              count: v,
+              formatted: v.toLocaleString(),
+            }),
+          }))}
+          onChange={(v) => updateSetting("history_limit", Number(v))}
+        />
+      ),
+    },
+    {
+      id: "keepRecordings",
+      name: n("keepRecordings"),
+      detail: d("keepRecordings"),
+      control: (
+        <Select<RecordingRetentionPeriod>
+          label={n("keepRecordings")}
+          value={getSetting("recording_retention_period") ?? "weeks_2"}
+          options={(
+            [
+              "days_3",
+              "weeks_2",
+              "months_3",
+              "preserve_limit",
+              "never",
+            ] as const
+          ).map((value) => ({
+            value,
+            label: t(`kalimaSettings.privacy.retention.${value}`),
+          }))}
+          onChange={(v) => updateSetting("recording_retention_period", v)}
+        />
+      ),
+    },
+    {
+      id: "countWords",
+      name: t("home.privacy.countWords"),
+      detail: t("home.privacy.countWordsDetail"),
+      control: (
+        <Switch
+          on={getSetting("count_words_for_home") ?? true}
+          label={t("home.privacy.countWords")}
+          onChange={(on) => updateSetting("count_words_for_home", on)}
+        />
+      ),
+    },
+    {
+      id: "deleteHistory",
+      name: t("home.privacy.deleteName"),
+      detail: t("home.privacy.deleteDetail"),
+      control: <DeleteAllHistory />,
+    },
+  ];
+
+  // ---- App -----------------------------------------------------------------
+  const appLanguage = getSetting("app_language") ?? "en";
+  const followsMain = getSetting("app_language_follows_main") ?? true;
+  const spoken = getSetting("spoken_languages") ?? [];
+  const mainUiLanguage = () => getSupportedLanguage(spoken[0] ?? "en") ?? "en";
+  const uiChoice = followsMain ? "main" : appLanguage === "ar" ? "ar" : "en";
+  const themeValue = getSetting("theme") ?? "system";
+  const textSize = getSetting("text_size") ?? "default";
+  const app: RowDef[] = [
+    {
+      id: "uilang",
+      name: n("uilang"),
+      detail: d("uilang"),
+      control: (
+        <Segmented<string>
+          label={n("uilang")}
+          value={uiChoice}
+          options={[
+            { value: "main", label: t("kalimaSettings.app.main") },
+            { value: "en", label: "English" },
+            { value: "ar", label: "العربية" },
+          ]}
+          onChange={async (v) => {
+            await updateSetting("app_language_follows_main", v === "main");
+            await updateSetting(
+              "app_language",
+              v === "main" ? mainUiLanguage() : v,
+            );
+          }}
+        />
+      ),
+    },
+    {
+      id: "appearance",
+      name: n("appearance"),
+      control: (
+        <Pictures<Theme>
+          label={n("appearance")}
+          value={themeValue}
+          onChange={(v) => updateSetting("theme", v)}
+          options={(["system", "light", "dark"] as const).map((value, i) => ({
+            value,
+            label: t(`kalimaSettings.app.${value}`),
+            pic: THEME_PICS[i],
+          }))}
+        />
+      ),
+    },
+    {
+      id: "textsize",
+      name: n("textsize"),
+      control: (
+        <Segmented<string>
+          label={n("textsize")}
+          value={textSize}
+          onChange={(v) => updateSetting("text_size", v as never)}
+          options={(["default", "large", "larger"] as const).map((value) => ({
+            value,
+            label: t(`kalimaSettings.app.size.${value}`),
+          }))}
+        />
+      ),
+    },
+    sw("login", "autostart_enabled", true),
+    sw("window", "start_hidden", true, undefined, true),
+    sw(
+      "menubar",
+      "show_tray_icon",
+      true,
+      t(
+        isMac
+          ? "kalimaSettings.rows.menubar.detail"
+          : "kalimaSettings.rows.menubar.detailTray",
+      ),
+    ),
+    sw(
+      "updates",
+      "update_checks_enabled",
+      true,
+      d("updates"),
+      false,
+      s.updateChecksLocked === true,
+    ),
+  ];
+  if (!isMac) app[5] = { ...app[5], name: n("tray") };
+
+  // ---- Advanced ------------------------------------------------------------
+  const accelerator = getSetting("transcribe_accelerator") ?? "auto";
+  const gpuDevice = getSetting("transcribe_gpu_device") ?? null;
+  const accelValue =
+    accelerator === "gpu" && gpuDevice ? `gpu:${gpuDevice}` : accelerator;
+  const unload = (getSetting("model_unload_timeout") ??
+    "min15") as ModelUnloadTimeout;
+  const UNLOADS = [
+    "never",
+    "immediately",
+    "min2",
+    "min5",
+    "min10",
+    "min15",
+    "hour1",
+    ...(debug ? ["sec15"] : []),
+  ];
+  const advanced: RowDef[] = [
+    {
+      id: "accel",
+      name: n("accel"),
+      control: (
+        <Select
+          label={n("accel")}
+          value={
+            accelerators.some((o) => o.value === accelValue)
+              ? accelValue
+              : "auto"
+          }
+          options={
+            accelerators.length
+              ? accelerators
+              : [
+                  {
+                    value: "auto",
+                    label: t(
+                      isMac
+                        ? "kalimaSettings.advanced.autoMetal"
+                        : "kalimaSettings.advanced.autoVulkan",
+                    ),
+                  },
+                ]
+          }
+          onChange={async (v) => {
+            const [kind, id] = v.split(":");
+            await updateSetting(
+              "transcribe_gpu_device",
+              kind === "gpu" ? id : null,
+            );
+            await updateSetting(
+              "transcribe_accelerator",
+              kind as TranscribeAcceleratorSetting,
+            );
+          }}
+        />
+      ),
+    },
+    sw("vad", "vad_enabled", true, d("vad")),
+    sw("chunks", "long_form_chunking", true, d("chunks")),
+    {
+      id: "unload",
+      name: n("unload"),
+      detail: d("unload"),
+      control: (
+        <Select<ModelUnloadTimeout>
+          label={n("unload")}
+          value={unload}
+          options={UNLOADS.map((value) => ({
+            value: value as ModelUnloadTimeout,
+            label: t(`kalimaSettings.advanced.unloadOptions.${value}`),
+          }))}
+          onChange={(v) =>
+            commands.setModelUnloadTimeout(v).then(() => s.refreshSettings())
+          }
+        />
+      ),
+    },
+    sw("exp", "experimental_enabled", false),
+    {
+      id: "data",
+      name: n("data"),
+      detail: dataDir || undefined,
+      control: (
+        <LinkAction
+          icon="folder"
+          label={t("kalimaSettings.open")}
+          onClick={() => commands.openAppDataDir()}
+        />
+      ),
+    },
+    {
+      id: "logs",
+      name: n("logs"),
+      detail: d("logs"),
+      control: (
+        <LinkAction
+          icon="file"
+          label={t("kalimaSettings.openLogs")}
+          onClick={() => commands.openLogDir()}
+        />
+      ),
+    },
+  ];
+
+  // ---- About ---------------------------------------------------------------
+  const checkNow = async () => {
+    if (s.updateChecksLocked) {
+      setUpdateLine(t("kalimaSettings.rows.updatesNow.detail"));
+      return;
+    }
+    setChecking(true);
+    try {
+      const update = await check();
+      setUpdateLine(
+        update
+          ? t("kalimaSettings.about.available", { version: update.version })
+          : t("kalimaSettings.rows.updatesNow.detail"),
+      );
+    } catch {
+      setUpdateLine(t("kalimaSettings.about.checkFailed"));
+    } finally {
+      setChecking(false);
+    }
+  };
+  const about: RowDef[] = [
+    {
+      id: "version",
+      name: n("version"),
+      control: (
+        <Value>
+          {t("kalimaSettings.about.version", { version: appVersion })}
+        </Value>
+      ),
+    },
+    {
+      id: "updatesNow",
+      name: n("updatesNow"),
+      detail: updateLine ?? d("updatesNow"),
+      control: (
+        <ButtonAction
+          icon="retry"
+          label={t("kalimaSettings.about.checkNow")}
+          onClick={checkNow}
+          disabled={checking}
+        />
+      ),
+    },
+    {
+      id: "licence",
+      name: n("licence"),
+      detail: d("licence"),
+      control: <Value>{t("kalimaSettings.about.mit")}</Value>,
+    },
+    {
+      id: "builtOn",
+      name: n("builtOn"),
+      detail: d("builtOn"),
+      control: (
+        <LinkAction
+          icon="ext"
+          label={t("kalimaSettings.about.handy")}
+          onClick={() => openUrl(HANDY_REPO)}
+        />
+      ),
+    },
+    {
+      id: "source",
+      name: n("source"),
+      control: (
+        <LinkAction
+          icon="code"
+          label={t("kalimaSettings.about.viewSource")}
+          onClick={() => openUrl(KALIMA_REPO)}
+        />
+      ),
+    },
+    {
+      id: "help",
+      name: n("help"),
+      detail: d("help"),
+      control: (
+        <LinkAction
+          icon="flag"
+          label={t("kalimaSettings.about.report")}
+          onClick={reportProblem}
+        />
+      ),
+    },
+  ];
+
+  const groups: SettingsGroupDef[] = [
+    { id: "shortcuts", rows: shortcuts },
+    { id: "languages", rows: [], custom: extra.languages },
+    { id: "microphone", rows: microphone },
+    { id: "bar", rows: bar },
+    { id: "sound", rows: sound },
+    { id: "pasting", rows: pasting },
+    { id: "privacy", rows: privacy },
+    { id: "app", rows: app },
+    {
+      id: "advanced",
+      rows: advanced,
+      note: t("kalimaSettings.debugNote", {
+        keys: isMac ? "⌘⇧D" : "Ctrl+Shift+D",
+      }),
+    },
+    { id: "about", rows: about },
+  ];
+  if (debug) groups.push({ id: "debug", rows: [], custom: extra.debug });
+  return groups;
+};

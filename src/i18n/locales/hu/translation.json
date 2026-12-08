@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Beállítások...",
     "checkUpdates": "Frissítések keresése...",
-    "copyLastTranscript": "Utolsó átirat másolása",
-    "unloadModel": "Modell eltávolítása a memóriából",
-    "model": "Modell",
+    "pasteLast": "Utolsó diktálás beillesztése",
     "quit": "Kilépés",
     "cancel": "Mégse",
     "secureInputWarning": "⚠ A Biztonságos bevitel letiltotta a billentyűparancsokat",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Hogy a Kalima hallja a hangodat. A hang ezen a számítógépen alakul szöveggé, és soha nem töltődik fel."
+        "why": "Hogy a Kalima hallja a hangodat. A hang ezen a számítógépen alakul szöveggé, és soha nem töltődik fel.",
+        "boardWhy": "A hangja hallásához diktálás közben."
       },
       "accessibility": {
         "name": "Kisegítő lehetőségek",
-        "why": "Hogy a billentyűparancs minden alkalmazásban működjön, és a Kalima oda írhassa a szöveget, ahol a kurzor van."
+        "why": "Hogy a billentyűparancs minden alkalmazásban működjön, és a Kalima oda írhassa a szöveget, ahol a kurzor van.",
+        "boardName": "Más alkalmazások vezérlése",
+        "boardWhy": "Használja a billentyűparancsot, és írjon a kurzornál."
       },
       "errors": {
         "checkFailed": "Az engedélyek ellenőrzése sikertelen. Próbáld újra.",
@@ -85,12 +86,16 @@
       "hintBoth": "A folytatáshoz engedélyezd mindkettőt",
       "hintMicrophone": "A folytatáshoz engedélyezd a mikrofont",
       "welcomeBack": "Üdv újra! Ott folytatjuk, ahol abbahagytad.",
-      "relaunch": "Ezután sem reagál a billentyűparancs? <relaunch>Indítsd újra a Kalimát</relaunch>, és pontosan ide térsz vissza."
+      "relaunch": "Ezután sem reagál a billentyűparancs? <relaunch>Indítsd újra a Kalimát</relaunch>, és pontosan ide térsz vissza.",
+      "boardTitle": "Engedje, hogy a Kalima figyeljen és írjon",
+      "listLabel": "Engedélykérések",
+      "clickAllowMac": "Kattintson az Engedélyezés gombra a macOS ablakában."
     },
     "shell": {
       "back": "Vissza",
       "continue": "Tovább",
-      "progress": "{{step}}/{{count}}. lépés"
+      "progress": "{{step}}/{{count}}. lépés",
+      "progressLabel": "Beállítás állapota"
     },
     "welcome": {
       "title": "Beszélj gépelés helyett, bármelyik alkalmazásban",
@@ -110,7 +115,19 @@
         "pickOne": "Válassz legalább egy nyelvet",
         "weak_one": "{{languages}}: egyik modell sem érti még jól",
         "weak_other": "{{languages}}: egyik modell sem érti még jól őket"
-      }
+      },
+      "boardTitle": "Beszéljen. A Kalima ír.",
+      "previewLabel": "Diktálási előnézet",
+      "summaryLabel": "Diktálási nyelvek és beszédmodell",
+      "mainLang": "Fő: {{name}}",
+      "noneYet": "Még nincs",
+      "moreCount": "+{{count}} további",
+      "edit": "Szerkesztés",
+      "change": "Váltás",
+      "downloadSize": "Letöltés ({{size}})",
+      "downloadHint": "A letöltés közben folytathatja a beállítást.",
+      "pickOneHint": "Válasszon legalább egy nyelvet",
+      "untestedNote": "Nincs közzétett teszt ehhez ({{langs}}) ezzel a modellel."
     },
     "download": {
       "checking": "A letöltés ellenőrzése…",
@@ -126,7 +143,14 @@
       "retryDownload": "Letöltés újrapróbálása",
       "cardProgress": "Letöltés: {{percent}}%, {{done}} / {{total}}",
       "timeLeft": "még {{time}}",
-      "speedLeft": "{{speed}}, még {{time}}"
+      "speedLeft": "{{speed}}, még {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · {{time}} van hátra",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} szüneteltetve: {{percent}}%",
+      "installing": "{{name}} telepítése…",
+      "pause": "Szüneteltetés",
+      "resume": "Folytatás",
+      "retry": "Újra"
     },
     "model": {
       "title": "Válassz beszédmodellt",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Nem működik? <guide>Linux beállítási útmutató</guide>",
       "done": "Más alkalmazásokban nem működik? <guide>Linux beállítási útmutató</guide>"
+    },
+    "practice": {
+      "title": "Próbálja ki",
+      "message": "Új üzenet",
+      "changeMic": "Mikrofon váltása",
+      "micDone": "Kész",
+      "holdToTalk": "Tartsa lenyomva a beszédhez",
+      "release": "Engedje fel a beillesztéshez",
+      "holdAgain": "Tartsa lenyomva az újrapróbáláshoz",
+      "micHelp": "Mikrofonsúgó",
+      "micHintMac": "Ha a sáv nem mozdul, válasszon másik mikrofont, vagy nézze meg: Rendszerbeállítások › Hang › Bemenet.",
+      "micHintOther": "Ha a sáv nem mozdul, válasszon másik mikrofont, vagy nézze meg a rendszer hangbemeneti beállításait.",
+      "writing": "Ír…",
+      "inserted": "Beillesztve.",
+      "wrote": "Amit a Kalima írt",
+      "said": "Amit mondott",
+      "compare": "Diktálás összevetése",
+      "mailPreview": "Mail előnézet",
+      "listening": "Figyel. Engedje fel a szöveg beillesztéséhez.",
+      "tooShort": "Tartsa lenyomva kicsit tovább, mielőtt felengedi.",
+      "practiceLanguage": "Gyakorlási nyelv",
+      "micHintAirPods": "Az AirPods csatlakozása eltarthat egy pillanatig. Próbálja a beépített mikrofont, ha a sáv nem mozdul."
+    },
+    "finish": {
+      "title": "Minden kész.",
+      "toTalk": "Beszédhez",
+      "hold": "Tartsa lenyomva: <keys/>",
+      "openFrom": "A Kalima megnyitása innen:",
+      "menuBar": "Menüsor",
+      "dock": "Dock",
+      "menuHint": "Az ikonja a menüsorban van.",
+      "dockHint": "Az ikonja a Dockban van.",
+      "startUsing": "A Kalima használatának kezdése",
+      "keepBar": "Sáv megtartása a képernyőn",
+      "keepBarOn": "Egy kis vonalként marad, amelyre kattinthat.",
+      "keepBarOff": "Kikapcsolva: a beszéd után 2 mp-cel elrejtőzik."
+    },
+    "sheets": {
+      "done": "Kész",
+      "languages": {
+        "title": "Nyelvek",
+        "searchPlaceholder": "Nyelv hozzáadása",
+        "matching": "Egyező nyelvek",
+        "noMatch": "Nincs egyező nyelv.",
+        "add": "Hozzáadás",
+        "yours": "Az Ön nyelvei",
+        "empty": "Keressen fent egy nyelv hozzáadásához.",
+        "main": "Fő",
+        "makeMain": "Legyen fő nyelv",
+        "makeMainAria": "{{name}} beállítása fő nyelvként",
+        "removeAria": "{{name}} eltávolítása",
+        "howYouSpeak": "Hogyan beszél"
+      },
+      "model": {
+        "title": "Beszédmodell",
+        "backToModel": "Vissza a beszédmodellhez",
+        "searchPlaceholder": "Modellek keresése",
+        "noMatch": "Nincs egyező modell.",
+        "hideUntested": "Nem tesztelt modellek elrejtése",
+        "showUntested": "Nem tesztelt modellek megjelenítése",
+        "recommended": "Ajánlott",
+        "fastest": "Leggyorsabb",
+        "mostAccurate": "Legpontosabb",
+        "kalimaPick": "A Kalima választása",
+        "speedVeryFast": "Nagyon gyors",
+        "speedFast": "Gyors",
+        "speedModerate": "Közepes",
+        "speedSlow": "Lassú",
+        "speedVerySlow": "Nagyon lassú",
+        "singleSummary": "{{quality}} ({{language}})",
+        "greatAll": "Kiváló mind a(z) {{count}} nyelven",
+        "greatSome": "Kiváló {{great}} nyelven a(z) {{total}}-ból",
+        "moreOptions": "További beállítások",
+        "byLanguage": "Nyelvenként",
+        "detection": "Nyelvfelismerés",
+        "detectionAutoHint": "A Kalima felismeri, milyen nyelven beszél.",
+        "detectionManualHint": "Beszéd előtt Ön választja ki a nyelvet.",
+        "automatic": "Automatikus",
+        "manual": "Kézi"
+      }
+    },
+    "shortcut": {
+      "title": "Az Ön billentyűparancsai",
+      "holdTitle": "Tartsa lenyomva a beszédhez",
+      "holdDesc": "Tartsa lenyomva a billentyűt a beszédhez. Engedje fel a beillesztéshez.",
+      "freeTitle": "Kihangosított mód",
+      "freeDesc": "Koppintson az indításhoz. Koppintson újra a leállításhoz.",
+      "change": "Váltás",
+      "cancel": "Mégse",
+      "captureHint": "Nyomja le az új billentyűket. Esc: mégse.",
+      "spotlightWarning": "A ⌘ Szóköz megnyitja a Spotlightot. Válasszon másik billentyűket, vagy kapcsolja ki a Spotlight parancsát itt: Rendszerbeállítások › Billentyűzet.",
+      "presetsLabel": "Beszédhez lenyomandó billentyűk",
+      "presetFn": "Fn / Földgömb",
+      "presetRightCmd": "Jobb ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "Az fn / Földgömb macOS-en való használatához nyissa meg a Rendszerbeállítások › Billentyűzet menüt, és állítsa a „🌐 gomb megnyomása:” opciót „Ne történjen semmi”-re."
+    },
+    "waiting": {
+      "gettingReady": "Diktálás előkészítése",
+      "installing": "A beszédmodell telepítése",
+      "paused": "Letöltés szüneteltetve",
+      "interrupted": "A letöltés megszakadt",
+      "chooseModel": "Válasszon beszédmodellt"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Modell",
           "demo": "Bemutató",
           "try": "Próbáld ki",
-          "done": "Minden kész"
+          "done": "Minden kész",
+          "shortcut": "Billentyűparancs"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Tölts le vagy válassz modellt a Beállítások > Modellek részben.",
     "noModelSelectedTitle": "Nincs kiválasztott modell",
     "modelDownloadFailed": "A letöltés sikertelen",
-    "pasteFailedTitle": "A szöveg beillesztése sikertelen",
-    "pasteFailed": "A szöveget nem sikerült beilleszteni az aktív alkalmazásba.",
-    "pasteBlockedElevatedTitle": "Rendszergazdai alkalmazásba nem lehet beilleszteni",
-    "pasteBlockedElevated": "Az aktív alkalmazás rendszergazdaként fut, ezért a Kalima nem tud beilleszteni bele. Az átiratot az Előzményekből másolhatod ki.",
+    "pasteFailedTitle": "Ide nem sikerült beilleszteni. Kimásolva.",
+    "pasteFailed": "A Kalima nem tudott beilleszteni az aktív appba. A szöveg a vágólapon van, beillesztésre készen.",
+    "pasteBlockedElevatedTitle": "Rendszergazdai appokba nem lehet beilleszteni. Kimásolva.",
+    "pasteBlockedElevated": "Az aktív app rendszergazdaként fut, ezért a Kalima nem tud beilleszteni. A szöveg a vágólapon van, beillesztésre készen.",
     "postProcessFailedTitle": "Beillesztve utófeldolgozás nélkül",
     "postProcessFailed": "Az utófeldolgozás nem fejeződött be, ezért az eredeti átirat lett beillesztve.",
     "filePostProcessFailedTitle": "Átírva utófeldolgozás nélkül",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Átírás...",
     "processing": "Feldolgozás...",
-    "loadingModel": "Modell betöltése..."
+    "loadingModel": "Modell betöltése...",
+    "style": {
+      "label": "Írásstílus",
+      "justMyWords": "Csak a szavaim",
+      "tidy": "Rendbetétel",
+      "email": "E-mail",
+      "message": "Üzenet",
+      "notes": "Jegyzetek"
+    },
+    "destination": "A szavak ide kerülnek: {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 1 billentyűparancsot blokkolhat",

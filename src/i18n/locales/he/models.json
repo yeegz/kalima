@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "הבחירה של Kalima עבור {{languages}}",
+    "yourLanguages": "השפות שלכם",
+    "howGraded": "איך נקבעים הציונים",
+    "compare": "השוואה",
+    "list": "רשימה",
+    "close": "סגירה",
+    "gradeNote": "מעולה: פחות מ-5 מילים שגויות מתוך 100. טוב מאוד: פחות מ-10. טוב: פחות מ-20. סביר: פחות מ-30. חלש: 30 ומעלה. נמדד על הקלטות המבחן FLEURS של Google.",
+    "state": {
+      "inUse": "בשימוש",
+      "onMac": "ב-Mac הזה",
+      "paused": "מושהה · {{pct}}%",
+      "downloading": "בהורדה {{pct}}%",
+      "needsDownload": "דרושה הורדה · {{size}}"
+    },
+    "filters": {
+      "all": "הכול",
+      "mac": "ב-Mac",
+      "fast": "המהירים ביותר",
+      "acc": "המדויקים ביותר",
+      "emptyAll": "עדיין אין מודלים.",
+      "emptyMac": "עדיין אין מודלים ב-Mac הזה.",
+      "emptyFast": "עדיין לא נמדד מודל מהיר כל כך.",
+      "emptyAcc": "עדיין אין מודל שמכסה את כל השפות שלכם."
+    },
+    "compareTable": {
+      "model": "מודל",
+      "accuracy": "דיוק",
+      "speed": "מהירות",
+      "size": "גודל",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} שנ׳",
+      "noValue": "—",
+      "download": "הורדה",
+      "downloadName": "הורדת {{name}}",
+      "status": "מצב"
+    },
+    "rating": {
+      "excellent": "מעולה",
+      "veryGood": "טוב מאוד",
+      "good": "טוב",
+      "fair": "סביר",
+      "poor": "חלש",
+      "notCovered": "לא נתמכת",
+      "notTested": "לא נבדק"
+    },
+    "detail": {
+      "useLine": "בשימוש עבור {{languages}}",
+      "chosenReady": "נבחר עבור {{languages}} · יהיה מוכן בסיום ההורדה",
+      "chosenDownload": "נבחר עבור {{languages}} · הורידו כדי להתחיל",
+      "pctText": "בהורדה · {{pct}}% מתוך {{size}}",
+      "pausedText": "מושהה · {{pct}}% מתוך {{size}}",
+      "pause": "השהיה",
+      "resume": "המשך",
+      "download": "הורדה · {{size}}",
+      "useAll": "שימוש לכל השפות שלי",
+      "remove": "הסרה",
+      "removeAsk": "להסיר את {{name}} מה-Mac הזה? פעולה זו תפנה {{size}}. תוכלו להוריד אותו שוב.",
+      "removeConfirm": "הסרה",
+      "cancel": "ביטול",
+      "yourLanguages": "השפות שלכם",
+      "doesNotKnow": "לא מכיר שפה זו",
+      "notMeasuredLanguage": "עדיין לא נמדד בשפה זו",
+      "wrongWords": "{{n}} מילים שגויות מתוך 100",
+      "wrongCharacters": "{{n}} תווים שגויים מתוך 100",
+      "useFor": "שימוש עבור"
+    },
+    "routing": {
+      "title": "מודלים מוקצים",
+      "automatic": "אוטומטי",
+      "manual": "ידני",
+      "choose": "עדיין אין",
+      "settings": "הגדרות שפה"
+    },
+    "facts": {
+      "onMac": "ב-Mac הזה",
+      "speed": "מהירות",
+      "notMeasured": "עדיין לא נמדד ב-Mac הזה",
+      "speedLine": "{{s}} שנ׳ ל-10 שנ׳ דיבור",
+      "measured": "נמדד ב-MacBook Pro (M1 Pro) הזה, חציון של 5 הרצות",
+      "size": "הורדה",
+      "languages": "שפות",
+      "languageCount_one": "שפה {{count}}",
+      "languageCount_other": "{{count}} שפות",
+      "licence": "רישיון",
+      "ownLicence": "רישיון עצמאי"
+    },
+    "errors": {
+      "assignFailed": "לא ניתן להחליף מודל",
+      "pauseFailed": "לא ניתן להשהות את ההורדה",
+      "removeFailed": "לא ניתן להסיר את המודל"
+    },
+    "notice": {
+      "needs_one": "ל-{{languages}} דרוש מודל הדיבור שלה",
+      "needs_other": "ל-{{languages}} דרושים מודלי הדיבור שלהן",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "מכינים את {{languages}}",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · מושהה ב-{{pct}}%",
+      "ready_one": "{{languages}} מוכנה",
+      "ready_other": "{{languages}} מוכנות",
+      "readySub": "מכתיבים עם {{model}}",
+      "onMac": "{{model}} נמצא ב-Mac שלכם",
+      "pickIt": "בחרו בו במודלים כדי להשתמש בו",
+      "download": "הורדה"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "אנגלית וערבית, אפילו באותו משפט",
+      "Qwen3-ASR-1_7B": "האנגלית המדויקת ביותר, ועוד 30 שפות",
+      "Qwen3-ASR-0_6B": "סינית וקנטונזית על Mac קטן",
+      "parakeet-unified-en-0_6b": "אנגלית בלבד, מהיר מאוד, המילים מופיעות בזמן הדיבור",
+      "parakeet-ultra": "שפות אירופיות, מהיר",
+      "whisper-large-v3": "100 שפות, כשאף מודל אחר לא מכסה את שלכן",
+      "whisper-large-v3-turbo": "100 שפות, מהיר יותר מ-Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "המילים מופיעות בזמן הדיבור, ב-32 שפות",
+      "granite-speech-5_0-470m-turboctc": "המהיר ביותר באנגלית",
+      "Fun-ASR-MLT-Nano-2512": "יפנית, קוריאנית ושפות דרום-מזרח אסיה",
+      "canary-1b-v2": "הולנדית ושפות אירופיות נוספות"
+    }
+  }
+}

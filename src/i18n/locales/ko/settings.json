@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "취소",
+    "change": "변경",
+    "addShortcut": "단축키 추가",
+    "pressKeys": "새 키를 누르세요",
+    "noResults": "일치하는 항목이 없어요. 단어를 줄여 보세요.",
+    "open": "열기",
+    "openLogs": "로그 열기",
+    "debugNote": "디버그 도구: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}}초",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "누르고 말하기",
+        "detail": "누르고 있는 동안 말하세요. 손을 떼면 텍스트가 붙여넣어져요."
+      },
+      "free": {
+        "name": "핸즈프리",
+        "detail": "한 번 눌러 시작하고, 다시 눌러 멈춰요."
+      },
+      "last": {
+        "name": "마지막 받아쓰기 붙여넣기",
+        "detail": "텍스트가 엉뚱한 곳에 들어갔을 때 쓰세요."
+      },
+      "swap": {
+        "name": "말한 그대로로 바꾸기",
+        "detail": "다듬은 텍스트를 말한 그대로의 문장으로 바꿔요."
+      },
+      "lang": {
+        "name": "언어 전환",
+        "detail": "받아쓰기 언어를 차례로 바꿔요."
+      },
+      "tr": {
+        "name": "영어로 번역"
+      },
+      "esc": {
+        "name": "취소",
+        "detail": "진행 중인 녹음을 버려요."
+      },
+      "holdThreshold": {
+        "name": "누르는 시간 기준",
+        "detail": "이보다 짧게 누르면 핸즈프리로 시작해요."
+      },
+      "mic": {
+        "name": "마이크",
+        "detail": "AirPods 연결이 끊기면 Kalima는 이 마이크로 돌아와요."
+      },
+      "lid": {
+        "name": "덮개를 닫았을 때"
+      },
+      "ready": {
+        "name": "마이크 계속 준비해 두기",
+        "detail": "더 빨리 시작하지만 주황색 마이크 표시등이 계속 켜져 있어요."
+      },
+      "airpods": {
+        "name": "AirPods 모드",
+        "detail": "말하는 동안 낮은 음질의 통화 모드를 피해요."
+      },
+      "mute": {
+        "name": "말하는 동안 다른 소리 줄이기",
+        "detail": "음악과 영상이 잠시 조용해졌다가 이어져요."
+      },
+      "buffer": {
+        "name": "끝에 조금 더 남기기",
+        "detail": "마지막 단어가 잘리는 걸 막아요."
+      },
+      "bar": {
+        "name": "막대 표시",
+        "detail": "듣고 있는 작은 알약 모양이에요."
+      },
+      "pos": {
+        "name": "표시 위치"
+      },
+      "live": {
+        "name": "말하는 동안 단어 표시",
+        "detail": "Parakeet Unified처럼 스트리밍을 지원하는 모델에서만 돼요."
+      },
+      "chips": {
+        "name": "앱과 스타일 표시",
+        "detail": "막대 옆에 작은 칩 두 개가 나와요."
+      },
+      "handle": {
+        "name": "막대를 화면에 유지",
+        "detail": "끄면 말을 마치고 2초 뒤에 숨겨져요."
+      },
+      "sounds": {
+        "name": "시작 및 종료 소리",
+        "detail": "보지 않아도 들었다는 걸 알 수 있어요."
+      },
+      "sound": {
+        "name": "소리"
+      },
+      "volume": {
+        "name": "볼륨"
+      },
+      "out": {
+        "name": "재생 위치"
+      },
+      "paste": {
+        "name": "텍스트 입력 방식",
+        "detail": "‘입력’은 붙여넣기를 막는 앱에서도 작동해요."
+      },
+      "restore": {
+        "name": "클립보드 복원",
+        "detail": "이전에 복사한 내용은 그대로 남아요."
+      },
+      "enter": {
+        "name": "붙여넣은 뒤 Return 누르기",
+        "detail": "채팅 앱에서 메시지를 보내요."
+      },
+      "space": {
+        "name": "뒤에 공백 추가",
+        "detail": "다음 문장이 붙지 않도록 해요."
+      },
+      "wait": {
+        "name": "시작한 곳에 붙여넣기",
+        "detail": "Kalima가 처리하는 동안 앱을 바꿔도 텍스트는 처음 앱으로 들어가요."
+      },
+      "leaves": {
+        "name": "이 Mac 밖으로 나가는 것",
+        "detail": "음성 인식과 다듬기는 모두 여기서 실행돼요. 스타일에서 클라우드 제공업체를 고를 때만 달라져요."
+      },
+      "keepHistory": {
+        "name": "기록 보관"
+      },
+      "keepRecordings": {
+        "name": "녹음 보관",
+        "detail": "실패한 받아쓰기를 다시 시도할 수 있어요."
+      },
+      "stats": {
+        "name": "홈에서 단어 수 집계",
+        "detail": "합계만, 이 Mac에 보관돼요."
+      },
+      "deleteAll": {
+        "name": "모두 삭제",
+        "detail": "기록, 녹음, 단어 수."
+      },
+      "uilang": {
+        "name": "Kalima 언어",
+        "detail": "메뉴는 가장 먼저 말하는 언어를 따라요."
+      },
+      "appearance": {
+        "name": "화면 모드"
+      },
+      "textsize": {
+        "name": "글자 크기"
+      },
+      "login": {
+        "name": "로그인 시 시작"
+      },
+      "window": {
+        "name": "시작할 때 이 창 열기"
+      },
+      "menubar": {
+        "name": "메뉴 막대에 표시",
+        "detail": "끄면 Dock, 응용 프로그램 또는 Spotlight에서 Kalima를 다시 열어요.",
+        "detailTray": "끄면 창을 닫을 때 Kalima가 종료돼요."
+      },
+      "tray": {
+        "name": "시스템 트레이에 표시"
+      },
+      "updates": {
+        "name": "업데이트 확인",
+        "detail": "하루에 한 번. 설치 전에 물어봐요."
+      },
+      "accel": {
+        "name": "가속"
+      },
+      "vad": {
+        "name": "무음 건너뛰기",
+        "detail": "더 빠르고, 쉬는 구간에 지어낸 단어가 생기는 걸 막아요."
+      },
+      "chunks": {
+        "name": "긴 녹음 나눠 처리",
+        "detail": "30초가 넘으면 말하는 동안 Kalima가 처리를 시작해요."
+      },
+      "unload": {
+        "name": "모델 메모리 비우기",
+        "detail": "Mac에 메모리가 돌아와요. 다음 받아쓰기는 1초쯤 더 걸려요."
+      },
+      "exp": {
+        "name": "실험 기능"
+      },
+      "data": {
+        "name": "데이터 폴더"
+      },
+      "logs": {
+        "name": "로그",
+        "detail": "버그 신고용이에요. 아무것도 전송되지 않아요."
+      },
+      "version": {
+        "name": "버전"
+      },
+      "updatesNow": {
+        "name": "업데이트",
+        "detail": "최신 버전을 쓰고 있어요."
+      },
+      "licence": {
+        "name": "라이선스",
+        "detail": "무료 오픈 소스예요."
+      },
+      "builtOn": {
+        "name": "기반",
+        "detail": "Kalima는 Handy를 포크한 앱이에요. Handy 프로젝트가 만들거나 보증한 것이 아니에요."
+      },
+      "source": {
+        "name": "소스 코드"
+      },
+      "help": {
+        "name": "도움말",
+        "detail": "macOS와 Kalima 버전이 미리 채워진 양식을 열어요."
+      }
+    },
+    "mic": {
+      "system": "Mac과 같게"
+    },
+    "bar": {
+      "bottom": "아래",
+      "top": "위",
+      "near_text": "텍스트 근처"
+    },
+    "sound": {
+      "marimba": "부드럽게",
+      "click": "클릭",
+      "pop": "팝",
+      "custom": "직접 선택",
+      "sameAsMac": "Mac과 같게"
+    },
+    "paste": {
+      "paste": "붙여넣기",
+      "type": "입력",
+      "copy": "복사만"
+    },
+    "privacy": {
+      "nothing": "없음",
+      "textTo": "{{provider}}로 텍스트 보내기",
+      "last_one": "최근 {{formatted}}",
+      "last_other": "최근 {{formatted}}",
+      "retention": {
+        "days_3": "3일",
+        "weeks_2": "14일",
+        "months_3": "3개월",
+        "preserve_limit": "기록과 같은 기간",
+        "never": "보관 안 함"
+      },
+      "deleteAll": "모든 기록 삭제",
+      "confirmLine_one": "받아쓰기 {{formatted}}개와 녹음을 삭제할까요? 되돌릴 수 없어요.",
+      "confirmLine_other": "받아쓰기 {{formatted}}개와 녹음을 삭제할까요? 되돌릴 수 없어요.",
+      "confirm": "모두 삭제"
+    },
+    "app": {
+      "main": "주 언어",
+      "system": "시스템",
+      "light": "라이트",
+      "dark": "다크",
+      "size": {
+        "default": "기본",
+        "large": "크게",
+        "larger": "더 크게"
+      }
+    },
+    "advanced": {
+      "autoMetal": "자동 (Metal)",
+      "autoVulkan": "자동 (Vulkan)",
+      "cpu": "프로세서만",
+      "unloadOptions": {
+        "never": "안 함",
+        "immediately": "받아쓰기 직후",
+        "min2": "2분 후",
+        "min5": "5분 후",
+        "min10": "10분 후",
+        "min15": "15분 후",
+        "hour1": "1시간 후",
+        "sec15": "15초 후"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "지금 확인",
+      "available": "Kalima {{version}}을(를) 설치할 수 있어요.",
+      "checkFailed": "업데이트를 확인하지 못했어요. 나중에 다시 시도해 주세요.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "소스 보기",
+      "report": "문제 신고"
+    }
+  }
+}

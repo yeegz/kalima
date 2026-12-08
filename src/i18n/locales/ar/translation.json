@@ -2,10 +2,8 @@
   "tray": {
     "settings": "الإعدادات...",
     "checkUpdates": "التحقق من وجود تحديثات...",
-    "copyLastTranscript": "نسخ آخر نص تم تفريغه",
-    "unloadModel": "تفريغ النموذج",
-    "model": "النموذج",
-    "quit": "إنهاء",
+    "pasteLast": "الصق آخر إملاء",
+    "quit": "إنهاء كلمة",
     "cancel": "إلغاء",
     "secureInputWarning": "⚠ الاختصارات محجوبة بواسطة Secure Input",
     "language": "اللغة",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "الميكروفون",
-        "why": "ليتمكن Kalima من سماعك. يُحوَّل الصوت إلى نص على هذا الكمبيوتر ولا يُرفع أبدًا."
+        "why": "ليتمكن Kalima من سماعك. يُحوَّل الصوت إلى نص على هذا الكمبيوتر ولا يُرفع أبدًا.",
+        "boardWhy": "سماع صوتك أثناء الإملاء."
       },
       "accessibility": {
         "name": "إمكانية الوصول",
-        "why": "ليعمل اختصارك في كل التطبيقات، ويتمكن Kalima من كتابة النص حيث يوجد المؤشر."
+        "why": "ليعمل اختصارك في كل التطبيقات، ويتمكن Kalima من كتابة النص حيث يوجد المؤشر.",
+        "boardName": "التحكم في التطبيقات الأخرى",
+        "boardWhy": "استخدام اختصارك والكتابة عند موضع المؤشر."
       },
       "errors": {
         "checkFailed": "فشل التحقق من الأذونات. يرجير المحاولة مرة أخرى.",
@@ -85,12 +86,16 @@
       "hintBoth": "اسمح بالإذنين للمتابعة",
       "hintMicrophone": "اسمح بالوصول إلى الميكروفون للمتابعة",
       "welcomeBack": "أهلًا بعودتك. سنكمل من حيث توقفت.",
-      "relaunch": "الاختصار لا يستجيب بعد هذا؟ <relaunch>أعد تشغيل Kalima</relaunch> وستعود إلى هنا مباشرة."
+      "relaunch": "الاختصار لا يستجيب بعد هذا؟ <relaunch>أعد تشغيل Kalima</relaunch> وستعود إلى هنا مباشرة.",
+      "boardTitle": "دع Kalima يستمع ويكتب",
+      "listLabel": "طلبات الأذونات",
+      "clickAllowMac": "انقر على «سماح» في النافذة التي يعرضها macOS."
     },
     "shell": {
       "back": "رجوع",
       "continue": "متابعة",
-      "progress": "الخطوة {{step}} من {{count}}"
+      "progress": "الخطوة {{step}} من {{count}}",
+      "progressLabel": "تقدّم الإعداد"
     },
     "welcome": {
       "title": "تحدّث بدل أن تكتب، في أي تطبيق",
@@ -110,7 +115,19 @@
         "pickOne": "اختر لغة واحدة على الأقل",
         "weak_one": "{{languages}}: لا يوجد نموذج يسمعها جيدًا بعد",
         "weak_other": "{{languages}}: لا يوجد نموذج يسمعها جيدًا بعد"
-      }
+      },
+      "boardTitle": "تحدّث. Kalima يكتب.",
+      "previewLabel": "معاينة الإملاء",
+      "summaryLabel": "لغات الإملاء والنموذج الصوتي",
+      "mainLang": "الأساسية: {{name}}",
+      "noneYet": "لا شيء بعد",
+      "moreCount": "+{{count}} أخرى",
+      "edit": "تعديل",
+      "change": "تغيير",
+      "downloadSize": "تنزيل {{size}}",
+      "downloadHint": "يمكنك متابعة الإعداد أثناء التنزيل.",
+      "pickOneHint": "اختر لغة واحدة على الأقل",
+      "untestedNote": "لا يوجد اختبار منشور للغة {{langs}} مع هذا النموذج."
     },
     "download": {
       "checking": "جارٍ فحص التنزيل…",
@@ -126,7 +143,14 @@
       "retryDownload": "إعادة محاولة التنزيل",
       "cardProgress": "جارٍ التنزيل {{percent}}%، {{done}} من {{total}}",
       "timeLeft": "متبقي {{time}}",
-      "speedLeft": "{{speed}}، متبقي {{time}}"
+      "speedLeft": "{{speed}}، متبقي {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · متبقي {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} متوقف عند {{percent}}%",
+      "installing": "جارٍ تثبيت {{name}}…",
+      "pause": "إيقاف مؤقت",
+      "resume": "استئناف",
+      "retry": "إعادة المحاولة"
     },
     "model": {
       "title": "اختر نموذج الكلام",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "لا يعمل؟ <guide>دليل إعداد Linux</guide>",
       "done": "لا يعمل في تطبيقات أخرى؟ <guide>دليل إعداد Linux</guide>"
+    },
+    "practice": {
+      "title": "جرّبه",
+      "message": "رسالة جديدة",
+      "changeMic": "تغيير الميكروفون",
+      "micDone": "تم",
+      "holdToTalk": "اضغط مطولاً للتحدث",
+      "release": "اترك للإدراج",
+      "holdAgain": "اضغط مطولاً للمحاولة مجدداً",
+      "micHelp": "مساعدة الميكروفون",
+      "micHintMac": "إن بقي الشريط ثابتاً، اختر ميكروفوناً آخر أو راجع إعدادات النظام › الصوت › الإدخال.",
+      "micHintOther": "إن بقي الشريط ثابتاً، اختر ميكروفوناً آخر أو راجع إعدادات إدخال الصوت في نظامك.",
+      "writing": "يكتب…",
+      "inserted": "أُدرج النص.",
+      "wrote": "ما كتبه Kalima",
+      "said": "ما قلته",
+      "compare": "قارن الإملاء",
+      "mailPreview": "معاينة البريد",
+      "listening": "يستمع. اترك لإدراج النص.",
+      "tooShort": "اضغط مطولًا قليلًا قبل أن تترك.",
+      "practiceLanguage": "لغة التدريب",
+      "micHintAirPods": "قد تستغرق AirPods لحظة للاتصال. جرّب الميكروفون المدمج إن بقي الشريط ثابتًا."
+    },
+    "finish": {
+      "title": "أنت جاهز.",
+      "toTalk": "للتحدث",
+      "hold": "اضغط مطولاً على <keys/>",
+      "openFrom": "افتح Kalima من",
+      "menuBar": "شريط القوائم",
+      "dock": "Dock",
+      "menuHint": "أيقونته في شريط القوائم.",
+      "dockHint": "أيقونته في الـDock.",
+      "startUsing": "ابدأ باستخدام Kalima",
+      "keepBar": "أبقِ الشريط على الشاشة",
+      "keepBarOn": "يبقى كشريط صغير يمكنك النقر عليه.",
+      "keepBarOff": "إيقاف: يختفي بعد ثانيتين من حديثك."
+    },
+    "sheets": {
+      "done": "تم",
+      "languages": {
+        "title": "اللغات",
+        "searchPlaceholder": "أضف لغة",
+        "matching": "اللغات المطابقة",
+        "noMatch": "لا توجد لغات مطابقة.",
+        "add": "إضافة",
+        "yours": "لغاتك",
+        "empty": "ابحث أعلاه لإضافة لغة.",
+        "main": "الأساسية",
+        "makeMain": "اجعلها الأساسية",
+        "makeMainAria": "اجعل {{name}} اللغة الأساسية",
+        "removeAria": "إزالة {{name}}",
+        "howYouSpeak": "طريقة كلامك"
+      },
+      "model": {
+        "title": "النموذج الصوتي",
+        "backToModel": "العودة إلى النموذج الصوتي",
+        "searchPlaceholder": "ابحث في النماذج",
+        "noMatch": "لا توجد نماذج مطابقة.",
+        "hideUntested": "إخفاء النماذج غير المختبرة",
+        "showUntested": "إظهار النماذج غير المختبرة",
+        "recommended": "موصى به",
+        "fastest": "الأسرع",
+        "mostAccurate": "الأدق",
+        "kalimaPick": "اختيار Kalima",
+        "speedVeryFast": "سريع جدًا",
+        "speedFast": "سريع",
+        "speedModerate": "متوسط",
+        "speedSlow": "بطيء",
+        "speedVerySlow": "بطيء جدًا",
+        "singleSummary": "{{quality}} للغة {{language}}",
+        "greatAll": "ممتاز لجميع لغاتك ({{count}})",
+        "greatSome": "ممتاز لـ{{great}} من أصل {{total}} لغة",
+        "moreOptions": "خيارات إضافية",
+        "byLanguage": "حسب اللغة",
+        "detection": "اكتشاف اللغة",
+        "detectionAutoHint": "يسمع Kalima اللغة التي تتحدثها.",
+        "detectionManualHint": "تختار اللغة قبل أن تتحدث.",
+        "automatic": "تلقائي",
+        "manual": "يدوي"
+      }
+    },
+    "shortcut": {
+      "title": "اختصاراتك",
+      "holdTitle": "اضغط مطولًا للتحدث",
+      "holdDesc": "اضغط مطولًا على المفتاح للتحدث. اتركه للصق.",
+      "freeTitle": "بدون استخدام اليدين",
+      "freeDesc": "انقر للبدء. انقر مجددًا للإيقاف.",
+      "change": "تغيير",
+      "cancel": "إلغاء",
+      "captureHint": "اضغط على المفاتيح الجديدة. Esc للإلغاء.",
+      "spotlightWarning": "⌘ Space يفتح Spotlight. اختر مفاتيح أخرى، أو عطّل اختصار Spotlight في إعدادات النظام › لوحة المفاتيح.",
+      "presetsLabel": "اختصارات الضغط المطوّل جاهزة",
+      "presetFn": "Fn / Globe",
+      "presetRightCmd": "⌘ الأيمن",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "لاستخدام fn / Globe على macOS، افتح إعدادات النظام › لوحة المفاتيح واضبط «عند الضغط على مفتاح 🌐» على «لا تقم بشيء»."
+    },
+    "waiting": {
+      "gettingReady": "جارٍ تجهيز الإملاء",
+      "installing": "جارٍ تثبيت نموذجك الصوتي",
+      "paused": "التنزيل متوقف مؤقتًا",
+      "interrupted": "انقطع التنزيل",
+      "chooseModel": "اختر نموذجًا صوتيًا"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "النموذج",
           "demo": "عرض توضيحي",
           "try": "جرّبه",
-          "done": "اكتمل الإعداد"
+          "done": "اكتمل الإعداد",
+          "shortcut": "الاختصار"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "نزّل نموذجًا أو اختره من الإعدادات > النماذج.",
     "noModelSelectedTitle": "لم يتم اختيار نموذج",
     "modelDownloadFailed": "فشل التنزيل",
-    "pasteFailedTitle": "فشل لصق النص",
-    "pasteFailed": "تعذر لصق النص في التطبيق النشط.",
-    "pasteBlockedElevatedTitle": "تعذر اللصق في تطبيقات المسؤول",
-    "pasteBlockedElevated": "التطبيق النشط يعمل بصلاحيات المسؤول، لذا لا يستطيع Kalima اللصق فيه. يمكنك نسخ النص من السجل.",
+    "pasteFailedTitle": "تعذّر اللصق هنا. تم النسخ.",
+    "pasteFailed": "تعذّر على Kalima اللصق في التطبيق النشط. النص في الحافظة وجاهز للصق.",
+    "pasteBlockedElevatedTitle": "لا يمكن اللصق في تطبيقات المسؤول. تم النسخ.",
+    "pasteBlockedElevated": "التطبيق النشط يعمل بصلاحيات المسؤول، لذا لا يستطيع Kalima اللصق فيه. النص في الحافظة وجاهز للصق.",
     "postProcessFailedTitle": "لُصق بدون معالجة لاحقة",
     "postProcessFailed": "لم تكتمل المعالجة اللاحقة، لذا لُصق النص المنسوخ كما هو.",
     "filePostProcessFailedTitle": "نُسخ بدون معالجة لاحقة",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "جاري التفريغ...",
     "processing": "جاري المعالجة...",
-    "loadingModel": "جارٍ تحميل النموذج..."
+    "loadingModel": "جارٍ تحميل النموذج...",
+    "style": {
+      "label": "أسلوب الكتابة",
+      "justMyWords": "كلماتي فقط",
+      "tidy": "ترتيب",
+      "email": "بريد إلكتروني",
+      "message": "رسالة",
+      "notes": "ملاحظات"
+    },
+    "destination": "الكلمات تذهب إلى {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "قد يحظر {{name}} اختصارًا واحدًا",

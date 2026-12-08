@@ -1,5 +1,7 @@
 pub mod audio;
 pub mod history;
+pub mod kalima_styles;
+pub mod languages;
 pub mod models;
 pub mod transcription;
 

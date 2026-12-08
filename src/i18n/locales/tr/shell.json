@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Bölümler",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Ayarlar",
+    "settingsSearch": "Ayarlarda ara",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Ana sayfa",
+      "styles": "Stiller",
+      "dictionary": "Sözlük",
+      "models": "Modeller"
+    },
+    "groups": {
+      "shortcuts": "Kısayollar",
+      "languages": "Diller",
+      "microphone": "Mikrofon",
+      "bar": "Çubuk",
+      "sound": "Ses",
+      "pasting": "Yapıştırma",
+      "privacy": "Gizlilik",
+      "app": "Uygulama",
+      "advanced": "Gelişmiş",
+      "about": "Hakkında",
+      "debug": "Hata ayıklama"
+    },
+    "download": {
+      "downloading": "İndiriliyor · %{{pct}}",
+      "paused": "Duraklatıldı · %{{pct}}",
+      "more": " · +{{count}}",
+      "done": "Mac'inizde",
+      "doneAria": "{{name}} Mac'inizde",
+      "pause": "{{name}} duraklat",
+      "resume": "{{name}} sürdür"
+    }
+  }
+}

@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Configurações...",
     "checkUpdates": "Verificar Atualizações...",
-    "copyLastTranscript": "Copiar última transcrição",
-    "unloadModel": "Descarregar modelo",
-    "model": "Modelo",
+    "pasteLast": "Colar o último ditado",
     "quit": "Sair",
     "cancel": "Cancelar",
     "secureInputWarning": "⚠ Atalhos bloqueados pelo Secure Input",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Microfone",
-        "why": "Para o Kalima poder ouvir você. O áudio vira texto neste computador e nunca é enviado."
+        "why": "Para o Kalima poder ouvir você. O áudio vira texto neste computador e nunca é enviado.",
+        "boardWhy": "Ouvir a sua voz enquanto você dita."
       },
       "accessibility": {
         "name": "Acessibilidade",
-        "why": "Para o seu atalho funcionar em todos os apps e o Kalima digitar o texto onde está o cursor."
+        "why": "Para o seu atalho funcionar em todos os apps e o Kalima digitar o texto onde está o cursor.",
+        "boardName": "Controlar outros apps",
+        "boardWhy": "Usar o seu atalho e digitar no cursor."
       },
       "errors": {
         "checkFailed": "Erro ao verificar permissões. Por favor, tente novamente.",
@@ -85,12 +86,16 @@
       "hintBoth": "Permita as duas para continuar",
       "hintMicrophone": "Permita o microfone para continuar",
       "welcomeBack": "Bem-vindo de volta. Retomando de onde você parou.",
-      "relaunch": "O atalho não responde depois disso? <relaunch>Reinicie o Kalima</relaunch> e você volta direto para cá."
+      "relaunch": "O atalho não responde depois disso? <relaunch>Reinicie o Kalima</relaunch> e você volta direto para cá.",
+      "boardTitle": "Deixe o Kalima ouvir e digitar",
+      "listLabel": "Solicitações de permissão",
+      "clickAllowMac": "Clique em Permitir na caixa que o macOS mostrar."
     },
     "shell": {
       "back": "Voltar",
       "continue": "Continuar",
-      "progress": "Etapa {{step}} de {{count}}"
+      "progress": "Etapa {{step}} de {{count}}",
+      "progressLabel": "Progresso da configuração"
     },
     "welcome": {
       "title": "Fale em vez de digitar, em qualquer app",
@@ -110,7 +115,19 @@
         "pickOne": "Escolha pelo menos um idioma",
         "weak_one": "{{languages}}: nenhum modelo entende bem ainda",
         "weak_other": "{{languages}}: nenhum modelo entende bem esses idiomas ainda"
-      }
+      },
+      "boardTitle": "Fale. O Kalima escreve.",
+      "previewLabel": "Prévia do ditado",
+      "summaryLabel": "Idiomas do ditado e modelo de voz",
+      "mainLang": "Principal: {{name}}",
+      "noneYet": "Nenhum ainda",
+      "moreCount": "+{{count}} mais",
+      "edit": "Editar",
+      "change": "Alterar",
+      "downloadSize": "Baixar {{size}}",
+      "downloadHint": "Você pode continuar configurando enquanto ele baixa.",
+      "pickOneHint": "Escolha pelo menos um idioma",
+      "untestedNote": "Sem teste publicado para {{langs}} com este modelo."
     },
     "download": {
       "checking": "Verificando o download…",
@@ -126,7 +143,14 @@
       "retryDownload": "Tentar o download novamente",
       "cardProgress": "Baixando {{percent}}%, {{done}} de {{total}}",
       "timeLeft": "faltam {{time}}",
-      "speedLeft": "{{speed}}, faltam {{time}}"
+      "speedLeft": "{{speed}}, faltam {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · falta {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} em pausa em {{percent}}%",
+      "installing": "Instalando {{name}}…",
+      "pause": "Pausar",
+      "resume": "Retomar",
+      "retry": "Tentar de novo"
     },
     "model": {
       "title": "Escolha um modelo de fala",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Não funcionou? <guide>Guia de configuração do Linux</guide>",
       "done": "Não funciona em outros apps? <guide>Guia de configuração do Linux</guide>"
+    },
+    "practice": {
+      "title": "Experimente",
+      "message": "Nova mensagem",
+      "changeMic": "Trocar microfone",
+      "micDone": "OK",
+      "holdToTalk": "Mantenha pressionado para falar",
+      "release": "Solte para inserir",
+      "holdAgain": "Mantenha pressionado para tentar de novo",
+      "micHelp": "Ajuda com o microfone",
+      "micHintMac": "Se a barra ficar parada, escolha outro microfone ou confira Ajustes do Sistema › Som › Entrada.",
+      "micHintOther": "Se a barra ficar parada, escolha outro microfone ou confira as configurações de entrada de som do sistema.",
+      "writing": "Escrevendo…",
+      "inserted": "Inserido.",
+      "wrote": "O que o Kalima escreveu",
+      "said": "O que você disse",
+      "compare": "Comparar ditado",
+      "mailPreview": "Prévia do e-mail",
+      "listening": "Ouvindo. Solte para inserir o texto.",
+      "tooShort": "Segure um pouco mais antes de soltar.",
+      "practiceLanguage": "Idioma do treino",
+      "micHintAirPods": "Os AirPods podem levar um instante para conectar. Tente o microfone integrado se a barra continuar parada."
+    },
+    "finish": {
+      "title": "Tudo pronto.",
+      "toTalk": "Para falar",
+      "hold": "Mantenha <keys/> pressionado",
+      "openFrom": "Abrir o Kalima pela",
+      "menuBar": "Barra de menus",
+      "dock": "Dock",
+      "menuHint": "O ícone fica na barra de menus.",
+      "dockHint": "O ícone fica no Dock.",
+      "startUsing": "Começar a usar o Kalima",
+      "keepBar": "Manter a barra na tela",
+      "keepBarOn": "Ela fica como uma linha pequena em que você pode clicar.",
+      "keepBarOff": "Desativado: some 2 s depois que você fala."
+    },
+    "sheets": {
+      "done": "OK",
+      "languages": {
+        "title": "Idiomas",
+        "searchPlaceholder": "Adicionar um idioma",
+        "matching": "Idiomas correspondentes",
+        "noMatch": "Nenhum idioma corresponde.",
+        "add": "Adicionar",
+        "yours": "Seus idiomas",
+        "empty": "Pesquise acima para adicionar um idioma.",
+        "main": "Principal",
+        "makeMain": "Tornar principal",
+        "makeMainAria": "Tornar {{name}} o idioma principal",
+        "removeAria": "Remover {{name}}",
+        "howYouSpeak": "Como você fala"
+      },
+      "model": {
+        "title": "Modelo de voz",
+        "backToModel": "Voltar ao modelo de voz",
+        "searchPlaceholder": "Pesquisar modelos",
+        "noMatch": "Nenhum modelo corresponde.",
+        "hideUntested": "Ocultar modelos não testados",
+        "showUntested": "Mostrar modelos não testados",
+        "recommended": "Recomendado",
+        "fastest": "Mais rápido",
+        "mostAccurate": "Mais preciso",
+        "kalimaPick": "Escolha do Kalima",
+        "speedVeryFast": "Muito rápido",
+        "speedFast": "Rápido",
+        "speedModerate": "Moderado",
+        "speedSlow": "Lento",
+        "speedVerySlow": "Muito lento",
+        "singleSummary": "{{quality}} para {{language}}",
+        "greatAll": "Ótimo para todos os {{count}} idiomas",
+        "greatSome": "Ótimo para {{great}} de {{total}} idiomas",
+        "moreOptions": "Mais opções",
+        "byLanguage": "Por idioma",
+        "detection": "Detecção de idioma",
+        "detectionAutoHint": "O Kalima ouve qual idioma você fala.",
+        "detectionManualHint": "Você escolhe o idioma antes de falar.",
+        "automatic": "Automática",
+        "manual": "Manual"
+      }
+    },
+    "shortcut": {
+      "title": "Seus atalhos",
+      "holdTitle": "Segurar para falar",
+      "holdDesc": "Segure a tecla para falar. Solte para colar.",
+      "freeTitle": "Mãos livres",
+      "freeDesc": "Toque para começar. Toque de novo para parar.",
+      "change": "Alterar",
+      "cancel": "Cancelar",
+      "captureHint": "Pressione as novas teclas. Esc cancela.",
+      "spotlightWarning": "⌘ Espaço abre o Spotlight. Escolha outras teclas ou desative o atalho do Spotlight em Ajustes do Sistema › Teclado.",
+      "presetsLabel": "Predefinições de segurar para falar",
+      "presetFn": "Fn / Globo",
+      "presetRightCmd": "⌘ direito",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "Para usar fn / Globo no macOS, abra Ajustes do Sistema › Teclado e defina “Pressionar a tecla 🌐 para” como “Não Fazer Nada”."
+    },
+    "waiting": {
+      "gettingReady": "Preparando o ditado",
+      "installing": "Instalando seu modelo de voz",
+      "paused": "Download em pausa",
+      "interrupted": "Download interrompido",
+      "chooseModel": "Escolha um modelo de voz"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Modelo",
           "demo": "Demonstração",
           "try": "Experimente",
-          "done": "Tudo pronto"
+          "done": "Tudo pronto",
+          "shortcut": "Atalho"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Baixe ou escolha um modelo em Configurações > Modelos.",
     "noModelSelectedTitle": "Nenhum modelo selecionado",
     "modelDownloadFailed": "Falha no download",
-    "pasteFailedTitle": "Falha ao colar o texto",
-    "pasteFailed": "Não foi possível colar o texto no aplicativo ativo.",
-    "pasteBlockedElevatedTitle": "Colagem bloqueada por app admin",
-    "pasteBlockedElevated": "O aplicativo ativo está sendo executado como administrador, então o Kalima não consegue colar nele. Você pode copiar a transcrição do Histórico.",
+    "pasteFailedTitle": "Não foi possível colar aqui. Está copiado.",
+    "pasteFailed": "O Kalima não conseguiu colar na app ativa. O texto está na área de transferência, pronto a colar.",
+    "pasteBlockedElevatedTitle": "Não é possível colar em apps de administrador. Está copiado.",
+    "pasteBlockedElevated": "A app ativa está a correr como administrador, por isso o Kalima não consegue colar nela. O texto está na área de transferência, pronto a colar.",
     "postProcessFailedTitle": "Colado sem pós-processamento",
     "postProcessFailed": "O pós-processamento não terminou, então a transcrição foi colada como está.",
     "filePostProcessFailedTitle": "Transcrito sem pós-processamento",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Transcrevendo...",
     "processing": "Processando...",
-    "loadingModel": "Carregando modelo..."
+    "loadingModel": "Carregando modelo...",
+    "style": {
+      "label": "Estilo de escrita",
+      "justMyWords": "Só as minhas palavras",
+      "tidy": "Arrumar",
+      "email": "E-mail",
+      "message": "Mensagem",
+      "notes": "Notas"
+    },
+    "destination": "As palavras vão para {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} pode estar bloqueando 1 atalho",

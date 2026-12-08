@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "Lựa chọn của Kalima cho {{languages}}",
+    "yourLanguages": "các ngôn ngữ của bạn",
+    "howGraded": "Cách tính điểm",
+    "compare": "So sánh",
+    "list": "Danh sách",
+    "close": "Đóng",
+    "gradeNote": "Xuất sắc: dưới 5 từ sai trên 100 từ. Rất tốt: dưới 10. Tốt: dưới 20. Khá: dưới 30. Kém: từ 30 trở lên. Chấm điểm trên bộ ghi âm thử nghiệm FLEURS của Google.",
+    "state": {
+      "inUse": "Đang dùng",
+      "onMac": "Trên máy Mac này",
+      "paused": "Đã tạm dừng · {{pct}}%",
+      "downloading": "Đang tải {{pct}}%",
+      "needsDownload": "Cần tải xuống · {{size}}"
+    },
+    "filters": {
+      "all": "Tất cả",
+      "mac": "Trên Mac",
+      "fast": "Nhanh nhất",
+      "acc": "Chính xác nhất",
+      "emptyAll": "Chưa có mô hình nào.",
+      "emptyMac": "Chưa có mô hình nào trên máy Mac này.",
+      "emptyFast": "Chưa có mô hình nào được đo nhanh đến mức đó.",
+      "emptyAcc": "Chưa có mô hình nào hỗ trợ tất cả ngôn ngữ của bạn."
+    },
+    "compareTable": {
+      "model": "Mô hình",
+      "accuracy": "Độ chính xác",
+      "speed": "Tốc độ",
+      "size": "Dung lượng",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} giây",
+      "noValue": "—",
+      "download": "Tải xuống",
+      "downloadName": "Tải xuống {{name}}",
+      "status": "Trạng thái"
+    },
+    "rating": {
+      "excellent": "Xuất sắc",
+      "veryGood": "Rất tốt",
+      "good": "Tốt",
+      "fair": "Khá",
+      "poor": "Kém",
+      "notCovered": "Không hỗ trợ",
+      "notTested": "Chưa kiểm thử"
+    },
+    "detail": {
+      "useLine": "Đang dùng cho {{languages}}",
+      "chosenReady": "Đã chọn cho {{languages}} · sẵn sàng khi tải xong",
+      "chosenDownload": "Đã chọn cho {{languages}} · tải xuống để bắt đầu",
+      "pctText": "Đang tải · {{pct}}% / {{size}}",
+      "pausedText": "Đã tạm dừng · {{pct}}% / {{size}}",
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "download": "Tải xuống · {{size}}",
+      "useAll": "Dùng cho tất cả ngôn ngữ của tôi",
+      "remove": "Gỡ bỏ",
+      "removeAsk": "Gỡ {{name}} khỏi máy Mac này? Việc này giải phóng {{size}}. Bạn có thể tải lại bất cứ lúc nào.",
+      "removeConfirm": "Gỡ bỏ",
+      "cancel": "Hủy",
+      "yourLanguages": "Ngôn ngữ của bạn",
+      "doesNotKnow": "Không hỗ trợ ngôn ngữ này",
+      "notMeasuredLanguage": "Chưa đo trên ngôn ngữ này",
+      "wrongWords": "{{n}} từ sai trên 100 từ",
+      "wrongCharacters": "{{n}} ký tự sai trên 100 ký tự",
+      "useFor": "Dùng cho"
+    },
+    "routing": {
+      "title": "Mô hình đã gán",
+      "automatic": "Tự động",
+      "manual": "Thủ công",
+      "choose": "Chưa có",
+      "settings": "Cài đặt ngôn ngữ"
+    },
+    "facts": {
+      "onMac": "Trên máy Mac này",
+      "speed": "Tốc độ",
+      "notMeasured": "Chưa đo trên máy Mac này",
+      "speedLine": "{{s}} giây cho 10 giây lời nói",
+      "measured": "Đo trên MacBook Pro (M1 Pro) này, trung vị của 5 lần chạy",
+      "size": "Tải xuống",
+      "languages": "Ngôn ngữ",
+      "languageCount_one": "{{count}} ngôn ngữ",
+      "languageCount_other": "{{count}} ngôn ngữ",
+      "licence": "Giấy phép",
+      "ownLicence": "Giấy phép riêng"
+    },
+    "errors": {
+      "assignFailed": "Không thể đổi mô hình",
+      "pauseFailed": "Không thể tạm dừng tải xuống",
+      "removeFailed": "Không thể gỡ mô hình"
+    },
+    "notice": {
+      "needs_one": "{{languages}} cần mô hình giọng nói của nó",
+      "needs_other": "{{languages}} cần mô hình giọng nói của chúng",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "Đang chuẩn bị {{languages}}",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · đã tạm dừng ở {{pct}}%",
+      "ready_one": "{{languages}} đã sẵn sàng",
+      "ready_other": "{{languages}} đã sẵn sàng",
+      "readySub": "Đang đọc chính tả với {{model}}",
+      "onMac": "{{model}} đã có trên máy Mac của bạn",
+      "pickIt": "Chọn trong mục Mô hình để sử dụng",
+      "download": "Tải xuống"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Tiếng Anh và tiếng Ả Rập, ngay cả trong cùng một câu",
+      "Qwen3-ASR-1_7B": "Tiếng Anh chính xác nhất và 30 ngôn ngữ",
+      "Qwen3-ASR-0_6B": "Tiếng Trung và tiếng Quảng Đông trên máy Mac cấu hình nhỏ",
+      "parakeet-unified-en-0_6b": "Chỉ tiếng Anh, rất nhanh, chữ hiện ra ngay khi bạn nói",
+      "parakeet-ultra": "Các ngôn ngữ châu Âu, nhanh",
+      "whisper-large-v3": "100 ngôn ngữ, khi không có mô hình nào khác hỗ trợ ngôn ngữ của bạn",
+      "whisper-large-v3-turbo": "100 ngôn ngữ, nhanh hơn Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "Chữ hiện ra ngay khi bạn nói, với 32 ngôn ngữ",
+      "granite-speech-5_0-470m-turboctc": "Tiếng Anh nhanh nhất",
+      "Fun-ASR-MLT-Nano-2512": "Tiếng Nhật, tiếng Hàn và các ngôn ngữ Đông Nam Á",
+      "canary-1b-v2": "Tiếng Hà Lan và các ngôn ngữ châu Âu khác"
+    }
+  }
+}

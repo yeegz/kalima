@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Meine Worte aufräumen",
+    "cats": {
+      "personal": "Private Nachrichten",
+      "work": "Arbeitsnachrichten",
+      "email": "E-Mail",
+      "other": "Alles andere"
+    },
+    "names": {
+      "personal_formal": "Förmlich",
+      "personal_casual": "Locker",
+      "personal_very_casual": "Sehr locker",
+      "work_formal": "Förmlich",
+      "work_casual": "Locker",
+      "work_just_my_words": "Nur meine Worte",
+      "email_formal": "Förmlich",
+      "email_friendly": "Freundlich",
+      "email_short": "Kurz",
+      "other_clean": "Sauber",
+      "other_list": "Als Liste",
+      "other_just_my_words": "Nur meine Worte"
+    },
+    "samples": {
+      "personal_formal": "Hey, hast du morgen Zeit zum Mittagessen? Sagen wir 12 Uhr, wenn dir das passt.",
+      "personal_casual": "Hey hast du morgen Zeit zum Mittagessen? Sagen wir 12 Uhr, wenn dir das passt",
+      "personal_very_casual": "hey hast du morgen zeit zum mittagessen? sagen wir 12 uhr, wenn dir das passt",
+      "work_formal": "Hallo Team, der Build ist bereit zur Prüfung. Könntet ihr vor 15 Uhr einen Blick darauf werfen?",
+      "work_casual": "Hey Team, Build ist bereit zur Prüfung. Schaut ihr vor 15 Uhr drauf?",
+      "work_just_my_words": "hey team build ist bereit zur prüfung schaut ihr vor 15 uhr drauf",
+      "email_formal": "Hallo Sara,\n\nich habe mir den Entwurf angesehen. Könnten wir den Start auf Donnerstag verschieben?\n\nDanke,\nYousof",
+      "email_friendly": "Hallo Sara!\n\nHab mir den Entwurf angeschaut. Können wir den Start auf Donnerstag verschieben?\n\nYousof",
+      "email_short": "Sara, können wir den Start auf Donnerstag verschieben? Y",
+      "other_clean": "Für morgen: die Bank anrufen, den Flug nach Kairo buchen, die Domain verlängern.",
+      "other_list": "Für morgen:\n- Die Bank anrufen\n- Den Flug nach Kairo buchen\n- Die Domain verlängern",
+      "other_just_my_words": "für morgen die bank anrufen den flug nach kairo buchen die domain verlängern"
+    },
+    "perApp": "Für jede App",
+    "addApp": "App hinzufügen",
+    "noApps": "Noch keine Apps",
+    "chooseApp": "App auswählen…",
+    "removeApp": "Entfernen",
+    "engine": "Wer räumt auf",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Auf diesem Mac. Kostenlos, kein Schlüssel, nichts verlässt ihn.",
+        "unavailable": "Schalte Apple Intelligence in den Systemeinstellungen ein, um es zu nutzen."
+      },
+      "local": {
+        "name": "Ein Modell auf diesem Mac",
+        "detail": "Über Ollama oder LM Studio, unter 127.0.0.1."
+      },
+      "cloud": {
+        "name": "Ein Cloud-Anbieter",
+        "detail": "Dein eigener Schlüssel. Am schnellsten, aber dein Text wird gesendet."
+      }
+    },
+    "provider": "Anbieter",
+    "apiKey": "Dein Schlüssel",
+    "model": "Modell",
+    "cloudNote": "Dein Text (nie die Aufnahme) wird an diesen Anbieter gesendet. Jeder Eintrag in Start zeigt, wann das passiert ist.",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Suche nach Modellen…",
+    "noServer": "Öffne {{app}} und versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "noModels": "Keine Modelle gefunden",
+    "pickModel": "Modell wählen"
+  }
+}

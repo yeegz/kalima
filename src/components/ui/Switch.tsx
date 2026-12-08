@@ -32,7 +32,9 @@ export const Switch: React.FC<SwitchProps> = ({
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
-      <div className="relative w-11 h-6 bg-line peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-logo-primary rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-background-ui peer-disabled:opacity-50"></div>
+      {/* The board's switch: 38 × 22 track, ink when on, and an 18 px knob
+          that springs over in 180 ms with a small overshoot. */}
+      <div className="relative h-[22px] w-[38px] shrink-0 rounded-full bg-[var(--swOff)] transition-colors duration-[120ms] peer-checked:bg-[var(--on,var(--color-background-ui))] peer-focus-visible:ring-[3px] peer-focus-visible:ring-logo-primary/45 peer-disabled:opacity-50 after:absolute after:start-[2px] after:top-[2px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white peer-checked:after:bg-[var(--color-on-ui)] after:shadow-[0_1px_3px_rgba(0,0,0,0.25)] after:transition-transform after:duration-[180ms] after:ease-[cubic-bezier(.34,1.4,.64,1)] after:content-[''] peer-checked:after:translate-x-4 rtl:peer-checked:after:-translate-x-4 motion-reduce:after:transition-none"></div>
     </label>
   );
 };

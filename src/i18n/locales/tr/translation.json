@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Ayarlar...",
     "checkUpdates": "Güncellemeleri Kontrol Et...",
-    "copyLastTranscript": "Son Transkripti Kopyala",
-    "unloadModel": "Modeli Boşalt",
-    "model": "Model",
+    "pasteLast": "Son dikteyi yapıştır",
     "quit": "Çıkış",
     "cancel": "İptal",
     "secureInputWarning": "⚠ Kısayollar Secure Input tarafından engelleniyor",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Kalima sizi duyabilsin diye. Ses bu bilgisayarda metne dönüştürülür, hiçbir yere yüklenmez."
+        "why": "Kalima sizi duyabilsin diye. Ses bu bilgisayarda metne dönüştürülür, hiçbir yere yüklenmez.",
+        "boardWhy": "Dikte ederken sesinizi duysun."
       },
       "accessibility": {
         "name": "Erişilebilirlik",
-        "why": "Kısayolunuz her uygulamada çalışsın ve Kalima metni imlecinizin bulunduğu yere yazabilsin diye."
+        "why": "Kısayolunuz her uygulamada çalışsın ve Kalima metni imlecinizin bulunduğu yere yazabilsin diye.",
+        "boardName": "Diğer uygulamaları denetle",
+        "boardWhy": "Kısayolunuzu kullanın ve imlecin olduğu yere yazın."
       },
       "errors": {
         "checkFailed": "İzinler kontrol edilemedi. Lütfen tekrar deneyin.",
@@ -85,12 +86,16 @@
       "hintBoth": "Devam etmek için ikisine de izin verin",
       "hintMicrophone": "Devam etmek için mikrofona izin verin",
       "welcomeBack": "Tekrar hoş geldiniz. Kaldığınız yerden devam ediyoruz.",
-      "relaunch": "Bundan sonra kısayol yanıt vermiyor mu? <relaunch>Kalima'yi yeniden başlatın</relaunch>, doğrudan buraya döneceksiniz."
+      "relaunch": "Bundan sonra kısayol yanıt vermiyor mu? <relaunch>Kalima'yi yeniden başlatın</relaunch>, doğrudan buraya döneceksiniz.",
+      "boardTitle": "Kalima'nin dinlemesine ve yazmasına izin verin",
+      "listLabel": "İzin istekleri",
+      "clickAllowMac": "macOS'in gösterdiği pencerede İzin Ver'e tıklayın."
     },
     "shell": {
       "back": "Geri",
       "continue": "Devam",
-      "progress": "Adım {{step}} / {{count}}"
+      "progress": "Adım {{step}} / {{count}}",
+      "progressLabel": "Kurulum ilerlemesi"
     },
     "welcome": {
       "title": "Yazmak yerine konuşun, her uygulamada",
@@ -110,7 +115,19 @@
         "pickOne": "En az bir dil seçin",
         "weak_one": "{{languages}}: henüz hiçbir model bunu iyi anlamıyor",
         "weak_other": "{{languages}}: henüz hiçbir model bunları iyi anlamıyor"
-      }
+      },
+      "boardTitle": "Konuşun. Kalima yazsın.",
+      "previewLabel": "Dikte önizlemesi",
+      "summaryLabel": "Dikte dilleri ve konuşma modeli",
+      "mainLang": "Ana dil: {{name}}",
+      "noneYet": "Henüz yok",
+      "moreCount": "+{{count}} daha",
+      "edit": "Düzenle",
+      "change": "Değiştir",
+      "downloadSize": "İndir {{size}}",
+      "downloadHint": "İndirilirken kurulumu sürdürebilirsiniz.",
+      "pickOneHint": "En az bir dil seçin",
+      "untestedNote": "Bu modelle {{langs}} için yayımlanmış test yok."
     },
     "download": {
       "checking": "İndirme denetleniyor…",
@@ -126,7 +143,14 @@
       "retryDownload": "İndirmeyi yeniden dene",
       "cardProgress": "%{{percent}} indiriliyor, {{done}} / {{total}}",
       "timeLeft": "{{time}} kaldı",
-      "speedLeft": "{{speed}}, {{time}} kaldı"
+      "speedLeft": "{{speed}}, {{time}} kaldı",
+      "footerEta": "{{name}} · %{{percent}} · {{time}} kaldı",
+      "footerPct": "{{name}} · %{{percent}}",
+      "pausedAt": "{{name}} %{{percent}} düzeyinde duraklatıldı",
+      "installing": "{{name}} yükleniyor…",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "retry": "Yeniden dene"
     },
     "model": {
       "title": "Bir konuşma modeli seçin",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Çalışmıyor mu? <guide>Linux kurulum rehberi</guide>",
       "done": "Diğer uygulamalarda çalışmıyor mu? <guide>Linux kurulum rehberi</guide>"
+    },
+    "practice": {
+      "title": "Deneyin",
+      "message": "Yeni mesaj",
+      "changeMic": "Mikrofonu değiştir",
+      "micDone": "Bitti",
+      "holdToTalk": "Konuşmak için basılı tutun",
+      "release": "Eklemek için bırakın",
+      "holdAgain": "Yeniden denemek için basılı tutun",
+      "micHelp": "Mikrofon yardımı",
+      "micHintMac": "Çubuk kıpırdamıyorsa başka bir mikrofon seçin veya Sistem Ayarları › Ses › Giriş bölümüne bakın.",
+      "micHintOther": "Çubuk kıpırdamıyorsa başka bir mikrofon seçin veya sisteminizin ses girişi ayarlarına bakın.",
+      "writing": "Yazıyor…",
+      "inserted": "Eklendi.",
+      "wrote": "Kalima’nın yazdığı",
+      "said": "Sizin söylediğiniz",
+      "compare": "Dikteyi karşılaştır",
+      "mailPreview": "Mail önizlemesi",
+      "listening": "Dinleniyor. Metni eklemek için bırakın.",
+      "tooShort": "Bırakmadan önce biraz daha uzun basılı tutun.",
+      "practiceLanguage": "Alıştırma dili",
+      "micHintAirPods": "AirPods'un bağlanması biraz sürebilir. Çubuk kıpırdamıyorsa yerleşik mikrofonu deneyin."
+    },
+    "finish": {
+      "title": "Her şey hazır.",
+      "toTalk": "Konuşmak için",
+      "hold": "<keys/> basılı tutun",
+      "openFrom": "Kalima’yı şuradan açın",
+      "menuBar": "Menü çubuğu",
+      "dock": "Dock",
+      "menuHint": "Simgesi menü çubuğunda.",
+      "dockHint": "Simgesi Dock’ta.",
+      "startUsing": "Kalima'yi kullanmaya başla",
+      "keepBar": "Çubuğu ekranda tut",
+      "keepBarOn": "Tıklayabileceğiniz küçük bir çizgi olarak kalır.",
+      "keepBarOff": "Kapalı: konuştuktan 2 sn sonra gizlenir."
+    },
+    "sheets": {
+      "done": "Bitti",
+      "languages": {
+        "title": "Diller",
+        "searchPlaceholder": "Dil ekle",
+        "matching": "Eşleşen diller",
+        "noMatch": "Eşleşen dil yok.",
+        "add": "Ekle",
+        "yours": "Dilleriniz",
+        "empty": "Dil eklemek için yukarıdan arayın.",
+        "main": "Ana dil",
+        "makeMain": "Ana dil yap",
+        "makeMainAria": "{{name}} dilini ana dil yap",
+        "removeAria": "{{name}} dilini kaldır",
+        "howYouSpeak": "Konuşma şekliniz"
+      },
+      "model": {
+        "title": "Konuşma modeli",
+        "backToModel": "Konuşma modeline dön",
+        "searchPlaceholder": "Modellerde ara",
+        "noMatch": "Eşleşen model yok.",
+        "hideUntested": "Test edilmemiş modelleri gizle",
+        "showUntested": "Test edilmemiş modelleri göster",
+        "recommended": "Önerilen",
+        "fastest": "En hızlı",
+        "mostAccurate": "En doğru",
+        "kalimaPick": "Kalima'nin seçimi",
+        "speedVeryFast": "Çok hızlı",
+        "speedFast": "Hızlı",
+        "speedModerate": "Orta",
+        "speedSlow": "Yavaş",
+        "speedVerySlow": "Çok yavaş",
+        "singleSummary": "{{language}} için {{quality}}",
+        "greatAll": "{{count}} dilin tümü için harika",
+        "greatSome": "{{total}} dilden {{great}} tanesi için harika",
+        "moreOptions": "Daha fazla seçenek",
+        "byLanguage": "Dile göre",
+        "detection": "Dil algılama",
+        "detectionAutoHint": "Kalima hangi dili konuştuğunuzu duyar.",
+        "detectionManualHint": "Konuşmadan önce dili siz seçersiniz.",
+        "automatic": "Otomatik",
+        "manual": "Elle"
+      }
+    },
+    "shortcut": {
+      "title": "Kısayollarınız",
+      "holdTitle": "Konuşmak için basılı tut",
+      "holdDesc": "Konuşmak için tuşu basılı tutun. Yapıştırmak için bırakın.",
+      "freeTitle": "Eller serbest",
+      "freeDesc": "Başlatmak için dokunun. Durdurmak için tekrar dokunun.",
+      "change": "Değiştir",
+      "cancel": "Vazgeç",
+      "captureHint": "Yeni tuşlara basın. Esc iptal eder.",
+      "spotlightWarning": "⌘ Boşluk Spotlight'ı açar. Başka tuşlar seçin veya Sistem Ayarları › Klavye bölümünden Spotlight kısayolunu kapatın.",
+      "presetsLabel": "Basılı tutarak konuşma ön ayarları",
+      "presetFn": "Fn / Küre",
+      "presetRightCmd": "Sağ ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "macOS'ta fn / Küre tuşunu kullanmak için Sistem Ayarları › Klavye'yi açıp “🌐 tuşuna basıldığında” ayarını “Hiçbir Şey Yapma” yapın."
+    },
+    "waiting": {
+      "gettingReady": "Dikte hazırlanıyor",
+      "installing": "Konuşma modeliniz yükleniyor",
+      "paused": "İndirme duraklatıldı",
+      "interrupted": "İndirme kesintiye uğradı",
+      "chooseModel": "Bir konuşma modeli seçin"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Model",
           "demo": "Demo",
           "try": "Deneyin",
-          "done": "Hazır"
+          "done": "Hazır",
+          "shortcut": "Kısayol"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Ayarlar > Modeller bölümünden bir model indirin veya seçin.",
     "noModelSelectedTitle": "Model seçilmedi",
     "modelDownloadFailed": "İndirme başarısız oldu",
-    "pasteFailedTitle": "Metin yapıştırılamadı",
-    "pasteFailed": "Metin etkin uygulamaya yapıştırılamadı.",
-    "pasteBlockedElevatedTitle": "Yapıştırma engellendi",
-    "pasteBlockedElevated": "Etkin uygulama yönetici olarak çalışıyor, bu yüzden Kalima içine yapıştıramıyor. Metni Geçmiş'ten kopyalayabilirsiniz.",
+    "pasteFailedTitle": "Buraya yapıştırılamadı. Kopyalandı.",
+    "pasteFailed": "Kalima etkin uygulamaya yapıştıramadı. Metin panoda, yapıştırmaya hazır.",
+    "pasteBlockedElevatedTitle": "Yönetici uygulamalarına yapıştırılamaz. Kopyalandı.",
+    "pasteBlockedElevated": "Etkin uygulama yönetici olarak çalışıyor, bu yüzden Kalima ona yapıştıramıyor. Metin panoda, yapıştırmaya hazır.",
     "postProcessFailedTitle": "Son işlem olmadan yapıştırıldı",
     "postProcessFailed": "Son işlem tamamlanmadı, bu yüzden metin olduğu gibi yapıştırıldı.",
     "filePostProcessFailedTitle": "Son işlem olmadan yazıya döküldü",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Transkribe ediliyor...",
     "processing": "İşleniyor...",
-    "loadingModel": "Model yükleniyor..."
+    "loadingModel": "Model yükleniyor...",
+    "style": {
+      "label": "Yazım stili",
+      "justMyWords": "Yalnızca sözlerim",
+      "tidy": "Düzenle",
+      "email": "E-posta",
+      "message": "Mesaj",
+      "notes": "Notlar"
+    },
+    "destination": "Sözcükler {{app}} uygulamasına gider"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 1 kısayolu engelliyor olabilir",

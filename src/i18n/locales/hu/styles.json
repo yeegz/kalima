@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Rendbe teszem a szavaim",
+    "cats": {
+      "personal": "Személyes üzenetek",
+      "work": "Munkahelyi üzenetek",
+      "email": "E-mail",
+      "other": "Minden más"
+    },
+    "names": {
+      "personal_formal": "Hivatalos",
+      "personal_casual": "Laza",
+      "personal_very_casual": "Nagyon laza",
+      "work_formal": "Hivatalos",
+      "work_casual": "Laza",
+      "work_just_my_words": "Csak a szavaim",
+      "email_formal": "Hivatalos",
+      "email_friendly": "Barátságos",
+      "email_short": "Rövid",
+      "other_clean": "Tiszta",
+      "other_list": "Listaként",
+      "other_just_my_words": "Csak a szavaim"
+    },
+    "samples": {
+      "personal_formal": "Szia, ráérsz holnap ebédelni? Legyen 12, ha neked jó.",
+      "personal_casual": "Szia ráérsz holnap ebédelni? Legyen 12, ha neked jó",
+      "personal_very_casual": "szia ráérsz holnap ebédelni? legyen 12, ha neked jó",
+      "work_formal": "Sziasztok, a build készen áll az átnézésre. Rá tudnátok nézni 15 óra előtt?",
+      "work_casual": "Hali csapat, a build kész az átnézésre. Ránéztek 3 előtt?",
+      "work_just_my_words": "hali csapat a build kész az átnézésre ránéztek 3 előtt",
+      "email_formal": "Kedves Sara!\n\nÁtnéztem a vázlatot. Áttehetnénk az indulást csütörtökre?\n\nKöszönöm,\nYousof",
+      "email_friendly": "Szia Sara!\n\nMegnéztem a vázlatot. Áttehetjük az indulást csütörtökre?\n\nYousof",
+      "email_short": "Sara, áttesszük az indulást csütörtökre? Y",
+      "other_clean": "Holnapra: felhívni a bankot, lefoglalni a kairói járatot, megújítani a domaint.",
+      "other_list": "Holnapra:\n- Felhívni a bankot\n- Lefoglalni a kairói járatot\n- Megújítani a domaint",
+      "other_just_my_words": "holnapra felhívni a bankot lefoglalni a kairói járatot megújítani a domaint"
+    },
+    "perApp": "Alkalmazásonként",
+    "addApp": "Alkalmazás hozzáadása",
+    "noApps": "Még nincs alkalmazás",
+    "chooseApp": "Alkalmazás kiválasztása…",
+    "removeApp": "Eltávolítás",
+    "engine": "Ki teszi rendbe",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Ezen a Macen. Ingyenes, nem kell kulcs, semmi sem távozik.",
+        "unavailable": "Kapcsold be az Apple Intelligence-t a Rendszerbeállításokban."
+      },
+      "local": {
+        "name": "Modell ezen a Macen",
+        "detail": "Ollamán vagy LM Studión át, a 127.0.0.1-en."
+      },
+      "cloud": {
+        "name": "Felhőszolgáltató",
+        "detail": "Saját kulcs. A leggyorsabb, de a szöveged elküldjük."
+      }
+    },
+    "provider": "Szolgáltató",
+    "apiKey": "A kulcsod",
+    "model": "Modell",
+    "cloudNote": "A szöveged (soha nem a hang) ehhez a szolgáltatóhoz kerül. A Kezdőlap minden eleme mutatja, mikor történt.",
+    "localApp": "Alkalmazás",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Modellek keresése…",
+    "noServer": "Nyisd meg: {{app}}, majd próbáld újra.",
+    "retry": "Újra",
+    "noModels": "Nincs modell",
+    "pickModel": "Válassz modellt"
+  }
+}

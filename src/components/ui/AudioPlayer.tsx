@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { Play, Pause } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { ActionGlyph } from "@/components/shell/Glyph";
 
 const revokeBlobSource = (src: string | null) => {
   if (src?.startsWith("blob:")) URL.revokeObjectURL(src);
@@ -21,6 +22,10 @@ interface AudioPlayerProps {
   onLoadRequest?: () => Promise<string | null>;
   className?: string;
   autoPlay?: boolean;
+  compact?: boolean;
+  playLabel?: string;
+  pauseLabel?: string;
+  onPlaybackError?: () => void;
 }
 
 interface AudioPlayerGroupContextValue {
@@ -60,6 +65,10 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
   onLoadRequest,
   className = "",
   autoPlay = false,
+  compact = false,
+  playLabel = "Play",
+  pauseLabel = "Pause",
+  onPlaybackError,
 }) => {
   const { t } = useTranslation();
   const group = useContext(AudioPlayerGroupContext);
@@ -161,6 +170,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
       audio.removeEventListener("ended", handleEnded);
       audio.removeEventListener("play", handlePlay);
       audio.removeEventListener("pause", handlePause);
+      audio.pause();
     };
   }, [group]);
 
@@ -174,17 +184,19 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
     if (loadedSrc && !prevLoadedSrc.current && onLoadRequest) {
       audio.play().catch((error) => {
         console.error("Auto-play failed:", error);
+        onPlaybackError?.();
       });
     }
     // Or when autoPlay is set with initial src
     else if (autoPlay && initialSrc && !prevLoadedSrc.current) {
       audio.play().catch((error) => {
         console.error("Auto-play failed:", error);
+        onPlaybackError?.();
       });
     }
 
     prevLoadedSrc.current = loadedSrc;
-  }, [loadedSrc, autoPlay, initialSrc, onLoadRequest]);
+  }, [loadedSrc, autoPlay, initialSrc, onLoadRequest, onPlaybackError]);
 
   // Global drag handlers
   const handleMouseUp = useCallback(() => {
@@ -246,6 +258,8 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
               pendingSrcRef.current = newSrc;
               setLoadedSrc(newSrc);
               // Playback will be triggered by the useEffect watching loadedSrc
+            } else {
+              onPlaybackError?.();
             }
           } finally {
             if (audioRef.current === audio) setIsLoading(false);
@@ -256,6 +270,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
       }
     } catch (error) {
       console.error("Playback failed:", error);
+      onPlaybackError?.();
     }
   };
 
@@ -299,6 +314,23 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
   };
 
   const progressPercent = getProgressPercent();
+  const label = isPlaying ? pauseLabel : playLabel;
+  if (compact) {
+    return (
+      <>
+        <audio ref={audioRef} src={src ?? undefined} preload="metadata" />
+        <button
+          type="button"
+          className="act"
+          disabled={isLoading}
+          onClick={togglePlay}
+        >
+          <ActionGlyph name={isPlaying ? "pause" : "play"} />
+          {label}
+        </button>
+      </>
+    );
+  }
 
   return (
     <div className={`flex items-center gap-3 ${className}`}>
@@ -308,7 +340,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         onClick={togglePlay}
         disabled={isLoading}
         className="transition-colors cursor-pointer text-text hover:text-logo-primary disabled:opacity-50"
-        aria-label={isPlaying ? "Pause" : "Play"}
+        aria-label={label}
       >
         {isPlaying ? (
           <Pause width={20} height={20} fill="currentColor" />

@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Snygga till mina ord",
+    "cats": {
+      "personal": "Privata meddelanden",
+      "work": "Jobbmeddelanden",
+      "email": "E-post",
+      "other": "Allt annat"
+    },
+    "names": {
+      "personal_formal": "Formell",
+      "personal_casual": "Ledig",
+      "personal_very_casual": "Mycket ledig",
+      "work_formal": "Formell",
+      "work_casual": "Ledig",
+      "work_just_my_words": "Bara mina ord",
+      "email_formal": "Formell",
+      "email_friendly": "Vänlig",
+      "email_short": "Kort",
+      "other_clean": "Ren",
+      "other_list": "Som lista",
+      "other_just_my_words": "Bara mina ord"
+    },
+    "samples": {
+      "personal_formal": "Hej, är du ledig för lunch i morgon? Vi säger 12 om det passar dig.",
+      "personal_casual": "Hej är du ledig för lunch i morgon? Vi säger 12 om det passar dig",
+      "personal_very_casual": "hej är du ledig för lunch i morgon? vi säger 12 om det passar dig",
+      "work_formal": "Hej allihop, bygget är klart för granskning. Kan ni titta på det före 15?",
+      "work_casual": "Hej gänget, bygget är klart för granskning. Kan ni kolla före 3?",
+      "work_just_my_words": "hej gänget bygget är klart för granskning kan ni kolla före 3",
+      "email_formal": "Hej Sara,\n\nJag har läst utkastet. Kan vi flytta lanseringen till torsdag?\n\nTack,\nYousof",
+      "email_friendly": "Hej Sara!\n\nKollade utkastet. Kan vi flytta lanseringen till torsdag?\n\nYousof",
+      "email_short": "Sara, kan vi flytta lanseringen till torsdag? Y",
+      "other_clean": "I morgon: ringa banken, boka flyget till Kairo, förnya domänen.",
+      "other_list": "I morgon:\n- Ringa banken\n- Boka flyget till Kairo\n- Förnya domänen",
+      "other_just_my_words": "i morgon ringa banken boka flyget till kairo förnya domänen"
+    },
+    "perApp": "För varje app",
+    "addApp": "Lägg till en app",
+    "noApps": "Inga appar än",
+    "chooseApp": "Välj en app…",
+    "removeApp": "Ta bort",
+    "engine": "Vem snyggar till",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "På den här Macen. Gratis, ingen nyckel, inget lämnar den.",
+        "unavailable": "Slå på Apple Intelligence i Systeminställningar för att använda det."
+      },
+      "local": {
+        "name": "En modell på den här Macen",
+        "detail": "Via Ollama eller LM Studio, på 127.0.0.1."
+      },
+      "cloud": {
+        "name": "En molntjänst",
+        "detail": "Din egen nyckel. Snabbast, men din text skickas."
+      }
+    },
+    "provider": "Tjänst",
+    "apiKey": "Din nyckel",
+    "model": "Modell",
+    "cloudNote": "Din text (aldrig ljudet) skickas till den här tjänsten. Varje post i Hem visar när det hände.",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Letar efter modeller…",
+    "noServer": "Öppna {{app}} och försök igen.",
+    "retry": "Försök igen",
+    "noModels": "Inga modeller hittades",
+    "pickModel": "Välj en modell"
+  }
+}

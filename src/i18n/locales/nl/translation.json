@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Instellingen...",
     "checkUpdates": "Controleren op updates...",
-    "copyLastTranscript": "Laatste transcriptie kopiëren",
-    "unloadModel": "Model ontladen",
-    "model": "Model",
+    "pasteLast": "Laatste dictaat plakken",
     "quit": "Afsluiten",
     "cancel": "Annuleren",
     "secureInputWarning": "⚠ Sneltoetsen geblokkeerd door Secure Input",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Microfoon",
-        "why": "Zodat Kalima je kan horen. Audio wordt op deze computer omgezet in tekst en nooit geüpload."
+        "why": "Zodat Kalima je kan horen. Audio wordt op deze computer omgezet in tekst en nooit geüpload.",
+        "boardWhy": "Je stem horen terwijl je dicteert."
       },
       "accessibility": {
         "name": "Toegankelijkheid",
-        "why": "Zodat je sneltoets in elke app werkt en Kalima de tekst kan typen waar je cursor staat."
+        "why": "Zodat je sneltoets in elke app werkt en Kalima de tekst kan typen waar je cursor staat.",
+        "boardName": "Andere apps bedienen",
+        "boardWhy": "Je sneltoets gebruiken en typen bij de cursor."
       },
       "errors": {
         "checkFailed": "Machtigingen controleren mislukt. Probeer het opnieuw.",
@@ -85,12 +86,16 @@
       "hintBoth": "Sta beide toe om door te gaan",
       "hintMicrophone": "Sta de microfoon toe om door te gaan",
       "welcomeBack": "Welkom terug. We gaan verder waar je was gebleven.",
-      "relaunch": "Reageert de sneltoets hierna niet? <relaunch>Start Kalima opnieuw</relaunch> en je komt direct weer hier uit."
+      "relaunch": "Reageert de sneltoets hierna niet? <relaunch>Start Kalima opnieuw</relaunch> en je komt direct weer hier uit.",
+      "boardTitle": "Laat Kalima luisteren en typen",
+      "listLabel": "Machtigingsverzoeken",
+      "clickAllowMac": "Klik op Sta toe in het venster dat macOS toont."
     },
     "shell": {
       "back": "Terug",
       "continue": "Doorgaan",
-      "progress": "Stap {{step}} van {{count}}"
+      "progress": "Stap {{step}} van {{count}}",
+      "progressLabel": "Voortgang van installatie"
     },
     "welcome": {
       "title": "Praat in plaats van typen, in elke app",
@@ -110,7 +115,19 @@
         "pickOne": "Kies minstens één taal",
         "weak_one": "{{languages}}: geen enkel model verstaat die taal al goed",
         "weak_other": "{{languages}}: geen enkel model verstaat deze talen al goed"
-      }
+      },
+      "boardTitle": "Praat. Kalima schrijft.",
+      "previewLabel": "Voorbeeld van dicteren",
+      "summaryLabel": "Dicteertalen en spraakmodel",
+      "mainLang": "Hoofdtaal: {{name}}",
+      "noneYet": "Nog geen",
+      "moreCount": "+{{count}} meer",
+      "edit": "Wijzigen",
+      "change": "Wijzigen",
+      "downloadSize": "Download {{size}}",
+      "downloadHint": "Je kunt verdergaan met instellen terwijl het downloadt.",
+      "pickOneHint": "Kies minstens één taal",
+      "untestedNote": "Geen gepubliceerde test voor {{langs}} met dit model."
     },
     "download": {
       "checking": "Download controleren…",
@@ -126,7 +143,14 @@
       "retryDownload": "Download opnieuw proberen",
       "cardProgress": "{{percent}}% gedownload, {{done}} van {{total}}",
       "timeLeft": "nog {{time}}",
-      "speedLeft": "{{speed}}, nog {{time}}"
+      "speedLeft": "{{speed}}, nog {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · nog {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} gepauzeerd bij {{percent}}%",
+      "installing": "{{name}} installeren…",
+      "pause": "Pauzeren",
+      "resume": "Hervatten",
+      "retry": "Opnieuw"
     },
     "model": {
       "title": "Kies een spraakmodel",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Werkt het niet? <guide>Linux-installatiegids</guide>",
       "done": "Werkt het niet in andere apps? <guide>Linux-installatiegids</guide>"
+    },
+    "practice": {
+      "title": "Probeer het",
+      "message": "Nieuw bericht",
+      "changeMic": "Andere microfoon",
+      "micDone": "Klaar",
+      "holdToTalk": "Houd vast om te praten",
+      "release": "Laat los om in te voegen",
+      "holdAgain": "Houd vast om opnieuw te proberen",
+      "micHelp": "Hulp bij de microfoon",
+      "micHintMac": "Beweegt de balk niet, kies dan een andere microfoon of kijk bij Systeeminstellingen › Geluid › Invoer.",
+      "micHintOther": "Beweegt de balk niet, kies dan een andere microfoon of kijk bij de geluidsinvoerinstellingen van je systeem.",
+      "writing": "Schrijft…",
+      "inserted": "Ingevoegd.",
+      "wrote": "Wat Kalima schreef",
+      "said": "Wat je zei",
+      "compare": "Dictaat vergelijken",
+      "mailPreview": "Voorbeeld van e-mail",
+      "listening": "Luisteren. Laat los om de tekst in te voegen.",
+      "tooShort": "Houd iets langer vast voordat je loslaat.",
+      "practiceLanguage": "Oefentaal",
+      "micHintAirPods": "AirPods kunnen even duren om te verbinden. Probeer de ingebouwde microfoon als de balk stil blijft staan."
+    },
+    "finish": {
+      "title": "Je bent klaar.",
+      "toTalk": "Om te praten",
+      "hold": "Houd <keys/> vast",
+      "openFrom": "Open Kalima vanuit",
+      "menuBar": "Menubalk",
+      "dock": "Dock",
+      "menuHint": "Het symbool staat in de menubalk.",
+      "dockHint": "Het symbool staat in het Dock.",
+      "startUsing": "Kalima gaan gebruiken",
+      "keepBar": "Balk op het scherm houden",
+      "keepBarOn": "De balk blijft als een klein lijntje waarop je kunt klikken.",
+      "keepBarOff": "Uit: verdwijnt 2 s nadat je hebt gepraat."
+    },
+    "sheets": {
+      "done": "Klaar",
+      "languages": {
+        "title": "Talen",
+        "searchPlaceholder": "Taal toevoegen",
+        "matching": "Overeenkomende talen",
+        "noMatch": "Geen talen gevonden.",
+        "add": "Toevoegen",
+        "yours": "Jouw talen",
+        "empty": "Zoek hierboven om een taal toe te voegen.",
+        "main": "Hoofdtaal",
+        "makeMain": "Hoofdtaal maken",
+        "makeMainAria": "{{name}} instellen als hoofdtaal",
+        "removeAria": "{{name}} verwijderen",
+        "howYouSpeak": "Hoe je spreekt"
+      },
+      "model": {
+        "title": "Spraakmodel",
+        "backToModel": "Terug naar spraakmodel",
+        "searchPlaceholder": "Modellen zoeken",
+        "noMatch": "Geen modellen gevonden.",
+        "hideUntested": "Ongeteste modellen verbergen",
+        "showUntested": "Ongeteste modellen tonen",
+        "recommended": "Aanbevolen",
+        "fastest": "Snelste",
+        "mostAccurate": "Nauwkeurigste",
+        "kalimaPick": "Kalima’s keuze",
+        "speedVeryFast": "Heel snel",
+        "speedFast": "Snel",
+        "speedModerate": "Gemiddeld",
+        "speedSlow": "Langzaam",
+        "speedVerySlow": "Heel langzaam",
+        "singleSummary": "{{quality}} voor {{language}}",
+        "greatAll": "Geweldig voor alle {{count}} talen",
+        "greatSome": "Geweldig voor {{great}} van de {{total}} talen",
+        "moreOptions": "Meer opties",
+        "byLanguage": "Per taal",
+        "detection": "Taalherkenning",
+        "detectionAutoHint": "Kalima hoort welke taal je spreekt.",
+        "detectionManualHint": "Je kiest de taal voordat je praat.",
+        "automatic": "Automatisch",
+        "manual": "Handmatig"
+      }
+    },
+    "shortcut": {
+      "title": "Je sneltoetsen",
+      "holdTitle": "Houd vast om te praten",
+      "holdDesc": "Houd de toets vast om te spreken. Laat los om te plakken.",
+      "freeTitle": "Handsfree",
+      "freeDesc": "Tik om te starten. Tik nogmaals om te stoppen.",
+      "change": "Wijzigen",
+      "cancel": "Annuleren",
+      "captureHint": "Druk op de nieuwe toetsen. Esc annuleert.",
+      "spotlightWarning": "⌘ Space opent Spotlight. Kies andere toetsen of zet de sneltoets van Spotlight uit in Systeeminstellingen › Toetsenbord.",
+      "presetsLabel": "Voorinstellingen voor vasthouden om te praten",
+      "presetFn": "Fn / Globe",
+      "presetRightCmd": "Rechter ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "Om fn / Globe op macOS te gebruiken, open je Systeeminstellingen › Toetsenbord en stel je ‘Druk op 🌐-toets om’ in op ‘Doe niets’."
+    },
+    "waiting": {
+      "gettingReady": "Dicteren wordt klaargemaakt",
+      "installing": "Je spraakmodel wordt geïnstalleerd",
+      "paused": "Download gepauzeerd",
+      "interrupted": "Download onderbroken",
+      "chooseModel": "Kies een spraakmodel"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Model",
           "demo": "Demo",
           "try": "Proberen",
-          "done": "Klaar"
+          "done": "Klaar",
+          "shortcut": "Sneltoets"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Download of kies een model via Instellingen > Modellen.",
     "noModelSelectedTitle": "Geen model geselecteerd",
     "modelDownloadFailed": "Downloaden mislukt",
-    "pasteFailedTitle": "Tekst plakken mislukt",
-    "pasteFailed": "Tekst kon niet worden geplakt in de actieve applicatie.",
-    "pasteBlockedElevatedTitle": "Kan niet plakken in admin-apps",
-    "pasteBlockedElevated": "De actieve applicatie draait als administrator, dus Kalima kan er niet in plakken. Je kunt de transcriptie kopiëren vanuit Geschiedenis.",
+    "pasteFailedTitle": "Kon hier niet plakken. Het is gekopieerd.",
+    "pasteFailed": "Kalima kon niet plakken in de actieve app. De tekst staat op het klembord, klaar om te plakken.",
+    "pasteBlockedElevatedTitle": "Kan niet plakken in beheerder-apps. Het is gekopieerd.",
+    "pasteBlockedElevated": "De actieve app draait als beheerder, dus Kalima kan er niet in plakken. De tekst staat op het klembord, klaar om te plakken.",
     "postProcessFailedTitle": "Geplakt zonder naverwerking",
     "postProcessFailed": "De naverwerking is niet voltooid, dus de transcriptie is ongewijzigd geplakt.",
     "filePostProcessFailedTitle": "Getranscribeerd zonder naverwerking",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Transcriberen...",
     "processing": "Verwerken...",
-    "loadingModel": "Model laden..."
+    "loadingModel": "Model laden...",
+    "style": {
+      "label": "Schrijfstijl",
+      "justMyWords": "Alleen mijn woorden",
+      "tidy": "Opschonen",
+      "email": "E-mail",
+      "message": "Bericht",
+      "notes": "Notities"
+    },
+    "destination": "Woorden gaan naar {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} blokkeert mogelijk 1 sneltoets",

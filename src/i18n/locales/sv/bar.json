@@ -1,0 +1,7 @@
+{
+  "overlay": {
+    "rest": {
+      "label": "Håll {{keys}} för att diktera"
+    }
+  }
+}

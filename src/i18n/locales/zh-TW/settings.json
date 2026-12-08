@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "取消",
+    "change": "變更",
+    "addShortcut": "新增快速鍵",
+    "pressKeys": "請按下新的按鍵",
+    "noResults": "沒有符合的項目。試試少幾個字。",
+    "open": "打開",
+    "openLogs": "打開記錄檔",
+    "debugNote": "除錯工具：{{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} 秒",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "按住說話",
+        "detail": "按住時說話，放開後文字會被貼上。"
+      },
+      "free": {
+        "name": "免持",
+        "detail": "按一下開始，再按一下停止。"
+      },
+      "last": {
+        "name": "貼上上一次聽寫",
+        "detail": "文字出現在錯誤位置時使用。"
+      },
+      "swap": {
+        "name": "換成我說的原話",
+        "detail": "把潤飾後的文字換成你說的原話。"
+      },
+      "lang": {
+        "name": "切換語言",
+        "detail": "在你的聽寫語言之間循環切換。"
+      },
+      "tr": {
+        "name": "翻譯成英文"
+      },
+      "esc": {
+        "name": "取消",
+        "detail": "捨棄正在進行的錄音。"
+      },
+      "holdThreshold": {
+        "name": "按住時間",
+        "detail": "比這更短的輕點會改為開始免持。"
+      },
+      "mic": {
+        "name": "麥克風",
+        "detail": "AirPods 中斷連線時，Kalima 會回到這個麥克風。"
+      },
+      "lid": {
+        "name": "闔上螢幕時"
+      },
+      "ready": {
+        "name": "保持麥克風就緒",
+        "detail": "啟動更快，但橘色的麥克風指示燈會一直亮著。"
+      },
+      "airpods": {
+        "name": "AirPods 模式",
+        "detail": "說話時避免進入低音質的通話模式。"
+      },
+      "mute": {
+        "name": "說話時調低其他聲音",
+        "detail": "音樂和影片會靜音，然後繼續播放。"
+      },
+      "buffer": {
+        "name": "結尾多留一點",
+        "detail": "避免最後一個字被截斷。"
+      },
+      "bar": {
+        "name": "顯示聽寫列",
+        "detail": "那個負責聆聽的小膠囊。"
+      },
+      "pos": {
+        "name": "顯示位置"
+      },
+      "live": {
+        "name": "邊說邊顯示文字",
+        "detail": "僅適用於支援串流的模型，例如 Parakeet Unified。"
+      },
+      "chips": {
+        "name": "顯示 App 和風格",
+        "detail": "聽寫列旁的兩個小標籤。"
+      },
+      "handle": {
+        "name": "讓聽寫列一直顯示",
+        "detail": "關閉：說完 2 秒後自動隱藏。"
+      },
+      "sounds": {
+        "name": "開始和結束提示音",
+        "detail": "不用看螢幕，就知道它聽到了。"
+      },
+      "sound": {
+        "name": "提示音"
+      },
+      "volume": {
+        "name": "音量"
+      },
+      "out": {
+        "name": "播放裝置"
+      },
+      "paste": {
+        "name": "文字輸入方式",
+        "detail": "「輸入」適用於禁止貼上的 App。"
+      },
+      "restore": {
+        "name": "還原我的剪貼簿",
+        "detail": "你之前拷貝的內容仍然保留。"
+      },
+      "enter": {
+        "name": "貼上後按下 Return",
+        "detail": "在聊天 App 中傳送訊息。"
+      },
+      "space": {
+        "name": "在結尾加一個空格",
+        "detail": "這樣下一句就不會和這一句黏在一起。"
+      },
+      "wait": {
+        "name": "貼上到我開始的地方",
+        "detail": "Kalima 處理期間切換 App，文字仍會進入最初的那個 App。"
+      },
+      "leaves": {
+        "name": "哪些內容會離開這部 Mac",
+        "detail": "語音辨識和潤飾都在本機執行。只有在「風格」中選擇雲端服務時才會改變。"
+      },
+      "keepHistory": {
+        "name": "保留歷史記錄"
+      },
+      "keepRecordings": {
+        "name": "保留錄音",
+        "detail": "這樣聽寫失敗後可以重試。"
+      },
+      "stats": {
+        "name": "為「主頁」統計字數",
+        "detail": "只儲存總數，且只儲存在這部 Mac 上。"
+      },
+      "deleteAll": {
+        "name": "全部刪除",
+        "detail": "歷史記錄、錄音和字數統計。"
+      },
+      "uilang": {
+        "name": "Kalima 的語言",
+        "detail": "選單跟隨你說的第一種語言。"
+      },
+      "appearance": {
+        "name": "外觀"
+      },
+      "textsize": {
+        "name": "文字大小"
+      },
+      "login": {
+        "name": "登入時啟動"
+      },
+      "window": {
+        "name": "啟動時打開此視窗"
+      },
+      "menubar": {
+        "name": "在選單列中顯示",
+        "detail": "關閉後，請從 Dock、「應用程式」或 Spotlight 重新打開 Kalima。",
+        "detailTray": "關閉後，關閉視窗會結束 Kalima。"
+      },
+      "tray": {
+        "name": "在系統匣中顯示"
+      },
+      "updates": {
+        "name": "檢查更新",
+        "detail": "每天一次。安裝前會先詢問。"
+      },
+      "accel": {
+        "name": "加速"
+      },
+      "vad": {
+        "name": "跳過靜音",
+        "detail": "更快，還能避免在停頓處出現編造的字。"
+      },
+      "chunks": {
+        "name": "長錄音分段處理",
+        "detail": "超過 30 秒後，Kalima 會在你說話時就開始處理。"
+      },
+      "unload": {
+        "name": "釋放模型記憶體",
+        "detail": "Mac 會拿回記憶體；下次聽寫會多等大約一秒。"
+      },
+      "exp": {
+        "name": "實驗性功能"
+      },
+      "data": {
+        "name": "資料夾"
+      },
+      "logs": {
+        "name": "記錄檔",
+        "detail": "用於回報問題。不會傳送任何內容。"
+      },
+      "version": {
+        "name": "版本"
+      },
+      "updatesNow": {
+        "name": "更新",
+        "detail": "你使用的已是最新版本。"
+      },
+      "licence": {
+        "name": "授權",
+        "detail": "免費開源。"
+      },
+      "builtOn": {
+        "name": "基於",
+        "detail": "Kalima 是 Handy 的衍生版本，並非 Handy 專案製作或認可。"
+      },
+      "source": {
+        "name": "原始碼"
+      },
+      "help": {
+        "name": "輔助說明",
+        "detail": "打開一份表單，已填好你的 macOS 和 Kalima 版本。"
+      }
+    },
+    "mic": {
+      "system": "與 Mac 相同"
+    },
+    "bar": {
+      "bottom": "底部",
+      "top": "頂部",
+      "near_text": "靠近文字"
+    },
+    "sound": {
+      "marimba": "輕柔",
+      "click": "點按",
+      "pop": "氣泡",
+      "custom": "自選",
+      "sameAsMac": "與 Mac 相同"
+    },
+    "paste": {
+      "paste": "貼上",
+      "type": "輸入",
+      "copy": "僅拷貝"
+    },
+    "privacy": {
+      "nothing": "無",
+      "textTo": "文字傳送到 {{provider}}",
+      "last_one": "最近 {{formatted}}",
+      "last_other": "最近 {{formatted}}",
+      "retention": {
+        "days_3": "3 天",
+        "weeks_2": "14 天",
+        "months_3": "3 個月",
+        "preserve_limit": "與歷史記錄相同",
+        "never": "不保留"
+      },
+      "deleteAll": "刪除全部歷史記錄",
+      "confirmLine_one": "刪除 {{formatted}} 則聽寫及其錄音？此操作無法還原。",
+      "confirmLine_other": "刪除 {{formatted}} 則聽寫及其錄音？此操作無法還原。",
+      "confirm": "全部刪除"
+    },
+    "app": {
+      "main": "主要語言",
+      "system": "系統",
+      "light": "淺色",
+      "dark": "深色",
+      "size": {
+        "default": "預設",
+        "large": "大",
+        "larger": "更大"
+      }
+    },
+    "advanced": {
+      "autoMetal": "自動 (Metal)",
+      "autoVulkan": "自動 (Vulkan)",
+      "cpu": "僅處理器",
+      "unloadOptions": {
+        "never": "永不",
+        "immediately": "每次聽寫後立即",
+        "min2": "2 分鐘後",
+        "min5": "5 分鐘後",
+        "min10": "10 分鐘後",
+        "min15": "15 分鐘後",
+        "hour1": "1 小時後",
+        "sec15": "15 秒後"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "立即檢查",
+      "available": "Kalima {{version}} 可以安裝了。",
+      "checkFailed": "無法檢查更新。請稍後再試。",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "查看原始碼",
+      "report": "回報問題"
+    }
+  }
+}

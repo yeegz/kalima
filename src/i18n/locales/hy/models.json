@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "Kalima-ի ընտրությունը {{languages}} համար",
+    "yourLanguages": "ձեր լեզուները",
+    "howGraded": "Ինչպես են տրվում գնահատականները",
+    "compare": "Համեմատել",
+    "list": "Ցանկ",
+    "close": "Փակել",
+    "gradeNote": "Գերազանց՝ 100-ից 5-ից քիչ սխալ բառ։ Շատ լավ՝ 10-ից քիչ։ Լավ՝ 20-ից քիչ։ Բավարար՝ 30-ից քիչ։ Թույլ՝ 30 և ավելի։ Գնահատվել է Google-ի FLEURS փորձնական ձայնագրությունների վրա։",
+    "state": {
+      "inUse": "Օգտագործվում է",
+      "onMac": "Այս Mac-ում",
+      "paused": "Դադարեցված · {{pct}}%",
+      "downloading": "Ներբեռնվում է {{pct}}%",
+      "needsDownload": "Անհրաժեշտ է ներբեռնում · {{size}}"
+    },
+    "filters": {
+      "all": "Բոլորը",
+      "mac": "Mac-ում",
+      "fast": "Ամենաարագը",
+      "acc": "Ամենաճշգրիտը",
+      "emptyAll": "Դեռ մոդելներ չկան։",
+      "emptyMac": "Այս Mac-ում դեռ մոդելներ չկան։",
+      "emptyFast": "Դեռ ոչ մի մոդել այդքան արագ չի չափվել։",
+      "emptyAcc": "Դեռ ոչ մի մոդել չի ընդգրկում ձեր բոլոր լեզուները։"
+    },
+    "compareTable": {
+      "model": "Մոդել",
+      "accuracy": "Ճշգրտություն",
+      "speed": "Արագություն",
+      "size": "Չափ",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} վ",
+      "noValue": "—",
+      "download": "Ներբեռնել",
+      "downloadName": "Ներբեռնել {{name}}",
+      "status": "Կարգավիճակ"
+    },
+    "rating": {
+      "excellent": "Գերազանց",
+      "veryGood": "Շատ լավ",
+      "good": "Լավ",
+      "fair": "Բավարար",
+      "poor": "Թույլ",
+      "notCovered": "Չի աջակցվում",
+      "notTested": "Չի փորձարկվել"
+    },
+    "detail": {
+      "useLine": "Օգտագործվում է {{languages}} համար",
+      "chosenReady": "Ընտրված է {{languages}} համար · պատրաստ կլինի ներբեռնումից հետո",
+      "chosenDownload": "Ընտրված է {{languages}} համար · ներբեռնեք սկսելու համար",
+      "pctText": "Ներբեռնվում է · {{pct}}% ({{size}}-ից)",
+      "pausedText": "Դադարեցված է · {{pct}}% ({{size}}-ից)",
+      "pause": "Դադարեցնել",
+      "resume": "Շարունակել",
+      "download": "Ներբեռնել · {{size}}",
+      "useAll": "Օգտագործել իմ բոլոր լեզուների համար",
+      "remove": "Հեռացնել",
+      "removeAsk": "Հեռացնե՞լ {{name}}-ը այս Mac-ից։ Կազատվի {{size}}։ Կարող եք նորից ներբեռնել։",
+      "removeConfirm": "Հեռացնել",
+      "cancel": "Չեղարկել",
+      "yourLanguages": "Ձեր լեզուները",
+      "doesNotKnow": "Չի ճանաչում այս լեզուն",
+      "notMeasuredLanguage": "Այս լեզվով դեռ չի չափվել",
+      "wrongWords": "{{n}} սխալ բառ 100-ից",
+      "wrongCharacters": "{{n}} սխալ նիշ 100-ից",
+      "useFor": "Օգտագործել հետևյալի համար"
+    },
+    "routing": {
+      "title": "Նշանակված մոդելներ",
+      "automatic": "Ավտոմատ",
+      "manual": "Ձեռքով",
+      "choose": "Դեռ ոչ մեկը",
+      "settings": "Լեզվի կարգավորումներ"
+    },
+    "facts": {
+      "onMac": "Այս Mac-ում",
+      "speed": "Արագություն",
+      "notMeasured": "Այս Mac-ում դեռ չի չափվել",
+      "speedLine": "{{s}} վ՝ 10 վ խոսքի համար",
+      "measured": "Չափվել է այս MacBook Pro-ում (M1 Pro), 5 փորձի միջնարժեք",
+      "size": "Ներբեռնում",
+      "languages": "Լեզուներ",
+      "languageCount_one": "{{count}} լեզու",
+      "languageCount_other": "{{count}} լեզու",
+      "licence": "Արտոնագիր",
+      "ownLicence": "Սեփական արտոնագիր"
+    },
+    "errors": {
+      "assignFailed": "Չհաջողվեց փոխել մոդելը",
+      "pauseFailed": "Չհաջողվեց դադարեցնել ներբեռնումը",
+      "removeFailed": "Չհաջողվեց հեռացնել մոդելը"
+    },
+    "notice": {
+      "needs_one": "{{languages}}-ը կարիք ունի իր խոսքի մոդելի",
+      "needs_other": "{{languages}}-ը կարիք ունեն իրենց խոսքի մոդելի",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "{{languages}}-ը պատրաստվում է",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · դադարեցված է {{pct}}%-ում",
+      "ready_one": "{{languages}}-ը պատրաստ է",
+      "ready_other": "{{languages}}-ը պատրաստ են",
+      "readySub": "Թելադրում՝ {{model}}-ով",
+      "onMac": "{{model}}-ը ձեր Mac-ում է",
+      "pickIt": "Օգտագործելու համար ընտրեք այն «Մոդելներ» բաժնում",
+      "download": "Ներբեռնել"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Անգլերեն և արաբերեն, նույնիսկ մեկ նախադասության մեջ",
+      "Qwen3-ASR-1_7B": "Ամենաճշգրիտ անգլերենը և 30 լեզու",
+      "Qwen3-ASR-0_6B": "Չինարեն և կանտոներեն՝ փոքր Mac-ի վրա",
+      "parakeet-unified-en-0_6b": "Միայն անգլերեն, շատ արագ, բառերը հայտնվում են խոսելու ընթացքում",
+      "parakeet-ultra": "Եվրոպական լեզուներ, արագ",
+      "whisper-large-v3": "100 լեզու, երբ ուրիշ ոչ մի մոդել չի ծածկում ձերը",
+      "whisper-large-v3-turbo": "100 լեզու, ավելի արագ, քան Large v3-ը",
+      "nemotron-3_5-asr-streaming-0_6b": "Բառերը հայտնվում են խոսելու ընթացքում, 32 լեզվով",
+      "granite-speech-5_0-470m-turboctc": "Ամենաարագ անգլերենը",
+      "Fun-ASR-MLT-Nano-2512": "Ճապոներեն, կորեերեն և Հարավարևելյան Ասիայի լեզուներ",
+      "canary-1b-v2": "Հոլանդերեն և այլ եվրոպական լեզուներ"
+    }
+  }
+}

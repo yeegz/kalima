@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Cancelar",
+    "change": "Alterar",
+    "addShortcut": "Adicionar atalho",
+    "pressKeys": "Pressione as novas teclas",
+    "noResults": "Nada encontrado. Tente menos palavras.",
+    "open": "Abrir",
+    "openLogs": "Abrir logs",
+    "debugNote": "Ferramentas de depuração: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} s",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Segurar para falar",
+        "detail": "Fale enquanto segura. Ao soltar, o texto é colado."
+      },
+      "free": {
+        "name": "Mãos livres",
+        "detail": "Pressione uma vez para começar e outra para parar."
+      },
+      "last": {
+        "name": "Colar o último ditado",
+        "detail": "Para quando o texto foi parar no lugar errado."
+      },
+      "swap": {
+        "name": "Trocar para o que eu disse",
+        "detail": "Substitui o texto ajustado pelas suas palavras exatas."
+      },
+      "lang": {
+        "name": "Trocar de idioma",
+        "detail": "Alterna entre seus idiomas de ditado."
+      },
+      "tr": {
+        "name": "Traduzir para inglês"
+      },
+      "esc": {
+        "name": "Cancelar",
+        "detail": "Descarta a gravação em andamento."
+      },
+      "holdThreshold": {
+        "name": "Tempo de pressão",
+        "detail": "Um toque mais curto inicia o modo mãos livres."
+      },
+      "mic": {
+        "name": "Microfone",
+        "detail": "O Kalima volta para este quando os AirPods desconectam."
+      },
+      "lid": {
+        "name": "Com a tampa fechada"
+      },
+      "ready": {
+        "name": "Manter o microfone pronto",
+        "detail": "Começa mais rápido, mas a luz laranja do microfone fica acesa."
+      },
+      "airpods": {
+        "name": "Modo AirPods",
+        "detail": "Evita o modo de chamada de baixa qualidade enquanto você fala."
+      },
+      "mute": {
+        "name": "Silenciar outros sons enquanto falo",
+        "detail": "Música e vídeos ficam em silêncio e depois continuam."
+      },
+      "buffer": {
+        "name": "Manter um pouco mais no final",
+        "detail": "Evita que sua última palavra seja cortada."
+      },
+      "bar": {
+        "name": "Mostrar a barra",
+        "detail": "A pequena pílula que escuta."
+      },
+      "pos": {
+        "name": "Onde fica"
+      },
+      "live": {
+        "name": "Mostrar palavras enquanto falo",
+        "detail": "Só com modelos que fazem streaming, como o Parakeet Unified."
+      },
+      "chips": {
+        "name": "Mostrar o app e o estilo",
+        "detail": "Duas etiquetas pequenas ao lado da barra."
+      },
+      "handle": {
+        "name": "Manter a barra na tela",
+        "detail": "Desativado: ela some 2 segundos depois que você termina de falar."
+      },
+      "sounds": {
+        "name": "Sons de início e fim",
+        "detail": "Para você saber que ele ouviu sem olhar."
+      },
+      "sound": {
+        "name": "Som"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "out": {
+        "name": "Reproduzir por"
+      },
+      "paste": {
+        "name": "Como o texto entra",
+        "detail": "“Digitar” funciona em apps que bloqueiam a colagem."
+      },
+      "restore": {
+        "name": "Restaurar minha área de transferência",
+        "detail": "O que você copiou antes continua copiado."
+      },
+      "enter": {
+        "name": "Pressionar Return depois de colar",
+        "detail": "Envia a mensagem em apps de conversa."
+      },
+      "space": {
+        "name": "Adicionar um espaço depois",
+        "detail": "Para a próxima frase não grudar nesta."
+      },
+      "wait": {
+        "name": "Colar onde comecei",
+        "detail": "Se você trocar de app enquanto o Kalima trabalha, o texto ainda vai para o primeiro."
+      },
+      "leaves": {
+        "name": "O que sai deste Mac",
+        "detail": "Fala e ajuste rodam aqui. Isso só muda se você escolher um provedor na nuvem em Estilos."
+      },
+      "keepHistory": {
+        "name": "Guardar histórico"
+      },
+      "keepRecordings": {
+        "name": "Guardar gravações",
+        "detail": "Para poder tentar de novo um ditado que falhou."
+      },
+      "stats": {
+        "name": "Contar palavras para o Início",
+        "detail": "Só os totais, guardados neste Mac."
+      },
+      "deleteAll": {
+        "name": "Apagar tudo",
+        "detail": "Histórico, gravações e contagens de palavras."
+      },
+      "uilang": {
+        "name": "Idioma do Kalima",
+        "detail": "Os menus seguem o primeiro idioma que você fala."
+      },
+      "appearance": {
+        "name": "Aparência"
+      },
+      "textsize": {
+        "name": "Tamanho do texto"
+      },
+      "login": {
+        "name": "Abrir ao iniciar sessão"
+      },
+      "window": {
+        "name": "Abrir esta janela ao iniciar"
+      },
+      "menubar": {
+        "name": "Mostrar na barra de menus",
+        "detail": "Se desativado, reabra o Kalima pelo Dock, Aplicativos ou Spotlight.",
+        "detailTray": "Se desativado, fechar a janela encerra o Kalima."
+      },
+      "tray": {
+        "name": "Mostrar na bandeja do sistema"
+      },
+      "updates": {
+        "name": "Buscar atualizações",
+        "detail": "Uma vez por dia. Pergunta antes de instalar."
+      },
+      "accel": {
+        "name": "Aceleração"
+      },
+      "vad": {
+        "name": "Pular silêncio",
+        "detail": "Mais rápido, e evita palavras inventadas nas pausas."
+      },
+      "chunks": {
+        "name": "Gravações longas em partes",
+        "detail": "Depois de 30 segundos, o Kalima começa a trabalhar enquanto você fala."
+      },
+      "unload": {
+        "name": "Liberar memória do modelo",
+        "detail": "Seu Mac recupera memória; o próximo ditado leva um segundo a mais."
+      },
+      "exp": {
+        "name": "Recursos experimentais"
+      },
+      "data": {
+        "name": "Pasta de dados"
+      },
+      "logs": {
+        "name": "Logs",
+        "detail": "Para relatos de erros. Nada é enviado."
+      },
+      "version": {
+        "name": "Versão"
+      },
+      "updatesNow": {
+        "name": "Atualizações",
+        "detail": "Você tem a versão mais recente."
+      },
+      "licence": {
+        "name": "Licença",
+        "detail": "Gratuito e de código aberto."
+      },
+      "builtOn": {
+        "name": "Baseado em",
+        "detail": "O Kalima é um fork do Handy. Não é feito nem endossado pelo projeto Handy."
+      },
+      "source": {
+        "name": "Código-fonte"
+      },
+      "help": {
+        "name": "Ajuda",
+        "detail": "Abre um formulário com suas versões do macOS e do Kalima preenchidas."
+      }
+    },
+    "mic": {
+      "system": "Igual ao Mac"
+    },
+    "bar": {
+      "bottom": "Embaixo",
+      "top": "No alto",
+      "near_text": "Perto do texto"
+    },
+    "sound": {
+      "marimba": "Suave",
+      "click": "Clique",
+      "pop": "Pop",
+      "custom": "O seu",
+      "sameAsMac": "Igual ao Mac"
+    },
+    "paste": {
+      "paste": "Colar",
+      "type": "Digitar",
+      "copy": "Só copiar"
+    },
+    "privacy": {
+      "nothing": "Nada",
+      "textTo": "Texto para {{provider}}",
+      "last_one": "Últimos {{formatted}}",
+      "last_other": "Últimos {{formatted}}",
+      "retention": {
+        "days_3": "3 dias",
+        "weeks_2": "14 dias",
+        "months_3": "3 meses",
+        "preserve_limit": "Tanto quanto o histórico",
+        "never": "Não guardar"
+      },
+      "deleteAll": "Apagar todo o histórico",
+      "confirmLine_one": "Apagar {{formatted}} ditado e a gravação dele? Isso não pode ser desfeito.",
+      "confirmLine_other": "Apagar {{formatted}} ditados e as gravações deles? Isso não pode ser desfeito.",
+      "confirm": "Apagar tudo"
+    },
+    "app": {
+      "main": "Idioma principal",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Escuro",
+      "size": {
+        "default": "Padrão",
+        "large": "Grande",
+        "larger": "Maior"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Automático (Metal)",
+      "autoVulkan": "Automático (Vulkan)",
+      "cpu": "Só o processador",
+      "unloadOptions": {
+        "never": "Nunca",
+        "immediately": "Logo após cada ditado",
+        "min2": "Após 2 minutos",
+        "min5": "Após 5 minutos",
+        "min10": "Após 10 minutos",
+        "min15": "Após 15 minutos",
+        "hour1": "Após uma hora",
+        "sec15": "Após 15 segundos"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Verificar agora",
+      "available": "O Kalima {{version}} está pronto para instalar.",
+      "checkFailed": "Não foi possível buscar atualizações. Tente de novo mais tarde.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Ver código-fonte",
+      "report": "Relatar um problema"
+    }
+  }
+}

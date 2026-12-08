@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "رتّب كلماتي",
+    "cats": {
+      "personal": "الرسائل الشخصية",
+      "work": "رسائل العمل",
+      "email": "البريد",
+      "other": "كل شيء آخر"
+    },
+    "names": {
+      "personal_formal": "رسمي",
+      "personal_casual": "ودّي",
+      "personal_very_casual": "عفوي جداً",
+      "work_formal": "رسمي",
+      "work_casual": "ودّي",
+      "work_just_my_words": "كلماتي فقط",
+      "email_formal": "رسمي",
+      "email_friendly": "لطيف",
+      "email_short": "مختصر",
+      "other_clean": "مرتّب",
+      "other_list": "كقائمة",
+      "other_just_my_words": "كلماتي فقط"
+    },
+    "samples": {
+      "personal_formal": "Hey, are you free for lunch tomorrow? Let's do 12 if that works for you.",
+      "personal_casual": "Hey are you free for lunch tomorrow? Let's do 12 if that works for you",
+      "personal_very_casual": "hey are you free for lunch tomorrow? let's do 12 if that works for you",
+      "work_formal": "Hi team, the build is ready for review. Could you take a look before 3?",
+      "work_casual": "Hey team, build is ready for review. Can you look before 3?",
+      "work_just_my_words": "hey team the build is ready for review can you look before 3",
+      "email_formal": "Hi Sara,\n\nI looked at the draft. Could we move the launch to Thursday?\n\nThanks,\nYousof",
+      "email_friendly": "Hi Sara!\n\nLooked at the draft. Can we move the launch to Thursday?\n\nYousof",
+      "email_short": "Sara, can we move the launch to Thursday? Y",
+      "other_clean": "For tomorrow: call the bank, book the flight to Cairo, renew the domain.",
+      "other_list": "For tomorrow:\n- Call the bank\n- Book the flight to Cairo\n- Renew the domain",
+      "other_just_my_words": "for tomorrow call the bank book the flight to cairo renew the domain"
+    },
+    "perApp": "لكل تطبيق",
+    "addApp": "أضف تطبيقاً",
+    "noApps": "لا تطبيقات بعد",
+    "chooseApp": "اختر تطبيقاً…",
+    "removeApp": "أزِل",
+    "engine": "من يرتّب النص",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "على هذا الجهاز. مجاني، بلا مفتاح، ولا شيء يغادر.",
+        "unavailable": "شغّل Apple Intelligence من إعدادات النظام لاستخدامه."
+      },
+      "local": {
+        "name": "نموذج على هذا الجهاز",
+        "detail": "عبر Ollama أو LM Studio على 127.0.0.1."
+      },
+      "cloud": {
+        "name": "مزوّد سحابي",
+        "detail": "مفتاحك الخاص. الأسرع، لكن نصك يُرسل."
+      }
+    },
+    "provider": "المزوّد",
+    "apiKey": "مفتاحك",
+    "model": "النموذج",
+    "cloudNote": "يُرسل نصك (وليس الصوت أبداً) إلى هذا المزوّد. يظهر ذلك عند كل عنصر في الرئيسية.",
+    "localApp": "التطبيق",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "جارٍ البحث عن النماذج…",
+    "noServer": "افتح {{app}} ثم حاول مجدداً.",
+    "retry": "حاول مجدداً",
+    "noModels": "لا نماذج",
+    "pickModel": "اختر نموذجاً"
+  }
+}

@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "キャンセル",
+    "change": "変更",
+    "addShortcut": "ショートカットを追加",
+    "pressKeys": "新しいキーを押してください",
+    "noResults": "一致するものがありません。語数を減らしてみてください。",
+    "open": "開く",
+    "openLogs": "ログを開く",
+    "debugNote": "デバッグツール: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} 秒",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "押している間話す",
+        "detail": "押している間だけ話せます。離すとテキストが貼り付けられます。"
+      },
+      "free": {
+        "name": "ハンズフリー",
+        "detail": "1回押して開始、もう1回押して停止します。"
+      },
+      "last": {
+        "name": "直前の音声入力を貼り付け",
+        "detail": "テキストが違う場所に入ったときに。"
+      },
+      "swap": {
+        "name": "話した内容に切り替え",
+        "detail": "整えたテキストを、話した言葉そのままに置き換えます。"
+      },
+      "lang": {
+        "name": "言語を切り替え",
+        "detail": "音声入力の言語を順番に切り替えます。"
+      },
+      "tr": {
+        "name": "英語に翻訳"
+      },
+      "esc": {
+        "name": "キャンセル",
+        "detail": "録音中の内容を破棄します。"
+      },
+      "holdThreshold": {
+        "name": "長押しの時間",
+        "detail": "これより短いタップは、代わりにハンズフリーを開始します。"
+      },
+      "mic": {
+        "name": "マイク",
+        "detail": "AirPodsの接続が切れると、Kalimaはこのマイクに戻ります。"
+      },
+      "lid": {
+        "name": "蓋を閉じているとき"
+      },
+      "ready": {
+        "name": "マイクを待機させる",
+        "detail": "開始が速くなりますが、オレンジのマイクランプが点いたままになります。"
+      },
+      "airpods": {
+        "name": "AirPodsモード",
+        "detail": "話している間、低品質の通話モードを避けます。"
+      },
+      "mute": {
+        "name": "話している間は他の音を小さくする",
+        "detail": "音楽や動画が静かになり、終わると再開します。"
+      },
+      "buffer": {
+        "name": "最後に少し余裕を持たせる",
+        "detail": "最後の言葉が切れるのを防ぎます。"
+      },
+      "bar": {
+        "name": "バーを表示",
+        "detail": "聞き取ってくれる小さなカプセルです。"
+      },
+      "pos": {
+        "name": "表示位置"
+      },
+      "live": {
+        "name": "話している途中で言葉を表示",
+        "detail": "Parakeet Unifiedなど、ストリーミングに対応したモデルのみ。"
+      },
+      "chips": {
+        "name": "アプリとスタイルを表示",
+        "detail": "バーの横に小さなチップを2つ表示します。"
+      },
+      "handle": {
+        "name": "バーを画面に残す",
+        "detail": "オフ: 話し終えて2秒後に隠れます。"
+      },
+      "sounds": {
+        "name": "開始と停止のサウンド",
+        "detail": "見なくても聞き取れたことが分かります。"
+      },
+      "sound": {
+        "name": "サウンド"
+      },
+      "volume": {
+        "name": "音量"
+      },
+      "out": {
+        "name": "再生先"
+      },
+      "paste": {
+        "name": "テキストの入力方法",
+        "detail": "「入力」は貼り付けをブロックするアプリでも使えます。"
+      },
+      "restore": {
+        "name": "クリップボードを元に戻す",
+        "detail": "以前コピーした内容はそのまま残ります。"
+      },
+      "enter": {
+        "name": "貼り付け後にReturnを押す",
+        "detail": "チャットアプリでメッセージを送信します。"
+      },
+      "space": {
+        "name": "後ろにスペースを追加",
+        "detail": "次の文がくっつかないようにします。"
+      },
+      "wait": {
+        "name": "開始した場所に貼り付け",
+        "detail": "Kalimaの処理中にアプリを切り替えても、テキストは最初のアプリに入ります。"
+      },
+      "leaves": {
+        "name": "このMacから出るもの",
+        "detail": "音声認識も整形もここで実行されます。スタイルでクラウドプロバイダを選んだ場合のみ変わります。"
+      },
+      "keepHistory": {
+        "name": "履歴を保存"
+      },
+      "keepRecordings": {
+        "name": "録音を保存",
+        "detail": "失敗した音声入力をやり直せます。"
+      },
+      "stats": {
+        "name": "ホームの単語数を集計",
+        "detail": "合計だけを、このMacに保存します。"
+      },
+      "deleteAll": {
+        "name": "すべて削除",
+        "detail": "履歴、録音、単語数。"
+      },
+      "uilang": {
+        "name": "Kalimaの言語",
+        "detail": "メニューは、最初に話す言語に従います。"
+      },
+      "appearance": {
+        "name": "外観"
+      },
+      "textsize": {
+        "name": "文字サイズ"
+      },
+      "login": {
+        "name": "ログイン時に起動"
+      },
+      "window": {
+        "name": "起動時にこのウインドウを開く"
+      },
+      "menubar": {
+        "name": "メニューバーに表示",
+        "detail": "オフの場合は、Dock、アプリケーション、Spotlightからこのアプリを開き直してください。",
+        "detailTray": "オフの場合、ウインドウを閉じるとKalimaが終了します。"
+      },
+      "tray": {
+        "name": "システムトレイに表示"
+      },
+      "updates": {
+        "name": "アップデートを確認",
+        "detail": "1日1回。インストール前に確認します。"
+      },
+      "accel": {
+        "name": "アクセラレーション"
+      },
+      "vad": {
+        "name": "無音をスキップ",
+        "detail": "速くなり、間に作り話の言葉が入るのを防ぎます。"
+      },
+      "chunks": {
+        "name": "長い録音を分割",
+        "detail": "30秒を過ぎると、話している間にKalimaが処理を始めます。"
+      },
+      "unload": {
+        "name": "モデルのメモリを解放",
+        "detail": "Macのメモリが戻ります。次の音声入力は1秒ほど長くかかります。"
+      },
+      "exp": {
+        "name": "試験的な機能"
+      },
+      "data": {
+        "name": "データフォルダ"
+      },
+      "logs": {
+        "name": "ログ",
+        "detail": "不具合報告用です。何も送信されません。"
+      },
+      "version": {
+        "name": "バージョン"
+      },
+      "updatesNow": {
+        "name": "アップデート",
+        "detail": "最新バージョンです。"
+      },
+      "licence": {
+        "name": "ライセンス",
+        "detail": "無料のオープンソースです。"
+      },
+      "builtOn": {
+        "name": "ベース",
+        "detail": "KalimaはHandyのフォークです。Handyプロジェクトによる制作・承認ではありません。"
+      },
+      "source": {
+        "name": "ソースコード"
+      },
+      "help": {
+        "name": "ヘルプ",
+        "detail": "macOSとKalimaのバージョンが入力済みのフォームを開きます。"
+      }
+    },
+    "mic": {
+      "system": "Macと同じ"
+    },
+    "bar": {
+      "bottom": "下",
+      "top": "上",
+      "near_text": "テキストの近く"
+    },
+    "sound": {
+      "marimba": "ソフト",
+      "click": "クリック",
+      "pop": "ポップ",
+      "custom": "自分で用意",
+      "sameAsMac": "Macと同じ"
+    },
+    "paste": {
+      "paste": "貼り付け",
+      "type": "入力",
+      "copy": "コピーのみ"
+    },
+    "privacy": {
+      "nothing": "なし",
+      "textTo": "{{provider}}へテキストを送信",
+      "last_one": "直近{{formatted}}",
+      "last_other": "直近{{formatted}}",
+      "retention": {
+        "days_3": "3日",
+        "weeks_2": "14日",
+        "months_3": "3か月",
+        "preserve_limit": "履歴と同じ期間",
+        "never": "保存しない"
+      },
+      "deleteAll": "履歴をすべて削除",
+      "confirmLine_one": "音声入力{{formatted}}件と録音を削除しますか？この操作は取り消せません。",
+      "confirmLine_other": "音声入力{{formatted}}件と録音を削除しますか？この操作は取り消せません。",
+      "confirm": "すべて削除"
+    },
+    "app": {
+      "main": "メイン言語",
+      "system": "システム",
+      "light": "ライト",
+      "dark": "ダーク",
+      "size": {
+        "default": "標準",
+        "large": "大",
+        "larger": "特大"
+      }
+    },
+    "advanced": {
+      "autoMetal": "自動 (Metal)",
+      "autoVulkan": "自動 (Vulkan)",
+      "cpu": "プロセッサのみ",
+      "unloadOptions": {
+        "never": "しない",
+        "immediately": "音声入力のたびにすぐ",
+        "min2": "2分後",
+        "min5": "5分後",
+        "min10": "10分後",
+        "min15": "15分後",
+        "hour1": "1時間後",
+        "sec15": "15秒後"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "今すぐ確認",
+      "available": "Kalima {{version}}をインストールできます。",
+      "checkFailed": "アップデートを確認できませんでした。後でもう一度お試しください。",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "ソースを表示",
+      "report": "問題を報告"
+    }
+  }
+}

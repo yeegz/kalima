@@ -13,6 +13,7 @@ use super::{
 use crate::audio_toolkit::chunking::Chunker;
 use crate::engine_supervisor::EngineError;
 use crate::managers::audio::create_detector;
+use crate::settings::get_settings;
 
 /// Tries per chunk when a dictation's cancel interrupts it.
 const MAX_CHUNK_ATTEMPTS: usize = 3;
@@ -50,14 +51,14 @@ impl TranscriptionManager {
         }
 
         self.touch_activity();
-        self.initiate_model_load(false);
+        self.initiate_model_load(get_settings(&self.app_handle).selected_model, false);
         // Read once: the model can't change until the job ends.
         let BatchContext {
             settings,
             active_model,
             setup,
             ..
-        } = self.batch_context(&audio)?;
+        } = self.batch_context(&audio, None)?;
 
         let backend = settings.vad_backend;
         let app_handle = self.app_handle.clone();

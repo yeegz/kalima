@@ -1,0 +1,1901 @@
+/* Board controls, scoped under .kalima-app. Generated from docs/design-drafts/app_css.txt
+   (rules shell.css already owns are skipped). Tokens: src/styles/kalima-tokens.css. */
+.kalima-app .panel {
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--raised);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+.kalima-app .h {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app .sub {
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink2);
+}
+.kalima-app .lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.kalima-app .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  font:
+    600 13px/1 -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+.kalima-app .btn:active {
+  transform: scale(0.97);
+}
+.kalima-app .btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .btn.primary {
+  background: var(--btnBg);
+  color: var(--btnInk);
+  box-shadow: var(--btnEdge);
+}
+.kalima-app .btn.primary:hover {
+  filter: brightness(1.12);
+}
+.kalima-app .btn.secondary {
+  background: var(--sunk);
+  color: var(--ink);
+}
+.kalima-app .btn.secondary:hover {
+  background: color-mix(in srgb, var(--sunk) 82%, var(--ink) 18%);
+}
+.kalima-app .btn.large {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.kalima-app .link {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font:
+    500 13px/1 -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: text-decoration-color 120ms ease-out;
+}
+.kalima-app .link:hover {
+  text-decoration-color: var(--ink);
+}
+.kalima-app .link.danger {
+  color: var(--danger);
+  font-size: 12px;
+}
+.kalima-app .field {
+  height: 34px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--sunk);
+  color: var(--ink);
+  font:
+    400 13px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  outline: none;
+  transition:
+    box-shadow 120ms ease-out,
+    background-color 120ms ease-out;
+}
+.kalima-app .field::placeholder {
+  color: var(--ink3);
+}
+.kalima-app .field:focus {
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 0.5px var(--ring),
+    0 1.5px 0 var(--ring);
+  font:
+    600 11px/1 -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+.kalima-app .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.kalima-app .sw {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kalima-app .chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 6px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow:
+    0 0 0 0.5px var(--ring),
+    0 6px 16px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app .tab {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  font:
+    600 12px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms;
+}
+.kalima-app .tl {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+}
+.kalima-app .plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.3);
+}
+.kalima-app .plate.small {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+}
+.kalima-app .caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 17px;
+  margin-left: 1px;
+  vertical-align: -3px;
+  background: var(--accent);
+}
+.kalima-app .pill {
+  position: relative;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+}
+.kalima-app .pbar {
+  display: block;
+  flex-shrink: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: #f7f6f2;
+}
+.kalima-app .sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 36px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0)
+  );
+  pointer-events: none;
+}
+.kalima-app .display {
+  margin: 0;
+  font-family: Alexandria, sans-serif;
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.kalima-app .title {
+  margin: 0;
+  font-family: Alexandria, sans-serif;
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.kalima-app .lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--ink2);
+  max-width: 600px;
+}
+.kalima-app .q {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app .lchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font:
+    600 13px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 120ms,
+    box-shadow 120ms;
+}
+.kalima-app .lchip:active,
+.kalima-app .mrow:active {
+  transform: scale(0.97);
+}
+.kalima-app .lchip.small {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+.kalima-app .lchip:focus-visible,
+.kalima-app .mrow:focus-visible,
+.kalima-app .tab:focus-visible,
+.kalima-app .segbtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .card {
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--raised);
+  box-sizing: border-box;
+}
+.kalima-app .iconplate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #2a2b30, #0e0e10 70%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 4px 10px rgba(0, 0, 0, 0.2);
+}
+.kalima-app .mini-sweep {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 8px;
+  border-radius: 999px;
+  background: #131315;
+  overflow: hidden;
+}
+.kalima-app .mrow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    box-shadow 120ms ease-out,
+    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.kalima-app .grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+.kalima-app .grade b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.kalima-app .speed {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.kalima-app .speed i {
+  display: block;
+  width: 3px;
+  border-radius: 1.5px;
+  background: var(--ink);
+}
+.kalima-app .segbtn {
+  position: relative;
+  border: 0;
+  background: none;
+  font:
+    600 12px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.kalima-app .key.big {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.kalima-app .sw {
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: 22px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.kalima-app .sw span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.kalima-app .sw:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .btn,
+  .kalima-app .field,
+  .kalima-app .lchip,
+  .kalima-app .mrow,
+  .kalima-app .sw span,
+  .kalima-app .tab {
+    transition: opacity 120ms;
+  }
+  .kalima-app .btn:active,
+  .kalima-app .lchip:active,
+  .kalima-app .mrow:active {
+    transform: none;
+  }
+}
+.kalima-app .hrow:focus-visible,
+.kalima-app .erow:focus-visible,
+.kalima-app .mrow2:focus-visible,
+.kalima-app .pchip:focus-visible,
+.kalima-app .mitem:focus-visible,
+.kalima-app .lrow:focus-visible,
+.kalima-app .pic:focus-visible,
+.kalima-app .scard:focus-visible,
+.kalima-app .cmpbtn:focus-visible,
+.kalima-app .recbox:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .btn .ai {
+  margin-inline-start: -2px;
+}
+.kalima-app .btn.sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.kalima-app .btn.danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+.kalima-app .num {
+  font-family: Alexandria, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+}
+.kalima-app .seg2 {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 28px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--sunk);
+}
+.kalima-app .segthumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  inset-inline-start: 2px;
+  width: calc(50% - 2px);
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 0 0 0.5px var(--ring);
+  transition: transform 380ms var(--spring-snappy);
+}
+.kalima-app .pchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 8px;
+  font:
+    500 12px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  transition:
+    transform 90ms var(--ease-out),
+    background-color 140ms,
+    color 140ms;
+}
+.kalima-app .pchip:active {
+  transform: scale(0.97);
+}
+.kalima-app .menu {
+  position: absolute;
+  top: 36px;
+  inset-inline-start: 0;
+  z-index: 10;
+  min-width: 190px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--pop);
+  box-shadow: var(--popShadow);
+  transform-origin: top left;
+  animation: kb-popin 220ms var(--spring-snappy);
+}
+.kalima-app .mitem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink);
+  font:
+    500 13px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  text-align: start;
+}
+.kalima-app .mitem:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+.kalima-app .mitem img {
+  border-radius: 4px;
+}
+.kalima-app .stick {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  background: linear-gradient(180deg, var(--ground) 70%, transparent);
+}
+.kalima-app .hitem {
+  transition:
+    margin 260ms var(--spring-smooth),
+    border-radius 260ms var(--spring-smooth),
+    box-shadow 260ms ease-out,
+    background-color 200ms ease-out;
+}
+.kalima-app .hrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 16px;
+  box-sizing: border-box;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  border-radius: 12px;
+}
+.kalima-app .appicon {
+  flex-shrink: 0;
+  filter: drop-shadow(0 0.5px 1px rgba(0, 0, 0, 0.18));
+}
+.kalima-app .rowacts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.kalima-app .hrow:hover .rowacts,
+.kalima-app .hrow:focus-visible .rowacts,
+.kalima-app .drow:hover .rowacts {
+  opacity: 1;
+}
+.kalima-app .iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--ink2);
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+.kalima-app .iconbtn:hover {
+  background: var(--sunk);
+  color: var(--ink);
+}
+.kalima-app .well {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--well);
+}
+.kalima-app .wlabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.kalima-app .expand {
+  animation: kb-open 260ms var(--spring-smooth);
+}
+.kalima-app .arrive {
+  animation: kb-arrive 520ms var(--spring-pop) both;
+}
+.kalima-app .scroll {
+  scrollbar-width: thin;
+}
+.kalima-app .scard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 128px;
+  padding: 14px 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  font-family: inherit;
+  text-align: start;
+  transition:
+    box-shadow 140ms ease-out,
+    transform 90ms var(--ease-out);
+}
+.kalima-app .scard:active {
+  transform: scale(0.98);
+}
+.kalima-app .bubble {
+  padding: 9px 11px;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--well);
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink);
+  white-space: pre-line;
+  text-align: start;
+}
+.kalima-app .erow {
+  display: flex;
+  width: 100%;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: var(--well);
+  font-family: inherit;
+  transition:
+    box-shadow 120ms ease-out,
+    transform 90ms var(--ease-out);
+}
+.kalima-app .erow:active {
+  transform: scale(0.98);
+}
+.kalima-app .flabel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.kalima-app .select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 28px;
+  padding: 0 9px 0 10px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 0.5px var(--ring),
+    0 1px 2px rgba(0, 0, 0, 0.06);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.kalima-app .h {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 46px 24px;
+  text-align: center;
+}
+.kalima-app .etile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  border-radius: 11px;
+  background: var(--well);
+  color: var(--ink2);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.kalima-app .lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.kalima-app .mrow2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  font-family: inherit;
+  text-align: start;
+  transition: background-color 140ms ease-out;
+}
+.kalima-app .mname {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kalima-app .msub {
+  font-size: 11px;
+  color: var(--ink2);
+}
+.kalima-app .grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.kalima-app .grade b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.kalima-app .gbig {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.kalima-app .detail {
+  animation: kb-pagein 160ms ease-out;
+}
+.kalima-app .kv {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 26px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.kalima-app .kv > span:first-child {
+  width: 98px;
+  flex-shrink: 0;
+  color: var(--ink2);
+}
+.kalima-app .speed {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.kalima-app .speed i {
+  display: block;
+  width: 3px;
+  border-radius: 1.5px;
+  background: var(--ink);
+}
+.kalima-app .cmprow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 110px 64px 104px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 18px;
+  box-sizing: border-box;
+}
+.kalima-app .cmpbtn {
+  position: relative;
+  min-height: 46px;
+  text-align: start;
+}
+.kalima-app .cmpname {
+  border: 0;
+  padding: 0;
+  width: 100%;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.kalima-app .cmpname::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.kalima-app .cmpname:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.kalima-app .cmpdownload {
+  position: relative;
+  z-index: 1;
+  justify-self: end;
+  white-space: nowrap;
+}
+.kalima-app .cmpstatus {
+  font-size: 12px;
+  color: var(--ink2);
+  text-align: end;
+}
+.kalima-app .cmpbtn:hover {
+  background: var(--select);
+}
+.kalima-app .sorth {
+  border: 0;
+  background: none;
+  padding: 0;
+  font:
+    600 11px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  text-align: start;
+}
+.kalima-app .pop {
+  border-radius: 12px;
+  background: var(--pop);
+  box-shadow: var(--popShadow);
+  animation: kb-popin 220ms var(--spring-snappy);
+  transform-origin: top right;
+}
+.kalima-app .pic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+}
+.kalima-app .picbox {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 42px;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: box-shadow 160ms ease-out;
+}
+.kalima-app .picside {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 16px;
+}
+.kalima-app .picpill {
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 5px;
+  margin-left: -11px;
+  border-radius: 999px;
+  background: #131315;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+}
+.kalima-app .recbox {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 0 0 4px var(--accentRing);
+  font:
+    500 12px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  color: var(--ink2);
+}
+.kalima-app .key {
+  animation: kb-keyin 300ms var(--spring-pop) both;
+}
+.kalima-app .scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--scrim);
+  animation: kb-fadein 160ms ease-out;
+}
+.kalima-app .sheet {
+  position: absolute;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  width: 520px;
+  height: 540px;
+  margin: -270px 0 0 -260px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--pop);
+  box-shadow: var(--popShadow);
+  animation: kb-sheetin 340ms var(--spring-smooth);
+}
+.kalima-app .lrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+}
+.kalima-app .lrow:hover {
+  background: var(--select);
+}
+.kalima-app .cbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  transition: background-color 140ms ease-out;
+}
+.kalima-app .cbox svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 140ms;
+}
+@keyframes kb-pagein {
+  from {
+    opacity: 0.56;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kb-fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kb-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kb-popin {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kb-sheetin {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kb-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kb-keyin {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .expand,
+  .kalima-app .menu,
+  .kalima-app .pop,
+  .kalima-app .sheet,
+  .kalima-app .scrim,
+  .kalima-app .arrive,
+  .kalima-app .key,
+  .kalima-app .detail {
+    animation: kb-fadein 120ms ease-out;
+  }
+  .kalima-app .erow,
+  .kalima-app .scard,
+  .kalima-app .pchip,
+  .kalima-app .hitem,
+  .kalima-app .segthumb {
+    transition: opacity 120ms;
+  }
+  .kalima-app .erow:active,
+  .kalima-app .scard:active,
+  .kalima-app .pchip:active {
+    transform: none;
+  }
+}
+.kalima-app .act {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font:
+    500 12px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: default;
+  transition:
+    background-color 120ms ease-out,
+    transform 90ms var(--ease-out);
+}
+.kalima-app .act:hover {
+  background: var(--select);
+}
+.kalima-app .act:active {
+  transform: scale(0.97);
+}
+.kalima-app .act:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .act.danger {
+  color: var(--danger);
+}
+.kalima-app .act.quiet {
+  color: var(--ink2);
+}
+.kalima-app .week-wrap {
+  position: relative;
+}
+.kalima-app .week {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  text-align: start;
+  cursor: default;
+  transition:
+    background-color 140ms ease-out,
+    transform 90ms var(--ease-out);
+}
+.kalima-app .week:hover,
+.kalima-app .week[aria-expanded="true"] {
+  background: var(--select);
+}
+.kalima-app .week:active {
+  transform: scale(0.98);
+}
+.kalima-app .week:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .week-days {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 30px;
+}
+.kalima-app .week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  width: 9px;
+  height: 100%;
+}
+.kalima-app .week-day i {
+  display: block;
+  width: 6px;
+  border-radius: 2px;
+  background: var(--ink3);
+  opacity: 0.55;
+  transform-origin: bottom;
+  animation: kb-weekbar 420ms var(--ease-out) both;
+}
+.kalima-app .week-day.none i {
+  opacity: 0.25;
+}
+.kalima-app .week-day.today i {
+  background: var(--accent);
+  opacity: 1;
+}
+.kalima-app .week-day em {
+  font:
+    500 8px/8px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  font-style: normal;
+  color: var(--ink3);
+}
+.kalima-app .week-day.today em {
+  color: var(--ink);
+  font-weight: 650;
+}
+.kalima-app .week-day:nth-child(2) i {
+  animation-delay: 30ms;
+}
+.kalima-app .week-day:nth-child(3) i {
+  animation-delay: 60ms;
+}
+.kalima-app .week-day:nth-child(4) i {
+  animation-delay: 90ms;
+}
+.kalima-app .week-day:nth-child(5) i {
+  animation-delay: 120ms;
+}
+.kalima-app .week-day:nth-child(6) i {
+  animation-delay: 150ms;
+}
+.kalima-app .week-day:nth-child(7) i {
+  animation-delay: 180ms;
+}
+@keyframes kb-weekbar {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.kalima-app .week-facts {
+  display: grid;
+}
+.kalima-app .week-text {
+  grid-area: 1/1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  pointer-events: none;
+}
+.kalima-app .week-text > * {
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(2px);
+  transition: none;
+}
+.kalima-app .week-text.on > * {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 260ms ease-out 80ms,
+    transform 420ms var(--spring-smooth) 80ms,
+    filter 260ms ease-out 80ms;
+}
+.kalima-app .week-text.on > span {
+  transition-delay: 130ms;
+}
+.kalima-app .week-text.out > * {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(2px);
+  transition:
+    opacity 180ms ease-in,
+    transform 220ms cubic-bezier(0.4, 0, 1, 1),
+    filter 180ms ease-in;
+}
+.kalima-app .week-text.out > span {
+  transition-delay: 30ms;
+}
+.kalima-app .week-text b {
+  font-family: Alexandria, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.kalima-app .week-text span {
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--ink2);
+}
+.kalima-app .week-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 10;
+  width: 300px;
+  padding: 12px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kalima-app .week-pop-title {
+  margin: 0 0 6px;
+  padding: 0 4px;
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--ink);
+}
+.kalima-app .week-row {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 4px;
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.kalima-app .week-row .ai {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  color: var(--ink3);
+}
+.kalima-app .week-row b {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.kalima-app .week-note {
+  margin: 8px 4px 4px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--ink2);
+}
+.kalima-app .week-off {
+  align-self: flex-start;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .week-day i {
+    animation: none;
+  }
+  .kalima-app .week:active {
+    transform: none;
+  }
+  .kalima-app .week-text > *,
+  .kalima-app .week-text.on > *,
+  .kalima-app .week-text.out > * {
+    transform: none;
+    filter: none;
+    transition: opacity 150ms ease-out;
+  }
+}
+.kalima-app .styles-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--sunk);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.kalima-app .style-choice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  min-width: 0;
+  min-height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background 130ms,
+    transform 100ms;
+}
+.kalima-app .style-choice .ai {
+  flex: none;
+}
+.kalima-app .style-choice:hover {
+  background: var(--select);
+}
+.kalima-app .style-choice:active {
+  transform: scale(0.98);
+}
+.kalima-app .style-choice[aria-pressed="true"] {
+  background: var(--ink);
+  box-shadow: var(--raised);
+}
+.kalima-app .style-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.kalima-app .model-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.87fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.kalima-app .model-filters {
+  display: flex;
+  gap: 4px;
+  padding: 2px 0;
+  align-items: center;
+}
+.kalima-app .model-filters .pchip {
+  height: 28px;
+  padding: 0 6px;
+  font-size: 11px;
+  gap: 3px;
+}
+.kalima-app .model-filters .ai {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.kalima-app .model-layout .mrow2 {
+  min-height: 43px;
+}
+.kalima-app .model-layout .mname {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.kalima-app .model-detail {
+  min-height: 0;
+  overflow: auto;
+  padding: 17px 19px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.kalima-app .model-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kalima-app .model-detail-heading h2 {
+  font-family: Alexandria, sans-serif;
+  font-size: 18px;
+  line-height: 1.23;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.kalima-app .model-detail-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 9px;
+  background: var(--sunk);
+  color: var(--ink);
+}
+.kalima-app .model-detail-icon .ai {
+  width: 18px;
+  height: 18px;
+}
+.kalima-app .model-purpose {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink);
+}
+.kalima-app .model-detail .dsec {
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.kalima-app .model-detail .dsec:empty {
+  display: none;
+}
+.kalima-app .model-detail .kv {
+  min-height: 22px;
+}
+.kalima-app .model-language-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.kalima-app .model-routing {
+  display: grid;
+  gap: 5px;
+  padding: 9px;
+  border-radius: 9px;
+  background: var(--sunk);
+}
+.kalima-app .model-routing-header,
+.kalima-app .model-route {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink2);
+  font-size: 12px;
+}
+.kalima-app .model-routing-header strong {
+  color: var(--ink);
+}
+.kalima-app .model-route bdi {
+  color: var(--ink);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.kalima-app .model-routing > .act {
+  justify-self: start;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .style-choice {
+    transition: none;
+  }
+}
+.kalima-app .history-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 0;
+  color: var(--ink2);
+  font-size: 12px;
+  line-height: 17px;
+  text-align: start;
+}
+.kalima-app .history-fact,
+.kalima-app .history-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.kalima-app .history-fact {
+  border-inline-start: 1px solid var(--line);
+  margin-inline-start: 8px;
+  padding-inline-start: 8px;
+}
+.kalima-app .history-fact .ai {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.kalima-app .first-try {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+}
+.kalima-app .first-try-button .fn-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: inherit;
+  border-radius: 5px;
+  padding: 3px 6px;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.kalima-app .first-try-button .fn-key svg {
+  width: 12px;
+  height: 12px;
+}
+.kalima-app .first-try-button .fn-keys {
+  display: inline-flex;
+  gap: 3px;
+}
+.kalima-app .first-try-example {
+  min-height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.kalima-app .first-try-example.demo-listening svg {
+  animation: kb-kalima-home-sample 850ms ease-in-out both;
+  transform-origin: center;
+}
+@keyframes kb-kalima-home-sample {
+  0%,
+  100% {
+    transform: scaleY(0.65);
+  }
+  42% {
+    transform: scaleY(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .expand,
+  .kalima-app .detail,
+  .kalima-app .first-try-example.demo-listening svg {
+    animation: none;
+  }
+}
+.kalima-app .history-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.kalima-app .history-more {
+  margin-inline-start: auto;
+}
+.kalima-app .history-details {
+  display: grid;
+  gap: 9px;
+  animation: kb-history-disclose 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.kalima-app .history-original {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink2);
+}
+.kalima-app .history-technical {
+  display: grid;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink2);
+}
+.kalima-app .history-technical > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.kalima-app .history-technical b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app .history-delete {
+  justify-self: end;
+}
+@keyframes kb-history-disclose {
+  from {
+    opacity: 0.55;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .history-details {
+    animation: none;
+  }
+}
+.kalima-app .first-try-button {
+  touch-action: none;
+  user-select: none;
+}
+.kalima-app .first-try-example.demo-working svg {
+  animation: kb-kalima-home-sample 440ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .first-try-example.demo-working svg {
+    animation: none;
+  }
+}
+.kalima-app /* ratings: word + four-step meter (same as onboarding) */
+.meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+  flex: none;
+}
+.kalima-app .meter i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--ring);
+}
+.kalima-app .meter i:nth-child(1) {
+  height: 4px;
+}
+.kalima-app .meter i:nth-child(2) {
+  height: 6px;
+}
+.kalima-app .meter i:nth-child(3) {
+  height: 8.5px;
+}
+.kalima-app .meter i:nth-child(4) {
+  height: 11px;
+}
+.kalima-app .t-ex {
+  --q: #1e9e5a;
+}
+.kalima-app .t-vg {
+  --q: #5ea83a;
+}
+.kalima-app .t-gd {
+  --q: #d29a00;
+}
+.kalima-app .t-fr {
+  --q: #e0701b;
+}
+.kalima-app .t-pr {
+  --q: var(--danger);
+}
+.kalima-app .t-nt {
+  --q: transparent;
+}
+.kalima-app .lv1 i:nth-child(-n + 1),
+.kalima-app .lv2 i:nth-child(-n + 2),
+.kalima-app .lv3 i:nth-child(-n + 3),
+.kalima-app .lv4 i {
+  background: var(--q);
+}
+.kalima-app .rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.kalima-app .q-word {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.kalima-app .grade .meter {
+  margin-inline-start: 1px;
+}
+.kalima-app .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.kalima-app .chosen-line {
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.kalima-app /* sidebar download progress */
+.dl-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 6px;
+  margin: 0 2px 8px;
+  padding: 9px 8px 10px 10px;
+  border-radius: 10px;
+  background: var(--liftBg, var(--surface));
+  box-shadow: var(--lift, 0 0 0 1px var(--line));
+  animation: kb-noteIn 320ms var(--spring-smooth) both;
+}
+.kalima-app /* Home: a language waiting for its model */
+.model-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--liftBg, var(--surface));
+  box-shadow: var(--lift, 0 0 0 1px var(--line));
+  animation: kb-noteIn 320ms var(--spring-smooth) both;
+}
+.kalima-app .model-note-ic {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--sunk);
+  color: var(--ink2);
+  flex: none;
+}
+.kalima-app .model-note-ic .ai {
+  margin: 0;
+  width: 15px;
+  height: 15px;
+}
+.kalima-app .model-note.ready .model-note-ic {
+  background: color-mix(in srgb, #1e9e5a 14%, transparent);
+  color: #1e9e5a;
+}
+.kalima-app .model-note-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex-grow: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  color: var(--ink);
+  cursor: default;
+}
+.kalima-app .model-note-text b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.kalima-app .model-note-text > span:not(.track) {
+  font-size: 12px;
+  color: var(--ink2);
+}
+.kalima-app .model-note-text .track {
+  max-width: 320px;
+  margin-top: 3px;
+}
+.kalima-app .model-note-text:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+  border-radius: 6px;
+}
+@keyframes kb-noteIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .model-note {
+    animation: kb-fadein 120ms ease-out;
+  }
+}
+@keyframes kb-cardOut {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+    filter: blur(1px);
+  }
+}
+@keyframes kb-checkPop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.kalima-app /* Home notice folds its height away so the list below slides up instead of jumping */
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.kalima-app .fold > * {
+  min-height: 0;
+}
+.kalima-app .fold.out > * {
+  overflow: hidden;
+}
+.kalima-app .fold.out {
+  animation: kb-foldOut 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes kb-foldOut {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: -16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .fold.out {
+    animation: kb-fadeout 150ms ease-out forwards;
+  }
+}
+@keyframes kb-fadeout {
+  to {
+    opacity: 0;
+  }
+}
+.kalima-app .model-note .track span {
+  transition:
+    width 300ms var(--spring-smooth),
+    background-color 200ms;
+}
+.kalima-app .model-note.paused .track span {
+  background: var(--ink3);
+}

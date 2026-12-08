@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Secciones",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Ajustes",
+    "settingsSearch": "Buscar en ajustes",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Inicio",
+      "styles": "Estilos",
+      "dictionary": "Diccionario",
+      "models": "Modelos"
+    },
+    "groups": {
+      "shortcuts": "Atajos",
+      "languages": "Idiomas",
+      "microphone": "Micrófono",
+      "bar": "Barra",
+      "sound": "Sonido",
+      "pasting": "Pegado",
+      "privacy": "Privacidad",
+      "app": "App",
+      "advanced": "Avanzado",
+      "about": "Acerca de",
+      "debug": "Depuración"
+    },
+    "download": {
+      "downloading": "Descargando · {{pct}} %",
+      "paused": "En pausa · {{pct}} %",
+      "more": " · +{{count}}",
+      "done": "En tu Mac",
+      "doneAria": "{{name}} está en tu Mac",
+      "pause": "Pausar {{name}}",
+      "resume": "Reanudar {{name}}"
+    }
+  }
+}

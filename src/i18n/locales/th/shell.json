@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "ส่วน",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "การตั้งค่า",
+    "settingsSearch": "ค้นหาการตั้งค่า",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "หน้าแรก",
+      "styles": "รูปแบบ",
+      "dictionary": "พจนานุกรม",
+      "models": "โมเดล"
+    },
+    "groups": {
+      "shortcuts": "ทางลัด",
+      "languages": "ภาษา",
+      "microphone": "ไมโครโฟน",
+      "bar": "แถบ",
+      "sound": "เสียง",
+      "pasting": "การวาง",
+      "privacy": "ความเป็นส่วนตัว",
+      "app": "แอป",
+      "advanced": "ขั้นสูง",
+      "about": "เกี่ยวกับ",
+      "debug": "ดีบัก"
+    },
+    "download": {
+      "downloading": "กำลังดาวน์โหลด · {{pct}}%",
+      "paused": "หยุดชั่วคราว · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "อยู่ใน Mac ของคุณ",
+      "doneAria": "{{name}} อยู่ใน Mac ของคุณ",
+      "pause": "หยุด {{name}} ชั่วคราว",
+      "resume": "ดำเนินการ {{name}} ต่อ"
+    }
+  }
+}

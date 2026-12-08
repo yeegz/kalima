@@ -1,23 +1,32 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { recentStepChange } from "./stepMotion";
+import { G, Glyph } from "./icons";
+import "./onboarding.css";
 
 interface OnboardingShellProps {
   /** Where this screen is in the flow; no dashes on a standalone screen. */
   progress?: { index: number; count: number };
-  /** Top right: Welcome's menu language. */
+  /** Top right: the interface language menu. */
   pill?: React.ReactNode;
   children: React.ReactNode;
-  /** The footer's left slot; replaces Back. */
+  /** The footer's left slot; replaces the hint. */
   left?: React.ReactNode;
+  /** Back, as an icon button at the top left; none on the first step. */
   onBack?: () => void;
   hint?: React.ReactNode;
   /** Warnings read as warnings, not hints. */
   hintTone?: "quiet" | "warning";
   primary?: React.ReactNode;
+  /** Sheets over the window (Languages, Speech model). */
+  overlay?: React.ReactNode;
 }
 
-/** Frame for every onboarding screen: progress dashes, screen, footer. */
+/**
+ * The board's fixed 720 × 620 window, the same on every step: progress dashes
+ * centred in the top bar with Back at the left, the screen, then the footer
+ * with its status on the left and the main button on the right.
+ */
 export const OnboardingShell: React.FC<OnboardingShellProps> = ({
   progress,
   pill,
@@ -27,21 +36,27 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
   hint,
   hintTone = "quiet",
   primary,
+  overlay,
 }) => {
   const { t } = useTranslation();
   const index = progress?.index ?? null;
-  // Decided once, at mount: a step change plays the entrance, unless the
-  // Demo ↔ Try it view transition (html[data-sflow]) is already moving it.
+  // Decided once, at mount: a step change plays the entrance.
   const [move] = useState(() => (index === null ? null : recentStepChange()));
   const rtl = document.documentElement.dir === "rtl";
   const enter = move ? (move.forward !== rtl ? "10px" : "-10px") : null;
-  // The dashes start where the last step left them, then slide over.
+  // The dashes start where the last step left them, then fill over.
   const [dashIndex, setDashIndex] = useState(() => move?.from ?? index);
   useEffect(() => {
     if (index === null) return;
     const id = requestAnimationFrame(() => setDashIndex(index));
     return () => cancelAnimationFrame(id);
   }, [index]);
+  const stepLabel = progress
+    ? t("onboarding.shell.progress", {
+        step: progress.index + 1,
+        count: progress.count,
+      })
+    : "";
   return (
     <div
       data-onboarding=""
@@ -51,64 +66,80 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
       }
       className="h-screen w-full flex overflow-hidden bg-background select-none cursor-default"
     >
-      {/* Disabled buttons go neutral so the only filled one is the next step.
-          The column is capped so a long row truncates instead of widening. */}
-      <div className="relative m-auto grid h-[600px] w-[720px] shrink-0 grid-cols-[minmax(0,1fr)] grid-rows-[48px_1fr_76px] font-ui text-body leading-[1.6] text-text antialiased [&_button:disabled]:border-line [&_button:disabled]:bg-wash [&_button:disabled]:text-ink-3 [&_button:disabled]:opacity-100">
-        <div className="relative flex items-center justify-between ps-[28px] pe-[20px]">
+      {/* Model.tsx and ModelMigration still use Tailwind's disabled look. */}
+      <div className="onboarding-window font-ui text-body leading-[1.6] antialiased [&_button:disabled]:border-line [&_button:disabled]:bg-wash [&_button:disabled]:text-ink-3 [&_button:disabled]:opacity-100">
+        <div className="onboarding-chrome">
+          <span className="back-slot">
+            {onBack && (
+              <button
+                type="button"
+                className="icon-action"
+                aria-label={t("onboarding.shell.back")}
+                title={t("onboarding.shell.back")}
+                onClick={onBack}
+              >
+                <Glyph d={G.back} size={18} className="flip-rtl" />
+              </button>
+            )}
+          </span>
           {progress ? (
             <div
-              className="flex gap-[6px]"
-              role="img"
-              aria-label={t("onboarding.shell.progress", {
-                step: progress.index + 1,
-                count: progress.count,
-              })}
+              className="onboarding-progress"
+              role="progressbar"
+              aria-label={t("onboarding.shell.progressLabel")}
+              aria-valuemin={1}
+              aria-valuemax={progress.count}
+              aria-valuenow={progress.index + 1}
+              aria-valuetext={stepLabel}
             >
               {Array.from({ length: progress.count }, (_, i) => (
-                <i
+                <span
                   key={i}
-                  className={`h-[4px] rounded-[2px] transition-[width,background-color] duration-300 ease-glide ${
-                    i === dashIndex
-                      ? "w-[28px] bg-background-ui"
-                      : i < (dashIndex ?? 0)
-                        ? "w-[14px] bg-ink-3"
-                        : "w-[14px] bg-line"
-                  }`}
+                  style={{ opacity: i <= (dashIndex ?? 0) ? 1 : 0.22 }}
                 />
               ))}
             </div>
           ) : (
             <span />
           )}
-          {pill}
+          <span className="chrome-end">{pill}</span>
         </div>
-        <div data-step-part="content" className="min-h-0">
+        <main data-step-part="content" className="onboarding-content">
           {children}
-        </div>
-        <div className="flex items-center justify-between gap-[16px] px-[28px] pb-[4px]">
-          {left ??
-            (onBack ? (
-              <button
-                type="button"
-                onClick={onBack}
-                className="-ms-[12px] cursor-pointer rounded-lg border border-transparent px-[12px] py-[7.5px] text-body font-medium text-ink-2 transition-colors hover:bg-wash hover:text-text focus:outline-none focus-visible:ring-1 focus-visible:ring-logo-primary"
-              >
-                {t("onboarding.shell.back")}
-              </button>
-            ) : (
-              <span />
-            ))}
+        </main>
+        <footer className="onboarding-footer">
           <div
-            className={`ms-auto min-w-0 text-small ${hintTone === "warning" ? "text-warning" : "text-ink-3"}`}
+            className={`footer-status text-small ${hintTone === "warning" ? "text-warning" : "text-ink-3"}`}
           >
-            {hint}
+            {left ?? hint}
           </div>
           {primary}
-        </div>
+        </footer>
+        {overlay}
       </div>
     </div>
   );
 };
+
+/** The board's main button: bottom right, disabled until the step is done. */
+export const PrimaryButton: React.FC<
+  React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    /** A leading icon (Welcome's download). */
+    icon?: React.ReactNode;
+    /** The trailing arrow; off for Welcome's Download and the last step. */
+    arrow?: boolean;
+  }
+> = ({ icon, arrow = true, children, className = "", ...rest }) => (
+  <button
+    type="button"
+    {...rest}
+    className={`btn primary large next-action ${className}`}
+  >
+    {icon}
+    {children}
+    {arrow && <Glyph d={G.arrow} className="flip-rtl" />}
+  </button>
+);
 
 /** Horizontal alignment; text is always centred. */
 const ALIGN = {

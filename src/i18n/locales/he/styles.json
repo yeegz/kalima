@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "לסדר את המילים שלי",
+    "cats": {
+      "personal": "הודעות אישיות",
+      "work": "הודעות עבודה",
+      "email": "דוא״ל",
+      "other": "כל השאר"
+    },
+    "names": {
+      "personal_formal": "רשמי",
+      "personal_casual": "קליל",
+      "personal_very_casual": "קליל מאוד",
+      "work_formal": "רשמי",
+      "work_casual": "קליל",
+      "work_just_my_words": "רק המילים שלי",
+      "email_formal": "רשמי",
+      "email_friendly": "ידידותי",
+      "email_short": "קצר",
+      "other_clean": "נקי",
+      "other_list": "כרשימה",
+      "other_just_my_words": "רק המילים שלי"
+    },
+    "samples": {
+      "personal_formal": "היי, אתה פנוי לארוחת צהריים מחר? בוא נקבע ל-12 אם זה מתאים לך.",
+      "personal_casual": "היי אתה פנוי לארוחת צהריים מחר? בוא נקבע ל-12 אם זה מתאים לך",
+      "personal_very_casual": "היי אתה פנוי לארוחת צהריים מחר? בוא נקבע ל-12 אם זה מתאים לך",
+      "work_formal": "שלום צוות, הבילד מוכן לבדיקה. תוכלו להעיף מבט לפני 15:00?",
+      "work_casual": "היי צוות, הבילד מוכן לבדיקה. תסתכלו לפני 3?",
+      "work_just_my_words": "היי צוות הבילד מוכן לבדיקה תסתכלו לפני 3",
+      "email_formal": "שלום שרה,\n\nעברתי על הטיוטה. נוכל להזיז את ההשקה ליום חמישי?\n\nתודה,\nYousof",
+      "email_friendly": "היי שרה!\n\nראיתי את הטיוטה. אפשר להזיז את ההשקה לחמישי?\n\nYousof",
+      "email_short": "שרה, מזיזים את ההשקה לחמישי? Y",
+      "other_clean": "למחר: להתקשר לבנק, להזמין טיסה לקהיר, לחדש את הדומיין.",
+      "other_list": "למחר:\n- להתקשר לבנק\n- להזמין טיסה לקהיר\n- לחדש את הדומיין",
+      "other_just_my_words": "למחר להתקשר לבנק להזמין טיסה לקהיר לחדש את הדומיין"
+    },
+    "perApp": "לכל יישום",
+    "addApp": "הוספת יישום",
+    "noApps": "עדיין אין יישומים",
+    "chooseApp": "בחירת יישום…",
+    "removeApp": "הסרה",
+    "engine": "מי מסדר את הטקסט",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "על המק הזה. חינם, בלי מפתח, שום דבר לא יוצא.",
+        "unavailable": "הפעילו את Apple Intelligence בהגדרות המערכת כדי להשתמש בו."
+      },
+      "local": {
+        "name": "מודל על המק הזה",
+        "detail": "דרך Ollama או LM Studio, בכתובת 127.0.0.1."
+      },
+      "cloud": {
+        "name": "ספק ענן",
+        "detail": "המפתח שלכם. הכי מהיר, אבל הטקסט נשלח."
+      }
+    },
+    "provider": "ספק",
+    "apiKey": "המפתח שלכם",
+    "model": "מודל",
+    "cloudNote": "הטקסט שלכם (אף פעם לא השמע) נשלח לספק הזה. כל פריט בבית מראה מתי זה קרה.",
+    "localApp": "יישום",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "מחפש מודלים…",
+    "noServer": "פתחו את {{app}} ונסו שוב.",
+    "retry": "לנסות שוב",
+    "noModels": "לא נמצאו מודלים",
+    "pickModel": "בחרו מודל"
+  }
+}

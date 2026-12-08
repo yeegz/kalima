@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Annuller",
+    "change": "Skift",
+    "addShortcut": "Tilføj genvej",
+    "pressKeys": "Tryk på de nye taster",
+    "noResults": "Ingen match. Prøv med færre ord.",
+    "open": "Åbn",
+    "openLogs": "Åbn logfiler",
+    "debugNote": "Fejlfindingsværktøjer: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} s",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Hold for at tale",
+        "detail": "Tal, mens du holder. Slip, og teksten indsættes."
+      },
+      "free": {
+        "name": "Håndfri",
+        "detail": "Tryk én gang for at starte og igen for at stoppe."
+      },
+      "last": {
+        "name": "Indsæt seneste diktat",
+        "detail": "Hvis teksten havnede det forkerte sted."
+      },
+      "swap": {
+        "name": "Skift til det, jeg sagde",
+        "detail": "Erstatter den rettede tekst med dine præcise ord."
+      },
+      "lang": {
+        "name": "Skift sprog",
+        "detail": "Går gennem dine diktatsprog."
+      },
+      "tr": {
+        "name": "Oversæt til engelsk"
+      },
+      "esc": {
+        "name": "Annuller",
+        "detail": "Smider den igangværende optagelse væk."
+      },
+      "holdThreshold": {
+        "name": "Holdetid",
+        "detail": "Et kortere tryk starter håndfri i stedet."
+      },
+      "mic": {
+        "name": "Mikrofon",
+        "detail": "Kalima vender tilbage til denne, når AirPods afbrydes."
+      },
+      "lid": {
+        "name": "Når låget er lukket"
+      },
+      "ready": {
+        "name": "Hold mikrofonen klar",
+        "detail": "Starter hurtigere, men det orange mikrofonlys forbliver tændt."
+      },
+      "airpods": {
+        "name": "AirPods-tilstand",
+        "detail": "Undgår den dårlige opkaldstilstand, mens du taler."
+      },
+      "mute": {
+        "name": "Dæmp anden lyd, når jeg taler",
+        "detail": "Musik og videoer bliver stille og fortsætter bagefter."
+      },
+      "buffer": {
+        "name": "Behold lidt mere til sidst",
+        "detail": "Forhindrer, at dit sidste ord klippes af."
+      },
+      "bar": {
+        "name": "Vis bjælken",
+        "detail": "Den lille pille, der lytter."
+      },
+      "pos": {
+        "name": "Hvor den sidder"
+      },
+      "live": {
+        "name": "Vis ord, mens jeg taler",
+        "detail": "Kun med modeller, der kan streame, som Parakeet Unified."
+      },
+      "chips": {
+        "name": "Vis appen og stilen",
+        "detail": "To små mærker ved siden af bjælken."
+      },
+      "handle": {
+        "name": "Behold bjælken på skærmen",
+        "detail": "Fra: den skjules 2 sekunder efter, du er færdig med at tale."
+      },
+      "sounds": {
+        "name": "Start- og stoplyde",
+        "detail": "Så du ved, at den hørte dig, uden at se."
+      },
+      "sound": {
+        "name": "Lyd"
+      },
+      "volume": {
+        "name": "Lydstyrke"
+      },
+      "out": {
+        "name": "Afspil via"
+      },
+      "paste": {
+        "name": "Hvordan teksten kommer ind",
+        "detail": "Skriv virker i apps, der blokerer indsættelse."
+      },
+      "restore": {
+        "name": "Sæt min udklipsholder tilbage",
+        "detail": "Det, du kopierede før, forbliver kopieret."
+      },
+      "enter": {
+        "name": "Tryk Retur efter indsættelse",
+        "detail": "Sender beskeden i chat-apps."
+      },
+      "space": {
+        "name": "Tilføj et mellemrum efter",
+        "detail": "Så den næste sætning ikke klistrer til denne."
+      },
+      "wait": {
+        "name": "Indsæt, hvor jeg startede",
+        "detail": "Hvis du skifter app, mens Kalima arbejder, går teksten stadig til den første."
+      },
+      "leaves": {
+        "name": "Hvad der forlader denne Mac",
+        "detail": "Tale og rettelser kører begge her. Det ændres kun, hvis du vælger en cloududbyder under Stilarter."
+      },
+      "keepHistory": {
+        "name": "Gem historik"
+      },
+      "keepRecordings": {
+        "name": "Gem optagelser",
+        "detail": "Så et mislykket diktat kan prøves igen."
+      },
+      "stats": {
+        "name": "Tæl ord til Hjem",
+        "detail": "Kun totaler, gemt på denne Mac."
+      },
+      "deleteAll": {
+        "name": "Slet alt",
+        "detail": "Historik, optagelser og ordtællinger."
+      },
+      "uilang": {
+        "name": "Kalimas sprog",
+        "detail": "Menuer følger det første sprog, du taler."
+      },
+      "appearance": {
+        "name": "Udseende"
+      },
+      "textsize": {
+        "name": "Tekststørrelse"
+      },
+      "login": {
+        "name": "Start ved login"
+      },
+      "window": {
+        "name": "Åbn dette vindue ved start"
+      },
+      "menubar": {
+        "name": "Vis i menulinjen",
+        "detail": "Når den er slået fra, åbn Kalima igen fra Dock, Programmer eller Spotlight.",
+        "detailTray": "Når den er slået fra, lukker Kalima, når du lukker vinduet."
+      },
+      "tray": {
+        "name": "Vis i statusbakken"
+      },
+      "updates": {
+        "name": "Søg efter opdateringer",
+        "detail": "Én gang om dagen. Spørger før installation."
+      },
+      "accel": {
+        "name": "Acceleration"
+      },
+      "vad": {
+        "name": "Spring stilhed over",
+        "detail": "Hurtigere, og forhindrer opdigtede ord i pauser."
+      },
+      "chunks": {
+        "name": "Lange optagelser i dele",
+        "detail": "Efter 30 sekunder begynder Kalima at arbejde, mens du taler."
+      },
+      "unload": {
+        "name": "Frigør modelhukommelse",
+        "detail": "Din Mac får hukommelse tilbage; næste diktat tager et sekund længere."
+      },
+      "exp": {
+        "name": "Eksperimentelle funktioner"
+      },
+      "data": {
+        "name": "Datamappe"
+      },
+      "logs": {
+        "name": "Logfiler",
+        "detail": "Til fejlrapporter. Intet sendes."
+      },
+      "version": {
+        "name": "Version"
+      },
+      "updatesNow": {
+        "name": "Opdateringer",
+        "detail": "Du har den nyeste version."
+      },
+      "licence": {
+        "name": "Licens",
+        "detail": "Gratis og open source."
+      },
+      "builtOn": {
+        "name": "Bygget på",
+        "detail": "Kalima er en fork af Handy. Den er ikke lavet eller godkendt af Handy-projektet."
+      },
+      "source": {
+        "name": "Kildekode"
+      },
+      "help": {
+        "name": "Hjælp",
+        "detail": "Åbner en formular med dine macOS- og Kalima-versioner udfyldt."
+      }
+    },
+    "mic": {
+      "system": "Samme som Mac"
+    },
+    "bar": {
+      "bottom": "Nederst",
+      "top": "Øverst",
+      "near_text": "Nær teksten"
+    },
+    "sound": {
+      "marimba": "Blød",
+      "click": "Klik",
+      "pop": "Pop",
+      "custom": "Din egen",
+      "sameAsMac": "Samme som Mac"
+    },
+    "paste": {
+      "paste": "Indsæt",
+      "type": "Skriv",
+      "copy": "Kun kopiér"
+    },
+    "privacy": {
+      "nothing": "Ingenting",
+      "textTo": "Tekst til {{provider}}",
+      "last_one": "Seneste {{formatted}}",
+      "last_other": "Seneste {{formatted}}",
+      "retention": {
+        "days_3": "3 dage",
+        "weeks_2": "14 dage",
+        "months_3": "3 måneder",
+        "preserve_limit": "Så længe som historikken",
+        "never": "Gem ikke"
+      },
+      "deleteAll": "Slet al historik",
+      "confirmLine_one": "Slet {{formatted}} diktat og dets optagelse? Det kan ikke fortrydes.",
+      "confirmLine_other": "Slet {{formatted}} diktater og deres optagelser? Det kan ikke fortrydes.",
+      "confirm": "Slet alt"
+    },
+    "app": {
+      "main": "Hovedsprog",
+      "system": "System",
+      "light": "Lys",
+      "dark": "Mørk",
+      "size": {
+        "default": "Standard",
+        "large": "Stor",
+        "larger": "Større"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Automatisk (Metal)",
+      "autoVulkan": "Automatisk (Vulkan)",
+      "cpu": "Kun processor",
+      "unloadOptions": {
+        "never": "Aldrig",
+        "immediately": "Lige efter hvert diktat",
+        "min2": "Efter 2 minutter",
+        "min5": "Efter 5 minutter",
+        "min10": "Efter 10 minutter",
+        "min15": "Efter 15 minutter",
+        "hour1": "Efter en time",
+        "sec15": "Efter 15 sekunder"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Tjek nu",
+      "available": "Kalima {{version}} er klar til installation.",
+      "checkFailed": "Kunne ikke tjekke for opdateringer. Prøv igen senere.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Se kildekode",
+      "report": "Rapportér et problem"
+    }
+  }
+}

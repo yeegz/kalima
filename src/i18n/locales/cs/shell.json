@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Sekce",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Nastavení",
+    "settingsSearch": "Hledat v nastavení",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Domů",
+      "styles": "Styly",
+      "dictionary": "Slovník",
+      "models": "Modely"
+    },
+    "groups": {
+      "shortcuts": "Zkratky",
+      "languages": "Jazyky",
+      "microphone": "Mikrofon",
+      "bar": "Lišta",
+      "sound": "Zvuk",
+      "pasting": "Vkládání",
+      "privacy": "Soukromí",
+      "app": "Aplikace",
+      "advanced": "Pokročilé",
+      "about": "O aplikaci",
+      "debug": "Ladění"
+    },
+    "download": {
+      "downloading": "Stahování · {{pct}} %",
+      "paused": "Pozastaveno · {{pct}} %",
+      "more": " · +{{count}}",
+      "done": "Ve vašem Macu",
+      "doneAria": "{{name}} je ve vašem Macu",
+      "pause": "Pozastavit {{name}}",
+      "resume": "Pokračovat {{name}}"
+    }
+  }
+}

@@ -76,15 +76,55 @@ function hasKeyPath(obj: TranslationData, keyPath: string[]): boolean {
   return true;
 }
 
-function loadTranslationFile(lang: string): TranslationData | null {
-  const filePath = path.join(LOCALES_DIR, lang, "translation.json");
+/** Deep-merge `src` into `dst` (objects only; values from `src` win). */
+function deepMerge(
+  dst: TranslationData,
+  src: TranslationData,
+): TranslationData {
+  for (const [k, v] of Object.entries(src)) {
+    const cur = dst[k];
+    if (
+      v &&
+      typeof v === "object" &&
+      !Array.isArray(v) &&
+      cur &&
+      typeof cur === "object" &&
+      !Array.isArray(cur)
+    ) {
+      deepMerge(cur as TranslationData, v as TranslationData);
+    } else {
+      dst[k] = v;
+    }
+  }
+  return dst;
+}
 
+/**
+ * A locale's strings: translation.json plus every other *.json beside it
+ * (Kalima keeps each feature's strings in its own file, merged at load).
+ */
+function loadTranslationFile(lang: string): TranslationData | null {
+  const dir = path.join(LOCALES_DIR, lang);
   try {
-    const content = fs.readFileSync(filePath, "utf8");
-    return JSON.parse(content) as TranslationData;
+    const files = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .sort((a, b) =>
+        a === "translation.json"
+          ? -1
+          : b === "translation.json"
+            ? 1
+            : a.localeCompare(b),
+      );
+    const merged: TranslationData = {};
+    for (const f of files) {
+      const content = fs.readFileSync(path.join(dir, f), "utf8");
+      deepMerge(merged, JSON.parse(content) as TranslationData);
+    }
+    return merged;
   } catch (error) {
-    console.error(colorize(`✗ Error loading ${lang}/translation.json:`, "red"));
-    console.error(`  ${(error as Error).message}`);
+    console.error(colorize(`✗ Error loading ${lang} strings:`, "red"));
+    console.error(error);
     return null;
   }
 }

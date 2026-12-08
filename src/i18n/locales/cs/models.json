@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "Výběr Kalimy pro {{languages}}",
+    "yourLanguages": "vaše jazyky",
+    "howGraded": "Jak fungují známky",
+    "compare": "Porovnat",
+    "list": "Seznam",
+    "close": "Zavřít",
+    "gradeNote": "Vynikající: méně než 5 chybných slov ze 100. Velmi dobré: pod 10. Dobré: pod 20. Uspokojivé: pod 30. Slabé: 30 nebo více. Hodnoceno na testovacích nahrávkách Google FLEURS.",
+    "state": {
+      "inUse": "Používá se",
+      "onMac": "Na tomto Macu",
+      "paused": "Pozastaveno · {{pct}} %",
+      "downloading": "Stahuje se {{pct}} %",
+      "needsDownload": "Vyžaduje stažení · {{size}}"
+    },
+    "filters": {
+      "all": "Všechny",
+      "mac": "Na Macu",
+      "fast": "Nejrychlejší",
+      "acc": "Nejpřesnější",
+      "emptyAll": "Zatím žádné modely.",
+      "emptyMac": "Na tomto Macu zatím nejsou žádné modely.",
+      "emptyFast": "Žádný model zatím nebyl změřen tak rychle.",
+      "emptyAcc": "Žádný model zatím nepokrývá všechny vaše jazyky."
+    },
+    "compareTable": {
+      "model": "Model",
+      "accuracy": "Přesnost",
+      "speed": "Rychlost",
+      "size": "Velikost",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} s",
+      "noValue": "—",
+      "download": "Stáhnout",
+      "downloadName": "Stáhnout {{name}}",
+      "status": "Stav"
+    },
+    "rating": {
+      "excellent": "Vynikající",
+      "veryGood": "Velmi dobré",
+      "good": "Dobré",
+      "fair": "Uspokojivé",
+      "poor": "Slabé",
+      "notCovered": "Nepodporováno",
+      "notTested": "Netestováno"
+    },
+    "detail": {
+      "useLine": "Používá se pro {{languages}}",
+      "chosenReady": "Vybráno pro {{languages}} · připraveno po dokončení stahování",
+      "chosenDownload": "Vybráno pro {{languages}} · stáhněte pro spuštění",
+      "pctText": "Stahuje se · {{pct}} % z {{size}}",
+      "pausedText": "Pozastaveno · {{pct}} % z {{size}}",
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "download": "Stáhnout · {{size}}",
+      "useAll": "Použít pro všechny moje jazyky",
+      "remove": "Odstranit",
+      "removeAsk": "Odstranit {{name}} z tohoto Macu? Uvolní se {{size}}. Můžete jej kdykoli znovu stáhnout.",
+      "removeConfirm": "Odstranit",
+      "cancel": "Zrušit",
+      "yourLanguages": "Vaše jazyky",
+      "doesNotKnow": "Neumí tento jazyk",
+      "notMeasuredLanguage": "V tomto jazyce zatím nezměřeno",
+      "wrongWords": "{{n}} chybných slov ze 100",
+      "wrongCharacters": "{{n}} chybných znaků ze 100",
+      "useFor": "Použít pro"
+    },
+    "routing": {
+      "title": "Přiřazené modely",
+      "automatic": "Automatické",
+      "manual": "Ruční",
+      "choose": "Zatím žádný",
+      "settings": "Nastavení jazyka"
+    },
+    "facts": {
+      "onMac": "Na tomto Macu",
+      "speed": "Rychlost",
+      "notMeasured": "Na tomto Macu zatím nezměřeno",
+      "speedLine": "{{s}} s na 10 s řeči",
+      "measured": "Změřeno na tomto MacBooku Pro (M1 Pro), medián 5 běhů",
+      "size": "Stažení",
+      "languages": "Jazyky",
+      "languageCount_one": "{{count}} jazyk",
+      "languageCount_other": "{{count}} jazyků",
+      "licence": "Licence",
+      "ownLicence": "Vlastní licence"
+    },
+    "errors": {
+      "assignFailed": "Nepodařilo se změnit model",
+      "pauseFailed": "Nepodařilo se pozastavit stahování",
+      "removeFailed": "Nepodařilo se odstranit model"
+    },
+    "notice": {
+      "needs_one": "{{languages}} potřebuje svůj hlasový model",
+      "needs_other": "{{languages}} potřebují svůj hlasový model",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "Připravuje se {{languages}}",
+      "gettingSub": "{{model}} · {{pct}} % · {{size}}",
+      "pausedSub": "{{model}} · pozastaveno na {{pct}} %",
+      "ready_one": "{{languages}} je připraven",
+      "ready_other": "{{languages}} jsou připraveny",
+      "readySub": "Diktování pomocí {{model}}",
+      "onMac": "{{model}} je na vašem Macu",
+      "pickIt": "Vyberte jej v Modelech pro použití",
+      "download": "Stáhnout"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Angličtina a arabština, i v jedné větě",
+      "Qwen3-ASR-1_7B": "Nejpřesnější angličtina a dalších 30 jazyků",
+      "Qwen3-ASR-0_6B": "Čínština a kantonština na menším Macu",
+      "parakeet-unified-en-0_6b": "Pouze angličtina, velmi rychlý, slova se objevují během mluvení",
+      "parakeet-ultra": "Evropské jazyky, rychlý",
+      "whisper-large-v3": "100 jazyků, když váš jazyk nic jiného nepokrývá",
+      "whisper-large-v3-turbo": "100 jazyků, rychlejší než Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "Slova se objevují během mluvení, ve 32 jazycích",
+      "granite-speech-5_0-470m-turboctc": "Nejrychlejší angličtina",
+      "Fun-ASR-MLT-Nano-2512": "Japonština, korejština a jazyky jihovýchodní Asie",
+      "canary-1b-v2": "Nizozemština a další evropské jazyky"
+    }
+  }
+}

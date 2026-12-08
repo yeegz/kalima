@@ -1,0 +1,274 @@
+/* Styles page and the board controls it shares with Dictionary
+   (main-window board: app_markup.html isStyles, app_css.txt). */
+
+/* The switch's off track (board: #D5D7DD light, #3A3B42 dark). */
+.kalima-app {
+  --k-swoff: #d5d7dd;
+}
+@media (prefers-color-scheme: dark) {
+  .kalima-app {
+    --k-swoff: #3a3b42;
+  }
+}
+:root[data-theme="light"] .kalima-app {
+  --k-swoff: #d5d7dd;
+}
+:root[data-theme="dark"] .kalima-app {
+  --k-swoff: #3a3b42;
+}
+.kalima-app[dir="rtl"] .k-sw span {
+  left: auto;
+  right: 2px;
+}
+.kalima-app .k-sw:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Title row: "Tidy up my words" and its switch. */
+.kalima-app .k-tidy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Off: the styles stay usable but step back. */
+.kalima-app .k-dim {
+  transition: opacity 200ms var(--ease-out);
+}
+.kalima-app .style-choice:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+
+.kalima-app .k-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.kalima-app .scard {
+  cursor: pointer;
+}
+.kalima-app .k-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  color: var(--ink);
+}
+.kalima-app .k-card-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app[dir="rtl"] .bubble {
+  border-radius: 12px 12px 4px 12px;
+}
+
+.kalima-app .k-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 620px) {
+  .kalima-app .styles-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+  }
+  .kalima-app .style-choice {
+    min-height: 44px;
+  }
+  .kalima-app :is(.k-cards, .k-two) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* For each app */
+.kalima-app .k-perapp {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 16px 6px;
+}
+.kalima-app .k-perapp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+}
+.kalima-app .k-perapp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.kalima-app .k-perapp-name {
+  flex-grow: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kalima-app .k-perapp-empty {
+  margin: 0;
+  padding: 10px 0 12px;
+  font-size: 12px;
+  color: var(--ink2);
+}
+.kalima-app .k-appicon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22%;
+  background: var(--well);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  color: var(--ink2);
+  font-weight: 600;
+  line-height: 1;
+}
+.kalima-app .act {
+  cursor: pointer;
+}
+
+/* Who tidies it up */
+.kalima-app .k-engine {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.kalima-app .k-erows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kalima-app .erow {
+  cursor: pointer;
+}
+.kalima-app .erow[aria-disabled="true"] {
+  cursor: default;
+}
+.kalima-app .erow[aria-disabled="true"] .k-erow-name {
+  color: var(--ink3);
+}
+.kalima-app .erow[aria-disabled="true"]:active {
+  transform: none;
+}
+.kalima-app .k-erow-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: start;
+}
+.kalima-app .k-erow-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app .k-erow-detail {
+  font-size: 12px;
+  color: var(--ink2);
+}
+.kalima-app .k-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.kalima-app .k-span2 {
+  grid-column: span 2;
+}
+.kalima-app .k-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink2);
+}
+
+/* Select and menu */
+.kalima-app .k-select-wrap {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+.kalima-app .k-select-wrap.k-wide,
+.kalima-app .k-wide .k-select {
+  width: 100%;
+}
+.kalima-app .k-select {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  max-width: 100%;
+  transition: box-shadow 120ms ease-out;
+}
+.kalima-app .k-select:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 0.5px var(--ring),
+    0 0 0 3px var(--accentRing);
+}
+.kalima-app .k-select:disabled {
+  cursor: default;
+  color: var(--ink3);
+}
+.kalima-app .k-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kalima-app .k-menu {
+  top: calc(100% + 4px);
+  max-height: 280px;
+  overflow-y: auto;
+}
+.kalima-app .k-menu-end {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  transform-origin: top right;
+}
+.kalima-app[dir="rtl"] .k-menu-end {
+  transform-origin: top left;
+}
+.kalima-app .k-menu .mitem {
+  cursor: pointer;
+}
+.kalima-app .k-menu .mitem:focus-visible {
+  outline: none;
+  background: var(--accent);
+  color: #ffffff;
+}
+.kalima-app .k-menu-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kalima-app .k-menu-sep {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--line);
+}
+.kalima-app .mitem.k-danger {
+  color: var(--danger);
+}
+.kalima-app .mitem.k-danger:hover,
+.kalima-app .mitem.k-danger:focus-visible {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .k-dim,
+  .kalima-app .k-select {
+    transition: opacity 120ms;
+  }
+}

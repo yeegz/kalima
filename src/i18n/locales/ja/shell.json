@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "セクション",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "設定",
+    "settingsSearch": "設定を検索",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "ホーム",
+      "styles": "スタイル",
+      "dictionary": "辞書",
+      "models": "モデル"
+    },
+    "groups": {
+      "shortcuts": "ショートカット",
+      "languages": "言語",
+      "microphone": "マイク",
+      "bar": "バー",
+      "sound": "サウンド",
+      "pasting": "貼り付け",
+      "privacy": "プライバシー",
+      "app": "アプリ",
+      "advanced": "詳細",
+      "about": "情報",
+      "debug": "デバッグ"
+    },
+    "download": {
+      "downloading": "ダウンロード中 · {{pct}}%",
+      "paused": "一時停止中 · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "このMacにあります",
+      "doneAria": "{{name}} はこのMacにあります",
+      "pause": "{{name}} を一時停止",
+      "resume": "{{name}} を再開"
+    }
+  }
+}

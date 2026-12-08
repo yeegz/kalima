@@ -7,7 +7,7 @@ import "./kalimaBar.css";
  * waking from the start outward; then a 64x10 working band with a light
  * sweep; on paste it folds back into the handle, rests, and fades.
  */
-export type KalimaBarPhase = "hidden" | "talk" | "work";
+export type KalimaBarPhase = "hidden" | "talk" | "work" | "peek";
 
 const BARS = 10;
 /** Bar heights for the reduced-motion still of a take. */
@@ -48,7 +48,7 @@ type Frame = {
   barO: number[];
 };
 
-type Inner = "rest" | "talk" | "work" | "paste";
+type Inner = "rest" | "talk" | "work" | "paste" | "peek" | "unpeek";
 
 const frame = (
   phase: Inner,
@@ -57,8 +57,9 @@ const frame = (
   level: (ms: number) => number,
 ): Frame => {
   let k = 0;
-  if (phase === "talk") k = back(clamp(tp / 200));
+  if (phase === "talk" || phase === "peek") k = back(clamp(tp / 200));
   else if (phase === "work") k = 1;
+  else if (phase === "unpeek") k = 1 - (1 - Math.pow(1 - clamp(tp / 200), 3));
   let w = 40 + 56 * k;
   let h = 6 + 22 * k;
   let sweepX = -36;
@@ -86,6 +87,9 @@ const frame = (
       const ripple = 0.5 + 0.5 * Math.cos(2 * Math.PI * (i / BARS - tp / 1100));
       goal = wake > 0 ? 3 + level(tp - i * 30) * (6 + 12 * ripple) : 3;
     } else if (phase === "work") o = Math.max(0, 1 - tp / 90);
+    // Hover on the resting handle: it opens and its dots wake left to right.
+    else if (phase === "peek") o = clamp((tp - 60 - i * 30) / 120);
+    else if (phase === "unpeek") o = Math.max(0, 1 - tp / 90);
     goals.push(goal);
     barO.push(o);
   }
@@ -99,7 +103,9 @@ const frame = (
     vis,
     w,
     h,
-    rest: phase === "rest" || (phase === "paste" && k < 0.05),
+    rest:
+      phase === "rest" ||
+      ((phase === "paste" || phase === "unpeek") && k < 0.05),
     shadow: 0.24 * Math.min(1, k),
     sweepX,
     sweepO,
@@ -115,7 +121,15 @@ export const KalimaBar: React.FC<{
   /** The voice level for a time in ms; defaults to a speaking voice. */
   level?: (ms: number) => number;
   className?: string;
-}> = ({ phase, still = false, level = voiceLevel, className = "" }) => {
+  /** "Keep the bar on screen": after a take the handle stays instead of fading. */
+  stay?: boolean;
+}> = ({
+  phase,
+  still = false,
+  level = voiceLevel,
+  className = "",
+  stay = false,
+}) => {
   const root = useRef<HTMLDivElement>(null);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const sweep = useRef<HTMLSpanElement>(null);
@@ -167,10 +181,24 @@ export const KalimaBar: React.FC<{
     }
 
     // Hidden after a take: fold into the handle, rest, fade. Hidden from the
-    // start (or again after fading): nothing to draw.
+    // start (or again after fading): nothing to draw, or the handle when it
+    // stays on screen.
     let inner: Inner =
-      phase === "hidden" ? (from === "hidden" ? "rest" : "paste") : phase;
-    if (inner === "rest") return;
+      phase === "hidden"
+        ? from === "hidden"
+          ? "rest"
+          : from === "peek"
+            ? "unpeek"
+            : "paste"
+        : phase;
+    if (inner === "rest") {
+      if (stay)
+        paint(
+          frame("rest", 0, 0, () => 0),
+          Array(BARS).fill(3),
+        );
+      return;
+    }
     let t0 = performance.now();
     let last = t0;
     let restAt = 0;
@@ -179,13 +207,16 @@ export const KalimaBar: React.FC<{
       const dt = Math.min(64, Math.max(0, now - last));
       last = now;
       let tp = now - t0;
-      if (inner === "paste" && tp >= PASTE_MS) {
+      if (
+        (inner === "paste" && tp >= PASTE_MS) ||
+        (inner === "unpeek" && tp >= 200)
+      ) {
         inner = "rest";
         restAt = now;
         t0 = now;
         tp = 0;
       }
-      const f = frame(inner, tp, now - restAt, levelRef.current);
+      const f = frame(inner, tp, stay ? 0 : now - restAt, levelRef.current);
       const hs = heights.current;
       for (let i = 0; i < BARS; i++) {
         const goal = f.goals[i];
@@ -197,12 +228,12 @@ export const KalimaBar: React.FC<{
       }
       paint(f, hs);
       // A take ends when it fades; talk and work run until the phase changes.
-      if (inner === "rest" && f.vis <= 0) return;
+      if (inner === "rest" && (f.vis <= 0 || stay)) return;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase, still]);
+  }, [phase, still, stay]);
 
   return (
     <div

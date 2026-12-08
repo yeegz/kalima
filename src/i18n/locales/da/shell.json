@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Sektioner",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Indstillinger",
+    "settingsSearch": "Søg i indstillinger",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Hjem",
+      "styles": "Stilarter",
+      "dictionary": "Ordbog",
+      "models": "Modeller"
+    },
+    "groups": {
+      "shortcuts": "Genveje",
+      "languages": "Sprog",
+      "microphone": "Mikrofon",
+      "bar": "Bjælke",
+      "sound": "Lyd",
+      "pasting": "Indsætning",
+      "privacy": "Anonymitet",
+      "app": "App",
+      "advanced": "Avanceret",
+      "about": "Om",
+      "debug": "Fejlfinding"
+    },
+    "download": {
+      "downloading": "Henter · {{pct}} %",
+      "paused": "Sat på pause · {{pct}} %",
+      "more": " · +{{count}}",
+      "done": "På din Mac",
+      "doneAria": "{{name}} er på din Mac",
+      "pause": "Sæt {{name}} på pause",
+      "resume": "Genoptag {{name}}"
+    }
+  }
+}

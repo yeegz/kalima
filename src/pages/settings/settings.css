@@ -1,0 +1,230 @@
+/* Settings page (main-window board, app_markup.html isSettings block and
+   app_script.js mkRow). Board classes (.sw .segbtn .select .pic .key .act
+   .recbox .track .card) come from shell/board.css. */
+
+:root {
+  --swOff: #d5d7dd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --swOff: #3a3b42;
+  }
+}
+:root[data-theme="light"] {
+  --swOff: #d5d7dd;
+}
+:root[data-theme="dark"] {
+  --swOff: #3a3b42;
+}
+
+.kalima-app .set-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.kalima-app .set-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kalima-app .set-group-name {
+  margin: 0;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+.kalima-app .set-card {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 18px;
+}
+
+.kalima-app .set-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 54px;
+  padding: 8px 0;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.kalima-app .set-row.first {
+  box-shadow: none;
+}
+
+.kalima-app .set-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-grow: 1;
+  min-width: 0;
+}
+.kalima-app .set-row-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.kalima-app .set-row-detail {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+
+.kalima-app .sw:disabled {
+  opacity: 0.45;
+}
+
+.kalima-app .set-seg {
+  display: flex;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--sunk);
+}
+.kalima-app .set-seg .segbtn {
+  height: 26px;
+  padding: 0 11px;
+  color: var(--ink2);
+  background: transparent;
+  transition:
+    background-color 160ms,
+    box-shadow 160ms,
+    color 160ms;
+}
+.kalima-app .set-seg .segbtn.on {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 0 0 0.5px var(--ring);
+}
+
+.kalima-app .set-select {
+  position: relative;
+  flex-shrink: 0;
+  max-width: 260px;
+}
+.kalima-app .set-select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kalima-app .set-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: default;
+  font: inherit;
+}
+.kalima-app .set-select:focus-within {
+  box-shadow:
+    0 0 0 0.5px var(--ring),
+    0 0 0 3px var(--accentRing);
+}
+.kalima-app .set-select.off {
+  opacity: 0.45;
+}
+
+.kalima-app .set-slider {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+.kalima-app .set-slider .track {
+  position: relative;
+  overflow: visible;
+}
+.kalima-app .set-slider input[type="range"] {
+  position: absolute;
+  inset: -9px 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: default;
+}
+.kalima-app .set-slider:focus-within .track {
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .set-slider-value {
+  width: 56px;
+  font-size: 12px;
+  color: var(--ink2);
+}
+.kalima-app .set-slider.off {
+  opacity: 0.45;
+}
+
+.kalima-app .set-pics {
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+}
+.kalima-app .set-pic-name {
+  font-size: 11px;
+  font-weight: 500;
+}
+.kalima-app .pic:focus-visible {
+  outline: none;
+}
+.kalima-app .pic:focus-visible .picbox {
+  box-shadow: 0 0 0 3px var(--accentRing) !important;
+}
+
+.kalima-app .set-value {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--ink);
+  text-align: end;
+}
+
+.kalima-app .set-keys {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+.kalima-app .set-keys-caps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kalima-app .set-confirm {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+.kalima-app .set-confirm-line {
+  max-width: 250px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink);
+}
+
+.kalima-app .set-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink3);
+}
+
+.kalima-app .set-empty {
+  padding: 40px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .set-seg .segbtn,
+  .kalima-app .sw span {
+    transition-duration: 1ms;
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Idiomas que você fala",
+      "detail": "O Kalima escolhe um modelo para cada um.",
+      "change": "Alterar",
+      "howYouSpeak": "Como você fala {{language}}",
+      "howDetail": "Dialeto, sotaque e forma de escrever.",
+      "any": "Qualquer sotaque",
+      "dialect": "Dialeto",
+      "accent": "Sotaque",
+      "writeIn": "Escrever em",
+      "standard": "Padrão",
+      "modernStandard": "Padrão moderno",
+      "anyRegion": "Qualquer",
+      "usualScript": "Habitual",
+      "more_one": "Mais {{count}}",
+      "more_other": "Mais {{count}}"
+    },
+    "learn": {
+      "title": "Aprender com minhas correções",
+      "detail": "As palavras que você corrige vão para o Dicionário e são ouvidas certo na próxima vez."
+    },
+    "detection": {
+      "title": "Detecção de idioma",
+      "automatic": "Automática",
+      "manual": "Manual",
+      "automaticDetail": "Detecta um idioma por gravação e usa o modelo atribuído a ele.",
+      "manualDetail": "Escolha o idioma antes de gravar.",
+      "detectorTitle": "Detector de idioma",
+      "detectorDetail": "Baixe-o para escolher o modelo para o idioma que você fala."
+    },
+    "dictation": {
+      "title": "Idioma do ditado"
+    },
+    "translate": {
+      "title": "Traduzir para o inglês",
+      "detail": "Fale qualquer idioma e receba texto em inglês."
+    },
+    "sheet": {
+      "title": "Idiomas que você fala",
+      "close": "Fechar",
+      "search_one": "Pesquisar {{n}} idioma",
+      "search_other": "Pesquisar {{n}} idiomas",
+      "searchAll": "Pesquisar todos os idiomas",
+      "keyboards": "Nos seus teclados",
+      "all": "Todos os idiomas",
+      "chosen_one": "{{count}} escolhido",
+      "chosen_other": "{{count}} escolhidos",
+      "done": "OK",
+      "noMatch": "Nenhum idioma corresponde.",
+      "more": "Mostrar mais idiomas"
+    },
+    "status": {
+      "needsDownload": "{{model}} · precisa baixar",
+      "downloading": "{{model}} · baixando {{pct}}%",
+      "paused": "{{model}} · em pausa {{pct}}%",
+      "omnilingual": "Omnilingual · ainda sem nota no Mac",
+      "noModel": "Ainda sem modelo",
+      "closest": "Ainda sem modelo · o mais próximo: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Não foi possível salvar o ajuste de idioma"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Secties",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Instellingen",
+    "settingsSearch": "Zoek in instellingen",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Start",
+      "styles": "Stijlen",
+      "dictionary": "Woordenboek",
+      "models": "Modellen"
+    },
+    "groups": {
+      "shortcuts": "Sneltoetsen",
+      "languages": "Talen",
+      "microphone": "Microfoon",
+      "bar": "Balk",
+      "sound": "Geluid",
+      "pasting": "Plakken",
+      "privacy": "Privacy",
+      "app": "App",
+      "advanced": "Geavanceerd",
+      "about": "Over",
+      "debug": "Debug"
+    },
+    "download": {
+      "downloading": "Downloaden · {{pct}}%",
+      "paused": "Gepauzeerd · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "Op je Mac",
+      "doneAria": "{{name}} staat op je Mac",
+      "pause": "{{name}} pauzeren",
+      "resume": "{{name}} hervatten"
+    }
+  }
+}

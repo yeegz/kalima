@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Cài đặt...",
     "checkUpdates": "Kiểm tra cập nhật...",
-    "copyLastTranscript": "Sao chép bản chép lời mới nhất",
-    "unloadModel": "Dỡ mô hình",
-    "model": "Mô hình",
+    "pasteLast": "Dán lần đọc chính tả gần nhất",
     "quit": "Thoát",
     "cancel": "Hủy",
     "secureInputWarning": "⚠ Phím tắt bị Secure Input chặn",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Micrô",
-        "why": "Để Kalima nghe được bạn. Âm thanh được chuyển thành văn bản ngay trên máy tính này và không bao giờ được tải lên."
+        "why": "Để Kalima nghe được bạn. Âm thanh được chuyển thành văn bản ngay trên máy tính này và không bao giờ được tải lên.",
+        "boardWhy": "Nghe giọng nói của bạn khi bạn đọc chính tả."
       },
       "accessibility": {
         "name": "Trợ năng",
-        "why": "Để phím tắt của bạn hoạt động trong mọi ứng dụng, và Kalima có thể gõ văn bản vào nơi con trỏ của bạn đang đứng."
+        "why": "Để phím tắt của bạn hoạt động trong mọi ứng dụng, và Kalima có thể gõ văn bản vào nơi con trỏ của bạn đang đứng.",
+        "boardName": "Điều khiển các ứng dụng khác",
+        "boardWhy": "Dùng phím tắt của bạn và gõ tại vị trí con trỏ."
       },
       "errors": {
         "checkFailed": "Không thể kiểm tra quyền. Vui lòng thử lại.",
@@ -85,12 +86,16 @@
       "hintBoth": "Hãy cho phép cả hai để tiếp tục",
       "hintMicrophone": "Hãy cho phép micrô để tiếp tục",
       "welcomeBack": "Chào mừng bạn quay lại. Tiếp tục từ chỗ bạn đã dừng.",
-      "relaunch": "Phím tắt không phản hồi sau bước này? <relaunch>Khởi chạy lại Kalima</relaunch> và bạn sẽ quay lại đúng chỗ này."
+      "relaunch": "Phím tắt không phản hồi sau bước này? <relaunch>Khởi chạy lại Kalima</relaunch> và bạn sẽ quay lại đúng chỗ này.",
+      "boardTitle": "Cho phép Kalima nghe và gõ",
+      "listLabel": "Yêu cầu cấp quyền",
+      "clickAllowMac": "Nhấp vào Cho phép trong hộp thoại do macOS hiển thị."
     },
     "shell": {
       "back": "Quay lại",
       "continue": "Tiếp tục",
-      "progress": "Bước {{step}} / {{count}}"
+      "progress": "Bước {{step}} / {{count}}",
+      "progressLabel": "Tiến trình thiết lập"
     },
     "welcome": {
       "title": "Nói thay vì gõ, trong mọi ứng dụng",
@@ -110,7 +115,19 @@
         "pickOne": "Hãy chọn ít nhất một ngôn ngữ",
         "weak_one": "{{languages}}: chưa có mô hình nào nghe tốt ngôn ngữ này",
         "weak_other": "{{languages}}: chưa có mô hình nào nghe tốt các ngôn ngữ này"
-      }
+      },
+      "boardTitle": "Bạn nói. Kalima viết.",
+      "previewLabel": "Xem trước đọc chính tả",
+      "summaryLabel": "Ngôn ngữ đọc chính tả và mô hình giọng nói",
+      "mainLang": "Chính: {{name}}",
+      "noneYet": "Chưa có",
+      "moreCount": "+{{count}} nữa",
+      "edit": "Sửa",
+      "change": "Đổi",
+      "downloadSize": "Tải xuống {{size}}",
+      "downloadHint": "Bạn có thể tiếp tục thiết lập trong khi mô hình đang tải.",
+      "pickOneHint": "Chọn ít nhất một ngôn ngữ",
+      "untestedNote": "Chưa có bài kiểm thử công bố cho {{langs}} với mô hình này."
     },
     "download": {
       "checking": "Đang kiểm tra bản tải xuống…",
@@ -126,7 +143,14 @@
       "retryDownload": "Thử tải lại",
       "cardProgress": "Đang tải xuống {{percent}}%, {{done}} / {{total}}",
       "timeLeft": "còn {{time}}",
-      "speedLeft": "{{speed}}, còn {{time}}"
+      "speedLeft": "{{speed}}, còn {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · còn {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} đã tạm dừng ở {{percent}}%",
+      "installing": "Đang cài đặt {{name}}…",
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "retry": "Thử lại"
     },
     "model": {
       "title": "Chọn mô hình giọng nói",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Không hoạt động? <guide>Hướng dẫn thiết lập Linux</guide>",
       "done": "Không hoạt động trong các ứng dụng khác? <guide>Hướng dẫn thiết lập Linux</guide>"
+    },
+    "practice": {
+      "title": "Thử ngay",
+      "message": "Tin nhắn mới",
+      "changeMic": "Đổi micrô",
+      "micDone": "Xong",
+      "holdToTalk": "Giữ để nói",
+      "release": "Thả ra để chèn",
+      "holdAgain": "Giữ để thử lại",
+      "micHelp": "Trợ giúp micrô",
+      "micHintMac": "Nếu thanh không chuyển động, hãy chọn micrô khác hoặc kiểm tra Cài đặt hệ thống › Âm thanh › Đầu vào.",
+      "micHintOther": "Nếu thanh không chuyển động, hãy chọn micrô khác hoặc kiểm tra cài đặt đầu vào âm thanh của hệ thống.",
+      "writing": "Đang viết…",
+      "inserted": "Đã chèn.",
+      "wrote": "Kalima đã viết gì",
+      "said": "Bạn đã nói gì",
+      "compare": "So sánh đọc chính tả",
+      "mailPreview": "Xem trước Thư",
+      "listening": "Đang nghe. Thả ra để chèn văn bản.",
+      "tooShort": "Hãy giữ lâu hơn một chút trước khi thả.",
+      "practiceLanguage": "Ngôn ngữ luyện tập",
+      "micHintAirPods": "AirPods có thể mất một lúc để kết nối. Hãy thử micrô tích hợp nếu thanh không chuyển động."
+    },
+    "finish": {
+      "title": "Mọi thứ đã sẵn sàng.",
+      "toTalk": "Để nói",
+      "hold": "Giữ <keys/>",
+      "openFrom": "Mở Kalima từ",
+      "menuBar": "Thanh menu",
+      "dock": "Dock",
+      "menuHint": "Biểu tượng nằm trên thanh menu.",
+      "dockHint": "Biểu tượng nằm trong Dock.",
+      "startUsing": "Bắt đầu dùng Kalima",
+      "keepBar": "Giữ thanh trên màn hình",
+      "keepBarOn": "Thanh sẽ hiển thị như một vạch nhỏ để bạn nhấp vào.",
+      "keepBarOff": "Tắt: thanh sẽ ẩn sau khi bạn nói 2 giây."
+    },
+    "sheets": {
+      "done": "Xong",
+      "languages": {
+        "title": "Ngôn ngữ",
+        "searchPlaceholder": "Thêm một ngôn ngữ",
+        "matching": "Ngôn ngữ khớp",
+        "noMatch": "Không có ngôn ngữ nào khớp.",
+        "add": "Thêm",
+        "yours": "Ngôn ngữ của bạn",
+        "empty": "Tìm ở trên để thêm ngôn ngữ.",
+        "main": "Chính",
+        "makeMain": "Đặt làm chính",
+        "makeMainAria": "Đặt {{name}} làm ngôn ngữ chính",
+        "removeAria": "Xóa {{name}}",
+        "howYouSpeak": "Cách bạn nói"
+      },
+      "model": {
+        "title": "Mô hình giọng nói",
+        "backToModel": "Quay lại mô hình giọng nói",
+        "searchPlaceholder": "Tìm mô hình",
+        "noMatch": "Không có mô hình nào khớp.",
+        "hideUntested": "Ẩn mô hình chưa kiểm thử",
+        "showUntested": "Hiện mô hình chưa kiểm thử",
+        "recommended": "Đề xuất",
+        "fastest": "Nhanh nhất",
+        "mostAccurate": "Chính xác nhất",
+        "kalimaPick": "Lựa chọn của Kalima",
+        "speedVeryFast": "Rất nhanh",
+        "speedFast": "Nhanh",
+        "speedModerate": "Trung bình",
+        "speedSlow": "Chậm",
+        "speedVerySlow": "Rất chậm",
+        "singleSummary": "{{quality}} cho {{language}}",
+        "greatAll": "Tuyệt vời cho tất cả {{count}} ngôn ngữ",
+        "greatSome": "Tuyệt vời cho {{great}} / {{total}} ngôn ngữ",
+        "moreOptions": "Tùy chọn khác",
+        "byLanguage": "Theo ngôn ngữ",
+        "detection": "Nhận diện ngôn ngữ",
+        "detectionAutoHint": "Kalima tự nghe bạn đang nói ngôn ngữ nào.",
+        "detectionManualHint": "Bạn chọn ngôn ngữ trước khi nói.",
+        "automatic": "Tự động",
+        "manual": "Thủ công"
+      }
+    },
+    "shortcut": {
+      "title": "Phím tắt của bạn",
+      "holdTitle": "Giữ để nói",
+      "holdDesc": "Giữ phím để nói. Thả ra để dán.",
+      "freeTitle": "Rảnh tay",
+      "freeDesc": "Nhấn để bắt đầu. Nhấn lại để dừng.",
+      "change": "Đổi",
+      "cancel": "Hủy",
+      "captureHint": "Nhấn tổ hợp phím mới. Esc để hủy.",
+      "spotlightWarning": "⌘ Space mở Spotlight. Hãy chọn phím khác hoặc tắt phím tắt Spotlight trong Cài đặt hệ thống › Bàn phím.",
+      "presetsLabel": "Phím đặt sẵn cho Giữ để nói",
+      "presetFn": "Fn / Quả địa cầu",
+      "presetRightCmd": "⌘ phải",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "Để dùng phím fn / Quả địa cầu trên macOS, hãy mở Cài đặt hệ thống › Bàn phím và đặt “Nhấn phím 🌐 để” thành “Không làm gì”."
+    },
+    "waiting": {
+      "gettingReady": "Đang chuẩn bị đọc chính tả",
+      "installing": "Đang cài đặt mô hình giọng nói của bạn",
+      "paused": "Đã tạm dừng tải xuống",
+      "interrupted": "Tải xuống bị gián đoạn",
+      "chooseModel": "Chọn một mô hình giọng nói"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Mô hình",
           "demo": "Demo",
           "try": "Thử xem",
-          "done": "Hoàn tất"
+          "done": "Hoàn tất",
+          "shortcut": "Phím tắt"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Tải xuống hoặc chọn một mô hình trong Cài đặt > Mô hình.",
     "noModelSelectedTitle": "Chưa chọn mô hình",
     "modelDownloadFailed": "Tải xuống thất bại",
-    "pasteFailedTitle": "Không thể dán văn bản",
-    "pasteFailed": "Không thể dán văn bản vào ứng dụng đang hoạt động.",
-    "pasteBlockedElevatedTitle": "Không thể dán vào ứng dụng admin",
-    "pasteBlockedElevated": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên Kalima không thể dán vào đó. Bạn có thể sao chép bản chép lời từ Lịch sử.",
+    "pasteFailedTitle": "Không dán được ở đây. Đã sao chép.",
+    "pasteFailed": "Kalima không dán được vào ứng dụng đang mở. Văn bản đã ở trong bộ nhớ tạm, sẵn sàng để dán.",
+    "pasteBlockedElevatedTitle": "Không thể dán vào ứng dụng quản trị. Đã sao chép.",
+    "pasteBlockedElevated": "Ứng dụng đang mở chạy với quyền quản trị nên Kalima không dán vào được. Văn bản đã ở trong bộ nhớ tạm, sẵn sàng để dán.",
     "postProcessFailedTitle": "Đã dán không qua xử lý sau",
     "postProcessFailed": "Xử lý sau chưa hoàn tất nên bản chép lời được dán nguyên trạng.",
     "filePostProcessFailedTitle": "Đã chép lời không qua xử lý sau",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Đang chuyển đổi...",
     "processing": "Đang xử lý...",
-    "loadingModel": "Đang tải mô hình..."
+    "loadingModel": "Đang tải mô hình...",
+    "style": {
+      "label": "Kiểu viết",
+      "justMyWords": "Chỉ lời tôi nói",
+      "tidy": "Làm gọn",
+      "email": "Email",
+      "message": "Tin nhắn",
+      "notes": "Ghi chú"
+    },
+    "destination": "Chữ sẽ vào {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} có thể đang chặn 1 phím tắt",

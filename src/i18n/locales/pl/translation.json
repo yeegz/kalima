@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Ustawienia...",
     "checkUpdates": "Sprawdź aktualizacje...",
-    "copyLastTranscript": "Kopiuj ostatnią transkrypcję",
-    "unloadModel": "Zwolnij model",
-    "model": "Model",
+    "pasteLast": "Wklej ostatnie dyktowanie",
     "quit": "Zamknij",
     "cancel": "Anuluj",
     "secureInputWarning": "⚠ Skróty zablokowane przez Secure Input",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Żeby Kalima mogło Cię słyszeć. Dźwięk jest zamieniany na tekst na tym komputerze i nigdy nie jest wysyłany."
+        "why": "Żeby Kalima mogło Cię słyszeć. Dźwięk jest zamieniany na tekst na tym komputerze i nigdy nie jest wysyłany.",
+        "boardWhy": "Słuchać Twojego głosu podczas dyktowania."
       },
       "accessibility": {
         "name": "Dostępność",
-        "why": "Żeby Twój skrót działał w każdej aplikacji, a Kalima mogło wpisywać tekst tam, gdzie jest kursor."
+        "why": "Żeby Twój skrót działał w każdej aplikacji, a Kalima mogło wpisywać tekst tam, gdzie jest kursor.",
+        "boardName": "Steruj innymi aplikacjami",
+        "boardWhy": "Używać skrótu i wpisywać tekst przy kursorze."
       },
       "errors": {
         "checkFailed": "Nie udało się sprawdzić uprawnień. Spróbuj ponownie.",
@@ -85,12 +86,16 @@
       "hintBoth": "Zezwól na oba, aby kontynuować",
       "hintMicrophone": "Zezwól na mikrofon, aby kontynuować",
       "welcomeBack": "Witaj z powrotem. Kontynuujemy od miejsca, w którym skończyliśmy.",
-      "relaunch": "Skrót nadal nie reaguje? <relaunch>Uruchom Kalima ponownie</relaunch>, a wrócisz dokładnie tutaj."
+      "relaunch": "Skrót nadal nie reaguje? <relaunch>Uruchom Kalima ponownie</relaunch>, a wrócisz dokładnie tutaj.",
+      "boardTitle": "Pozwól Kalimie słuchać i pisać",
+      "listLabel": "Prośby o uprawnienia",
+      "clickAllowMac": "Kliknij Pozwól w oknie pokazywanym przez macOS."
     },
     "shell": {
       "back": "Wstecz",
       "continue": "Dalej",
-      "progress": "Krok {{step}} z {{count}}"
+      "progress": "Krok {{step}} z {{count}}",
+      "progressLabel": "Postęp konfiguracji"
     },
     "welcome": {
       "title": "Mów zamiast pisać, w każdej aplikacji",
@@ -110,7 +115,19 @@
         "pickOne": "Wybierz co najmniej jeden język",
         "weak_one": "{{languages}}: żaden model nie rozumie go jeszcze dobrze",
         "weak_other": "{{languages}}: żaden model nie rozumie ich jeszcze dobrze"
-      }
+      },
+      "boardTitle": "Mów. Kalima pisze.",
+      "previewLabel": "Podgląd dyktowania",
+      "summaryLabel": "Języki dyktowania i model mowy",
+      "mainLang": "Główny: {{name}}",
+      "noneYet": "Brak",
+      "moreCount": "+{{count}} więcej",
+      "edit": "Edytuj",
+      "change": "Zmień",
+      "downloadSize": "Pobierz {{size}}",
+      "downloadHint": "Możesz kontynuować konfigurację podczas pobierania.",
+      "pickOneHint": "Wybierz co najmniej jeden język",
+      "untestedNote": "Brak opublikowanych testów dla: {{langs}} z tym modelem."
     },
     "download": {
       "checking": "Sprawdzanie pobierania…",
@@ -126,7 +143,14 @@
       "retryDownload": "Ponów pobieranie",
       "cardProgress": "Pobieranie {{percent}}%, {{done}} z {{total}}",
       "timeLeft": "zostało {{time}}",
-      "speedLeft": "{{speed}}, zostało {{time}}"
+      "speedLeft": "{{speed}}, zostało {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · pozostało {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} wstrzymano na {{percent}}%",
+      "installing": "Instalowanie {{name}}…",
+      "pause": "Wstrzymaj",
+      "resume": "Wznów",
+      "retry": "Ponów"
     },
     "model": {
       "title": "Wybierz model mowy",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Nie działa? <guide>Poradnik konfiguracji dla Linuksa</guide>",
       "done": "Nie działa w innych aplikacjach? <guide>Poradnik konfiguracji dla Linuksa</guide>"
+    },
+    "practice": {
+      "title": "Wypróbuj",
+      "message": "Nowa wiadomość",
+      "changeMic": "Zmień mikrofon",
+      "micDone": "Gotowe",
+      "holdToTalk": "Przytrzymaj, aby mówić",
+      "release": "Puść, aby wstawić",
+      "holdAgain": "Przytrzymaj, aby spróbować ponownie",
+      "micHelp": "Pomoc z mikrofonem",
+      "micHintMac": "Jeśli pasek się nie rusza, wybierz inny mikrofon lub sprawdź Ustawienia systemowe › Dźwięk › Wejście.",
+      "micHintOther": "Jeśli pasek się nie rusza, wybierz inny mikrofon lub sprawdź ustawienia wejścia dźwięku w systemie.",
+      "writing": "Pisze…",
+      "inserted": "Wstawiono.",
+      "wrote": "Co napisała Kalima",
+      "said": "Co powiedziałeś",
+      "compare": "Porównaj dyktowanie",
+      "mailPreview": "Podgląd wiadomości",
+      "listening": "Słucham. Puść, aby wstawić tekst.",
+      "tooShort": "Przytrzymaj chwilę dłużej przed puszczeniem.",
+      "practiceLanguage": "Język ćwiczeń",
+      "micHintAirPods": "Połączenie słuchawek AirPods może zająć chwilę. Jeśli pasek się nie rusza, wypróbuj wbudowany mikrofon."
+    },
+    "finish": {
+      "title": "Wszystko gotowe.",
+      "toTalk": "Aby mówić",
+      "hold": "Przytrzymaj <keys/>",
+      "openFrom": "Otwieraj Kalimę z",
+      "menuBar": "Paska menu",
+      "dock": "Docka",
+      "menuHint": "Ikona jest na pasku menu.",
+      "dockHint": "Ikona jest w Docku.",
+      "startUsing": "Zacznij korzystać z Kalimy",
+      "keepBar": "Zostaw pasek na ekranie",
+      "keepBarOn": "Pozostaje jako mała linia, którą możesz kliknąć.",
+      "keepBarOff": "Wyłączone: znika 2 s po tym, jak przestaniesz mówić."
+    },
+    "sheets": {
+      "done": "Gotowe",
+      "languages": {
+        "title": "Języki",
+        "searchPlaceholder": "Dodaj język",
+        "matching": "Pasujące języki",
+        "noMatch": "Brak pasujących języków.",
+        "add": "Dodaj",
+        "yours": "Twoje języki",
+        "empty": "Wyszukaj powyżej, aby dodać język.",
+        "main": "Główny",
+        "makeMain": "Ustaw jako główny",
+        "makeMainAria": "Ustaw {{name}} jako język główny",
+        "removeAria": "Usuń {{name}}",
+        "howYouSpeak": "Jak mówisz"
+      },
+      "model": {
+        "title": "Model mowy",
+        "backToModel": "Wróć do modelu mowy",
+        "searchPlaceholder": "Szukaj modeli",
+        "noMatch": "Brak pasujących modeli.",
+        "hideUntested": "Ukryj nieprzetestowane modele",
+        "showUntested": "Pokaż nieprzetestowane modele",
+        "recommended": "Polecany",
+        "fastest": "Najszybszy",
+        "mostAccurate": "Najdokładniejszy",
+        "kalimaPick": "Wybór Kalimy",
+        "speedVeryFast": "Bardzo szybki",
+        "speedFast": "Szybki",
+        "speedModerate": "Średni",
+        "speedSlow": "Wolny",
+        "speedVerySlow": "Bardzo wolny",
+        "singleSummary": "{{quality}} dla: {{language}}",
+        "greatAll": "Świetny dla wszystkich {{count}} języków",
+        "greatSome": "Świetny dla {{great}} z {{total}} języków",
+        "moreOptions": "Więcej opcji",
+        "byLanguage": "Według języka",
+        "detection": "Wykrywanie języka",
+        "detectionAutoHint": "Kalima rozpoznaje, w jakim języku mówisz.",
+        "detectionManualHint": "Wybierasz język przed rozpoczęciem mówienia.",
+        "automatic": "Automatyczne",
+        "manual": "Ręczne"
+      }
+    },
+    "shortcut": {
+      "title": "Twoje skróty",
+      "holdTitle": "Przytrzymaj, aby mówić",
+      "holdDesc": "Przytrzymaj klawisz, aby mówić. Puść, aby wkleić.",
+      "freeTitle": "Bez użycia rąk",
+      "freeDesc": "Stuknij, aby zacząć. Stuknij ponownie, aby zatrzymać.",
+      "change": "Zmień",
+      "cancel": "Anuluj",
+      "captureHint": "Naciśnij nowe klawisze. Esc anuluje.",
+      "spotlightWarning": "⌘ Spacja otwiera Spotlight. Wybierz inne klawisze lub wyłącz skrót Spotlight w Ustawieniach systemowych › Klawiatura.",
+      "presetsLabel": "Gotowe skróty „Przytrzymaj, aby mówić”",
+      "presetFn": "Fn / Globus",
+      "presetRightCmd": "Prawy ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "Aby używać klawisza fn / Globus w macOS, otwórz Ustawienia systemowe › Klawiatura i ustaw „Naciśnięcie klawisza 🌐” na „Nic nie rób”."
+    },
+    "waiting": {
+      "gettingReady": "Przygotowywanie dyktowania",
+      "installing": "Instalowanie Twojego modelu mowy",
+      "paused": "Pobieranie wstrzymane",
+      "interrupted": "Pobieranie przerwane",
+      "chooseModel": "Wybierz model mowy"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Model",
           "demo": "Demo",
           "try": "Wypróbuj",
-          "done": "Gotowe"
+          "done": "Gotowe",
+          "shortcut": "Skrót"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Pobierz lub wybierz model w Ustawienia > Modele.",
     "noModelSelectedTitle": "Nie wybrano modelu",
     "modelDownloadFailed": "Pobieranie nie powiodło się",
-    "pasteFailedTitle": "Nie udało się wkleić tekstu",
-    "pasteFailed": "Nie można było wkleić tekstu do aktywnej aplikacji.",
-    "pasteBlockedElevatedTitle": "Nie można wkleić do aplikacji admina",
-    "pasteBlockedElevated": "Aktywna aplikacja działa jako administrator, więc Kalima nie może do niej wklejać. Transkrypcję możesz skopiować z Historii.",
+    "pasteFailedTitle": "Nie udało się tu wkleić. Skopiowano.",
+    "pasteFailed": "Kalima nie mogła wkleić do aktywnej aplikacji. Tekst jest w schowku, gotowy do wklejenia.",
+    "pasteBlockedElevatedTitle": "Nie można wklejać do aplikacji administratora. Skopiowano.",
+    "pasteBlockedElevated": "Aktywna aplikacja działa jako administrator, więc Kalima nie może do niej wklejać. Tekst jest w schowku, gotowy do wklejenia.",
     "postProcessFailedTitle": "Wklejono bez postprocesu",
     "postProcessFailed": "Postproces nie został ukończony, więc transkrypcja została wklejona bez zmian.",
     "filePostProcessFailedTitle": "Przetranskrybowano bez postprocesu",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Transkrypcja...",
     "processing": "Przetwarzanie...",
-    "loadingModel": "Wczytywanie modelu..."
+    "loadingModel": "Wczytywanie modelu...",
+    "style": {
+      "label": "Styl pisania",
+      "justMyWords": "Tylko moje słowa",
+      "tidy": "Uporządkuj",
+      "email": "E-mail",
+      "message": "Wiadomość",
+      "notes": "Notatki"
+    },
+    "destination": "Słowa trafią do {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} może blokować 1 skrót",

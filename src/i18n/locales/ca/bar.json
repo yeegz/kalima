@@ -1,0 +1,7 @@
+{
+  "overlay": {
+    "rest": {
+      "label": "Mantén premut {{keys}} per dictar"
+    }
+  }
+}

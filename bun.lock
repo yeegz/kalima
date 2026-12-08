@@ -5,6 +5,7 @@
     "": {
       "name": "handy-app",
       "dependencies": {
+        "@fontsource/alexandria": "^5.3.1",
         "@handy-computer/models": "0.2.3",
         "@tailwindcss/vite": "^4.1.16",
         "@tauri-apps/api": "^2.11.0",
@@ -189,6 +190,8 @@
     "@floating-ui/dom": ["@floating-ui/dom@1.7.4", "", { "dependencies": { "@floating-ui/core": "^1.7.3", "@floating-ui/utils": "^0.2.10" } }, "sha512-OOchDgh4F2CchOX94cRVqhvy7b3AFb+/rQXyswmzmGakRfkMgoWVjfnLWkRirfLEfuD4ysVW16eXzwt3jHIzKA=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.10", "", {}, "sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ=="],
+
+    "@fontsource/alexandria": ["@fontsource/alexandria@5.3.1", "", {}, "sha512-4dSkUYNMUm0b2Nzr4wqTBI5YL3G3vlKvjA3hSdHB6Cn2iC+dLJdOQ9JnD2mkjP6tm00H20aXMpQYHqPCChtO8g=="],
 
     "@handy-computer/models": ["@handy-computer/models@0.2.3", "", {}, "sha512-EcyPojMY8hG5adDZGR/2h/m9jniqAnSND00gmiAErRLB1BQqMD9jrJaqsfoYF/UfPC8ocKZFUNSkTegoYqjF5w=="],
 

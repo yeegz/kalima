@@ -1,9 +1,19 @@
+import { Check } from "lucide-react";
 import { listen } from "@tauri-apps/api/event";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import "./RecordingOverlay.css";
+import { formatKeyCombination } from "@/lib/utils/keyboard";
+import { useOsType } from "@/hooks/useOsType";
 import { commands, events } from "@/bindings";
 import type {
+  LLMPrompt,
   Notice,
   StreamPhase,
   StreamPhaseEvent,
@@ -11,10 +21,17 @@ import type {
   StreamWorkKind,
 } from "@/bindings";
 import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
+import { KalimaBar, type KalimaBarPhase } from "@/components/shared/KalimaBar";
 import i18n, { syncLanguageFromSettings } from "@/i18n";
 import { noticeDisplay } from "@/lib/notices";
 import type { ModelStateEvent } from "@/lib/types/events";
 import { getLanguageDirection } from "@/lib/utils/rtl";
+
+/**
+ * Kalima's pill, the board's direction D (Pill.dc.html): the bar from
+ * KalimaBar, the app the words go to and the writing style above it, and the
+ * words as you say them in a card when Live is on.
+ */
 
 type OverlayState =
   | "recording"
@@ -27,162 +44,246 @@ type OverlayState =
 const isNoticeState = (state: OverlayState) =>
   state === "notice" || state === "live_notice";
 
-// Number of reactive bars in the waveform (the simple, smoothed style shared by
-// every overlay form). Mic levels arrive as 16 FFT buckets; we take the first N.
-const WAVE_BARS = 9;
-
-// Only call out a model load in the Live preview once it has run this long.
-// Warm loads finish in well under this (~0.2s on Apple Silicon, ~1.5s on a
-// Windows CPU backend), so the common case never flashes a loading notice while
-// the user is speaking; cold loads can take 40s+.
+// Only call out a model load once it has run this long. Warm loads finish in
+// well under this, so the common case never flashes a loading line mid-speech;
+// cold loads can take 40s+.
 const SLOW_MODEL_LOAD_MS = 2000;
 
-// Matches the delay in `hide_recording_overlay`, so a notice can fade out.
+// Matches the delay in `hide_recording_overlay`, so the pill can fade out.
 const OVERLAY_FADE_MS = 300;
 
-// 13px padding on each side, the 16px badge and its 7px gap.
-const NOTICE_PILL_CHROME = 49;
+// The window sizes `overlay.rs` gives each form; the style menu adds to them.
+const COMPACT = { w: 320, h: 84 };
+const LIVE = { w: 400, h: 176 };
+const MENU_ROW = 30;
+const MENU_CHROME = 10 + 8; // the menu's padding and its gap to the chips
+
+/** The pill's built-in styles, named in the app's language. */
+/** The app the words go to: `frontmost::Destination` in Rust (an event payload). */
+type Destination = { name: string; icon_png: number[] | null };
+
+/** Notices whose text was left on the clipboard: they show the paste keys. */
+const COPIED_NOTICES = new Set<string>(["PasteFailed", "PasteBlockedElevated"]);
+
+const KALIMA_STYLE_IDS = [
+  "kalima_style_email",
+  "kalima_style_message",
+  "kalima_style_notes",
+];
+
+const STYLE_NAMES: Record<string, string> = {
+  default_improve_transcriptions: "overlay.style.tidy",
+  kalima_style_email: "overlay.style.email",
+  kalima_style_message: "overlay.style.message",
+  kalima_style_notes: "overlay.style.notes",
+};
+
+type Style = { id: string | null; name: string };
+
+const reduceMotion =
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const RecordingOverlay: React.FC = () => {
+  const os = useOsType();
   const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
   const [state, setState] = useState<OverlayState>("recording");
-  // `Stream::play()` returning does not mean hardware callbacks are flowing.
-  // Stay visually in an arming state until the backend processes the first
-  // actual microphone sample chunk.
+  // Stay arming until the backend has the first microphone samples.
   const [captureReady, setCaptureReady] = useState(false);
-  // Recording starts while the model loads in the background. Say so, otherwise
-  // a cold start looks like an empty Live preview that ignores speech, then a
-  // hung "Transcribing..." spinner. Once recording stops, any in-flight load is
-  // the wait, so the working label reflects it immediately; the Live notice
-  // waits for the load to be slow so fast loads don't flash it mid-speech.
   const [modelLoading, setModelLoading] = useState(false);
   const [modelLoadSlow, setModelLoadSlow] = useState(false);
   const modelLoadTimerRef = useRef<ReturnType<typeof setTimeout>>();
-  // Latched per Live session: once the loading notice has opened the panel, keep
-  // it open after the load so it doesn't collapse and reopen when text arrives.
-  const [loadNoticeShown, setLoadNoticeShown] = useState(false);
-  const [levels, setLevels] = useState<number[]>(Array(WAVE_BARS).fill(0));
   const [streamText, setStreamText] = useState<StreamTextEvent>({
     committed: "",
     tentative: "",
   });
   const [phase, setPhase] = useState<StreamPhase>("listening");
   const [workKind, setWorkKind] = useState<StreamWorkKind>("transcribing");
-  const [elapsed, setElapsed] = useState(0);
-  // Bumped on each new streaming session so the Live card remounts fresh (replays
-  // the pop-in, and never animates in from the previous panel's open size).
-  const [session, setSession] = useState(0);
-  // Overlay placement (top vs bottom of the screen). The Live panel grows downward
-  // from a top overlay (oldest line under the pill) and upward from a bottom one.
   const [position, setPosition] = useState<"top" | "bottom">("bottom");
-  // True once live text overflows the cap. A top overlay fades its top edge only
-  // while overflowing, so the resting first line stays crisp flush under the pill.
-  const [overflowing, setOverflowing] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [noticeWidth, setNoticeWidth] = useState<number>();
-  const noticeProbeRef = useRef<HTMLSpanElement>(null);
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  // The take landed: the bar folds into its handle, rests and fades.
+  const [pasted, setPasted] = useState(false);
+  const [destination, setDestination] = useState<{
+    name: string;
+    icon: string | null;
+  } | null>(null);
+  const iconUrlRef = useRef<string | null>(null);
+  const [prompts, setPrompts] = useState<LLMPrompt[]>([]);
+  const [styleId, setStyleId] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // "Keep the bar on screen": the handle stays docked between takes, and
+  // grows on hover; a click starts a hands-free take.
+  const [resting, setResting] = useState(false);
+  const [keepOnScreen, setKeepOnScreen] = useState(false);
+  const [showChips, setShowChips] = useState(true);
+  const [peek, setPeek] = useState(false);
+  const [holdKeys, setHoldKeys] = useState("");
 
-  const smoothedLevelsRef = useRef<number[]>(Array(16).fill(0));
-  // Live-text scroll-back: the text region "sticks" to the newest line while the
-  // user is at the bottom; if they scroll up to read history, auto-follow pauses
-  // until they scroll back down.
+  // Mic level, smoothed, for the bar.
+  const levelRef = useRef(0);
+  const level = useCallback(() => levelRef.current, []);
+
   const capRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef(true);
   const direction = getLanguageDirection(i18n.language);
 
   useEffect(() => {
-    const setupEventListeners = async () => {
-      const unlistenNotice = await listen<Notice>("overlay-notice", (event) => {
-        clearTimeout(fadeTimerRef.current);
-        setNotice(event.payload);
-      });
+    let disposed = false;
+    const offs: (() => void)[] = [];
+    const add = (off: () => void) => (disposed ? off() : offs.push(off));
 
-      const unlistenShow = await listen("show-overlay", async (event) => {
-        const overlayState = event.payload as OverlayState;
-        clearTimeout(fadeTimerRef.current);
-        if (!isNoticeState(overlayState)) setNotice(null);
-        // Reset synchronously before settings I/O. A fast microphone can emit
-        // recording-ready while the awaits below are in flight; resetting after
-        // them would overwrite that event and leave the overlay stuck arming.
-        if (overlayState === "recording" || overlayState === "streaming") {
-          setCaptureReady(false);
-          smoothedLevelsRef.current = Array(16).fill(0);
-          setLevels(Array(WAVE_BARS).fill(0));
-          setStreamText({ committed: "", tentative: "" });
-        }
+    (async () => {
+      add(
+        await listen<Notice>("overlay-notice", (event) => {
+          clearTimeout(fadeTimerRef.current);
+          setNotice(event.payload);
+        }),
+      );
 
-        await syncLanguageFromSettings();
-        // The Live panel flows downward from a top overlay and upward from a
-        // bottom one; read the placement so the layout can flip to match.
-        try {
-          const settings = await commands.getAppSettings();
-          if (settings.status === "ok") {
-            setPosition(
-              settings.data.overlay_position === "top" ? "top" : "bottom",
-            );
+      add(
+        await listen<Destination | null>("overlay-destination", (event) => {
+          const d = event.payload;
+          if (iconUrlRef.current) URL.revokeObjectURL(iconUrlRef.current);
+          iconUrlRef.current = d?.icon_png
+            ? URL.createObjectURL(
+                new Blob([Uint8Array.from(d.icon_png)], { type: "image/png" }),
+              )
+            : null;
+          setDestination(d ? { name: d.name, icon: iconUrlRef.current } : null);
+        }),
+      );
+
+      // The initial style for the destination app, and any in-take shortcut pick.
+      add(
+        await listen<string | null>("overlay-style", (event) => {
+          setStyleId(event.payload ?? null);
+          setMenuOpen(false);
+        }),
+      );
+
+      add(
+        await listen("show-overlay", async (event) => {
+          const overlayState = event.payload as OverlayState;
+          clearTimeout(fadeTimerRef.current);
+          if (!isNoticeState(overlayState)) setNotice(null);
+          // Reset before the settings read: a fast microphone can send
+          // recording-ready while it's in flight.
+          if (overlayState === "recording" || overlayState === "streaming") {
+            setCaptureReady(false);
+            setPasted(false);
+            setMenuOpen(false);
+            levelRef.current = 0;
+            setStreamText({ committed: "", tentative: "" });
+            pinnedRef.current = true;
           }
-        } catch {
-          // Keep the previous/default placement if settings can't be read.
-        }
-        setState(overlayState);
-        if (overlayState === "streaming") {
-          setPhase("listening");
-          setWorkKind("transcribing");
-          setElapsed(0);
-          setLoadNoticeShown(false);
-          setSession((s) => s + 1); // remount the card fresh for this session
-        }
-        setIsVisible(true);
-      });
 
-      const unlistenHide = await listen("hide-overlay", () => {
-        setIsVisible(false);
-        setCaptureReady(false);
-        // A notice keeps rendering while it fades. Dropping the transcript here
-        // stops a later notice from showing an old session's text.
-        clearTimeout(fadeTimerRef.current);
-        fadeTimerRef.current = setTimeout(() => {
+          await syncLanguageFromSettings();
+          try {
+            const settings = await commands.getAppSettings();
+            if (settings.status === "ok") {
+              const s = settings.data;
+              // Near the text: the window sits under the caret, pill on top.
+              setPosition(s.overlay_position === "bottom" ? "bottom" : "top");
+              setKeepOnScreen(s.overlay_keep_on_screen ?? false);
+              setShowChips(s.overlay_show_chips ?? true);
+              setHoldKeys(s.bindings?.transcribe?.current_binding ?? "");
+              setPrompts(s.post_process_prompts ?? []);
+            }
+          } catch {
+            // Keep the last placement and styles.
+          }
+          setState(overlayState);
+          setPeek(false);
+          if (overlayState === "streaming") {
+            setPhase("listening");
+            setWorkKind("transcribing");
+          }
+          setIsVisible(true);
+        }),
+      );
+
+      add(
+        await listen("overlay-pasted", () => {
+          setPasted(true);
+          setMenuOpen(false);
+          setCaptureReady(false);
+        }),
+      );
+
+      // Docked as the handle (kept on screen): nothing else showing.
+      add(
+        await listen("overlay-rest", async () => {
+          clearTimeout(fadeTimerRef.current);
+          try {
+            const settings = await commands.getAppSettings();
+            if (settings.status === "ok") {
+              const s = settings.data;
+              setPosition(s.overlay_position === "bottom" ? "bottom" : "top");
+              setKeepOnScreen(true);
+              setShowChips(s.overlay_show_chips ?? true);
+              setHoldKeys(s.bindings?.transcribe?.current_binding ?? "");
+            }
+          } catch {
+            // Keep the last placement.
+          }
           setNotice(null);
-          setStreamText({ committed: "", tentative: "" });
-        }, OVERLAY_FADE_MS);
-      });
+          setIsVisible(false);
+          setPasted(false);
+          setMenuOpen(false);
+          setPeek(false);
+          setResting(true);
+        }),
+      );
 
-      const unlistenReady = await listen("recording-ready", () => {
-        setElapsed(0);
-        setCaptureReady(true);
-      });
+      add(
+        await listen("hide-overlay", () => {
+          setResting(false);
+          setIsVisible(false);
+          setCaptureReady(false);
+          setMenuOpen(false);
+          // A notice keeps rendering while it fades; drop the transcript so a
+          // later notice never shows an old session's text.
+          clearTimeout(fadeTimerRef.current);
+          fadeTimerRef.current = setTimeout(() => {
+            setNotice(null);
+            setStreamText({ committed: "", tentative: "" });
+          }, OVERLAY_FADE_MS);
+        }),
+      );
 
-      const unlistenLevel = await listen<number[]>("mic-level", (event) => {
-        const newLevels = event.payload as number[];
-        // Exponential smoothing across the 16 buckets, then take the first N
-        // bars for the shared waveform.
-        const smoothed = smoothedLevelsRef.current.map((prev, i) => {
-          const target = newLevels[i] || 0;
-          return prev * 0.7 + target * 0.3;
-        });
-        smoothedLevelsRef.current = smoothed;
-        setLevels(smoothed.slice(0, WAVE_BARS));
-      });
+      add(await listen("recording-ready", () => setCaptureReady(true)));
 
-      const unlistenStream = await events.streamTextEvent.listen((event) => {
-        setStreamText(event.payload);
-      });
+      add(
+        await listen<number[]>("mic-level", (event) => {
+          // 16 buckets; the voice sits in the low ones.
+          const buckets = event.payload.slice(0, 10);
+          const avg =
+            buckets.reduce((sum, v) => sum + (v || 0), 0) /
+            Math.max(1, buckets.length);
+          const target = Math.min(1, Math.pow(avg, 0.7) * 1.6);
+          levelRef.current = levelRef.current * 0.6 + target * 0.4;
+        }),
+      );
 
-      const unlistenPhase = await events.streamPhaseEvent.listen((event) => {
-        const payload: StreamPhaseEvent = event.payload;
-        setPhase(payload.phase);
-        if (payload.kind) setWorkKind(payload.kind);
-      });
+      add(
+        await events.streamTextEvent.listen((event) =>
+          setStreamText(event.payload),
+        ),
+      );
 
-      // The backend ends every `loading_started` with exactly one of completed
-      // or failed, so only those end a load. Other events (e.g. `unloaded` from
-      // the idle watcher) aren't ordered against an in-flight load and must not
-      // clear it.
-      const unlistenModel = await listen<ModelStateEvent>(
-        "model-state-changed",
-        (event) => {
+      add(
+        await events.streamPhaseEvent.listen((event) => {
+          const payload: StreamPhaseEvent = event.payload;
+          setPhase(payload.phase);
+          if (payload.kind) setWorkKind(payload.kind);
+        }),
+      );
+
+      // Every `loading_started` ends with exactly one completed or failed.
+      add(
+        await listen<ModelStateEvent>("model-state-changed", (event) => {
           const type = event.payload.event_type;
           if (type === "loading_started") {
             clearTimeout(modelLoadTimerRef.current);
@@ -200,259 +301,257 @@ const RecordingOverlay: React.FC = () => {
             setModelLoading(false);
             setModelLoadSlow(false);
           }
-        },
+        }),
       );
+    })();
 
-      return () => {
-        unlistenNotice();
-        unlistenShow();
-        unlistenHide();
-        unlistenReady();
-        unlistenLevel();
-        unlistenStream();
-        unlistenPhase();
-        unlistenModel();
-        clearTimeout(modelLoadTimerRef.current);
-        clearTimeout(fadeTimerRef.current);
-      };
+    return () => {
+      disposed = true;
+      offs.forEach((off) => off());
+      clearTimeout(modelLoadTimerRef.current);
+      clearTimeout(fadeTimerRef.current);
+      if (iconUrlRef.current) URL.revokeObjectURL(iconUrlRef.current);
     };
-
-    setupEventListeners();
   }, []);
 
-  // Elapsed capture timer starts only once microphone samples are flowing.
-  useEffect(() => {
-    if (state !== "streaming" || !isVisible || !captureReady) return;
-    const id = setInterval(() => setElapsed((e) => e + 1), 1000);
-    return () => clearInterval(id);
-  }, [state, isVisible, captureReady]);
-
-  // Stick to the bottom as text streams in — but only while pinned, so a user who
-  // has scrolled up to read history isn't yanked back down by the next chunk.
+  // Live words stick to the newest line unless the user scrolled up.
   useLayoutEffect(() => {
     const el = capRef.current;
-    if (!el) return;
-    // Fade the top edge only once text actually overflows the cap.
-    setOverflowing(el.scrollHeight > el.clientHeight + 1);
-    if (pinnedRef.current) el.scrollTop = el.scrollHeight;
+    if (el && pinnedRef.current) el.scrollTop = el.scrollHeight;
   }, [streamText]);
 
-  // `session` re-runs this when a new Live session starts mid-load (e.g. a
-  // retry during a cold load), since the reset doesn't change the other deps.
-  useEffect(() => {
-    if (modelLoadSlow && state === "streaming") setLoadNoticeShown(true);
-  }, [modelLoadSlow, state, session]);
+  const live = state === "streaming" || state === "live_notice";
+  // The board's order: Just my words, Email, Message, Notes (⌘0–⌘3), then any
+  // other prompts. Matches `writing_style_order` in settings.rs.
+  const ordered = [
+    ...KALIMA_STYLE_IDS.flatMap((id) => prompts.filter((p) => p.id === id)),
+    ...prompts.filter((p) => !KALIMA_STYLE_IDS.includes(p.id)),
+  ];
+  const styles: Style[] = [
+    { id: null, name: t("overlay.style.justMyWords") },
+    ...ordered.map((p) => ({
+      id: p.id,
+      name: STYLE_NAMES[p.id] ? t(STYLE_NAMES[p.id]) : p.name,
+    })),
+  ];
+  const styleIndex = styles.findIndex((style) => style.id === styleId);
+  const styleName = styleId?.startsWith("kalima_")
+    ? t(`styles.names.${styleId.slice("kalima_".length)}`, {
+        defaultValue: styles[0].name,
+      })
+    : styles[0].name;
 
-  // Each fresh streaming session starts pinned to the bottom, fade cleared.
+  // The window grows for the menu and back, on the pill's edge.
   useEffect(() => {
-    pinnedRef.current = true;
-    setOverflowing(false);
-  }, [session]);
+    if (!isVisible) return;
+    const base = live ? LIVE : COMPACT;
+    const extra = menuOpen ? MENU_CHROME + styles.length * MENU_ROW : 0;
+    commands.resizeRecordingOverlay(base.w, base.h + extra);
+  }, [menuOpen, live, isVisible, styles.length]);
 
   const shownNotice = notice && isNoticeState(state) ? notice : null;
+  const docked = (resting || (pasted && keepOnScreen)) && !isVisible;
+  if (!isVisible && !shownNotice && !pasted && !docked) return null;
+
+  const pickStyle = (id: string | null) => {
+    setStyleId(id);
+    setMenuOpen(false);
+    commands.setWritingStyle(id);
+  };
+
+  const working =
+    state === "transcribing" ||
+    state === "processing" ||
+    (state === "streaming" && phase === "working");
+  const talking =
+    !pasted && !working && (state === "recording" || state === "streaming");
+  const barPhase: KalimaBarPhase =
+    pasted || !isVisible
+      ? docked && peek
+        ? "peek"
+        : "hidden"
+      : working
+        ? "work"
+        : "talk";
+  // The chips come in as you start talking and leave as the work starts.
+  const chipsOn = showChips && talking && isVisible;
+
+  const hasText =
+    streamText.committed.length > 0 || streamText.tentative.length > 0;
+  const noticeText =
+    shownNotice && live && !hasText
+      ? (noticeDisplay(shownNotice.code).explanation?.(t) ?? shownNotice.detail)
+      : null;
+  const statusLine =
+    modelLoadSlow || (working && modelLoading)
+      ? t("overlay.loadingModel")
+      : working && live && !hasText
+        ? workKind === "polishing"
+          ? t("overlay.processing")
+          : t("overlay.transcribing")
+        : null;
+  const showCard =
+    isVisible && !pasted && ((live && hasText) || !!noticeText || !!statusLine);
+
   const noticeTitle = shownNotice
     ? t(noticeDisplay(shownNotice.code).title)
     : "";
 
-  // CSS can't animate to an intrinsic width, so a notice pill gets a measured one.
-  useLayoutEffect(() => {
-    const probe = noticeProbeRef.current;
-    if (!probe) return;
-    setNoticeWidth(
-      Math.ceil(probe.getBoundingClientRect().width) + NOTICE_PILL_CHROME,
-    );
-  }, [noticeTitle, isVisible]);
-
-  if (!isVisible && !shownNotice) return null;
-
-  // Re-pin when the user is within ~a line of the bottom; unpin otherwise.
-  const handleStreamScroll = () => {
-    const el = capRef.current;
-    if (!el) return;
-    pinnedRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 16;
-  };
-
-  const fmtTime = (s: number) =>
-    `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-
-  const transcribingLabel = modelLoading
-    ? t("overlay.loadingModel")
-    : t("overlay.transcribing");
-
-  // ---- Shared building blocks (one visual language for every overlay form) ----
-  const waveform = (
-    <div className={`swave ${captureReady ? "ready" : "arming"}`}>
-      {levels.map((v, i) => (
-        <i
-          key={i}
-          style={{
-            height: `${Math.max(3, Math.min(18, 3 + Math.pow(v, 0.7) * 15))}px`,
-          }}
-        />
-      ))}
-    </div>
-  );
-
-  const cancelBtn = (
-    <button
-      className="sx"
-      aria-label={t("tray.cancel")}
-      onClick={() => commands.cancelOperation()}
-    >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path
-          d="M4 4 L12 12 M12 4 L4 12"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-      </svg>
-    </button>
-  );
-
-  // dot (left) | waveform (center) | timer + cancel (right) — same structure for
-  // pill & panel, so the Live morph is a pure width change.
-  const listeningRow = (showTimer: boolean, showCancel: boolean) => (
-    <div className="sbase">
-      <div className="sbase-l">
-        <span className={`sdot ${captureReady ? "ready" : "arming"}`} />
-      </div>
-      {waveform}
-      <div className="sbase-r">
-        {showTimer && <span className="stimer">{fmtTime(elapsed)}</span>}
-        {showCancel && cancelBtn}
-      </div>
-    </div>
-  );
-
-  // spinner (left) | label (center) | cancel (right) — same 3-zone grid as the
-  // listening row, so the label is centered.
-  const workingRow = (label: string, showCancel: boolean) => (
-    <div className="sbase">
-      <div className="sbase-l">
-        <span className="sspinner" />
-      </div>
-      <span className="swork-label">{label}</span>
-      <div className="sbase-r">{showCancel && cancelBtn}</div>
-    </div>
-  );
-
-  const noticeRow = (
-    <div className="sbase snotice">
-      <NoticeBadgeIcon className="nglyph" />
-      <span className="nlabel">{noticeTitle}</span>
-    </div>
-  );
-  const noticeProbe = shownNotice && (
-    <span ref={noticeProbeRef} className="nlabel nprobe" aria-hidden="true">
-      {noticeTitle}
-    </span>
-  );
-  const noticeClass = shownNotice ? `cnotice level-${shownNotice.level}` : "";
-  const dismissNotice = shownNotice
-    ? () => commands.dismissOverlayNotice()
-    : undefined;
-
-  // ---- Live overlay: a pill that sculpts open into a panel ----
-  const liveNotice = state === "live_notice" ? shownNotice : null;
-  if (state === "streaming" || liveNotice) {
-    const hasText =
-      streamText.committed.length > 0 || streamText.tentative.length > 0;
-    const working = !liveNotice && phase === "working";
-    // A notice keeps the transcript; with none, the panel explains the notice.
-    const noticeText =
-      liveNotice && !hasText
-        ? (noticeDisplay(liveNotice.code).explanation?.(t) ?? liveNotice.detail)
-        : null;
-    // While listening, a slow model load opens the panel with a notice where the
-    // text would be, so speech that isn't transcribing yet doesn't look ignored.
-    const loadingNotice = !liveNotice && modelLoadSlow && !working && !hasText;
-    // Keep the panel open whenever there's text — even while finalizing — so the
-    // transcript stays put under a working spinner instead of collapsing and
-    // squishing the text mid-stream. Only fall back to the small working pill
-    // when there was no text to preserve.
-    const open = liveNotice
-      ? hasText || !!noticeText
-      : hasText || loadingNotice || (loadNoticeShown && !working);
-    const collapsed = working && !hasText;
-
-    return (
-      <div dir={direction} className={`ov-stage ${position}`}>
-        {noticeProbe}
-        <div
-          key={session}
-          className={`scard ${open ? "open" : ""} ${collapsed ? "working" : ""} ${
-            isVisible ? "" : "leaving"
-          } ${noticeClass}`}
-          style={liveNotice && !open ? { width: noticeWidth } : undefined}
-          onClick={dismissNotice}
-        >
-          <div className="stext">
-            <div className="stext-clip">
-              <div
-                className={`stext-cap ${overflowing ? "overflowing" : ""}`}
-                ref={capRef}
-                onScroll={handleStreamScroll}
-              >
-                <p>
-                  {loadingNotice && (
-                    <span className="sloading">
-                      {t("overlay.loadingModel")}
-                    </span>
-                  )}
-                  {noticeText && <span className="ndetail">{noticeText}</span>}
-                  <span className="committed">
-                    {streamText.committed ? streamText.committed + " " : ""}
-                  </span>
-                  <span className="tentative">{streamText.tentative}</span>
-                  {/* Drop the blinking caret once finalizing — it's no longer
-                      capturing, and a static spinner conveys the work. */}
-                  {!working && !loadingNotice && !liveNotice && (
-                    <span className="scaret" />
-                  )}
-                </p>
-              </div>
-            </div>
-          </div>
-          {liveNotice
-            ? noticeRow
-            : working
-              ? workingRow(
-                  workKind === "polishing"
-                    ? t("overlay.processing")
-                    : transcribingLabel,
-                  true,
-                )
-              : listeningRow(open, true)}
-        </div>
-      </div>
-    );
-  }
-
-  // ---- Minimal overlay: exactly one row at a time — waveform (recording), or a
-  // spinner + label (transcribing / processing). Never both. The pill animates its
-  // width between them; the cancel button is in both rows so it stays put.
-  const working = state === "transcribing" || state === "processing";
-  const workLabel =
-    state === "processing" ? t("overlay.processing") : transcribingLabel;
-
   return (
     <div
       dir={direction}
-      className={`ov-stage ${position} ov-fade ${isVisible ? "show" : ""}`}
+      className={`kp-stage ${position} ${isVisible || pasted || docked ? "show" : ""}`}
     >
-      {noticeProbe}
-      <div
-        className={`scard compact ${working && isVisible ? "cworking" : ""} ${noticeClass}`}
-        style={shownNotice ? { width: noticeWidth } : undefined}
-        onClick={dismissNotice}
-      >
-        {shownNotice
-          ? noticeRow
-          : working
-            ? workingRow(workLabel, true)
-            : listeningRow(false, true)}
-      </div>
+      {menuOpen && (
+        <div
+          className="kp-menu"
+          role="menu"
+          aria-label={t("overlay.style.label")}
+        >
+          {styles.map((s, i) => (
+            <button
+              key={s.id ?? "none"}
+              type="button"
+              role="menuitemradio"
+              aria-checked={i === styleIndex}
+              className="kp-menu-item"
+              onClick={() => pickStyle(s.id)}
+            >
+              <span className="kp-key">{i < 4 ? "⌘" + i : ""}</span>
+              <span className="kp-menu-name">{s.name}</span>
+              <Check className="kp-check" size={13} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {showCard && (
+        <div className="kp-card">
+          <div
+            className="kp-card-text"
+            ref={capRef}
+            onScroll={() => {
+              const el = capRef.current;
+              if (!el) return;
+              pinnedRef.current =
+                el.scrollHeight - el.scrollTop - el.clientHeight <= 16;
+            }}
+          >
+            {statusLine && !hasText && (
+              <span className="kp-muted">{statusLine}</span>
+            )}
+            {noticeText && <span className="kp-muted">{noticeText}</span>}
+            {hasText && (
+              <>
+                <span>
+                  {streamText.committed}
+                  {streamText.committed && streamText.tentative ? " " : ""}
+                </span>
+                <span className="kp-muted">{streamText.tentative}</span>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {shownNotice ? (
+        <button
+          type="button"
+          className={`kp-notice level-${shownNotice.level}`}
+          onClick={() => commands.dismissOverlayNotice()}
+        >
+          <NoticeBadgeIcon className="kp-notice-glyph" />
+          <span>{noticeTitle}</span>
+          {COPIED_NOTICES.has(shownNotice.code) && (
+            <kbd className="kp-notice-key" aria-hidden="true">
+              {os === "macos" ? "⌘V" : "Ctrl+V"}
+            </kbd>
+          )}
+        </button>
+      ) : (
+        <>
+          <div className="kp-chips" data-on={chipsOn || menuOpen || undefined}>
+            {destination && (
+              <div
+                className="kp-chip kp-dest"
+                aria-label={t("overlay.destination", {
+                  app: destination.name,
+                })}
+              >
+                {destination.icon ? (
+                  <img src={destination.icon} alt="" width={16} height={16} />
+                ) : (
+                  <span className="kp-dest-plate" aria-hidden="true" />
+                )}
+                <span className="kp-dest-name">{destination.name}</span>
+              </div>
+            )}
+            <button
+              type="button"
+              className="kp-chip kp-style"
+              aria-expanded={menuOpen}
+              aria-label={t("overlay.style.label")}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {styleIndex >= 0 && styleIndex < 4 && (
+                <span className="kp-key">{"⌘" + styleIndex}</span>
+              )}
+              <span>{styles[styleIndex]?.name ?? styleName}</span>
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 10 10"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2 3.5 L5 6.5 L8 3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+          {docked ? (
+            <button
+              type="button"
+              className="kp-bar kp-handle"
+              aria-label={t("overlay.rest.label", {
+                keys: holdKeys ? formatKeyCombination(holdKeys, os) : "",
+              })}
+              title={t("overlay.rest.label", {
+                keys: holdKeys ? formatKeyCombination(holdKeys, os) : "",
+              })}
+              onMouseEnter={() => setPeek(true)}
+              onMouseLeave={() => setPeek(false)}
+              onFocus={() => setPeek(true)}
+              onBlur={() => setPeek(false)}
+              onClick={() => {
+                setPeek(false);
+                commands.toggleDictationFromBar();
+              }}
+            >
+              <KalimaBar
+                phase={barPhase}
+                level={level}
+                still={reduceMotion}
+                stay
+              />
+            </button>
+          ) : (
+            <div className={`kp-bar ${captureReady ? "" : "arming"}`}>
+              <KalimaBar
+                phase={barPhase}
+                level={level}
+                still={reduceMotion}
+                stay={keepOnScreen}
+              />
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };

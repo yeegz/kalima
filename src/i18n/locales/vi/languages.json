@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Ngôn ngữ bạn nói",
+      "detail": "Kalima chọn một mô hình cho từng ngôn ngữ.",
+      "change": "Đổi",
+      "howYouSpeak": "Cách bạn nói {{language}}",
+      "howDetail": "Phương ngữ, giọng vùng miền và cách viết.",
+      "any": "Mọi giọng",
+      "dialect": "Phương ngữ",
+      "accent": "Giọng",
+      "writeIn": "Viết bằng",
+      "standard": "Chuẩn",
+      "modernStandard": "Tiêu chuẩn hiện đại",
+      "anyRegion": "Bất kỳ",
+      "usualScript": "Thông dụng",
+      "more_one": "thêm {{count}}",
+      "more_other": "thêm {{count}}"
+    },
+    "learn": {
+      "title": "Học từ các sửa lỗi của tôi",
+      "detail": "Những từ bạn sửa sẽ được thêm vào Từ điển để lần sau nghe đúng ngay."
+    },
+    "detection": {
+      "title": "Nhận diện ngôn ngữ",
+      "automatic": "Tự động",
+      "manual": "Thủ công",
+      "automaticDetail": "Nhận diện một ngôn ngữ cho mỗi bản ghi và dùng mô hình được gán cho ngôn ngữ đó.",
+      "manualDetail": "Chọn ngôn ngữ trước khi ghi âm.",
+      "detectorTitle": "Trình nhận diện ngôn ngữ",
+      "detectorDetail": "Tải xuống để chọn mô hình cho ngôn ngữ bạn nói."
+    },
+    "dictation": {
+      "title": "Ngôn ngữ đọc chính tả"
+    },
+    "translate": {
+      "title": "Dịch sang tiếng Anh",
+      "detail": "Nói bất kỳ ngôn ngữ nào, nhận văn bản tiếng Anh."
+    },
+    "sheet": {
+      "title": "Ngôn ngữ bạn nói",
+      "close": "Đóng",
+      "search_one": "Tìm trong {{n}} ngôn ngữ",
+      "search_other": "Tìm trong {{n}} ngôn ngữ",
+      "searchAll": "Tìm trong tất cả ngôn ngữ",
+      "keyboards": "Trên bàn phím của bạn",
+      "all": "Tất cả ngôn ngữ",
+      "chosen_one": "Đã chọn {{count}}",
+      "chosen_other": "Đã chọn {{count}}",
+      "done": "Xong",
+      "noMatch": "Không có ngôn ngữ nào khớp.",
+      "more": "Hiện thêm ngôn ngữ"
+    },
+    "status": {
+      "needsDownload": "{{model}} · cần tải xuống",
+      "downloading": "{{model}} · đang tải {{pct}}%",
+      "paused": "{{model}} · đã tạm dừng {{pct}}%",
+      "omnilingual": "Omnilingual · chưa được chấm điểm trên Mac",
+      "noModel": "Chưa có mô hình",
+      "closest": "Chưa có mô hình · gần nhất: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Không thể lưu cài đặt ngôn ngữ"
+    }
+  }
+}

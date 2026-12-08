@@ -1,0 +1,285 @@
+/* You're set (Finish.tsx), the board's .finish-step, .ready-art and
+   .setup-summary (onb_css.txt). */
+@import "../kalimaUi.css";
+
+.finish-step {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+}
+.finish-step h1 {
+  margin: 0;
+}
+
+/* The mark lands; with Dock chosen it shrinks into a shelf of apps. */
+.ready-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 252px);
+  height: 78px;
+}
+.ready-dock {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(2, 37px) 43px repeat(2, 37px);
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+  height: 65px;
+  box-sizing: border-box;
+  padding: 5px 10px 11px;
+  border-radius: 17px;
+  background: linear-gradient(160deg, var(--glass), var(--sunk));
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 var(--surface),
+    inset 0 0 0 1px var(--ring),
+    0 7px 15px rgb(0 0 0 / 0.14);
+  opacity: 0;
+  transform: translate(-50%, 5px) scale(0.95);
+  transition:
+    opacity 230ms ease,
+    transform 270ms var(--ease-move);
+}
+.ready-dock-app {
+  width: 37px;
+  height: 37px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, var(--surface), var(--sunk));
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+.ready-art[data-place="dock"] .ready-dock {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.done-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 67px;
+  height: 67px;
+  border-radius: 19px;
+  background: var(--color-background-ui);
+  color: var(--color-on-ui);
+  box-shadow: var(--btn-edge), var(--raised);
+  animation: kalima-ready 590ms cubic-bezier(0.18, 0.72, 0.24, 1) backwards;
+  transition: transform 270ms var(--ease-move);
+}
+.ready-art[data-place="dock"] .done-mark {
+  transform: translateY(3px) scale(0.62);
+}
+@keyframes kalima-ready {
+  from {
+    transform: scale(0.76);
+  }
+  42% {
+    transform: scale(1.065);
+  }
+}
+
+/* The summary card. */
+.setup-summary {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 4px 0;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--raised);
+}
+.sum-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 14px;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+}
+.sum-row + .sum-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 50px 14px;
+  height: 1px;
+  background: var(--color-line);
+}
+.sum-link,
+.sum-switch {
+  cursor: pointer;
+}
+.sum-link:hover {
+  background: var(--select);
+}
+.sum-link:focus-visible,
+.sum-switch:focus-visible {
+  outline: none;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--color-logo-primary);
+}
+.sum-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--sunk);
+  color: var(--color-ink-2);
+}
+.sum-k {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.sum-sub {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  color: var(--color-ink-2);
+}
+.sum-v {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+.sum-more {
+  font-weight: 500;
+  color: var(--color-ink-3);
+}
+.sum-ok {
+  display: grid;
+  color: var(--color-text);
+}
+.sum-go {
+  display: grid;
+  color: var(--color-ink-3);
+}
+[dir="rtl"] .sum-go {
+  transform: scaleX(-1);
+}
+
+/* Menu bar | Dock, with a sliding highlight. */
+.sum-seg {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 170px;
+  box-sizing: border-box;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--sunk);
+  isolation: isolate;
+}
+.sum-seg .text-action {
+  z-index: 1;
+  min-height: 30px;
+  font-size: 12px;
+}
+.sum-seg .text-action[aria-pressed="true"],
+.sum-seg .text-action:hover {
+  background: transparent;
+}
+.sum-seg-thumb {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  width: calc(50% - 3px);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--raised);
+  transition: translate 250ms var(--ease-move);
+}
+.sum-seg[data-place="dock"] .sum-seg-thumb {
+  translate: 100% 0;
+}
+[dir="rtl"] .sum-seg[data-place="dock"] .sum-seg-thumb {
+  translate: -100% 0;
+}
+
+/* The board's switch (.sw). */
+.sw {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--sunk);
+  box-shadow: inset 0 0 0 1px var(--ring);
+  transition: background-color 120ms ease-out;
+}
+.sw span {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: translate 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+[aria-checked="true"] > .sw {
+  background: var(--color-background-ui);
+}
+[aria-checked="true"] > .sw span {
+  background: var(--color-background);
+  translate: 16px 0;
+}
+[dir="rtl"] [aria-checked="true"] > .sw span {
+  translate: -16px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done-mark {
+    animation: none;
+  }
+  .ready-dock,
+  .done-mark,
+  .sum-seg-thumb,
+  .sw,
+  .sw span {
+    transition: none;
+  }
+}
+
+/* The board's .key chip: one small key, not physical keycaps. */
+.sum-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 0.5px var(--ring),
+    0 1.5px 0 var(--ring);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}

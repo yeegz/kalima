@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Bahasa yang Anda ucapkan",
+      "detail": "Kalima memilih satu model untuk masing-masing.",
+      "change": "Ubah",
+      "howYouSpeak": "Cara Anda berbicara {{language}}",
+      "howDetail": "Dialek, aksen, dan cara penulisannya.",
+      "any": "Aksen apa saja",
+      "dialect": "Dialek",
+      "accent": "Aksen",
+      "writeIn": "Tulis dalam",
+      "standard": "Standar",
+      "modernStandard": "Standar Modern",
+      "anyRegion": "Mana saja",
+      "usualScript": "Biasa",
+      "more_one": "{{count}} lagi",
+      "more_other": "{{count}} lagi"
+    },
+    "learn": {
+      "title": "Belajar dari perbaikan saya",
+      "detail": "Kata yang Anda perbaiki masuk ke Kamus dan didengar dengan benar lain kali."
+    },
+    "detection": {
+      "title": "Deteksi bahasa",
+      "automatic": "Otomatis",
+      "manual": "Manual",
+      "automaticDetail": "Deteksi satu bahasa per rekaman dan gunakan model yang ditetapkan.",
+      "manualDetail": "Pilih bahasa sebelum merekam.",
+      "detectorTitle": "Pendeteksi bahasa",
+      "detectorDetail": "Unduh untuk memilih model bagi bahasa yang Anda ucapkan."
+    },
+    "dictation": {
+      "title": "Bahasa dikte"
+    },
+    "translate": {
+      "title": "Terjemahkan ke Inggris",
+      "detail": "Ucapkan bahasa apa saja, dapatkan teks bahasa Inggris."
+    },
+    "sheet": {
+      "title": "Bahasa yang Anda ucapkan",
+      "close": "Tutup",
+      "search_one": "Cari {{n}} bahasa",
+      "search_other": "Cari {{n}} bahasa",
+      "searchAll": "Cari semua bahasa",
+      "keyboards": "Di papan ketik Anda",
+      "all": "Semua bahasa",
+      "chosen_one": "{{count}} dipilih",
+      "chosen_other": "{{count}} dipilih",
+      "done": "Selesai",
+      "noMatch": "Tidak ada bahasa yang cocok.",
+      "more": "Tampilkan lebih banyak bahasa"
+    },
+    "status": {
+      "needsDownload": "{{model}} · perlu diunduh",
+      "downloading": "{{model}} · mengunduh {{pct}}%",
+      "paused": "{{model}} · dijeda {{pct}}%",
+      "omnilingual": "Omnilingual · belum dinilai di Mac",
+      "noModel": "Belum ada model",
+      "closest": "Belum ada model · terdekat: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Tidak dapat menyimpan pengaturan bahasa"
+    }
+  }
+}

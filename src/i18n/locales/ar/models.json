@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "اختيار Kalima لـ{{languages}}",
+    "yourLanguages": "لغاتك",
+    "howGraded": "كيف تُحسب الدرجات",
+    "compare": "قارن",
+    "list": "قائمة",
+    "close": "إغلاق",
+    "gradeNote": "ممتاز: أقل من 5 كلمات خاطئة من 100. جيد جداً: أقل من 10. جيد: أقل من 20. مقبول: أقل من 30. ضعيف: ‏30 أو أكثر. على تسجيلات اختبار FLEURS من Google.",
+    "state": {
+      "inUse": "قيد الاستخدام",
+      "onMac": "على هذا الجهاز",
+      "paused": "متوقف · {{pct}}%",
+      "downloading": "يُنزّل {{pct}}%",
+      "needsDownload": "يحتاج تنزيلاً · {{size}}"
+    },
+    "filters": {
+      "all": "الكل",
+      "mac": "على الجهاز",
+      "fast": "الأسرع",
+      "acc": "الأدق",
+      "emptyAll": "لا نماذج بعد.",
+      "emptyMac": "لا نماذج على هذا الجهاز بعد.",
+      "emptyFast": "لم يُقس نموذج بهذه السرعة بعد.",
+      "emptyAcc": "لا يغطي أي نموذج كل لغاتك بعد."
+    },
+    "compareTable": {
+      "model": "النموذج",
+      "accuracy": "الدقة",
+      "speed": "السرعة",
+      "size": "الحجم",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} ث",
+      "noValue": "—",
+      "download": "نزّل",
+      "downloadName": "نزّل {{name}}",
+      "status": "الحالة"
+    },
+    "rating": {
+      "excellent": "ممتاز",
+      "veryGood": "جيد جداً",
+      "good": "جيد",
+      "fair": "مقبول",
+      "poor": "ضعيف",
+      "notCovered": "غير مدعومة",
+      "notTested": "غير مُختبَر"
+    },
+    "detail": {
+      "useLine": "قيد الاستخدام لـ{{languages}}",
+      "chosenReady": "مختار لـ{{languages}} · جاهز عند انتهاء التنزيل",
+      "chosenDownload": "مختار لـ{{languages}} · نزّله للبدء",
+      "pctText": "يُنزّل · {{pct}}% من {{size}}",
+      "pausedText": "متوقف · {{pct}}% من {{size}}",
+      "pause": "إيقاف مؤقت",
+      "resume": "استئناف",
+      "download": "نزّل · {{size}}",
+      "useAll": "استخدمه لكل لغاتي",
+      "remove": "احذف",
+      "removeAsk": "حذف {{name}} من هذا الجهاز؟ يحرّر {{size}}. يمكنك تنزيله مجدداً.",
+      "removeConfirm": "احذف",
+      "cancel": "إلغاء",
+      "yourLanguages": "لغاتك",
+      "doesNotKnow": "لا يعرف هذه اللغة",
+      "notMeasuredLanguage": "لم يُقس بهذه اللغة بعد",
+      "wrongWords": "{{n}} كلمة خاطئة من 100",
+      "wrongCharacters": "{{n}} حرف خاطئ من 100",
+      "useFor": "استخدمه لـ"
+    },
+    "routing": {
+      "title": "النماذج المعيّنة",
+      "automatic": "تلقائي",
+      "manual": "يدوي",
+      "choose": "لا شيء بعد",
+      "settings": "إعدادات اللغة"
+    },
+    "facts": {
+      "onMac": "على هذا الجهاز",
+      "speed": "السرعة",
+      "notMeasured": "لم يُقس على هذا الجهاز بعد",
+      "speedLine": "{{s}} ث لكل 10 ث من الكلام",
+      "measured": "مقيس على MacBook Pro هذا (M1 Pro)، وسيط 5 تشغيلات",
+      "size": "التنزيل",
+      "languages": "اللغات",
+      "languageCount_one": "لغة واحدة",
+      "languageCount_other": "{{count}} لغة",
+      "licence": "الترخيص",
+      "ownLicence": "ترخيص خاص"
+    },
+    "errors": {
+      "assignFailed": "تعذّر تغيير النموذج",
+      "pauseFailed": "تعذّر إيقاف التنزيل مؤقتًا",
+      "removeFailed": "تعذّر حذف النموذج"
+    },
+    "notice": {
+      "needs_one": "{{languages}} تحتاج نموذجها الصوتي",
+      "needs_other": "{{languages}} تحتاجان نموذجهما الصوتي",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "تجهيز {{languages}}",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · متوقف عند {{pct}}%",
+      "ready_one": "{{languages}} جاهزة",
+      "ready_other": "{{languages}} جاهزتان",
+      "readySub": "الإملاء باستخدام {{model}}",
+      "onMac": "{{model}} على جهازك",
+      "pickIt": "اختره في النماذج لاستخدامه",
+      "download": "نزّل"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "الإنجليزية والعربية، حتى في جملة واحدة",
+      "Qwen3-ASR-1_7B": "أدق إنجليزية، و30 لغة",
+      "Qwen3-ASR-0_6B": "الصينية والكانتونية على جهاز صغير",
+      "parakeet-unified-en-0_6b": "الإنجليزية فقط، سريع جداً، تظهر الكلمات أثناء حديثك",
+      "parakeet-ultra": "اللغات الأوروبية، بسرعة",
+      "whisper-large-v3": "100 لغة، عندما لا يغطي غيره لغتك",
+      "whisper-large-v3-turbo": "100 لغة، أسرع من Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "تظهر الكلمات أثناء حديثك، بـ32 لغة",
+      "granite-speech-5_0-470m-turboctc": "أسرع إنجليزية",
+      "Fun-ASR-MLT-Nano-2512": "اليابانية والكورية ولغات جنوب شرق آسيا",
+      "canary-1b-v2": "الهولندية ولغات أوروبية أخرى"
+    }
+  }
+}

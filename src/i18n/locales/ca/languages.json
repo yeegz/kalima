@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Idiomes que parles",
+      "detail": "El Kalima tria un model per a cadascun.",
+      "change": "Canvia",
+      "howYouSpeak": "Com parles {{language}}",
+      "howDetail": "Dialecte, accent i manera d’escriure.",
+      "any": "Qualsevol accent",
+      "dialect": "Dialecte",
+      "accent": "Accent",
+      "writeIn": "Escriu en",
+      "standard": "Estàndard",
+      "modernStandard": "Estàndard modern",
+      "anyRegion": "Qualsevol",
+      "usualScript": "Habitual",
+      "more_one": "{{count}} més",
+      "more_other": "{{count}} més"
+    },
+    "learn": {
+      "title": "Aprèn de les meves correccions",
+      "detail": "Les paraules que corregeixes van al Diccionari i s’entenen bé la propera vegada."
+    },
+    "detection": {
+      "title": "Detecció de l’idioma",
+      "automatic": "Automàtica",
+      "manual": "Manual",
+      "automaticDetail": "Detecta un idioma per gravació i fa servir el model assignat.",
+      "manualDetail": "Tria l’idioma abans de gravar.",
+      "detectorTitle": "Detector d'idioma",
+      "detectorDetail": "Baixa'l per triar el model de l'idioma que parles."
+    },
+    "dictation": {
+      "title": "Idioma del dictat"
+    },
+    "translate": {
+      "title": "Tradueix a l’anglès",
+      "detail": "Parla qualsevol idioma i obtén text en anglès."
+    },
+    "sheet": {
+      "title": "Idiomes que parles",
+      "close": "Tanca",
+      "search_one": "Cerca entre {{n}} idioma",
+      "search_other": "Cerca entre {{n}} idiomes",
+      "searchAll": "Cerca a tots els idiomes",
+      "keyboards": "Als teus teclats",
+      "all": "Tots els idiomes",
+      "chosen_one": "{{count}} triat",
+      "chosen_other": "{{count}} triats",
+      "done": "Fet",
+      "noMatch": "Cap idioma coincideix.",
+      "more": "Mostra més idiomes"
+    },
+    "status": {
+      "needsDownload": "{{model}} · cal baixar-lo",
+      "downloading": "{{model}} · baixant {{pct}} %",
+      "paused": "{{model}} · en pausa {{pct}} %",
+      "omnilingual": "Omnilingual · encara sense nota al Mac",
+      "noModel": "Encara no hi ha model",
+      "closest": "Encara no hi ha model · el més proper: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "No s’ha pogut desar la configuració d’idioma"
+    }
+  }
+}

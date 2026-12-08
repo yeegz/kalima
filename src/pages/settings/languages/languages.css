@@ -1,0 +1,296 @@
+/* Settings › Languages and the Languages sheet (main-window board, G[1] and
+   picker). Board rules live in components/shell/board.css; this file adds
+   what the board drew inline. Scoped under .kalima-app. */
+.kalima-app .lang-set-card {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 18px;
+}
+.kalima-app .lang-set-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 54px;
+  padding: 8px 0;
+  box-sizing: border-box;
+}
+.kalima-app .lang-set-card > * + .lang-set-row,
+.kalima-app .lang-set-card > * + .lang-speak {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.kalima-app .lang-set-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-grow: 1;
+  min-width: 0;
+}
+.kalima-app .lang-set-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.kalima-app .lang-set-detail {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink2);
+}
+.kalima-app .lang-set-value {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* Segmented control. */
+.kalima-app .lang-seg {
+  display: flex;
+  flex: none;
+  max-width: 60%;
+  overflow-x: auto;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--sunk);
+}
+.kalima-app .lang-seg .segbtn {
+  height: 26px;
+  padding: 0 11px;
+  white-space: nowrap;
+  color: var(--ink2);
+  transition:
+    background-color 160ms,
+    box-shadow 160ms;
+}
+.kalima-app .lang-seg .segbtn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 0 0 0.5px var(--ring);
+}
+
+/* How you speak. */
+.kalima-app .lang-select {
+  max-width: 240px;
+  border: 0;
+  font-family: inherit;
+  cursor: default;
+}
+.kalima-app .lang-select bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kalima-app .lang-select:disabled {
+  box-shadow: none;
+  background: none;
+  color: var(--ink2);
+}
+.kalima-app .lang-select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .lang-chev {
+  width: 12px;
+  height: 12px;
+  transition: transform 200ms var(--ease-out, ease-out);
+}
+.kalima-app .lang-select[aria-expanded="true"] .lang-chev {
+  transform: rotate(180deg);
+}
+.kalima-app .speak-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 10px 12px 12px;
+  border-radius: 10px;
+  background: var(--sunk);
+}
+.kalima-app .speak-label {
+  margin: 2px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink3);
+}
+.kalima-app .speak-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.kalima-app .speak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: default;
+  transition:
+    box-shadow 120ms,
+    background-color 120ms,
+    transform 90ms var(--ease-out, ease-out);
+}
+.kalima-app .speak-chip:hover {
+  box-shadow: inset 0 0 0 1px var(--ink3);
+}
+.kalima-app .speak-chip:active {
+  transform: scale(0.96);
+}
+.kalima-app .speak-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .speak-chip[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  font-weight: 600;
+}
+.kalima-app .speak-chip.more {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink2);
+}
+
+/* The sheet, fixed over the whole window. */
+.kalima-app .lang-scrim {
+  position: fixed;
+}
+.kalima-app .lang-sheet {
+  position: fixed;
+  width: min(520px, calc(100vw - 24px));
+  height: min(540px, calc(100vh - 24px));
+  margin: 0;
+  top: max(12px, calc((100vh - 540px) / 2));
+  left: max(12px, calc((100vw - 520px) / 2));
+}
+.kalima-app .lang-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 12px;
+}
+.kalima-app .lang-sheet-title {
+  font-family: Alexandria, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app .lang-sheet .iconbtn {
+  border: 0;
+  background: none;
+}
+.kalima-app .lang-sheet-search {
+  margin: 0 20px 10px;
+  height: 34px;
+}
+.kalima-app .lang-sheet-list {
+  flex-grow: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 12px 8px;
+}
+.kalima-app .lang-sheet-section {
+  display: block;
+  padding: 12px 8px 4px;
+}
+.kalima-app .lang-sheet-section:first-child {
+  padding-top: 8px;
+}
+.kalima-app .lrow {
+  color: var(--ink);
+  cursor: default;
+}
+.kalima-app .lrow .cbox {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink3);
+}
+.kalima-app .lrow .cbox svg {
+  opacity: 0;
+}
+.kalima-app .lrow[aria-pressed="true"] .cbox {
+  background: var(--ink);
+  box-shadow: none;
+}
+.kalima-app .lrow[aria-pressed="true"] .cbox svg {
+  opacity: 1;
+}
+.kalima-app .lang-sheet-names {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex-grow: 1;
+  text-align: start;
+}
+.kalima-app .lang-sheet-native {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app .lang-sheet-en,
+.kalima-app .lang-sheet-status {
+  font-size: 12px;
+  color: var(--ink2);
+}
+.kalima-app .lang-sheet-status {
+  max-width: 45%;
+  text-align: end;
+}
+.kalima-app .lang-sheet-empty {
+  margin: 0;
+  padding: 24px 8px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.kalima-app .lang-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  box-shadow: inset 0 1px 0 var(--line);
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app .lang-chev,
+  .kalima-app .speak-chip,
+  .kalima-app .lang-seg .segbtn {
+    transition: none;
+  }
+  .kalima-app .speak-chip:active {
+    transform: none;
+  }
+}
+
+.kalima-app .lang-sheet-more {
+  margin: 12px 8px 4px;
+}
+.kalima-app .lang-sheet .cbox {
+  color: var(--ground);
+}
+
+@media (max-width: 700px) {
+  .kalima-app .lang-set-row {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .kalima-app .lang-set-value,
+  .kalima-app .lang-seg {
+    max-width: 100%;
+  }
+  .kalima-app .lang-sheet .lrow {
+    flex-wrap: wrap;
+    row-gap: 3px;
+    height: auto;
+    min-height: 48px;
+  }
+}

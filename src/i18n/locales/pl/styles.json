@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Uporządkuj moje słowa",
+    "cats": {
+      "personal": "Wiadomości prywatne",
+      "work": "Wiadomości służbowe",
+      "email": "E-mail",
+      "other": "Wszystko inne"
+    },
+    "names": {
+      "personal_formal": "Formalny",
+      "personal_casual": "Swobodny",
+      "personal_very_casual": "Bardzo swobodny",
+      "work_formal": "Formalny",
+      "work_casual": "Swobodny",
+      "work_just_my_words": "Tylko moje słowa",
+      "email_formal": "Formalny",
+      "email_friendly": "Przyjazny",
+      "email_short": "Krótki",
+      "other_clean": "Czysty",
+      "other_list": "Jako lista",
+      "other_just_my_words": "Tylko moje słowa"
+    },
+    "samples": {
+      "personal_formal": "Hej, masz jutro czas na lunch? Może o 12, jeśli ci pasuje.",
+      "personal_casual": "Hej masz jutro czas na lunch? Może o 12, jeśli ci pasuje",
+      "personal_very_casual": "hej masz jutro czas na lunch? może o 12, jeśli ci pasuje",
+      "work_formal": "Cześć wszystkim, build jest gotowy do przeglądu. Czy moglibyście rzucić okiem przed 15?",
+      "work_casual": "Hej, build gotowy do przeglądu. Zerkniecie przed 15?",
+      "work_just_my_words": "hej build gotowy do przeglądu zerkniecie przed 15",
+      "email_formal": "Cześć Saro,\n\nPrzejrzałem szkic. Czy moglibyśmy przesunąć premierę na czwartek?\n\nDzięki,\nYousof",
+      "email_friendly": "Cześć Saro!\n\nZerknąłem na szkic. Przesuniemy premierę na czwartek?\n\nYousof",
+      "email_short": "Saro, przesuniemy premierę na czwartek? Y",
+      "other_clean": "Na jutro: zadzwonić do banku, zarezerwować lot do Kairu, odnowić domenę.",
+      "other_list": "Na jutro:\n- Zadzwonić do banku\n- Zarezerwować lot do Kairu\n- Odnowić domenę",
+      "other_just_my_words": "na jutro zadzwonić do banku zarezerwować lot do kairu odnowić domenę"
+    },
+    "perApp": "Dla każdej aplikacji",
+    "addApp": "Dodaj aplikację",
+    "noApps": "Brak aplikacji",
+    "chooseApp": "Wybierz aplikację…",
+    "removeApp": "Usuń",
+    "engine": "Kto porządkuje tekst",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Na tym Macu. Za darmo, bez klucza, nic nie wychodzi.",
+        "unavailable": "Włącz Apple Intelligence w Ustawieniach systemowych, aby z niego korzystać."
+      },
+      "local": {
+        "name": "Model na tym Macu",
+        "detail": "Przez Ollama lub LM Studio, pod 127.0.0.1."
+      },
+      "cloud": {
+        "name": "Dostawca w chmurze",
+        "detail": "Twój własny klucz. Najszybciej, ale tekst jest wysyłany."
+      }
+    },
+    "provider": "Dostawca",
+    "apiKey": "Twój klucz",
+    "model": "Model",
+    "cloudNote": "Twój tekst (nigdy nagranie) trafia do tego dostawcy. Każdy wpis na stronie Start pokazuje, kiedy to się stało.",
+    "localApp": "Aplikacja",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Szukam modeli…",
+    "noServer": "Otwórz {{app}} i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie",
+    "noModels": "Nie znaleziono modeli",
+    "pickModel": "Wybierz model"
+  }
+}

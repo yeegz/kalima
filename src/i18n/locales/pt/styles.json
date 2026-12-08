@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Arrumar minhas palavras",
+    "cats": {
+      "personal": "Mensagens pessoais",
+      "work": "Mensagens de trabalho",
+      "email": "E-mail",
+      "other": "Todo o resto"
+    },
+    "names": {
+      "personal_formal": "Formal",
+      "personal_casual": "Descontraído",
+      "personal_very_casual": "Bem descontraído",
+      "work_formal": "Formal",
+      "work_casual": "Descontraído",
+      "work_just_my_words": "Só minhas palavras",
+      "email_formal": "Formal",
+      "email_friendly": "Simpático",
+      "email_short": "Curto",
+      "other_clean": "Limpo",
+      "other_list": "Em lista",
+      "other_just_my_words": "Só minhas palavras"
+    },
+    "samples": {
+      "personal_formal": "Oi, você está livre para almoçar amanhã? Vamos ao meio-dia, se for bom para você.",
+      "personal_casual": "Oi você está livre para almoçar amanhã? Vamos ao meio-dia, se for bom para você",
+      "personal_very_casual": "oi você está livre para almoçar amanhã? vamos ao meio-dia, se for bom para você",
+      "work_formal": "Olá, equipe, o build está pronto para revisão. Vocês poderiam dar uma olhada antes das 15h?",
+      "work_casual": "Oi equipe, build pronto para revisão. Podem olhar antes das 15h?",
+      "work_just_my_words": "oi equipe build pronto para revisão podem olhar antes das 15h",
+      "email_formal": "Olá, Sara,\n\nLi o rascunho. Poderíamos passar o lançamento para quinta-feira?\n\nObrigado,\nYousof",
+      "email_friendly": "Oi, Sara!\n\nVi o rascunho. Dá para passar o lançamento para quinta?\n\nYousof",
+      "email_short": "Sara, passamos o lançamento para quinta? Y",
+      "other_clean": "Para amanhã: ligar para o banco, reservar o voo para o Cairo, renovar o domínio.",
+      "other_list": "Para amanhã:\n- Ligar para o banco\n- Reservar o voo para o Cairo\n- Renovar o domínio",
+      "other_just_my_words": "para amanhã ligar para o banco reservar o voo para o cairo renovar o domínio"
+    },
+    "perApp": "Para cada app",
+    "addApp": "Adicionar um app",
+    "noApps": "Nenhum app ainda",
+    "chooseApp": "Escolher um app…",
+    "removeApp": "Remover",
+    "engine": "Quem arruma o texto",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Neste Mac. Grátis, sem chave, nada sai.",
+        "unavailable": "Ative a Apple Intelligence nos Ajustes do Sistema para usá-la."
+      },
+      "local": {
+        "name": "Um modelo neste Mac",
+        "detail": "Pelo Ollama ou LM Studio, em 127.0.0.1."
+      },
+      "cloud": {
+        "name": "Um provedor na nuvem",
+        "detail": "Sua própria chave. O mais rápido, mas seu texto é enviado."
+      }
+    },
+    "provider": "Provedor",
+    "apiKey": "Sua chave",
+    "model": "Modelo",
+    "cloudNote": "Seu texto (nunca o áudio) é enviado a este provedor. Cada item no Início mostra quando isso aconteceu.",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Procurando modelos…",
+    "noServer": "Abra o {{app}} e tente de novo.",
+    "retry": "Tentar de novo",
+    "noModels": "Nenhum modelo encontrado",
+    "pickModel": "Escolha um modelo"
+  }
+}

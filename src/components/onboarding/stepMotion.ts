@@ -10,13 +10,9 @@ export const noteStepChange = (from: number, to: number) => {
   lastMove = { forward: to > from, from, at: performance.now() };
 };
 
-/**
- * The step change a mounting screen should play, if any. None while the
- * Demo ↔ Try it view transition (html[data-sflow]) is already moving it.
- */
+/** The step change a mounting screen should play, if any. */
 export const recentStepChange = () => {
   const m = lastMove;
   if (!m || performance.now() - m.at > MOVE_WINDOW_MS) return null;
-  if (document.documentElement.dataset.sflow !== undefined) return null;
   return m;
 };

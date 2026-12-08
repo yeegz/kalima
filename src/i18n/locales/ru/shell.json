@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Разделы",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Настройки",
+    "settingsSearch": "Поиск в настройках",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Главная",
+      "styles": "Стили",
+      "dictionary": "Словарь",
+      "models": "Модели"
+    },
+    "groups": {
+      "shortcuts": "Сочетания клавиш",
+      "languages": "Языки",
+      "microphone": "Микрофон",
+      "bar": "Панель",
+      "sound": "Звук",
+      "pasting": "Вставка",
+      "privacy": "Конфиденциальность",
+      "app": "Приложение",
+      "advanced": "Дополнительно",
+      "about": "О программе",
+      "debug": "Отладка"
+    },
+    "download": {
+      "downloading": "Загрузка · {{pct}} %",
+      "paused": "Пауза · {{pct}} %",
+      "more": " · +{{count}}",
+      "done": "На вашем Mac",
+      "doneAria": "{{name}} на вашем Mac",
+      "pause": "Приостановить {{name}}",
+      "resume": "Продолжить {{name}}"
+    }
+  }
+}

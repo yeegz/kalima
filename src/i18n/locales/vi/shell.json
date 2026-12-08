@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Mục",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Cài đặt",
+    "settingsSearch": "Tìm trong cài đặt",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Trang chủ",
+      "styles": "Kiểu",
+      "dictionary": "Từ điển",
+      "models": "Mô hình"
+    },
+    "groups": {
+      "shortcuts": "Phím tắt",
+      "languages": "Ngôn ngữ",
+      "microphone": "Micrô",
+      "bar": "Thanh",
+      "sound": "Âm thanh",
+      "pasting": "Dán",
+      "privacy": "Quyền riêng tư",
+      "app": "Ứng dụng",
+      "advanced": "Nâng cao",
+      "about": "Giới thiệu",
+      "debug": "Gỡ lỗi"
+    },
+    "download": {
+      "downloading": "Đang tải · {{pct}}%",
+      "paused": "Đã tạm dừng · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "Trên máy Mac",
+      "doneAria": "{{name}} đã có trên máy Mac",
+      "pause": "Tạm dừng {{name}}",
+      "resume": "Tiếp tục {{name}}"
+    }
+  }
+}

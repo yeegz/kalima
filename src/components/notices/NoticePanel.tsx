@@ -19,7 +19,6 @@ interface NoticeRowProps {
 }
 
 const NoticeRow: React.FC<NoticeRowProps> = ({
-  level,
   title,
   explanation,
   detail,
@@ -27,11 +26,11 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
   onDismiss,
 }) => {
   const { t } = useTranslation();
-  const color = level === "error" ? "text-error" : "text-warning";
-
+  // Status in words (the title), not traffic-light colours: the glyph stays
+  // muted at every level.
   return (
     <div className="flex items-start gap-2.5 px-3 py-2.5">
-      <NoticeBadgeIcon className={`mt-[3px] h-3.5 w-3.5 shrink-0 ${color}`} />
+      <NoticeBadgeIcon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-ink-3" />
       <div className="min-w-0 flex-1 select-text break-words">
         <p className="text-sm font-medium text-text">{title}</p>
         {explanation && <p className="mt-0.5">{explanation}</p>}

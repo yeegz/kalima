@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "वे भाषाएँ जो आप बोलते हैं",
+      "detail": "Kalima हर भाषा के लिए एक मॉडल चुनता है।",
+      "change": "बदलें",
+      "howYouSpeak": "आप {{language}} कैसे बोलते हैं",
+      "howDetail": "बोली, उच्चारण और लिखने का तरीका।",
+      "any": "कोई भी उच्चारण",
+      "dialect": "बोली",
+      "accent": "उच्चारण",
+      "writeIn": "इसमें लिखें",
+      "standard": "मानक",
+      "modernStandard": "आधुनिक मानक",
+      "anyRegion": "कोई भी",
+      "usualScript": "सामान्य",
+      "more_one": "{{count}} और",
+      "more_other": "{{count}} और"
+    },
+    "learn": {
+      "title": "मेरे सुधारों से सीखें",
+      "detail": "जो शब्द आप सुधारते हैं वे शब्दकोश में जाते हैं और अगली बार सही सुने जाते हैं।"
+    },
+    "detection": {
+      "title": "भाषा पहचान",
+      "automatic": "स्वचालित",
+      "manual": "मैनुअल",
+      "automaticDetail": "हर रिकॉर्डिंग में एक भाषा पहचानें और उसका नियत मॉडल उपयोग करें।",
+      "manualDetail": "रिकॉर्ड करने से पहले भाषा चुनें।",
+      "detectorTitle": "भाषा पहचानकर्ता",
+      "detectorDetail": "आप जो भाषा बोलते हैं उसके लिए मॉडल चुनने हेतु इसे डाउनलोड करें।"
+    },
+    "dictation": {
+      "title": "डिक्टेशन भाषा"
+    },
+    "translate": {
+      "title": "अंग्रेज़ी में अनुवाद करें",
+      "detail": "कोई भी भाषा बोलें, अंग्रेज़ी में टेक्स्ट पाएँ।"
+    },
+    "sheet": {
+      "title": "वे भाषाएँ जो आप बोलते हैं",
+      "close": "बंद करें",
+      "search_one": "{{n}} भाषा खोजें",
+      "search_other": "{{n}} भाषाएँ खोजें",
+      "searchAll": "सभी भाषाएँ खोजें",
+      "keyboards": "आपके कीबोर्ड पर",
+      "all": "सभी भाषाएँ",
+      "chosen_one": "{{count}} चुनी गई",
+      "chosen_other": "{{count}} चुनी गईं",
+      "done": "हो गया",
+      "noMatch": "कोई भाषा मेल नहीं खाती।",
+      "more": "और भाषाएँ दिखाएँ"
+    },
+    "status": {
+      "needsDownload": "{{model}} · डाउनलोड आवश्यक",
+      "downloading": "{{model}} · डाउनलोड {{pct}}%",
+      "paused": "{{model}} · रुका {{pct}}%",
+      "omnilingual": "Omnilingual · अभी Mac पर ग्रेड नहीं किया गया",
+      "noModel": "अभी कोई मॉडल नहीं",
+      "closest": "अभी कोई मॉडल नहीं · निकटतम: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "भाषा सेटिंग सहेजी नहीं जा सकी"
+    }
+  }
+}

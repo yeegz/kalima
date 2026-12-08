@@ -1,11 +1,9 @@
 {
   "tray": {
-    "settings": "Settings...",
-    "checkUpdates": "Check for Updates...",
-    "copyLastTranscript": "Copy Last Transcript",
-    "unloadModel": "Unload Model",
-    "model": "Model",
-    "quit": "Quit",
+    "settings": "Settings…",
+    "checkUpdates": "Check for updates…",
+    "pasteLast": "Paste the last dictation",
+    "quit": "Quit Kalima",
     "cancel": "Cancel",
     "secureInputWarning": "⚠ Shortcuts blocked by Secure Input",
     "language": "Language",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Microphone",
-        "why": "So Kalima can hear you. Audio is turned into text on this computer and never uploaded."
+        "why": "So Kalima can hear you. Audio is turned into text on this computer and never uploaded.",
+        "boardWhy": "Hear your voice while you dictate."
       },
       "accessibility": {
         "name": "Accessibility",
-        "why": "So your shortcut works in every app, and Kalima can type the text where your cursor is."
+        "why": "So your shortcut works in every app, and Kalima can type the text where your cursor is.",
+        "boardName": "Control other apps",
+        "boardWhy": "Use your shortcut and type at the cursor."
       },
       "errors": {
         "checkFailed": "Failed to check permissions. Please try again.",
@@ -85,12 +86,16 @@
       "hintBoth": "Allow both to continue",
       "hintMicrophone": "Allow the microphone to continue",
       "welcomeBack": "Welcome back. Picking up where you left off.",
-      "relaunch": "Shortcut not responding after this? <relaunch>Relaunch Kalima</relaunch> and you'll land right back here."
+      "relaunch": "Shortcut not responding after this? <relaunch>Relaunch Kalima</relaunch> and you'll land right back here.",
+      "boardTitle": "Let Kalima listen and type",
+      "listLabel": "Permission requests",
+      "clickAllowMac": "Click Allow in the box macOS shows."
     },
     "shell": {
       "back": "Back",
       "continue": "Continue",
-      "progress": "Step {{step}} of {{count}}"
+      "progress": "Step {{step}} of {{count}}",
+      "progressLabel": "Setup progress"
     },
     "welcome": {
       "title": "Speak instead of typing, in any app",
@@ -110,7 +115,19 @@
         "pickOne": "Pick at least one language",
         "weak_one": "{{languages}}: no model hears it well yet",
         "weak_other": "{{languages}}: no model hears these well yet"
-      }
+      },
+      "boardTitle": "Talk. Kalima writes.",
+      "previewLabel": "Dictation preview",
+      "summaryLabel": "Dictation languages and speech model",
+      "mainLang": "Main: {{name}}",
+      "noneYet": "None yet",
+      "moreCount": "+{{count}} more",
+      "edit": "Edit",
+      "change": "Change",
+      "downloadSize": "Download {{size}}",
+      "downloadHint": "You can keep setting up while it downloads.",
+      "pickOneHint": "Pick at least one language",
+      "untestedNote": "No published test for {{langs}} with this model."
     },
     "download": {
       "checking": "Checking the download…",
@@ -126,7 +143,14 @@
       "retryDownload": "Retry download",
       "cardProgress": "Downloading {{percent}}%, {{done}} of {{total}}",
       "timeLeft": "{{time}} left",
-      "speedLeft": "{{speed}}, {{time}} left"
+      "speedLeft": "{{speed}}, {{time}} left",
+      "footerEta": "{{name}} · {{percent}}% · {{time}} left",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} paused at {{percent}}%",
+      "installing": "Installing {{name}}…",
+      "pause": "Pause",
+      "resume": "Resume",
+      "retry": "Retry"
     },
     "model": {
       "title": "Choose a speech model",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Not working? <guide>Linux setup guide</guide>",
       "done": "Not working in other apps? <guide>Linux setup guide</guide>"
+    },
+    "practice": {
+      "title": "Try it",
+      "message": "New message",
+      "changeMic": "Change mic",
+      "micDone": "Done",
+      "holdToTalk": "Hold to talk",
+      "release": "Release to insert",
+      "holdAgain": "Hold to try again",
+      "micHelp": "Microphone help",
+      "micHintMac": "If the bar stays still, choose another microphone or check System Settings › Sound › Input.",
+      "micHintOther": "If the bar stays still, choose another microphone or check your system’s sound input settings.",
+      "writing": "Writing…",
+      "inserted": "Inserted.",
+      "wrote": "What Kalima wrote",
+      "said": "What you said",
+      "compare": "Compare dictation",
+      "mailPreview": "Mail preview",
+      "listening": "Listening. Release to insert the text.",
+      "tooShort": "Hold a little longer before releasing.",
+      "practiceLanguage": "Practice language",
+      "micHintAirPods": "AirPods can take a moment to connect. Try the built-in microphone if the bar stays still."
+    },
+    "finish": {
+      "title": "You’re set.",
+      "toTalk": "To talk",
+      "hold": "Hold <keys/>",
+      "openFrom": "Open Kalima from",
+      "menuBar": "Menu bar",
+      "dock": "Dock",
+      "menuHint": "Its icon sits in the menu bar.",
+      "dockHint": "Its icon sits in the Dock.",
+      "startUsing": "Start using Kalima",
+      "keepBar": "Keep the bar on screen",
+      "keepBarOn": "It stays as a small line you can click.",
+      "keepBarOff": "Off: it hides 2 s after you talk."
+    },
+    "sheets": {
+      "done": "Done",
+      "languages": {
+        "title": "Languages",
+        "searchPlaceholder": "Add a language",
+        "matching": "Matching languages",
+        "noMatch": "No languages match.",
+        "add": "Add",
+        "yours": "Your languages",
+        "empty": "Search above to add a language.",
+        "main": "Main",
+        "makeMain": "Make main",
+        "makeMainAria": "Make {{name}} the main language",
+        "removeAria": "Remove {{name}}",
+        "howYouSpeak": "How you speak"
+      },
+      "model": {
+        "title": "Speech model",
+        "backToModel": "Back to speech model",
+        "searchPlaceholder": "Search models",
+        "noMatch": "No models match.",
+        "hideUntested": "Hide untested models",
+        "showUntested": "Show untested models",
+        "recommended": "Recommended",
+        "fastest": "Fastest",
+        "mostAccurate": "Most accurate",
+        "kalimaPick": "Kalima’s pick",
+        "speedVeryFast": "Very fast",
+        "speedFast": "Fast",
+        "speedModerate": "Moderate",
+        "speedSlow": "Slow",
+        "speedVerySlow": "Very slow",
+        "singleSummary": "{{quality}} for {{language}}",
+        "greatAll": "Great for all {{count}} languages",
+        "greatSome": "Great for {{great}} of {{total}} languages",
+        "moreOptions": "More options",
+        "byLanguage": "By language",
+        "detection": "Language detection",
+        "detectionAutoHint": "Kalima hears which language you speak.",
+        "detectionManualHint": "You pick the language before you talk.",
+        "automatic": "Automatic",
+        "manual": "Manual"
+      }
+    },
+    "shortcut": {
+      "title": "Your shortcuts",
+      "holdTitle": "Hold to talk",
+      "holdDesc": "Hold the key to speak. Release it to paste.",
+      "freeTitle": "Hands-free",
+      "freeDesc": "Tap to start. Tap again to stop.",
+      "change": "Change",
+      "cancel": "Cancel",
+      "captureHint": "Press the new keys. Esc cancels.",
+      "spotlightWarning": "⌘ Space opens Spotlight. Pick other keys, or turn off Spotlight’s shortcut in System Settings › Keyboard.",
+      "presetsLabel": "Hold-to-talk presets",
+      "presetFn": "Fn / Globe",
+      "presetRightCmd": "Right ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "To use fn / Globe on macOS, open System Settings › Keyboard and set “Press 🌐 key to” to “Do Nothing”."
+    },
+    "waiting": {
+      "gettingReady": "Getting dictation ready",
+      "installing": "Installing your speech model",
+      "paused": "Download paused",
+      "interrupted": "Download interrupted",
+      "chooseModel": "Choose a speech model"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Model",
           "demo": "Demo",
           "try": "Try it",
-          "done": "All set"
+          "done": "All set",
+          "shortcut": "Shortcut"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Download or select a model in Settings > Models.",
     "noModelSelectedTitle": "No Model Selected",
     "modelDownloadFailed": "Download failed",
-    "pasteFailedTitle": "Failed to Paste Text",
-    "pasteFailed": "Text could not be pasted into the active application.",
-    "pasteBlockedElevatedTitle": "Can't Paste into Admin Apps",
-    "pasteBlockedElevated": "The active application is running as administrator, so Kalima can't paste into it. You can copy the transcript from History.",
+    "pasteFailedTitle": "Couldn't paste here. It's copied.",
+    "pasteFailed": "Kalima couldn't paste into the active app. The text is on the clipboard, ready to paste.",
+    "pasteBlockedElevatedTitle": "Can't paste into admin apps. It's copied.",
+    "pasteBlockedElevated": "The active app is running as administrator, so Kalima can't paste into it. The text is on the clipboard, ready to paste.",
     "postProcessFailedTitle": "Pasted Without Post-Processing",
     "postProcessFailed": "Post Process didn't finish, so the transcript was pasted as is.",
     "filePostProcessFailedTitle": "Transcribed Without Post-Processing",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Transcribing...",
     "processing": "Processing...",
-    "loadingModel": "Loading model..."
+    "loadingModel": "Loading model...",
+    "style": {
+      "label": "Writing style",
+      "justMyWords": "Just my words",
+      "tidy": "Tidy up",
+      "email": "Email",
+      "message": "Message",
+      "notes": "Notes"
+    },
+    "destination": "Words go to {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} may be blocking 1 shortcut",

@@ -1,0 +1,7 @@
+{
+  "overlay": {
+    "rest": {
+      "label": "Houd {{keys}} ingedrukt om te dicteren"
+    }
+  }
+}

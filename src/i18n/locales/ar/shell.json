@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "الأقسام",
+    "brand": "كلمة",
+    "back": "كلمة",
+    "settings": "الإعدادات",
+    "settingsSearch": "ابحث في الإعدادات",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "الرئيسية",
+      "styles": "الأساليب",
+      "dictionary": "القاموس",
+      "models": "النماذج"
+    },
+    "groups": {
+      "shortcuts": "الاختصارات",
+      "languages": "اللغات",
+      "microphone": "الميكروفون",
+      "bar": "الشريط",
+      "sound": "الصوت",
+      "pasting": "اللصق",
+      "privacy": "الخصوصية",
+      "app": "التطبيق",
+      "advanced": "متقدم",
+      "about": "حول",
+      "debug": "التصحيح"
+    },
+    "download": {
+      "downloading": "يُنزّل · {{pct}}%",
+      "paused": "متوقف · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "على جهازك",
+      "doneAria": "{{name}} على جهازك",
+      "pause": "أوقف {{name}} مؤقتاً",
+      "resume": "تابع {{name}}"
+    }
+  }
+}

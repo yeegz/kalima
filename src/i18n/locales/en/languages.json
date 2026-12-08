@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Languages you speak",
+      "detail": "Kalima picks a model for each one.",
+      "change": "Change",
+      "howYouSpeak": "How you speak {{language}}",
+      "howDetail": "Dialect, accent and how it is written.",
+      "any": "Any accent",
+      "dialect": "Dialect",
+      "accent": "Accent",
+      "writeIn": "Write in",
+      "standard": "Standard",
+      "modernStandard": "Modern Standard",
+      "anyRegion": "Any",
+      "usualScript": "Usual",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more"
+    },
+    "learn": {
+      "title": "Learn from my fixes",
+      "detail": "Words you correct go to Dictionary and are heard right next time."
+    },
+    "detection": {
+      "title": "Language detection",
+      "automatic": "Automatic",
+      "manual": "Manual",
+      "automaticDetail": "Detect one language per recording and use its assigned model.",
+      "manualDetail": "Choose the language before recording.",
+      "detectorTitle": "Language detector",
+      "detectorDetail": "Download it to choose the model for the language you speak."
+    },
+    "dictation": {
+      "title": "Dictation language"
+    },
+    "translate": {
+      "title": "Translate to English",
+      "detail": "Speak any language, get English text."
+    },
+    "sheet": {
+      "title": "Languages you speak",
+      "close": "Close",
+      "search_one": "Search {{n}} language",
+      "search_other": "Search {{n}} languages",
+      "searchAll": "Search all languages",
+      "keyboards": "On your keyboards",
+      "all": "All languages",
+      "chosen_one": "{{count}} chosen",
+      "chosen_other": "{{count}} chosen",
+      "done": "Done",
+      "noMatch": "No languages match.",
+      "more": "Show more languages"
+    },
+    "status": {
+      "needsDownload": "{{model}} · needs download",
+      "downloading": "{{model}} · downloading {{pct}}%",
+      "paused": "{{model}} · paused {{pct}}%",
+      "omnilingual": "Omnilingual · not graded on Mac yet",
+      "noModel": "No model yet",
+      "closest": "No model yet · closest: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Couldn't save the language setting"
+    }
+  }
+}

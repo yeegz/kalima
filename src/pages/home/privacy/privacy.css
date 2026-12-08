@@ -1,0 +1,20 @@
+.kalima-app .privacy-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kalima-app .privacy-confirm-line {
+  max-width: 250px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink);
+}
+.kalima-app .privacy-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+}

@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Rapikan kata-kata saya",
+    "cats": {
+      "personal": "Pesan pribadi",
+      "work": "Pesan kerja",
+      "email": "Email",
+      "other": "Lainnya"
+    },
+    "names": {
+      "personal_formal": "Formal",
+      "personal_casual": "Santai",
+      "personal_very_casual": "Sangat santai",
+      "work_formal": "Formal",
+      "work_casual": "Santai",
+      "work_just_my_words": "Kata-kata saya saja",
+      "email_formal": "Formal",
+      "email_friendly": "Ramah",
+      "email_short": "Singkat",
+      "other_clean": "Rapi",
+      "other_list": "Sebagai daftar",
+      "other_just_my_words": "Kata-kata saya saja"
+    },
+    "samples": {
+      "personal_formal": "Hai, besok kamu bisa makan siang? Jam 12 saja kalau kamu bisa.",
+      "personal_casual": "Hai besok kamu bisa makan siang? Jam 12 saja kalau kamu bisa",
+      "personal_very_casual": "hai besok kamu bisa makan siang? jam 12 saja kalau kamu bisa",
+      "work_formal": "Halo tim, build sudah siap ditinjau. Bisakah kalian melihatnya sebelum jam 3?",
+      "work_casual": "Hai tim, build siap ditinjau. Bisa cek sebelum jam 3?",
+      "work_just_my_words": "hai tim build siap ditinjau bisa cek sebelum jam 3",
+      "email_formal": "Halo Sara,\n\nSaya sudah melihat drafnya. Bisakah peluncurannya dipindah ke Kamis?\n\nTerima kasih,\nYousof",
+      "email_friendly": "Hai Sara!\n\nSudah lihat drafnya. Peluncurannya dipindah ke Kamis, bisa?\n\nYousof",
+      "email_short": "Sara, peluncuran pindah ke Kamis? Y",
+      "other_clean": "Untuk besok: telepon bank, pesan penerbangan ke Kairo, perpanjang domain.",
+      "other_list": "Untuk besok:\n- Telepon bank\n- Pesan penerbangan ke Kairo\n- Perpanjang domain",
+      "other_just_my_words": "untuk besok telepon bank pesan penerbangan ke kairo perpanjang domain"
+    },
+    "perApp": "Untuk tiap app",
+    "addApp": "Tambah app",
+    "noApps": "Belum ada app",
+    "chooseApp": "Pilih app…",
+    "removeApp": "Hapus",
+    "engine": "Siapa yang merapikan",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Di Mac ini. Gratis, tanpa kunci, tidak ada yang keluar.",
+        "unavailable": "Nyalakan Apple Intelligence di Pengaturan Sistem untuk memakainya."
+      },
+      "local": {
+        "name": "Model di Mac ini",
+        "detail": "Lewat Ollama atau LM Studio, di 127.0.0.1."
+      },
+      "cloud": {
+        "name": "Penyedia cloud",
+        "detail": "Kunci Anda sendiri. Paling cepat, tetapi teks Anda dikirim."
+      }
+    },
+    "provider": "Penyedia",
+    "apiKey": "Kunci Anda",
+    "model": "Model",
+    "cloudNote": "Teks Anda (bukan audionya) dikirim ke penyedia ini. Setiap item di Beranda menunjukkan kapan itu terjadi.",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Mencari model…",
+    "noServer": "Buka {{app}}, lalu coba lagi.",
+    "retry": "Coba lagi",
+    "noModels": "Model tidak ditemukan",
+    "pickModel": "Pilih model"
+  }
+}

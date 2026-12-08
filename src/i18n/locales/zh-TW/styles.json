@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "整理我的話",
+    "cats": {
+      "personal": "私人訊息",
+      "work": "工作訊息",
+      "email": "郵件",
+      "other": "其他一切"
+    },
+    "names": {
+      "personal_formal": "正式",
+      "personal_casual": "隨意",
+      "personal_very_casual": "非常隨意",
+      "work_formal": "正式",
+      "work_casual": "隨意",
+      "work_just_my_words": "原話",
+      "email_formal": "正式",
+      "email_friendly": "親切",
+      "email_short": "簡短",
+      "other_clean": "整潔",
+      "other_list": "清單",
+      "other_just_my_words": "原話"
+    },
+    "samples": {
+      "personal_formal": "嘿，明天中午有空一起吃飯嗎？方便的話就 12 點。",
+      "personal_casual": "嘿明天中午有空一起吃飯嗎？方便的話就 12 點",
+      "personal_very_casual": "嘿明天中午有空一起吃飯嗎？方便的話就 12 點",
+      "work_formal": "大家好，建置已可供審查。請在 3 點前看一下，好嗎？",
+      "work_casual": "嗨，建置好了，可以審查。3 點前看一下？",
+      "work_just_my_words": "嗨 建置好了 可以審查 3 點前看一下",
+      "email_formal": "Sara 你好：\n\n我看過草稿了。我們能把發布改到週四嗎？\n\n謝謝，\nYousof",
+      "email_friendly": "Sara 你好！\n\n草稿看了。發布改到週四可以嗎？\n\nYousof",
+      "email_short": "Sara，發布改到週四？Y",
+      "other_clean": "明天：打電話給銀行，訂去開羅的航班，續約網域。",
+      "other_list": "明天：\n- 打電話給銀行\n- 訂去開羅的航班\n- 續約網域",
+      "other_just_my_words": "明天 打電話給銀行 訂去開羅的航班 續約網域"
+    },
+    "perApp": "依 App",
+    "addApp": "加入 App",
+    "noApps": "還沒有 App",
+    "chooseApp": "選擇 App…",
+    "removeApp": "移除",
+    "engine": "由誰整理",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "在這台 Mac 上。免費、免金鑰、不外傳。",
+        "unavailable": "在系統設定中開啟 Apple Intelligence 即可使用。"
+      },
+      "local": {
+        "name": "這台 Mac 上的模型",
+        "detail": "透過 Ollama 或 LM Studio，位址 127.0.0.1。"
+      },
+      "cloud": {
+        "name": "雲端服務商",
+        "detail": "使用你自己的金鑰。最快，但會傳送你的文字。"
+      }
+    },
+    "provider": "服務商",
+    "apiKey": "你的金鑰",
+    "model": "模型",
+    "cloudNote": "你的文字（絕不包括音訊）會傳送給這個服務商。首頁的每一項都會顯示傳送時間。",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "正在尋找模型…",
+    "noServer": "請開啟 {{app}}，然後再試一次。",
+    "retry": "再試一次",
+    "noModels": "找不到模型",
+    "pickModel": "選擇模型"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Konuştuğunuz diller",
+      "detail": "Kalima her biri için bir model seçer.",
+      "change": "Değiştir",
+      "howYouSpeak": "{{language}} konuşma şekliniz",
+      "howDetail": "Lehçe, aksan ve yazım biçimi.",
+      "any": "Herhangi bir aksan",
+      "dialect": "Lehçe",
+      "accent": "Aksan",
+      "writeIn": "Yazım biçimi",
+      "standard": "Standart",
+      "modernStandard": "Modern Standart",
+      "anyRegion": "Herhangi biri",
+      "usualScript": "Olağan",
+      "more_one": "{{count}} tane daha",
+      "more_other": "{{count}} tane daha"
+    },
+    "learn": {
+      "title": "Düzeltmelerimden öğren",
+      "detail": "Düzelttiğiniz sözcükler Sözlüğe eklenir ve bir sonraki seferde doğru duyulur."
+    },
+    "detection": {
+      "title": "Dil algılama",
+      "automatic": "Otomatik",
+      "manual": "Elle",
+      "automaticDetail": "Her kayıtta bir dil algıla ve atanan modelini kullan.",
+      "manualDetail": "Kayıttan önce dili seçin.",
+      "detectorTitle": "Dil algılayıcı",
+      "detectorDetail": "Konuştuğunuz dil için model seçebilmek üzere indirin."
+    },
+    "dictation": {
+      "title": "Dikte dili"
+    },
+    "translate": {
+      "title": "İngilizceye çevir",
+      "detail": "İstediğiniz dilde konuşun, İngilizce metin alın."
+    },
+    "sheet": {
+      "title": "Konuştuğunuz diller",
+      "close": "Kapat",
+      "search_one": "{{n}} dilde ara",
+      "search_other": "{{n}} dilde ara",
+      "searchAll": "Tüm dillerde ara",
+      "keyboards": "Klavyelerinizde",
+      "all": "Tüm diller",
+      "chosen_one": "{{count}} seçildi",
+      "chosen_other": "{{count}} seçildi",
+      "done": "Bitti",
+      "noMatch": "Eşleşen dil yok.",
+      "more": "Daha fazla dil göster"
+    },
+    "status": {
+      "needsDownload": "{{model}} · indirilmesi gerekiyor",
+      "downloading": "{{model}} · indiriliyor %{{pct}}",
+      "paused": "{{model}} · duraklatıldı %{{pct}}",
+      "omnilingual": "Omnilingual · henüz Mac'te derecelendirilmedi",
+      "noModel": "Henüz model yok",
+      "closest": "Henüz model yok · en yakın: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Dil ayarı kaydedilemedi"
+    }
+  }
+}

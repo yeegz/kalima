@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "Kalima 为{{languages}}推荐的模型",
+    "yourLanguages": "你的语言",
+    "howGraded": "评分标准",
+    "compare": "对比",
+    "list": "列表",
+    "close": "关闭",
+    "gradeNote": "极佳：每 100 个词错误少于 5 个。很好：少于 10 个。良好：少于 20 个。一般：少于 30 个。较差：30 个或以上。基于 Google FLEURS 测试录音评分。",
+    "state": {
+      "inUse": "使用中",
+      "onMac": "在这台 Mac 上",
+      "paused": "已暂停 · {{pct}}%",
+      "downloading": "正在下载 {{pct}}%",
+      "needsDownload": "需要下载 · {{size}}"
+    },
+    "filters": {
+      "all": "全部",
+      "mac": "在 Mac 上",
+      "fast": "最快",
+      "acc": "最准",
+      "emptyAll": "暂无模型。",
+      "emptyMac": "这台 Mac 上还没有模型。",
+      "emptyFast": "还没有测出这么快的模型。",
+      "emptyAcc": "还没有覆盖你所有语言的模型。"
+    },
+    "compareTable": {
+      "model": "模型",
+      "accuracy": "准确度",
+      "speed": "速度",
+      "size": "大小",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} 秒",
+      "noValue": "—",
+      "download": "下载",
+      "downloadName": "下载 {{name}}",
+      "status": "状态"
+    },
+    "rating": {
+      "excellent": "极佳",
+      "veryGood": "很好",
+      "good": "良好",
+      "fair": "一般",
+      "poor": "较差",
+      "notCovered": "不支持",
+      "notTested": "未测试"
+    },
+    "detail": {
+      "useLine": "正用于{{languages}}",
+      "chosenReady": "已为{{languages}}选择 · 下载完成后即可使用",
+      "chosenDownload": "已为{{languages}}选择 · 下载后即可开始",
+      "pctText": "正在下载 · {{pct}}%（共 {{size}}）",
+      "pausedText": "已暂停 · {{pct}}%（共 {{size}}）",
+      "pause": "暂停",
+      "resume": "继续",
+      "download": "下载 · {{size}}",
+      "useAll": "用于我的所有语言",
+      "remove": "移除",
+      "removeAsk": "要从这台 Mac 上移除 {{name}} 吗？这将释放 {{size}} 空间，之后你可以重新下载。",
+      "removeConfirm": "移除",
+      "cancel": "取消",
+      "yourLanguages": "你的语言",
+      "doesNotKnow": "不支持该语言",
+      "notMeasuredLanguage": "尚未在此语言上测试",
+      "wrongWords": "每 100 词错 {{n}} 词",
+      "wrongCharacters": "每 100 字错 {{n}} 字",
+      "useFor": "将其用于"
+    },
+    "routing": {
+      "title": "已分配的模型",
+      "automatic": "自动",
+      "manual": "手动",
+      "choose": "暂无",
+      "settings": "语言设置"
+    },
+    "facts": {
+      "onMac": "在这台 Mac 上",
+      "speed": "速度",
+      "notMeasured": "尚未在这台 Mac 上测量",
+      "speedLine": "10 秒语音耗时 {{s}} 秒",
+      "measured": "在此 MacBook Pro (M1 Pro) 上测量，取 5 次运行的中位数",
+      "size": "下载大小",
+      "languages": "语言",
+      "languageCount_one": "{{count}} 种语言",
+      "languageCount_other": "{{count}} 种语言",
+      "licence": "许可证",
+      "ownLicence": "独立许可证"
+    },
+    "errors": {
+      "assignFailed": "无法更换模型",
+      "pauseFailed": "无法暂停下载",
+      "removeFailed": "无法移除模型"
+    },
+    "notice": {
+      "needs_one": "{{languages}}需要下载语音模型",
+      "needs_other": "{{languages}}需要下载语音模型",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "正在准备{{languages}}",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · 已暂停在 {{pct}}%",
+      "ready_one": "{{languages}}已就绪",
+      "ready_other": "{{languages}}已就绪",
+      "readySub": "正在使用 {{model}} 听写",
+      "onMac": "{{model}} 已在你的 Mac 上",
+      "pickIt": "在“模型”中选择即可使用",
+      "download": "下载"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "英语和阿拉伯语，同一句话里混说也可以",
+      "Qwen3-ASR-1_7B": "英语准确度最高，且支持 30 种语言",
+      "Qwen3-ASR-0_6B": "适合小内存 Mac 的中文与粤语模型",
+      "parakeet-unified-en-0_6b": "仅支持英语，速度极快，边说边出字",
+      "parakeet-ultra": "欧洲语言，速度很快",
+      "whisper-large-v3": "支持 100 种语言，适合其他模型未覆盖的小语种",
+      "whisper-large-v3-turbo": "支持 100 种语言，速度比 Large v3 更快",
+      "nemotron-3_5-asr-streaming-0_6b": "边说边出字，支持 32 种语言",
+      "granite-speech-5_0-470m-turboctc": "速度最快的英语模型",
+      "Fun-ASR-MLT-Nano-2512": "日语、韩语及东南亚语言",
+      "canary-1b-v2": "荷兰语及其他欧洲语言"
+    }
+  }
+}

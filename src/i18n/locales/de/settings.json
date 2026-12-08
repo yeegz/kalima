@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Abbrechen",
+    "change": "Ändern",
+    "addShortcut": "Kurzbefehl hinzufügen",
+    "pressKeys": "Neue Tasten drücken",
+    "noResults": "Keine Treffer. Versuche weniger Wörter.",
+    "open": "Öffnen",
+    "openLogs": "Protokolle öffnen",
+    "debugNote": "Debug-Werkzeuge: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} s",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Zum Sprechen halten",
+        "detail": "Sprich, solange du hältst. Beim Loslassen wird der Text eingefügt."
+      },
+      "free": {
+        "name": "Freihändig",
+        "detail": "Einmal drücken zum Starten, nochmal zum Beenden."
+      },
+      "last": {
+        "name": "Letztes Diktat einfügen",
+        "detail": "Falls der Text an der falschen Stelle gelandet ist."
+      },
+      "swap": {
+        "name": "Zu meinen Worten wechseln",
+        "detail": "Ersetzt den bereinigten Text durch deine genauen Worte."
+      },
+      "lang": {
+        "name": "Sprache wechseln",
+        "detail": "Schaltet durch deine Diktiersprachen."
+      },
+      "tr": {
+        "name": "Ins Englische übersetzen"
+      },
+      "esc": {
+        "name": "Abbrechen",
+        "detail": "Verwirft die laufende Aufnahme."
+      },
+      "holdThreshold": {
+        "name": "Haltedauer",
+        "detail": "Ein kürzerer Tipp startet stattdessen den freihändigen Modus."
+      },
+      "mic": {
+        "name": "Mikrofon",
+        "detail": "Kalima kehrt zu diesem zurück, wenn AirPods getrennt werden."
+      },
+      "lid": {
+        "name": "Bei geschlossenem Deckel"
+      },
+      "ready": {
+        "name": "Mikrofon bereithalten",
+        "detail": "Startet schneller, aber die orange Mikrofonanzeige bleibt an."
+      },
+      "airpods": {
+        "name": "AirPods-Modus",
+        "detail": "Vermeidet beim Sprechen den Anrufmodus mit niedriger Qualität."
+      },
+      "mute": {
+        "name": "Andere Töne leiser stellen, wenn ich spreche",
+        "detail": "Musik und Videos werden still und laufen dann weiter."
+      },
+      "buffer": {
+        "name": "Am Ende etwas länger aufnehmen",
+        "detail": "Verhindert, dass dein letztes Wort abgeschnitten wird."
+      },
+      "bar": {
+        "name": "Leiste anzeigen",
+        "detail": "Die kleine Pille, die zuhört."
+      },
+      "pos": {
+        "name": "Wo sie sitzt"
+      },
+      "live": {
+        "name": "Wörter beim Sprechen anzeigen",
+        "detail": "Nur mit Modellen, die streamen können, wie Parakeet Unified."
+      },
+      "chips": {
+        "name": "App und Stil anzeigen",
+        "detail": "Zwei kleine Chips neben der Leiste."
+      },
+      "handle": {
+        "name": "Leiste auf dem Bildschirm lassen",
+        "detail": "Aus: Sie verschwindet 2 Sekunden nach dem Sprechen."
+      },
+      "sounds": {
+        "name": "Start- und Stopptöne",
+        "detail": "Damit du weißt, dass es dich gehört hat, ohne hinzusehen."
+      },
+      "sound": {
+        "name": "Ton"
+      },
+      "volume": {
+        "name": "Lautstärke"
+      },
+      "out": {
+        "name": "Wiedergabe über"
+      },
+      "paste": {
+        "name": "Wie der Text eingefügt wird",
+        "detail": "„Tippen“ funktioniert in Apps, die das Einfügen blockieren."
+      },
+      "restore": {
+        "name": "Meine Zwischenablage wiederherstellen",
+        "detail": "Was du vorher kopiert hast, bleibt kopiert."
+      },
+      "enter": {
+        "name": "Nach dem Einfügen Return drücken",
+        "detail": "Sendet die Nachricht in Chat-Apps."
+      },
+      "space": {
+        "name": "Danach ein Leerzeichen einfügen",
+        "detail": "Damit der nächste Satz nicht am vorherigen klebt."
+      },
+      "wait": {
+        "name": "Dort einfügen, wo ich angefangen habe",
+        "detail": "Wenn du die App wechselst, während Kalima arbeitet, geht der Text trotzdem in die erste."
+      },
+      "leaves": {
+        "name": "Was diesen Mac verlässt",
+        "detail": "Sprache und Bereinigung laufen beide hier. Das ändert sich nur, wenn du unter Stile einen Cloud-Anbieter wählst."
+      },
+      "keepHistory": {
+        "name": "Verlauf behalten"
+      },
+      "keepRecordings": {
+        "name": "Aufnahmen behalten",
+        "detail": "Damit ein fehlgeschlagenes Diktat erneut versucht werden kann."
+      },
+      "stats": {
+        "name": "Wörter für Start zählen",
+        "detail": "Nur Summen, gespeichert auf diesem Mac."
+      },
+      "deleteAll": {
+        "name": "Alles löschen",
+        "detail": "Verlauf, Aufnahmen und Wortzahlen."
+      },
+      "uilang": {
+        "name": "Sprache von Kalima",
+        "detail": "Menüs folgen der ersten Sprache, die du sprichst."
+      },
+      "appearance": {
+        "name": "Erscheinungsbild"
+      },
+      "textsize": {
+        "name": "Textgröße"
+      },
+      "login": {
+        "name": "Beim Anmelden starten"
+      },
+      "window": {
+        "name": "Dieses Fenster beim Start öffnen"
+      },
+      "menubar": {
+        "name": "In der Menüleiste anzeigen",
+        "detail": "Wenn aus, öffne Kalima wieder über das Dock, Programme oder Spotlight.",
+        "detailTray": "Wenn aus, beendet das Schließen des Fensters Kalima."
+      },
+      "tray": {
+        "name": "In der Systemleiste anzeigen"
+      },
+      "updates": {
+        "name": "Nach Updates suchen",
+        "detail": "Einmal am Tag. Fragt vor der Installation."
+      },
+      "accel": {
+        "name": "Beschleunigung"
+      },
+      "vad": {
+        "name": "Stille überspringen",
+        "detail": "Schneller und verhindert erfundene Wörter in Pausen."
+      },
+      "chunks": {
+        "name": "Lange Aufnahmen in Teilen",
+        "detail": "Nach 30 Sekunden beginnt Kalima schon, während du sprichst."
+      },
+      "unload": {
+        "name": "Modellspeicher freigeben",
+        "detail": "Dein Mac bekommt Speicher zurück; das nächste Diktat dauert eine Sekunde länger."
+      },
+      "exp": {
+        "name": "Experimentelle Funktionen"
+      },
+      "data": {
+        "name": "Datenordner"
+      },
+      "logs": {
+        "name": "Protokolle",
+        "detail": "Für Fehlerberichte. Es wird nichts gesendet."
+      },
+      "version": {
+        "name": "Version"
+      },
+      "updatesNow": {
+        "name": "Updates",
+        "detail": "Du hast die neueste Version."
+      },
+      "licence": {
+        "name": "Lizenz",
+        "detail": "Kostenlos und Open Source."
+      },
+      "builtOn": {
+        "name": "Aufbauend auf",
+        "detail": "Kalima ist ein Fork von Handy. Es wird nicht vom Handy-Projekt erstellt oder unterstützt."
+      },
+      "source": {
+        "name": "Quellcode"
+      },
+      "help": {
+        "name": "Hilfe",
+        "detail": "Öffnet ein Formular mit deinen macOS- und Kalima-Versionen."
+      }
+    },
+    "mic": {
+      "system": "Wie der Mac"
+    },
+    "bar": {
+      "bottom": "Unten",
+      "top": "Oben",
+      "near_text": "Nahe am Text"
+    },
+    "sound": {
+      "marimba": "Sanft",
+      "click": "Klick",
+      "pop": "Pop",
+      "custom": "Eigener",
+      "sameAsMac": "Wie der Mac"
+    },
+    "paste": {
+      "paste": "Einfügen",
+      "type": "Tippen",
+      "copy": "Nur kopieren"
+    },
+    "privacy": {
+      "nothing": "Nichts",
+      "textTo": "Text an {{provider}}",
+      "last_one": "Letzte {{formatted}}",
+      "last_other": "Letzte {{formatted}}",
+      "retention": {
+        "days_3": "3 Tage",
+        "weeks_2": "14 Tage",
+        "months_3": "3 Monate",
+        "preserve_limit": "So lange wie der Verlauf",
+        "never": "Nicht behalten"
+      },
+      "deleteAll": "Gesamten Verlauf löschen",
+      "confirmLine_one": "{{formatted}} Diktat und seine Aufnahme löschen? Das lässt sich nicht rückgängig machen.",
+      "confirmLine_other": "{{formatted}} Diktate und ihre Aufnahmen löschen? Das lässt sich nicht rückgängig machen.",
+      "confirm": "Alles löschen"
+    },
+    "app": {
+      "main": "Hauptsprache",
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "size": {
+        "default": "Standard",
+        "large": "Groß",
+        "larger": "Größer"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Automatisch (Metal)",
+      "autoVulkan": "Automatisch (Vulkan)",
+      "cpu": "Nur Prozessor",
+      "unloadOptions": {
+        "never": "Nie",
+        "immediately": "Direkt nach jedem Diktat",
+        "min2": "Nach 2 Minuten",
+        "min5": "Nach 5 Minuten",
+        "min10": "Nach 10 Minuten",
+        "min15": "Nach 15 Minuten",
+        "hour1": "Nach einer Stunde",
+        "sec15": "Nach 15 Sekunden"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Jetzt prüfen",
+      "available": "Kalima {{version}} ist bereit zur Installation.",
+      "checkFailed": "Updates konnten nicht geprüft werden. Versuche es später erneut.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Quellcode ansehen",
+      "report": "Problem melden"
+    }
+  }
+}

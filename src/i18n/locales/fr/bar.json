@@ -1,0 +1,7 @@
+{
+  "overlay": {
+    "rest": {
+      "label": "Maintenez {{keys}} pour dicter"
+    }
+  }
+}

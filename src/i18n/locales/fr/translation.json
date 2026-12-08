@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Paramètres...",
     "checkUpdates": "Rechercher des mises à jour...",
-    "copyLastTranscript": "Copier la dernière transcription",
-    "unloadModel": "Décharger le modèle",
-    "model": "Modèle",
+    "pasteLast": "Coller la dernière dictée",
     "quit": "Quitter",
     "cancel": "Annuler",
     "secureInputWarning": "⚠ Raccourcis bloqués par Secure Input",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Microphone",
-        "why": "Pour que Kalima puisse vous entendre. L'audio est converti en texte sur cet ordinateur et n'est jamais envoyé ailleurs."
+        "why": "Pour que Kalima puisse vous entendre. L'audio est converti en texte sur cet ordinateur et n'est jamais envoyé ailleurs.",
+        "boardWhy": "Entendre votre voix pendant la dictée."
       },
       "accessibility": {
         "name": "Accessibilité",
-        "why": "Pour que votre raccourci fonctionne dans toutes les apps et que Kalima puisse saisir le texte là où se trouve votre curseur."
+        "why": "Pour que votre raccourci fonctionne dans toutes les apps et que Kalima puisse saisir le texte là où se trouve votre curseur.",
+        "boardName": "Contrôler les autres apps",
+        "boardWhy": "Utiliser votre raccourci et écrire au curseur."
       },
       "errors": {
         "checkFailed": "Échec de la vérification des autorisations. Veuillez réessayer.",
@@ -85,12 +86,16 @@
       "hintBoth": "Autorisez les deux pour continuer",
       "hintMicrophone": "Autorisez le microphone pour continuer",
       "welcomeBack": "Content de vous revoir. On reprend là où vous en étiez.",
-      "relaunch": "Le raccourci ne répond pas après ça ? <relaunch>Relancez Kalima</relaunch> et vous reviendrez directement ici."
+      "relaunch": "Le raccourci ne répond pas après ça ? <relaunch>Relancez Kalima</relaunch> et vous reviendrez directement ici.",
+      "boardTitle": "Laissez Kalima écouter et écrire",
+      "listLabel": "Demandes d’autorisation",
+      "clickAllowMac": "Cliquez sur Autoriser dans la fenêtre de macOS."
     },
     "shell": {
       "back": "Retour",
       "continue": "Continuer",
-      "progress": "Étape {{step}} sur {{count}}"
+      "progress": "Étape {{step}} sur {{count}}",
+      "progressLabel": "Progression"
     },
     "welcome": {
       "title": "Parlez au lieu de taper, dans n'importe quelle app",
@@ -110,7 +115,19 @@
         "pickOne": "Choisissez au moins une langue",
         "weak_one": "{{languages}} : aucun modèle ne la comprend bien pour l'instant",
         "weak_other": "{{languages}} : aucun modèle ne les comprend bien pour l'instant"
-      }
+      },
+      "boardTitle": "Parlez. Kalima écrit.",
+      "previewLabel": "Aperçu de la dictée",
+      "summaryLabel": "Langues de dictée et modèle vocal",
+      "mainLang": "Principale : {{name}}",
+      "noneYet": "Aucune pour l’instant",
+      "moreCount": "+{{count}} autres",
+      "edit": "Modifier",
+      "change": "Modifier",
+      "downloadSize": "Télécharger {{size}}",
+      "downloadHint": "Vous pouvez continuer pendant le téléchargement.",
+      "pickOneHint": "Choisissez au moins une langue",
+      "untestedNote": "Aucun test publié pour {{langs}} avec ce modèle."
     },
     "download": {
       "checking": "Vérification du téléchargement…",
@@ -126,7 +143,14 @@
       "retryDownload": "Réessayer le téléchargement",
       "cardProgress": "Téléchargement {{percent}} %, {{done}} sur {{total}}",
       "timeLeft": "{{time}} restantes",
-      "speedLeft": "{{speed}}, {{time}} restantes"
+      "speedLeft": "{{speed}}, {{time}} restantes",
+      "footerEta": "{{name}} · {{percent}} % · encore {{time}}",
+      "footerPct": "{{name}} · {{percent}} %",
+      "pausedAt": "{{name}} en pause à {{percent}} %",
+      "installing": "Installation de {{name}}…",
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "retry": "Réessayer"
     },
     "model": {
       "title": "Choisissez un modèle vocal",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Ça ne marche pas ? <guide>Guide de configuration Linux</guide>",
       "done": "Ça ne marche pas dans les autres apps ? <guide>Guide de configuration Linux</guide>"
+    },
+    "practice": {
+      "title": "Essayez",
+      "message": "Nouveau message",
+      "changeMic": "Changer de micro",
+      "micDone": "OK",
+      "holdToTalk": "Maintenez pour parler",
+      "release": "Relâchez pour insérer",
+      "holdAgain": "Maintenez pour réessayer",
+      "micHelp": "Aide pour le micro",
+      "micHintMac": "Si la barre reste immobile, choisissez un autre micro ou vérifiez Réglages Système › Son › Entrée.",
+      "micHintOther": "Si la barre reste immobile, choisissez un autre micro ou vérifiez les réglages d’entrée audio du système.",
+      "writing": "Écriture…",
+      "inserted": "Inséré.",
+      "wrote": "Ce que Kalima a écrit",
+      "said": "Ce que vous avez dit",
+      "compare": "Comparer la dictée",
+      "mailPreview": "Aperçu de Mail",
+      "listening": "À l’écoute. Relâchez pour insérer le texte.",
+      "tooShort": "Maintenez un peu plus longtemps avant de relâcher.",
+      "practiceLanguage": "Langue d’essai",
+      "micHintAirPods": "Les AirPods peuvent mettre un instant à se connecter. Essayez le micro intégré si la barre ne bouge pas."
+    },
+    "finish": {
+      "title": "C’est prêt.",
+      "toTalk": "Pour parler",
+      "hold": "Maintenez <keys/>",
+      "openFrom": "Ouvrir Kalima depuis",
+      "menuBar": "La barre des menus",
+      "dock": "Le Dock",
+      "menuHint": "Son icône est dans la barre des menus.",
+      "dockHint": "Son icône est dans le Dock.",
+      "startUsing": "Commencer avec Kalima",
+      "keepBar": "Garder la barre à l’écran",
+      "keepBarOn": "Elle reste sous forme d’une petite ligne cliquable.",
+      "keepBarOff": "Désactivé : elle disparaît 2 s après votre dictée."
+    },
+    "sheets": {
+      "done": "OK",
+      "languages": {
+        "title": "Langues",
+        "searchPlaceholder": "Ajouter une langue",
+        "matching": "Langues correspondantes",
+        "noMatch": "Aucune langue ne correspond.",
+        "add": "Ajouter",
+        "yours": "Vos langues",
+        "empty": "Cherchez ci-dessus pour ajouter une langue.",
+        "main": "Principale",
+        "makeMain": "Rendre principale",
+        "makeMainAria": "Faire de {{name}} la langue principale",
+        "removeAria": "Retirer {{name}}",
+        "howYouSpeak": "Votre façon de parler"
+      },
+      "model": {
+        "title": "Modèle vocal",
+        "backToModel": "Retour au modèle vocal",
+        "searchPlaceholder": "Chercher un modèle",
+        "noMatch": "Aucun modèle ne correspond.",
+        "hideUntested": "Masquer les modèles non testés",
+        "showUntested": "Afficher les modèles non testés",
+        "recommended": "Recommandé",
+        "fastest": "Le plus rapide",
+        "mostAccurate": "Le plus précis",
+        "kalimaPick": "Choix de Kalima",
+        "speedVeryFast": "Très rapide",
+        "speedFast": "Rapide",
+        "speedModerate": "Moyen",
+        "speedSlow": "Lent",
+        "speedVerySlow": "Très lent",
+        "singleSummary": "{{quality}} en {{language}}",
+        "greatAll": "Excellent dans vos {{count}} langues",
+        "greatSome": "Excellent dans {{great}} langues sur {{total}}",
+        "moreOptions": "Plus d’options",
+        "byLanguage": "Par langue",
+        "detection": "Détection de la langue",
+        "detectionAutoHint": "Kalima reconnaît la langue que vous parlez.",
+        "detectionManualHint": "Vous choisissez la langue avant de parler.",
+        "automatic": "Automatique",
+        "manual": "Manuelle"
+      }
+    },
+    "shortcut": {
+      "title": "Vos raccourcis",
+      "holdTitle": "Maintenir pour parler",
+      "holdDesc": "Maintenez la touche pour parler. Relâchez pour coller.",
+      "freeTitle": "Mains libres",
+      "freeDesc": "Touchez pour commencer, puis à nouveau pour arrêter.",
+      "change": "Modifier",
+      "cancel": "Annuler",
+      "captureHint": "Appuyez sur les nouvelles touches. Échap pour annuler.",
+      "spotlightWarning": "⌘ Espace ouvre Spotlight. Choisissez d’autres touches, ou désactivez le raccourci de Spotlight dans Réglages Système › Clavier.",
+      "presetsLabel": "Raccourcis pour parler",
+      "presetFn": "Fn / Globe",
+      "presetRightCmd": "⌘ droite",
+      "presetCtrlOpt": "Contrôle + Option",
+      "fnNote": "Pour utiliser fn / Globe sur macOS, ouvrez Réglages Système › Clavier et réglez « Appuyer sur la touche 🌐 pour » sur « Ne rien faire »."
+    },
+    "waiting": {
+      "gettingReady": "Préparation de la dictée",
+      "installing": "Installation du modèle vocal",
+      "paused": "Téléchargement en pause",
+      "interrupted": "Téléchargement interrompu",
+      "chooseModel": "Choisir un modèle vocal"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Modèle",
           "demo": "Démo",
           "try": "Essai",
-          "done": "Tout est prêt"
+          "done": "Tout est prêt",
+          "shortcut": "Raccourci"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Téléchargez ou choisissez un modèle dans Paramètres > Modèles.",
     "noModelSelectedTitle": "Aucun modèle sélectionné",
     "modelDownloadFailed": "Échec du téléchargement",
-    "pasteFailedTitle": "Échec du collage du texte",
-    "pasteFailed": "Le texte n'a pas pu être collé dans l'application active.",
-    "pasteBlockedElevatedTitle": "Collage bloqué par une app admin",
-    "pasteBlockedElevated": "L'application active s'exécute en tant qu'administrateur, Kalima ne peut donc pas y coller de texte. Vous pouvez copier la transcription depuis Historique.",
+    "pasteFailedTitle": "Impossible de coller ici. C'est copié.",
+    "pasteFailed": "Kalima n'a pas pu coller dans l'app active. Le texte est dans le presse-papiers, prêt à être collé.",
+    "pasteBlockedElevatedTitle": "Impossible de coller dans les apps admin. C'est copié.",
+    "pasteBlockedElevated": "L'app active tourne en administrateur, Kalima ne peut donc pas y coller. Le texte est dans le presse-papiers, prêt à être collé.",
     "postProcessFailedTitle": "Collé sans post-traitement",
     "postProcessFailed": "Le post-traitement n'a pas abouti, la transcription a donc été collée telle quelle.",
     "filePostProcessFailedTitle": "Transcrit sans post-traitement",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Transcription...",
     "processing": "Traitement...",
-    "loadingModel": "Chargement du modèle..."
+    "loadingModel": "Chargement du modèle...",
+    "style": {
+      "label": "Style d’écriture",
+      "justMyWords": "Juste mes mots",
+      "tidy": "Mettre au propre",
+      "email": "E-mail",
+      "message": "Message",
+      "notes": "Notes"
+    },
+    "destination": "Les mots vont dans {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} bloque peut-être 1 raccourci",

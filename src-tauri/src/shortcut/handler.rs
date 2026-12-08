@@ -37,15 +37,31 @@ pub fn handle_shortcut_event(
     // Transcribe bindings are handled by the coordinator.
     if is_transcribe_binding(binding_id) {
         if let Some(coordinator) = app.try_state::<TranscriptionCoordinator>() {
+            // Hands-free always toggles: one press starts, the next stops.
+            let mode = if binding_id == crate::transcription_coordinator::HANDS_FREE_BINDING {
+                crate::settings::ShortcutActivation::Toggle
+            } else {
+                settings.shortcut_activation
+            };
             coordinator.send_input(
                 binding_id,
                 hotkey_string,
                 is_pressed,
-                settings.shortcut_activation,
+                mode,
                 std::time::Duration::from_millis(settings.hold_threshold_ms),
             );
         } else {
             warn!("TranscriptionCoordinator is not initialized");
+        }
+        return;
+    }
+
+    // The pill's ⌘0–⌘3 writing-style keys, registered only while recording.
+    if let Some(rest) = binding_id.strip_prefix(super::STYLE_BINDING_PREFIX) {
+        if is_pressed {
+            if let Some(index) = rest.split('_').next().and_then(|n| n.parse().ok()) {
+                super::apply_style_key(app, index);
+            }
         }
         return;
     }

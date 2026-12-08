@@ -47,6 +47,19 @@ fn with_enigo<T: Send + 'static>(
         .map_err(|_| "Main thread dropped the input request".to_string())?
 }
 
+/// Undo in the focused app (⌘Z), for "Swap to what I said".
+pub fn send_undo(app_handle: &AppHandle) -> Result<(), String> {
+    with_enigo(app_handle, crate::input::send_undo)
+}
+
+/// Leave text on the clipboard after a paste that didn't land, so the user
+/// can paste it themselves (the pill says "It's copied").
+pub fn copy_for_manual_paste(app_handle: &AppHandle, text: &str) {
+    if let Err(e) = write_text_to_clipboard(app_handle, text) {
+        log::warn!("Couldn't leave the text on the clipboard: {e}");
+    }
+}
+
 fn write_text_to_clipboard(app_handle: &AppHandle, text: &str) -> Result<(), String> {
     #[cfg(target_os = "linux")]
     if is_wayland() && is_wl_copy_available() {

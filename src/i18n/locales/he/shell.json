@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "מקטעים",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "הגדרות",
+    "settingsSearch": "חיפוש בהגדרות",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "בית",
+      "styles": "סגנונות",
+      "dictionary": "מילון",
+      "models": "מודלים"
+    },
+    "groups": {
+      "shortcuts": "קיצורים",
+      "languages": "שפות",
+      "microphone": "מיקרופון",
+      "bar": "סרגל",
+      "sound": "צליל",
+      "pasting": "הדבקה",
+      "privacy": "פרטיות",
+      "app": "אפליקציה",
+      "advanced": "מתקדם",
+      "about": "אודות",
+      "debug": "ניפוי באגים"
+    },
+    "download": {
+      "downloading": "מוריד · {{pct}}%",
+      "paused": "מושהה · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "ב-Mac שלך",
+      "doneAria": "{{name}} נמצא ב-Mac שלך",
+      "pause": "השהה את {{name}}",
+      "resume": "המשך את {{name}}"
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "Pilihan Kalima untuk {{languages}}",
+    "yourLanguages": "bahasa Anda",
+    "howGraded": "Cara penilaian bekerja",
+    "compare": "Bandingkan",
+    "list": "Daftar",
+    "close": "Tutup",
+    "gradeNote": "Sangat baik: kurang dari 5 kata salah dari 100. Baik sekali: di bawah 10. Baik: di bawah 20. Cukup: di bawah 30. Kurang: 30 atau lebih. Dinilai menggunakan rekaman uji FLEURS dari Google.",
+    "state": {
+      "inUse": "Digunakan",
+      "onMac": "Di Mac ini",
+      "paused": "Dijeda · {{pct}}%",
+      "downloading": "Mengunduh {{pct}}%",
+      "needsDownload": "Perlu diunduh · {{size}}"
+    },
+    "filters": {
+      "all": "Semua",
+      "mac": "Di Mac",
+      "fast": "Tercepat",
+      "acc": "Paling akurat",
+      "emptyAll": "Belum ada model.",
+      "emptyMac": "Belum ada model di Mac ini.",
+      "emptyFast": "Belum ada model yang terukur secepat itu.",
+      "emptyAcc": "Belum ada model yang mencakup semua bahasa Anda."
+    },
+    "compareTable": {
+      "model": "Model",
+      "accuracy": "Akurasi",
+      "speed": "Kecepatan",
+      "size": "Ukuran",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} dtk",
+      "noValue": "—",
+      "download": "Unduh",
+      "downloadName": "Unduh {{name}}",
+      "status": "Status"
+    },
+    "rating": {
+      "excellent": "Sangat baik",
+      "veryGood": "Baik sekali",
+      "good": "Baik",
+      "fair": "Cukup",
+      "poor": "Kurang",
+      "notCovered": "Tidak tercakup",
+      "notTested": "Belum diuji"
+    },
+    "detail": {
+      "useLine": "Digunakan untuk {{languages}}",
+      "chosenReady": "Dipilih untuk {{languages}} · siap setelah unduhan selesai",
+      "chosenDownload": "Dipilih untuk {{languages}} · unduh untuk memulai",
+      "pctText": "Mengunduh · {{pct}}% dari {{size}}",
+      "pausedText": "Dijeda · {{pct}}% dari {{size}}",
+      "pause": "Jeda",
+      "resume": "Lanjutkan",
+      "download": "Unduh · {{size}}",
+      "useAll": "Gunakan untuk semua bahasa saya",
+      "remove": "Hapus",
+      "removeAsk": "Hapus {{name}} dari Mac ini? Ini membebaskan {{size}}. Anda dapat mengunduhnya lagi nanti.",
+      "removeConfirm": "Hapus",
+      "cancel": "Batal",
+      "yourLanguages": "Bahasa Anda",
+      "doesNotKnow": "Tidak mengenal bahasa ini",
+      "notMeasuredLanguage": "Belum diukur dalam bahasa ini",
+      "wrongWords": "{{n}} kata salah dari 100",
+      "wrongCharacters": "{{n}} karakter salah dari 100",
+      "useFor": "Gunakan untuk"
+    },
+    "routing": {
+      "title": "Model yang ditetapkan",
+      "automatic": "Otomatis",
+      "manual": "Manual",
+      "choose": "Belum ada",
+      "settings": "Pengaturan bahasa"
+    },
+    "facts": {
+      "onMac": "Di Mac ini",
+      "speed": "Kecepatan",
+      "notMeasured": "Belum diukur di Mac ini",
+      "speedLine": "{{s}} dtk untuk 10 dtk ucapan",
+      "measured": "Diukur di MacBook Pro (M1 Pro) ini, median dari 5 kali uji",
+      "size": "Unduhan",
+      "languages": "Bahasa",
+      "languageCount_one": "{{count}} bahasa",
+      "languageCount_other": "{{count}} bahasa",
+      "licence": "Lisensi",
+      "ownLicence": "Lisensi sendiri"
+    },
+    "errors": {
+      "assignFailed": "Tidak dapat mengganti model",
+      "pauseFailed": "Tidak dapat menjeda unduhan",
+      "removeFailed": "Tidak dapat menghapus model"
+    },
+    "notice": {
+      "needs_one": "{{languages}} memerlukan model ucapannya",
+      "needs_other": "{{languages}} memerlukan model ucapannya",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "Menyiapkan {{languages}}",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · dijeda di {{pct}}%",
+      "ready_one": "{{languages}} siap",
+      "ready_other": "{{languages}} siap",
+      "readySub": "Mendikte dengan {{model}}",
+      "onMac": "{{model}} ada di Mac Anda",
+      "pickIt": "Pilih di Model untuk menggunakannya",
+      "download": "Unduh"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Inggris dan Arab, bahkan dalam satu kalimat",
+      "Qwen3-ASR-1_7B": "Bahasa Inggris paling akurat, dan 30 bahasa",
+      "Qwen3-ASR-0_6B": "Mandarin dan Kanton di Mac kecil",
+      "parakeet-unified-en-0_6b": "Khusus Inggris, sangat cepat, kata muncul saat Anda bicara",
+      "parakeet-ultra": "Bahasa Eropa, cepat",
+      "whisper-large-v3": "100 bahasa, saat tidak ada model lain yang mencakup bahasa Anda",
+      "whisper-large-v3-turbo": "100 bahasa, lebih cepat dari Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "Kata muncul saat Anda bicara, dalam 32 bahasa",
+      "granite-speech-5_0-470m-turboctc": "Bahasa Inggris tercepat",
+      "Fun-ASR-MLT-Nano-2512": "Jepang, Korea, dan bahasa Asia Tenggara",
+      "canary-1b-v2": "Belanda dan bahasa Eropa lainnya"
+    }
+  }
+}

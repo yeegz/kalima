@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Ryd op i mine ord",
+    "cats": {
+      "personal": "Private beskeder",
+      "work": "Arbejdsbeskeder",
+      "email": "E-mail",
+      "other": "Alt andet"
+    },
+    "names": {
+      "personal_formal": "Formel",
+      "personal_casual": "Afslappet",
+      "personal_very_casual": "Meget afslappet",
+      "work_formal": "Formel",
+      "work_casual": "Afslappet",
+      "work_just_my_words": "Kun mine ord",
+      "email_formal": "Formel",
+      "email_friendly": "Venlig",
+      "email_short": "Kort",
+      "other_clean": "Ren",
+      "other_list": "Som liste",
+      "other_just_my_words": "Kun mine ord"
+    },
+    "samples": {
+      "personal_formal": "Hej, har du tid til frokost i morgen? Lad os sige kl. 12, hvis det passer dig.",
+      "personal_casual": "Hej har du tid til frokost i morgen? Lad os sige kl. 12, hvis det passer dig",
+      "personal_very_casual": "hej har du tid til frokost i morgen? lad os sige kl. 12, hvis det passer dig",
+      "work_formal": "Hej alle, buildet er klar til gennemsyn. Kan I kigge på det inden kl. 15?",
+      "work_casual": "Hej team, buildet er klar til gennemsyn. Kigger I inden 3?",
+      "work_just_my_words": "hej team buildet er klar til gennemsyn kigger i inden 3",
+      "email_formal": "Hej Sara\n\nJeg har læst udkastet. Kan vi rykke lanceringen til torsdag?\n\nTak,\nYousof",
+      "email_friendly": "Hej Sara!\n\nHar kigget på udkastet. Kan vi rykke lanceringen til torsdag?\n\nYousof",
+      "email_short": "Sara, kan vi rykke lanceringen til torsdag? Y",
+      "other_clean": "Til i morgen: ringe til banken, booke flyet til Kairo, forny domænet.",
+      "other_list": "Til i morgen:\n- Ringe til banken\n- Booke flyet til Kairo\n- Forny domænet",
+      "other_just_my_words": "til i morgen ringe til banken booke flyet til kairo forny domænet"
+    },
+    "perApp": "For hver app",
+    "addApp": "Tilføj en app",
+    "noApps": "Ingen apps endnu",
+    "chooseApp": "Vælg en app…",
+    "removeApp": "Fjern",
+    "engine": "Hvem rydder op",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "På denne Mac. Gratis, ingen nøgle, intet forlader den.",
+        "unavailable": "Slå Apple Intelligence til i Systemindstillinger for at bruge det."
+      },
+      "local": {
+        "name": "En model på denne Mac",
+        "detail": "Via Ollama eller LM Studio, på 127.0.0.1."
+      },
+      "cloud": {
+        "name": "En cloududbyder",
+        "detail": "Din egen nøgle. Hurtigst, men din tekst bliver sendt."
+      }
+    },
+    "provider": "Udbyder",
+    "apiKey": "Din nøgle",
+    "model": "Model",
+    "cloudNote": "Din tekst (aldrig lyden) sendes til denne udbyder. Hvert punkt i Hjem viser, hvornår det skete.",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Leder efter modeller…",
+    "noServer": "Åbn {{app}}, og prøv igen.",
+    "retry": "Prøv igen",
+    "noModels": "Ingen modeller fundet",
+    "pickModel": "Vælg en model"
+  }
+}

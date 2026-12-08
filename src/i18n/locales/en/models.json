@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "Kalima's pick for {{languages}}",
+    "yourLanguages": "your languages",
+    "howGraded": "How grades work",
+    "compare": "Compare",
+    "list": "List",
+    "close": "Close",
+    "gradeNote": "Excellent: fewer than 5 wrong words in 100. Very good: under 10. Good: under 20. Fair: under 30. Poor: 30 or more. Scored on Google's FLEURS test recordings.",
+    "state": {
+      "inUse": "In use",
+      "onMac": "On this Mac",
+      "paused": "Paused · {{pct}}%",
+      "downloading": "Downloading {{pct}}%",
+      "needsDownload": "Needs download · {{size}}"
+    },
+    "filters": {
+      "all": "All",
+      "mac": "On Mac",
+      "fast": "Fastest",
+      "acc": "Most accurate",
+      "emptyAll": "No models yet.",
+      "emptyMac": "No models on this Mac yet.",
+      "emptyFast": "No model has been measured that fast yet.",
+      "emptyAcc": "No model covers all your languages yet."
+    },
+    "compareTable": {
+      "model": "Model",
+      "accuracy": "Accuracy",
+      "speed": "Speed",
+      "size": "Size",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} s",
+      "noValue": "—",
+      "download": "Download",
+      "downloadName": "Download {{name}}",
+      "status": "Status"
+    },
+    "rating": {
+      "excellent": "Excellent",
+      "veryGood": "Very good",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "notCovered": "Not covered",
+      "notTested": "Not tested"
+    },
+    "detail": {
+      "useLine": "In use for {{languages}}",
+      "chosenReady": "Chosen for {{languages}} · ready when the download finishes",
+      "chosenDownload": "Chosen for {{languages}} · download it to start",
+      "pctText": "Downloading · {{pct}}% of {{size}}",
+      "pausedText": "Paused · {{pct}}% of {{size}}",
+      "pause": "Pause",
+      "resume": "Resume",
+      "download": "Download · {{size}}",
+      "useAll": "Use for all my languages",
+      "remove": "Remove",
+      "removeAsk": "Remove {{name}} from this Mac? It frees {{size}}. You can download it again.",
+      "removeConfirm": "Remove",
+      "cancel": "Cancel",
+      "yourLanguages": "Your languages",
+      "doesNotKnow": "Does not know this language",
+      "notMeasuredLanguage": "Not measured in this language yet",
+      "wrongWords": "{{n}} wrong words in 100",
+      "wrongCharacters": "{{n}} wrong characters in 100",
+      "useFor": "Use it for"
+    },
+    "routing": {
+      "title": "Assigned models",
+      "automatic": "Automatic",
+      "manual": "Manual",
+      "choose": "None yet",
+      "settings": "Language settings"
+    },
+    "facts": {
+      "onMac": "On this Mac",
+      "speed": "Speed",
+      "notMeasured": "Not measured on this Mac yet",
+      "speedLine": "{{s}} s for 10 s of speech",
+      "measured": "Measured on this MacBook Pro (M1 Pro), median of 5 runs",
+      "size": "Download",
+      "languages": "Languages",
+      "languageCount_one": "{{count}} language",
+      "languageCount_other": "{{count}} languages",
+      "licence": "Licence",
+      "ownLicence": "Own licence"
+    },
+    "errors": {
+      "assignFailed": "Couldn't change the model",
+      "pauseFailed": "Couldn't pause the download",
+      "removeFailed": "Couldn't remove the model"
+    },
+    "notice": {
+      "needs_one": "{{languages}} needs its speech model",
+      "needs_other": "{{languages}} need their speech model",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "Getting {{languages}} ready",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · paused at {{pct}}%",
+      "ready_one": "{{languages}} is ready",
+      "ready_other": "{{languages}} are ready",
+      "readySub": "Dictating with {{model}}",
+      "onMac": "{{model}} is on your Mac",
+      "pickIt": "Pick it in Models to use it",
+      "download": "Download"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "English and Arabic, even in one sentence",
+      "Qwen3-ASR-1_7B": "The most accurate English, and 30 languages",
+      "Qwen3-ASR-0_6B": "Chinese and Cantonese on a small Mac",
+      "parakeet-unified-en-0_6b": "English only, very fast, words appear as you talk",
+      "parakeet-ultra": "European languages, fast",
+      "whisper-large-v3": "100 languages, when nothing else covers yours",
+      "whisper-large-v3-turbo": "100 languages, faster than Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "Words appear as you talk, in 32 languages",
+      "granite-speech-5_0-470m-turboctc": "The fastest English",
+      "Fun-ASR-MLT-Nano-2512": "Japanese, Korean and Southeast Asian languages",
+      "canary-1b-v2": "Dutch and other European languages"
+    }
+  }
+}

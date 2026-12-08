@@ -10,9 +10,14 @@ import type {
   ShortcutActivation,
   VadBackend,
   LanguageDetectionMode,
+  CategoryStyles,
+  AppStyle,
+  DictionaryWord,
+  DictionarySnippet,
 } from "@/bindings";
 import { commands } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
+import i18n, { getSupportedLanguage } from "@/i18n";
 
 interface SettingsStore {
   settings: Settings | null;
@@ -171,7 +176,13 @@ const settingUpdaters: {
   append_trailing_space: (value) =>
     commands.changeAppendTrailingSpaceSetting(value as boolean),
   log_level: (value) => commands.setLogLevel(value as any),
-  app_language: (value) => commands.changeAppLanguageSetting(value as string),
+  app_language: async (value) => {
+    await commands.changeAppLanguageSetting(value as string);
+    const supported = getSupportedLanguage(value as string);
+    if (supported && supported !== i18n.language) {
+      await i18n.changeLanguage(supported);
+    }
+  },
   theme: (value) => commands.changeThemeSetting(value as string),
   experimental_enabled: (value) =>
     commands.changeExperimentalEnabledSetting(value as boolean),
@@ -187,6 +198,17 @@ const settingUpdaters: {
     }
   },
   overlay_style: (value) => commands.changeOverlayStyleSetting(value as string),
+  // --- Kalima settings (Settings page board) ---
+  overlay_keep_on_screen: (value) =>
+    commands.changeKalimaSetting("overlay_keep_on_screen", value as boolean),
+  overlay_show_chips: (value) =>
+    commands.changeKalimaSetting("overlay_show_chips", value as boolean),
+  paste_where_started: (value) =>
+    commands.changeKalimaSetting("paste_where_started", value as boolean),
+  text_size: (value) =>
+    commands.changeKalimaSetting("text_size", value as string),
+  app_language_follows_main: (value) =>
+    commands.changeKalimaSetting("app_language_follows_main", value as boolean),
   vad_enabled: (value) => commands.changeVadEnabledSetting(value as boolean),
   long_form_chunking: (value) =>
     commands.changeLongFormChunkingSetting(value as boolean),
@@ -217,6 +239,18 @@ const settingUpdaters: {
     commands.changeLanguageDetectionSetting(value as LanguageDetectionMode),
   language_detection_window_secs: (value) =>
     commands.changeLanguageDetectionWindowSetting(value as number),
+  count_words_for_home: (value) =>
+    commands.changeCountWordsForHomeSetting(value as boolean),
+  // --- Styles and Dictionary (Kalima) ---
+  category_styles: (value) =>
+    commands.setCategoryStyles(value as CategoryStyles),
+  app_styles: (value) => commands.setAppStyles(value as AppStyle[]),
+  dictionary_words: (value) =>
+    commands.setDictionaryWords(value as DictionaryWord[]),
+  dictionary_snippets: (value) =>
+    commands.setDictionarySnippets(value as DictionarySnippet[]),
+  custom_filler_words: (value) =>
+    commands.changeCustomFillerWordsSetting((value as string[] | null) ?? null),
 };
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -353,6 +387,19 @@ export const useSettingsStore = create<SettingsStore>()(
           await updater(value);
         } else if (key !== "bindings" && key !== "selected_model") {
           console.warn(`No handler for setting: ${String(key)}`);
+        }
+
+        // "Kalima's language: Main language" follows the first language the
+        // user speaks, when Kalima has menus in it (English otherwise).
+        if (
+          key === "spoken_languages" &&
+          (get().settings?.app_language_follows_main ?? true)
+        ) {
+          const main =
+            getSupportedLanguage((value as string[])[0] ?? "en") ?? "en";
+          if (main !== get().settings?.app_language) {
+            await get().updateSetting("app_language", main);
+          }
         }
       } catch (error) {
         console.error(`Failed to update setting ${String(key)}:`, error);

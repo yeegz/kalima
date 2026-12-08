@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Annuleer",
+    "change": "Wijzig",
+    "addShortcut": "Voeg sneltoets toe",
+    "pressKeys": "Druk op de nieuwe toetsen",
+    "noResults": "Niets gevonden. Probeer minder woorden.",
+    "open": "Open",
+    "openLogs": "Open logbestanden",
+    "debugNote": "Foutopsporingstools: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} s",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Ingedrukt houden om te praten",
+        "detail": "Praat terwijl je inhoudt. Laat los en de tekst wordt geplakt."
+      },
+      "free": {
+        "name": "Handsfree",
+        "detail": "Druk één keer om te beginnen en nog een keer om te stoppen."
+      },
+      "last": {
+        "name": "Plak het laatste dictaat",
+        "detail": "Voor als de tekst op de verkeerde plek terechtkwam."
+      },
+      "swap": {
+        "name": "Terug naar wat ik zei",
+        "detail": "Vervangt de opgeschoonde tekst door je exacte woorden."
+      },
+      "lang": {
+        "name": "Wissel van taal",
+        "detail": "Loopt door je dictaattalen."
+      },
+      "tr": {
+        "name": "Vertaal naar het Engels"
+      },
+      "esc": {
+        "name": "Annuleer",
+        "detail": "Gooit de lopende opname weg."
+      },
+      "holdThreshold": {
+        "name": "Houdduur",
+        "detail": "Een kortere tik start in plaats daarvan handsfree."
+      },
+      "mic": {
+        "name": "Microfoon",
+        "detail": "Kalima keert hierheen terug als AirPods de verbinding verliezen."
+      },
+      "lid": {
+        "name": "Als het scherm dicht is"
+      },
+      "ready": {
+        "name": "Houd de microfoon klaar",
+        "detail": "Start sneller, maar het oranje microfoonlampje blijft aan."
+      },
+      "airpods": {
+        "name": "AirPods-modus",
+        "detail": "Vermijdt de belmodus met lage kwaliteit terwijl je praat."
+      },
+      "mute": {
+        "name": "Zet ander geluid zachter als ik praat",
+        "detail": "Muziek en video's worden stil en gaan daarna door."
+      },
+      "buffer": {
+        "name": "Houd aan het eind iets langer vast",
+        "detail": "Voorkomt dat je laatste woord wordt afgeknipt."
+      },
+      "bar": {
+        "name": "Toon de balk",
+        "detail": "Het kleine pilletje dat luistert."
+      },
+      "pos": {
+        "name": "Waar hij staat"
+      },
+      "live": {
+        "name": "Toon woorden terwijl ik praat",
+        "detail": "Alleen met modellen die kunnen streamen, zoals Parakeet Unified."
+      },
+      "chips": {
+        "name": "Toon de app en stijl",
+        "detail": "Twee kleine labels naast de balk."
+      },
+      "handle": {
+        "name": "Houd de balk in beeld",
+        "detail": "Uit: hij verdwijnt 2 seconden nadat je klaar bent met praten."
+      },
+      "sounds": {
+        "name": "Start- en stopgeluiden",
+        "detail": "Zodat je weet dat het je gehoord heeft zonder te kijken."
+      },
+      "sound": {
+        "name": "Geluid"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "out": {
+        "name": "Afspelen via"
+      },
+      "paste": {
+        "name": "Hoe de tekst erin komt",
+        "detail": "Typen werkt in apps die plakken blokkeren."
+      },
+      "restore": {
+        "name": "Zet mijn klembord terug",
+        "detail": "Wat je eerder kopieerde blijft gekopieerd."
+      },
+      "enter": {
+        "name": "Druk op Return na het plakken",
+        "detail": "Verstuurt het bericht in chat-apps."
+      },
+      "space": {
+        "name": "Voeg erna een spatie toe",
+        "detail": "Zodat de volgende zin niet aan deze plakt."
+      },
+      "wait": {
+        "name": "Plak waar ik begon",
+        "detail": "Als je van app wisselt terwijl Kalima bezig is, gaat de tekst toch naar de eerste."
+      },
+      "leaves": {
+        "name": "Wat deze Mac verlaat",
+        "detail": "Spraak en opschoning draaien allebei hier. Dit verandert alleen als je bij Stijlen een cloudaanbieder kiest."
+      },
+      "keepHistory": {
+        "name": "Bewaar geschiedenis"
+      },
+      "keepRecordings": {
+        "name": "Bewaar opnames",
+        "detail": "Zodat een mislukt dictaat opnieuw kan worden geprobeerd."
+      },
+      "stats": {
+        "name": "Tel woorden voor Home",
+        "detail": "Alleen totalen, bewaard op deze Mac."
+      },
+      "deleteAll": {
+        "name": "Verwijder alles",
+        "detail": "Geschiedenis, opnames en woordtellingen."
+      },
+      "uilang": {
+        "name": "Taal van Kalima",
+        "detail": "Menu's volgen de eerste taal die je spreekt."
+      },
+      "appearance": {
+        "name": "Weergave"
+      },
+      "textsize": {
+        "name": "Tekstgrootte"
+      },
+      "login": {
+        "name": "Start bij inloggen"
+      },
+      "window": {
+        "name": "Open dit venster bij het starten"
+      },
+      "menubar": {
+        "name": "Toon in de menubalk",
+        "detail": "Als dit uit staat, open Kalima opnieuw via het Dock, Programma's of Spotlight.",
+        "detailTray": "Als dit uit staat, sluit het venster Kalima af."
+      },
+      "tray": {
+        "name": "Toon in het systeemvak"
+      },
+      "updates": {
+        "name": "Zoek naar updates",
+        "detail": "Eén keer per dag. Vraagt voor het installeren."
+      },
+      "accel": {
+        "name": "Versnelling"
+      },
+      "vad": {
+        "name": "Sla stilte over",
+        "detail": "Sneller, en voorkomt verzonnen woorden in pauzes."
+      },
+      "chunks": {
+        "name": "Lange opnames in delen",
+        "detail": "Na 30 seconden begint Kalima al te werken terwijl je praat."
+      },
+      "unload": {
+        "name": "Maak modelgeheugen vrij",
+        "detail": "Je Mac krijgt geheugen terug; het volgende dictaat duurt een seconde langer."
+      },
+      "exp": {
+        "name": "Experimentele functies"
+      },
+      "data": {
+        "name": "Gegevensmap"
+      },
+      "logs": {
+        "name": "Logbestanden",
+        "detail": "Voor bugrapporten. Er wordt niets verzonden."
+      },
+      "version": {
+        "name": "Versie"
+      },
+      "updatesNow": {
+        "name": "Updates",
+        "detail": "Je hebt de nieuwste versie."
+      },
+      "licence": {
+        "name": "Licentie",
+        "detail": "Gratis en open source."
+      },
+      "builtOn": {
+        "name": "Gebouwd op",
+        "detail": "Kalima is een fork van Handy. Het is niet gemaakt of goedgekeurd door het Handy-project."
+      },
+      "source": {
+        "name": "Broncode"
+      },
+      "help": {
+        "name": "Help",
+        "detail": "Opent een formulier met je macOS- en Kalima-versies al ingevuld."
+      }
+    },
+    "mic": {
+      "system": "Zoals de Mac"
+    },
+    "bar": {
+      "bottom": "Onderaan",
+      "top": "Bovenaan",
+      "near_text": "Bij de tekst"
+    },
+    "sound": {
+      "marimba": "Zacht",
+      "click": "Klik",
+      "pop": "Pop",
+      "custom": "Eigen geluid",
+      "sameAsMac": "Zoals de Mac"
+    },
+    "paste": {
+      "paste": "Plak",
+      "type": "Typ",
+      "copy": "Alleen kopiëren"
+    },
+    "privacy": {
+      "nothing": "Niets",
+      "textTo": "Tekst naar {{provider}}",
+      "last_one": "Laatste {{formatted}}",
+      "last_other": "Laatste {{formatted}}",
+      "retention": {
+        "days_3": "3 dagen",
+        "weeks_2": "14 dagen",
+        "months_3": "3 maanden",
+        "preserve_limit": "Zolang als de geschiedenis",
+        "never": "Niet bewaren"
+      },
+      "deleteAll": "Verwijder alle geschiedenis",
+      "confirmLine_one": "{{formatted}} dictaat en de opname verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "confirmLine_other": "{{formatted}} dictaten en de opnames verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "confirm": "Verwijder alles"
+    },
+    "app": {
+      "main": "Hoofdtaal",
+      "system": "Systeem",
+      "light": "Licht",
+      "dark": "Donker",
+      "size": {
+        "default": "Standaard",
+        "large": "Groot",
+        "larger": "Groter"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Automatisch (Metal)",
+      "autoVulkan": "Automatisch (Vulkan)",
+      "cpu": "Alleen processor",
+      "unloadOptions": {
+        "never": "Nooit",
+        "immediately": "Direct na elk dictaat",
+        "min2": "Na 2 minuten",
+        "min5": "Na 5 minuten",
+        "min10": "Na 10 minuten",
+        "min15": "Na 15 minuten",
+        "hour1": "Na een uur",
+        "sec15": "Na 15 seconden"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Nu controleren",
+      "available": "Kalima {{version}} is klaar om te installeren.",
+      "checkFailed": "Kon niet controleren op updates. Probeer het later opnieuw.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Bekijk broncode",
+      "report": "Meld een probleem"
+    }
+  }
+}

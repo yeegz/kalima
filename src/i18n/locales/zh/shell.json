@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "分区",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "设置",
+    "settingsSearch": "搜索设置",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "主页",
+      "styles": "风格",
+      "dictionary": "词典",
+      "models": "模型"
+    },
+    "groups": {
+      "shortcuts": "快捷键",
+      "languages": "语言",
+      "microphone": "麦克风",
+      "bar": "横条",
+      "sound": "声音",
+      "pasting": "粘贴",
+      "privacy": "隐私",
+      "app": "应用",
+      "advanced": "高级",
+      "about": "关于",
+      "debug": "调试"
+    },
+    "download": {
+      "downloading": "正在下载 · {{pct}}%",
+      "paused": "已暂停 · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "已在你的 Mac 上",
+      "doneAria": "{{name}} 已在你的 Mac 上",
+      "pause": "暂停 {{name}}",
+      "resume": "继续 {{name}}"
+    }
+  }
+}

@@ -2,9 +2,7 @@
   "tray": {
     "settings": "设置...",
     "checkUpdates": "检查更新...",
-    "copyLastTranscript": "复制最新转录",
-    "unloadModel": "卸载模型",
-    "model": "模型",
+    "pasteLast": "粘贴上一次听写",
     "quit": "退出",
     "cancel": "取消",
     "secureInputWarning": "⚠ 快捷键被 Secure Input 阻止",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "麦克风",
-        "why": "这样 Kalima 才能听到您说话。音频只在这台电脑上转成文字，绝不会上传。"
+        "why": "这样 Kalima 才能听到您说话。音频只在这台电脑上转成文字，绝不会上传。",
+        "boardWhy": "在你听写时聆听你的声音。"
       },
       "accessibility": {
         "name": "辅助功能",
-        "why": "这样快捷键在每个应用中都能使用，Kalima 也能把文字输入到光标所在的位置。"
+        "why": "这样快捷键在每个应用中都能使用，Kalima 也能把文字输入到光标所在的位置。",
+        "boardName": "控制其他应用",
+        "boardWhy": "使用快捷键，并在光标所在处输入文字。"
       },
       "errors": {
         "checkFailed": "检查权限失败。请重试。",
@@ -85,12 +86,16 @@
       "hintBoth": "请允许两项权限后继续",
       "hintMicrophone": "请允许使用麦克风后继续",
       "welcomeBack": "欢迎回来，我们接着刚才的步骤继续。",
-      "relaunch": "之后快捷键没有反应？<relaunch>重新启动 Kalima</relaunch>，您会直接回到这里。"
+      "relaunch": "之后快捷键没有反应？<relaunch>重新启动 Kalima</relaunch>，您会直接回到这里。",
+      "boardTitle": "让 Kalima 聆听并输入",
+      "listLabel": "权限请求",
+      "clickAllowMac": "请在 macOS 弹出的窗口中点击“允许”。"
     },
     "shell": {
       "back": "返回",
       "continue": "继续",
-      "progress": "第 {{step}} 步，共 {{count}} 步"
+      "progress": "第 {{step}} 步，共 {{count}} 步",
+      "progressLabel": "设置进度"
     },
     "welcome": {
       "title": "在任何应用中，动口不动手",
@@ -110,7 +115,19 @@
         "pickOne": "请至少选择一种语言",
         "weak_one": "{{languages}}：目前还没有模型能很好地听懂",
         "weak_other": "{{languages}}：目前还没有模型能很好地听懂"
-      }
+      },
+      "boardTitle": "开口说，Kalima 来写。",
+      "previewLabel": "听写预览",
+      "summaryLabel": "听写语言和语音模型",
+      "mainLang": "主要语言：{{name}}",
+      "noneYet": "暂无",
+      "moreCount": "另外 {{count}} 种",
+      "edit": "编辑",
+      "change": "更改",
+      "downloadSize": "下载 {{size}}",
+      "downloadHint": "下载期间你可以继续完成设置。",
+      "pickOneHint": "请至少选择一种语言",
+      "untestedNote": "尚无此模型针对{{langs}}的公开测试结果。"
     },
     "download": {
       "checking": "正在检查下载内容…",
@@ -126,7 +143,14 @@
       "retryDownload": "重试下载",
       "cardProgress": "正在下载 {{percent}}%，{{done}} / {{total}}",
       "timeLeft": "还剩 {{time}}",
-      "speedLeft": "{{speed}}，还剩 {{time}}"
+      "speedLeft": "{{speed}}，还剩 {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · 剩余 {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} 已暂停在 {{percent}}%",
+      "installing": "正在安装 {{name}}…",
+      "pause": "暂停",
+      "resume": "继续",
+      "retry": "重试"
     },
     "model": {
       "title": "选择语音模型",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "不起作用？<guide>Linux 设置指南</guide>",
       "done": "在其他应用中不起作用？<guide>Linux 设置指南</guide>"
+    },
+    "practice": {
+      "title": "试一试",
+      "message": "新信息",
+      "changeMic": "更换麦克风",
+      "micDone": "完成",
+      "holdToTalk": "按住说话",
+      "release": "松开以插入",
+      "holdAgain": "按住再试一次",
+      "micHelp": "麦克风帮助",
+      "micHintMac": "如果横条一动不动，请换一个麦克风，或检查“系统设置 › 声音 › 输入”。",
+      "micHintOther": "如果横条一动不动，请换一个麦克风，或检查系统的声音输入设置。",
+      "writing": "正在输入…",
+      "inserted": "已插入。",
+      "wrote": "Kalima 写下的内容",
+      "said": "你说的内容",
+      "compare": "比较听写",
+      "mailPreview": "邮件预览",
+      "listening": "正在聆听。松开以插入文字。",
+      "tooShort": "请多按住一会儿再松开。",
+      "practiceLanguage": "练习语言",
+      "micHintAirPods": "AirPods 可能需要片刻才能连接。如果横条没有反应，请试试内置麦克风。"
+    },
+    "finish": {
+      "title": "一切就绪。",
+      "toTalk": "说话方式",
+      "hold": "按住 <keys/>",
+      "openFrom": "从这里打开 Kalima",
+      "menuBar": "菜单栏",
+      "dock": "程序坞",
+      "menuHint": "它的图标在菜单栏中。",
+      "dockHint": "它的图标在程序坞中。",
+      "startUsing": "开始使用 Kalima",
+      "keepBar": "将听写条保留在屏幕上",
+      "keepBarOn": "它会保持为一条可点击的小横线。",
+      "keepBarOff": "关闭：在你说话结束后 2 秒隐藏。"
+    },
+    "sheets": {
+      "done": "完成",
+      "languages": {
+        "title": "语言",
+        "searchPlaceholder": "添加语言",
+        "matching": "匹配的语言",
+        "noMatch": "没有匹配的语言。",
+        "add": "添加",
+        "yours": "你的语言",
+        "empty": "在上方搜索以添加语言。",
+        "main": "主要",
+        "makeMain": "设为主要",
+        "makeMainAria": "将{{name}}设为主要语言",
+        "removeAria": "移除{{name}}",
+        "howYouSpeak": "说话方式"
+      },
+      "model": {
+        "title": "语音模型",
+        "backToModel": "返回语音模型",
+        "searchPlaceholder": "搜索模型",
+        "noMatch": "没有匹配的模型。",
+        "hideUntested": "隐藏未测试的模型",
+        "showUntested": "显示未测试的模型",
+        "recommended": "推荐",
+        "fastest": "最快",
+        "mostAccurate": "最准",
+        "kalimaPick": "Kalima 精选",
+        "speedVeryFast": "极快",
+        "speedFast": "快",
+        "speedModerate": "中等",
+        "speedSlow": "慢",
+        "speedVerySlow": "很慢",
+        "singleSummary": "{{language}}表现{{quality}}",
+        "greatAll": "所有 {{count}} 种语言均表现出色",
+        "greatSome": "{{total}} 种语言中有 {{great}} 种表现出色",
+        "moreOptions": "更多选项",
+        "byLanguage": "按语言",
+        "detection": "语言检测",
+        "detectionAutoHint": "Kalima 会自动听出你说的是哪种语言。",
+        "detectionManualHint": "在说话前由你手动选择语言。",
+        "automatic": "自动",
+        "manual": "手动"
+      }
+    },
+    "shortcut": {
+      "title": "你的快捷键",
+      "holdTitle": "按住说话",
+      "holdDesc": "按住按键说话，松开即可粘贴。",
+      "freeTitle": "免提",
+      "freeDesc": "轻按一下开始，再按一下停止。",
+      "change": "更改",
+      "cancel": "取消",
+      "captureHint": "请按下新的组合键。按 Esc 取消。",
+      "spotlightWarning": "⌘ 空格会打开聚焦搜索（Spotlight）。请选择其他按键，或在“系统设置 › 键盘”中关闭聚焦快捷键。",
+      "presetsLabel": "“按住说话”预设",
+      "presetFn": "Fn / 地球仪",
+      "presetRightCmd": "右 ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "要在 macOS 上使用 fn / 地球仪键，请打开“系统设置 › 键盘”，并将“按下 🌐 键时”设为“不执行任何操作”。"
+    },
+    "waiting": {
+      "gettingReady": "正在准备听写",
+      "installing": "正在安装你的语音模型",
+      "paused": "下载已暂停",
+      "interrupted": "下载已中断",
+      "chooseModel": "选择一个语音模型"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "模型",
           "demo": "演示",
           "try": "试一试",
-          "done": "完成"
+          "done": "完成",
+          "shortcut": "快捷键"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "请在 设置 > 模型 中下载或选择一个模型。",
     "noModelSelectedTitle": "未选择模型",
     "modelDownloadFailed": "下载失败",
-    "pasteFailedTitle": "粘贴文本失败",
-    "pasteFailed": "无法将文本粘贴到当前活动的应用程序中。",
-    "pasteBlockedElevatedTitle": "无法粘贴到管理员应用",
-    "pasteBlockedElevated": "当前活动的应用程序以管理员身份运行，因此 Kalima 无法粘贴到其中。可以从历史记录中复制转录内容。",
+    "pasteFailedTitle": "无法在此粘贴，已复制。",
+    "pasteFailed": "Kalima 无法粘贴到当前应用。文本已在剪贴板中，可直接粘贴。",
+    "pasteBlockedElevatedTitle": "无法粘贴到管理员应用，已复制。",
+    "pasteBlockedElevated": "当前应用以管理员身份运行，Kalima 无法粘贴到其中。文本已在剪贴板中，可直接粘贴。",
     "postProcessFailedTitle": "已粘贴，未经后处理",
     "postProcessFailed": "后处理未完成，因此按原样粘贴转录内容。",
     "filePostProcessFailedTitle": "已转录，未经后处理",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "正在转录...",
     "processing": "处理中...",
-    "loadingModel": "正在加载模型..."
+    "loadingModel": "正在加载模型...",
+    "style": {
+      "label": "写作风格",
+      "justMyWords": "只要我的原话",
+      "tidy": "整理",
+      "email": "邮件",
+      "message": "信息",
+      "notes": "备忘录"
+    },
+    "destination": "文字将输入到 {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} 可能正在阻止 1 个快捷键",

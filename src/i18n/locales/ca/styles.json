@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Endreça les meves paraules",
+    "cats": {
+      "personal": "Missatges personals",
+      "work": "Missatges de feina",
+      "email": "Correu",
+      "other": "Tota la resta"
+    },
+    "names": {
+      "personal_formal": "Formal",
+      "personal_casual": "Informal",
+      "personal_very_casual": "Molt informal",
+      "work_formal": "Formal",
+      "work_casual": "Informal",
+      "work_just_my_words": "Només les meves paraules",
+      "email_formal": "Formal",
+      "email_friendly": "Proper",
+      "email_short": "Breu",
+      "other_clean": "Net",
+      "other_list": "En llista",
+      "other_just_my_words": "Només les meves paraules"
+    },
+    "samples": {
+      "personal_formal": "Ei, estàs lliure per dinar demà? Quedem a les 12 si et va bé.",
+      "personal_casual": "Ei estàs lliure per dinar demà? Quedem a les 12 si et va bé",
+      "personal_very_casual": "ei estàs lliure per dinar demà? quedem a les 12 si et va bé",
+      "work_formal": "Hola equip, la build està a punt per revisar. Hi podríeu fer un cop d'ull abans de les 3?",
+      "work_casual": "Ei equip, build a punt per revisar. Hi mireu abans de les 3?",
+      "work_just_my_words": "ei equip build a punt per revisar hi mireu abans de les 3",
+      "email_formal": "Hola, Sara,\n\nHe revisat l'esborrany. Podríem passar el llançament a dijous?\n\nGràcies,\nYousof",
+      "email_friendly": "Hola, Sara!\n\nHe vist l'esborrany. Passem el llançament a dijous?\n\nYousof",
+      "email_short": "Sara, passem el llançament a dijous? Y",
+      "other_clean": "Per a demà: trucar al banc, reservar el vol al Caire, renovar el domini.",
+      "other_list": "Per a demà:\n- Trucar al banc\n- Reservar el vol al Caire\n- Renovar el domini",
+      "other_just_my_words": "per a demà trucar al banc reservar el vol al caire renovar el domini"
+    },
+    "perApp": "Per a cada app",
+    "addApp": "Afegeix una app",
+    "noApps": "Encara no hi ha apps",
+    "chooseApp": "Tria una app…",
+    "removeApp": "Treu",
+    "engine": "Qui ho endreça",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "En aquest Mac. Gratuït, sense clau, no surt res.",
+        "unavailable": "Activa Apple Intelligence a la Configuració del Sistema per fer-lo servir."
+      },
+      "local": {
+        "name": "Un model en aquest Mac",
+        "detail": "Amb Ollama o LM Studio, a 127.0.0.1."
+      },
+      "cloud": {
+        "name": "Un proveïdor al núvol",
+        "detail": "La teva clau. El més ràpid, però el text s'envia."
+      }
+    },
+    "provider": "Proveïdor",
+    "apiKey": "La teva clau",
+    "model": "Model",
+    "cloudNote": "El teu text (mai l'àudio) s'envia a aquest proveïdor. Cada element d'Inici mostra quan va passar.",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Cercant models…",
+    "noServer": "Obre {{app}} i torna-ho a provar.",
+    "retry": "Torna-ho a provar",
+    "noModels": "No s'han trobat models",
+    "pickModel": "Tria un model"
+  }
+}

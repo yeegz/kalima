@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Mijn woorden opschonen",
+    "cats": {
+      "personal": "Persoonlijke berichten",
+      "work": "Werkberichten",
+      "email": "E-mail",
+      "other": "Al het andere"
+    },
+    "names": {
+      "personal_formal": "Formeel",
+      "personal_casual": "Los",
+      "personal_very_casual": "Heel los",
+      "work_formal": "Formeel",
+      "work_casual": "Los",
+      "work_just_my_words": "Alleen mijn woorden",
+      "email_formal": "Formeel",
+      "email_friendly": "Vriendelijk",
+      "email_short": "Kort",
+      "other_clean": "Netjes",
+      "other_list": "Als lijst",
+      "other_just_my_words": "Alleen mijn woorden"
+    },
+    "samples": {
+      "personal_formal": "Hé, heb je morgen tijd om te lunchen? Zullen we 12 uur doen als dat je uitkomt.",
+      "personal_casual": "Hé heb je morgen tijd om te lunchen? Zullen we 12 uur doen als dat je uitkomt",
+      "personal_very_casual": "hé heb je morgen tijd om te lunchen? zullen we 12 uur doen als dat je uitkomt",
+      "work_formal": "Hallo team, de build is klaar voor review. Kunnen jullie er voor 15.00 uur naar kijken?",
+      "work_casual": "Hé team, build is klaar voor review. Kijken jullie voor 3 uur?",
+      "work_just_my_words": "hé team build is klaar voor review kijken jullie voor 3 uur",
+      "email_formal": "Hallo Sara,\n\nIk heb het concept bekeken. Kunnen we de lancering naar donderdag verplaatsen?\n\nBedankt,\nYousof",
+      "email_friendly": "Hoi Sara!\n\nConcept bekeken. Kunnen we de lancering naar donderdag zetten?\n\nYousof",
+      "email_short": "Sara, lancering naar donderdag? Y",
+      "other_clean": "Voor morgen: de bank bellen, de vlucht naar Caïro boeken, het domein verlengen.",
+      "other_list": "Voor morgen:\n- De bank bellen\n- De vlucht naar Caïro boeken\n- Het domein verlengen",
+      "other_just_my_words": "voor morgen de bank bellen de vlucht naar caïro boeken het domein verlengen"
+    },
+    "perApp": "Per app",
+    "addApp": "App toevoegen",
+    "noApps": "Nog geen apps",
+    "chooseApp": "Kies een app…",
+    "removeApp": "Verwijderen",
+    "engine": "Wie schoont het op",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Op deze Mac. Gratis, geen sleutel, er gaat niets weg.",
+        "unavailable": "Zet Apple Intelligence aan in Systeeminstellingen om het te gebruiken."
+      },
+      "local": {
+        "name": "Een model op deze Mac",
+        "detail": "Via Ollama of LM Studio, op 127.0.0.1."
+      },
+      "cloud": {
+        "name": "Een cloudaanbieder",
+        "detail": "Je eigen sleutel. Het snelst, maar je tekst wordt verstuurd."
+      }
+    },
+    "provider": "Aanbieder",
+    "apiKey": "Je sleutel",
+    "model": "Model",
+    "cloudNote": "Je tekst (nooit de audio) wordt naar deze aanbieder gestuurd. Elk item in Start laat zien wanneer dat gebeurde.",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Modellen zoeken…",
+    "noServer": "Open {{app}} en probeer het opnieuw.",
+    "retry": "Opnieuw proberen",
+    "noModels": "Geen modellen gevonden",
+    "pickModel": "Kies een model"
+  }
+}

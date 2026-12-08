@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "La scelta di Kalima per {{languages}}",
+    "yourLanguages": "le tue lingue",
+    "howGraded": "Come funzionano i giudizi",
+    "compare": "Confronta",
+    "list": "Elenco",
+    "close": "Chiudi",
+    "gradeNote": "Eccellente: meno di 5 parole sbagliate su 100. Molto buono: meno di 10. Buono: meno di 20. Discreto: meno di 30. Scarso: 30 o più. Misurato sulle registrazioni di prova FLEURS di Google.",
+    "state": {
+      "inUse": "In uso",
+      "onMac": "Su questo Mac",
+      "paused": "In pausa · {{pct}}%",
+      "downloading": "Download {{pct}}%",
+      "needsDownload": "Da scaricare · {{size}}"
+    },
+    "filters": {
+      "all": "Tutti",
+      "mac": "Sul Mac",
+      "fast": "Più veloci",
+      "acc": "Più precisi",
+      "emptyAll": "Ancora nessun modello.",
+      "emptyMac": "Ancora nessun modello su questo Mac.",
+      "emptyFast": "Nessun modello è stato ancora misurato così veloce.",
+      "emptyAcc": "Nessun modello copre ancora tutte le tue lingue."
+    },
+    "compareTable": {
+      "model": "Modello",
+      "accuracy": "Precisione",
+      "speed": "Velocità",
+      "size": "Dimensione",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} s",
+      "noValue": "—",
+      "download": "Scarica",
+      "downloadName": "Scarica {{name}}",
+      "status": "Stato"
+    },
+    "rating": {
+      "excellent": "Eccellente",
+      "veryGood": "Molto buono",
+      "good": "Buono",
+      "fair": "Discreto",
+      "poor": "Scarso",
+      "notCovered": "Non supportata",
+      "notTested": "Non testato"
+    },
+    "detail": {
+      "useLine": "In uso per {{languages}}",
+      "chosenReady": "Scelto per {{languages}} · pronto al termine del download",
+      "chosenDownload": "Scelto per {{languages}} · scaricalo per iniziare",
+      "pctText": "Download · {{pct}}% di {{size}}",
+      "pausedText": "In pausa · {{pct}}% di {{size}}",
+      "pause": "Pausa",
+      "resume": "Riprendi",
+      "download": "Scarica · {{size}}",
+      "useAll": "Usa per tutte le mie lingue",
+      "remove": "Rimuovi",
+      "removeAsk": "Rimuovere {{name}} da questo Mac? Libera {{size}}. Puoi scaricarlo di nuovo.",
+      "removeConfirm": "Rimuovi",
+      "cancel": "Annulla",
+      "yourLanguages": "Le tue lingue",
+      "doesNotKnow": "Non conosce questa lingua",
+      "notMeasuredLanguage": "Non ancora misurato in questa lingua",
+      "wrongWords": "{{n}} parole sbagliate su 100",
+      "wrongCharacters": "{{n}} caratteri sbagliati su 100",
+      "useFor": "Usalo per"
+    },
+    "routing": {
+      "title": "Modelli assegnati",
+      "automatic": "Automatico",
+      "manual": "Manuale",
+      "choose": "Ancora nessuno",
+      "settings": "Impostazioni lingua"
+    },
+    "facts": {
+      "onMac": "Su questo Mac",
+      "speed": "Velocità",
+      "notMeasured": "Non ancora misurato su questo Mac",
+      "speedLine": "{{s}} s per 10 s di parlato",
+      "measured": "Misurato su questo MacBook Pro (M1 Pro), mediana di 5 esecuzioni",
+      "size": "Download",
+      "languages": "Lingue",
+      "languageCount_one": "{{count}} lingua",
+      "languageCount_other": "{{count}} lingue",
+      "licence": "Licenza",
+      "ownLicence": "Licenza propria"
+    },
+    "errors": {
+      "assignFailed": "Impossibile cambiare il modello",
+      "pauseFailed": "Impossibile mettere in pausa il download",
+      "removeFailed": "Impossibile rimuovere il modello"
+    },
+    "notice": {
+      "needs_one": "{{languages}} ha bisogno del suo modello vocale",
+      "needs_other": "{{languages}} hanno bisogno del loro modello vocale",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "Preparazione di {{languages}}",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · in pausa al {{pct}}%",
+      "ready_one": "{{languages}} è pronto",
+      "ready_other": "{{languages}} sono pronti",
+      "readySub": "Detti con {{model}}",
+      "onMac": "{{model}} è sul tuo Mac",
+      "pickIt": "Sceglilo in Modelli per usarlo",
+      "download": "Scarica"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Inglese e arabo, anche nella stessa frase",
+      "Qwen3-ASR-1_7B": "L’inglese più preciso, e 30 lingue",
+      "Qwen3-ASR-0_6B": "Cinese e cantonese su un Mac piccolo",
+      "parakeet-unified-en-0_6b": "Solo inglese, molto veloce, le parole appaiono mentre parli",
+      "parakeet-ultra": "Lingue europee, veloce",
+      "whisper-large-v3": "100 lingue, quando nessun altro copre la tua",
+      "whisper-large-v3-turbo": "100 lingue, più veloce di Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "Le parole appaiono mentre parli, in 32 lingue",
+      "granite-speech-5_0-470m-turboctc": "L’inglese più veloce",
+      "Fun-ASR-MLT-Nano-2512": "Giapponese, coreano e lingue del Sud-est asiatico",
+      "canary-1b-v2": "Olandese e altre lingue europee"
+    }
+  }
+}

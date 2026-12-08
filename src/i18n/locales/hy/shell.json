@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Բաժիններ",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Կարգավորումներ",
+    "settingsSearch": "Որոնել կարգավորումներում",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Գլխավոր",
+      "styles": "Ոճեր",
+      "dictionary": "Բառարան",
+      "models": "Մոդելներ"
+    },
+    "groups": {
+      "shortcuts": "Դյուրանցումներ",
+      "languages": "Լեզուներ",
+      "microphone": "Խոսափող",
+      "bar": "Վահանակ",
+      "sound": "Ձայն",
+      "pasting": "Տեղադրում",
+      "privacy": "Գաղտնիություն",
+      "app": "Հավելված",
+      "advanced": "Ընդլայնված",
+      "about": "Մասին",
+      "debug": "Վրիպազերծում"
+    },
+    "download": {
+      "downloading": "Ներբեռնվում է · {{pct}}%",
+      "paused": "Դադարեցված · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "Ձեր Mac-ում",
+      "doneAria": "{{name}}-ը ձեր Mac-ում է",
+      "pause": "Դադարեցնել {{name}}-ը",
+      "resume": "Շարունակել {{name}}-ը"
+    }
+  }
+}

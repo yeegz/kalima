@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Chỉnh lại lời tôi nói",
+    "cats": {
+      "personal": "Tin nhắn cá nhân",
+      "work": "Tin nhắn công việc",
+      "email": "Email",
+      "other": "Mọi thứ khác"
+    },
+    "names": {
+      "personal_formal": "Trang trọng",
+      "personal_casual": "Thoải mái",
+      "personal_very_casual": "Rất thoải mái",
+      "work_formal": "Trang trọng",
+      "work_casual": "Thoải mái",
+      "work_just_my_words": "Chỉ lời của tôi",
+      "email_formal": "Trang trọng",
+      "email_friendly": "Thân thiện",
+      "email_short": "Ngắn gọn",
+      "other_clean": "Gọn gàng",
+      "other_list": "Dạng danh sách",
+      "other_just_my_words": "Chỉ lời của tôi"
+    },
+    "samples": {
+      "personal_formal": "Này, mai bạn rảnh ăn trưa không? Hẹn 12 giờ nếu bạn tiện.",
+      "personal_casual": "Này mai bạn rảnh ăn trưa không? Hẹn 12 giờ nếu bạn tiện",
+      "personal_very_casual": "này mai bạn rảnh ăn trưa không? hẹn 12 giờ nếu bạn tiện",
+      "work_formal": "Chào cả nhóm, bản build đã sẵn sàng để xem xét. Mọi người có thể xem qua trước 3 giờ không?",
+      "work_casual": "Hi cả nhóm, build xong rồi. Xem giúp trước 3 giờ nhé?",
+      "work_just_my_words": "hi cả nhóm build xong rồi xem giúp trước 3 giờ nhé",
+      "email_formal": "Chào Sara,\n\nTôi đã xem bản nháp. Chúng ta có thể dời buổi ra mắt sang thứ Năm không?\n\nCảm ơn,\nYousof",
+      "email_friendly": "Chào Sara!\n\nĐã xem bản nháp. Mình dời ra mắt sang thứ Năm nhé?\n\nYousof",
+      "email_short": "Sara, dời ra mắt sang thứ Năm nhé? Y",
+      "other_clean": "Cho ngày mai: gọi ngân hàng, đặt vé bay đi Cairo, gia hạn tên miền.",
+      "other_list": "Cho ngày mai:\n- Gọi ngân hàng\n- Đặt vé bay đi Cairo\n- Gia hạn tên miền",
+      "other_just_my_words": "cho ngày mai gọi ngân hàng đặt vé bay đi cairo gia hạn tên miền"
+    },
+    "perApp": "Cho từng ứng dụng",
+    "addApp": "Thêm ứng dụng",
+    "noApps": "Chưa có ứng dụng nào",
+    "chooseApp": "Chọn ứng dụng…",
+    "removeApp": "Bỏ",
+    "engine": "Ai chỉnh văn bản",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Trên máy Mac này. Miễn phí, không cần khóa, không gì rời máy.",
+        "unavailable": "Bật Apple Intelligence trong Cài đặt hệ thống để dùng."
+      },
+      "local": {
+        "name": "Một mô hình trên máy Mac này",
+        "detail": "Qua Ollama hoặc LM Studio, tại 127.0.0.1."
+      },
+      "cloud": {
+        "name": "Nhà cung cấp đám mây",
+        "detail": "Khóa của riêng bạn. Nhanh nhất, nhưng văn bản sẽ được gửi đi."
+      }
+    },
+    "provider": "Nhà cung cấp",
+    "apiKey": "Khóa của bạn",
+    "model": "Mô hình",
+    "cloudNote": "Văn bản của bạn (không bao giờ là âm thanh) được gửi tới nhà cung cấp này. Mỗi mục trong Trang chủ cho biết lúc nào việc đó xảy ra.",
+    "localApp": "Ứng dụng",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Đang tìm mô hình…",
+    "noServer": "Mở {{app}} rồi thử lại.",
+    "retry": "Thử lại",
+    "noModels": "Không tìm thấy mô hình",
+    "pickModel": "Chọn mô hình"
+  }
+}

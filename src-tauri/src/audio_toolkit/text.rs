@@ -300,13 +300,10 @@ impl OutputLanguageEvidence {
     }
 }
 
-/// Filler tokens that are not lexical words in any language Handy's models can
-/// output, so removing them cannot corrupt text regardless of the (possibly
-/// unknown) output language. Kept deliberately conservative: anything that is a
-/// real word somewhere ("um" pt/de, "ha" es, "ah"/"eh" interjections, "mm"
-/// millimetres) belongs in the language-gated lists instead.
+/// Non-lexical hesitation sounds. Ambiguous words such as Portuguese "um",
+/// Arabic "يعني", and units such as "mm" need narrower rules.
 const UNIVERSAL_FILLER_WORDS: &[&str] = &[
-    "uh", "uhm", "umm", "uhh", "uhhh", "ehh", "ehm", "ahm", "hmm", "hm", "mmm", "хм", "ммм",
+    "uh", "uhm", "umm", "uhh", "uhhh", "ehh", "ehm", "ahm", "hmm", "hm", "mmm", "хм", "ммм", "اممم",
 ];
 
 /// Filler words that are only safe to remove with evidence for the output
@@ -883,5 +880,11 @@ mod tests {
         let custom_words = vec!["你号".to_string()];
         let result = apply_custom_words(text, &custom_words, 1.0);
         assert_eq!(result, text);
+    }
+    #[test]
+    fn default_fillers_keep_arabic_words_that_carry_meaning() {
+        let language = OutputLanguageEvidence::UserSelected("ar".to_string());
+        let filtered = remove_filler_words("اممم الاسم يعني الضوء", &language, &None, true);
+        assert_eq!(filtered.trim(), "الاسم يعني الضوء");
     }
 }

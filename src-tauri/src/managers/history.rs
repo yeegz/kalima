@@ -1,16 +1,20 @@
 use anyhow::{anyhow, Result};
 use chrono::{DateTime, Local, Utc};
 use log::{debug, error, info, warn};
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use rusqlite_migration::{MigrationDefinitionError, Migrations, M};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tauri::AppHandle;
 use tauri_specta::Event;
 
+use crate::home::details::count_words;
+use crate::home::stats::{week_stats, DayTotal, WeekStats};
+use crate::home::TakeDetails;
 use crate::language_detection::{LanguageDecision, LanguageSource};
+use chrono::NaiveDate;
 
 /// Database migrations for transcription history.
 /// Each migration is applied in order. The library tracks which migrations
@@ -35,14 +39,86 @@ static MIGRATIONS: &[M] = &[
     M::up("ALTER TABLE transcription_history ADD COLUMN post_process_requested BOOLEAN NOT NULL DEFAULT 0;"),
 ];
 
-/// Nullable columns added outside [`MIGRATIONS`]; see
-/// [`HistoryManager::apply_migrations`].
-const ADDED_COLUMNS: &[&str] = &["source_name", "language", "language_source"];
+/// Nullable columns added outside [`MIGRATIONS`], each with the statement
+/// that adds it; see [`HistoryManager::apply_migrations`].
+const ADDED_COLUMNS: &[(&str, &str)] = &[
+    (
+        "source_name",
+        "ALTER TABLE transcription_history ADD COLUMN source_name TEXT",
+    ),
+    (
+        "language",
+        "ALTER TABLE transcription_history ADD COLUMN language TEXT",
+    ),
+    (
+        "language_source",
+        "ALTER TABLE transcription_history ADD COLUMN language_source TEXT",
+    ),
+    // --- Home (Kalima) ---
+    (
+        "duration_ms",
+        "ALTER TABLE transcription_history ADD COLUMN duration_ms INTEGER",
+    ),
+    (
+        "word_count",
+        "ALTER TABLE transcription_history ADD COLUMN word_count INTEGER",
+    ),
+    (
+        "app_name",
+        "ALTER TABLE transcription_history ADD COLUMN app_name TEXT",
+    ),
+    (
+        "app_id",
+        "ALTER TABLE transcription_history ADD COLUMN app_id TEXT",
+    ),
+    (
+        "model_id",
+        "ALTER TABLE transcription_history ADD COLUMN model_id TEXT",
+    ),
+    (
+        "model_name",
+        "ALTER TABLE transcription_history ADD COLUMN model_name TEXT",
+    ),
+    (
+        "processing_ms",
+        "ALTER TABLE transcription_history ADD COLUMN processing_ms INTEGER",
+    ),
+    (
+        "style_name",
+        "ALTER TABLE transcription_history ADD COLUMN style_name TEXT",
+    ),
+    (
+        "tidied_by",
+        "ALTER TABLE transcription_history ADD COLUMN tidied_by TEXT",
+    ),
+    (
+        "sent_to_cloud",
+        "ALTER TABLE transcription_history ADD COLUMN sent_to_cloud INTEGER",
+    ),
+    (
+        "use_said",
+        "ALTER TABLE transcription_history ADD COLUMN use_said INTEGER",
+    ),
+    (
+        "raw_transcription_text",
+        "ALTER TABLE transcription_history ADD COLUMN raw_transcription_text TEXT",
+    ),
+];
+
+/// Home's week line: words and talking time per local day, totals only.
+/// Kept apart from the entries so trimming old history doesn't change them;
+/// only "Delete all history" clears them.
+const WORD_TOTALS_TABLE: &str = "CREATE TABLE IF NOT EXISTS word_totals (
+    day TEXT PRIMARY KEY,
+    words INTEGER NOT NULL DEFAULT 0,
+    talk_ms INTEGER NOT NULL DEFAULT 0
+)";
 
 /// Every column a [`HistoryEntry`] is read from.
 const ENTRY_COLUMNS: &str = "id, file_name, timestamp, saved, title, transcription_text, \
     post_processed_text, post_process_prompt, post_process_requested, source_name, language, \
-    language_source";
+    language_source, duration_ms, word_count, app_name, app_id, model_id, model_name, \
+    processing_ms, style_name, tidied_by, sent_to_cloud, use_said, raw_transcription_text";
 
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct PaginatedHistory {
@@ -61,9 +137,12 @@ pub enum HistoryUpdatePayload {
     Deleted { id: i64 },
     #[serde(rename = "toggled")]
     Toggled { id: i64 },
+    /// Every entry and recording was deleted.
+    #[serde(rename = "cleared")]
+    Cleared,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize, Type)]
 pub struct HistoryEntry {
     pub id: i64,
     pub file_name: String,
@@ -81,12 +160,84 @@ pub struct HistoryEntry {
     pub language: Option<String>,
     /// How that language was chosen; `None` before it was recorded.
     pub language_source: Option<LanguageSource>,
+    // --- Home (Kalima) --- `None` on entries from before these were kept.
+    /// How long the recording is.
+    pub duration_ms: Option<i64>,
+    /// The entry's contribution to the daily word totals, when counting was on.
+    pub word_count: Option<i64>,
+    /// The app the words went to.
+    pub app_name: Option<String>,
+    /// That app's bundle id (or path), to draw its icon by.
+    pub app_id: Option<String>,
+    /// The model that heard it, by id and by name.
+    pub model_id: Option<String>,
+    pub model_name: Option<String>,
+    /// From releasing the keys to the text being ready.
+    pub processing_ms: Option<i64>,
+    /// The style it was tidied in, if it was.
+    pub style_name: Option<String>,
+    /// Who tidied it (a provider's name), if anyone did.
+    pub tidied_by: Option<String>,
+    /// Whether the text went to a cloud provider for tidy-up.
+    pub sent_to_cloud: Option<bool>,
+    /// Show and paste what was said instead of the tidied text.
+    pub use_said: bool,
+    /// Words heard before the Dictionary ran, when it changed the transcript.
+    pub raw_transcription_text: Option<String>,
+}
+
+impl HistoryEntry {
+    pub fn said_text(&self) -> &str {
+        self.raw_transcription_text
+            .as_deref()
+            .unwrap_or(&self.transcription_text)
+    }
+
+    /// The text Home shows and pastes for this entry.
+    pub fn shown_text(&self) -> &str {
+        if self.use_said {
+            self.said_text()
+        } else {
+            self.post_processed_text
+                .as_deref()
+                .filter(|text| !text.trim().is_empty())
+                .unwrap_or(&self.transcription_text)
+        }
+    }
+
+    fn apply_details(&mut self, details: TakeDetails) {
+        self.duration_ms = details.duration_ms.or(self.duration_ms);
+        if let Some(app) = details.app {
+            self.app_name = Some(app.name);
+            self.app_id = Some(app.bundle_id);
+        }
+        self.model_id = details.model_id;
+        self.model_name = details.model_name;
+        self.processing_ms = details.processing_ms;
+        self.style_name = details.style_name;
+        self.tidied_by = details.tidied_by;
+        self.sent_to_cloud = details.sent_to_cloud;
+        self.raw_transcription_text = details.raw_transcription_text;
+    }
 }
 
 pub struct HistoryManager {
     app_handle: AppHandle,
     recordings_dir: PathBuf,
     db_path: PathBuf,
+}
+
+/// The local date of a unix `timestamp`, for the week's totals.
+fn local_day(timestamp: i64) -> NaiveDate {
+    DateTime::from_timestamp(timestamp, 0)
+        .map(|utc| utc.with_timezone(&Local).date_naive())
+        .unwrap_or_else(|| Local::now().date_naive())
+}
+
+/// A word count worth keeping: `None` when there are no words.
+fn word_count_of(text: &str) -> Option<i64> {
+    let words = count_words(text);
+    (words > 0).then_some(i64::from(words))
 }
 
 /// A transcription's language as its two columns.
@@ -142,7 +293,8 @@ impl HistoryManager {
             conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
         debug!("Database version before migration: {}", version_before);
 
-        Self::apply_migrations(&mut conn)?;
+        let counting = crate::settings::get_settings(&self.app_handle).count_words_for_home;
+        Self::apply_migrations(&mut conn, Some((&self.recordings_dir, counting)))?;
 
         // Get version after migration
         let version_after: i32 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
@@ -161,7 +313,12 @@ impl HistoryManager {
 
     /// Bring the schema up to date. A newer Handy's database opens as is:
     /// migrations only add columns, and every query names its columns.
-    fn apply_migrations(conn: &mut Connection) -> Result<()> {
+    /// Returns what this run added (columns, and `word_totals`), for
+    /// [`Self::backfill`].
+    fn apply_migrations(
+        conn: &mut Connection,
+        existing_recordings: Option<(&Path, bool)>,
+    ) -> Result<Vec<&'static str>> {
         match Migrations::new(MIGRATIONS.to_vec()).to_latest(conn) {
             Err(rusqlite_migration::Error::MigrationDefinition(
                 MigrationDefinitionError::DatabaseTooFarAhead,
@@ -173,17 +330,216 @@ impl HistoryManager {
 
         // Not a migration: a higher user_version makes released builds refuse
         // the database, while an extra nullable column is invisible to them.
-        for column in ADDED_COLUMNS {
-            if !Self::has_column(conn, column)? {
-                conn.execute(
-                    &format!("ALTER TABLE transcription_history ADD COLUMN {column} TEXT"),
-                    [],
-                )?;
+        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let mut added = Vec::new();
+        for (column, add) in ADDED_COLUMNS {
+            if !Self::has_column(&tx, column)? {
+                tx.execute(add, [])?;
                 info!("Added the {column} column to transcription history");
+                added.push(*column);
             }
         }
 
+        let has_totals: bool = tx.query_row(
+            "SELECT COUNT(*) > 0 FROM sqlite_master WHERE type = 'table' AND name = 'word_totals'",
+            [],
+            |row| row.get(0),
+        )?;
+        if !has_totals {
+            tx.execute(WORD_TOTALS_TABLE, [])?;
+            added.push("word_totals");
+        }
+
+        if let Some((recordings_dir, counting)) = existing_recordings {
+            Self::backfill(&tx, recordings_dir, &added, counting)?;
+        }
+        tx.commit()?;
+        Ok(added)
+    }
+
+    /// Fill what Home needs for entries saved before it was kept: the
+    /// length of each recording, its word count, and the week's totals.
+    /// Runs in the same transaction that creates the columns and totals.
+    fn backfill(
+        conn: &Connection,
+        recordings_dir: &Path,
+        added: &[&str],
+        counting: bool,
+    ) -> Result<()> {
+        if added.contains(&"duration_ms") {
+            let rows: Vec<(i64, String)> = conn
+                .prepare("SELECT id, file_name FROM transcription_history")?
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+                .collect::<std::result::Result<_, _>>()?;
+            for (id, file_name) in rows {
+                let Ok(reader) = hound::WavReader::open(recordings_dir.join(&file_name)) else {
+                    continue;
+                };
+                let rate = reader.spec().sample_rate.max(1) as i64;
+                let ms = reader.duration() as i64 * 1000 / rate;
+                conn.execute(
+                    "UPDATE transcription_history SET duration_ms = ?1 WHERE id = ?2",
+                    params![ms, id],
+                )?;
+            }
+        }
+        if counting && added.contains(&"word_count") {
+            let rows: Vec<(i64, String)> = conn
+                .prepare(
+                    "SELECT id, COALESCE(post_processed_text, transcription_text)
+                         FROM transcription_history WHERE source_name IS NULL",
+                )?
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+                .collect::<std::result::Result<_, _>>()?;
+            for (id, text) in rows {
+                let words = count_words(&text);
+                conn.execute(
+                    "UPDATE transcription_history SET word_count = ?1 WHERE id = ?2",
+                    params![(words > 0).then_some(words), id],
+                )?;
+            }
+        }
+        if counting && added.contains(&"word_totals") {
+            let rows: Vec<(i64, Option<i64>, Option<i64>)> = conn
+                .prepare(
+                    "SELECT timestamp, word_count, duration_ms FROM transcription_history
+                         WHERE source_name IS NULL AND word_count IS NOT NULL",
+                )?
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+                .collect::<std::result::Result<_, _>>()?;
+            for (timestamp, words, talk_ms) in rows {
+                Self::add_to_totals(
+                    conn,
+                    local_day(timestamp),
+                    words.unwrap_or(0),
+                    talk_ms.unwrap_or(0),
+                )?;
+            }
+        }
         Ok(())
+    }
+
+    /// Add a take's words and talking time to its day's totals.
+    fn add_to_totals(conn: &Connection, day: NaiveDate, words: i64, talk_ms: i64) -> Result<()> {
+        if words == 0 && talk_ms == 0 {
+            return Ok(());
+        }
+        conn.execute(
+            "INSERT INTO word_totals (day, words, talk_ms) VALUES (?1, MAX(?2, 0), MAX(?3, 0))
+             ON CONFLICT(day) DO UPDATE SET
+                 words = MAX(words + ?2, 0),
+                 talk_ms = MAX(talk_ms + ?3, 0)",
+            params![day.to_string(), words, talk_ms],
+        )?;
+        Ok(())
+    }
+
+    fn read_totals(conn: &Connection) -> Result<Vec<DayTotal>> {
+        let mut stmt = conn.prepare("SELECT day, words, talk_ms FROM word_totals")?;
+        let rows = stmt.query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, i64>(1)?,
+                row.get::<_, i64>(2)?,
+            ))
+        })?;
+        let mut totals = Vec::new();
+        for row in rows {
+            let (day, words, talk_ms) = row?;
+            if let Ok(day) = day.parse::<NaiveDate>() {
+                totals.push(DayTotal {
+                    day,
+                    words: words.max(0) as u64,
+                    talk_ms: talk_ms.max(0) as u64,
+                });
+            }
+        }
+        Ok(totals)
+    }
+
+    /// The week line's numbers, or `None` when "Count words for Home" is off.
+    pub fn week_stats(&self) -> Result<Option<WeekStats>> {
+        if !crate::settings::get_settings(&self.app_handle).count_words_for_home {
+            return Ok(None);
+        }
+        let conn = self.get_connection()?;
+        let totals = Self::read_totals(&conn)?;
+        Ok(Some(week_stats(&totals, Local::now().date_naive())))
+    }
+
+    /// How many entries "Delete all history" would remove.
+    pub fn count_entries(&self) -> Result<u32> {
+        let conn = self.get_connection()?;
+        Ok(
+            conn.query_row("SELECT COUNT(*) FROM transcription_history", [], |row| {
+                row.get(0)
+            })?,
+        )
+    }
+
+    /// Delete every entry, every recording and the week's totals. Returns
+    /// how many entries there were.
+    pub fn delete_all(&self) -> Result<u32> {
+        let mut conn = self.get_connection()?;
+        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let files: Vec<(i64, String)> = tx
+            .prepare("SELECT id, file_name FROM transcription_history")?
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<std::result::Result<_, _>>()?;
+        let mut removed = Vec::new();
+        for (id, file_name) in &files {
+            let path = self.recordings_dir.join(file_name);
+            if let Err(e) = fs::remove_file(&path) {
+                if e.kind() != std::io::ErrorKind::NotFound {
+                    error!("Failed to delete recording {}: {}", file_name, e);
+                    continue;
+                }
+            }
+            tx.execute("DELETE FROM transcription_history WHERE id = ?1", [id])?;
+            removed.push(*id);
+        }
+        if removed.len() == files.len() {
+            tx.execute("DELETE FROM word_totals", [])?;
+        }
+        tx.commit()?;
+        if removed.len() != files.len() {
+            for id in removed {
+                if let Err(e) = (HistoryUpdatePayload::Deleted { id }).emit(&self.app_handle) {
+                    error!("Failed to emit history-updated event: {}", e);
+                }
+            }
+            return Err(anyhow!("Some recordings could not be deleted"));
+        }
+
+        info!("Deleted all history ({} entries)", removed.len());
+        if let Err(e) = HistoryUpdatePayload::Cleared.emit(&self.app_handle) {
+            error!("Failed to emit history-updated event: {}", e);
+        }
+        Ok(removed.len() as u32)
+    }
+
+    /// Show (and paste) what was said instead of the tidied text, or back.
+    pub async fn set_use_said(&self, id: i64, use_said: bool) -> Result<HistoryEntry> {
+        let conn = self.get_connection()?;
+        let updated = conn.execute(
+            "UPDATE transcription_history SET use_said = ?1 WHERE id = ?2",
+            params![use_said, id],
+        )?;
+        if updated == 0 {
+            return Err(anyhow!("History entry {} not found", id));
+        }
+        let entry = self
+            .get_entry_by_id(id)
+            .await?
+            .ok_or_else(|| anyhow!("History entry {} not found", id))?;
+        if let Err(e) = (HistoryUpdatePayload::Updated {
+            entry: entry.clone(),
+        })
+        .emit(&self.app_handle)
+        {
+            error!("Failed to emit history-updated event: {}", e);
+        }
+        Ok(entry)
     }
 
     fn has_column(conn: &Connection, name: &str) -> Result<bool> {
@@ -272,6 +628,18 @@ impl HistoryManager {
                 .get::<_, Option<String>>("language_source")?
                 .as_deref()
                 .and_then(LanguageSource::parse),
+            duration_ms: row.get("duration_ms")?,
+            word_count: row.get("word_count")?,
+            app_name: row.get("app_name")?,
+            app_id: row.get("app_id")?,
+            model_id: row.get("model_id")?,
+            model_name: row.get("model_name")?,
+            processing_ms: row.get("processing_ms")?,
+            style_name: row.get("style_name")?,
+            tidied_by: row.get("tidied_by")?,
+            sent_to_cloud: row.get("sent_to_cloud")?,
+            use_said: row.get::<_, Option<bool>>("use_said")?.unwrap_or(false),
+            raw_transcription_text: row.get("raw_transcription_text")?,
         })
     }
 
@@ -281,6 +649,7 @@ impl HistoryManager {
 
     /// Save a new history entry to the database.
     /// The WAV file should already have been written to the recordings directory.
+    #[allow(clippy::too_many_arguments)]
     pub fn save_entry(
         &self,
         file_name: String,
@@ -289,22 +658,25 @@ impl HistoryManager {
         post_processed_text: Option<String>,
         post_process_prompt: Option<String>,
         language: Option<LanguageDecision>,
+        details: TakeDetails,
     ) -> Result<HistoryEntry> {
         let (language, language_source) = split_language(language);
-        let entry = self.insert_entry(HistoryEntry {
-            id: 0,
+        let mut entry = HistoryEntry {
             file_name,
             timestamp: Utc::now().timestamp(),
-            saved: false,
-            title: String::new(),
             transcription_text,
             post_processed_text,
             post_process_prompt,
             post_process_requested,
-            source_name: None,
             language,
             language_source,
-        })?;
+            ..Default::default()
+        };
+        entry.apply_details(details);
+        if crate::settings::get_settings(&self.app_handle).count_words_for_home {
+            entry.word_count = word_count_of(entry.shown_text());
+        }
+        let entry = self.insert_entry(entry)?;
 
         self.cleanup_old_entries()?;
 
@@ -314,29 +686,27 @@ impl HistoryManager {
     /// Save the entry for a file whose audio is already at `file_name`.
     /// Retention never removes it (only deleting it does); never
     /// post-processed.
-    pub fn save_file_entry(&self, file_name: String, source_name: String) -> Result<HistoryEntry> {
+    pub fn save_file_entry(
+        &self,
+        file_name: String,
+        source_name: String,
+        duration_ms: i64,
+    ) -> Result<HistoryEntry> {
         self.insert_entry(HistoryEntry {
-            id: 0,
             file_name,
             timestamp: Utc::now().timestamp(),
-            saved: false,
-            title: String::new(),
-            transcription_text: String::new(),
-            post_processed_text: None,
-            post_process_prompt: None,
-            post_process_requested: false,
             source_name: Some(source_name),
-            language: None,
-            language_source: None,
+            duration_ms: Some(duration_ms),
+            ..Default::default()
         })
     }
 
-    /// Insert `entry`, filling in its id and title, and announce it.
+    /// Insert the entry and its daily stats before announcing it.
     fn insert_entry(&self, mut entry: HistoryEntry) -> Result<HistoryEntry> {
         entry.title = self.format_timestamp_title(entry.timestamp);
-
-        let conn = self.get_connection()?;
-        conn.execute(
+        let mut conn = self.get_connection()?;
+        let tx = conn.transaction()?;
+        tx.execute(
             "INSERT INTO transcription_history (
                 file_name,
                 timestamp,
@@ -348,8 +718,21 @@ impl HistoryManager {
                 post_process_requested,
                 source_name,
                 language,
-                language_source
-            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                language_source,
+                duration_ms,
+                word_count,
+                app_name,
+                app_id,
+                model_id,
+                model_name,
+                processing_ms,
+                style_name,
+                tidied_by,
+                sent_to_cloud,
+                use_said,
+                raw_transcription_text
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16,
+                ?17, ?18, ?19, ?20, ?21, ?22, ?23)",
             params![
                 &entry.file_name,
                 entry.timestamp,
@@ -362,9 +745,30 @@ impl HistoryManager {
                 &entry.source_name,
                 &entry.language,
                 entry.language_source.map(LanguageSource::as_str),
+                entry.duration_ms,
+                entry.word_count,
+                &entry.app_name,
+                &entry.app_id,
+                &entry.model_id,
+                &entry.model_name,
+                entry.processing_ms,
+                &entry.style_name,
+                &entry.tidied_by,
+                entry.sent_to_cloud,
+                entry.use_said,
+                &entry.raw_transcription_text,
             ],
         )?;
-        entry.id = conn.last_insert_rowid();
+        entry.id = tx.last_insert_rowid();
+        if let Some(words) = entry.word_count {
+            Self::add_to_totals(
+                &tx,
+                local_day(entry.timestamp),
+                words,
+                entry.duration_ms.unwrap_or(0),
+            )?;
+        }
+        tx.commit()?;
 
         debug!("Saved history entry with id {}", entry.id);
 
@@ -388,36 +792,85 @@ impl HistoryManager {
         post_processed_text: Option<String>,
         post_process_prompt: Option<String>,
         language: Option<LanguageDecision>,
+        details: TakeDetails,
     ) -> Result<HistoryEntry> {
         let (language, language_source) = split_language(language);
-        let conn = self.get_connection()?;
-        let updated = conn.execute(
+        let mut conn = self.get_connection()?;
+        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let (old_words, timestamp, dictation, old_duration): (Option<i64>, i64, bool, Option<i64>) =
+            tx.query_row(
+                "SELECT word_count, timestamp, source_name IS NULL, duration_ms
+                 FROM transcription_history WHERE id = ?1",
+                params![id],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .optional()?
+            .ok_or_else(|| anyhow!("History entry {} not found", id))?;
+        let counting =
+            dictation && crate::settings::get_settings(&self.app_handle).count_words_for_home;
+        let word_count = if counting {
+            word_count_of(
+                post_processed_text
+                    .as_deref()
+                    .unwrap_or(&transcription_text),
+            )
+        } else {
+            old_words
+        };
+        let mut facts = HistoryEntry::default();
+        facts.apply_details(details);
+        tx.execute(
             "UPDATE transcription_history
              SET transcription_text = ?1,
                  post_processed_text = ?2,
                  post_process_prompt = ?3,
                  language = ?4,
-                 language_source = ?5
-             WHERE id = ?6",
+                 language_source = ?5,
+                 word_count = ?6,
+                 model_id = ?7,
+                 model_name = ?8,
+                 processing_ms = ?9,
+                 style_name = ?10,
+                 tidied_by = ?11,
+                 sent_to_cloud = ?12,
+                 duration_ms = COALESCE(duration_ms, ?13),
+                 raw_transcription_text = ?14,
+                 use_said = NULL
+             WHERE id = ?15",
             params![
                 transcription_text,
                 post_processed_text,
                 post_process_prompt,
                 language,
                 language_source.map(LanguageSource::as_str),
+                word_count,
+                facts.model_id,
+                facts.model_name,
+                facts.processing_ms,
+                facts.style_name,
+                facts.tidied_by,
+                facts.sent_to_cloud,
+                facts.duration_ms,
+                facts.raw_transcription_text,
                 id
             ],
         )?;
 
-        if updated == 0 {
-            return Err(anyhow!("History entry {} not found", id));
+        if counting {
+            let delta = word_count.unwrap_or(0) - old_words.unwrap_or(0);
+            let old_talk = old_words.and(old_duration).unwrap_or(0);
+            let new_talk = word_count
+                .and(old_duration.or(facts.duration_ms))
+                .unwrap_or(0);
+            Self::add_to_totals(&tx, local_day(timestamp), delta, new_talk - old_talk)?;
         }
 
-        let entry = conn.query_row(
+        let entry = tx.query_row(
             &format!("SELECT {ENTRY_COLUMNS} FROM transcription_history WHERE id = ?1"),
             params![id],
             Self::map_history_entry,
         )?;
+        tx.commit()?;
 
         debug!("Updated transcription for history entry {}", id);
 
@@ -462,10 +915,13 @@ impl HistoryManager {
 
         for (id, file_name) in entries {
             // Delete database entry
-            conn.execute(
+            let removed = conn.execute(
                 "DELETE FROM transcription_history WHERE id = ?1",
                 params![id],
             )?;
+            if removed == 0 {
+                continue;
+            }
 
             // Delete WAV file
             let file_path = self.recordings_dir.join(file_name);
@@ -476,6 +932,9 @@ impl HistoryManager {
                     debug!("Deleted old WAV file: {}", file_name);
                     deleted_count += 1;
                 }
+            }
+            if let Err(e) = (HistoryUpdatePayload::Deleted { id: *id }).emit(&self.app_handle) {
+                error!("Failed to emit history-updated event: {}", e);
             }
         }
 
@@ -735,8 +1194,18 @@ mod tests {
     use super::*;
     use rusqlite::{params, Connection};
 
+    /// A database as Kalima found it before Home: every migration applied and
+    /// the three columns added outside them, then opened by this version.
     fn setup_conn() -> Connection {
+        let mut conn = old_conn();
+        HistoryManager::apply_migrations(&mut conn, None).expect("migrate");
+        conn
+    }
+
+    fn old_conn() -> Connection {
         let conn = Connection::open_in_memory().expect("open in-memory db");
+        conn.pragma_update(None, "user_version", MIGRATIONS.len() as i32)
+            .expect("set version");
         conn.execute_batch(
             "CREATE TABLE transcription_history (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -791,21 +1260,21 @@ mod tests {
     #[test]
     fn migrating_adds_columns_without_raising_the_version() {
         let mut conn = Connection::open_in_memory().expect("open in-memory db");
-        HistoryManager::apply_migrations(&mut conn).expect("migrate");
-        for column in ADDED_COLUMNS {
+        HistoryManager::apply_migrations(&mut conn, None).expect("migrate");
+        for (column, _) in ADDED_COLUMNS {
             assert!(HistoryManager::has_column(&conn, column).expect("read table info"));
         }
         assert_eq!(user_version(&conn), MIGRATIONS.len() as i32);
 
         // Opening it again changes nothing.
-        HistoryManager::apply_migrations(&mut conn).expect("migrate again");
+        HistoryManager::apply_migrations(&mut conn, None).expect("migrate again");
         assert_eq!(user_version(&conn), MIGRATIONS.len() as i32);
     }
 
     #[test]
     fn a_database_from_a_newer_handy_still_opens() {
         let mut conn = Connection::open_in_memory().expect("open in-memory db");
-        HistoryManager::apply_migrations(&mut conn).expect("migrate");
+        HistoryManager::apply_migrations(&mut conn, None).expect("migrate");
         conn.execute(
             "ALTER TABLE transcription_history ADD COLUMN from_the_future TEXT",
             [],
@@ -814,7 +1283,7 @@ mod tests {
         conn.pragma_update(None, "user_version", MIGRATIONS.len() as i32 + 3)
             .expect("set newer version");
 
-        HistoryManager::apply_migrations(&mut conn).expect("open newer database");
+        HistoryManager::apply_migrations(&mut conn, None).expect("open newer database");
         insert_entry(&conn, 100, "still works", None);
         let entry = HistoryManager::get_latest_entry_with_conn(&conn)
             .expect("fetch latest entry")
@@ -894,5 +1363,91 @@ mod tests {
             .expect("completed entry exists");
 
         assert_eq!(entry.transcription_text, "dictated");
+    }
+
+    #[test]
+    fn an_older_database_gains_homes_numbers_and_keeps_its_rows() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let mut conn = old_conn();
+        insert_entry(&conn, 1_796_699_422, "Let's meet on Thursday.", None);
+        insert_entry(&conn, 1_796_699_500, "", None);
+        // 1.5 s of audio for the first one; the second has no recording.
+        crate::audio_toolkit::save_wav_file(
+            dir.path().join("handy-1796699422.wav"),
+            &vec![0.0f32; 24_000],
+        )
+        .expect("write wav");
+
+        let added =
+            HistoryManager::apply_migrations(&mut conn, Some((dir.path(), true))).expect("migrate");
+        assert!(added.contains(&"duration_ms"));
+        assert!(added.contains(&"word_totals"));
+
+        let entries: Vec<HistoryEntry> = conn
+            .prepare(&format!(
+                "SELECT {ENTRY_COLUMNS} FROM transcription_history ORDER BY id"
+            ))
+            .unwrap()
+            .query_map([], HistoryManager::map_history_entry)
+            .unwrap()
+            .collect::<std::result::Result<_, _>>()
+            .unwrap();
+        assert_eq!(entries[0].transcription_text, "Let's meet on Thursday.");
+        assert_eq!(entries[0].duration_ms, Some(1500));
+        assert_eq!(entries[0].word_count, Some(4));
+        assert_eq!(entries[0].app_name, None);
+        assert_eq!(entries[0].sent_to_cloud, None);
+        assert!(!entries[0].use_said);
+        assert_eq!(entries[1].duration_ms, None);
+        assert_eq!(entries[1].word_count, None);
+
+        let totals = HistoryManager::read_totals(&conn).expect("totals");
+        assert_eq!(totals.len(), 1);
+        assert_eq!(totals[0].day, local_day(1_796_699_422));
+        assert_eq!(totals[0].words, 4);
+        assert_eq!(totals[0].talk_ms, 1500);
+
+        // A second start adds nothing and counts nothing twice.
+        let again = HistoryManager::apply_migrations(&mut conn, Some((dir.path(), true)))
+            .expect("migrate again");
+        assert!(again.is_empty());
+        assert_eq!(HistoryManager::read_totals(&conn).unwrap()[0].words, 4);
+        assert_eq!(user_version(&conn), MIGRATIONS.len() as i32);
+    }
+
+    #[test]
+    fn day_totals_add_up_and_never_go_below_zero() {
+        let conn = setup_conn();
+        let day: NaiveDate = "2026-12-08".parse().unwrap();
+        HistoryManager::add_to_totals(&conn, day, 10, 4_000).unwrap();
+        HistoryManager::add_to_totals(&conn, day, 5, 1_000).unwrap();
+        // A retry that wrote fewer words takes the difference back.
+        HistoryManager::add_to_totals(&conn, day, -3, 0).unwrap();
+        let totals = HistoryManager::read_totals(&conn).unwrap();
+        assert_eq!(
+            totals,
+            vec![DayTotal {
+                day,
+                words: 12,
+                talk_ms: 5_000
+            }]
+        );
+        HistoryManager::add_to_totals(&conn, day, -100, 0).unwrap();
+        assert_eq!(HistoryManager::read_totals(&conn).unwrap()[0].words, 0);
+    }
+
+    #[test]
+    fn shown_text_is_the_tidied_text_unless_you_chose_your_own() {
+        let mut entry = HistoryEntry {
+            transcription_text: "um hi sara".into(),
+            post_processed_text: Some("Hi Sara,".into()),
+            ..Default::default()
+        };
+        assert_eq!(entry.shown_text(), "Hi Sara,");
+        entry.use_said = true;
+        assert_eq!(entry.shown_text(), "um hi sara");
+        entry.post_processed_text = None;
+        entry.use_said = false;
+        assert_eq!(entry.shown_text(), "um hi sara");
     }
 }

@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "{{languages}} का लागि Kalima को छनोट",
+    "yourLanguages": "तपाईंका भाषाहरू",
+    "howGraded": "श्रेणी कसरी तय हुन्छ",
+    "compare": "तुलना गर्नुहोस्",
+    "list": "सूची",
+    "close": "बन्द गर्नुहोस्",
+    "gradeNote": "उत्कृष्ट: १०० मा ५ भन्दा कम गलत शब्द। धेरै राम्रो: १० भन्दा कम। राम्रो: २० भन्दा कम। ठीकै: ३० भन्दा कम। कमजोर: ३० वा सोभन्दा बढी। Google को FLEURS परीक्षण रेकर्डिङमा मापन गरिएको।",
+    "state": {
+      "inUse": "प्रयोगमा",
+      "onMac": "यो Mac मा छ",
+      "paused": "रोकिएको · {{pct}}%",
+      "downloading": "डाउनलोड हुँदै {{pct}}%",
+      "needsDownload": "डाउनलोड आवश्यक · {{size}}"
+    },
+    "filters": {
+      "all": "सबै",
+      "mac": "Mac मा",
+      "fast": "सबैभन्दा छिटो",
+      "acc": "सबैभन्दा सटीक",
+      "emptyAll": "अझै कुनै मोडेल छैन।",
+      "emptyMac": "यो Mac मा अझै कुनै मोडेल छैन।",
+      "emptyFast": "अझै यति छिटो मापन गरिएको मोडेल छैन।",
+      "emptyAcc": "कुनै पनि मोडेलले तपाईंका सबै भाषा समेट्दैन।"
+    },
+    "compareTable": {
+      "model": "मोडेल",
+      "accuracy": "सटीकता",
+      "speed": "गति",
+      "size": "आकार",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} से.",
+      "noValue": "—",
+      "download": "डाउनलोड",
+      "downloadName": "{{name}} डाउनलोड गर्नुहोस्",
+      "status": "स्थिति"
+    },
+    "rating": {
+      "excellent": "उत्कृष्ट",
+      "veryGood": "धेरै राम्रो",
+      "good": "राम्रो",
+      "fair": "ठीकै",
+      "poor": "कमजोर",
+      "notCovered": "समेटिएको छैन",
+      "notTested": "परीक्षण नभएको"
+    },
+    "detail": {
+      "useLine": "{{languages}} का लागि प्रयोगमा",
+      "chosenReady": "{{languages}} का लागि छानिएको · डाउनलोड सकिएपछि तयार हुनेछ",
+      "chosenDownload": "{{languages}} का लागि छानिएको · सुरु गर्न डाउनलोड गर्नुहोस्",
+      "pctText": "डाउनलोड हुँदै · {{size}} को {{pct}}%",
+      "pausedText": "रोकिएको · {{size}} को {{pct}}%",
+      "pause": "रोक्नुहोस्",
+      "resume": "फेरि सुरु गर्नुहोस्",
+      "download": "डाउनलोड · {{size}}",
+      "useAll": "मेरा सबै भाषामा प्रयोग गर्नुहोस्",
+      "remove": "हटाउनुहोस्",
+      "removeAsk": "यो Mac बाट {{name}} हटाउने? यसले {{size}} खाली गर्छ। तपाईं पछि फेरि डाउनलोड गर्न सक्नुहुन्छ।",
+      "removeConfirm": "हटाउनुहोस्",
+      "cancel": "रद्द गर्नुहोस्",
+      "yourLanguages": "तपाईंका भाषाहरू",
+      "doesNotKnow": "यो भाषा चिन्दैन",
+      "notMeasuredLanguage": "यो भाषामा अझै मापन गरिएको छैन",
+      "wrongWords": "१०० मा {{n}} गलत शब्द",
+      "wrongCharacters": "१०० मा {{n}} गलत अक्षर",
+      "useFor": "प्रयोग गर्ने भाषा"
+    },
+    "routing": {
+      "title": "तोकिएका मोडेलहरू",
+      "automatic": "स्वचालित",
+      "manual": "म्यानुअल",
+      "choose": "अझै छैन",
+      "settings": "भाषा सेटिङहरू"
+    },
+    "facts": {
+      "onMac": "यो Mac मा छ",
+      "speed": "गति",
+      "notMeasured": "यो Mac मा अझै मापन गरिएको छैन",
+      "speedLine": "१० सेकेन्डको बोलीका लागि {{s}} से.",
+      "measured": "यो MacBook Pro (M1 Pro) मा मापन गरिएको, ५ पटकको मध्यमान",
+      "size": "डाउनलोड",
+      "languages": "भाषाहरू",
+      "languageCount_one": "{{count}} भाषा",
+      "languageCount_other": "{{count}} भाषाहरू",
+      "licence": "इजाजतपत्र",
+      "ownLicence": "आफ्नै इजाजतपत्र"
+    },
+    "errors": {
+      "assignFailed": "मोडेल बदल्न सकिएन",
+      "pauseFailed": "डाउनलोड रोक्न सकिएन",
+      "removeFailed": "मोडेल हटाउन सकिएन"
+    },
+    "notice": {
+      "needs_one": "{{languages}} लाई यसको बोली मोडेल चाहिन्छ",
+      "needs_other": "{{languages}} लाई तिनका बोली मोडेल चाहिन्छ",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "{{languages}} तयार पार्दै",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · {{pct}}% मा रोकिएको",
+      "ready_one": "{{languages}} तयार छ",
+      "ready_other": "{{languages}} तयार छन्",
+      "readySub": "{{model}} बाट डिक्टेसन हुँदै",
+      "onMac": "{{model}} तपाईंको Mac मा छ",
+      "pickIt": "यसलाई प्रयोग गर्न मोडेलहरूमा छान्नुहोस्",
+      "download": "डाउनलोड"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "अङ्ग्रेजी र अरबी, एउटै वाक्यमा पनि",
+      "Qwen3-ASR-1_7B": "सबैभन्दा सटीक अङ्ग्रेजी, र ३० भाषाहरू",
+      "Qwen3-ASR-0_6B": "सानो Mac मा चिनियाँ र क्यान्टोनिज",
+      "parakeet-unified-en-0_6b": "अङ्ग्रेजी मात्र, धेरै छिटो, बोल्दै गर्दा शब्द देखिन्छन्",
+      "parakeet-ultra": "युरोपेली भाषाहरू, छिटो",
+      "whisper-large-v3": "१०० भाषाहरू, जब अरू कुनैले तपाईंको भाषा समेट्दैन",
+      "whisper-large-v3-turbo": "१०० भाषाहरू, Large v3 भन्दा छिटो",
+      "nemotron-3_5-asr-streaming-0_6b": "३२ भाषामा बोल्दै गर्दा शब्दहरू देखिन्छन्",
+      "granite-speech-5_0-470m-turboctc": "सबैभन्दा छिटो अङ्ग्रेजी",
+      "Fun-ASR-MLT-Nano-2512": "जापानी, कोरियाली र दक्षिण-पूर्वी एसियाली भाषाहरू",
+      "canary-1b-v2": "डच र अन्य युरोपेली भाषाहरू"
+    }
+  }
+}

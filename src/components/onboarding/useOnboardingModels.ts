@@ -3,13 +3,16 @@ import { useModelCatalog } from "@/hooks/useModelCatalog";
 import type { CatalogModel } from "@/lib/models/catalog";
 import {
   downloadStateOf,
-  type DownloadState,
+  type DownloadState as StoreDownloadState,
 } from "@/lib/models/downloadState";
 import { useOnboardingStore } from "./onboardingStore";
 
-export type { DownloadState };
+/** The store's states, plus a download paused on purpose (its part stays on disk). */
+export type DownloadState =
+  | StoreDownloadState
+  | { state: "paused"; progress: number };
 
-/** The shared model catalog, plus onboarding's downloads (which can fail). */
+/** The shared model catalog, plus onboarding's downloads (which can fail or pause). */
 export const useOnboardingModels = (languages: string[]) => {
   // Grades need a language; Welcome never continues without one.
   const models = useModelCatalog(languages.length ? languages : ["en"]);
@@ -20,33 +23,58 @@ export const useOnboardingModels = (languages: string[]) => {
     downloadProgress: useModelStore((s) => s.downloadProgress),
   };
   const download = useModelStore((s) => s.downloadModel);
+  const cancel = useModelStore((s) => s.cancelDownload);
   const failedId = useOnboardingStore((s) =>
     s.downloadFailed ? s.downloadId : null,
+  );
+  const pausedId = useOnboardingStore((s) =>
+    s.downloadPaused ? s.downloadId : null,
   );
 
   const downloadState = (model: CatalogModel | undefined): DownloadState => {
     const info = model && models.infoFor(model);
     if (!info) return { state: "none" };
     const s = downloadStateOf(sources, info.id);
-    return s.state === "none" && model.id === failedId
-      ? { state: "failed" }
-      : s;
+    if (s.state !== "none") return s;
+    if (model.id === pausedId) {
+      const total = info.size_mb * 1024 * 1024;
+      return {
+        state: "paused",
+        progress: total > 0 ? Math.min(0.99, info.partial_size / total) : 0,
+      };
+    }
+    return model.id === failedId ? { state: "failed" } : s;
   };
 
   /** Download a model; if it stops while it's still the pick, say so. */
   const startDownload = (model: CatalogModel) => {
     const info = models.infoFor(model);
     if (!info) return;
-    useOnboardingStore.getState().set({ downloadFailed: false });
+    useOnboardingStore
+      .getState()
+      .set({ downloadFailed: false, downloadPaused: false });
     download(info.id).then((ok) => {
       const onboarding = useOnboardingStore.getState();
       const done = useModelStore
         .getState()
         .models.some((m) => m.id === info.id && m.is_downloaded);
-      if (!ok && !done && onboarding.downloadId === model.id)
+      if (
+        !ok &&
+        !done &&
+        !onboarding.downloadPaused &&
+        onboarding.downloadId === model.id
+      )
         onboarding.set({ downloadFailed: true });
     });
   };
 
-  return { ...models, downloadState, startDownload };
+  /** Stop the download, keeping what's on disk so Resume picks up there. */
+  const pauseDownload = (model: CatalogModel) => {
+    const info = models.infoFor(model);
+    if (!info) return;
+    useOnboardingStore.getState().set({ downloadPaused: true });
+    cancel(info.id);
+  };
+
+  return { ...models, downloadState, startDownload, pauseDownload };
 };

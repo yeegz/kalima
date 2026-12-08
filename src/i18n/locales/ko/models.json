@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "{{languages}}에 대한 Kalima의 추천",
+    "yourLanguages": "내 언어",
+    "howGraded": "등급 기준",
+    "compare": "비교",
+    "list": "목록",
+    "close": "닫기",
+    "gradeNote": "우수: 100단어 중 오타 5개 미만. 매우 좋음: 10개 미만. 좋음: 20개 미만. 보통: 30개 미만. 낮음: 30개 이상. Google FLEURS 테스트 음성으로 측정했습니다.",
+    "state": {
+      "inUse": "사용 중",
+      "onMac": "이 Mac에 있음",
+      "paused": "일시 중지 · {{pct}}%",
+      "downloading": "다운로드 중 {{pct}}%",
+      "needsDownload": "다운로드 필요 · {{size}}"
+    },
+    "filters": {
+      "all": "전체",
+      "mac": "Mac에 있음",
+      "fast": "가장 빠름",
+      "acc": "가장 정확함",
+      "emptyAll": "아직 모델이 없습니다.",
+      "emptyMac": "이 Mac에 아직 모델이 없습니다.",
+      "emptyFast": "그만큼 빠르게 측정된 모델이 아직 없습니다.",
+      "emptyAcc": "선택한 모든 언어를 지원하는 모델이 아직 없습니다."
+    },
+    "compareTable": {
+      "model": "모델",
+      "accuracy": "정확도",
+      "speed": "속도",
+      "size": "크기",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}}초",
+      "noValue": "—",
+      "download": "다운로드",
+      "downloadName": "{{name}} 다운로드",
+      "status": "상태"
+    },
+    "rating": {
+      "excellent": "우수",
+      "veryGood": "매우 좋음",
+      "good": "좋음",
+      "fair": "보통",
+      "poor": "낮음",
+      "notCovered": "지원 안 됨",
+      "notTested": "테스트 안 됨"
+    },
+    "detail": {
+      "useLine": "{{languages}}에 사용 중",
+      "chosenReady": "{{languages}}용으로 선택됨 · 다운로드가 끝나면 사용 가능",
+      "chosenDownload": "{{languages}}용으로 선택됨 · 시작하려면 다운로드하세요",
+      "pctText": "다운로드 중 · {{size}} 중 {{pct}}%",
+      "pausedText": "일시 중지됨 · {{size}} 중 {{pct}}%",
+      "pause": "일시 중지",
+      "resume": "재개",
+      "download": "다운로드 · {{size}}",
+      "useAll": "내 모든 언어에 사용",
+      "remove": "제거",
+      "removeAsk": "이 Mac에서 {{name}}을(를) 제거할까요? {{size}}의 공간이 확보됩니다. 나중에 다시 다운로드할 수 있습니다.",
+      "removeConfirm": "제거",
+      "cancel": "취소",
+      "yourLanguages": "내 언어",
+      "doesNotKnow": "이 언어를 지원하지 않습니다",
+      "notMeasuredLanguage": "이 언어는 아직 측정되지 않았습니다",
+      "wrongWords": "100단어 중 {{n}}개 오류",
+      "wrongCharacters": "100글자 중 {{n}}개 오류",
+      "useFor": "사용할 언어"
+    },
+    "routing": {
+      "title": "할당된 모델",
+      "automatic": "자동",
+      "manual": "수동",
+      "choose": "아직 없음",
+      "settings": "언어 설정"
+    },
+    "facts": {
+      "onMac": "이 Mac에 있음",
+      "speed": "속도",
+      "notMeasured": "이 Mac에서 아직 측정되지 않음",
+      "speedLine": "음성 10초당 {{s}}초",
+      "measured": "이 MacBook Pro (M1 Pro)에서 측정, 5회 실행 중앙값",
+      "size": "다운로드",
+      "languages": "언어",
+      "languageCount_one": "{{count}}개 언어",
+      "languageCount_other": "{{count}}개 언어",
+      "licence": "라이선스",
+      "ownLicence": "자체 라이선스"
+    },
+    "errors": {
+      "assignFailed": "모델을 변경할 수 없습니다",
+      "pauseFailed": "다운로드를 일시 중지할 수 없습니다",
+      "removeFailed": "모델을 제거할 수 없습니다"
+    },
+    "notice": {
+      "needs_one": "{{languages}}에 음성 모델이 필요합니다",
+      "needs_other": "{{languages}}에 음성 모델이 필요합니다",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "{{languages}} 준비 중",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · {{pct}}%에서 일시 중지됨",
+      "ready_one": "{{languages}} 준비 완료",
+      "ready_other": "{{languages}} 준비 완료",
+      "readySub": "{{model}}(으)로 받아쓰기 중",
+      "onMac": "{{model}}이(가) Mac에 있습니다",
+      "pickIt": "사용하려면 모델에서 선택하세요",
+      "download": "다운로드"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "영어와 아랍어, 한 문장에 섞여도 인식",
+      "Qwen3-ASR-1_7B": "가장 정확한 영어와 30개 언어",
+      "Qwen3-ASR-0_6B": "작은 Mac에서도 실행되는 중국어와 광둥어",
+      "parakeet-unified-en-0_6b": "영어 전용, 매우 빠름, 말하는 즉시 글자가 나타남",
+      "parakeet-ultra": "유럽 언어, 빠른 속도",
+      "whisper-large-v3": "100개 언어, 다른 모델이 내 언어를 지원하지 않을 때",
+      "whisper-large-v3-turbo": "100개 언어, Large v3보다 빠름",
+      "nemotron-3_5-asr-streaming-0_6b": "32개 언어 지원, 말하는 즉시 글자가 나타남",
+      "granite-speech-5_0-470m-turboctc": "가장 빠른 영어",
+      "Fun-ASR-MLT-Nano-2512": "일본어, 한국어 및 동남아시아 언어",
+      "canary-1b-v2": "네덜란드어 및 기타 유럽 언어"
+    }
+  }
+}

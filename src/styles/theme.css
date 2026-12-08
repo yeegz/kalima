@@ -287,3 +287,83 @@
     --color-plum-faint: var(--dark-color-plum-faint);
   }
 }
+
+/* The boards' surfaces (Kalima design system): cards, sunken wells, the
+   selected-row fill, hairline rings, and the two shadows. Plain variables,
+   used by the onboarding screens' CSS. */
+:root {
+  --surface: #ffffff;
+  --sunk: #eceef2;
+  --select: rgba(20, 20, 22, 0.06);
+  --ring: rgba(0, 0, 0, 0.1);
+  --glass: rgba(255, 255, 255, 0.74);
+  --raised:
+    0 1px 2px rgba(16, 18, 26, 0.05), 0 12px 32px rgba(16, 18, 26, 0.07);
+  --btn-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5c5c63,
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
+  /* The board's grey steps and divider, over the mixed ones above. */
+  --color-ink-2: #5c5c63;
+  --color-ink-3: #8a8a92;
+  --color-line: #e7e8ec;
+  --swOff: #d5d7dd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #15161b;
+    --sunk: #1d1e24;
+    --select: rgba(255, 255, 255, 0.08);
+    --ring: rgba(255, 255, 255, 0.1);
+    --glass: rgba(30, 31, 37, 0.74);
+    --raised:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4),
+      0 14px 34px rgba(0, 0, 0, 0.45);
+    --btn-edge:
+      inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.5),
+      0 6px 16px rgba(0, 0, 0, 0.35);
+    --float:
+      0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
+    --color-ink-2: #a3a3ac;
+    --color-ink-3: #6e6e77;
+    --color-line: #1f2025;
+    --swOff: #3a3b42;
+  }
+}
+:root[data-theme="light"] {
+  --surface: #ffffff;
+  --sunk: #eceef2;
+  --select: rgba(20, 20, 22, 0.06);
+  --ring: rgba(0, 0, 0, 0.1);
+  --glass: rgba(255, 255, 255, 0.74);
+  --raised:
+    0 1px 2px rgba(16, 18, 26, 0.05), 0 12px 32px rgba(16, 18, 26, 0.07);
+  --btn-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5c5c63,
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
+  /* The board's grey steps and divider, over the mixed ones above. */
+  --color-ink-2: #5c5c63;
+  --color-ink-3: #8a8a92;
+  --color-line: #e7e8ec;
+  --swOff: #d5d7dd;
+}
+:root[data-theme="dark"] {
+  --surface: #15161b;
+  --sunk: #1d1e24;
+  --select: rgba(255, 255, 255, 0.08);
+  --ring: rgba(255, 255, 255, 0.1);
+  --glass: rgba(30, 31, 37, 0.74);
+  --raised:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 14px 34px rgba(0, 0, 0, 0.45);
+  --btn-edge:
+    inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 6px 16px rgba(0, 0, 0, 0.35);
+  --float:
+    0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
+  --color-ink-2: #a3a3ac;
+  --color-ink-3: #6e6e77;
+  --color-line: #1f2025;
+  --swOff: #3a3b42;
+}

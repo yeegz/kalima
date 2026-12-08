@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "A Kalima választása ehhez: {{languages}}",
+    "yourLanguages": "az Ön nyelvei",
+    "howGraded": "Hogyan működik az értékelés",
+    "compare": "Összehasonlítás",
+    "list": "Lista",
+    "close": "Bezárás",
+    "gradeNote": "Kiváló: 100-ból kevesebb mint 5 hibás szó. Nagyon jó: kevesebb mint 10. Jó: kevesebb mint 20. Közepes: kevesebb mint 30. Gyenge: 30 vagy több. A Google FLEURS tesztfelvételein mérve.",
+    "state": {
+      "inUse": "Használatban",
+      "onMac": "Ezen a Macen",
+      "paused": "Szüneteltetve · {{pct}}%",
+      "downloading": "Letöltés {{pct}}%",
+      "needsDownload": "Letöltés szükséges · {{size}}"
+    },
+    "filters": {
+      "all": "Összes",
+      "mac": "A Macen",
+      "fast": "Leggyorsabb",
+      "acc": "Legpontosabb",
+      "emptyAll": "Még nincsenek modellek.",
+      "emptyMac": "Még nincsenek modellek ezen a Macen.",
+      "emptyFast": "Még egyetlen modellt sem mértek ilyen gyorsnak.",
+      "emptyAcc": "Még egyetlen modell sem fedi le az összes nyelvét."
+    },
+    "compareTable": {
+      "model": "Modell",
+      "accuracy": "Pontosság",
+      "speed": "Sebesség",
+      "size": "Méret",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} mp",
+      "noValue": "—",
+      "download": "Letöltés",
+      "downloadName": "{{name}} letöltése",
+      "status": "Állapot"
+    },
+    "rating": {
+      "excellent": "Kiváló",
+      "veryGood": "Nagyon jó",
+      "good": "Jó",
+      "fair": "Közepes",
+      "poor": "Gyenge",
+      "notCovered": "Nem támogatott",
+      "notTested": "Nincs tesztelve"
+    },
+    "detail": {
+      "useLine": "Használatban ehhez: {{languages}}",
+      "chosenReady": "Kiválasztva ehhez: {{languages}} · a letöltés után azonnal kész",
+      "chosenDownload": "Kiválasztva ehhez: {{languages}} · töltse le a kezdéshez",
+      "pctText": "Letöltés · {{pct}}% / {{size}}",
+      "pausedText": "Szüneteltetve · {{pct}}% / {{size}}",
+      "pause": "Szüneteltetés",
+      "resume": "Folytatás",
+      "download": "Letöltés · {{size}}",
+      "useAll": "Használat az összes nyelvemhez",
+      "remove": "Eltávolítás",
+      "removeAsk": "Eltávolítja a(z) {{name}} modellt erről a Macről? Ez {{size}} helyet szabadít fel. Később újra letöltheti.",
+      "removeConfirm": "Eltávolítás",
+      "cancel": "Mégse",
+      "yourLanguages": "Az Ön nyelvei",
+      "doesNotKnow": "Nem ismeri ezt a nyelvet",
+      "notMeasuredLanguage": "Ezen a nyelven még nincs mérve",
+      "wrongWords": "{{n}} hibás szó 100-ból",
+      "wrongCharacters": "{{n}} hibás karakter 100-ból",
+      "useFor": "Használat ehhez"
+    },
+    "routing": {
+      "title": "Hozzárendelt modellek",
+      "automatic": "Automatikus",
+      "manual": "Kézi",
+      "choose": "Még nincs",
+      "settings": "Nyelvi beállítások"
+    },
+    "facts": {
+      "onMac": "Ezen a Macen",
+      "speed": "Sebesség",
+      "notMeasured": "Ezen a Macen még nincs mérve",
+      "speedLine": "{{s}} mp 10 mp beszédhez",
+      "measured": "Ezen a MacBook Pro (M1 Pro) gépen mérve, 5 futás mediánja",
+      "size": "Letöltés",
+      "languages": "Nyelvek",
+      "languageCount_one": "{{count}} nyelv",
+      "languageCount_other": "{{count}} nyelv",
+      "licence": "Licenc",
+      "ownLicence": "Saját licenc"
+    },
+    "errors": {
+      "assignFailed": "Nem sikerült modellt váltani",
+      "pauseFailed": "Nem sikerült szüneteltetni a letöltést",
+      "removeFailed": "Nem sikerült eltávolítani a modellt"
+    },
+    "notice": {
+      "needs_one": "A(z) {{languages}} nyelvhez beszédmodell szükséges",
+      "needs_other": "A(z) {{languages}} nyelvekhez beszédmodell szükséges",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "{{languages}} előkészítése",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · szüneteltetve {{pct}}%-nál",
+      "ready_one": "{{languages}} készen áll",
+      "ready_other": "{{languages}} készen állnak",
+      "readySub": "Diktálás ezzel: {{model}}",
+      "onMac": "A(z) {{model}} a Macjén van",
+      "pickIt": "Válassza ki a Modellek között a használatához",
+      "download": "Letöltés"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Angol és arab, akár egyetlen mondaton belül is",
+      "Qwen3-ASR-1_7B": "A legpontosabb angol, és 30 nyelv",
+      "Qwen3-ASR-0_6B": "Kínai és kantoni kisebb Macen is",
+      "parakeet-unified-en-0_6b": "Csak angol, nagyon gyors, a szavak beszéd közben jelennek meg",
+      "parakeet-ultra": "Európai nyelvek, gyors",
+      "whisper-large-v3": "100 nyelv, ha más nem fedi le az Önét",
+      "whisper-large-v3-turbo": "100 nyelv, gyorsabb a Large v3-nál",
+      "nemotron-3_5-asr-streaming-0_6b": "A szavak beszéd közben jelennek meg, 32 nyelven",
+      "granite-speech-5_0-470m-turboctc": "A leggyorsabb angol",
+      "Fun-ASR-MLT-Nano-2512": "Japán, koreai és délkelet-ázsiai nyelvek",
+      "canary-1b-v2": "Holland és más európai nyelvek"
+    }
+  }
+}

@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Cancel·la",
+    "change": "Canvia",
+    "addShortcut": "Afegeix una drecera",
+    "pressKeys": "Prem les tecles noves",
+    "noResults": "Cap coincidència. Prova amb menys paraules.",
+    "open": "Obre",
+    "openLogs": "Obre els registres",
+    "debugNote": "Eines de depuració: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} s",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Mantén premut per parlar",
+        "detail": "Parla mentre mantens premut. Deixa anar i el text s'enganxa."
+      },
+      "free": {
+        "name": "Mans lliures",
+        "detail": "Prem una vegada per començar i una altra per aturar."
+      },
+      "last": {
+        "name": "Enganxa l'últim dictat",
+        "detail": "Per quan el text ha anat a parar al lloc equivocat."
+      },
+      "swap": {
+        "name": "Torna al que he dit",
+        "detail": "Substitueix el text polit per les teves paraules exactes."
+      },
+      "lang": {
+        "name": "Canvia d'idioma",
+        "detail": "Recorre els teus idiomes de dictat."
+      },
+      "tr": {
+        "name": "Tradueix a l'anglès"
+      },
+      "esc": {
+        "name": "Cancel·la",
+        "detail": "Descarta l'enregistrament en curs."
+      },
+      "holdThreshold": {
+        "name": "Temps de pulsació",
+        "detail": "Una pulsació més curta inicia el mode mans lliures."
+      },
+      "mic": {
+        "name": "Micròfon",
+        "detail": "Kalima torna a aquest quan es desconnecten els AirPods."
+      },
+      "lid": {
+        "name": "Amb la tapa tancada"
+      },
+      "ready": {
+        "name": "Mantén el micròfon a punt",
+        "detail": "Comença més de pressa, però el llum taronja del micròfon es queda encès."
+      },
+      "airpods": {
+        "name": "Mode AirPods",
+        "detail": "Evita el mode de trucada de baixa qualitat mentre parles."
+      },
+      "mute": {
+        "name": "Abaixa els altres sons quan parlo",
+        "detail": "La música i els vídeos es callen i després continuen."
+      },
+      "buffer": {
+        "name": "Deixa una mica més al final",
+        "detail": "Evita que es talli l'última paraula."
+      },
+      "bar": {
+        "name": "Mostra la barra",
+        "detail": "La petita pastilla que t'escolta."
+      },
+      "pos": {
+        "name": "On es posa"
+      },
+      "live": {
+        "name": "Mostra les paraules mentre parlo",
+        "detail": "Només amb models que poden emetre en directe, com Parakeet Unified."
+      },
+      "chips": {
+        "name": "Mostra l'app i l'estil",
+        "detail": "Dues etiquetes petites al costat de la barra."
+      },
+      "handle": {
+        "name": "Mantén la barra a la pantalla",
+        "detail": "Desactivat: s'amaga 2 segons després d'acabar de parlar."
+      },
+      "sounds": {
+        "name": "Sons d'inici i final",
+        "detail": "Perquè sàpigues que t'ha sentit sense mirar."
+      },
+      "sound": {
+        "name": "So"
+      },
+      "volume": {
+        "name": "Volum"
+      },
+      "out": {
+        "name": "Reprodueix per"
+      },
+      "paste": {
+        "name": "Com entra el text",
+        "detail": "Escriure funciona en apps que bloquegen l'enganxat."
+      },
+      "restore": {
+        "name": "Restaura el meu porta-retalls",
+        "detail": "El que havies copiat abans continua copiat."
+      },
+      "enter": {
+        "name": "Prem Retorn després d'enganxar",
+        "detail": "Envia el missatge a les apps de xat."
+      },
+      "space": {
+        "name": "Afegeix un espai després",
+        "detail": "Perquè la frase següent no s'enganxi a aquesta."
+      },
+      "wait": {
+        "name": "Enganxa on he començat",
+        "detail": "Si canvies d'app mentre Kalima treballa, el text va igualment a la primera."
+      },
+      "leaves": {
+        "name": "Què surt d'aquest Mac",
+        "detail": "La veu i el polit s'executen aquí. Només canvia si tries un proveïdor al núvol a Estils."
+      },
+      "keepHistory": {
+        "name": "Desa l'historial"
+      },
+      "keepRecordings": {
+        "name": "Desa els enregistraments",
+        "detail": "Per poder tornar a provar un dictat que ha fallat."
+      },
+      "stats": {
+        "name": "Compta paraules per a Inici",
+        "detail": "Només totals, desats en aquest Mac."
+      },
+      "deleteAll": {
+        "name": "Esborra-ho tot",
+        "detail": "Historial, enregistraments i recomptes de paraules."
+      },
+      "uilang": {
+        "name": "Idioma de Kalima",
+        "detail": "Els menús segueixen el primer idioma que parles."
+      },
+      "appearance": {
+        "name": "Aspecte"
+      },
+      "textsize": {
+        "name": "Mida del text"
+      },
+      "login": {
+        "name": "Obre en iniciar la sessió"
+      },
+      "window": {
+        "name": "Obre aquesta finestra en començar"
+      },
+      "menubar": {
+        "name": "Mostra a la barra de menús",
+        "detail": "Si està desactivat, torna a obrir Kalima des del Dock, Aplicacions o Spotlight.",
+        "detailTray": "Si està desactivat, en tancar la finestra es tanca Kalima."
+      },
+      "tray": {
+        "name": "Mostra a la safata del sistema"
+      },
+      "updates": {
+        "name": "Cerca actualitzacions",
+        "detail": "Un cop al dia. Pregunta abans d'instal·lar."
+      },
+      "accel": {
+        "name": "Acceleració"
+      },
+      "vad": {
+        "name": "Omet els silencis",
+        "detail": "Més ràpid, i evita paraules inventades a les pauses."
+      },
+      "chunks": {
+        "name": "Enregistraments llargs per parts",
+        "detail": "Passats 30 segons, Kalima comença a treballar mentre parles."
+      },
+      "unload": {
+        "name": "Allibera la memòria del model",
+        "detail": "El Mac recupera memòria; el pròxim dictat triga un segon més."
+      },
+      "exp": {
+        "name": "Funcions experimentals"
+      },
+      "data": {
+        "name": "Carpeta de dades"
+      },
+      "logs": {
+        "name": "Registres",
+        "detail": "Per a informes d'errors. No s'envia res."
+      },
+      "version": {
+        "name": "Versió"
+      },
+      "updatesNow": {
+        "name": "Actualitzacions",
+        "detail": "Tens l'última versió."
+      },
+      "licence": {
+        "name": "Llicència",
+        "detail": "Gratuït i de codi obert."
+      },
+      "builtOn": {
+        "name": "Basat en",
+        "detail": "Kalima és una bifurcació de Handy. No l'ha creada ni avalada el projecte Handy."
+      },
+      "source": {
+        "name": "Codi font"
+      },
+      "help": {
+        "name": "Ajuda",
+        "detail": "Obre un formulari amb les teves versions de macOS i Kalima ja emplenades."
+      }
+    },
+    "mic": {
+      "system": "Igual que el Mac"
+    },
+    "bar": {
+      "bottom": "A baix",
+      "top": "A dalt",
+      "near_text": "Prop del text"
+    },
+    "sound": {
+      "marimba": "Suau",
+      "click": "Clic",
+      "pop": "Pop",
+      "custom": "El teu",
+      "sameAsMac": "Igual que el Mac"
+    },
+    "paste": {
+      "paste": "Enganxa",
+      "type": "Escriu",
+      "copy": "Només copia"
+    },
+    "privacy": {
+      "nothing": "Res",
+      "textTo": "Text a {{provider}}",
+      "last_one": "Últims {{formatted}}",
+      "last_other": "Últims {{formatted}}",
+      "retention": {
+        "days_3": "3 dies",
+        "weeks_2": "14 dies",
+        "months_3": "3 mesos",
+        "preserve_limit": "Tant com l'historial",
+        "never": "No el desis"
+      },
+      "deleteAll": "Esborra tot l'historial",
+      "confirmLine_one": "Vols esborrar {{formatted}} dictat i el seu enregistrament? No es pot desfer.",
+      "confirmLine_other": "Vols esborrar {{formatted}} dictats i els seus enregistraments? No es pot desfer.",
+      "confirm": "Esborra-ho tot"
+    },
+    "app": {
+      "main": "Idioma principal",
+      "system": "Sistema",
+      "light": "Clar",
+      "dark": "Fosc",
+      "size": {
+        "default": "Per defecte",
+        "large": "Gran",
+        "larger": "Més gran"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Automàtic (Metal)",
+      "autoVulkan": "Automàtic (Vulkan)",
+      "cpu": "Només el processador",
+      "unloadOptions": {
+        "never": "Mai",
+        "immediately": "Just després de cada dictat",
+        "min2": "Als 2 minuts",
+        "min5": "Als 5 minuts",
+        "min10": "Als 10 minuts",
+        "min15": "Als 15 minuts",
+        "hour1": "A l'hora",
+        "sec15": "Als 15 segons"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Comprova ara",
+      "available": "Kalima {{version}} està a punt per instal·lar-se.",
+      "checkFailed": "No s'han pogut cercar actualitzacions. Torna-ho a provar més tard.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Mostra el codi font",
+      "report": "Informa d'un problema"
+    }
+  }
+}

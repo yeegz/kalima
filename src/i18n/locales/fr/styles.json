@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Mettre au propre mes mots",
+    "cats": {
+      "personal": "Messages perso",
+      "work": "Messages de travail",
+      "email": "E-mail",
+      "other": "Tout le reste"
+    },
+    "names": {
+      "personal_formal": "Soutenu",
+      "personal_casual": "Détendu",
+      "personal_very_casual": "Très détendu",
+      "work_formal": "Soutenu",
+      "work_casual": "Détendu",
+      "work_just_my_words": "Mes mots tels quels",
+      "email_formal": "Soutenu",
+      "email_friendly": "Chaleureux",
+      "email_short": "Court",
+      "other_clean": "Net",
+      "other_list": "En liste",
+      "other_just_my_words": "Mes mots tels quels"
+    },
+    "samples": {
+      "personal_formal": "Salut, tu es libre pour déjeuner demain ? On dit midi si ça te va.",
+      "personal_casual": "Salut tu es libre pour déjeuner demain ? On dit midi si ça te va",
+      "personal_very_casual": "salut tu es libre pour déjeuner demain ? on dit midi si ça te va",
+      "work_formal": "Bonjour à tous, la build est prête pour la relecture. Pourriez-vous y jeter un œil avant 15 h ?",
+      "work_casual": "Salut l'équipe, build prête pour la relecture. Vous regardez avant 15 h ?",
+      "work_just_my_words": "salut l'équipe build prête pour la relecture vous regardez avant 15 h",
+      "email_formal": "Bonjour Sara,\n\nJ'ai lu le brouillon. Pourrions-nous décaler le lancement à jeudi ?\n\nMerci,\nYousof",
+      "email_friendly": "Salut Sara !\n\nJ'ai lu le brouillon. On peut décaler le lancement à jeudi ?\n\nYousof",
+      "email_short": "Sara, on décale le lancement à jeudi ? Y",
+      "other_clean": "Pour demain : appeler la banque, réserver le vol pour Le Caire, renouveler le domaine.",
+      "other_list": "Pour demain :\n- Appeler la banque\n- Réserver le vol pour Le Caire\n- Renouveler le domaine",
+      "other_just_my_words": "pour demain appeler la banque réserver le vol pour le caire renouveler le domaine"
+    },
+    "perApp": "Pour chaque app",
+    "addApp": "Ajouter une app",
+    "noApps": "Aucune app pour l'instant",
+    "chooseApp": "Choisir une app…",
+    "removeApp": "Retirer",
+    "engine": "Qui met au propre",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Sur ce Mac. Gratuit, sans clé, rien ne sort.",
+        "unavailable": "Activez Apple Intelligence dans les Réglages Système pour l'utiliser."
+      },
+      "local": {
+        "name": "Un modèle sur ce Mac",
+        "detail": "Avec Ollama ou LM Studio, sur 127.0.0.1."
+      },
+      "cloud": {
+        "name": "Un fournisseur cloud",
+        "detail": "Votre propre clé. Le plus rapide, mais votre texte est envoyé."
+      }
+    },
+    "provider": "Fournisseur",
+    "apiKey": "Votre clé",
+    "model": "Modèle",
+    "cloudNote": "Votre texte (jamais l'audio) est envoyé à ce fournisseur. Chaque élément de l'Accueil indique quand c'est arrivé.",
+    "localApp": "App",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Recherche des modèles…",
+    "noServer": "Ouvrez {{app}}, puis réessayez.",
+    "retry": "Réessayer",
+    "noModels": "Aucun modèle trouvé",
+    "pickModel": "Choisir un modèle"
+  }
+}

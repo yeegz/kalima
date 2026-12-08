@@ -1,9 +1,8 @@
 import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { DoneMark } from "@/components/shared/DoneMark";
-import { ProgressRing } from "@/components/shared/ProgressRing";
 import { BYTES_PER_MB, formatModelSize } from "@/lib/utils/format";
 import { useOnboardingStore } from "./onboardingStore";
+import { G, Glyph } from "./icons";
 import type { DownloadState, useOnboardingModels } from "./useOnboardingModels";
 import type { CatalogModel } from "@/lib/models/catalog";
 
@@ -12,12 +11,9 @@ type Downloading = Extract<DownloadState, { state: "downloading" }>;
 /** Formatters for a download's size, time left and speed. */
 export const useDownloadWords = () => {
   const { t, i18n } = useTranslation();
-  // At least a byte: formatModelSize calls 0 an unknown size.
   const bytes = (n: number) => formatModelSize(Math.max(n, 1) / BYTES_PER_MB);
   return {
-    /** Never 100 before it's done. */
     percent: (d: Downloading) => Math.min(99, Math.floor(d.progress * 100)),
-    /** Falls back to the catalog size until the download knows the total. */
     sizes: (d: Downloading, sizeMb: number | undefined) => ({
       done: bytes(d.downloaded),
       total: d.total > 0 ? bytes(d.total) : formatModelSize(sizeMb),
@@ -41,13 +37,15 @@ export const useDownloadWords = () => {
 };
 
 /**
- * Footer download status. Only the state line is announced, not every
- * megabyte; "Ready" shows only for a download that finished on this screen.
+ * Footer download status on Permissions and Shortcut:
+ * "{model} · 42% · 12 s left" with a progress bar and Pause / Resume / Retry.
+ * Only state changes are announced to screen readers, not every percent.
  */
 export const DownloadStatus: React.FC<{
   models: ReturnType<typeof useOnboardingModels>;
   model: CatalogModel | undefined;
-}> = ({ models, model }) => {
+  onRetry?: () => void;
+}> = ({ models, model, onRetry }) => {
   const { t } = useTranslation();
   const words = useDownloadWords();
   const preview = useOnboardingStore((s) => s.preview);
@@ -55,70 +53,106 @@ export const DownloadStatus: React.FC<{
     ? ({ state: "none" } as const)
     : models.downloadState(model);
 
-  // Set during render so "ready" appears in the same render the download ends.
   const loaded = useRef(false);
-  if (d.state === "downloading" || d.state === "checking")
+  if (
+    d.state === "downloading" ||
+    d.state === "checking" ||
+    d.state === "paused"
+  ) {
     loaded.current = true;
+  }
 
   if (!model || d.state === "none" || (d.state === "ready" && !loaded.current))
     return null;
-  const name = model.name;
 
-  let icon: React.ReactNode;
-  let one: string;
-  let two: string | null = null;
-  let tone = "text-text";
+  const name = model.name;
+  let line = "";
+  let pct = 0;
+  let showTrack = false;
+  let action: React.ReactNode = null;
+  let announce = "";
+
   switch (d.state) {
     case "downloading": {
-      const { done, total } = words.sizes(d, models.infoFor(model)?.size_mb);
+      pct = words.percent(d);
       const time = words.time(d.etaSeconds);
-      icon = <ProgressRing value={d.progress} size={20} />;
-      one = t("onboarding.download.downloading", { name });
-      two = time
-        ? t("onboarding.download.progressLeft", { done, total, time })
-        : t("onboarding.download.progress", { done, total });
+      line = time
+        ? t("onboarding.download.footerEta", { name, percent: pct, time })
+        : t("onboarding.download.footerPct", { name, percent: pct });
+      showTrack = true;
+      announce = t("onboarding.download.downloading", { name });
+      action = (
+        <button
+          type="button"
+          className="text-action"
+          onClick={() => models.pauseDownload(model)}
+        >
+          <Glyph d={G.pause} size={14} />
+          {t("onboarding.download.pause")}
+        </button>
+      );
       break;
     }
-    case "checking":
-      icon = <ProgressRing value={1} size={20} />;
-      one = t("onboarding.download.checkingName", { name });
-      two = t("onboarding.download.checkingDetail");
-      break;
-    case "failed":
-      icon = (
-        <span
-          aria-hidden="true"
-          className="grid size-[16px] shrink-0 place-items-center rounded-full bg-warning text-[11px] font-bold leading-none text-background"
+    case "paused": {
+      pct = Math.min(99, Math.round(d.progress * 100));
+      line = t("onboarding.download.pausedAt", { name, percent: pct });
+      showTrack = true;
+      announce = line;
+      action = (
+        <button
+          type="button"
+          className="text-action"
+          onClick={() => models.startDownload(model)}
         >
-          !
-        </span>
+          <Glyph d={G.resume} size={14} />
+          {t("onboarding.download.resume")}
+        </button>
       );
-      one = t("onboarding.download.stopped", { name });
-      two = t("onboarding.download.retryDetail");
-      tone = "text-warning";
       break;
-    default:
-      icon = <DoneMark />;
-      one = t("onboarding.download.ready", { name });
-      tone = "text-moss";
+    }
+    case "checking": {
+      pct = 100;
+      line = t("onboarding.download.installing", { name });
+      showTrack = true;
+      announce = line;
+      break;
+    }
+    case "failed": {
+      line = t("onboarding.download.stopped", { name });
+      announce = line;
+      action = (
+        <button
+          type="button"
+          className="text-action"
+          onClick={() => (onRetry ? onRetry() : models.startDownload(model))}
+        >
+          <Glyph d={G.retry} size={14} />
+          {t("onboarding.download.retry")}
+        </button>
+      );
+      break;
+    }
+    case "ready": {
+      line = t("onboarding.download.ready", { name });
+      announce = line;
+      break;
+    }
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-[10px] text-start">
-      {icon}
-      <div className="min-w-0 leading-[1.35]">
-        <div
-          role="status"
-          className={`truncate text-small font-medium ${tone}`}
-        >
-          {one}
-        </div>
-        {two && (
-          <div className="truncate text-label tabular-nums text-ink-3">
-            {two}
-          </div>
+    <div className="download-status">
+      <div>
+        <span className="sr-only" role="status">
+          {announce}
+        </span>
+        <div className="sub">{line}</div>
+        {showTrack && (
+          <span className="track" aria-hidden="true">
+            <span style={{ width: `${pct}%` }} />
+          </span>
         )}
       </div>
+      {action}
     </div>
   );
 };

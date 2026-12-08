@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
-import { Check, ChevronDown, Globe } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 import { cjkSubsetFont } from "@/lib/utils/cjkFont";
+import { G, Glyph } from "./icons";
 
 interface AppLanguageMenuProps {
   /** The language the menus are in. */
@@ -10,7 +10,7 @@ interface AppLanguageMenuProps {
   onChange: (code: string) => void;
 }
 
-/** App language menu; custom because Windows paints a <select> popup light. */
+/** Interface language menu in onboarding's top right (globe button + popover). */
 export const AppLanguageMenu: React.FC<AppLanguageMenuProps> = ({
   value,
   onChange,
@@ -43,7 +43,6 @@ export const AppLanguageMenu: React.FC<AppLanguageMenuProps> = ({
     close();
   };
 
-  // Focus the list, current language in view.
   useEffect(() => {
     if (!open) return;
     listRef.current?.focus({ preventScroll: true });
@@ -52,23 +51,12 @@ export const AppLanguageMenu: React.FC<AppLanguageMenuProps> = ({
       ?.scrollIntoView({ block: "center" });
   }, [open]);
 
-  // Keep the highlight in view.
   useEffect(() => {
     if (!open) return;
     document
       .getElementById(`${id}-${active}`)
       ?.scrollIntoView({ block: "nearest" });
   }, [open, active, id]);
-
-  // Close on outside press.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, [open]);
 
   const onListKeyDown = (e: React.KeyboardEvent) => {
     const last = SUPPORTED_LANGUAGES.length - 1;
@@ -88,7 +76,6 @@ export const AppLanguageMenu: React.FC<AppLanguageMenuProps> = ({
       handle();
       return;
     }
-    // Typeahead.
     if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const ch = e.key.toLocaleLowerCase();
       const n = SUPPORTED_LANGUAGES.length;
@@ -105,10 +92,11 @@ export const AppLanguageMenu: React.FC<AppLanguageMenuProps> = ({
   };
 
   return (
-    <div ref={rootRef} className="relative -me-[8px] shrink-0">
+    <div ref={rootRef} className="ui-lang">
       <button
         ref={triggerRef}
         type="button"
+        className="ui-lang-btn"
         title={t("onboarding.welcome.appLanguage")}
         aria-label={t("onboarding.welcome.appLanguage")}
         aria-haspopup="listbox"
@@ -121,74 +109,54 @@ export const AppLanguageMenu: React.FC<AppLanguageMenuProps> = ({
             show();
           }
         }}
-        className={`flex cursor-pointer items-center gap-[6px] rounded-lg px-[8px] py-[4px] text-small transition-colors hover:bg-wash hover:text-text focus:outline-none focus-visible:bg-wash focus-visible:text-text ${
-          open ? "bg-wash text-text" : "text-ink-2"
-        }`}
       >
-        <Globe size={16} aria-hidden="true" />
-        <span>
-          <Trans
-            i18nKey="onboarding.welcome.menusIn"
-            values={{ language: current.nativeName }}
-            components={{
-              b: (
-                <b
-                  lang={current.code}
-                  className={`font-semibold text-text ${cjkSubsetFont(current.nativeName) ?? ""}`}
-                />
-              ),
-            }}
-          />
-        </span>
-        <ChevronDown
-          size={14}
-          aria-hidden="true"
-          className={`transition-transform duration-200 ease-glide ${open ? "rotate-180" : ""}`}
-        />
+        <Glyph d={G.globe} size={14} />
+        <span lang={current.code}>{current.nativeName}</span>
+        <Glyph d={G.chevronDown} size={12} />
       </button>
 
       {open && (
-        <div
-          ref={listRef}
-          id={`${id}-list`}
-          role="listbox"
-          tabIndex={-1}
-          aria-label={t("onboarding.welcome.appLanguage")}
-          aria-activedescendant={`${id}-${active}`}
-          onKeyDown={onListKeyDown}
-          className="absolute end-0 top-[calc(100%+6px)] z-50 max-h-[372px] w-[208px] origin-top-right animate-drop overflow-y-auto overscroll-contain rounded-card border border-line-strong bg-background p-[5px] shadow-[0_14px_36px_-10px_rgb(0_0_0/0.35),0_2px_6px_rgb(0_0_0/0.08)] outline-none rtl:origin-top-left"
-        >
-          {SUPPORTED_LANGUAGES.map((l, i) => {
-            const selected = l.code === value;
-            return (
-              <div
-                key={l.code}
-                id={`${id}-${i}`}
-                role="option"
-                aria-selected={selected}
-                onPointerMove={() => setActive(i)}
-                onClick={() => pick(l.code)}
-                className={`grid h-[34px] cursor-pointer grid-cols-[18px_minmax(0,1fr)] items-center gap-[8px] rounded-[8px] ps-[8px] pe-[10px] text-small ${
-                  i === active ? "bg-wash" : ""
-                }`}
-              >
-                <span className="grid place-items-center text-plum">
-                  {selected && (
-                    <Check size={15} strokeWidth={2.5} aria-hidden="true" />
-                  )}
-                </span>
-                {/* Span keeps RTL names aligned with the rest. */}
-                <span
-                  className={`truncate text-text ${selected ? "font-semibold" : "font-medium"}`}
+        <>
+          <div
+            className="ui-scrim"
+            aria-hidden="true"
+            onClick={() => close(false)}
+          />
+          <div
+            ref={listRef}
+            id={`${id}-list`}
+            role="listbox"
+            tabIndex={-1}
+            aria-label={t("onboarding.welcome.appLanguage")}
+            aria-activedescendant={`${id}-${active}`}
+            onKeyDown={onListKeyDown}
+            className="ui-menu"
+            style={{ maxHeight: 280, overflowY: "auto" }}
+          >
+            {SUPPORTED_LANGUAGES.map((lang, i) => {
+              const selected = lang.code === current.code;
+              return (
+                <button
+                  key={lang.code}
+                  id={`${id}-${i}`}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => pick(lang.code)}
+                  className={`ui-item ${cjkSubsetFont(lang.code) ?? ""}`.trim()}
                 >
-                  <bdi lang={l.code} className={cjkSubsetFont(l.nativeName)}>
-                    {l.nativeName}
-                  </bdi>
-                </span>
-              </div>
-            );
-          })}
-        </div>
+                  <span lang={lang.code}>{lang.nativeName}</span>
+                  {selected && (
+                    <span className="ui-check" aria-hidden="true">
+                      <Glyph d={G.check} size={13} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );

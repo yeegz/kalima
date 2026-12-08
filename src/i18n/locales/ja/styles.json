@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "言葉を整える",
+    "cats": {
+      "personal": "個人のメッセージ",
+      "work": "仕事のメッセージ",
+      "email": "メール",
+      "other": "その他すべて"
+    },
+    "names": {
+      "personal_formal": "丁寧",
+      "personal_casual": "くだけた",
+      "personal_very_casual": "とてもくだけた",
+      "work_formal": "丁寧",
+      "work_casual": "くだけた",
+      "work_just_my_words": "話したまま",
+      "email_formal": "丁寧",
+      "email_friendly": "親しみやすく",
+      "email_short": "短く",
+      "other_clean": "整えて",
+      "other_list": "箇条書き",
+      "other_just_my_words": "話したまま"
+    },
+    "samples": {
+      "personal_formal": "ねえ、明日のお昼空いてる？都合が良ければ12時にしよう。",
+      "personal_casual": "ねえ明日のお昼空いてる？都合が良ければ12時にしよう",
+      "personal_very_casual": "ねえ明日のお昼空いてる？都合が良ければ12時にしよう",
+      "work_formal": "皆さん、ビルドのレビュー準備ができました。15時までに確認していただけますか？",
+      "work_casual": "みんな、ビルドできたよ。3時までに見てくれる？",
+      "work_just_my_words": "みんな ビルドできたよ 3時までに見てくれる",
+      "email_formal": "サラさん\n\n下書きを拝見しました。ローンチを木曜日に移すことは可能でしょうか？\n\nよろしくお願いします。\nYousof",
+      "email_friendly": "サラさん！\n\n下書き見ました。ローンチ、木曜に移せますか？\n\nYousof",
+      "email_short": "サラさん、ローンチを木曜に移せる？Y",
+      "other_clean": "明日：銀行に電話、カイロ行きの便を予約、ドメインを更新。",
+      "other_list": "明日：\n- 銀行に電話\n- カイロ行きの便を予約\n- ドメインを更新",
+      "other_just_my_words": "明日 銀行に電話 カイロ行きの便を予約 ドメインを更新"
+    },
+    "perApp": "アプリごと",
+    "addApp": "アプリを追加",
+    "noApps": "まだアプリはありません",
+    "chooseApp": "アプリを選ぶ…",
+    "removeApp": "外す",
+    "engine": "整えるのは",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "このMac上で。無料、キー不要、何も外に出ません。",
+        "unavailable": "使うにはシステム設定でApple Intelligenceをオンにしてください。"
+      },
+      "local": {
+        "name": "このMacのモデル",
+        "detail": "OllamaまたはLM Studio経由、127.0.0.1で。"
+      },
+      "cloud": {
+        "name": "クラウドのプロバイダ",
+        "detail": "自分のキーを使用。最速ですが、テキストが送信されます。"
+      }
+    },
+    "provider": "プロバイダ",
+    "apiKey": "あなたのキー",
+    "model": "モデル",
+    "cloudNote": "テキスト（音声は決して送りません）がこのプロバイダに送信されます。ホームの各項目に、いつ送ったかが表示されます。",
+    "localApp": "アプリ",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "モデルを探しています…",
+    "noServer": "{{app}}を開いてから、もう一度お試しください。",
+    "retry": "もう一度",
+    "noModels": "モデルが見つかりません",
+    "pickModel": "モデルを選択"
+  }
+}

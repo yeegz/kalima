@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "{{languages}} için Kalima'nin seçimi",
+    "yourLanguages": "dilleriniz",
+    "howGraded": "Derecelendirme nasıl çalışır",
+    "compare": "Karşılaştır",
+    "list": "Liste",
+    "close": "Kapat",
+    "gradeNote": "Mükemmel: 100 sözcükte 5'ten az hata. Çok iyi: 10'un altında. İyi: 20'nin altında. Orta: 30'un altında. Zayıf: 30 veya daha fazla. Google'ın FLEURS test kayıtlarıyla ölçülmüştür.",
+    "state": {
+      "inUse": "Kullanımda",
+      "onMac": "Bu Mac'te",
+      "paused": "Duraklatıldı · %{{pct}}",
+      "downloading": "İndiriliyor %{{pct}}",
+      "needsDownload": "İndirilmesi gerekiyor · {{size}}"
+    },
+    "filters": {
+      "all": "Tümü",
+      "mac": "Mac'te",
+      "fast": "En hızlı",
+      "acc": "En doğru",
+      "emptyAll": "Henüz model yok.",
+      "emptyMac": "Bu Mac'te henüz model yok.",
+      "emptyFast": "Henüz bu kadar hızlı ölçülmüş bir model yok.",
+      "emptyAcc": "Henüz tüm dillerinizi kapsayan bir model yok."
+    },
+    "compareTable": {
+      "model": "Model",
+      "accuracy": "Doğruluk",
+      "speed": "Hız",
+      "size": "Boyut",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} sn",
+      "noValue": "—",
+      "download": "İndir",
+      "downloadName": "{{name}} indir",
+      "status": "Durum"
+    },
+    "rating": {
+      "excellent": "Mükemmel",
+      "veryGood": "Çok iyi",
+      "good": "İyi",
+      "fair": "Orta",
+      "poor": "Zayıf",
+      "notCovered": "Kapsam dışı",
+      "notTested": "Test edilmedi"
+    },
+    "detail": {
+      "useLine": "{{languages}} için kullanımda",
+      "chosenReady": "{{languages}} için seçildi · indirme bitince hazır olacak",
+      "chosenDownload": "{{languages}} için seçildi · başlamak için indirin",
+      "pctText": "İndiriliyor · {{size}} boyutunun %{{pct}}'i",
+      "pausedText": "Duraklatıldı · {{size}} boyutunun %{{pct}}'i",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "download": "İndir · {{size}}",
+      "useAll": "Tüm dillerim için kullan",
+      "remove": "Kaldır",
+      "removeAsk": "{{name}} bu Mac'ten kaldırılsın mı? {{size}} alan açılır. İstediğiniz zaman yeniden indirebilirsiniz.",
+      "removeConfirm": "Kaldır",
+      "cancel": "Vazgeç",
+      "yourLanguages": "Dilleriniz",
+      "doesNotKnow": "Bu dili bilmiyor",
+      "notMeasuredLanguage": "Henüz bu dilde ölçülmedi",
+      "wrongWords": "100 sözcükte {{n}} hatalı sözcük",
+      "wrongCharacters": "100 karakterde {{n}} hatalı karakter",
+      "useFor": "Şunun için kullan"
+    },
+    "routing": {
+      "title": "Atanan modeller",
+      "automatic": "Otomatik",
+      "manual": "Elle",
+      "choose": "Henüz yok",
+      "settings": "Dil ayarları"
+    },
+    "facts": {
+      "onMac": "Bu Mac'te",
+      "speed": "Hız",
+      "notMeasured": "Henüz bu Mac'te ölçülmedi",
+      "speedLine": "10 sn konuşma için {{s}} sn",
+      "measured": "Bu MacBook Pro (M1 Pro) üzerinde ölçüldü, 5 çalıştırmanın ortancası",
+      "size": "İndirme",
+      "languages": "Diller",
+      "languageCount_one": "{{count}} dil",
+      "languageCount_other": "{{count}} dil",
+      "licence": "Lisans",
+      "ownLicence": "Kendi lisansı"
+    },
+    "errors": {
+      "assignFailed": "Model değiştirilemedi",
+      "pauseFailed": "İndirme duraklatılamadı",
+      "removeFailed": "Model kaldırılamadı"
+    },
+    "notice": {
+      "needs_one": "{{languages}} için konuşma modeli gerekiyor",
+      "needs_other": "{{languages}} için konuşma modeli gerekiyor",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "{{languages}} hazırlanıyor",
+      "gettingSub": "{{model}} · %{{pct}} · {{size}}",
+      "pausedSub": "{{model}} · %{{pct}} düzeyinde duraklatıldı",
+      "ready_one": "{{languages}} hazır",
+      "ready_other": "{{languages}} hazır",
+      "readySub": "{{model}} ile dikte ediliyor",
+      "onMac": "{{model}} Mac'inizde",
+      "pickIt": "Kullanmak için Modeller'den seçin",
+      "download": "İndir"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "İngilizce ve Arapça, aynı cümlede bile",
+      "Qwen3-ASR-1_7B": "En doğru İngilizce ve 30 dil",
+      "Qwen3-ASR-0_6B": "Küçük bir Mac'te Çince ve Kantonca",
+      "parakeet-unified-en-0_6b": "Yalnızca İngilizce, çok hızlı, konuştukça sözcükler belirir",
+      "parakeet-ultra": "Avrupa dilleri, hızlı",
+      "whisper-large-v3": "100 dil, başka hiçbir model sizinkini kapsamıyorsa",
+      "whisper-large-v3-turbo": "100 dil, Large v3'ten daha hızlı",
+      "nemotron-3_5-asr-streaming-0_6b": "32 dilde konuştukça sözcükler belirir",
+      "granite-speech-5_0-470m-turboctc": "En hızlı İngilizce",
+      "Fun-ASR-MLT-Nano-2512": "Japonca, Korece ve Güneydoğu Asya dilleri",
+      "canary-1b-v2": "Felemenkçe ve diğer Avrupa dilleri"
+    }
+  }
+}

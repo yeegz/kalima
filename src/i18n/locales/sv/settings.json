@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Avbryt",
+    "change": "Ändra",
+    "addShortcut": "Lägg till genväg",
+    "pressKeys": "Tryck på de nya tangenterna",
+    "noResults": "Inga träffar. Prova med färre ord.",
+    "open": "Öppna",
+    "openLogs": "Öppna loggar",
+    "debugNote": "Felsökningsverktyg: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} s",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Håll för att prata",
+        "detail": "Prata medan du håller. Släpp så klistras texten in."
+      },
+      "free": {
+        "name": "Handsfree",
+        "detail": "Tryck en gång för att starta och igen för att stoppa."
+      },
+      "last": {
+        "name": "Klistra in senaste diktering",
+        "detail": "För när texten hamnade på fel ställe."
+      },
+      "swap": {
+        "name": "Byt till det jag sa",
+        "detail": "Ersätter den putsade texten med dina exakta ord."
+      },
+      "lang": {
+        "name": "Byt språk",
+        "detail": "Bläddrar mellan dina dikteringsspråk."
+      },
+      "tr": {
+        "name": "Översätt till engelska"
+      },
+      "esc": {
+        "name": "Avbryt",
+        "detail": "Kastar den pågående inspelningen."
+      },
+      "holdThreshold": {
+        "name": "Hålltid",
+        "detail": "Ett kortare tryck startar handsfree i stället."
+      },
+      "mic": {
+        "name": "Mikrofon",
+        "detail": "Kalima går tillbaka till den här när AirPods kopplas från."
+      },
+      "lid": {
+        "name": "När locket är stängt"
+      },
+      "ready": {
+        "name": "Håll mikrofonen redo",
+        "detail": "Startar snabbare, men den orange mikrofonlampan förblir tänd."
+      },
+      "airpods": {
+        "name": "AirPods-läge",
+        "detail": "Undviker det lågkvalitativa samtalsläget medan du pratar."
+      },
+      "mute": {
+        "name": "Dämpa andra ljud när jag pratar",
+        "detail": "Musik och videor tystnar och fortsätter sedan."
+      },
+      "buffer": {
+        "name": "Behåll lite mer i slutet",
+        "detail": "Hindrar att ditt sista ord klipps av."
+      },
+      "bar": {
+        "name": "Visa fältet",
+        "detail": "Den lilla piller som lyssnar."
+      },
+      "pos": {
+        "name": "Var det sitter"
+      },
+      "live": {
+        "name": "Visa ord medan jag pratar",
+        "detail": "Bara med modeller som kan strömma, som Parakeet Unified."
+      },
+      "chips": {
+        "name": "Visa appen och stilen",
+        "detail": "Två små brickor bredvid fältet."
+      },
+      "handle": {
+        "name": "Behåll fältet på skärmen",
+        "detail": "Av: det döljs 2 sekunder efter att du pratat klart."
+      },
+      "sounds": {
+        "name": "Start- och stoppljud",
+        "detail": "Så att du vet att det hörde dig utan att titta."
+      },
+      "sound": {
+        "name": "Ljud"
+      },
+      "volume": {
+        "name": "Volym"
+      },
+      "out": {
+        "name": "Spela upp via"
+      },
+      "paste": {
+        "name": "Hur texten läggs in",
+        "detail": "Skriv fungerar i appar som blockerar inklistring."
+      },
+      "restore": {
+        "name": "Återställ mitt urklipp",
+        "detail": "Det du kopierade tidigare förblir kopierat."
+      },
+      "enter": {
+        "name": "Tryck på Retur efter inklistring",
+        "detail": "Skickar meddelandet i chattappar."
+      },
+      "space": {
+        "name": "Lägg till ett mellanslag efter",
+        "detail": "Så att nästa mening inte fastnar i den här."
+      },
+      "wait": {
+        "name": "Klistra in där jag började",
+        "detail": "Om du byter app medan Kalima jobbar hamnar texten ändå i den första."
+      },
+      "leaves": {
+        "name": "Vad som lämnar den här Macen",
+        "detail": "Tal och putsning körs båda här. Det ändras bara om du väljer en molntjänst under Stilar."
+      },
+      "keepHistory": {
+        "name": "Spara historik"
+      },
+      "keepRecordings": {
+        "name": "Spara inspelningar",
+        "detail": "Så att en misslyckad diktering kan provas igen."
+      },
+      "stats": {
+        "name": "Räkna ord för Hem",
+        "detail": "Bara summor, sparade på den här Macen."
+      },
+      "deleteAll": {
+        "name": "Radera allt",
+        "detail": "Historik, inspelningar och ordräkningar."
+      },
+      "uilang": {
+        "name": "Kalimas språk",
+        "detail": "Menyer följer det första språket du talar."
+      },
+      "appearance": {
+        "name": "Utseende"
+      },
+      "textsize": {
+        "name": "Textstorlek"
+      },
+      "login": {
+        "name": "Starta vid inloggning"
+      },
+      "window": {
+        "name": "Öppna det här fönstret vid start"
+      },
+      "menubar": {
+        "name": "Visa i menyraden",
+        "detail": "När det är av, öppna Kalima igen från Dock, Program eller Spotlight.",
+        "detailTray": "När det är av avslutas Kalima när fönstret stängs."
+      },
+      "tray": {
+        "name": "Visa i systemfältet"
+      },
+      "updates": {
+        "name": "Sök efter uppdateringar",
+        "detail": "En gång om dagen. Frågar före installation."
+      },
+      "accel": {
+        "name": "Acceleration"
+      },
+      "vad": {
+        "name": "Hoppa över tystnad",
+        "detail": "Snabbare, och hindrar påhittade ord i pauser."
+      },
+      "chunks": {
+        "name": "Långa inspelningar i delar",
+        "detail": "Efter 30 sekunder börjar Kalima jobba medan du pratar."
+      },
+      "unload": {
+        "name": "Frigör modellminne",
+        "detail": "Din Mac får tillbaka minne; nästa diktering tar en sekund längre."
+      },
+      "exp": {
+        "name": "Experimentella funktioner"
+      },
+      "data": {
+        "name": "Datamapp"
+      },
+      "logs": {
+        "name": "Loggar",
+        "detail": "För felrapporter. Inget skickas."
+      },
+      "version": {
+        "name": "Version"
+      },
+      "updatesNow": {
+        "name": "Uppdateringar",
+        "detail": "Du har den senaste versionen."
+      },
+      "licence": {
+        "name": "Licens",
+        "detail": "Gratis och öppen källkod."
+      },
+      "builtOn": {
+        "name": "Byggd på",
+        "detail": "Kalima är en fork av Handy. Den är inte gjord eller godkänd av Handy-projektet."
+      },
+      "source": {
+        "name": "Källkod"
+      },
+      "help": {
+        "name": "Hjälp",
+        "detail": "Öppnar ett formulär med dina macOS- och Kalima-versioner ifyllda."
+      }
+    },
+    "mic": {
+      "system": "Samma som Macen"
+    },
+    "bar": {
+      "bottom": "Nederst",
+      "top": "Överst",
+      "near_text": "Nära texten"
+    },
+    "sound": {
+      "marimba": "Mjukt",
+      "click": "Klick",
+      "pop": "Pop",
+      "custom": "Ditt eget",
+      "sameAsMac": "Samma som Macen"
+    },
+    "paste": {
+      "paste": "Klistra in",
+      "type": "Skriv",
+      "copy": "Bara kopiera"
+    },
+    "privacy": {
+      "nothing": "Ingenting",
+      "textTo": "Text till {{provider}}",
+      "last_one": "Senaste {{formatted}}",
+      "last_other": "Senaste {{formatted}}",
+      "retention": {
+        "days_3": "3 dagar",
+        "weeks_2": "14 dagar",
+        "months_3": "3 månader",
+        "preserve_limit": "Lika länge som historiken",
+        "never": "Spara inte"
+      },
+      "deleteAll": "Radera all historik",
+      "confirmLine_one": "Radera {{formatted}} diktering och dess inspelning? Det går inte att ångra.",
+      "confirmLine_other": "Radera {{formatted}} dikteringar och deras inspelningar? Det går inte att ångra.",
+      "confirm": "Radera allt"
+    },
+    "app": {
+      "main": "Huvudspråk",
+      "system": "System",
+      "light": "Ljust",
+      "dark": "Mörkt",
+      "size": {
+        "default": "Standard",
+        "large": "Stor",
+        "larger": "Större"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Automatiskt (Metal)",
+      "autoVulkan": "Automatiskt (Vulkan)",
+      "cpu": "Bara processorn",
+      "unloadOptions": {
+        "never": "Aldrig",
+        "immediately": "Direkt efter varje diktering",
+        "min2": "Efter 2 minuter",
+        "min5": "Efter 5 minuter",
+        "min10": "Efter 10 minuter",
+        "min15": "Efter 15 minuter",
+        "hour1": "Efter en timme",
+        "sec15": "Efter 15 sekunder"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Sök nu",
+      "available": "Kalima {{version}} är redo att installeras.",
+      "checkFailed": "Kunde inte söka efter uppdateringar. Försök igen senare.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Visa källkod",
+      "report": "Rapportera ett problem"
+    }
+  }
+}

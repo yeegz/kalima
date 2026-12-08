@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Einstellungen...",
     "checkUpdates": "Nach Updates suchen...",
-    "copyLastTranscript": "Letzte Transkription kopieren",
-    "unloadModel": "Modell entladen",
-    "model": "Modell",
+    "pasteLast": "Letztes Diktat einfügen",
     "quit": "Beenden",
     "cancel": "Abbrechen",
     "secureInputWarning": "⚠ Tastenkürzel durch Secure Input blockiert",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Damit Kalima dich hören kann. Audio wird auf diesem Computer in Text umgewandelt und nie hochgeladen."
+        "why": "Damit Kalima dich hören kann. Audio wird auf diesem Computer in Text umgewandelt und nie hochgeladen.",
+        "boardWhy": "Deine Stimme beim Diktieren hören."
       },
       "accessibility": {
         "name": "Bedienungshilfen",
-        "why": "Damit dein Tastenkürzel in jeder App funktioniert und Kalima den Text dort eintippen kann, wo dein Cursor steht."
+        "why": "Damit dein Tastenkürzel in jeder App funktioniert und Kalima den Text dort eintippen kann, wo dein Cursor steht.",
+        "boardName": "Andere Apps steuern",
+        "boardWhy": "Dein Tastenkürzel nutzen und am Cursor tippen."
       },
       "errors": {
         "checkFailed": "Berechtigungsprüfung fehlgeschlagen. Bitte erneut versuchen.",
@@ -85,12 +86,16 @@
       "hintBoth": "Erlaube beides, um fortzufahren",
       "hintMicrophone": "Erlaube das Mikrofon, um fortzufahren",
       "welcomeBack": "Willkommen zurück. Es geht dort weiter, wo du aufgehört hast.",
-      "relaunch": "Tastenkürzel reagiert danach nicht? <relaunch>Kalima neu starten</relaunch> und du landest direkt wieder hier."
+      "relaunch": "Tastenkürzel reagiert danach nicht? <relaunch>Kalima neu starten</relaunch> und du landest direkt wieder hier.",
+      "boardTitle": "Lass Kalima zuhören und tippen",
+      "listLabel": "Berechtigungsanfragen",
+      "clickAllowMac": "Klicke im macOS-Dialog auf „Erlauben“."
     },
     "shell": {
       "back": "Zurück",
       "continue": "Weiter",
-      "progress": "Schritt {{step}} von {{count}}"
+      "progress": "Schritt {{step}} von {{count}}",
+      "progressLabel": "Einrichtungsfortschritt"
     },
     "welcome": {
       "title": "Sprechen statt tippen, in jeder App",
@@ -110,7 +115,19 @@
         "pickOne": "Wähle mindestens eine Sprache",
         "weak_one": "{{languages}}: Noch kein Modell versteht sie gut",
         "weak_other": "{{languages}}: Noch kein Modell versteht sie gut"
-      }
+      },
+      "boardTitle": "Sprich. Kalima schreibt.",
+      "previewLabel": "Diktat-Vorschau",
+      "summaryLabel": "Diktiersprachen und Sprachmodell",
+      "mainLang": "Haupt: {{name}}",
+      "noneYet": "Noch keine",
+      "moreCount": "+{{count}} weitere",
+      "edit": "Bearbeiten",
+      "change": "Ändern",
+      "downloadSize": "{{size}} laden",
+      "downloadHint": "Du kannst die Einrichtung während des Downloads fortsetzen.",
+      "pickOneHint": "Wähle mindestens eine Sprache",
+      "untestedNote": "Kein veröffentlichter Test für {{langs}} mit diesem Modell."
     },
     "download": {
       "checking": "Download wird geprüft…",
@@ -126,7 +143,14 @@
       "retryDownload": "Download wiederholen",
       "cardProgress": "Lädt herunter: {{percent}} %, {{done}} von {{total}}",
       "timeLeft": "noch {{time}}",
-      "speedLeft": "{{speed}}, noch {{time}}"
+      "speedLeft": "{{speed}}, noch {{time}}",
+      "footerEta": "{{name}} · {{percent}} % · noch {{time}}",
+      "footerPct": "{{name}} · {{percent}} %",
+      "pausedAt": "{{name}} bei {{percent}} % pausiert",
+      "installing": "{{name}} wird installiert …",
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "retry": "Erneut versuchen"
     },
     "model": {
       "title": "Sprachmodell wählen",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Funktioniert nicht? <guide>Linux-Einrichtungsanleitung</guide>",
       "done": "Funktioniert in anderen Apps nicht? <guide>Linux-Einrichtungsanleitung</guide>"
+    },
+    "practice": {
+      "title": "Probier es aus",
+      "message": "Neue Nachricht",
+      "changeMic": "Mikrofon ändern",
+      "micDone": "Fertig",
+      "holdToTalk": "Halten zum Sprechen",
+      "release": "Loslassen zum Einfügen",
+      "holdAgain": "Halten für einen neuen Versuch",
+      "micHelp": "Hilfe zum Mikrofon",
+      "micHintMac": "Wenn sich der Balken nicht bewegt, wähle ein anderes Mikrofon oder prüfe Systemeinstellungen › Ton › Eingabe.",
+      "micHintOther": "Wenn sich der Balken nicht bewegt, wähle ein anderes Mikrofon oder prüfe die Toneingabe-Einstellungen deines Systems.",
+      "writing": "Schreibt …",
+      "inserted": "Eingefügt.",
+      "wrote": "Was Kalima geschrieben hat",
+      "said": "Was du gesagt hast",
+      "compare": "Diktat vergleichen",
+      "mailPreview": "Mail-Vorschau",
+      "listening": "Hört zu. Zum Einfügen loslassen.",
+      "tooShort": "Halte vor dem Loslassen etwas länger gedrückt.",
+      "practiceLanguage": "Übungssprache",
+      "micHintAirPods": "AirPods brauchen manchmal einen Moment zum Verbinden. Probiere das integrierte Mikrofon, wenn sich der Balken nicht bewegt."
+    },
+    "finish": {
+      "title": "Alles bereit.",
+      "toTalk": "Zum Sprechen",
+      "hold": "<keys/> halten",
+      "openFrom": "Kalima öffnen über",
+      "menuBar": "Menüleiste",
+      "dock": "Dock",
+      "menuHint": "Das Symbol ist in der Menüleiste.",
+      "dockHint": "Das Symbol ist im Dock.",
+      "startUsing": "Kalima starten",
+      "keepBar": "Leiste auf dem Bildschirm lassen",
+      "keepBarOn": "Bleibt als schmale Linie sichtbar, die du anklicken kannst.",
+      "keepBarOff": "Aus: Sie blendet 2 s nach dem Sprechen aus."
+    },
+    "sheets": {
+      "done": "Fertig",
+      "languages": {
+        "title": "Sprachen",
+        "searchPlaceholder": "Sprache hinzufügen",
+        "matching": "Passende Sprachen",
+        "noMatch": "Keine passenden Sprachen.",
+        "add": "Hinzufügen",
+        "yours": "Deine Sprachen",
+        "empty": "Suche oben, um eine Sprache hinzuzufügen.",
+        "main": "Haupt",
+        "makeMain": "Als Haupt festlegen",
+        "makeMainAria": "{{name}} zur Hauptsprache machen",
+        "removeAria": "{{name}} entfernen",
+        "howYouSpeak": "Wie du sprichst"
+      },
+      "model": {
+        "title": "Sprachmodell",
+        "backToModel": "Zurück zum Sprachmodell",
+        "searchPlaceholder": "Modelle durchsuchen",
+        "noMatch": "Keine passenden Modelle.",
+        "hideUntested": "Ungetestete Modelle ausblenden",
+        "showUntested": "Ungetestete Modelle anzeigen",
+        "recommended": "Empfohlen",
+        "fastest": "Schnellstes",
+        "mostAccurate": "Genauestes",
+        "kalimaPick": "Kalimas Wahl",
+        "speedVeryFast": "Sehr schnell",
+        "speedFast": "Schnell",
+        "speedModerate": "Mittel",
+        "speedSlow": "Langsam",
+        "speedVerySlow": "Sehr langsam",
+        "singleSummary": "{{quality}} für {{language}}",
+        "greatAll": "Hervorragend für alle {{count}} Sprachen",
+        "greatSome": "Hervorragend für {{great}} von {{total}} Sprachen",
+        "moreOptions": "Weitere Optionen",
+        "byLanguage": "Nach Sprache",
+        "detection": "Spracherkennung",
+        "detectionAutoHint": "Kalima erkennt, welche Sprache du sprichst.",
+        "detectionManualHint": "Du wählst die Sprache vor dem Sprechen.",
+        "automatic": "Automatisch",
+        "manual": "Manuell"
+      }
+    },
+    "shortcut": {
+      "title": "Deine Tastenkürzel",
+      "holdTitle": "Halten zum Sprechen",
+      "holdDesc": "Halte die Taste zum Sprechen gedrückt. Lass los zum Einfügen.",
+      "freeTitle": "Freihändig",
+      "freeDesc": "Zum Starten tippen. Zum Stoppen erneut tippen.",
+      "change": "Ändern",
+      "cancel": "Abbrechen",
+      "captureHint": "Drücke die neuen Tasten. Esc bricht ab.",
+      "spotlightWarning": "⌘ Leertaste öffnet Spotlight. Wähle andere Tasten oder deaktiviere das Spotlight-Kürzel unter Systemeinstellungen › Tastatur.",
+      "presetsLabel": "Vorlagen für Halten-zum-Sprechen",
+      "presetFn": "Fn / Globus",
+      "presetRightCmd": "Rechtes ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "Um fn / Globus unter macOS zu verwenden, öffne Systemeinstellungen › Tastatur und stelle „Taste 🌐 drücken“ auf „Nichts tun“."
+    },
+    "waiting": {
+      "gettingReady": "Diktat wird vorbereitet",
+      "installing": "Sprachmodell wird installiert",
+      "paused": "Download pausiert",
+      "interrupted": "Download unterbrochen",
+      "chooseModel": "Sprachmodell wählen"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Modell",
           "demo": "Demo",
           "try": "Ausprobieren",
-          "done": "Alles bereit"
+          "done": "Alles bereit",
+          "shortcut": "Tastenkürzel"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Lade ein Modell herunter oder wähle eines unter Einstellungen > Modelle.",
     "noModelSelectedTitle": "Kein Modell ausgewählt",
     "modelDownloadFailed": "Download fehlgeschlagen",
-    "pasteFailedTitle": "Text konnte nicht eingefügt werden",
-    "pasteFailed": "Der Text konnte nicht in die aktive Anwendung eingefügt werden.",
-    "pasteBlockedElevatedTitle": "Kein Einfügen in Admin-Apps",
-    "pasteBlockedElevated": "Die aktive Anwendung läuft als Administrator, daher kann Kalima dort nichts einfügen. Du kannst das Transkript aus dem Verlauf kopieren.",
+    "pasteFailedTitle": "Einfügen hier nicht möglich. Text ist kopiert.",
+    "pasteFailed": "Kalima konnte nicht in die aktive App einfügen. Der Text liegt in der Zwischenablage und kann eingefügt werden.",
+    "pasteBlockedElevatedTitle": "Einfügen in Admin-Apps nicht möglich. Text ist kopiert.",
+    "pasteBlockedElevated": "Die aktive App läuft als Administrator, daher kann Kalima nicht einfügen. Der Text liegt in der Zwischenablage und kann eingefügt werden.",
     "postProcessFailedTitle": "Ohne Nachbearbeitung eingefügt",
     "postProcessFailed": "Die Nachbearbeitung wurde nicht abgeschlossen, daher wurde das Transkript unverändert eingefügt.",
     "filePostProcessFailedTitle": "Ohne Nachbearbeitung transkribiert",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Transkribiere...",
     "processing": "Verarbeite...",
-    "loadingModel": "Modell wird geladen..."
+    "loadingModel": "Modell wird geladen...",
+    "style": {
+      "label": "Schreibstil",
+      "justMyWords": "Nur meine Worte",
+      "tidy": "Aufräumen",
+      "email": "E-Mail",
+      "message": "Nachricht",
+      "notes": "Notizen"
+    },
+    "destination": "Wörter gehen an {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} blockiert möglicherweise 1 Tastenkürzel",

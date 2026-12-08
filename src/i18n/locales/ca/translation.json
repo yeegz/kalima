@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Configuració...",
     "checkUpdates": "Comprova si hi ha actualitzacions...",
-    "copyLastTranscript": "Copia l'última transcripció",
-    "unloadModel": "Allibera el model de la memòria",
-    "model": "Model",
+    "pasteLast": "Enganxa l'últim dictat",
     "quit": "Surt",
     "cancel": "Cancel·la",
     "secureInputWarning": "⚠ Dreceres blocades per l'entrada segura",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Micròfon",
-        "why": "Perquè el Kalima us pugui sentir. L'àudio es converteix en text en aquest ordinador i no es puja mai enlloc."
+        "why": "Perquè el Kalima us pugui sentir. L'àudio es converteix en text en aquest ordinador i no es puja mai enlloc.",
+        "boardWhy": "Sentir la teva veu mentre dictes."
       },
       "accessibility": {
         "name": "Accessibilitat",
-        "why": "Perquè la drecera funcioni a totes les aplicacions i el Kalima pugui escriure el text on tingueu el cursor."
+        "why": "Perquè la drecera funcioni a totes les aplicacions i el Kalima pugui escriure el text on tingueu el cursor.",
+        "boardName": "Controlar altres aplicacions",
+        "boardWhy": "Fer servir la teva drecera i escriure al cursor."
       },
       "errors": {
         "checkFailed": "No s'han pogut comprovar els permisos. Torneu-ho a provar.",
@@ -85,12 +86,16 @@
       "hintBoth": "Permeteu-los tots dos per continuar",
       "hintMicrophone": "Permeteu el micròfon per continuar",
       "welcomeBack": "Us donem la benvinguda de nou. Continuem on ho havíeu deixat.",
-      "relaunch": "La drecera no respon després d'això? <relaunch>Reinicieu el Kalima</relaunch> i tornareu a aparèixer just aquí."
+      "relaunch": "La drecera no respon després d'això? <relaunch>Reinicieu el Kalima</relaunch> i tornareu a aparèixer just aquí.",
+      "boardTitle": "Deixa que Kalima escolti i escrigui",
+      "listLabel": "Sol·licituds de permís",
+      "clickAllowMac": "Fes clic a Permet al quadre que mostra macOS."
     },
     "shell": {
       "back": "Enrere",
       "continue": "Continua",
-      "progress": "Pas {{step}} de {{count}}"
+      "progress": "Pas {{step}} de {{count}}",
+      "progressLabel": "Progrés de la configuració"
     },
     "welcome": {
       "title": "Parleu en lloc d'escriure, a qualsevol aplicació",
@@ -110,7 +115,19 @@
         "pickOne": "Trieu almenys una llengua",
         "weak_one": "{{languages}}: cap model l'entén bé encara",
         "weak_other": "{{languages}}: cap model les entén bé encara"
-      }
+      },
+      "boardTitle": "Parla. Kalima escriu.",
+      "previewLabel": "Previsualització del dictat",
+      "summaryLabel": "Idiomes de dictat i model de veu",
+      "mainLang": "Principal: {{name}}",
+      "noneYet": "Cap encara",
+      "moreCount": "+{{count}} més",
+      "edit": "Edita",
+      "change": "Canvia",
+      "downloadSize": "Baixa {{size}}",
+      "downloadHint": "Pots continuar configurant-ho mentre es baixa.",
+      "pickOneHint": "Tria almenys un idioma",
+      "untestedNote": "No hi ha cap prova publicada per a {{langs}} amb aquest model."
     },
     "download": {
       "checking": "S'està comprovant la baixada…",
@@ -126,7 +143,14 @@
       "retryDownload": "Torna a provar la baixada",
       "cardProgress": "S'està baixant {{percent}} %, {{done}} de {{total}}",
       "timeLeft": "Queden {{time}}",
-      "speedLeft": "{{speed}}, queden {{time}}"
+      "speedLeft": "{{speed}}, queden {{time}}",
+      "footerEta": "{{name}} · {{percent}}% · queden {{time}}",
+      "footerPct": "{{name}} · {{percent}}%",
+      "pausedAt": "{{name}} en pausa al {{percent}}%",
+      "installing": "S'està instal·lant {{name}}…",
+      "pause": "Pausa",
+      "resume": "Reprèn",
+      "retry": "Torna-ho a provar"
     },
     "model": {
       "title": "Trieu un model de veu",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "No funciona? <guide>Guia de configuració per a Linux</guide>",
       "done": "No funciona a altres aplicacions? <guide>Guia de configuració per a Linux</guide>"
+    },
+    "practice": {
+      "title": "Prova-ho",
+      "message": "Missatge nou",
+      "changeMic": "Canvia el micròfon",
+      "micDone": "Fet",
+      "holdToTalk": "Mantén premut per parlar",
+      "release": "Deixa anar per inserir",
+      "holdAgain": "Mantén premut per tornar-ho a provar",
+      "micHelp": "Ajuda amb el micròfon",
+      "micHintMac": "Si la barra no es mou, tria un altre micròfon o revisa Configuració del Sistema › So › Entrada.",
+      "micHintOther": "Si la barra no es mou, tria un altre micròfon o revisa la configuració d’entrada de so del sistema.",
+      "writing": "Escrivint…",
+      "inserted": "Inserit.",
+      "wrote": "El que ha escrit Kalima",
+      "said": "El que has dit",
+      "compare": "Compara el dictat",
+      "mailPreview": "Previsualització del Correu",
+      "listening": "Escoltant. Deixa anar per inserir el text.",
+      "tooShort": "Mantén premut una mica més abans de deixar anar.",
+      "practiceLanguage": "Idioma de pràctica",
+      "micHintAirPods": "Els AirPods poden trigar un moment a connectar-se. Prova el micròfon integrat si la barra no es mou."
+    },
+    "finish": {
+      "title": "Ja està.",
+      "toTalk": "Per parlar",
+      "hold": "Mantén premut <keys/>",
+      "openFrom": "Obre Kalima des de",
+      "menuBar": "La barra de menús",
+      "dock": "El Dock",
+      "menuHint": "La seva icona és a la barra de menús.",
+      "dockHint": "La seva icona és al Dock.",
+      "startUsing": "Comença a fer servir Kalima",
+      "keepBar": "Mantén la barra a la pantalla",
+      "keepBarOn": "Es queda com una petita línia on pots fer clic.",
+      "keepBarOff": "Desactivat: s'amaga 2 s després que parlis."
+    },
+    "sheets": {
+      "done": "Fet",
+      "languages": {
+        "title": "Idiomes",
+        "searchPlaceholder": "Afegeix un idioma",
+        "matching": "Idiomes coincidents",
+        "noMatch": "Cap idioma coincideix.",
+        "add": "Afegeix",
+        "yours": "Els teus idiomes",
+        "empty": "Cerca a dalt per afegir un idioma.",
+        "main": "Principal",
+        "makeMain": "Fes-lo principal",
+        "makeMainAria": "Fes de {{name}} l'idioma principal",
+        "removeAria": "Suprimeix {{name}}",
+        "howYouSpeak": "Com parles"
+      },
+      "model": {
+        "title": "Model de veu",
+        "backToModel": "Torna al model de veu",
+        "searchPlaceholder": "Cerca models",
+        "noMatch": "Cap model coincideix.",
+        "hideUntested": "Amaga els models sense provar",
+        "showUntested": "Mostra els models sense provar",
+        "recommended": "Recomanat",
+        "fastest": "El més ràpid",
+        "mostAccurate": "El més precís",
+        "kalimaPick": "Elecció de Kalima",
+        "speedVeryFast": "Molt ràpid",
+        "speedFast": "Ràpid",
+        "speedModerate": "Moderat",
+        "speedSlow": "Lent",
+        "speedVerySlow": "Molt lent",
+        "singleSummary": "{{quality}} en {{language}}",
+        "greatAll": "Genial per a tots {{count}} idiomes",
+        "greatSome": "Genial per a {{great}} de {{total}} idiomes",
+        "moreOptions": "Més opcions",
+        "byLanguage": "Per idioma",
+        "detection": "Detecció d'idioma",
+        "detectionAutoHint": "Kalima reconeix quin idioma parles.",
+        "detectionManualHint": "Tries l'idioma abans de parlar.",
+        "automatic": "Automàtica",
+        "manual": "Manual"
+      }
+    },
+    "shortcut": {
+      "title": "Les teves dreceres",
+      "holdTitle": "Mantén premut per parlar",
+      "holdDesc": "Mantén premuda la tecla per parlar. Deixa-la anar per enganxar.",
+      "freeTitle": "Mans lliures",
+      "freeDesc": "Prem per començar. Torna a prémer per aturar.",
+      "change": "Canvia",
+      "cancel": "Cancel·la",
+      "captureHint": "Prem les tecles noves. Esc cancel·la.",
+      "spotlightWarning": "⌘ Espai obre l'Spotlight. Tria altres tecles o desactiva la drecera de l'Spotlight a Configuració del Sistema › Teclat.",
+      "presetsLabel": "Dreceres predefinides per parlar",
+      "presetFn": "Fn / Globus",
+      "presetRightCmd": "⌘ dreta",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "Per fer servir fn / Globus a macOS, obre Configuració del Sistema › Teclat i defineix «En prémer la tecla 🌐» com a «No facis res»."
+    },
+    "waiting": {
+      "gettingReady": "Preparant el dictat",
+      "installing": "Instal·lant el model de veu",
+      "paused": "Baixada en pausa",
+      "interrupted": "Baixada interrompuda",
+      "chooseModel": "Tria un model de veu"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Model",
           "demo": "Demostració",
           "try": "Prova-ho",
-          "done": "Tot a punt"
+          "done": "Tot a punt",
+          "shortcut": "Drecera"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Baixa o tria un model a Configuració > Models.",
     "noModelSelectedTitle": "Cap model seleccionat",
     "modelDownloadFailed": "Ha fallat la baixada",
-    "pasteFailedTitle": "No s'ha pogut enganxar el text",
-    "pasteFailed": "No s'ha pogut enganxar el text a l'aplicació activa.",
-    "pasteBlockedElevatedTitle": "No es pot enganxar en apps admin",
-    "pasteBlockedElevated": "L'aplicació activa s'executa com a administrador, així que Kalima no hi pot enganxar. Pots copiar la transcripció des d'Historial.",
+    "pasteFailedTitle": "No s'ha pogut enganxar aquí. S'ha copiat.",
+    "pasteFailed": "Kalima no ha pogut enganxar a l'app activa. El text és al porta-retalls, a punt per enganxar.",
+    "pasteBlockedElevatedTitle": "No es pot enganxar a apps d'administrador. S'ha copiat.",
+    "pasteBlockedElevated": "L'app activa s'executa com a administrador, i Kalima no hi pot enganxar. El text és al porta-retalls, a punt per enganxar.",
     "postProcessFailedTitle": "Enganxat sense postprocessament",
     "postProcessFailed": "El postprocessament no ha acabat, així que la transcripció s'ha enganxat tal qual.",
     "filePostProcessFailedTitle": "Transcrit sense postprocessament",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "S'està transcrivint...",
     "processing": "S'està processant...",
-    "loadingModel": "S'està carregant el model..."
+    "loadingModel": "S'està carregant el model...",
+    "style": {
+      "label": "Estil d’escriptura",
+      "justMyWords": "Només les meves paraules",
+      "tidy": "Endreça",
+      "email": "Correu",
+      "message": "Missatge",
+      "notes": "Notes"
+    },
+    "destination": "Les paraules van a {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} pot estar blocant 1 drecera",

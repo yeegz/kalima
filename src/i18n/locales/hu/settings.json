@@ -1,0 +1,292 @@
+{
+  "kalimaSettings": {
+    "cancel": "Mégse",
+    "change": "Módosítás",
+    "addShortcut": "Billentyűparancs hozzáadása",
+    "pressKeys": "Nyomd meg az új billentyűket",
+    "noResults": "Nincs találat. Próbálj kevesebb szót.",
+    "open": "Megnyitás",
+    "openLogs": "Naplók megnyitása",
+    "debugNote": "Hibakereső eszközök: {{keys}}",
+    "units": {
+      "ms": "{{count}} ms",
+      "seconds": "{{value}} mp",
+      "percent": "{{value}}%"
+    },
+    "rows": {
+      "hold": {
+        "name": "Tartsd nyomva a beszédhez",
+        "detail": "Beszélj, amíg nyomva tartod. Engedd el, és a szöveg beillesztésre kerül."
+      },
+      "free": {
+        "name": "Kéz nélkül",
+        "detail": "Nyomd meg egyszer az indításhoz, és még egyszer a leállításhoz."
+      },
+      "last": {
+        "name": "Utolsó diktálás beillesztése",
+        "detail": "Ha a szöveg rossz helyre került."
+      },
+      "swap": {
+        "name": "Vissza ahhoz, amit mondtam",
+        "detail": "A csiszolt szöveget a pontos szavaidra cseréli."
+      },
+      "lang": {
+        "name": "Nyelvváltás",
+        "detail": "Végigléptet a diktálási nyelveiden."
+      },
+      "tr": {
+        "name": "Fordítás angolra"
+      },
+      "esc": {
+        "name": "Mégse",
+        "detail": "Eldobja a folyamatban lévő felvételt."
+      },
+      "holdThreshold": {
+        "name": "Nyomvatartási idő",
+        "detail": "Egy ennél rövidebb koppintás inkább a kéz nélküli módot indítja."
+      },
+      "mic": {
+        "name": "Mikrofon",
+        "detail": "A Kalima ehhez tér vissza, ha az AirPods megszakad."
+      },
+      "lid": {
+        "name": "Lehajtott fedélnél"
+      },
+      "ready": {
+        "name": "Mikrofon készenlétben",
+        "detail": "Gyorsabban indul, de a narancssárga mikrofonjelző égve marad."
+      },
+      "airpods": {
+        "name": "AirPods mód",
+        "detail": "Beszéd közben elkerüli az alacsony minőségű hívásmódot."
+      },
+      "mute": {
+        "name": "Más hangok halkítása beszéd közben",
+        "detail": "A zene és a videók elhallgatnak, majd folytatódnak."
+      },
+      "buffer": {
+        "name": "Egy kicsivel többet tarts meg a végén",
+        "detail": "Megakadályozza, hogy az utolsó szavad levágódjon."
+      },
+      "bar": {
+        "name": "Sáv megjelenítése",
+        "detail": "A kis pirula, amely figyel."
+      },
+      "pos": {
+        "name": "Hol legyen"
+      },
+      "live": {
+        "name": "Szavak mutatása beszéd közben",
+        "detail": "Csak olyan modellekkel, amelyek tudnak streamelni, mint a Parakeet Unified."
+      },
+      "chips": {
+        "name": "Az app és a stílus mutatása",
+        "detail": "Két kis címke a sáv mellett."
+      },
+      "handle": {
+        "name": "Sáv a képernyőn tartása",
+        "detail": "Kikapcsolva: 2 másodperccel a beszéd vége után eltűnik."
+      },
+      "sounds": {
+        "name": "Indító és leállító hangok",
+        "detail": "Hogy nézés nélkül is tudd, hogy meghallotta."
+      },
+      "sound": {
+        "name": "Hang"
+      },
+      "volume": {
+        "name": "Hangerő"
+      },
+      "out": {
+        "name": "Lejátszás ezen"
+      },
+      "paste": {
+        "name": "Hogyan kerül be a szöveg",
+        "detail": "A gépelés olyan appokban működik, amelyek tiltják a beillesztést."
+      },
+      "restore": {
+        "name": "Vágólap visszaállítása",
+        "detail": "Amit korábban másoltál, az másolva marad."
+      },
+      "enter": {
+        "name": "Return megnyomása beillesztés után",
+        "detail": "Elküldi az üzenetet a csevegőappokban."
+      },
+      "space": {
+        "name": "Szóköz hozzáadása utána",
+        "detail": "Hogy a következő mondat ne tapadjon ehhez."
+      },
+      "wait": {
+        "name": "Beillesztés oda, ahol elkezdtem",
+        "detail": "Ha váltasz appot, amíg a Kalima dolgozik, a szöveg akkor is az elsőbe kerül."
+      },
+      "leaves": {
+        "name": "Mi hagyja el ezt a Mac-et",
+        "detail": "A beszédfelismerés és a javítás is itt fut. Ez csak akkor változik, ha a Stílusoknál felhőszolgáltatót választasz."
+      },
+      "keepHistory": {
+        "name": "Előzmények megtartása"
+      },
+      "keepRecordings": {
+        "name": "Felvételek megtartása",
+        "detail": "Hogy egy sikertelen diktálást újra lehessen próbálni."
+      },
+      "stats": {
+        "name": "Szavak számolása a Kezdőlaphoz",
+        "detail": "Csak az összesítések, ezen a Mac-en tárolva."
+      },
+      "deleteAll": {
+        "name": "Minden törlése",
+        "detail": "Előzmények, felvételek és szószámok."
+      },
+      "uilang": {
+        "name": "A Kalima nyelve",
+        "detail": "A menük az első nyelvedet követik."
+      },
+      "appearance": {
+        "name": "Megjelenés"
+      },
+      "textsize": {
+        "name": "Szövegméret"
+      },
+      "login": {
+        "name": "Indítás bejelentkezéskor"
+      },
+      "window": {
+        "name": "Ablak megnyitása induláskor"
+      },
+      "menubar": {
+        "name": "Megjelenítés a menüsorban",
+        "detail": "Kikapcsolva a Kalimát a Dockból, a Programok közül vagy a Spotlightból nyithatod meg újra.",
+        "detailTray": "Kikapcsolva az ablak bezárása kilépteti a Kalimát."
+      },
+      "tray": {
+        "name": "Megjelenítés a rendszertálcán"
+      },
+      "updates": {
+        "name": "Frissítések keresése",
+        "detail": "Naponta egyszer. Telepítés előtt rákérdez."
+      },
+      "accel": {
+        "name": "Gyorsítás"
+      },
+      "vad": {
+        "name": "Csend kihagyása",
+        "detail": "Gyorsabb, és megakadályozza a kitalált szavakat a szünetekben."
+      },
+      "chunks": {
+        "name": "Hosszú felvételek részletekben",
+        "detail": "30 másodperc után a Kalima már beszéd közben dolgozni kezd."
+      },
+      "unload": {
+        "name": "Modellmemória felszabadítása",
+        "detail": "A Mac visszakapja a memóriát; a következő diktálás egy másodperccel tovább tart."
+      },
+      "exp": {
+        "name": "Kísérleti funkciók"
+      },
+      "data": {
+        "name": "Adatmappa"
+      },
+      "logs": {
+        "name": "Naplók",
+        "detail": "Hibajelentésekhez. Semmi sem kerül elküldésre."
+      },
+      "version": {
+        "name": "Verzió"
+      },
+      "updatesNow": {
+        "name": "Frissítések",
+        "detail": "A legújabb verziót használod."
+      },
+      "licence": {
+        "name": "Licenc",
+        "detail": "Ingyenes és nyílt forráskódú."
+      },
+      "builtOn": {
+        "name": "Erre épül",
+        "detail": "A Kalima a Handy forkja. Nem a Handy projekt készítette vagy támogatja."
+      },
+      "source": {
+        "name": "Forráskód"
+      },
+      "help": {
+        "name": "Súgó",
+        "detail": "Megnyit egy űrlapot a macOS és a Kalima verziójával kitöltve."
+      }
+    },
+    "mic": {
+      "system": "Mint a Mac"
+    },
+    "bar": {
+      "bottom": "Alul",
+      "top": "Felül",
+      "near_text": "A szöveg közelében"
+    },
+    "sound": {
+      "marimba": "Lágy",
+      "click": "Kattintás",
+      "pop": "Pukkanás",
+      "custom": "Saját",
+      "sameAsMac": "Mint a Mac"
+    },
+    "paste": {
+      "paste": "Beillesztés",
+      "type": "Gépelés",
+      "copy": "Csak másolás"
+    },
+    "privacy": {
+      "nothing": "Semmi",
+      "textTo": "Szöveg ide: {{provider}}",
+      "last_one": "Utolsó {{formatted}}",
+      "last_other": "Utolsó {{formatted}}",
+      "retention": {
+        "days_3": "3 nap",
+        "weeks_2": "14 nap",
+        "months_3": "3 hónap",
+        "preserve_limit": "Amíg az előzmények",
+        "never": "Ne tartsa meg"
+      },
+      "deleteAll": "Összes előzmény törlése",
+      "confirmLine_one": "Törlöd a(z) {{formatted}} diktálást és a felvételét? Ez nem vonható vissza.",
+      "confirmLine_other": "Törlöd a(z) {{formatted}} diktálást és a hozzájuk tartozó felvételeket? Ez nem vonható vissza.",
+      "confirm": "Minden törlése"
+    },
+    "app": {
+      "main": "Fő nyelv",
+      "system": "Rendszer",
+      "light": "Világos",
+      "dark": "Sötét",
+      "size": {
+        "default": "Alapértelmezett",
+        "large": "Nagy",
+        "larger": "Nagyobb"
+      }
+    },
+    "advanced": {
+      "autoMetal": "Automatikus (Metal)",
+      "autoVulkan": "Automatikus (Vulkan)",
+      "cpu": "Csak processzor",
+      "unloadOptions": {
+        "never": "Soha",
+        "immediately": "Minden diktálás után rögtön",
+        "min2": "2 perc után",
+        "min5": "5 perc után",
+        "min10": "10 perc után",
+        "min15": "15 perc után",
+        "hour1": "1 óra után",
+        "sec15": "15 másodperc után"
+      }
+    },
+    "about": {
+      "version": "Kalima {{version}}",
+      "checkNow": "Keresés most",
+      "available": "A Kalima {{version}} telepítésre kész.",
+      "checkFailed": "A frissítések keresése nem sikerült. Próbáld újra később.",
+      "mit": "MIT",
+      "handy": "Handy by CJ Pais",
+      "viewSource": "Forráskód megtekintése",
+      "report": "Hiba jelentése"
+    }
+  }
+}

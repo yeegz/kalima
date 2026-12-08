@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Jazyky, kterými mluvíte",
+      "detail": "Kalima vybere model pro každý z nich.",
+      "change": "Změnit",
+      "howYouSpeak": "Jak mluvíte jazykem {{language}}",
+      "howDetail": "Nářečí, přízvuk a způsob zápisu.",
+      "any": "Jakýkoli přízvuk",
+      "dialect": "Nářečí",
+      "accent": "Přízvuk",
+      "writeIn": "Psát písmem",
+      "standard": "Standardní",
+      "modernStandard": "Moderní spisovný",
+      "anyRegion": "Jakýkoli",
+      "usualScript": "Obvyklé",
+      "more_one": "další {{count}}",
+      "more_other": "dalších {{count}}"
+    },
+    "learn": {
+      "title": "Učit se z mých oprav",
+      "detail": "Slova, která opravíte, se uloží do Slovníku a příště budou rozpoznána správně."
+    },
+    "detection": {
+      "title": "Rozpoznání jazyka",
+      "automatic": "Automatické",
+      "manual": "Ruční",
+      "automaticDetail": "Rozpozná jeden jazyk pro každou nahrávku a použije přiřazený model.",
+      "manualDetail": "Jazyk vyberete před nahráváním.",
+      "detectorTitle": "Detektor jazyka",
+      "detectorDetail": "Stáhněte jej pro výběr modelu podle jazyka, kterým mluvíte."
+    },
+    "dictation": {
+      "title": "Jazyk diktování"
+    },
+    "translate": {
+      "title": "Přeložit do angličtiny",
+      "detail": "Mluvte jakýmkoli jazykem a získejte text v angličtině."
+    },
+    "sheet": {
+      "title": "Jazyky, kterými mluvíte",
+      "close": "Zavřít",
+      "search_one": "Hledat v {{n}} jazyce",
+      "search_other": "Hledat v {{n}} jazycích",
+      "searchAll": "Hledat ve všech jazycích",
+      "keyboards": "Na vašich klávesnicích",
+      "all": "Všechny jazyky",
+      "chosen_one": "vybrán {{count}}",
+      "chosen_other": "vybráno {{count}}",
+      "done": "Hotovo",
+      "noMatch": "Žádný jazyk neodpovídá.",
+      "more": "Zobrazit další jazyky"
+    },
+    "status": {
+      "needsDownload": "{{model}} · vyžaduje stažení",
+      "downloading": "{{model}} · stahuje se {{pct}} %",
+      "paused": "{{model}} · pozastaveno {{pct}} %",
+      "omnilingual": "Omnilingual · na Macu zatím nehodnoceno",
+      "noModel": "Zatím žádný model",
+      "closest": "Zatím žádný model · nejbližší: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Nepodařilo se uložit nastavení jazyka"
+    }
+  }
+}

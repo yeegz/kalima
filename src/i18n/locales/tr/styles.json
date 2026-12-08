@@ -1,0 +1,72 @@
+{
+  "styles": {
+    "tidy": "Sözlerimi toparla",
+    "cats": {
+      "personal": "Kişisel mesajlar",
+      "work": "İş mesajları",
+      "email": "E-posta",
+      "other": "Diğer her şey"
+    },
+    "names": {
+      "personal_formal": "Resmi",
+      "personal_casual": "Rahat",
+      "personal_very_casual": "Çok rahat",
+      "work_formal": "Resmi",
+      "work_casual": "Rahat",
+      "work_just_my_words": "Sadece benim sözlerim",
+      "email_formal": "Resmi",
+      "email_friendly": "Samimi",
+      "email_short": "Kısa",
+      "other_clean": "Düzgün",
+      "other_list": "Liste olarak",
+      "other_just_my_words": "Sadece benim sözlerim"
+    },
+    "samples": {
+      "personal_formal": "Selam, yarın öğle yemeğine müsait misin? Sana uyarsa 12'de buluşalım.",
+      "personal_casual": "Selam yarın öğle yemeğine müsait misin? Sana uyarsa 12'de buluşalım",
+      "personal_very_casual": "selam yarın öğle yemeğine müsait misin? sana uyarsa 12'de buluşalım",
+      "work_formal": "Merhaba ekip, derleme incelemeye hazır. Saat 15'ten önce bir göz atabilir misiniz?",
+      "work_casual": "Selam ekip, derleme incelemeye hazır. 3'ten önce bakar mısınız?",
+      "work_just_my_words": "selam ekip derleme incelemeye hazır 3'ten önce bakar mısınız",
+      "email_formal": "Merhaba Sara,\n\nTaslağa baktım. Lansmanı perşembeye alabilir miyiz?\n\nTeşekkürler,\nYousof",
+      "email_friendly": "Selam Sara!\n\nTaslağa baktım. Lansmanı perşembeye alalım mı?\n\nYousof",
+      "email_short": "Sara, lansmanı perşembeye alalım mı? Y",
+      "other_clean": "Yarın için: bankayı aramak, Kahire uçuşunu ayırtmak, alan adını yenilemek.",
+      "other_list": "Yarın için:\n- Bankayı aramak\n- Kahire uçuşunu ayırtmak\n- Alan adını yenilemek",
+      "other_just_my_words": "yarın için bankayı aramak kahire uçuşunu ayırtmak alan adını yenilemek"
+    },
+    "perApp": "Her uygulama için",
+    "addApp": "Uygulama ekle",
+    "noApps": "Henüz uygulama yok",
+    "chooseApp": "Uygulama seç…",
+    "removeApp": "Kaldır",
+    "engine": "Kim toparlıyor",
+    "engines": {
+      "apple": {
+        "name": "Apple Intelligence",
+        "detail": "Bu Mac'te. Ücretsiz, anahtarsız, hiçbir şey dışarı çıkmaz.",
+        "unavailable": "Kullanmak için Sistem Ayarları'nda Apple Intelligence'ı açın."
+      },
+      "local": {
+        "name": "Bu Mac'teki bir model",
+        "detail": "Ollama veya LM Studio ile, 127.0.0.1 üzerinde."
+      },
+      "cloud": {
+        "name": "Bir bulut sağlayıcı",
+        "detail": "Kendi anahtarınız. En hızlısı, ama metniniz gönderilir."
+      }
+    },
+    "provider": "Sağlayıcı",
+    "apiKey": "Anahtarınız",
+    "model": "Model",
+    "cloudNote": "Metniniz (asla ses değil) bu sağlayıcıya gönderilir. Ana Sayfa'daki her öğe bunun ne zaman olduğunu gösterir.",
+    "localApp": "Uygulama",
+    "ollama": "Ollama",
+    "lmStudio": "LM Studio",
+    "modelsLoading": "Modeller aranıyor…",
+    "noServer": "{{app}} uygulamasını açıp yeniden deneyin.",
+    "retry": "Yeniden dene",
+    "noModels": "Model bulunamadı",
+    "pickModel": "Bir model seçin"
+  }
+}

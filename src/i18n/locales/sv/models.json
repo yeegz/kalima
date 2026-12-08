@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "Kalimas val för {{languages}}",
+    "yourLanguages": "dina språk",
+    "howGraded": "Så fungerar betygen",
+    "compare": "Jämför",
+    "list": "Lista",
+    "close": "Stäng",
+    "gradeNote": "Utmärkt: färre än 5 fel ord av 100. Mycket bra: under 10. Bra: under 20. Godtagbart: under 30. Svagt: 30 eller fler. Mätt på Googles FLEURS-testinspelningar.",
+    "state": {
+      "inUse": "Används",
+      "onMac": "På den här Macen",
+      "paused": "Pausad · {{pct}} %",
+      "downloading": "Hämtar {{pct}} %",
+      "needsDownload": "Behöver hämtas · {{size}}"
+    },
+    "filters": {
+      "all": "Alla",
+      "mac": "På Macen",
+      "fast": "Snabbast",
+      "acc": "Mest exakta",
+      "emptyAll": "Inga modeller än.",
+      "emptyMac": "Inga modeller på den här Macen än.",
+      "emptyFast": "Ingen modell har uppmätts så snabb än.",
+      "emptyAcc": "Ingen modell täcker alla dina språk än."
+    },
+    "compareTable": {
+      "model": "Modell",
+      "accuracy": "Noggrannhet",
+      "speed": "Hastighet",
+      "size": "Storlek",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} s",
+      "noValue": "—",
+      "download": "Hämta",
+      "downloadName": "Hämta {{name}}",
+      "status": "Status"
+    },
+    "rating": {
+      "excellent": "Utmärkt",
+      "veryGood": "Mycket bra",
+      "good": "Bra",
+      "fair": "Godtagbart",
+      "poor": "Svagt",
+      "notCovered": "Stöds inte",
+      "notTested": "Inte testat"
+    },
+    "detail": {
+      "useLine": "Används för {{languages}}",
+      "chosenReady": "Vald för {{languages}} · klar när hämtningen är färdig",
+      "chosenDownload": "Vald för {{languages}} · hämta den för att börja",
+      "pctText": "Hämtar · {{pct}} % av {{size}}",
+      "pausedText": "Pausad · {{pct}} % av {{size}}",
+      "pause": "Pausa",
+      "resume": "Återuppta",
+      "download": "Hämta · {{size}}",
+      "useAll": "Använd för alla mina språk",
+      "remove": "Ta bort",
+      "removeAsk": "Ta bort {{name}} från den här Macen? Det frigör {{size}}. Du kan hämta den igen.",
+      "removeConfirm": "Ta bort",
+      "cancel": "Avbryt",
+      "yourLanguages": "Dina språk",
+      "doesNotKnow": "Kan inte det här språket",
+      "notMeasuredLanguage": "Inte uppmätt på det här språket än",
+      "wrongWords": "{{n}} fel ord av 100",
+      "wrongCharacters": "{{n}} fel tecken av 100",
+      "useFor": "Använd den för"
+    },
+    "routing": {
+      "title": "Tilldelade modeller",
+      "automatic": "Automatiskt",
+      "manual": "Manuellt",
+      "choose": "Ingen än",
+      "settings": "Språkinställningar"
+    },
+    "facts": {
+      "onMac": "På den här Macen",
+      "speed": "Hastighet",
+      "notMeasured": "Inte uppmätt på den här Macen än",
+      "speedLine": "{{s}} s för 10 s tal",
+      "measured": "Uppmätt på den här MacBook Pro (M1 Pro), median av 5 körningar",
+      "size": "Hämtning",
+      "languages": "Språk",
+      "languageCount_one": "{{count}} språk",
+      "languageCount_other": "{{count}} språk",
+      "licence": "Licens",
+      "ownLicence": "Egen licens"
+    },
+    "errors": {
+      "assignFailed": "Det gick inte att byta modell",
+      "pauseFailed": "Det gick inte att pausa hämtningen",
+      "removeFailed": "Det gick inte att ta bort modellen"
+    },
+    "notice": {
+      "needs_one": "{{languages}} behöver sin talmodell",
+      "needs_other": "{{languages}} behöver sin talmodell",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "Gör {{languages}} redo",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · pausad vid {{pct}} %",
+      "ready_one": "{{languages}} är redo",
+      "ready_other": "{{languages}} är redo",
+      "readySub": "Dikterar med {{model}}",
+      "onMac": "{{model}} finns på din Mac",
+      "pickIt": "Välj den i Modeller för att använda den",
+      "download": "Hämta"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Engelska och arabiska, även i samma mening",
+      "Qwen3-ASR-1_7B": "Den mest exakta engelskan, och 30 språk",
+      "Qwen3-ASR-0_6B": "Kinesiska och kantonesiska på en liten Mac",
+      "parakeet-unified-en-0_6b": "Bara engelska, mycket snabb, orden syns medan du pratar",
+      "parakeet-ultra": "Europeiska språk, snabbt",
+      "whisper-large-v3": "100 språk, när inget annat täcker ditt",
+      "whisper-large-v3-turbo": "100 språk, snabbare än Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "Orden syns medan du pratar, på 32 språk",
+      "granite-speech-5_0-470m-turboctc": "Den snabbaste engelskan",
+      "Fun-ASR-MLT-Nano-2512": "Japanska, koreanska och sydostasiatiska språk",
+      "canary-1b-v2": "Nederländska och andra europeiska språk"
+    }
+  }
+}

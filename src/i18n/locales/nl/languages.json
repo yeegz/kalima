@@ -1,0 +1,67 @@
+{
+  "languages": {
+    "separator": ", ",
+    "speak": {
+      "title": "Talen die je spreekt",
+      "detail": "Kalima kiest voor elke taal een model.",
+      "change": "Wijzigen",
+      "howYouSpeak": "Hoe je {{language}} spreekt",
+      "howDetail": "Dialect, accent en schrijfwijze.",
+      "any": "Elk accent",
+      "dialect": "Dialect",
+      "accent": "Accent",
+      "writeIn": "Schrijven in",
+      "standard": "Standaard",
+      "modernStandard": "Modern standaard",
+      "anyRegion": "Elk",
+      "usualScript": "Gebruikelijk",
+      "more_one": "Nog {{count}}",
+      "more_other": "Nog {{count}}"
+    },
+    "learn": {
+      "title": "Leren van mijn correcties",
+      "detail": "Woorden die je verbetert gaan naar het Woordenboek en worden de volgende keer goed verstaan."
+    },
+    "detection": {
+      "title": "Taalherkenning",
+      "automatic": "Automatisch",
+      "manual": "Handmatig",
+      "automaticDetail": "Herken per opname één taal en gebruik het toegewezen model.",
+      "manualDetail": "Kies de taal voor je opneemt.",
+      "detectorTitle": "Taaldetector",
+      "detectorDetail": "Download deze om het model te kiezen voor de taal die je spreekt."
+    },
+    "dictation": {
+      "title": "Dicteertaal"
+    },
+    "translate": {
+      "title": "Vertalen naar Engels",
+      "detail": "Spreek elke taal, krijg Engelse tekst."
+    },
+    "sheet": {
+      "title": "Talen die je spreekt",
+      "close": "Sluiten",
+      "search_one": "Zoek in {{n}} taal",
+      "search_other": "Zoek in {{n}} talen",
+      "searchAll": "Zoek in alle talen",
+      "keyboards": "Op je toetsenborden",
+      "all": "Alle talen",
+      "chosen_one": "{{count}} gekozen",
+      "chosen_other": "{{count}} gekozen",
+      "done": "Klaar",
+      "noMatch": "Geen talen gevonden.",
+      "more": "Meer talen tonen"
+    },
+    "status": {
+      "needsDownload": "{{model}} · download nodig",
+      "downloading": "{{model}} · downloaden {{pct}}%",
+      "paused": "{{model}} · gepauzeerd {{pct}}%",
+      "omnilingual": "Omnilingual · nog niet beoordeeld op Mac",
+      "noModel": "Nog geen model",
+      "closest": "Nog geen model · dichtstbij: {{name}}"
+    },
+    "errors": {
+      "saveFailed": "Kan de taalinstelling niet bewaren"
+    }
+  }
+}

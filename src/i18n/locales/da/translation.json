@@ -2,9 +2,7 @@
   "tray": {
     "settings": "Indstillinger...",
     "checkUpdates": "Tjek for opdateringer...",
-    "copyLastTranscript": "Kopiér seneste transskription",
-    "unloadModel": "Frigør model",
-    "model": "Model",
+    "pasteLast": "Indsæt den sidste diktering",
     "quit": "Afslut",
     "cancel": "Annuller",
     "secureInputWarning": "⚠ Genveje blokeret af Secure Input",
@@ -62,11 +60,14 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Så Kalima kan høre dig. Lyd bliver omdannet til tekst på denne computer og uploades aldrig."
+        "why": "Så Kalima kan høre dig. Lyd bliver omdannet til tekst på denne computer og uploades aldrig.",
+        "boardWhy": "Høre din stemme, mens du dikterer."
       },
       "accessibility": {
         "name": "Hjælpemidler",
-        "why": "Så din genvej virker i alle apps, og Kalima kan skrive teksten dér, hvor din markør er."
+        "why": "Så din genvej virker i alle apps, og Kalima kan skrive teksten dér, hvor din markør er.",
+        "boardName": "Styre andre apps",
+        "boardWhy": "Bruge din genvej og skrive ved markøren."
       },
       "errors": {
         "checkFailed": "Kunne ikke tjekke tilladelser. Prøv igen.",
@@ -85,12 +86,16 @@
       "hintBoth": "Tillad begge for at fortsætte",
       "hintMicrophone": "Tillad mikrofonen for at fortsætte",
       "welcomeBack": "Velkommen tilbage. Vi fortsætter, hvor du slap.",
-      "relaunch": "Reagerer genvejen ikke efter dette? <relaunch>Genstart Kalima</relaunch>, så lander du lige her igen."
+      "relaunch": "Reagerer genvejen ikke efter dette? <relaunch>Genstart Kalima</relaunch>, så lander du lige her igen.",
+      "boardTitle": "Lad Kalima lytte og skrive",
+      "listLabel": "Anmodninger om tilladelser",
+      "clickAllowMac": "Klik på Tillad i den boks, macOS viser."
     },
     "shell": {
       "back": "Tilbage",
       "continue": "Fortsæt",
-      "progress": "Trin {{step}} af {{count}}"
+      "progress": "Trin {{step}} af {{count}}",
+      "progressLabel": "Opsætningsforløb"
     },
     "welcome": {
       "title": "Tal i stedet for at skrive, i enhver app",
@@ -110,7 +115,19 @@
         "pickOne": "Vælg mindst ét sprog",
         "weak_one": "{{languages}}: ingen model forstår det godt endnu",
         "weak_other": "{{languages}}: ingen model forstår dem godt endnu"
-      }
+      },
+      "boardTitle": "Tal. Kalima skriver.",
+      "previewLabel": "Forhåndsvisning af diktat",
+      "summaryLabel": "Dikteringssprog og talemodel",
+      "mainLang": "Primær: {{name}}",
+      "noneYet": "Ingen endnu",
+      "moreCount": "+{{count}} mere",
+      "edit": "Redigér",
+      "change": "Skift",
+      "downloadSize": "Download {{size}}",
+      "downloadHint": "Du kan fortsætte opsætningen, mens den downloader.",
+      "pickOneHint": "Vælg mindst ét sprog",
+      "untestedNote": "Ingen offentliggjort test for {{langs}} med denne model."
     },
     "download": {
       "checking": "Kontrollerer download…",
@@ -126,7 +143,14 @@
       "retryDownload": "Prøv download igen",
       "cardProgress": "Downloader {{percent}} %, {{done}} af {{total}}",
       "timeLeft": "{{time}} tilbage",
-      "speedLeft": "{{speed}}, {{time}} tilbage"
+      "speedLeft": "{{speed}}, {{time}} tilbage",
+      "footerEta": "{{name}} · {{percent}} % · {{time}} tilbage",
+      "footerPct": "{{name}} · {{percent}} %",
+      "pausedAt": "{{name}} på pause ved {{percent}} %",
+      "installing": "Installerer {{name}}…",
+      "pause": "Pause",
+      "resume": "Genoptag",
+      "retry": "Prøv igen"
     },
     "model": {
       "title": "Vælg en talemodel",
@@ -217,6 +241,109 @@
     "linux": {
       "tryIt": "Virker det ikke? <guide>Linux-opsætningsguide</guide>",
       "done": "Virker det ikke i andre apps? <guide>Linux-opsætningsguide</guide>"
+    },
+    "practice": {
+      "title": "Prøv det",
+      "message": "Ny besked",
+      "changeMic": "Skift mikrofon",
+      "micDone": "Færdig",
+      "holdToTalk": "Hold for at tale",
+      "release": "Slip for at indsætte",
+      "holdAgain": "Hold for at prøve igen",
+      "micHelp": "Hjælp til mikrofon",
+      "micHintMac": "Hvis bjælken står stille, så vælg en anden mikrofon eller tjek Systemindstillinger › Lyd › Input.",
+      "micHintOther": "Hvis bjælken står stille, så vælg en anden mikrofon eller tjek systemets indstillinger for lydinput.",
+      "writing": "Skriver…",
+      "inserted": "Indsat.",
+      "wrote": "Det, Kalima skrev",
+      "said": "Det, du sagde",
+      "compare": "Sammenlign diktat",
+      "mailPreview": "Mail-forhåndsvisning",
+      "listening": "Lytter. Slip for at indsætte teksten.",
+      "tooShort": "Hold lidt længere, før du slipper.",
+      "practiceLanguage": "Øvesprog",
+      "micHintAirPods": "AirPods kan være et øjeblik om at forbinde. Prøv den indbyggede mikrofon, hvis bjælken står stille."
+    },
+    "finish": {
+      "title": "Du er klar.",
+      "toTalk": "For at tale",
+      "hold": "Hold <keys/>",
+      "openFrom": "Åbn Kalima fra",
+      "menuBar": "Menulinjen",
+      "dock": "Dock",
+      "menuHint": "Ikonet ligger i menulinjen.",
+      "dockHint": "Ikonet ligger i Dock.",
+      "startUsing": "Begynd at bruge Kalima",
+      "keepBar": "Hold bjælken på skærmen",
+      "keepBarOn": "Den bliver som en lille linje, du kan klikke på.",
+      "keepBarOff": "Fra: den skjules 2 s efter, du har talt."
+    },
+    "sheets": {
+      "done": "Færdig",
+      "languages": {
+        "title": "Sprog",
+        "searchPlaceholder": "Tilføj et sprog",
+        "matching": "Matchende sprog",
+        "noMatch": "Ingen sprog matcher.",
+        "add": "Tilføj",
+        "yours": "Dine sprog",
+        "empty": "Søg ovenfor for at tilføje et sprog.",
+        "main": "Primær",
+        "makeMain": "Gør til primær",
+        "makeMainAria": "Gør {{name}} til det primære sprog",
+        "removeAria": "Fjern {{name}}",
+        "howYouSpeak": "Sådan taler du"
+      },
+      "model": {
+        "title": "Talemodel",
+        "backToModel": "Tilbage til talemodel",
+        "searchPlaceholder": "Søg i modeller",
+        "noMatch": "Ingen modeller matcher.",
+        "hideUntested": "Skjul utestede modeller",
+        "showUntested": "Vis utestede modeller",
+        "recommended": "Anbefalet",
+        "fastest": "Hurtigst",
+        "mostAccurate": "Mest præcis",
+        "kalimaPick": "Kalimas valg",
+        "speedVeryFast": "Meget hurtig",
+        "speedFast": "Hurtig",
+        "speedModerate": "Moderat",
+        "speedSlow": "Langsom",
+        "speedVerySlow": "Meget langsom",
+        "singleSummary": "{{quality}} til {{language}}",
+        "greatAll": "Fremragende til alle {{count}} sprog",
+        "greatSome": "Fremragende til {{great}} af {{total}} sprog",
+        "moreOptions": "Flere muligheder",
+        "byLanguage": "Efter sprog",
+        "detection": "Sproggenkendelse",
+        "detectionAutoHint": "Kalima hører, hvilket sprog du taler.",
+        "detectionManualHint": "Du vælger sproget, før du taler.",
+        "automatic": "Automatisk",
+        "manual": "Manuel"
+      }
+    },
+    "shortcut": {
+      "title": "Dine genveje",
+      "holdTitle": "Hold for at tale",
+      "holdDesc": "Hold tasten nede for at tale. Slip den for at indsætte.",
+      "freeTitle": "Håndfri",
+      "freeDesc": "Tryk for at starte. Tryk igen for at stoppe.",
+      "change": "Skift",
+      "cancel": "Annullér",
+      "captureHint": "Tryk på de nye taster. Esc annullerer.",
+      "spotlightWarning": "⌘ Mellemrum åbner Spotlight. Vælg andre taster, eller slå Spotlights genvej fra i Systemindstillinger › Tastatur.",
+      "presetsLabel": "Forvalg til hold-for-at-tale",
+      "presetFn": "Fn / Globus",
+      "presetRightCmd": "Højre ⌘",
+      "presetCtrlOpt": "Control + Option",
+      "fnNote": "For at bruge fn / Globus på macOS skal du åbne Systemindstillinger › Tastatur og sætte “Tryk på 🌐-tasten for at” til “Gør intet”."
+    },
+    "waiting": {
+      "gettingReady": "Gør diktering klar",
+      "installing": "Installerer din talemodel",
+      "paused": "Download på pause",
+      "interrupted": "Download afbrudt",
+      "chooseModel": "Vælg en talemodel"
     }
   },
   "modelTable": {
@@ -762,7 +889,8 @@
           "model": "Model",
           "demo": "Demo",
           "try": "Prøv det",
-          "done": "Klar"
+          "done": "Klar",
+          "shortcut": "Genvej"
         }
       },
       "onboardingRun": {
@@ -950,10 +1078,10 @@
     "noModelSelected": "Download eller vælg en model under Indstillinger > Modeller.",
     "noModelSelectedTitle": "Ingen model valgt",
     "modelDownloadFailed": "Download mislykkedes",
-    "pasteFailedTitle": "Kunne ikke indsætte tekst",
-    "pasteFailed": "Teksten kunne ikke indsættes i det aktive program.",
-    "pasteBlockedElevatedTitle": "Kan ikke indsætte i admin-apps",
-    "pasteBlockedElevated": "Det aktive program kører som administrator, så Kalima kan ikke indsætte i det. Du kan kopiere transskriptionen fra Historik.",
+    "pasteFailedTitle": "Kunne ikke indsætte her. Den er kopieret.",
+    "pasteFailed": "Kalima kunne ikke indsætte i den aktive app. Teksten ligger i udklipsholderen, klar til at indsætte.",
+    "pasteBlockedElevatedTitle": "Kan ikke indsætte i administrator-apps. Den er kopieret.",
+    "pasteBlockedElevated": "Den aktive app kører som administrator, så Kalima kan ikke indsætte i den. Teksten ligger i udklipsholderen, klar til at indsætte.",
     "postProcessFailedTitle": "Indsat uden efterbehandling",
     "postProcessFailed": "Efterbehandlingen blev ikke færdig, så transskriptionen blev indsat, som den er.",
     "filePostProcessFailedTitle": "Transskriberet uden efterbehandling",
@@ -984,7 +1112,16 @@
   "overlay": {
     "transcribing": "Transskriberer...",
     "processing": "Behandler...",
-    "loadingModel": "Indlæser model..."
+    "loadingModel": "Indlæser model...",
+    "style": {
+      "label": "Skrivestil",
+      "justMyWords": "Kun mine ord",
+      "tidy": "Ryd op",
+      "email": "E-mail",
+      "message": "Besked",
+      "notes": "Noter"
+    },
+    "destination": "Ordene går til {{app}}"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} blokerer muligvis 1 genvej",

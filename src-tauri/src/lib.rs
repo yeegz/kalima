@@ -1,18 +1,28 @@
 mod actions;
+mod app_catalog;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_intelligence;
 mod audio_feedback;
 pub mod audio_toolkit;
 mod autostart;
+mod caret;
 mod catalog;
 mod chinese_script;
 pub mod cli;
 mod clipboard;
 mod commands;
+mod dictionary;
 pub mod engine_supervisor;
+mod frontmost;
 mod helpers;
+mod home;
 mod input;
+mod kalima_settings;
+mod kalima_shortcuts;
+mod kalima_styles;
+mod keyboard_languages;
 mod language_detection;
+mod language_routing;
 mod languages;
 mod llm_client;
 mod managers;
@@ -305,21 +315,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                     let _ = app.emit("check-for-updates", ());
                 }
             }
-            "copy_last_transcript" => {
-                tray::copy_last_transcript(app);
-            }
-            "unload_model" => {
-                let transcription_manager = app.state::<Arc<TranscriptionManager>>();
-                if !transcription_manager.is_model_loaded() {
-                    log::warn!("No model is currently loaded.");
-                    return;
-                }
-                if let Err(e) = transcription_manager.ensure_model_unlocked() {
-                    log::warn!("{}", e);
-                    return;
-                }
-                transcription_manager.request_unload();
-                log::info!("Model unloaded via tray.");
+            "paste_last" => {
+                kalima_shortcuts::paste_last_from_menu(app);
             }
             "cancel" => {
                 use crate::utils::cancel_current_operation;
@@ -387,6 +384,28 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         });
     }
 
+    // A model download shows in the menu bar icon: its bars fill a quarter
+    // at a time, and it returns to the plain mark when the download ends.
+    {
+        let handle = app_handle.clone();
+        app_handle.listen("model-download-progress", move |event| {
+            let percentage = serde_json::from_str::<serde_json::Value>(event.payload())
+                .ok()
+                .and_then(|v| v.get("percentage").and_then(|p| p.as_f64()));
+            if let Some(percentage) = percentage {
+                tray::set_download_progress(&handle, Some(percentage));
+            }
+        });
+    }
+    for event in [
+        "model-download-complete",
+        "model-download-cancelled",
+        "model-download-failed",
+    ] {
+        let handle = app_handle.clone();
+        app_handle.listen(event, move |_| tray::set_download_progress(&handle, None));
+    }
+
     // Apply the autostart preference (SMAppService login item on macOS 13+,
     // tauri-plugin-autostart elsewhere)
     autostart::apply_autostart(
@@ -396,6 +415,16 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     // Create the recording overlay window (hidden by default)
     utils::create_recording_overlay(app_handle);
+
+    // "Keep the bar on screen": dock the handle once the overlay page has
+    // loaded and is listening.
+    if settings::get_settings(app_handle).onboarding_completed {
+        let handle = app_handle.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(1500));
+            overlay::apply_rest_setting(&handle);
+        });
+    }
 }
 
 #[tauri::command]
@@ -422,6 +451,82 @@ fn is_no_tray_flag_set(app: AppHandle) -> bool {
 fn show_main_window_command(app: AppHandle) -> Result<(), String> {
     show_main_window(&app);
     Ok(())
+}
+
+/// Which window the frontend is showing: onboarding (fixed 720 × 620 with the
+/// system title bar) or the main window (980 × 680, resizable, title hidden so
+/// the traffic lights sit over the sidebar).
+#[derive(serde::Deserialize, specta::Type, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "snake_case")]
+pub enum MainWindowMode {
+    Onboarding,
+    App,
+}
+
+#[tauri::command]
+#[specta::specta]
+fn set_main_window_mode(app: AppHandle, mode: MainWindowMode) -> Result<(), String> {
+    let window = app
+        .get_webview_window("main")
+        .ok_or_else(|| "main window not found".to_string())?;
+    let app_mode = mode == MainWindowMode::App;
+    let (w, h) = if app_mode {
+        utils::APP_WINDOW_SIZE
+    } else {
+        utils::MAIN_WINDOW_SIZE
+    };
+    let (min_w, min_h) = if app_mode {
+        utils::APP_WINDOW_MIN_SIZE
+    } else {
+        utils::MAIN_WINDOW_SIZE
+    };
+    let win = window.clone();
+    app.run_on_main_thread(move || {
+        #[cfg(target_os = "macos")]
+        {
+            use tauri::TitleBarStyle;
+            let _ = win.set_title_bar_style(if app_mode {
+                TitleBarStyle::Overlay
+            } else {
+                TitleBarStyle::Visible
+            });
+            if let Ok(ptr) = win.ns_window() {
+                // SAFETY: the live NSWindow behind `win`, on the main thread.
+                let ns_window = unsafe { &*(ptr as *const objc2_app_kit::NSWindow) };
+                ns_window.setTitleVisibility(if app_mode {
+                    objc2_app_kit::NSWindowTitleVisibility::Hidden
+                } else {
+                    objc2_app_kit::NSWindowTitleVisibility::Visible
+                });
+            }
+        }
+        // A visible title bar is drawn inside the inner size: grow to fit it.
+        #[cfg(target_os = "macos")]
+        let bar = if app_mode {
+            0.0
+        } else {
+            utils::measure_title_bar(&win)
+        };
+        #[cfg(not(target_os = "macos"))]
+        let bar = 0.0;
+        let _ = win.set_resizable(app_mode);
+        let _ = win.set_maximizable(app_mode);
+        let _ = win.set_min_size(Some(tauri::LogicalSize::new(min_w, min_h + bar)));
+        let current = win
+            .inner_size()
+            .ok()
+            .zip(win.scale_factor().ok())
+            .map(|(s, f)| s.to_logical::<f64>(f));
+        let needs_resize = match current {
+            Some(size) if app_mode => size.width < w || size.height < h,
+            _ => true,
+        };
+        if needs_resize {
+            let _ = win.set_size(tauri::LogicalSize::new(w, h + bar));
+            let _ = win.center();
+        }
+    })
+    .map_err(|e| e.to_string())
 }
 
 /// Convert an unexpected panic on the headless worker into a normal CLI
@@ -732,6 +837,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::update_post_process_prompt,
             shortcut::delete_post_process_prompt,
             shortcut::set_post_process_selected_prompt,
+            shortcut::set_writing_style,
             shortcut::update_custom_words,
             shortcut::suspend_all_bindings,
             shortcut::resume_all_bindings,
@@ -744,6 +850,9 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_filler_word_removal_enabled_setting,
             shortcut::change_chinese_script_setting,
             shortcut::change_app_language_setting,
+            // --- Kalima settings page ---
+            kalima_settings::change_kalima_setting,
+            overlay::toggle_dictation_from_bar,
             shortcut::change_update_checks_setting,
             shortcut::change_show_whats_new_on_update_setting,
             shortcut::change_whats_new_last_seen_version_setting,
@@ -759,6 +868,7 @@ pub fn run(cli_args: CliArgs) {
             secure_input::run_keyboard_diagnostic,
             trigger_update_check,
             show_main_window_command,
+            set_main_window_mode,
             is_no_tray_flag_set,
             commands::cancel_operation,
             commands::is_portable,
@@ -811,6 +921,9 @@ pub fn run(cli_args: CliArgs) {
             commands::transcription::get_model_load_status,
             commands::transcription::get_language_status,
             commands::transcription::unload_model_manually,
+            commands::transcription::practice_hold,
+            overlay::watch_mic_levels,
+            overlay::resize_recording_overlay,
             commands::history::get_history_entries,
             commands::history::toggle_history_entry_saved,
             commands::history::get_audio_file_path,
@@ -824,6 +937,29 @@ pub fn run(cli_args: CliArgs) {
             notices::get_active_notices,
             notices::dismiss_notice,
             notices::dismiss_overlay_notice,
+            commands::languages::set_language_model,
+            commands::languages::set_model_for_all_languages,
+            commands::languages::set_language_variety,
+            commands::languages::change_learn_from_fixes_setting,
+            commands::languages::learn_dictation_correction,
+            commands::languages::get_keyboard_languages,
+            // --- Styles and Dictionary (Kalima) ---
+            commands::kalima_styles::set_category_styles,
+            commands::kalima_styles::set_app_styles,
+            commands::kalima_styles::list_running_apps,
+            commands::kalima_styles::app_from_path,
+            commands::kalima_styles::get_app_category,
+            commands::kalima_styles::get_app_icon_png,
+            commands::kalima_styles::set_dictionary_words,
+            commands::kalima_styles::set_dictionary_snippets,
+            commands::kalima_styles::import_dictionary_file,
+            commands::kalima_styles::change_custom_filler_words_setting,
+            home::commands::get_week_stats,
+            home::commands::paste_again,
+            home::commands::count_history_entries,
+            home::commands::delete_all_history,
+            home::commands::set_history_use_said,
+            home::commands::change_count_words_for_home_setting,
         ])
         .events(collect_events![
             managers::history::HistoryUpdatePayload,

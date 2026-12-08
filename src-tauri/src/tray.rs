@@ -20,9 +20,7 @@
 //! a hidden tray relies on tray-icon recreating it from the last applied
 //! icon/menu/tooltip, so those must only ever be set through the applier.
 
-use crate::managers::history::{HistoryEntry, HistoryManager};
 use crate::managers::model::{ModelInfo, ModelManager};
-use crate::managers::transcription::TranscriptionManager;
 use crate::notices::{self, NoticeCode};
 use crate::settings;
 use crate::tray_i18n::get_tray_translations;
@@ -35,7 +33,6 @@ use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::TrayIcon;
 use tauri::{AppHandle, Manager, Theme};
-use tauri_plugin_clipboard_manager::ClipboardExt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TrayIconState {
@@ -57,17 +54,10 @@ impl TrayIconState {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct MenuInputs {
     busy: bool,
-    /// A background transcription holds the model, so it can't be switched
-    /// or unloaded.
-    models_locked: bool,
     /// macOS Secure Input is blocking keyboard shortcuts.
     secure_input: bool,
     /// The notice to show as a menu line.
     notice: Option<NoticeCode>,
-    model_loaded: bool,
-    selected_model: String,
-    /// `(id, name)` of downloaded models, sorted by name.
-    downloaded_models: Vec<(String, String)>,
     locale: String,
     update_checks_enabled: bool,
     /// The language submenu, when the selected model has languages to pick.
@@ -100,6 +90,9 @@ struct TrayDesired {
 struct TrayInner {
     /// Intent set by [`set_tray_state`].
     icon_state: TrayIconState,
+    /// While a model downloads: how many of the mark's four bars are solid
+    /// (0-3), set by [`set_download_progress`].
+    download_step: Option<u8>,
     /// Latest computed snapshot, waiting to be (or just) applied.
     desired: Option<TrayDesired>,
     /// Icon the native tray currently shows. Only updated when `set_icon`
@@ -127,6 +120,7 @@ impl TrayState {
     pub fn new() -> Self {
         Self(Mutex::new(TrayInner {
             icon_state: TrayIconState::Idle,
+            download_step: None,
             desired: None,
             applied_icon: None,
             applied_menu: None,
@@ -237,6 +231,52 @@ pub fn get_icon_path(theme: AppTheme, state: TrayIconState, badge: bool) -> &'st
     }
 }
 
+/// The downloading icon: the mark faded, with `step` of its four bars solid
+/// (whole bars, left to right, 25 % each). Never animated: it changes only
+/// when the download crosses a quarter.
+fn download_icon_path(theme: AppTheme, step: u8) -> &'static str {
+    const LIGHT: [&str; 4] = [
+        "resources/tray_downloading_0.png",
+        "resources/tray_downloading_1.png",
+        "resources/tray_downloading_2.png",
+        "resources/tray_downloading_3.png",
+    ];
+    const DARK: [&str; 4] = [
+        "resources/tray_downloading_0_dark.png",
+        "resources/tray_downloading_1_dark.png",
+        "resources/tray_downloading_2_dark.png",
+        "resources/tray_downloading_3_dark.png",
+    ];
+    const COLORED: [&str; 4] = [
+        "resources/downloading_0.png",
+        "resources/downloading_1.png",
+        "resources/downloading_2.png",
+        "resources/downloading_3.png",
+    ];
+    let i = usize::from(step.min(3));
+    match theme {
+        AppTheme::Dark => LIGHT[i],
+        AppTheme::Light => DARK[i],
+        AppTheme::Colored => COLORED[i],
+    }
+}
+
+/// How many bars are solid at `percentage` (0-100) of a download.
+fn download_step(percentage: f64) -> u8 {
+    (percentage / 25.0).floor().clamp(0.0, 3.0) as u8
+}
+
+/// Shows a model download in the menu bar icon; `None` once it ends.
+pub fn set_download_progress(app: &AppHandle, percentage: Option<f64>) {
+    let step = percentage.map(download_step);
+    let changed = app
+        .try_state::<TrayState>()
+        .is_some_and(|state| state.lock().download_step != step);
+    if changed {
+        sync_tray_with(app, |inner| inner.download_step = step);
+    }
+}
+
 /// Sets the recording state shown by the tray (icon + Cancel/model menu).
 pub fn set_tray_state(app: &AppHandle, state: TrayIconState) {
     sync_tray_with(app, |inner| inner.icon_state = state);
@@ -286,11 +326,11 @@ fn sync_tray_with(app: &AppHandle, update: impl FnOnce(&mut TrayInner)) {
 
     // Record intent and claim a sequence number in one critical section, so
     // sequence order == the order in which state changes were requested.
-    let (seq, icon_state) = {
+    let (seq, icon_state, download_step) = {
         let mut inner = state.lock();
         update(&mut inner);
         inner.next_seq += 1;
-        (inner.next_seq, inner.icon_state)
+        (inner.next_seq, inner.icon_state, inner.download_step)
     };
 
     // Tray not built yet (early secure-input monitor callbacks). The intent
@@ -299,7 +339,7 @@ fn sync_tray_with(app: &AppHandle, update: impl FnOnce(&mut TrayInner)) {
         return;
     }
 
-    let desired = compute_desired(app, icon_state);
+    let desired = compute_desired(app, icon_state, download_step);
 
     // Decode the icon off the main thread, once per path, outside the lock.
     let needs_icon = !state.lock().icons.contains_key(desired.icon_path);
@@ -346,24 +386,16 @@ fn sync_tray_with(app: &AppHandle, update: impl FnOnce(&mut TrayInner)) {
     }
 }
 
-fn compute_desired(app: &AppHandle, icon_state: TrayIconState) -> TrayDesired {
+fn compute_desired(
+    app: &AppHandle,
+    icon_state: TrayIconState,
+    download_step: Option<u8>,
+) -> TrayDesired {
     let settings = settings::get_settings(app);
     let theme = get_current_theme(app);
     let secure_input = crate::secure_input::tray_warning_active(app);
     let notice = notices::tray_headline(app);
     let badge = secure_input || notice.is_some();
-    let tm = app.state::<Arc<TranscriptionManager>>();
-    let model_loaded = tm.is_model_loaded();
-    let models_locked = tm.job_active();
-
-    let mut downloaded_models: Vec<(String, String)> = app
-        .state::<Arc<ModelManager>>()
-        .get_available_models()
-        .into_iter()
-        .filter(|m| m.is_downloaded)
-        .map(|m| (m.id, m.name))
-        .collect();
-    downloaded_models.sort_by(|a, b| a.1.cmp(&b.1));
     // The busy menu has no language submenu, so skip the detector lookup (a
     // disk probe) on the dictation path. Going idle rebuilds it fresh.
     let model_manager = app.state::<Arc<ModelManager>>();
@@ -382,15 +414,17 @@ fn compute_desired(app: &AppHandle, icon_state: TrayIconState) -> TrayDesired {
     };
 
     TrayDesired {
-        icon_path: get_icon_path(theme, icon_state, badge),
+        icon_path: match download_step {
+            // Dictation and warnings outrank a download in the icon.
+            Some(step) if icon_state == TrayIconState::Idle && !badge => {
+                download_icon_path(theme, step)
+            }
+            _ => get_icon_path(theme, icon_state, badge),
+        },
         menu: MenuInputs {
             busy: icon_state.is_busy(),
-            models_locked,
             secure_input,
             notice: notice.map(|notice| notice.code),
-            model_loaded,
-            selected_model: settings.selected_model,
-            downloaded_models,
             locale: settings.app_language,
             update_checks_enabled: settings.update_checks_enabled,
             language,
@@ -665,9 +699,9 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
     #[cfg(not(target_os = "macos"))]
     let (settings_accelerator, quit_accelerator) = (Some("Ctrl+,"), Some("Ctrl+Q"));
 
-    // Create common menu items
+    // The board's menu: Paste the last dictation, Settings, Check for
+    // updates, Quit Kalima. The version shows in the icon's tooltip.
     let version_label = version_label();
-    let version_i = MenuItem::with_id(app, "version", &version_label, false, None::<&str>)?;
     let settings_i = MenuItem::with_id(
         app,
         "settings",
@@ -682,13 +716,8 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         inputs.update_checks_enabled,
         None::<&str>,
     )?;
-    let copy_last_transcript_i = MenuItem::with_id(
-        app,
-        "copy_last_transcript",
-        &strings.copy_last_transcript,
-        true,
-        None::<&str>,
-    )?;
+    let paste_last_i =
+        MenuItem::with_id(app, "paste_last", &strings.paste_last, true, None::<&str>)?;
     let quit_i = MenuItem::with_id(app, "quit", &strings.quit, true, quit_accelerator)?;
     let separator = || PredefinedMenuItem::separator(app);
 
@@ -697,11 +726,9 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         Menu::with_items(
             app,
             &[
-                &version_i,
-                &separator()?,
                 &cancel_i,
                 &separator()?,
-                &copy_last_transcript_i,
+                &paste_last_i,
                 &separator()?,
                 &settings_i,
                 &check_updates_i,
@@ -710,40 +737,10 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
             ],
         )?
     } else {
-        // Build model submenu — label is the active model name
-        let submenu_label = inputs
-            .downloaded_models
-            .iter()
-            .find(|(id, _)| *id == inputs.selected_model)
-            .map(|(_, name)| name.clone())
-            .unwrap_or_else(|| strings.model.clone());
-
-        let model_submenu =
-            Submenu::with_id(app, "model_submenu", &submenu_label, !inputs.models_locked)?;
-        for (id, name) in &inputs.downloaded_models {
-            let is_active = *id == inputs.selected_model;
-            let item_id = format!("model_select:{}", id);
-            let item = CheckMenuItem::with_id(app, &item_id, name, true, is_active, None::<&str>)?;
-            model_submenu.append(&item)?;
-        }
-
-        let unload_model_i = MenuItem::with_id(
-            app,
-            "unload_model",
-            &strings.unload_model,
-            inputs.model_loaded && !inputs.models_locked,
-            None::<&str>,
-        )?;
-
         let menu = Menu::with_items(
             app,
             &[
-                &version_i,
-                &separator()?,
-                &copy_last_transcript_i,
-                &separator()?,
-                &model_submenu,
-                &unload_model_i,
+                &paste_last_i,
                 &separator()?,
                 &settings_i,
                 &check_updates_i,
@@ -751,9 +748,10 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
                 &quit_i,
             ],
         )?;
-        // Right below the model submenu: version, separator, copy, separator, model.
+        // Kept from Handy: the language picker, right below Paste, since
+        // Kalima is for people who speak more than one language.
         if let Some(language) = &inputs.language {
-            menu.insert(&language_submenu(app, &strings, language)?, 5)?;
+            menu.insert(&language_submenu(app, &strings, language)?, 1)?;
         }
         menu
     };
@@ -768,10 +766,9 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         menu.remove(&check_updates_i)?;
     }
 
-    // Both layouts start with [version, separator, ...]; slot the warnings in
-    // right below the version line so they're the first actionable thing seen.
+    // The warnings go first, so they're the first actionable thing seen.
     let mut tooltip = version_label;
-    let mut position = 2;
+    let mut position = 0;
     if let Some(warning_item) = secure_input_warning {
         menu.insert(&warning_item, position)?;
         position += 1;
@@ -781,18 +778,11 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         menu.insert(&notice_item, position)?;
         position += 1;
     }
-    if position > 2 {
+    if position > 0 {
         menu.insert(&separator()?, position)?;
     }
 
     Ok((menu, tooltip))
-}
-
-fn last_transcript_text(entry: &HistoryEntry) -> &str {
-    entry
-        .post_processed_text
-        .as_deref()
-        .unwrap_or(&entry.transcription_text)
 }
 
 /// Whether Handy shows a tray (menu bar) icon: the setting is on and `--no-tray`
@@ -849,37 +839,6 @@ pub fn recreate_tray_icon(app: &AppHandle) {
     }
 }
 
-pub fn copy_last_transcript(app: &AppHandle) {
-    let history_manager = app.state::<Arc<HistoryManager>>();
-    let entry = match history_manager.get_latest_completed_entry() {
-        Ok(Some(entry)) => entry,
-        Ok(None) => {
-            warn!("No completed transcription history entries available for tray copy.");
-            return;
-        }
-        Err(err) => {
-            error!(
-                "Failed to fetch last completed transcription entry: {}",
-                err
-            );
-            return;
-        }
-    };
-
-    let text = last_transcript_text(&entry);
-    if text.trim().is_empty() {
-        warn!("Last completed transcription is empty; skipping tray copy.");
-        return;
-    }
-
-    if let Err(err) = app.clipboard().write_text(text) {
-        error!("Failed to copy last transcript to clipboard: {}", err);
-        return;
-    }
-
-    info!("Copied last transcript to clipboard via tray.");
-}
-
 #[cfg(test)]
 mod startup_tests {
     use super::{starts_hidden, tray_enabled};
@@ -933,10 +892,9 @@ mod startup_tests {
 #[cfg(test)]
 mod tests {
     use super::{
-        get_icon_path, language_menu, last_transcript_text, load_tray_icon, AppTheme, MenuInputs,
-        TrayDesired, TrayIconState,
+        get_icon_path, language_menu, load_tray_icon, AppTheme, MenuInputs, TrayDesired,
+        TrayIconState,
     };
-    use crate::managers::history::HistoryEntry;
     use crate::managers::model::{ModelInfo, ModelSource};
     use crate::settings::{get_default_settings, AppSettings};
 
@@ -980,6 +938,16 @@ mod tests {
 
     fn entries(list: &[(String, String)]) -> Vec<&str> {
         list.iter().map(|(code, _)| code.as_str()).collect()
+    }
+
+    #[test]
+    fn download_fills_a_bar_per_quarter() {
+        assert_eq!(super::download_step(0.0), 0);
+        assert_eq!(super::download_step(24.9), 0);
+        assert_eq!(super::download_step(25.0), 1);
+        assert_eq!(super::download_step(74.0), 2);
+        assert_eq!(super::download_step(99.9), 3);
+        assert_eq!(super::download_step(100.0), 3);
     }
 
     #[test]
@@ -1030,48 +998,15 @@ mod tests {
         );
     }
 
-    fn build_entry(transcription: &str, post_processed: Option<&str>) -> HistoryEntry {
-        HistoryEntry {
-            id: 1,
-            file_name: "handy-1.wav".to_string(),
-            timestamp: 0,
-            saved: false,
-            title: "Recording".to_string(),
-            transcription_text: transcription.to_string(),
-            post_processed_text: post_processed.map(|text| text.to_string()),
-            post_process_prompt: None,
-            post_process_requested: false,
-            source_name: None,
-            language: None,
-            language_source: None,
-        }
-    }
-
     fn inputs(busy: bool) -> MenuInputs {
         MenuInputs {
             busy,
-            models_locked: false,
             secure_input: false,
             notice: None,
-            model_loaded: true,
-            selected_model: "small".to_string(),
-            downloaded_models: vec![("small".to_string(), "Small".to_string())],
             locale: "en".to_string(),
             update_checks_enabled: true,
             language: None,
         }
-    }
-
-    #[test]
-    fn uses_post_processed_text_when_available() {
-        let entry = build_entry("raw", Some("processed"));
-        assert_eq!(last_transcript_text(&entry), "processed");
-    }
-
-    #[test]
-    fn falls_back_to_raw_transcription() {
-        let entry = build_entry("raw", None);
-        assert_eq!(last_transcript_text(&entry), "raw");
     }
 
     #[test]

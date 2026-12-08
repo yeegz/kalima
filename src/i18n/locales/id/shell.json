@@ -1,0 +1,38 @@
+{
+  "shell": {
+    "nav": "Bagian",
+    "brand": "Kalima",
+    "back": "Kalima",
+    "settings": "Pengaturan",
+    "settingsSearch": "Cari pengaturan",
+    "searchKey": "⌘F",
+    "pages": {
+      "home": "Beranda",
+      "styles": "Gaya",
+      "dictionary": "Kamus",
+      "models": "Model"
+    },
+    "groups": {
+      "shortcuts": "Pintasan",
+      "languages": "Bahasa",
+      "microphone": "Mikrofon",
+      "bar": "Bilah",
+      "sound": "Suara",
+      "pasting": "Penempelan",
+      "privacy": "Privasi",
+      "app": "Aplikasi",
+      "advanced": "Lanjutan",
+      "about": "Tentang",
+      "debug": "Debug"
+    },
+    "download": {
+      "downloading": "Mengunduh · {{pct}}%",
+      "paused": "Dijeda · {{pct}}%",
+      "more": " · +{{count}}",
+      "done": "Di Mac Anda",
+      "doneAria": "{{name}} ada di Mac Anda",
+      "pause": "Jeda {{name}}",
+      "resume": "Lanjutkan {{name}}"
+    }
+  }
+}

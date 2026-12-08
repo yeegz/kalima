@@ -1,8 +1,8 @@
 # Kalima model benchmarks on the M1 Pro
 
-Updated 08 Dec 2026, 10:12 MYT. **Interim results. The resumed benchmark is still running.**
+Updated 08 Dec 2026, 11:45 MYT. **Both benchmark jobs exited successfully. See row statuses for coverage and individual failures.**
 
-- Accuracy has **266 complete scores across 102 languages**. The 369 model–language pairs include 266 complete, 1 partial score, 34 no test clips, 5 runner error, 63 pending.
+- Accuracy has **329 complete scores across 102 languages**. The 369 model–language pairs include 329 complete, 1 partial score, 34 no test clips, 5 runner error.
 - Speed has **163 complete runs**. The 163 planned runs include 163 complete.
 - Across both checks, 20 models have a complete measurement.
 
@@ -12,126 +12,126 @@ Updated 08 Dec 2026, 10:12 MYT. **Interim results. The resumed benchmark is stil
 
 The tables show scored models on the same 200-clip test subset per language. Lower word error rate is better. A blank cell means the model has no complete score in this run.
 
-| Model | English WER (95% CI) | Arabic WER (95% CI) |
-| --- | ---: | ---: |
-| cohere-transcribe-2.0 | 3.26% (2.59–4.00%) | 7.91% (6.35–9.48%) |
-| cohere-transcribe-2.0-nano | 3.94% (3.13–4.75%) | 9.34% (7.62–10.97%) |
-| cohere-transcribe-arabic-07-2026 | — | 10.39% (8.50–12.36%) |
-| granite-speech-5.0-470m-turboctc | 5.24% (4.25–6.21%) | — |
-| nemotron-3.5-asr-streaming-0.6b | — | 14.64% (12.51–16.67%) |
-| omnilingual-ctc-1b-int8 | 11.35% (10.08–12.74%) | 15.51% (13.61–17.49%) |
-| omnilingual-ctc-300m-int8 | 18.45% (16.66–20.18%) | 23.34% (21.06–25.62%) |
-| parakeet-unified-en-0.6b | 3.73% (3.00–4.46%) | — |
-| Qwen3-ASR-1.7B | 2.78% (2.22–3.44%) | — |
+| Model                            |  English WER (95% CI) |   Arabic WER (95% CI) |
+| -------------------------------- | --------------------: | --------------------: |
+| cohere-transcribe-2.0            |    3.26% (2.59–4.00%) |    7.91% (6.35–9.48%) |
+| cohere-transcribe-2.0-nano       |    3.94% (3.13–4.75%) |   9.34% (7.62–10.97%) |
+| cohere-transcribe-arabic-07-2026 |                     — |  10.39% (8.50–12.36%) |
+| granite-speech-5.0-470m-turboctc |    5.24% (4.25–6.21%) |                     — |
+| nemotron-3.5-asr-streaming-0.6b  |                     — | 14.64% (12.51–16.67%) |
+| omnilingual-ctc-1b-int8          | 11.35% (10.08–12.74%) | 15.51% (13.61–17.49%) |
+| omnilingual-ctc-300m-int8        | 18.45% (16.66–20.18%) | 23.34% (21.06–25.62%) |
+| parakeet-unified-en-0.6b         |    3.73% (3.00–4.46%) |                     — |
+| Qwen3-ASR-1.7B                   |    2.78% (2.22–3.44%) |                     — |
 
 ## Lowest measured error by language
 
 Each row is the lowest error rate among the complete results on that language’s subset. The number of compared models varies. Close estimates can have overlapping confidence intervals.
 
-| Language | Model | Error | Clips | Compared |
-| --- | --- | ---: | ---: | ---: |
-| af | omnilingual-ctc-1b-int8 | 14.98% WER | 35 | 3 |
-| am | omnilingual-ctc-1b-int8 | 29.91% WER | 35 | 3 |
-| ar | cohere-transcribe-2.0 | 7.91% WER | 200 | 6 |
-| as | omnilingual-ctc-1b-int8 | 15.99% WER | 35 | 3 |
-| ast | omnilingual-ctc-1b-int8 | 26.01% WER | 35 | 2 |
-| az | omnilingual-ctc-1b-int8 | 20.51% WER | 35 | 3 |
-| be | omnilingual-ctc-1b-int8 | 14.53% WER | 35 | 3 |
-| bg | canary-1b-v2 | 6.34% WER | 35 | 4 |
-| bn | omnilingual-ctc-1b-int8 | 10.01% WER | 35 | 3 |
-| bs | whisper-large-v3 | 11.76% WER | 35 | 4 |
-| ca | whisper-large-v3 | 6.29% WER | 35 | 4 |
-| ceb | omnilingual-ctc-1b-int8 | 20.69% WER | 35 | 2 |
-| ckb | omnilingual-ctc-1b-int8 | 37.32% WER | 35 | 2 |
-| cs | canary-1b-v2 | 9.76% WER | 35 | 4 |
-| cy | whisper-large-v3 | 29.18% WER | 35 | 3 |
-| da | canary-1b-v2 | 12.83% WER | 35 | 4 |
-| de | whisper-large-v3 | 3.68% WER | 35 | 4 |
-| el | cohere-transcribe-03-2026 | 8.94% WER | 35 | 3 |
-| en | Qwen3-ASR-1.7B | 2.78% WER | 200 | 7 |
-| es | parakeet-ultra | 2.44% WER | 35 | 4 |
-| et | canary-1b-v2 | 12.19% WER | 35 | 4 |
-| fa | omnilingual-ctc-1b-int8 | 19.68% WER | 35 | 3 |
-| ff | omnilingual-ctc-1b-int8 | 56.46% WER | 35 | 2 |
-| fi | whisper-large-v3 | 7.36% WER | 35 | 5 |
-| fil | omnilingual-ctc-1b-int8 | 14.49% WER | 35 | 2 |
-| fr | parakeet-ultra | 6.02% WER | 35 | 3 |
-| ga | omnilingual-ctc-1b-int8 | 62.36% WER | 35 | 2 |
-| gl | whisper-large-v3-turbo | 11.16% WER | 35 | 3 |
-| gu | omnilingual-ctc-1b-int8 | 9.73% WER | 35 | 3 |
-| ha | omnilingual-ctc-1b-int8 | 23.90% WER | 35 | 3 |
-| he | whisper-large-v3 | 28.01% WER | 35 | 3 |
-| hi | nemotron-3.5-asr-streaming-0.6b | 6.94% WER | 35 | 4 |
-| hr | canary-1b-v2 | 6.36% WER | 35 | 4 |
-| hu | parakeet-ultra | 12.32% WER | 35 | 3 |
-| hy | omnilingual-ctc-1b-int8 | 13.10% WER | 35 | 3 |
-| id | Fun-ASR-MLT-Nano-2512 | 4.10% WER | 35 | 4 |
-| ig | omnilingual-ctc-1b-int8 | 51.17% WER | 35 | 2 |
-| is | whisper-large-v3-turbo | 22.06% WER | 35 | 3 |
-| it | parakeet-ultra | 1.61% WER | 35 | 3 |
-| ja | Fun-ASR-MLT-Nano-2512 | 2.09% CER | 35 | 3 |
-| jv | omnilingual-ctc-300m-int8 | 24.73% WER | 35 | 1 |
-| ka | omnilingual-ctc-300m-int8 | 34.77% WER | 35 | 2 |
-| kam | omnilingual-ctc-300m-int8 | 61.47% WER | 35 | 1 |
-| kea | omnilingual-ctc-300m-int8 | 31.25% WER | 35 | 1 |
-| kk | whisper-large-v3-turbo | 20.19% WER | 35 | 2 |
-| km | omnilingual-ctc-300m-int8 | 14.45% CER | 35 | 2 |
-| kn | omnilingual-ctc-300m-int8 | 8.87% WER | 35 | 2 |
-| ko | Qwen3-ASR-1.7B | 2.41% CER | 35 | 4 |
-| ky | omnilingual-ctc-300m-int8 | 26.03% WER | 35 | 1 |
-| lb | omnilingual-ctc-300m-int8 | 56.07% WER | 35 | 2 |
-| lg | omnilingual-ctc-300m-int8 | 49.50% WER | 35 | 1 |
-| ln | omnilingual-ctc-300m-int8 | 21.76% WER | 35 | 2 |
-| lo | omnilingual-ctc-300m-int8 | 19.46% CER | 35 | 2 |
-| lt | canary-1b-v2 | 13.98% WER | 35 | 3 |
-| luo | omnilingual-ctc-300m-int8 | 37.44% WER | 35 | 1 |
-| lv | canary-1b-v2 | 9.43% WER | 35 | 3 |
-| mi | whisper-large-v3 | 38.53% WER | 35 | 2 |
-| mk | whisper-large-v3 | 15.60% WER | 35 | 3 |
-| ml | omnilingual-ctc-300m-int8 | 13.66% WER | 35 | 2 |
-| mn | omnilingual-ctc-300m-int8 | 55.93% WER | 35 | 2 |
-| mr | omnilingual-ctc-300m-int8 | 17.50% WER | 35 | 2 |
-| ms | whisper-large-v3 | 8.23% WER | 35 | 3 |
-| mt | parakeet-ultra | 17.47% WER | 35 | 2 |
-| my | omnilingual-ctc-300m-int8 | 15.78% CER | 35 | 2 |
-| nb | nemotron-3.5-asr-streaming-0.6b | 21.14% WER | 35 | 2 |
-| ne | omnilingual-ctc-300m-int8 | 20.81% WER | 35 | 2 |
-| nl | whisper-large-v3 | 6.22% WER | 35 | 4 |
-| nso | omnilingual-ctc-300m-int8 | 44.82% WER | 35 | 1 |
-| ny | omnilingual-ctc-300m-int8 | 52.65% WER | 35 | 1 |
-| oc | omnilingual-ctc-300m-int8 | 57.17% WER | 35 | 2 |
-| om | omnilingual-ctc-300m-int8 | 80.11% WER | 35 | 1 |
-| or | omnilingual-ctc-300m-int8 | 27.20% WER | 35 | 1 |
-| pa | omnilingual-ctc-300m-int8 | 19.80% WER | 35 | 2 |
-| pl | whisper-large-v3 | 4.19% WER | 35 | 3 |
-| ps | omnilingual-ctc-300m-int8 | 44.46% WER | 35 | 2 |
-| pt | parakeet-ultra | 3.64% WER | 35 | 3 |
-| ro | canary-1b-v2 | 7.47% WER | 35 | 3 |
-| ru | gigaam-v3-e2e-rnnt | 5.42% WER | 35 | 3 |
-| sd | omnilingual-ctc-300m-int8 | 37.31% WER | 35 | 2 |
-| sk | canary-1b-v2 | 6.02% WER | 35 | 3 |
-| sl | canary-1b-v2 | 15.45% WER | 35 | 3 |
-| sn | omnilingual-ctc-300m-int8 | 41.53% WER | 35 | 2 |
-| so | omnilingual-ctc-300m-int8 | 45.99% WER | 35 | 2 |
-| sr | whisper-large-v3 | 24.59% WER | 35 | 2 |
-| sv | whisper-large-v3 | 10.26% WER | 35 | 4 |
-| sw | omnilingual-ctc-300m-int8 | 23.55% WER | 35 | 2 |
-| ta | whisper-large-v3 | 17.61% WER | 35 | 2 |
-| te | omnilingual-ctc-300m-int8 | 12.12% WER | 35 | 2 |
-| tg | omnilingual-ctc-300m-int8 | 21.74% WER | 35 | 2 |
-| th | Fun-ASR-MLT-Nano-2512 | 7.84% CER | 35 | 3 |
-| tr | whisper-large-v3 | 7.37% WER | 35 | 4 |
-| uk | parakeet-ultra | 5.01% WER | 35 | 2 |
-| umb | omnilingual-ctc-300m-int8 | 58.08% WER | 35 | 1 |
-| ur | whisper-large-v3 | 22.11% WER | 35 | 2 |
-| uz | omnilingual-ctc-300m-int8 | 56.41% WER | 35 | 2 |
-| vi | Qwen3-ASR-1.7B | 5.77% WER | 35 | 3 |
-| wo | omnilingual-ctc-300m-int8 | 47.89% WER | 35 | 1 |
-| xh | omnilingual-ctc-300m-int8 | 52.99% WER | 35 | 1 |
-| yo | omnilingual-ctc-300m-int8 | 51.92% WER | 35 | 2 |
-| yue | Qwen3-ASR-1.7B | 5.76% CER | 35 | 3 |
-| zh | Qwen3-ASR-1.7B | 9.46% CER | 35 | 4 |
-| zu | omnilingual-ctc-300m-int8 | 42.60% WER | 35 | 1 |
+| Language | Model                           |      Error | Clips | Compared |
+| -------- | ------------------------------- | ---------: | ----: | -------: |
+| af       | omnilingual-ctc-1b-int8         | 14.98% WER |    35 |        3 |
+| am       | omnilingual-ctc-1b-int8         | 29.91% WER |    35 |        3 |
+| ar       | cohere-transcribe-2.0           |  7.91% WER |   200 |        6 |
+| as       | omnilingual-ctc-1b-int8         | 15.99% WER |    35 |        3 |
+| ast      | omnilingual-ctc-1b-int8         | 26.01% WER |    35 |        2 |
+| az       | omnilingual-ctc-1b-int8         | 20.51% WER |    35 |        3 |
+| be       | omnilingual-ctc-1b-int8         | 14.53% WER |    35 |        3 |
+| bg       | canary-1b-v2                    |  6.34% WER |    35 |        4 |
+| bn       | omnilingual-ctc-1b-int8         | 10.01% WER |    35 |        3 |
+| bs       | whisper-large-v3                | 11.76% WER |    35 |        4 |
+| ca       | whisper-large-v3                |  6.29% WER |    35 |        4 |
+| ceb      | omnilingual-ctc-1b-int8         | 20.69% WER |    35 |        2 |
+| ckb      | omnilingual-ctc-1b-int8         | 37.32% WER |    35 |        2 |
+| cs       | canary-1b-v2                    |  9.76% WER |    35 |        4 |
+| cy       | whisper-large-v3                | 29.18% WER |    35 |        3 |
+| da       | canary-1b-v2                    | 12.83% WER |    35 |        4 |
+| de       | whisper-large-v3                |  3.68% WER |    35 |        4 |
+| el       | cohere-transcribe-03-2026       |  8.94% WER |    35 |        3 |
+| en       | Qwen3-ASR-1.7B                  |  2.78% WER |   200 |        7 |
+| es       | parakeet-ultra                  |  2.44% WER |    35 |        4 |
+| et       | canary-1b-v2                    | 12.19% WER |    35 |        4 |
+| fa       | omnilingual-ctc-1b-int8         | 19.68% WER |    35 |        3 |
+| ff       | omnilingual-ctc-1b-int8         | 56.46% WER |    35 |        2 |
+| fi       | whisper-large-v3                |  7.36% WER |    35 |        5 |
+| fil      | omnilingual-ctc-1b-int8         | 14.49% WER |    35 |        2 |
+| fr       | parakeet-ultra                  |  6.02% WER |    35 |        3 |
+| ga       | omnilingual-ctc-1b-int8         | 62.36% WER |    35 |        2 |
+| gl       | whisper-large-v3-turbo          | 11.16% WER |    35 |        3 |
+| gu       | omnilingual-ctc-1b-int8         |  9.73% WER |    35 |        3 |
+| ha       | omnilingual-ctc-1b-int8         | 23.90% WER |    35 |        3 |
+| he       | whisper-large-v3                | 28.01% WER |    35 |        3 |
+| hi       | nemotron-3.5-asr-streaming-0.6b |  6.94% WER |    35 |        4 |
+| hr       | canary-1b-v2                    |  6.36% WER |    35 |        4 |
+| hu       | parakeet-ultra                  | 12.32% WER |    35 |        3 |
+| hy       | omnilingual-ctc-1b-int8         | 13.10% WER |    35 |        3 |
+| id       | Fun-ASR-MLT-Nano-2512           |  4.10% WER |    35 |        4 |
+| ig       | omnilingual-ctc-1b-int8         | 51.17% WER |    35 |        2 |
+| is       | whisper-large-v3-turbo          | 22.06% WER |    35 |        3 |
+| it       | parakeet-ultra                  |  1.61% WER |    35 |        3 |
+| ja       | Fun-ASR-MLT-Nano-2512           |  2.09% CER |    35 |        4 |
+| jv       | omnilingual-ctc-1b-int8         | 18.32% WER |    35 |        2 |
+| ka       | omnilingual-ctc-1b-int8         | 20.86% WER |    35 |        3 |
+| kam      | omnilingual-ctc-1b-int8         | 51.98% WER |    35 |        2 |
+| kea      | omnilingual-ctc-1b-int8         | 21.25% WER |    35 |        2 |
+| kk       | omnilingual-ctc-1b-int8         | 11.76% WER |    35 |        3 |
+| km       | omnilingual-ctc-1b-int8         | 11.03% CER |    35 |        3 |
+| kn       | omnilingual-ctc-1b-int8         |  7.32% WER |    35 |        3 |
+| ko       | Qwen3-ASR-1.7B                  |  2.41% CER |    35 |        5 |
+| ky       | omnilingual-ctc-1b-int8         | 16.09% WER |    35 |        2 |
+| lb       | omnilingual-ctc-1b-int8         | 37.47% WER |    35 |        3 |
+| lg       | omnilingual-ctc-1b-int8         | 42.23% WER |    35 |        2 |
+| ln       | omnilingual-ctc-1b-int8         | 15.67% WER |    35 |        3 |
+| lo       | omnilingual-ctc-1b-int8         | 17.01% CER |    35 |        3 |
+| lt       | canary-1b-v2                    | 13.98% WER |    35 |        4 |
+| luo      | omnilingual-ctc-1b-int8         | 32.64% WER |    35 |        2 |
+| lv       | canary-1b-v2                    |  9.43% WER |    35 |        4 |
+| mi       | omnilingual-ctc-1b-int8         | 30.55% WER |    35 |        3 |
+| mk       | omnilingual-ctc-1b-int8         | 11.84% WER |    35 |        4 |
+| ml       | omnilingual-ctc-1b-int8         | 10.38% WER |    35 |        3 |
+| mn       | omnilingual-ctc-1b-int8         | 43.43% WER |    35 |        3 |
+| mr       | omnilingual-ctc-1b-int8         | 12.91% WER |    35 |        3 |
+| ms       | whisper-large-v3                |  8.23% WER |    35 |        4 |
+| mt       | parakeet-ultra                  | 17.47% WER |    35 |        3 |
+| my       | omnilingual-ctc-1b-int8         | 11.27% CER |    35 |        3 |
+| nb       | omnilingual-ctc-1b-int8         | 13.55% WER |    35 |        3 |
+| ne       | omnilingual-ctc-1b-int8         | 14.11% WER |    35 |        3 |
+| nl       | whisper-large-v3                |  6.22% WER |    35 |        5 |
+| nso      | omnilingual-ctc-1b-int8         | 36.41% WER |    35 |        2 |
+| ny       | omnilingual-ctc-1b-int8         | 43.63% WER |    35 |        2 |
+| oc       | omnilingual-ctc-1b-int8         | 45.13% WER |    35 |        3 |
+| om       | omnilingual-ctc-1b-int8         | 70.64% WER |    35 |        2 |
+| or       | omnilingual-ctc-1b-int8         | 19.98% WER |    35 |        2 |
+| pa       | omnilingual-ctc-1b-int8         | 15.54% WER |    35 |        3 |
+| pl       | whisper-large-v3                |  4.19% WER |    35 |        4 |
+| ps       | omnilingual-ctc-1b-int8         | 36.81% WER |    35 |        3 |
+| pt       | parakeet-ultra                  |  3.64% WER |    35 |        4 |
+| ro       | canary-1b-v2                    |  7.47% WER |    35 |        4 |
+| ru       | gigaam-v3-e2e-rnnt              |  5.42% WER |    35 |        4 |
+| sd       | omnilingual-ctc-1b-int8         | 26.68% WER |    35 |        3 |
+| sk       | canary-1b-v2                    |  6.02% WER |    35 |        4 |
+| sl       | canary-1b-v2                    | 15.45% WER |    35 |        4 |
+| sn       | omnilingual-ctc-1b-int8         | 22.37% WER |    35 |        3 |
+| so       | omnilingual-ctc-1b-int8         | 37.02% WER |    35 |        3 |
+| sr       | whisper-large-v3                | 24.59% WER |    35 |        3 |
+| sv       | whisper-large-v3                | 10.26% WER |    35 |        5 |
+| sw       | omnilingual-ctc-1b-int8         | 13.64% WER |    35 |        3 |
+| ta       | omnilingual-ctc-1b-int8         | 14.25% WER |    35 |        3 |
+| te       | omnilingual-ctc-1b-int8         |  6.89% WER |    35 |        3 |
+| tg       | omnilingual-ctc-1b-int8         | 16.64% WER |    35 |        3 |
+| th       | Fun-ASR-MLT-Nano-2512           |  7.84% CER |    35 |        4 |
+| tr       | whisper-large-v3                |  7.37% WER |    35 |        5 |
+| uk       | parakeet-ultra                  |  5.01% WER |    35 |        3 |
+| umb      | omnilingual-ctc-1b-int8         | 52.80% WER |    35 |        2 |
+| ur       | whisper-large-v3                | 22.11% WER |    35 |        3 |
+| uz       | omnilingual-ctc-1b-int8         | 46.83% WER |    35 |        3 |
+| vi       | Qwen3-ASR-1.7B                  |  5.77% WER |    35 |        4 |
+| wo       | omnilingual-ctc-1b-int8         | 40.85% WER |    35 |        2 |
+| xh       | omnilingual-ctc-1b-int8         | 43.16% WER |    35 |        2 |
+| yo       | omnilingual-ctc-1b-int8         | 46.54% WER |    35 |        3 |
+| yue      | Qwen3-ASR-1.7B                  |  5.76% CER |    35 |        4 |
+| zh       | Qwen3-ASR-1.7B                  |  9.46% CER |    35 |        5 |
+| zu       | omnilingual-ctc-1b-int8         | 34.12% WER |    35 |        2 |
 
 ## Method and coverage
 

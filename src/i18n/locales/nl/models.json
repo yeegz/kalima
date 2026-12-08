@@ -1,0 +1,122 @@
+{
+  "models": {
+    "pickFor": "Kalima’s keuze voor {{languages}}",
+    "yourLanguages": "je talen",
+    "howGraded": "Hoe de beoordelingen werken",
+    "compare": "Vergelijken",
+    "list": "Lijst",
+    "close": "Sluiten",
+    "gradeNote": "Uitstekend: minder dan 5 foute woorden op 100. Zeer goed: onder 10. Goed: onder 20. Redelijk: onder 30. Zwak: 30 of meer. Gemeten op de FLEURS-testopnamen van Google.",
+    "state": {
+      "inUse": "In gebruik",
+      "onMac": "Op deze Mac",
+      "paused": "Gepauzeerd · {{pct}}%",
+      "downloading": "Downloaden {{pct}}%",
+      "needsDownload": "Download nodig · {{size}}"
+    },
+    "filters": {
+      "all": "Alle",
+      "mac": "Op Mac",
+      "fast": "Snelste",
+      "acc": "Nauwkeurigste",
+      "emptyAll": "Nog geen modellen.",
+      "emptyMac": "Nog geen modellen op deze Mac.",
+      "emptyFast": "Nog geen model is zo snel gemeten.",
+      "emptyAcc": "Nog geen model dekt al je talen."
+    },
+    "compareTable": {
+      "model": "Model",
+      "accuracy": "Nauwkeurigheid",
+      "speed": "Snelheid",
+      "size": "Grootte",
+      "sorted": "{{label}} ↓",
+      "seconds": "{{s}} s",
+      "noValue": "—",
+      "download": "Download",
+      "downloadName": "{{name}} downloaden",
+      "status": "Status"
+    },
+    "rating": {
+      "excellent": "Uitstekend",
+      "veryGood": "Zeer goed",
+      "good": "Goed",
+      "fair": "Redelijk",
+      "poor": "Zwak",
+      "notCovered": "Niet ondersteund",
+      "notTested": "Niet getest"
+    },
+    "detail": {
+      "useLine": "In gebruik voor {{languages}}",
+      "chosenReady": "Gekozen voor {{languages}} · klaar als de download af is",
+      "chosenDownload": "Gekozen voor {{languages}} · download het om te beginnen",
+      "pctText": "Downloaden · {{pct}}% van {{size}}",
+      "pausedText": "Gepauzeerd · {{pct}}% van {{size}}",
+      "pause": "Pauzeren",
+      "resume": "Hervatten",
+      "download": "Download · {{size}}",
+      "useAll": "Gebruik voor al mijn talen",
+      "remove": "Verwijderen",
+      "removeAsk": "{{name}} van deze Mac verwijderen? Dat maakt {{size}} vrij. Je kunt het opnieuw downloaden.",
+      "removeConfirm": "Verwijderen",
+      "cancel": "Annuleren",
+      "yourLanguages": "Je talen",
+      "doesNotKnow": "Kent deze taal niet",
+      "notMeasuredLanguage": "Nog niet gemeten in deze taal",
+      "wrongWords": "{{n}} foute woorden op 100",
+      "wrongCharacters": "{{n}} foute tekens op 100",
+      "useFor": "Gebruiken voor"
+    },
+    "routing": {
+      "title": "Toegewezen modellen",
+      "automatic": "Automatisch",
+      "manual": "Handmatig",
+      "choose": "Nog geen",
+      "settings": "Taalinstellingen"
+    },
+    "facts": {
+      "onMac": "Op deze Mac",
+      "speed": "Snelheid",
+      "notMeasured": "Nog niet gemeten op deze Mac",
+      "speedLine": "{{s}} s voor 10 s spraak",
+      "measured": "Gemeten op deze MacBook Pro (M1 Pro), mediaan van 5 runs",
+      "size": "Download",
+      "languages": "Talen",
+      "languageCount_one": "{{count}} taal",
+      "languageCount_other": "{{count}} talen",
+      "licence": "Licentie",
+      "ownLicence": "Eigen licentie"
+    },
+    "errors": {
+      "assignFailed": "Kan het model niet wijzigen",
+      "pauseFailed": "Kan het downloaden niet pauzeren",
+      "removeFailed": "Kan het model niet verwijderen"
+    },
+    "notice": {
+      "needs_one": "{{languages}} heeft een spraakmodel nodig",
+      "needs_other": "{{languages}} hebben een spraakmodel nodig",
+      "needsSub": "{{model}} · {{size}}",
+      "getting": "{{languages}} wordt klaargezet",
+      "gettingSub": "{{model}} · {{pct}}% · {{size}}",
+      "pausedSub": "{{model}} · gepauzeerd bij {{pct}}%",
+      "ready_one": "{{languages}} is klaar",
+      "ready_other": "{{languages}} zijn klaar",
+      "readySub": "Dicteren met {{model}}",
+      "onMac": "{{model}} staat op je Mac",
+      "pickIt": "Kies het in Modellen om het te gebruiken",
+      "download": "Download"
+    },
+    "best": {
+      "cohere-transcribe-arabic-07-2026": "Engels en Arabisch, zelfs in één zin",
+      "Qwen3-ASR-1_7B": "Het nauwkeurigste Engels, en 30 talen",
+      "Qwen3-ASR-0_6B": "Chinees en Kantonees op een kleine Mac",
+      "parakeet-unified-en-0_6b": "Alleen Engels, heel snel, woorden verschijnen terwijl je praat",
+      "parakeet-ultra": "Europese talen, snel",
+      "whisper-large-v3": "100 talen, als geen ander de jouwe dekt",
+      "whisper-large-v3-turbo": "100 talen, sneller dan Large v3",
+      "nemotron-3_5-asr-streaming-0_6b": "Woorden verschijnen terwijl je praat, in 32 talen",
+      "granite-speech-5_0-470m-turboctc": "Het snelste Engels",
+      "Fun-ASR-MLT-Nano-2512": "Japans, Koreaans en Zuidoost-Aziatische talen",
+      "canary-1b-v2": "Nederlands en andere Europese talen"
+    }
+  }
+}

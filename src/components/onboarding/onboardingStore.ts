@@ -6,22 +6,37 @@ import {
   type ChineseScriptChoice,
 } from "@/lib/utils/languageSuggestions";
 
+/** The board's five steps; the model and the languages are sheets over Welcome. */
 export type OnboardingStep =
   | "welcome"
   | "permissions"
-  | "model"
-  | "demo"
+  | "shortcut"
   | "try"
   | "done";
 
 export const STEP_ORDER: OnboardingStep[] = [
   "welcome",
   "permissions",
-  "model",
-  "demo",
+  "shortcut",
   "try",
   "done",
 ];
+
+/** Steps from before the five-step flow, mapped to where they now live. */
+const OLD_STEPS: Record<string, OnboardingStep> = {
+  model: "welcome",
+  demo: "shortcut",
+};
+
+/** How someone speaks a language: dialect, accent (region) and script codes; "" is the default. */
+export interface Speak {
+  d?: string;
+  r?: string;
+  s?: string;
+}
+
+/** Automatic: Kalima hears the language. Manual: the main language until you switch. */
+export type Detection = "auto" | "manual";
 
 /** What the flow remembers between screens, and across a relaunch. */
 interface Persisted {
@@ -43,6 +58,11 @@ interface Persisted {
   returnTo: OnboardingStep | null;
   /** Start Handy at login: set on All set, saved when they finish. */
   atLogin: boolean;
+  /** How you speak, per language code (Languages sheet). */
+  speak: Record<string, Speak>;
+  detection: Detection;
+  /** The download was paused on purpose (its partial file stays). */
+  downloadPaused: boolean;
 }
 
 interface OnboardingState extends Persisted {
@@ -70,6 +90,9 @@ const fresh = (): Persisted => ({
   lessons: { hold: false, tap: false },
   returnTo: null,
   atLogin: true,
+  speak: {},
+  detection: "auto",
+  downloadPaused: false,
 });
 
 const isStringList = (v: unknown): v is string[] =>
@@ -92,7 +115,10 @@ const load = (): Persisted => {
     const isId = (v: unknown) => v === null || typeof v === "string";
     const isBool = (v: unknown) => typeof v === "boolean";
     return {
-      step: pick("step", (v) => STEP_ORDER.includes(v as OnboardingStep)),
+      step:
+        typeof fields.step === "string" && OLD_STEPS[fields.step]
+          ? OLD_STEPS[fields.step]
+          : pick("step", (v) => STEP_ORDER.includes(v as OnboardingStep)),
       languages: pick("languages", isStringList),
       script: pick("script", (v) => CHINESE_SCRIPTS.some((c) => c.id === v)),
       modelId: pick("modelId", isId),
@@ -104,6 +130,16 @@ const load = (): Persisted => {
         (v) => v === null || STEP_ORDER.includes(v as OnboardingStep),
       ),
       atLogin: pick("atLogin", isBool),
+      speak: pick(
+        "speak",
+        (v) =>
+          !!v &&
+          typeof v === "object" &&
+          !Array.isArray(v) &&
+          Object.values(v).every((x) => !!x && typeof x === "object"),
+      ),
+      detection: pick("detection", (v) => v === "auto" || v === "manual"),
+      downloadPaused: pick("downloadPaused", isBool),
       lessons: pick(
         "lessons",
         (v) =>
@@ -131,6 +167,9 @@ const save = (state: OnboardingState) => {
     lessons: state.lessons,
     returnTo: state.returnTo,
     atLogin: state.atLogin,
+    speak: state.speak,
+    detection: state.detection,
+    downloadPaused: state.downloadPaused,
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));

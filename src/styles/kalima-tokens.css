@@ -1,0 +1,243 @@
+/* Kalima design tokens, from the boards (docs/design-drafts/ds_css.txt and
+   app_css.txt, `.ds.light` / `.ds.dark` / `.ds`). Light by default, dark with
+   the system or the app's theme setting. Main window and onboarding use these. */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring-smooth: linear(
+    0,
+    0.05,
+    0.16,
+    0.289,
+    0.416,
+    0.53,
+    0.629,
+    0.71,
+    0.776,
+    0.829,
+    0.87,
+    0.902,
+    0.926,
+    0.945,
+    0.959,
+    0.969,
+    0.977,
+    0.983,
+    0.988,
+    0.991,
+    0.993,
+    0.995,
+    0.996,
+    0.997,
+    1
+  );
+  --spring-snappy: linear(
+    0,
+    0.048,
+    0.159,
+    0.297,
+    0.437,
+    0.567,
+    0.68,
+    0.772,
+    0.845,
+    0.9,
+    0.941,
+    0.969,
+    0.988,
+    1,
+    1.007,
+    1.01,
+    1.011,
+    1.011,
+    1.01,
+    1.008,
+    1.006,
+    1.005,
+    1.004,
+    1.003,
+    1
+  );
+  --spring-pop: linear(
+    0,
+    0.061,
+    0.202,
+    0.375,
+    0.546,
+    0.697,
+    0.819,
+    0.911,
+    0.975,
+    1.015,
+    1.037,
+    1.045,
+    1.045,
+    1.04,
+    1.033,
+    1.025,
+    1.017,
+    1.011,
+    1.006,
+    1.002,
+    1,
+    0.999,
+    0.998,
+    0.998,
+    1
+  );
+  --ground: #f5f6f8;
+  --surface: #ffffff;
+  --sunk: #eceef2;
+  --ink: #141416;
+  --ink2: #5c5c63;
+  --ink3: #8a8a92;
+  --line: rgba(20, 22, 30, 0.08);
+  --accent: #007aff;
+  --accentRing: rgba(0, 122, 255, 0.35);
+  --select: rgba(20, 20, 22, 0.06);
+  --danger: #c8372b;
+  --glass: rgba(255, 255, 255, 0.74);
+  --ring: rgba(0, 0, 0, 0.1);
+  --pillRing: rgba(0, 0, 0, 0);
+  --raised:
+    0 1px 2px rgba(16, 18, 26, 0.05), 0 12px 32px rgba(16, 18, 26, 0.07);
+  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
+  --btnBg: #141416;
+  --btnInk: #ffffff;
+  --btnEdge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5c5c63,
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  --knob: #ffffff;
+  --on: #141416;
+  --stage: linear-gradient(180deg, #e9ebef, #dfe2e8);
+  --side: #eceef1;
+  --liftBg: #ffffff;
+  --lift:
+    0 0 0 0.5px rgba(16, 18, 26, 0.08), 0 2px 4px rgba(16, 18, 26, 0.04),
+    0 14px 34px rgba(16, 18, 26, 0.1);
+  --pop: #ffffff;
+  --popShadow:
+    0 0 0 0.5px rgba(16, 18, 26, 0.12), 0 8px 20px rgba(16, 18, 26, 0.12),
+    0 24px 60px rgba(16, 18, 26, 0.14);
+  --well: #f3f4f7;
+  --scrim: rgba(18, 20, 26, 0.18);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0b0c10;
+    --surface: #15161b;
+    --sunk: #1d1e24;
+    --ink: #f3f3f5;
+    --ink2: #a3a3ac;
+    --ink3: #6e6e77;
+    --line: rgba(255, 255, 255, 0.08);
+    --accent: #0a84ff;
+    --accentRing: rgba(10, 132, 255, 0.45);
+    --select: rgba(255, 255, 255, 0.08);
+    --danger: #ff6b5e;
+    --glass: rgba(30, 31, 37, 0.74);
+    --ring: rgba(255, 255, 255, 0.1);
+    --pillRing: rgba(255, 255, 255, 0.1);
+    --raised:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4),
+      0 14px 34px rgba(0, 0, 0, 0.45);
+    --float:
+      0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
+    --btnBg: #f3f3f5;
+    --btnInk: #141416;
+    --btnEdge:
+      inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.5),
+      0 6px 16px rgba(0, 0, 0, 0.35);
+    --knob: #141416;
+    --on: #f3f3f5;
+    --stage: linear-gradient(180deg, #191a20, #111216);
+    --side: #101116;
+    --liftBg: #1b1c22;
+    --lift:
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 16px 36px rgba(0, 0, 0, 0.45);
+    --pop: #202127;
+    --popShadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
+    --well: #0f1014;
+    --scrim: rgba(0, 0, 0, 0.45);
+  }
+}
+:root[data-theme="light"] {
+  --ground: #f5f6f8;
+  --surface: #ffffff;
+  --sunk: #eceef2;
+  --ink: #141416;
+  --ink2: #5c5c63;
+  --ink3: #8a8a92;
+  --line: rgba(20, 22, 30, 0.08);
+  --accent: #007aff;
+  --accentRing: rgba(0, 122, 255, 0.35);
+  --select: rgba(20, 20, 22, 0.06);
+  --danger: #c8372b;
+  --glass: rgba(255, 255, 255, 0.74);
+  --ring: rgba(0, 0, 0, 0.1);
+  --pillRing: rgba(0, 0, 0, 0);
+  --raised:
+    0 1px 2px rgba(16, 18, 26, 0.05), 0 12px 32px rgba(16, 18, 26, 0.07);
+  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
+  --btnBg: #141416;
+  --btnInk: #ffffff;
+  --btnEdge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5c5c63,
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  --knob: #ffffff;
+  --on: #141416;
+  --stage: linear-gradient(180deg, #e9ebef, #dfe2e8);
+  --side: #eceef1;
+  --liftBg: #ffffff;
+  --lift:
+    0 0 0 0.5px rgba(16, 18, 26, 0.08), 0 2px 4px rgba(16, 18, 26, 0.04),
+    0 14px 34px rgba(16, 18, 26, 0.1);
+  --pop: #ffffff;
+  --popShadow:
+    0 0 0 0.5px rgba(16, 18, 26, 0.12), 0 8px 20px rgba(16, 18, 26, 0.12),
+    0 24px 60px rgba(16, 18, 26, 0.14);
+  --well: #f3f4f7;
+  --scrim: rgba(18, 20, 26, 0.18);
+}
+:root[data-theme="dark"] {
+  --ground: #0b0c10;
+  --surface: #15161b;
+  --sunk: #1d1e24;
+  --ink: #f3f3f5;
+  --ink2: #a3a3ac;
+  --ink3: #6e6e77;
+  --line: rgba(255, 255, 255, 0.08);
+  --accent: #0a84ff;
+  --accentRing: rgba(10, 132, 255, 0.45);
+  --select: rgba(255, 255, 255, 0.08);
+  --danger: #ff6b5e;
+  --glass: rgba(30, 31, 37, 0.74);
+  --ring: rgba(255, 255, 255, 0.1);
+  --pillRing: rgba(255, 255, 255, 0.1);
+  --raised:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 14px 34px rgba(0, 0, 0, 0.45);
+  --float:
+    0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
+  --btnBg: #f3f3f5;
+  --btnInk: #141416;
+  --btnEdge:
+    inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 6px 16px rgba(0, 0, 0, 0.35);
+  --knob: #141416;
+  --on: #f3f3f5;
+  --stage: linear-gradient(180deg, #191a20, #111216);
+  --side: #101116;
+  --liftBg: #1b1c22;
+  --lift:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 16px 36px rgba(0, 0, 0, 0.45);
+  --pop: #202127;
+  --popShadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
+  --well: #0f1014;
+  --scrim: rgba(0, 0, 0, 0.45);
+}
