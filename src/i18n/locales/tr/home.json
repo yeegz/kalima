@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Bu döküm ve kaydı silinsin mi?",
       "cancel": "Vazgeç",
       "audioUnavailable": "Bu kayıt kullanılamıyor.",
-      "leftCloudFailed": "Kalima düzenleme için metni {{provider}} sağlayıcısına göndermeyi denedi."
+      "leftCloudFailed": "Kalima düzenleme için metni {{provider}} sağlayıcısına göndermeyi denedi.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "İlk sözcüklerinizi söyleyin",

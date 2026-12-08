@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Diese Transkription und ihre Aufnahme löschen?",
       "cancel": "Abbrechen",
       "audioUnavailable": "Diese Aufnahme ist nicht verfügbar.",
-      "leftCloudFailed": "Kalima hat versucht, den Text zur Überarbeitung an {{provider}} zu senden."
+      "leftCloudFailed": "Kalima hat versucht, den Text zur Überarbeitung an {{provider}} zu senden.",
+      "aiEnhanced": "Verbessert",
+      "aiEnhancedBy": "Verbessert mit {{provider}}",
+      "aiOriginalKept": "Original beibehalten",
+      "aiOriginalUsed": "Original verwendet"
     },
     "first": {
       "title": "Sag deine ersten Worte",

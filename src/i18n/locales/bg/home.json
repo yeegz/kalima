@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Да се изтрие ли тази транскрипция и нейният запис?",
       "cancel": "Отказ",
       "audioUnavailable": "Този запис не е наличен.",
-      "leftCloudFailed": "Kalima опита да изпрати текста към {{provider}} за подреждане."
+      "leftCloudFailed": "Kalima опита да изпрати текста към {{provider}} за подреждане.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Кажете първите си думи",

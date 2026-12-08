@@ -95,7 +95,11 @@
       "deleteConfirmFile": "刪除此轉錄紀錄及其錄音？",
       "cancel": "取消",
       "audioUnavailable": "此錄音無法使用。",
-      "leftCloudFailed": "Kalima 曾嘗試將文字傳送至 {{provider}} 進行整理。"
+      "leftCloudFailed": "Kalima 曾嘗試將文字傳送至 {{provider}} 進行整理。",
+      "aiEnhanced": "已最佳化",
+      "aiEnhancedBy": "由 {{provider}} 最佳化",
+      "aiOriginalKept": "保留原文",
+      "aiOriginalUsed": "使用原文"
     },
     "first": {
       "title": "說出你的第一句話",

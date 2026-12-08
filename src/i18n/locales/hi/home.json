@@ -95,7 +95,11 @@
       "deleteConfirmFile": "यह ट्रांसक्रिप्शन और इसकी रिकॉर्डिंग हटाएँ?",
       "cancel": "रद्द करें",
       "audioUnavailable": "यह रिकॉर्डिंग उपलब्ध नहीं है।",
-      "leftCloudFailed": "Kalima ने सँवारने के लिए टेक्स्ट {{provider}} को भेजने की कोशिश की।"
+      "leftCloudFailed": "Kalima ने सँवारने के लिए टेक्स्ट {{provider}} को भेजने की कोशिश की।",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "अपने पहले शब्द बोलें",

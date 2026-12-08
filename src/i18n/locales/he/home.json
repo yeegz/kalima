@@ -95,7 +95,11 @@
       "deleteConfirmFile": "למחוק תמלול זה ואת ההקלטה שלו?",
       "cancel": "ביטול",
       "audioUnavailable": "הקלטה זו אינה זמינה.",
-      "leftCloudFailed": "Kalima ניסה לשלוח את הטקסט אל {{provider}} לסידור."
+      "leftCloudFailed": "Kalima ניסה לשלוח את הטקסט אל {{provider}} לסידור.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "אמרו את המילים הראשונות",

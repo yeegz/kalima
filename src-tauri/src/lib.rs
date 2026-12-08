@@ -1245,6 +1245,7 @@ pub fn run(cli_args: CliArgs) {
             managers::transcription::StreamPhaseEvent,
             transcription_coordinator::RecordingStateEvent,
             actions::TranscriptionCompleteEvent,
+            actions::EnhancementStateEvent,
             notices::NoticesChanged,
         ]);
 

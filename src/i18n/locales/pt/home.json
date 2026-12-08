@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Apagar esta transcrição e sua gravação?",
       "cancel": "Cancelar",
       "audioUnavailable": "Esta gravação está indisponível.",
-      "leftCloudFailed": "O Kalima tentou enviar o texto para {{provider}} para organização."
+      "leftCloudFailed": "O Kalima tentou enviar o texto para {{provider}} para organização.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Diga suas primeiras palavras",

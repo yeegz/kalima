@@ -5,6 +5,17 @@
     },
     "style": {
       "switch": "Смяна на стила"
+    },
+    "enhance": {
+      "transcribing": "Transcribing",
+      "refiningPrompt": "Refining prompt",
+      "polishing": "Polishing",
+      "editing": "Editing",
+      "completed": "Enhanced",
+      "promptRefined": "Prompt refined",
+      "edited": "Edited",
+      "originalKept": "Original kept",
+      "originalUsed": "Original used"
     }
   }
 }

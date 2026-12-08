@@ -205,6 +205,20 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
     });
 
   const tidied = !!entry.post_processed_text;
+  const aiRequested =
+    entry.post_process_requested ||
+    tidied ||
+    !!entry.post_process_prompt ||
+    !!entry.tidied_by;
+  const aiStatus: "enhanced" | "unchanged" | "fallback" | null = !ok
+    ? null
+    : tidied && wasEdited
+      ? "enhanced"
+      : tidied && !wasEdited
+        ? "unchanged"
+        : aiRequested
+          ? "fallback"
+          : null;
   const recorded = entry.model_id != null;
   const hasFacts =
     (ok && entry.processing_ms != null) ||
@@ -258,6 +272,44 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
               </span>
               <span className="history-meta">
                 {appName && <span className="history-app">{appName}</span>}
+                {aiStatus && (
+                  <span
+                    className={`history-ai-badge history-ai-${aiStatus}`}
+                    title={
+                      aiStatus === "enhanced"
+                        ? entry.tidied_by
+                          ? t("home.row.aiEnhancedBy", {
+                              provider: entry.tidied_by,
+                            })
+                          : t("home.row.aiEnhanced")
+                        : aiStatus === "unchanged"
+                          ? t("home.row.aiOriginalKept")
+                          : t("home.row.aiOriginalUsed")
+                    }
+                  >
+                    {aiStatus === "enhanced" && (
+                      <svg
+                        className="history-ai-sparkle"
+                        width="10"
+                        height="10"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 1.2L9.65 6.35L14.8 8L9.65 9.65L8 14.8L6.35 9.65L1.2 8L6.35 6.35Z" />
+                      </svg>
+                    )}
+                    <span>
+                      {aiStatus === "enhanced"
+                        ? entry.style_name
+                          ? entry.style_name
+                          : t("home.row.aiEnhanced")
+                        : aiStatus === "unchanged"
+                          ? t("home.row.aiOriginalKept")
+                          : t("home.row.aiOriginalUsed")}
+                    </span>
+                  </span>
+                )}
                 {facts.map((fact) => {
                   const tip = t("home.row.fact", {
                     label: fact.label,

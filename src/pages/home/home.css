@@ -90,12 +90,56 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  transition:
+    margin 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .kalima-app .home-row.open {
   margin: 0 6px;
   border-radius: 12px;
   background: var(--liftBg);
   box-shadow: var(--lift);
+}
+
+.kalima-app .history-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.kalima-app .history-ai-enhanced {
+  background: rgba(16, 185, 129, 0.11);
+  color: #0f766e;
+}
+.kalima-app .history-ai-unchanged {
+  background: rgba(120, 120, 128, 0.1);
+  color: var(--ink2);
+}
+.kalima-app .history-ai-fallback {
+  background: rgba(245, 158, 11, 0.13);
+  color: #b45309;
+}
+:root[data-theme="dark"] .kalima-app .history-ai-enhanced {
+  background: rgba(52, 211, 153, 0.14);
+  color: #5eead4;
+}
+:root[data-theme="dark"] .kalima-app .history-ai-fallback {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+}
+.kalima-app .history-ai-sparkle {
+  flex: none;
+  opacity: 0.9;
 }
 .kalima-app .home-row-head {
   display: flex;

@@ -95,7 +95,11 @@
       "deleteConfirmFile": "この文字起こしと録音データを削除しますか？",
       "cancel": "キャンセル",
       "audioUnavailable": "この録音は利用できません。",
-      "leftCloudFailed": "Kalima は整形のためにテキストを {{provider}} へ送信しようとしました。"
+      "leftCloudFailed": "Kalima は整形のためにテキストを {{provider}} へ送信しようとしました。",
+      "aiEnhanced": "整形済み",
+      "aiEnhancedBy": "{{provider}} で整形",
+      "aiOriginalKept": "原文を維持",
+      "aiOriginalUsed": "原文を使用"
     },
     "first": {
       "title": "最初のひと言を話してみましょう",

@@ -95,7 +95,11 @@
       "deleteConfirmFile": "¿Eliminar esta transcripción y su grabación?",
       "cancel": "Cancelar",
       "audioUnavailable": "Esta grabación no está disponible.",
-      "leftCloudFailed": "Kalima intentó enviar el texto a {{provider}} para pulirlo."
+      "leftCloudFailed": "Kalima intentó enviar el texto a {{provider}} para pulirlo.",
+      "aiEnhanced": "Mejorado",
+      "aiEnhancedBy": "Mejorado con {{provider}}",
+      "aiOriginalKept": "Original conservado",
+      "aiOriginalUsed": "Original usado"
     },
     "first": {
       "title": "Di tus primeras palabras",

@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Delete this transcription and its recording?",
       "cancel": "Cancel",
       "audioUnavailable": "This recording is unavailable.",
-      "leftCloudFailed": "Kalima tried to send the text to {{provider}} for tidy-up."
+      "leftCloudFailed": "Kalima tried to send the text to {{provider}} for tidy-up.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Say your first words",

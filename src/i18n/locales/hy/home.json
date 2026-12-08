@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Ջնջե՞լ այս տառադարձումը և դրա ձայնագրությունը։",
       "cancel": "Չեղարկել",
       "audioUnavailable": "Այս ձայնագրությունը հասանելի չէ։",
-      "leftCloudFailed": "Kalima-ն փորձեց ուղարկել տեքստը {{provider}}-ին՝ խմբագրելու համար։"
+      "leftCloudFailed": "Kalima-ն փորձեց ուղարկել տեքստը {{provider}}-ին՝ խմբագրելու համար։",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Ասեք ձեր առաջին բառերը",

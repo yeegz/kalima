@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Vil du slette denne transskription og dens optagelse?",
       "cancel": "Annullér",
       "audioUnavailable": "Denne optagelse er utilgængelig.",
-      "leftCloudFailed": "Kalima forsøgte at sende teksten til {{provider}} til efterbehandling."
+      "leftCloudFailed": "Kalima forsøgte at sende teksten til {{provider}} til efterbehandling.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Sig dine første ord",

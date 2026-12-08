@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Supprimer cette transcription et son enregistrement ?",
       "cancel": "Annuler",
       "audioUnavailable": "Cet enregistrement n’est pas disponible.",
-      "leftCloudFailed": "Kalima a tenté d’envoyer le texte à {{provider}} pour la mise en forme."
+      "leftCloudFailed": "Kalima a tenté d’envoyer le texte à {{provider}} pour la mise en forme.",
+      "aiEnhanced": "Amélioré",
+      "aiEnhancedBy": "Amélioré par {{provider}}",
+      "aiOriginalKept": "Original conservé",
+      "aiOriginalUsed": "Original utilisé"
     },
     "first": {
       "title": "Dites vos premiers mots",

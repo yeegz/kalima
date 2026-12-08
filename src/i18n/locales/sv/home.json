@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Radera den här transkriberingen och dess inspelning?",
       "cancel": "Avbryt",
       "audioUnavailable": "Den här inspelningen är inte tillgänglig.",
-      "leftCloudFailed": "Kalima försökte skicka texten till {{provider}} för uppstädning."
+      "leftCloudFailed": "Kalima försökte skicka texten till {{provider}} för uppstädning.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Säg dina första ord",

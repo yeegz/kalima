@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Eliminare questa trascrizione e la sua registrazione?",
       "cancel": "Annulla",
       "audioUnavailable": "Questa registrazione non è disponibile.",
-      "leftCloudFailed": "Kalima ha provato a inviare il testo a {{provider}} per la rifinitura."
+      "leftCloudFailed": "Kalima ha provato a inviare il testo a {{provider}} per la rifinitura.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Pronuncia le tue prime parole",

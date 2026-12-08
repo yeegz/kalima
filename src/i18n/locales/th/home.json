@@ -95,7 +95,11 @@
       "deleteConfirmFile": "ลบการถอดเสียงนี้และไฟล์เสียงที่บันทึกไว้หรือไม่?",
       "cancel": "ยกเลิก",
       "audioUnavailable": "ไม่พบไฟล์เสียงที่บันทึกไว้นี้",
-      "leftCloudFailed": "Kalima พยายามส่งข้อความไปยัง {{provider}} เพื่อเกลาข้อความ"
+      "leftCloudFailed": "Kalima พยายามส่งข้อความไปยัง {{provider}} เพื่อเกลาข้อความ",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "พูดคำแรกของคุณ",

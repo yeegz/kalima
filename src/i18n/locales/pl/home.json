@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Usunąć tę transkrypcję wraz z nagraniem?",
       "cancel": "Anuluj",
       "audioUnavailable": "To nagranie jest niedostępne.",
-      "leftCloudFailed": "Kalima próbowało wysłać tekst do {{provider}} w celu uporządkowania."
+      "leftCloudFailed": "Kalima próbowało wysłać tekst do {{provider}} w celu uporządkowania.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Powiedz swoje pierwsze słowa",

@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Törli ezt az átírást és a felvételét?",
       "cancel": "Mégse",
       "audioUnavailable": "Ez a felvétel nem érhető el.",
-      "leftCloudFailed": "A Kalima megpróbálta elküldeni a szöveget a(z) {{provider}} szolgáltatónak rendezésre."
+      "leftCloudFailed": "A Kalima megpróbálta elküldeni a szöveget a(z) {{provider}} szolgáltatónak rendezésre.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Mondja ki az első szavait",

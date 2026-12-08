@@ -42,6 +42,57 @@ pub enum TranscriptionOutcome {
     Failed,
 }
 
+/// Backend-driven AI enhancement processing state emitted to the floating bar
+/// and UI. Every event carries a monotonic `session` id so stale events from a
+/// previous take can never overwrite the current recording's indicator.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum EnhancementStage {
+    Idle,
+    Transcribing,
+    RefiningPrompt,
+    Polishing,
+    Editing,
+    Enhanced,
+    Unchanged,
+    SkippedFastPath,
+    Disabled,
+    Unavailable,
+    TimedOut,
+    Rejected,
+    Failed,
+    Cancelled,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type, tauri_specta::Event)]
+pub struct EnhancementStateEvent {
+    pub session: u64,
+    pub stage: EnhancementStage,
+    pub style_label: Option<String>,
+    pub provider: Option<String>,
+    pub latency_ms: Option<u32>,
+}
+
+fn emit_enhancement_state(
+    app: &AppHandle,
+    session: u64,
+    stage: EnhancementStage,
+    style_label: Option<String>,
+    provider: Option<String>,
+    latency_ms: Option<u32>,
+) {
+    let event = EnhancementStateEvent {
+        session,
+        stage,
+        style_label,
+        provider,
+        latency_ms,
+    };
+    if let Err(e) = event.emit(app) {
+        debug!("Failed to emit enhancement-state-event: {}", e);
+    }
+}
+
 /// Emitted when a dictation finishes (not on cancel); onboarding uses it to measure speed.
 #[derive(Clone, Debug, Serialize, Deserialize, Type, tauri_specta::Event)]
 pub struct TranscriptionCompleteEvent {
@@ -564,8 +615,19 @@ async fn post_process_transcription(
     transcription: &str,
     cloud_attempt: &mut Option<crate::home::Tidy>,
 ) -> PostProcessOutcome {
+    let mut stage = EnhancementStage::Failed;
+    post_process_transcription_detailed(settings, transcription, cloud_attempt, &mut stage).await
+}
+
+async fn post_process_transcription_detailed(
+    settings: &AppSettings,
+    transcription: &str,
+    cloud_attempt: &mut Option<crate::home::Tidy>,
+    stage_out: &mut EnhancementStage,
+) -> PostProcessOutcome {
     if is_blank_transcription(transcription) {
         debug!("Post-processing skipped because the transcription is empty");
+        *stage_out = EnhancementStage::Disabled;
         return PostProcessOutcome::Skipped;
     }
 
@@ -573,6 +635,7 @@ async fn post_process_transcription(
         Some(provider) => provider,
         None => {
             debug!("Post-processing enabled but no provider is selected");
+            *stage_out = EnhancementStage::Unavailable;
             return PostProcessOutcome::Failed;
         }
     };
@@ -588,6 +651,7 @@ async fn post_process_transcription(
             "Post-processing skipped because provider '{}' has no model configured",
             provider.id
         );
+        *stage_out = EnhancementStage::Unavailable;
         return PostProcessOutcome::Failed;
     }
 
@@ -649,6 +713,7 @@ async fn post_process_transcription(
                     debug!(
                         "Apple Intelligence selected but not currently available on this device"
                     );
+                    *stage_out = EnhancementStage::Unavailable;
                     return PostProcessOutcome::Failed;
                 }
 
@@ -658,12 +723,16 @@ async fn post_process_transcription(
                     && !system_prompt.contains("Context, to understand the dictation")
                 {
                     debug!("Bypassing Apple Intelligence for trivial 1-2 word utterance");
+                    *stage_out = EnhancementStage::SkippedFastPath;
                     return PostProcessOutcome::Done(transcription.trim().to_string());
                 }
 
                 let _permit = match APPLE_INTELLIGENCE_LIMIT.acquire().await {
                     Ok(permit) => permit,
-                    Err(_) => return PostProcessOutcome::Failed,
+                    Err(_) => {
+                        *stage_out = EnhancementStage::Unavailable;
+                        return PostProcessOutcome::Failed;
+                    }
                 };
 
                 let token_limit = model.trim().parse::<i32>().unwrap_or(0);
@@ -686,17 +755,31 @@ async fn post_process_transcription(
                                     "Apple Intelligence post-processing succeeded. Output length: {} chars",
                                     valid.len()
                                 );
+                                *stage_out = if valid.trim() == transcription.trim() {
+                                    EnhancementStage::Unchanged
+                                } else {
+                                    EnhancementStage::Enhanced
+                                };
                                 PostProcessOutcome::Done(valid)
                             }
-                            None => PostProcessOutcome::Failed,
+                            None => {
+                                *stage_out = EnhancementStage::Rejected;
+                                PostProcessOutcome::Failed
+                            }
                         }
                     }
                     Ok(Err(err)) => {
                         error!("Apple Intelligence post-processing failed: {}", err);
+                        *stage_out = if err.to_lowercase().contains("timed out") {
+                            EnhancementStage::TimedOut
+                        } else {
+                            EnhancementStage::Failed
+                        };
                         PostProcessOutcome::Failed
                     }
                     Err(err) => {
                         error!("Apple Intelligence worker task panicked: {}", err);
+                        *stage_out = EnhancementStage::Failed;
                         PostProcessOutcome::Failed
                     }
                 };
@@ -1001,6 +1084,10 @@ pub(crate) struct ProcessedTranscription {
     /// `final_text` is the bare transcript because post-processing failed.
     pub post_process_failed: bool,
     pub tidy: Option<crate::home::Tidy>,
+    /// Exact backend outcome for the floating bar enhancement indicator.
+    pub enhancement_stage: EnhancementStage,
+    pub style_label: Option<String>,
+    pub enhancement_latency_ms: Option<u32>,
 }
 
 pub(crate) async fn process_transcription_output(
@@ -1025,9 +1112,13 @@ pub(crate) async fn process_take_output(
     let transcription = spoken.as_str();
     // The prompt as history keeps it: without the screen's context.
     let mut base_prompt: Option<String> = None;
+    let mut style_label: Option<String> = None;
+    let mut had_screen_context = false;
+    let mut clean_base_prompt_for_retry: Option<(String, String, String)> = None;
     let post_process =
         match crate::kalima_styles::decide_for_take(&settings, take.as_ref(), post_process) {
             crate::kalima_styles::Tidy::With { id, name, prompt } => {
+                style_label = Some(name.clone());
                 // The style's own prompt (a user's edit of a pill row wins),
                 // with what's on screen where the words go.
                 let prompt = settings
@@ -1037,12 +1128,34 @@ pub(crate) async fn process_take_output(
                     .map(|p| p.prompt.clone())
                     .unwrap_or(prompt);
                 base_prompt = Some(prompt.clone());
+                let is_ai_prompt = id == "kalima_ai_prompt" || id == "kalima_style_prompt";
                 let section = take.as_ref().and_then(|take| {
                     let screen = crate::screen_context::on_device(&settings)
                         .then_some(take.screen.as_ref())
-                        .flatten();
-                    crate::screen_context::prompt_section(take.app.as_ref(), screen)
+                        .flatten()
+                        .map(|s| {
+                            // For AI Prompt composers (ChatGPT, Claude, Cursor), Accessibility
+                            // can expose unrelated long thread logs or previous outputs; drop
+                            // long/multiline field dumps so they never contaminate a fresh prompt.
+                            if is_ai_prompt {
+                                let safe_draft = s.draft.as_ref().and_then(|d| {
+                                    (d.chars().count() <= 240 && !d.contains('\n'))
+                                        .then(|| d.clone())
+                                });
+                                crate::screen_context::ScreenContext {
+                                    title: s.title.clone(),
+                                    draft: safe_draft,
+                                }
+                            } else {
+                                s.clone()
+                            }
+                        });
+                    crate::screen_context::prompt_section(take.app.as_ref(), screen.as_ref())
                 });
+                had_screen_context = section.is_some();
+                if had_screen_context {
+                    clean_base_prompt_for_retry = Some((id.clone(), name.clone(), prompt.clone()));
+                }
                 let prompt = crate::screen_context::with_context(&prompt, section.as_deref());
                 settings.post_process_prompts.retain(|p| p.id != id);
                 settings
@@ -1062,30 +1175,107 @@ pub(crate) async fn process_take_output(
     let mut post_process_prompt: Option<String> = None;
     let mut post_process_failed = false;
     let mut tidy = None;
+    let mut enhancement_stage = EnhancementStage::Disabled;
+    let mut enhancement_latency_ms: Option<u32> = None;
 
     if post_process {
+        let enhance_started = Instant::now();
+        let mut detailed_stage = EnhancementStage::Failed;
         // A reply that's blank once cleaned is no better than none.
-        let outcome = match tokio::time::timeout(
+        let mut outcome = match tokio::time::timeout(
             POST_PROCESS_TIMEOUT,
-            post_process_transcription(&settings, &final_text, &mut tidy),
+            post_process_transcription_detailed(
+                &settings,
+                &final_text,
+                &mut tidy,
+                &mut detailed_stage,
+            ),
         )
         .await
         {
-            Ok(PostProcessOutcome::Done(text)) => non_blank_post_processed_text(text)
-                .map_or(PostProcessOutcome::Failed, PostProcessOutcome::Done),
+            Ok(PostProcessOutcome::Done(text)) => non_blank_post_processed_text(text).map_or_else(
+                || {
+                    detailed_stage = EnhancementStage::Rejected;
+                    PostProcessOutcome::Failed
+                },
+                PostProcessOutcome::Done,
+            ),
             Ok(outcome) => outcome,
             Err(_) => {
                 warn!(
                     "Post-processing timed out after {:?}; pasting the original transcription",
                     POST_PROCESS_TIMEOUT
                 );
+                detailed_stage = EnhancementStage::TimedOut;
                 PostProcessOutcome::Failed
             }
         };
+
+        // If a context-augmented rewrite was rejected by the validator (e.g.
+        // model blended text from the app's window title or field draft),
+        // retry ONCE cleanly without screen context while keeping every
+        // validation guard at full strength.
+        if had_screen_context && detailed_stage == EnhancementStage::Rejected {
+            if let Some((id, name, clean_prompt)) = clean_base_prompt_for_retry {
+                warn!(
+                    "Context-augmented rewrite was rejected by validation; retrying once without screen context"
+                );
+                settings.post_process_prompts.retain(|p| p.id != id);
+                settings
+                    .post_process_prompts
+                    .push(crate::settings::LLMPrompt {
+                        id: id.clone(),
+                        name,
+                        prompt: clean_prompt,
+                    });
+                settings.post_process_selected_prompt_id = Some(id);
+                detailed_stage = EnhancementStage::Failed;
+                outcome = match tokio::time::timeout(
+                    POST_PROCESS_TIMEOUT,
+                    post_process_transcription_detailed(
+                        &settings,
+                        &final_text,
+                        &mut tidy,
+                        &mut detailed_stage,
+                    ),
+                )
+                .await
+                {
+                    Ok(PostProcessOutcome::Done(text)) => non_blank_post_processed_text(text)
+                        .map_or_else(
+                            || {
+                                detailed_stage = EnhancementStage::Rejected;
+                                PostProcessOutcome::Failed
+                            },
+                            PostProcessOutcome::Done,
+                        ),
+                    Ok(outcome) => outcome,
+                    Err(_) => {
+                        detailed_stage = EnhancementStage::TimedOut;
+                        PostProcessOutcome::Failed
+                    }
+                };
+            }
+        }
+        enhancement_latency_ms =
+            Some(enhance_started.elapsed().as_millis().min(u32::MAX as u128) as u32);
         match outcome {
-            PostProcessOutcome::Skipped => {}
-            PostProcessOutcome::Failed => post_process_failed = true,
+            PostProcessOutcome::Skipped => {
+                enhancement_stage = EnhancementStage::Disabled;
+            }
+            PostProcessOutcome::Failed => {
+                post_process_failed = true;
+                enhancement_stage = detailed_stage;
+            }
             PostProcessOutcome::Done(processed_text) => {
+                let changed = processed_text.trim() != spoken.trim();
+                enhancement_stage = if detailed_stage == EnhancementStage::SkippedFastPath {
+                    EnhancementStage::SkippedFastPath
+                } else if changed {
+                    EnhancementStage::Enhanced
+                } else {
+                    EnhancementStage::Unchanged
+                };
                 post_processed_text = Some(processed_text.clone());
                 final_text = processed_text;
                 tidy = crate::home::Tidy::from_settings(&settings);
@@ -1112,6 +1302,9 @@ pub(crate) async fn process_take_output(
         post_process_prompt,
         post_process_failed,
         tidy,
+        enhancement_stage,
+        style_label,
+        enhancement_latency_ms,
     }
 }
 
@@ -1225,6 +1418,16 @@ impl ShortcutAction for TranscribeAction {
             tm.start_stream();
         }
         let plan_elapsed = plan_started.elapsed();
+
+        let session_for_start = RECORDING_SESSION.load(Ordering::SeqCst).wrapping_add(1);
+        emit_enhancement_state(
+            app,
+            session_for_start,
+            EnhancementStage::Idle,
+            None,
+            None,
+            None,
+        );
 
         // Sizing the overlay follows the same advertised capability. A model that
         // doesn't stream (or whose capability is not known yet) gets the compact
@@ -1360,10 +1563,19 @@ impl ShortcutAction for TranscribeAction {
         // the larger panel, but it still switches from listening to a working
         // spinner while the stream finalizes. Non-streaming paths use the
         // compact transcribing pill (None no-ops in show_*).
+        let session = RECORDING_SESSION.load(Ordering::SeqCst);
         let style = get_settings(app).overlay_style;
         // Capture this before finalizing the stream so every later working state
         // targets the same overlay that was shown for this transcription.
         let use_streaming_overlay = should_use_streaming_overlay(style, tm.is_streaming());
+        emit_enhancement_state(
+            app,
+            session,
+            EnhancementStage::Transcribing,
+            None,
+            None,
+            None,
+        );
         if use_streaming_overlay {
             tm.emit_stream_working(StreamWorkKind::Transcribing);
         } else {
@@ -1487,16 +1699,63 @@ impl ShortcutAction for TranscribeAction {
                             let is_voice_edit = edit_selection.is_some();
 
                             if post_process || is_voice_edit {
+                                let decided_tidy = crate::kalima_styles::decide_for_take(
+                                    &settings,
+                                    take.as_ref(),
+                                    forced,
+                                );
+                                let (active_stage, active_style_label) = if is_voice_edit {
+                                    (EnhancementStage::Editing, Some("Voice Edit".to_string()))
+                                } else {
+                                    match decided_tidy {
+                                        crate::kalima_styles::Tidy::With {
+                                            ref id,
+                                            ref name,
+                                            ..
+                                        } => {
+                                            let stage = if id == "kalima_ai_prompt"
+                                                || id == "kalima_style_prompt"
+                                                || name.to_lowercase().contains("prompt")
+                                            {
+                                                EnhancementStage::RefiningPrompt
+                                            } else {
+                                                EnhancementStage::Polishing
+                                            };
+                                            (stage, Some(name.clone()))
+                                        }
+                                        crate::kalima_styles::Tidy::No => {
+                                            (EnhancementStage::Polishing, None)
+                                        }
+                                    }
+                                };
+                                emit_enhancement_state(
+                                    &ah,
+                                    session,
+                                    active_stage,
+                                    active_style_label,
+                                    Some(settings.post_process_provider_id.clone()),
+                                    None,
+                                );
                                 if use_streaming_overlay {
                                     tm.emit_stream_working(StreamWorkKind::Polishing);
                                 } else {
                                     show_processing_overlay(&ah);
                                 }
+                            } else {
+                                emit_enhancement_state(
+                                    &ah,
+                                    session,
+                                    EnhancementStage::Disabled,
+                                    None,
+                                    None,
+                                    None,
+                                );
                             }
                             let Some(processed) = complete_unless_cancelled(
                                 async {
                                     if let Some(selected_text) = edit_selection {
                                         let s = get_settings(&ah);
+                                        let edit_started = Instant::now();
                                         match transform_selected_text(
                                             &s,
                                             &transcription,
@@ -1504,19 +1763,36 @@ impl ShortcutAction for TranscribeAction {
                                         )
                                         .await
                                         {
-                                            Ok(transformed) => ProcessedTranscription {
-                                                // Store original selection in `spoken_text` so
-                                                // Swap-to-what-I-said (⌃⌥Z) & History act as instant Undo!
-                                                spoken_text: selected_text,
-                                                raw_text: Some(transcription.clone()),
-                                                final_text: transformed.clone(),
-                                                post_processed_text: Some(transformed),
-                                                post_process_prompt: Some(format!(
-                                                    "Voice edit: {transcription}"
-                                                )),
-                                                post_process_failed: false,
-                                                tidy: crate::home::Tidy::from_settings(&s),
-                                            },
+                                            Ok(transformed) => {
+                                                let changed =
+                                                    transformed.trim() != selected_text.trim();
+                                                ProcessedTranscription {
+                                                    // Store original selection in `spoken_text` so
+                                                    // Swap-to-what-I-said (⌃⌥Z) & History act as instant Undo!
+                                                    spoken_text: selected_text,
+                                                    raw_text: Some(transcription.clone()),
+                                                    final_text: transformed.clone(),
+                                                    post_processed_text: Some(transformed),
+                                                    post_process_prompt: Some(format!(
+                                                        "Voice edit: {transcription}"
+                                                    )),
+                                                    post_process_failed: false,
+                                                    tidy: crate::home::Tidy::from_settings(&s),
+                                                    enhancement_stage: if changed {
+                                                        EnhancementStage::Enhanced
+                                                    } else {
+                                                        EnhancementStage::Unchanged
+                                                    },
+                                                    style_label: Some("Voice Edit".into()),
+                                                    enhancement_latency_ms: Some(
+                                                        edit_started
+                                                            .elapsed()
+                                                            .as_millis()
+                                                            .min(u32::MAX as u128)
+                                                            as u32,
+                                                    ),
+                                                }
+                                            }
                                             Err(err) => {
                                                 warn!("Voice edit transformation failed: {err}");
                                                 ProcessedTranscription {
@@ -1529,6 +1805,15 @@ impl ShortcutAction for TranscribeAction {
                                                     )),
                                                     post_process_failed: true,
                                                     tidy: None,
+                                                    enhancement_stage: EnhancementStage::Failed,
+                                                    style_label: Some("Voice Edit".into()),
+                                                    enhancement_latency_ms: Some(
+                                                        edit_started
+                                                            .elapsed()
+                                                            .as_millis()
+                                                            .min(u32::MAX as u128)
+                                                            as u32,
+                                                    ),
                                                 }
                                             }
                                         }
@@ -1541,6 +1826,14 @@ impl ShortcutAction for TranscribeAction {
                             .await
                             else {
                                 debug!("Transcription operation cancelled during output handling");
+                                emit_enhancement_state(
+                                    &ah,
+                                    session,
+                                    EnhancementStage::Cancelled,
+                                    None,
+                                    None,
+                                    None,
+                                );
                                 utils::hide_recording_overlay(&ah);
                                 set_tray_state(&ah, TrayIconState::Idle);
                                 return;
@@ -1548,10 +1841,28 @@ impl ShortcutAction for TranscribeAction {
 
                             if rm.was_cancelled_since(cancel_generation) {
                                 debug!("Transcription operation cancelled before paste");
+                                emit_enhancement_state(
+                                    &ah,
+                                    session,
+                                    EnhancementStage::Cancelled,
+                                    None,
+                                    None,
+                                    None,
+                                );
                                 utils::hide_recording_overlay(&ah);
                                 set_tray_state(&ah, TrayIconState::Idle);
                                 return;
                             }
+
+                            // Emit the exact, truthful backend enhancement result to the overlay.
+                            emit_enhancement_state(
+                                &ah,
+                                session,
+                                processed.enhancement_stage,
+                                processed.style_label.clone(),
+                                processed.tidy.as_ref().map(|t| t.provider.clone()),
+                                processed.enhancement_latency_ms,
+                            );
 
                             // Save to history if WAV was saved
                             if wav_saved && !processed.final_text.trim().is_empty() {
@@ -1897,8 +2208,9 @@ mod tests {
     use super::{
         build_system_prompt, build_user_content, complete_unless_cancelled, is_blank_transcription,
         is_trivial_short_utterance, non_blank_post_processed_text, post_process_transcription,
-        should_use_streaming_overlay, strip_invisible_chars, strip_think_block,
-        transform_selected_text, validate_post_processed_output, PostProcessOutcome,
+        post_process_transcription_detailed, should_use_streaming_overlay, strip_invisible_chars,
+        strip_think_block, transform_selected_text, validate_post_processed_output,
+        EnhancementStage, PostProcessOutcome,
     };
     use crate::settings::{get_default_settings, AppSettings, OverlayStyle};
     use std::future;
@@ -2933,5 +3245,55 @@ mod tests {
             must_not_violations, 0,
             "Expected 0 forbidden/leak/injection violations"
         );
+    }
+
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    #[test]
+    #[ignore = "Live Apple Intelligence regression test for real-world Entry #47 (Clear prompt)"]
+    fn eval_entry_47_clear_prompt_real_world_regression() {
+        let input = "Okay, so basically, I was thinking of changing how the entire update system works, but actually, no, don't change the entire thing. Just improve the parts that are unreliable, and I think it might be something related to the backend, but I'm not entirely sure. So investigate that first, and also make sure you're not touching anything related to the recording system unless you actually find that it's causing the issue. And if you do find something, explain why before changing it and stuff.";
+        let mut settings = get_default_settings();
+        settings.post_process_provider_id =
+            crate::settings::APPLE_INTELLIGENCE_PROVIDER_ID.to_string();
+        let prompt_text = crate::kalima_styles::KalimaStyle::AiPrompt
+            .prompt()
+            .unwrap();
+        settings
+            .post_process_prompts
+            .retain(|p| p.id != "kalima_ai_prompt");
+        settings
+            .post_process_prompts
+            .push(crate::settings::LLMPrompt {
+                id: "kalima_ai_prompt".into(),
+                name: "Clear prompt".into(),
+                prompt: prompt_text,
+            });
+        settings.post_process_selected_prompt_id = Some("kalima_ai_prompt".into());
+
+        for run in 1..=3 {
+            let mut stage = EnhancementStage::Failed;
+            let mut tidy = None;
+            let outcome = tauri::async_runtime::block_on(post_process_transcription_detailed(
+                &settings, input, &mut tidy, &mut stage,
+            ));
+            let PostProcessOutcome::Done(rewritten) = outcome else {
+                panic!("Run {run}: expected Done, got {outcome:?} (stage={stage:?})");
+            };
+            println!("Run {run} ({stage:?}): {rewritten}");
+            let low = rewritten.to_lowercase();
+            assert_eq!(stage, EnhancementStage::Enhanced);
+            assert!(
+                !low.contains("okay, so basically") && !low.contains("and stuff"),
+                "Run {run}: filler survived in {rewritten:?}"
+            );
+            assert!(
+                low.contains("backend") && low.contains("recording") && low.contains("explain"),
+                "Run {run}: key constraints lost in {rewritten:?}"
+            );
+            assert!(
+                low.contains("not") || low.contains("don't") || low.contains("avoid"),
+                "Run {run}: negation lost in {rewritten:?}"
+            );
+        }
     }
 }

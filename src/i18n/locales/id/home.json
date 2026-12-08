@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Hapus transkripsi ini beserta rekamannya?",
       "cancel": "Batal",
       "audioUnavailable": "Rekaman ini tidak tersedia.",
-      "leftCloudFailed": "Kalima mencoba mengirim teks ke {{provider}} untuk dirapikan."
+      "leftCloudFailed": "Kalima mencoba mengirim teks ke {{provider}} untuk dirapikan.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Ucapkan kata pertama Anda",

@@ -5,6 +5,17 @@
     },
     "style": {
       "switch": "تبديل الأسلوب"
+    },
+    "enhance": {
+      "transcribing": "جارٍ التفريغ",
+      "refiningPrompt": "تحسين البرومبت",
+      "polishing": "تهذيب النص",
+      "editing": "تعديل النص",
+      "completed": "تم التحسين",
+      "promptRefined": "تم تحسين البرومبت",
+      "edited": "تم التعديل",
+      "originalKept": "أُبقي النص الأصلي",
+      "originalUsed": "استُخدم النص الأصلي"
     }
   }
 }

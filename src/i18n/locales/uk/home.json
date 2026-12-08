@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Видалити цю розшифровку та її запис?",
       "cancel": "Скасувати",
       "audioUnavailable": "Цей запис недоступний.",
-      "leftCloudFailed": "Kalima намагалася надіслати текст до {{provider}} для впорядкування."
+      "leftCloudFailed": "Kalima намагалася надіслати текст до {{provider}} для впорядкування.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Промовте свої перші слова",

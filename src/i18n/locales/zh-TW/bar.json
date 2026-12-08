@@ -5,6 +5,17 @@
     },
     "style": {
       "switch": "切換風格"
+    },
+    "enhance": {
+      "transcribing": "正在轉寫",
+      "refiningPrompt": "正在最佳化提示詞",
+      "polishing": "正在潤飾文字",
+      "editing": "正在編輯文字",
+      "completed": "已最佳化",
+      "promptRefined": "提示詞已最佳化",
+      "edited": "已編輯",
+      "originalKept": "保留原文",
+      "originalUsed": "使用原文"
     }
   }
 }

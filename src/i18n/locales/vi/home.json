@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Xóa bản chép lời này và bản ghi âm của nó?",
       "cancel": "Hủy",
       "audioUnavailable": "Bản ghi này không khả dụng.",
-      "leftCloudFailed": "Kalima đã thử gửi văn bản tới {{provider}} để trau chuốt."
+      "leftCloudFailed": "Kalima đã thử gửi văn bản tới {{provider}} để trau chuốt.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Nói những từ đầu tiên của bạn",

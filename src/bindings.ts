@@ -1379,6 +1379,7 @@ async getUpdateInstallMode() : Promise<UpdateInstallMode> {
 
 
 export const events = __makeEvents__<{
+enhancementStateEvent: EnhancementStateEvent,
 historyUpdatePayload: HistoryUpdatePayload,
 noticesChanged: NoticesChanged,
 recordingStateEvent: RecordingStateEvent,
@@ -1387,6 +1388,7 @@ streamTextEvent: StreamTextEvent,
 transcriptionCompleteEvent: TranscriptionCompleteEvent,
 transcriptionJob: TranscriptionJob
 }>({
+enhancementStateEvent: "enhancement-state-event",
 historyUpdatePayload: "history-update-payload",
 noticesChanged: "notices-changed",
 recordingStateEvent: "recording-state-event",
@@ -1676,6 +1678,13 @@ heard: string;
  */
 written: string }
 export type DiscoveredLocalProvider = { id: string; label: string; base_url: string; reachable: boolean; models: string[] }
+/**
+ * Backend-driven AI enhancement processing state emitted to the floating bar
+ * and UI. Every event carries a monotonic `session` id so stale events from a
+ * previous take can never overwrite the current recording's indicator.
+ */
+export type EnhancementStage = "idle" | "transcribing" | "refining_prompt" | "polishing" | "editing" | "enhanced" | "unchanged" | "skipped_fast_path" | "disabled" | "unavailable" | "timed_out" | "rejected" | "failed" | "cancelled"
+export type EnhancementStateEvent = { session: number; stage: EnhancementStage; style_label: string | null; provider: string | null; latency_ms: number | null }
 export type GpuDeviceOption = { id: string; name: string; total_vram_mb: number }
 export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean; 
 /**

@@ -95,7 +95,11 @@
       "deleteConfirmFile": "هل تريد حذف هذا التفريغ وتسجيله؟",
       "cancel": "إلغاء",
       "audioUnavailable": "هذا التسجيل غير متاح.",
-      "leftCloudFailed": "حاول Kalima إرسال النص إلى {{provider}} للتنقيح."
+      "leftCloudFailed": "حاول Kalima إرسال النص إلى {{provider}} للتنقيح.",
+      "aiEnhanced": "محسّن",
+      "aiEnhancedBy": "محسّن بواسطة {{provider}}",
+      "aiOriginalKept": "الأصلي محفوظ",
+      "aiOriginalUsed": "استُخدم الأصلي"
     },
     "first": {
       "title": "قل كلماتك الأولى",

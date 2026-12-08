@@ -13,6 +13,8 @@ import { formatKeyCombination } from "@/lib/utils/keyboard";
 import { useOsType } from "@/hooks/useOsType";
 import { commands, events } from "@/bindings";
 import type {
+  EnhancementStage,
+  EnhancementStateEvent,
   LLMPrompt,
   Notice,
   StreamPhase,
@@ -104,6 +106,35 @@ const reduceMotion =
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Custom crisp 4-point sparkle icon for active/completed AI enhancement. */
+const SparkleGlyph: React.FC<{ className?: string }> = ({ className = "" }) => (
+  <svg
+    className={`kp-sparkle ${className}`}
+    width="12"
+    height="12"
+    viewBox="0 0 16 16"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M8 1.2L9.65 6.35L14.8 8L9.65 9.65L8 14.8L6.35 9.65L1.2 8L6.35 6.35Z" />
+  </svg>
+);
+
+const isTerminalEnhancement = (stage: EnhancementStage) =>
+  stage === "enhanced" ||
+  stage === "unchanged" ||
+  stage === "skipped_fast_path" ||
+  stage === "unavailable" ||
+  stage === "timed_out" ||
+  stage === "rejected" ||
+  stage === "failed";
+
+const isActiveEnhancement = (stage: EnhancementStage) =>
+  stage === "transcribing" ||
+  stage === "refining_prompt" ||
+  stage === "polishing" ||
+  stage === "editing";
+
 const RecordingOverlay: React.FC = () => {
   const os = useOsType();
   const { t } = useTranslation();
@@ -144,6 +175,12 @@ const RecordingOverlay: React.FC = () => {
   const [showChips, setShowChips] = useState(true);
   const [peek, setPeek] = useState(false);
   const [holdKeys, setHoldKeys] = useState("");
+  // Backend-driven AI enhancement state (guarded by monotonic session id).
+  const [enhancement, setEnhancement] = useState<EnhancementStateEvent | null>(
+    null,
+  );
+  const enhancementSessionRef = useRef<number>(0);
+  const enhancementTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   // Mic level, smoothed, for the bar.
   const levelRef = useRef(0);
@@ -163,6 +200,35 @@ const RecordingOverlay: React.FC = () => {
         await listen<Notice>("overlay-notice", (event) => {
           clearTimeout(fadeTimerRef.current);
           setNotice(event.payload);
+        }),
+      );
+
+      add(
+        await events.enhancementStateEvent.listen((event) => {
+          const payload = event.payload;
+          // Drop stale events from earlier recordings so rapid consecutive takes
+          // never flash an outdated status badge.
+          if (payload.session < enhancementSessionRef.current) return;
+          enhancementSessionRef.current = payload.session;
+          clearTimeout(enhancementTimerRef.current);
+
+          if (
+            payload.stage === "idle" ||
+            payload.stage === "disabled" ||
+            payload.stage === "cancelled"
+          ) {
+            setEnhancement(null);
+            return;
+          }
+
+          setEnhancement(payload);
+          if (isTerminalEnhancement(payload.stage)) {
+            enhancementTimerRef.current = setTimeout(() => {
+              setEnhancement((curr) =>
+                curr && curr.session === payload.session ? null : curr,
+              );
+            }, 1350);
+          }
         }),
       );
 
@@ -222,6 +288,8 @@ const RecordingOverlay: React.FC = () => {
             setCaptureReady(false);
             setPasted(false);
             setMenuOpen(false);
+            clearTimeout(enhancementTimerRef.current);
+            setEnhancement(null);
             levelRef.current = 0;
             setStreamText({ committed: "", tentative: "" });
             pinnedRef.current = true;
@@ -404,8 +472,22 @@ const RecordingOverlay: React.FC = () => {
   }, [menuOpen, live, isVisible, styles.length]);
 
   const shownNotice = notice && isNoticeState(state) ? notice : null;
+  const working =
+    state === "transcribing" ||
+    state === "processing" ||
+    (state === "streaming" && phase === "working");
+  const talking =
+    !pasted && !working && (state === "recording" || state === "streaming");
+  const hasEnhancementChip =
+    !!enhancement &&
+    !talking &&
+    !menuOpen &&
+    !shownNotice &&
+    (isActiveEnhancement(enhancement.stage) ||
+      isTerminalEnhancement(enhancement.stage));
   const docked = (resting || (pasted && keepOnScreen)) && !isVisible;
-  if (!isVisible && !shownNotice && !pasted && !docked) return null;
+  if (!isVisible && !shownNotice && !pasted && !docked && !hasEnhancementChip)
+    return null;
 
   const pickStyle = (id: string | null) => {
     setStyleId(id);
@@ -413,12 +495,6 @@ const RecordingOverlay: React.FC = () => {
     commands.setWritingStyle(id);
   };
 
-  const working =
-    state === "transcribing" ||
-    state === "processing" ||
-    (state === "streaming" && phase === "working");
-  const talking =
-    !pasted && !working && (state === "recording" || state === "streaming");
   const barPhase: KalimaBarPhase =
     pasted || !isVisible
       ? docked && peek
@@ -451,10 +527,79 @@ const RecordingOverlay: React.FC = () => {
     ? t(noticeDisplay(shownNotice.code).title)
     : "";
 
+  const enhancementBadge = (() => {
+    if (!hasEnhancementChip || !enhancement) return null;
+    const styleNameLower = (enhancement.style_label ?? "").toLowerCase();
+    const isPrompt = styleNameLower.includes("prompt");
+    const isEdit = styleNameLower.includes("voice edit");
+
+    switch (enhancement.stage) {
+      case "transcribing":
+        return {
+          tone: "working" as const,
+          sparkle: false,
+          check: false,
+          label: t("overlay.enhance.transcribing"),
+        };
+      case "refining_prompt":
+        return {
+          tone: "active" as const,
+          sparkle: true,
+          check: false,
+          label: t("overlay.enhance.refiningPrompt"),
+        };
+      case "polishing":
+        return {
+          tone: "active" as const,
+          sparkle: true,
+          check: false,
+          label: t("overlay.enhance.polishing"),
+        };
+      case "editing":
+        return {
+          tone: "active" as const,
+          sparkle: true,
+          check: false,
+          label: t("overlay.enhance.editing"),
+        };
+      case "enhanced":
+        return {
+          tone: "done" as const,
+          sparkle: true,
+          check: true,
+          label: isEdit
+            ? t("overlay.enhance.edited")
+            : isPrompt
+              ? t("overlay.enhance.promptRefined")
+              : t("overlay.enhance.completed"),
+        };
+      case "unchanged":
+      case "skipped_fast_path":
+        return {
+          tone: "neutral" as const,
+          sparkle: false,
+          check: false,
+          label: t("overlay.enhance.originalKept"),
+        };
+      case "unavailable":
+      case "timed_out":
+      case "rejected":
+      case "failed":
+        return {
+          tone: "fallback" as const,
+          sparkle: false,
+          check: false,
+          label: t("overlay.enhance.originalUsed"),
+        };
+      default:
+        return null;
+    }
+  })();
+
   return (
     <div
       dir={direction}
-      className={`kp-stage ${position} ${isVisible || pasted || docked ? "show" : ""}`}
+      className={`kp-stage ${position} ${isVisible || pasted || docked || hasEnhancementChip ? "show" : ""}`}
     >
       {menuOpen && (
         <div
@@ -532,79 +677,120 @@ const RecordingOverlay: React.FC = () => {
         </button>
       ) : (
         <>
-          <div className="kp-chips" data-on={chipsOn || menuOpen || undefined}>
-            {destination && (
+          <div
+            className="kp-chips"
+            data-on={chipsOn || menuOpen || !!enhancementBadge || undefined}
+          >
+            {enhancementBadge ? (
               <div
-                className="kp-chip kp-dest"
-                aria-label={t("overlay.destination", {
-                  app: destination.name,
-                })}
+                key={enhancement?.stage}
+                className={`kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`}
+                role="status"
+                aria-live="polite"
               >
-                {destination.icon ? (
-                  <img src={destination.icon} alt="" width={16} height={16} />
-                ) : (
-                  <span className="kp-dest-plate" aria-hidden="true" />
-                )}
-                <span className="kp-dest-name">{destination.name}</span>
-              </div>
-            )}
-            <button
-              type="button"
-              className="kp-chip kp-style"
-              aria-expanded={menuOpen}
-              aria-label={t("overlay.style.label")}
-              title={`${t("overlay.style.label")} (${os === "macos" ? "⌘/" : "Alt+/"})`}
-              onClick={() => setMenuOpen((o) => !o)}
-            >
-              {os === "macos" &&
-                rowId === styleId &&
-                styleIndex >= 0 &&
-                styleIndex < 5 && (
-                  <span className="kp-key">{"⌘" + styleIndex}</span>
-                )}
-              <span>{styleName}</span>
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2 3.5 L5 6.5 L8 3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            {context && styleId !== null && (
-              <div
-                className="kp-chip kp-context"
-                title={t("overlay.context.label")}
-                aria-label={`${t("overlay.context.label")}: ${
-                  context.title ?? t("overlay.context.draft")
-                }`}
-              >
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="round"
+                {enhancementBadge.sparkle && (
+                  <SparkleGlyph
+                    className={
+                      enhancementBadge.tone === "active"
+                        ? "kp-sparkle-pulse"
+                        : "kp-sparkle-pop"
+                    }
                   />
-                </svg>
-                <span className="kp-context-text" dir="auto">
-                  {context.title ?? t("overlay.context.draft")}
-                </span>
+                )}
+                {enhancementBadge.tone === "working" && (
+                  <span className="kp-dot-pulse" aria-hidden="true" />
+                )}
+                <span>{enhancementBadge.label}</span>
+                {enhancementBadge.check && (
+                  <Check
+                    className="kp-enhance-check"
+                    size={11}
+                    strokeWidth={2.4}
+                    aria-hidden="true"
+                  />
+                )}
               </div>
+            ) : (
+              <>
+                {destination && (
+                  <div
+                    className="kp-chip kp-dest"
+                    aria-label={t("overlay.destination", {
+                      app: destination.name,
+                    })}
+                  >
+                    {destination.icon ? (
+                      <img
+                        src={destination.icon}
+                        alt=""
+                        width={16}
+                        height={16}
+                      />
+                    ) : (
+                      <span className="kp-dest-plate" aria-hidden="true" />
+                    )}
+                    <span className="kp-dest-name">{destination.name}</span>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="kp-chip kp-style"
+                  aria-expanded={menuOpen}
+                  aria-label={t("overlay.style.label")}
+                  title={`${t("overlay.style.label")} (${os === "macos" ? "⌘/" : "Alt+/"})`}
+                  onClick={() => setMenuOpen((o) => !o)}
+                >
+                  {os === "macos" &&
+                    rowId === styleId &&
+                    styleIndex >= 0 &&
+                    styleIndex < 5 && (
+                      <span className="kp-key">{"⌘" + styleIndex}</span>
+                    )}
+                  <span>{styleName}</span>
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 10 10"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 3.5 L5 6.5 L8 3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                {context && styleId !== null && (
+                  <div
+                    className="kp-chip kp-context"
+                    title={t("overlay.context.label")}
+                    aria-label={`${t("overlay.context.label")}: ${
+                      context.title ?? t("overlay.context.draft")
+                    }`}
+                  >
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.3"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="kp-context-text" dir="auto">
+                      {context.title ?? t("overlay.context.draft")}
+                    </span>
+                  </div>
+                )}
+              </>
             )}
           </div>
           {docked ? (

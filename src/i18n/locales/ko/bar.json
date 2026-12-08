@@ -5,6 +5,17 @@
     },
     "style": {
       "switch": "스타일 전환"
+    },
+    "enhance": {
+      "transcribing": "받아쓰는 중",
+      "refiningPrompt": "프롬프트 다듬는 중",
+      "polishing": "문장 다듬는 중",
+      "editing": "텍스트 편집 중",
+      "completed": "개선 완료",
+      "promptRefined": "프롬프트 개선됨",
+      "edited": "편집 완료",
+      "originalKept": "원문 유지",
+      "originalUsed": "원문 사용"
     }
   }
 }

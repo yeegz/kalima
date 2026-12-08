@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Vols suprimir aquesta transcripció i la seva gravació?",
       "cancel": "Cancel·la",
       "audioUnavailable": "Aquesta gravació no està disponible.",
-      "leftCloudFailed": "Kalima ha intentat enviar el text a {{provider}} per polir-lo."
+      "leftCloudFailed": "Kalima ha intentat enviar el text a {{provider}} per polir-lo.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Digues les teves primeres paraules",

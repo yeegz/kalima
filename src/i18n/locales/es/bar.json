@@ -5,6 +5,17 @@
     },
     "style": {
       "switch": "Cambiar estilo"
+    },
+    "enhance": {
+      "transcribing": "Transcribiendo",
+      "refiningPrompt": "Refinando prompt",
+      "polishing": "Puliendo texto",
+      "editing": "Editando texto",
+      "completed": "Mejorado",
+      "promptRefined": "Prompt refinado",
+      "edited": "Editado",
+      "originalKept": "Original conservado",
+      "originalUsed": "Original usado"
     }
   }
 }

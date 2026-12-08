@@ -95,7 +95,11 @@
       "deleteConfirmFile": "Smazat tento přepis a jeho nahrávku?",
       "cancel": "Zrušit",
       "audioUnavailable": "Tato nahrávka není dostupná.",
-      "leftCloudFailed": "Kalima se pokusil odeslat text službě {{provider}} k úpravě."
+      "leftCloudFailed": "Kalima se pokusil odeslat text službě {{provider}} k úpravě.",
+      "aiEnhanced": "Enhanced",
+      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiOriginalKept": "Original kept",
+      "aiOriginalUsed": "Original used"
     },
     "first": {
       "title": "Řekněte svá první slova",

@@ -5,6 +5,17 @@
     },
     "style": {
       "switch": "スタイルを切り替え"
+    },
+    "enhance": {
+      "transcribing": "文字起こし中",
+      "refiningPrompt": "プロンプトを整えています",
+      "polishing": "文章を整えています",
+      "editing": "テキスト編集中",
+      "completed": "整形完了",
+      "promptRefined": "プロンプト整形完了",
+      "edited": "編集完了",
+      "originalKept": "原文を維持",
+      "originalUsed": "原文を使用"
     }
   }
 }

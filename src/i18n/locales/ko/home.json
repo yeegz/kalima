@@ -95,7 +95,11 @@
       "deleteConfirmFile": "이 파일 변환 기록과 녹음을 삭제할까요?",
       "cancel": "취소",
       "audioUnavailable": "이 녹음을 사용할 수 없습니다.",
-      "leftCloudFailed": "Kalima가 정리를 위해 텍스트를 {{provider}}(으)로 보내려고 했습니다."
+      "leftCloudFailed": "Kalima가 정리를 위해 텍스트를 {{provider}}(으)로 보내려고 했습니다.",
+      "aiEnhanced": "개선됨",
+      "aiEnhancedBy": "{{provider}}로 개선됨",
+      "aiOriginalKept": "원문 유지",
+      "aiOriginalUsed": "원문 사용"
     },
     "first": {
       "title": "첫 마디를 말해 보세요",
