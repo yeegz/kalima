@@ -77,9 +77,15 @@ mod imp {
                 value: *mut CFTypeRef,
             ) -> i32;
             fn AXUIElementSetMessagingTimeout(element: CFTypeRef, seconds: f32) -> i32;
+            fn AXUIElementSetAttributeValue(
+                element: CFTypeRef,
+                attribute: CFTypeRef,
+                value: CFTypeRef,
+            ) -> i32;
         }
         #[link(name = "CoreFoundation", kind = "framework")]
         extern "C" {
+            static kCFBooleanTrue: CFTypeRef;
             fn CFRelease(cf: CFTypeRef);
             fn CFGetTypeID(cf: CFTypeRef) -> usize;
             fn CFStringGetTypeID() -> usize;
@@ -138,18 +144,32 @@ mod imp {
                 .and_then(|w| attr(w.0, "AXTitle"))
                 .and_then(|v| text(&v));
             // The web area around the focused field knows its address.
-            let mut url = None;
-            if let Some(mut element) = attr(app.0, "AXFocusedUIElement") {
+            let web_url = || {
+                let mut element = attr(app.0, "AXFocusedUIElement")?;
                 for _ in 0..40 {
                     let role = attr(element.0, "AXRole").and_then(|v| text(&v));
                     if role.as_deref() == Some("AXWebArea") {
-                        url = attr(element.0, "AXURL").and_then(|v| text(&v));
-                        break;
+                        return attr(element.0, "AXURL").and_then(|v| text(&v));
                     }
-                    match attr(element.0, "AXParent") {
-                        Some(parent) => element = parent,
-                        None => break,
-                    }
+                    element = attr(element.0, "AXParent")?;
+                }
+                None
+            };
+            let mut url = web_url();
+            if url.is_none() {
+                // Chromium browsers and Electron apps build their page tree
+                // only for assistive apps that ask: ask, then read once more.
+                let key = NSString::from_str("AXManualAccessibility");
+                let set = unsafe {
+                    AXUIElementSetAttributeValue(
+                        app.0,
+                        Retained::as_ptr(&key) as CFTypeRef,
+                        kCFBooleanTrue,
+                    )
+                };
+                if set == 0 {
+                    std::thread::sleep(std::time::Duration::from_millis(40));
+                    url = web_url();
                 }
             }
             // Safari also gives the window's document address.

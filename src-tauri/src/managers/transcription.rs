@@ -1371,6 +1371,11 @@ impl TranscriptionManager {
             active_model,
             setup,
         } = batch;
+        // The model chose the language itself: keep the audio, in case it
+        // chose one the person doesn't speak and the take must run again.
+        let retry_audio = (setup.language.language.is_none()
+            && !settings.spoken_languages.is_empty())
+        .then(|| audio.clone());
         // `mark` covers every chunk, so a cancel between two stops the rest.
         // A failed chunk fails the whole transcription.
         let (transcripts, setup) =
@@ -1392,6 +1397,59 @@ impl TranscriptionManager {
                 }
             };
         let (text, model_detected_language) = join_chunks(transcripts);
+        // Heard in a language they don't speak (Arabic as Persian, Russian as
+        // Macedonian, English as Spanish): run once more in the spoken
+        // language whose script the words are in.
+        if let (Some(pcm), Some(language)) = (
+            retry_audio,
+            misheard_language(
+                model_detected_language.as_deref(),
+                &text,
+                &settings.spoken_languages,
+                &info.capabilities.languages,
+            ),
+        ) {
+            info!(
+                "The model heard {:?}, which isn't one of the spoken languages; running again in '{language}'",
+                model_detected_language
+            );
+            let forced = run_setup(
+                &info,
+                &settings,
+                &active_model,
+                LanguageDecision {
+                    language: Some(language),
+                    source: LanguageSource::Fallback,
+                },
+            );
+            let redo = match batch_decode(ModelTraits::of(&info), settings.long_form_chunking) {
+                BatchDecode::Chunked => ChunkedDecode::decode_clip(
+                    self,
+                    mark,
+                    ChunkSetup::Ready(Box::new(forced)),
+                    pcm,
+                    &active_model,
+                    settings.vad_backend,
+                ),
+                BatchDecode::Whole => self
+                    .run_batch(mark, pcm, &forced.run_options, &active_model)
+                    .map(|t| (vec![t], forced)),
+            };
+            match redo {
+                Ok((transcripts, setup)) => {
+                    let (text, model_detected_language) = join_chunks(transcripts);
+                    return Ok(RunOutcome {
+                        setup,
+                        text,
+                        model_detected_language,
+                    });
+                }
+                Err(EngineError::Cancelled) => return Err(engine_error(EngineError::Cancelled)),
+                Err(e) => warn!(
+                    "Running again in the spoken language failed ({e}); keeping the first result"
+                ),
+            }
+        }
         Ok(RunOutcome {
             setup,
             text,
@@ -1633,6 +1691,113 @@ fn engine_error(e: EngineError) -> anyhow::Error {
 /// detected language (Whisper's audio-based LID, auto mode only; `None` when a
 /// language hint was passed). Chunks that disagree leave it unknown. A single
 /// transcript passes through untouched.
+/// The writing system a language or a text is in, for telling a misheard
+/// language from the one that was spoken.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Script {
+    Latin,
+    Arabic,
+    Cyrillic,
+    Han,
+    Kana,
+    Hangul,
+    Devanagari,
+    Hebrew,
+    Greek,
+    Thai,
+    Other,
+}
+
+fn script_of_language(code: &str) -> Script {
+    match crate::language_routing::language_key(code).as_str() {
+        "ar" | "fa" | "ur" | "ps" | "ug" | "sd" | "ckb" | "ku" => Script::Arabic,
+        "ru" | "uk" | "be" | "bg" | "sr" | "mk" | "kk" | "ky" | "tg" | "mn" | "tt" | "ba" => {
+            Script::Cyrillic
+        }
+        "zh" | "yue" => Script::Han,
+        "ja" => Script::Kana,
+        "ko" => Script::Hangul,
+        "hi" | "mr" | "ne" | "sa" => Script::Devanagari,
+        "he" | "yi" => Script::Hebrew,
+        "el" => Script::Greek,
+        "th" => Script::Thai,
+        "am" | "bn" | "gu" | "pa" | "ta" | "te" | "kn" | "ml" | "si" | "my" | "km" | "lo"
+        | "ka" | "hy" => Script::Other,
+        _ => Script::Latin,
+    }
+}
+
+/// The script most of a text's letters are in.
+fn script_of_text(text: &str) -> Option<Script> {
+    let mut counts: Vec<(Script, usize)> = vec![];
+    let mut kana = false;
+    for c in text.chars().filter(|c| c.is_alphabetic()) {
+        let script = match c as u32 {
+            0..=0x024F | 0x1E00..=0x1EFF => Script::Latin,
+            0x0600..=0x06FF
+            | 0x0750..=0x077F
+            | 0x08A0..=0x08FF
+            | 0xFB50..=0xFDFF
+            | 0xFE70..=0xFEFF => Script::Arabic,
+            0x0400..=0x04FF => Script::Cyrillic,
+            0x3040..=0x30FF => {
+                kana = true;
+                Script::Kana
+            }
+            0x4E00..=0x9FFF | 0x3400..=0x4DBF => Script::Han,
+            0xAC00..=0xD7AF | 0x1100..=0x11FF => Script::Hangul,
+            0x0900..=0x097F => Script::Devanagari,
+            0x0590..=0x05FF => Script::Hebrew,
+            0x0370..=0x03FF => Script::Greek,
+            0x0E00..=0x0E7F => Script::Thai,
+            _ => Script::Other,
+        };
+        match counts.iter_mut().find(|(s, _)| *s == script) {
+            Some((_, n)) => *n += 1,
+            None => counts.push((script, 1)),
+        }
+    }
+    let best = counts.into_iter().max_by_key(|(_, n)| *n)?.0;
+    // Japanese writes kanji among its kana.
+    Some(if best == Script::Han && kana {
+        Script::Kana
+    } else {
+        best
+    })
+}
+
+/// When the model reported a language the person doesn't speak, the spoken
+/// language to run again in: the first of theirs, that the model hears,
+/// written in the script the words came out in. `None` when the language is
+/// theirs, or no language of theirs fits (they may really have switched).
+fn misheard_language(
+    detected: Option<&str>,
+    text: &str,
+    spoken: &[String],
+    model_languages: &[String],
+) -> Option<String> {
+    let detected = crate::language_routing::language_key(detected?.trim());
+    if detected.is_empty() || detected == "auto" || text.trim().is_empty() {
+        return None;
+    }
+    let key = crate::language_routing::language_key;
+    if spoken.iter().any(|l| key(l) == detected) {
+        return None;
+    }
+    let script = script_of_text(text).unwrap_or_else(|| script_of_language(&detected));
+    // Latin-script languages are told apart well, and someone may speak one
+    // they didn't list: only look-alikes in another script are run again
+    // (Arabic heard as Persian or Urdu, Russian as Ukrainian or Macedonian).
+    if matches!(script, Script::Latin | Script::Other) {
+        return None;
+    }
+    spoken
+        .iter()
+        .map(|l| key(l))
+        .filter(|l| model_languages.is_empty() || model_languages.iter().any(|m| key(m) == *l))
+        .find(|l| script_of_language(l) == script)
+}
+
 fn join_chunks(transcripts: Vec<Transcript>) -> (String, Option<String>) {
     let language = agreed_language(&transcripts);
     let text = match <[Transcript; 1]>::try_from(transcripts) {
@@ -2248,6 +2413,37 @@ mod tests {
 
     fn languages(codes: &[&str]) -> Vec<String> {
         codes.iter().map(|code| (*code).to_string()).collect()
+    }
+
+    #[test]
+    fn a_language_they_dont_speak_runs_again_in_one_they_do() {
+        let spoken = languages(&["en", "ar", "ru"]);
+        let qwen = languages(&["zh", "en", "ar", "fa", "ru", "mk", "es"]);
+        // Arabic heard as Persian, Russian as Macedonian.
+        assert_eq!(
+            misheard_language(Some("fa"), "ممكن تساعدني", &spoken, &qwen).as_deref(),
+            Some("ar")
+        );
+        assert_eq!(
+            misheard_language(Some("mk"), "привет как дела", &spoken, &qwen).as_deref(),
+            Some("ru")
+        );
+        // Latin script: they may speak Spanish too, so it stays.
+        assert_eq!(
+            misheard_language(Some("es"), "puedes enviar el archivo", &spoken, &qwen),
+            None
+        );
+        // Theirs, or nothing of theirs fits: leave it.
+        assert_eq!(misheard_language(Some("ar"), "مرحبا", &spoken, &qwen), None);
+        assert_eq!(misheard_language(Some("zh"), "你好", &spoken, &qwen), None);
+        assert_eq!(misheard_language(None, "hello", &spoken, &qwen), None);
+        assert_eq!(misheard_language(Some("es"), "", &spoken, &qwen), None);
+        // A language the model can't be told is no fix.
+        assert_eq!(
+            misheard_language(Some("fa"), "سلام", &spoken, &languages(&["en", "fa"])),
+            None
+        );
+        assert_eq!(script_of_text("今日は会議"), Some(Script::Kana));
     }
 
     #[test]

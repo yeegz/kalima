@@ -37,11 +37,22 @@ public func isAppleIntelligenceAvailable() -> Int32 {
     }
 }
 
+/// Load the on-device model ahead of the first rewrite (called as a take
+/// starts), so the first answer of a session doesn't pay for the load.
+@_cdecl("prewarm_apple_intelligence")
+public func prewarmAppleIntelligence() {
+    guard #available(macOS 26.0, *) else { return }
+    let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
+    guard model.availability == .available else { return }
+    LanguageModelSession(model: model).prewarm()
+}
+
 @_cdecl("process_text_with_system_prompt_apple")
 public func processTextWithSystemPrompt(
     _ systemPrompt: UnsafePointer<CChar>,
     _ userContent: UnsafePointer<CChar>,
-    maxTokens: Int32
+    maxTokens: Int32,
+    guided: Int32
 ) -> UnsafeMutablePointer<AppleLLMResponse> {
     let swiftSystemPrompt = String(cString: systemPrompt)
     let swiftUserContent = String(cString: userContent)
@@ -55,7 +66,10 @@ public func processTextWithSystemPrompt(
         return responsePtr
     }
 
-    let model = SystemLanguageModel.default
+    // Rewriting someone's own words: the permissive mode stops ordinary
+    // dictation (a swear, a medical note) from tripping a guardrail error.
+    // It applies to plain string answers only.
+    let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
     guard model.availability == .available else {
         responsePtr.pointee.error_message = duplicateCString(
             "Apple Intelligence is not currently available on this device."
@@ -96,29 +110,47 @@ public func processTextWithSystemPrompt(
     let task = Task.detached(priority: .userInitiated) {
         defer { semaphore.signal() }
         do {
-            let session = LanguageModelSession(
-                model: model,
-                instructions: swiftSystemPrompt
+            // Greedy: the same words get the same rewrite every time.
+            // Greedy can repeat itself until the timeout: a rewrite is never
+            // much longer than what was said, so cap it by the input (about
+            // three characters a token, room for an email's frame).
+            let cap = tokenLimit > 0
+                ? tokenLimit
+                : min(1200, max(120, swiftUserContent.count / 2 + 160))
+            let options = GenerationOptions(
+                sampling: .greedy,
+                maximumResponseTokens: cap
             )
-            let options = tokenLimit > 0
-                ? GenerationOptions(maximumResponseTokens: tokenLimit)
-                : GenerationOptions()
             var output: String
 
             do {
-                let structured = try await session.respond(
+                // Guided: the second try after a refused answer. The typed
+                // answer keeps the model to rewriting, at some cost in speed.
+                if guided != 0 {
+                    struct UseGuided: Error {}
+                    throw UseGuided()
+                }
+                let session = LanguageModelSession(
+                    model: model,
+                    instructions: swiftSystemPrompt
+                )
+                output = try await session.respond(
+                    to: swiftUserContent,
+                    options: options
+                ).content
+            } catch {
+                if Task.isCancelled { return }
+                // A refusal, a context error or a guided request: a typed
+                // answer on the default model.
+                let session = LanguageModelSession(
+                    model: SystemLanguageModel.default,
+                    instructions: swiftSystemPrompt
+                )
+                output = try await session.respond(
                     to: swiftUserContent,
                     generating: CleanedTranscript.self,
                     options: options
-                )
-                output = structured.content.cleanedText
-            } catch {
-                if Task.isCancelled { return }
-                let fallbackGeneration = try await session.respond(
-                    to: swiftUserContent,
-                    options: options
-                )
-                output = fallbackGeneration.content
+                ).content.cleanedText
             }
 
             if !Task.isCancelled {

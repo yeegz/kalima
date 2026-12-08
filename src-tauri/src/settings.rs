@@ -816,7 +816,7 @@ fn default_post_process_enabled() -> bool {
 
 /// Bumped when the built-in style prompts are rewritten, so the copies kept
 /// in settings for the pill's rows follow.
-const KALIMA_PROMPTS_VERSION: u32 = 3;
+const KALIMA_PROMPTS_VERSION: u32 = 4;
 
 fn default_app_language() -> String {
     tauri_plugin_os::locale()

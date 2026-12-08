@@ -13,6 +13,13 @@ pub struct AppleLLMResponse {
 extern "C" {
     pub fn is_apple_intelligence_available() -> c_int;
     pub fn free_apple_llm_response(response: *mut AppleLLMResponse);
+    fn prewarm_apple_intelligence();
+}
+
+/// Load the on-device model ahead of the take's rewrite, off the caller's
+/// thread. Cheap when it is already loaded.
+pub fn prewarm() {
+    std::thread::spawn(|| unsafe { prewarm_apple_intelligence() });
 }
 
 // Safe wrapper functions
@@ -26,6 +33,7 @@ extern "C" {
         system_prompt: *const c_char,
         user_content: *const c_char,
         max_tokens: i32,
+        guided: i32,
     ) -> *mut AppleLLMResponse;
 }
 
@@ -35,11 +43,27 @@ pub fn process_text_with_system_prompt(
     user_content: &str,
     max_tokens: i32,
 ) -> Result<String, String> {
+    process_text(system_prompt, user_content, max_tokens, false)
+}
+
+/// As above; `guided` asks for a typed answer, which keeps the model to
+/// rewriting (slower, used as the second try after a refused answer).
+pub fn process_text(
+    system_prompt: &str,
+    user_content: &str,
+    max_tokens: i32,
+    guided: bool,
+) -> Result<String, String> {
     let system_cstr = CString::new(system_prompt).map_err(|e| e.to_string())?;
     let user_cstr = CString::new(user_content).map_err(|e| e.to_string())?;
 
     let response_ptr = unsafe {
-        process_text_with_system_prompt_apple(system_cstr.as_ptr(), user_cstr.as_ptr(), max_tokens)
+        process_text_with_system_prompt_apple(
+            system_cstr.as_ptr(),
+            user_cstr.as_ptr(),
+            max_tokens,
+            i32::from(guided),
+        )
     };
 
     if response_ptr.is_null() {

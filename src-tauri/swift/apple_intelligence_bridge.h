@@ -16,8 +16,12 @@ typedef struct {
 // Check if Apple Intelligence is available on the device
 int is_apple_intelligence_available(void);
 
-// Process text using Apple's on-device LLM with separate system prompt and user content
-AppleLLMResponse* process_text_with_system_prompt_apple(const char* system_prompt, const char* user_content, int max_tokens);
+// Load the on-device model ahead of a rewrite
+void prewarm_apple_intelligence(void);
+
+// Process text using Apple's on-device LLM with separate system prompt and user content.
+// guided != 0 asks for a typed (guided) answer instead of free text.
+AppleLLMResponse* process_text_with_system_prompt_apple(const char* system_prompt, const char* user_content, int max_tokens, int guided);
 
 // Free memory allocated by the Apple LLM response
 void free_apple_llm_response(AppleLLMResponse* response);
