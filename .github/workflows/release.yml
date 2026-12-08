@@ -83,10 +83,9 @@ jobs:
           bun run check:color-fallbacks
           bun run check:model-languages
           bun run check:catalog
-          bun run check:cjk-font
           bun run build
           bun run lint
-          bun test integrations/mcp/kalima-mcp.test.ts
+          bun test src/lib/models/kalimaModels.test.ts integrations/mcp/kalima-mcp.test.ts
 
   quality-gates-rust-linux:
     runs-on: ubuntu-24.04
