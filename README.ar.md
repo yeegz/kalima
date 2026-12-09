@@ -1,11 +1,7 @@
 <div dir="rtl">
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yeegz/kalima/main/docs/assets/brand/lockup-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/yeegz/kalima/main/docs/assets/brand/lockup-light.png">
-    <img src="https://raw.githubusercontent.com/yeegz/kalima/main/docs/assets/brand/lockup-universal.png" alt="كلمة — Kalima" width="320">
-  </picture>
+  <img src="docs/assets/brand/lockup-universal.png" alt="كلمة — Kalima" width="340">
 </p>
 
 <h3 align="center">كلمة — Kalima</h3>
