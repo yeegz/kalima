@@ -1,10 +1,10 @@
 <div dir="rtl">
 
 <p align="center">
-  <img src="docs/assets/brand/lockup-universal.png" alt="كلمة — Kalima" width="340">
+  <img src="docs/assets/brand/icon.png" alt="كلمة" width="96">
 </p>
 
-<h3 align="center">كلمة — Kalima</h3>
+<h1 align="center">كلمة — Kalima</h1>
 <p align="center"><b>صوتك. كلماتك. قواعدك.</b><br>تطبيق إملاء صوتي ذكي، مجاني ومفتوح المصدر لأنظمة macOS و Windows و Linux — يعمل محليًا بالكامل دون إنترنت ودون اشتراك شهري.</p>
 <p align="center">
   <a href="https://github.com/yeegz/kalima/releases/latest">تحميل أحدث إصدار</a> ·

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/brand/lockup-universal.png" alt="Kalima — كلمة" width="340">
+  <img src="docs/assets/brand/icon.png" alt="Kalima" width="96">
 </p>
 
-<h3 align="center">Kalima — كلمة</h3>
+<h1 align="center">Kalima — كلمة</h1>
 <p align="center"><b>Your voice. Your words. Your rules.</b><br>Free, open-source, offline AI dictation for macOS, Windows, and Linux — without mandatory subscriptions or cloud dependence.</p>
 <p align="center">
   <a href="https://github.com/yeegz/kalima/releases/latest">Download Latest Release</a> ·
