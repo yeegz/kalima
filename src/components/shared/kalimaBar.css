@@ -8,13 +8,25 @@
   gap: 4px;
   overflow: hidden;
   border-radius: 999px;
-  background: #131315;
+  /* Lit from above, like a small object on the screen. */
+  background: linear-gradient(180deg, #1d1d21, #111113 70%);
+  /* Ring, a top highlight, a tight contact shadow and a soft ambient one;
+     the last layer is the voice: a faint light that swells as you speak
+     and settles in the pauses. */
   box-shadow:
     0 0 0 1px var(--bar-ring),
-    0 1px 0 rgb(255 255 255 / 0.1) inset,
-    0 8px 22px rgb(0 0 0 / var(--bar-shadow, 0));
+    0 1px 0 rgb(255 255 255 / 0.12) inset,
+    0 -1px 0 rgb(0 0 0 / 0.35) inset,
+    0 1px 2px rgb(0 0 0 / calc(var(--bar-shadow, 0) * 1.2)),
+    0 10px 28px rgb(0 0 0 / calc(var(--bar-shadow, 0) * 1.25)),
+    0 0 calc(4px + 16px * var(--bar-voice, 0))
+      rgb(255 255 255 / calc(0.1 * var(--bar-voice, 0)));
   transform-origin: center;
   transition: box-shadow 220ms ease-out;
+}
+/* While talking the light follows the voice frame by frame. */
+.kalima-bar[data-phase="talk"] {
+  transition: none;
 }
 .kalima-bar[data-rest] {
   background: var(--bar-rest);
@@ -32,8 +44,9 @@
   flex-shrink: 0;
   width: 4px;
   height: 4px;
-  border-radius: 2px;
-  background: #f7f6f2;
+  border-radius: 999px;
+  /* A touch of sheen down each bar, so they read as light, not flat ink. */
+  background: linear-gradient(180deg, #ffffff, #ebe9e3);
   opacity: 0;
 }
 /* A finished rewrite: the capsule fills blue under a drawn check. */

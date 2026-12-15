@@ -248,6 +248,8 @@ export const KalimaBar: React.FC<{
   const checkEl = useRef<SVGSVGElement>(null);
   const checkPath = useRef<SVGPathElement>(null);
   const heights = useRef<number[]>(Array(BARS).fill(BASE_BAR_H));
+  /** Each bar's speed, for the spring that moves it. */
+  const speeds = useRef<number[]>(Array(BARS).fill(0));
   const lastDim = useRef<Dim>({ ...HANDLE });
   const prev = useRef<KalimaBarPhase>("hidden");
   const levelRef = useRef(level);
@@ -265,6 +267,14 @@ export const KalimaBar: React.FC<{
       el.style.width = `${f.w.toFixed(1)}px`;
       el.style.height = `${f.h.toFixed(1)}px`;
       el.style.setProperty("--bar-shadow", f.shadow.toFixed(3));
+      // How loud the row is right now, 0–1: the capsule's light follows it.
+      let voice = 0;
+      for (let i = 0; i < BARS; i++)
+        voice += ((hs[i] - BASE_BAR_H) / TALK_RANGE) * f.barO[i];
+      el.style.setProperty(
+        "--bar-voice",
+        Math.max(0, Math.min(1, (voice / BARS) * 1.6)).toFixed(3),
+      );
       el.toggleAttribute("data-rest", f.rest);
       bars.current.forEach((b, i) => {
         if (!b) return;
@@ -330,7 +340,10 @@ export const KalimaBar: React.FC<{
     }
     // Let go: the bars are dots at once, so it feels stopped (Wispr snaps
     // them in one frame); the working crest then rises from there.
-    if (inner === "work" && from === "talk") heights.current.fill(BASE_BAR_H);
+    if (inner === "work" && from === "talk") {
+      heights.current.fill(BASE_BAR_H);
+      speeds.current.fill(0);
+    }
     let t0 = performance.now();
     let last = t0;
     let restAt = 0;
@@ -388,12 +401,29 @@ export const KalimaBar: React.FC<{
       const hs = heights.current;
       for (let i = 0; i < BARS; i++) {
         const goal = f.goals[i];
-        // Rise fast, fall slower: speech attacks and decays.
-        const tau = goal > hs[i] ? 40 : 120;
-        hs[i] =
-          inner === "rest"
-            ? BASE_BAR_H
-            : hs[i] + (goal - hs[i]) * (1 - Math.exp(-dt / tau));
+        const vs = speeds.current;
+        if (inner === "rest") {
+          hs[i] = BASE_BAR_H;
+          vs[i] = 0;
+          continue;
+        }
+        // A spring, not an ease: a syllable kicks the bar up a hair past
+        // its height and it settles back, like something with weight.
+        // Stiff and lightly damped going up (speech attacks), softer and
+        // fully damped coming down (it decays, no bounce at rest).
+        const rising = goal > hs[i];
+        const stiffness = rising ? 900 : 260;
+        const damping = rising ? 38 : 34;
+        // Small steps keep it stable when a frame comes late.
+        let left = Math.min(dt, 64) / 1000;
+        while (left > 0) {
+          const step = Math.min(left, 1 / 240);
+          vs[i] += ((goal - hs[i]) * stiffness - vs[i] * damping) * step;
+          hs[i] += vs[i] * step;
+          left -= step;
+        }
+        hs[i] = Math.max(BASE_BAR_H, hs[i]);
+        if (hs[i] === BASE_BAR_H && vs[i] < 0) vs[i] = 0;
       }
       paint(f, hs);
       // A take ends when it fades; done holds its last frame until the phase
