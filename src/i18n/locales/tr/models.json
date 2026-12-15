@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "{{languages}} için Kalima'nin seçimi",
     "yourLanguages": "dilleriniz",
+    "sections": {
+      "recommended": "{{languages}} için önerilenler",
+      "pick": "Kalima'nın seçimi",
+      "more": "Diğer modeller",
+      "showMore_one": "{{count}} model daha göster",
+      "showMore_other": "{{count}} model daha göster",
+      "showLess": "Daha az göster"
+    },
     "howGraded": "Derecelendirme nasıl çalışır",
     "compare": "Karşılaştır",
     "list": "Liste",
@@ -15,13 +22,7 @@
       "needsDownload": "İndirilmesi gerekiyor · {{size}}"
     },
     "filters": {
-      "all": "Tümü",
-      "mac": "Mac'te",
-      "fast": "En hızlı",
-      "acc": "En doğru",
       "emptyAll": "Henüz model yok.",
-      "emptyMac": "Bu Mac'te henüz model yok.",
-      "emptyFast": "Henüz bu kadar hızlı ölçülmüş bir model yok.",
       "emptyAcc": "Henüz tüm dillerinizi kapsayan bir model yok."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Test edilmedi"
     },
     "detail": {
-      "useLine": "{{languages}} için kullanımda",
       "chosenReady": "{{languages}} için seçildi · indirme bitince hazır olacak",
       "chosenDownload": "{{languages}} için seçildi · başlamak için indirin",
       "pctText": "İndiriliyor · {{size}} boyutunun %{{pct}}'i",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Henüz bu dilde ölçülmedi",
       "wrongWords": "100 sözcükte {{n}} hatalı sözcük",
       "wrongCharacters": "100 karakterde {{n}} hatalı karakter",
-      "useFor": "Şunun için kullan"
+      "use": "Kullan",
+      "chosen": "Seçildi",
+      "useForLanguage": "{{language}} için kullan"
     },
     "routing": {
-      "title": "Atanan modeller",
-      "automatic": "Otomatik",
-      "manual": "Elle",
-      "choose": "Henüz yok",
       "settings": "Dil ayarları"
     },
     "facts": {

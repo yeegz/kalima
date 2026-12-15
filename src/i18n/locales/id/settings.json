@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Durasi tahan",
-        "detail": "Ketukan yang lebih singkat akan memulai mode tanpa tangan."
+        "detail": "Tekanan yang lebih singkat diabaikan, jadi tombol yang tersentuh tidak memulai dikte."
       },
       "mic": {
         "name": "Mikrofon",
         "detail": "Kalima kembali ke mikrofon ini saat AirPods terputus."
       },
       "lid": {
-        "name": "Saat penutup ditutup"
+        "name": "Saat penutup ditutup",
+        "detail": "Dipakai sebagai gantinya saat tutup MacBook tertutup."
       },
       "ready": {
         "name": "Siagakan mikrofon",
@@ -125,11 +126,12 @@
         "detail": "Pengenalan suara dan perapian berjalan di sini. Ini hanya berubah jika Anda memilih penyedia cloud di Gaya."
       },
       "keepHistory": {
-        "name": "Simpan riwayat"
+        "name": "Simpan riwayat",
+        "detail": "Dikte yang lebih lama dihapus. Yang Anda simpan selalu dipertahankan."
       },
       "keepRecordings": {
         "name": "Simpan rekaman",
-        "detail": "Agar dikte yang gagal bisa dicoba lagi."
+        "detail": "Audio setiap dikte. Kata-kata Anda tetap di riwayat, dan dikte yang gagal menyimpan rekamannya agar bisa dicoba lagi."
       },
       "stats": {
         "name": "Hitung kata untuk Beranda",
@@ -168,7 +170,8 @@
         "detail": "Sehari sekali. Bertanya sebelum memasang."
       },
       "accel": {
-        "name": "Akselerasi"
+        "name": "Akselerasi",
+        "detail": "Yang menjalankan model ucapan. Otomatis memilih opsi tercepat di komputer ini."
       },
       "vad": {
         "name": "Lewati hening",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Bebaskan memori model",
         "detail": "Mac Anda mendapat memori kembali; dikte berikutnya butuh satu detik lebih lama."
-      },
-      "exp": {
-        "name": "Fitur eksperimental"
       },
       "data": {
         "name": "Folder data"

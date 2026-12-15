@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "L’elecció del Kalima per a {{languages}}",
     "yourLanguages": "els teus idiomes",
+    "sections": {
+      "recommended": "Recomanats per a {{languages}}",
+      "pick": "L’elecció del Kalima",
+      "more": "Més models",
+      "showMore_one": "Mostra {{count}} model més",
+      "showMore_other": "Mostra {{count}} models més",
+      "showLess": "Mostra’n menys"
+    },
     "howGraded": "Com funcionen les notes",
     "compare": "Compara",
     "list": "Llista",
@@ -15,13 +22,7 @@
       "needsDownload": "Cal baixar-lo · {{size}}"
     },
     "filters": {
-      "all": "Tots",
-      "mac": "Al Mac",
-      "fast": "Més ràpids",
-      "acc": "Més precisos",
       "emptyAll": "Encara no hi ha models.",
-      "emptyMac": "Encara no hi ha models en aquest Mac.",
-      "emptyFast": "Encara no s’ha mesurat cap model tan ràpid.",
       "emptyAcc": "Cap model no cobreix encara tots els teus idiomes."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Sense provar"
     },
     "detail": {
-      "useLine": "En ús per a {{languages}}",
       "chosenReady": "Triat per a {{languages}} · a punt quan acabi la baixada",
       "chosenDownload": "Triat per a {{languages}} · baixa’l per començar",
       "pctText": "Baixant · {{pct}} % de {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Encara no mesurat en aquest idioma",
       "wrongWords": "{{n}} paraules errònies de cada 100",
       "wrongCharacters": "{{n}} caràcters erronis de cada 100",
-      "useFor": "Fes-lo servir per a"
+      "use": "Fes-lo servir",
+      "chosen": "Triat",
+      "useForLanguage": "Fes-lo servir per a {{language}}"
     },
     "routing": {
-      "title": "Models assignats",
-      "automatic": "Automàtic",
-      "manual": "Manual",
-      "choose": "Cap encara",
       "settings": "Configuració d’idioma"
     },
     "facts": {

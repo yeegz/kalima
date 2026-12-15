@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Nyomvatartási idő",
-        "detail": "Egy ennél rövidebb koppintás inkább a kéz nélküli módot indítja."
+        "detail": "Az ennél rövidebb nyomást figyelmen kívül hagyja, így a billentyű véletlen érintése nem indít diktálást."
       },
       "mic": {
         "name": "Mikrofon",
         "detail": "A Kalima ehhez tér vissza, ha az AirPods megszakad."
       },
       "lid": {
-        "name": "Lehajtott fedélnél"
+        "name": "Lehajtott fedélnél",
+        "detail": "Ezt használja helyette, amíg a MacBook fedele le van csukva."
       },
       "ready": {
         "name": "Mikrofon készenlétben",
@@ -125,11 +126,12 @@
         "detail": "A beszédfelismerés és a javítás is itt fut. Ez csak akkor változik, ha a Stílusoknál felhőszolgáltatót választasz."
       },
       "keepHistory": {
-        "name": "Előzmények megtartása"
+        "name": "Előzmények megtartása",
+        "detail": "A régebbi diktálások törlődnek. A mentettek mindig megmaradnak."
       },
       "keepRecordings": {
         "name": "Felvételek megtartása",
-        "detail": "Hogy egy sikertelen diktálást újra lehessen próbálni."
+        "detail": "Az egyes diktálások hangja. A szavaid az előzményekben maradnak, a sikertelen diktálás pedig megtartja a felvételét, hogy újra próbálhasd."
       },
       "stats": {
         "name": "Szavak számolása a Kezdőlaphoz",
@@ -168,7 +170,8 @@
         "detail": "Naponta egyszer. Telepítés előtt rákérdez."
       },
       "accel": {
-        "name": "Gyorsítás"
+        "name": "Gyorsítás",
+        "detail": "Ami a beszédmodellt futtatja. Az Automatikus a gép leggyorsabb lehetőségét választja."
       },
       "vad": {
         "name": "Csend kihagyása",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Modellmemória felszabadítása",
         "detail": "A Mac visszakapja a memóriát; a következő diktálás egy másodperccel tovább tart."
-      },
-      "exp": {
-        "name": "Kísérleti funkciók"
       },
       "data": {
         "name": "Adatmappa"

@@ -256,6 +256,29 @@ pub fn apply(settings: &AppSettings, text: &str) -> String {
     apply_snippets(&text, &settings.dictionary_snippets)
 }
 
+/// Most dictionary words named in a tidy-up prompt.
+const PROMPT_WORDS: usize = 60;
+
+/// A prompt line naming the person's own words, so tidy-up can fix one the
+/// speech model misheard ("cooper netties" → "Kubernetes") from what the
+/// sentence is about: the dictionary's exact and spelling-distance passes
+/// can't tell a misheard word from an ordinary one.
+pub fn prompt_hint(words: &[DictionaryWord]) -> Option<String> {
+    let words = written_words(words);
+    if words.is_empty() {
+        return None;
+    }
+    let list = words
+        .iter()
+        .take(PROMPT_WORDS)
+        .map(|w| format!("\"{w}\""))
+        .collect::<Vec<_>>()
+        .join(", ");
+    Some(format!(
+        "Their own words, spelled their way: {list}. Speech recognition often mishears these. When a word or phrase in the dictation sounds like one of them and fits what the sentence is about, write it exactly as spelled here. Leave ordinary words that only look alike."
+    ))
+}
+
 /// The vocabulary hint: every written word, once.
 pub fn written_words(words: &[DictionaryWord]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
@@ -710,5 +733,27 @@ mod tests {
         settings.custom_filler_words = Some(vec![]);
         migrate(&mut settings);
         assert_eq!(settings.custom_filler_words, Some(vec![]));
+    }
+
+    #[test]
+    fn the_prompt_names_each_written_word_once() {
+        let words = vec![
+            DictionaryWord {
+                heard: "kubernetes".into(),
+                written: "Kubernetes".into(),
+            },
+            DictionaryWord {
+                heard: "k8s".into(),
+                written: "Kubernetes".into(),
+            },
+            DictionaryWord {
+                heard: "Kalima".into(),
+                written: "Kalima".into(),
+            },
+        ];
+        let hint = prompt_hint(&words).unwrap();
+        assert_eq!(hint.matches("\"Kubernetes\"").count(), 1);
+        assert!(hint.contains("\"Kalima\""));
+        assert_eq!(prompt_hint(&[]), None);
     }
 }

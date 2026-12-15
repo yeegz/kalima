@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "已转录，未经后处理",
     "filePostProcessFailed": "后处理未完成，因此按原样保存转录内容。",
     "fileTranscriptionFailedTitle": "文件转录失败",
-    "transcriptionFailedTitle": "转录失败"
+    "transcriptionFailedTitle": "转录失败",
+    "settingNotSaved": "无法更改此设置",
+    "settingsLoadFailed": "Kalima 无法载入你的设置",
+    "updateBusy": "请等转写完成后再更新"
   },
   "notices": {
     "errorOne": "{{n}} 个错误",

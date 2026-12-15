@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "{{languages}} का लागि Kalima को छनोट",
     "yourLanguages": "तपाईंका भाषाहरू",
+    "sections": {
+      "recommended": "{{languages}} का लागि सिफारिस",
+      "pick": "Kalima को छनोट",
+      "more": "थप मोडेलहरू",
+      "showMore_one": "{{count}} थप मोडेल देखाउनुहोस्",
+      "showMore_other": "{{count}} थप मोडेलहरू देखाउनुहोस्",
+      "showLess": "कम देखाउनुहोस्"
+    },
     "howGraded": "श्रेणी कसरी तय हुन्छ",
     "compare": "तुलना गर्नुहोस्",
     "list": "सूची",
@@ -15,13 +22,7 @@
       "needsDownload": "डाउनलोड आवश्यक · {{size}}"
     },
     "filters": {
-      "all": "सबै",
-      "mac": "Mac मा",
-      "fast": "सबैभन्दा छिटो",
-      "acc": "सबैभन्दा सटीक",
       "emptyAll": "अझै कुनै मोडेल छैन।",
-      "emptyMac": "यो Mac मा अझै कुनै मोडेल छैन।",
-      "emptyFast": "अझै यति छिटो मापन गरिएको मोडेल छैन।",
       "emptyAcc": "कुनै पनि मोडेलले तपाईंका सबै भाषा समेट्दैन।"
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "परीक्षण नभएको"
     },
     "detail": {
-      "useLine": "{{languages}} का लागि प्रयोगमा",
       "chosenReady": "{{languages}} का लागि छानिएको · डाउनलोड सकिएपछि तयार हुनेछ",
       "chosenDownload": "{{languages}} का लागि छानिएको · सुरु गर्न डाउनलोड गर्नुहोस्",
       "pctText": "डाउनलोड हुँदै · {{size}} को {{pct}}%",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "यो भाषामा अझै मापन गरिएको छैन",
       "wrongWords": "१०० मा {{n}} गलत शब्द",
       "wrongCharacters": "१०० मा {{n}} गलत अक्षर",
-      "useFor": "प्रयोग गर्ने भाषा"
+      "use": "प्रयोग गर्नुहोस्",
+      "chosen": "छानिएको",
+      "useForLanguage": "{{language}} का लागि प्रयोग गर्नुहोस्"
     },
     "routing": {
-      "title": "तोकिएका मोडेलहरू",
-      "automatic": "स्वचालित",
-      "manual": "म्यानुअल",
-      "choose": "अझै छैन",
       "settings": "भाषा सेटिङहरू"
     },
     "facts": {

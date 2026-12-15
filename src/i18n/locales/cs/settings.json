@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Doba podržení",
-        "detail": "Kratší klepnutí místo toho spustí režim bez rukou."
+        "detail": "Kratší stisk se ignoruje, takže náhodné dotknutí klávesy diktování nespustí."
       },
       "mic": {
         "name": "Mikrofon",
         "detail": "Kalima se k tomuto vrátí, když se odpojí AirPods."
       },
       "lid": {
-        "name": "Při zavřeném víku"
+        "name": "Při zavřeném víku",
+        "detail": "Použije se místo něj, když je víko MacBooku zavřené."
       },
       "ready": {
         "name": "Mít mikrofon připravený",
@@ -125,11 +126,12 @@
         "detail": "Rozpoznání řeči i úpravy běží tady. Změní se to, jen když ve Stylech zvolíte cloudovou službu."
       },
       "keepHistory": {
-        "name": "Uchovávat historii"
+        "name": "Uchovávat historii",
+        "detail": "Starší diktování se mažou. Uložená zůstávají vždy."
       },
       "keepRecordings": {
         "name": "Uchovávat nahrávky",
-        "detail": "Aby šlo neúspěšný diktát zkusit znovu."
+        "detail": "Zvuk každého diktování. Slova zůstávají v historii a nepovedené diktování si nahrávku ponechá, abyste to mohli zkusit znovu."
       },
       "stats": {
         "name": "Počítat slova pro Domů",
@@ -168,7 +170,8 @@
         "detail": "Jednou denně. Před instalací se zeptá."
       },
       "accel": {
-        "name": "Akcelerace"
+        "name": "Akcelerace",
+        "detail": "Na čem běží model řeči. Automaticky vybere nejrychlejší možnost tohoto počítače."
       },
       "vad": {
         "name": "Přeskakovat ticho",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Uvolnit paměť modelu",
         "detail": "Mac dostane paměť zpět; další diktát potrvá o vteřinu déle."
-      },
-      "exp": {
-        "name": "Experimentální funkce"
       },
       "data": {
         "name": "Složka s daty"

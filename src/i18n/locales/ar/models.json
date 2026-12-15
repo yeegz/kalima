@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "اختيار Kalima لـ{{languages}}",
     "yourLanguages": "لغاتك",
+    "sections": {
+      "recommended": "مُقترح لـ{{languages}}",
+      "pick": "اختيار Kalima",
+      "more": "نماذج أخرى",
+      "showMore_one": "عرض نموذج آخر",
+      "showMore_other": "عرض نماذج أخرى ({{count}})",
+      "showLess": "عرض أقل"
+    },
     "howGraded": "كيف تُحسب الدرجات",
     "compare": "قارن",
     "list": "قائمة",
@@ -15,13 +22,7 @@
       "needsDownload": "يحتاج تنزيلاً · {{size}}"
     },
     "filters": {
-      "all": "الكل",
-      "mac": "على الجهاز",
-      "fast": "الأسرع",
-      "acc": "الأدق",
       "emptyAll": "لا نماذج بعد.",
-      "emptyMac": "لا نماذج على هذا الجهاز بعد.",
-      "emptyFast": "لم يُقس نموذج بهذه السرعة بعد.",
       "emptyAcc": "لا يغطي أي نموذج كل لغاتك بعد."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "غير مُختبَر"
     },
     "detail": {
-      "useLine": "قيد الاستخدام لـ{{languages}}",
       "chosenReady": "مختار لـ{{languages}} · جاهز عند انتهاء التنزيل",
       "chosenDownload": "مختار لـ{{languages}} · نزّله للبدء",
       "pctText": "يُنزّل · {{pct}}% من {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "لم يُقس بهذه اللغة بعد",
       "wrongWords": "{{n}} كلمة خاطئة من 100",
       "wrongCharacters": "{{n}} حرف خاطئ من 100",
-      "useFor": "استخدمه لـ"
+      "use": "استخدام",
+      "chosen": "مُختار",
+      "useForLanguage": "استخدامه لـ{{language}}"
     },
     "routing": {
-      "title": "النماذج المعيّنة",
-      "automatic": "تلقائي",
-      "manual": "يدوي",
-      "choose": "لا شيء بعد",
       "settings": "إعدادات اللغة"
     },
     "facts": {

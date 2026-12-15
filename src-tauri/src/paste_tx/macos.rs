@@ -301,6 +301,7 @@ pub(super) fn run(
     if let Ok(mut st) = state.lock() {
         st.injected_at = Some(Instant::now());
     }
+    let mut chord_error = None;
     match send_chord(enigo, paste_method) {
         Ok(()) => {
             info!("[reliable-paste] paste chord sent ({paste_method:?})");
@@ -312,6 +313,7 @@ pub(super) fn run(
                 st.injection_failed = true;
             }
             error!("[reliable-paste] failed to send paste chord: {e}");
+            chord_error = Some(e);
         }
     }
 
@@ -332,5 +334,8 @@ pub(super) fn run(
     }
     spawn_waiter(pending, app_handle.clone());
 
-    Ok(())
+    match chord_error {
+        Some(e) => Err(format!("{}{e}", super::CHORD_FAILED)),
+        None => Ok(()),
+    }
 }

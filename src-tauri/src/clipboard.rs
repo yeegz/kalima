@@ -910,6 +910,9 @@ fn sends_keys(paste_method: PasteMethod) -> bool {
     }
 }
 
+/// The shortest wait before the fixed-delay paste puts the old clipboard back.
+const MIN_RESTORE_DELAY_MS: u64 = 300;
+
 /// Pastes `text` into the focused app. Call from a worker thread, never the main
 /// thread: it sleeps between steps (input injection hops via `with_enigo`).
 pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
@@ -938,7 +941,10 @@ fn paste_as_configured(
 ) -> Result<(), String> {
     let paste_method = settings.paste_method;
     let paste_delay_ms = settings.paste_delay_ms;
-    let paste_delay_after_ms = settings.paste_delay_after_ms;
+    // The fallback restores the old clipboard on a timer. Apps read a paste
+    // when their event loop gets to it, so anything shorter than this loses
+    // the race in Electron apps and busy browser tabs.
+    let paste_delay_after_ms = settings.paste_delay_after_ms.max(MIN_RESTORE_DELAY_MS);
 
     // Append trailing space if setting is enabled
     let text = if settings.append_trailing_space {
@@ -955,7 +961,10 @@ fn paste_as_configured(
     // Perform the paste operation
     match paste_method {
         PasteMethod::None => {
-            info!("PasteMethod::None selected - skipping paste action");
+            // "Copy only": the words go on the clipboard for the person to
+            // paste, whatever "put my clipboard back" says (it is hidden then).
+            info!("PasteMethod::None selected - copying the text, no paste");
+            write_text_to_clipboard(&app_handle, &text)?;
         }
         PasteMethod::Direct => {
             paste_direct(
@@ -993,6 +1002,7 @@ fn paste_as_configured(
                 });
                 match reliable_result {
                     Ok(()) => return Ok(()),
+                    Err(e) if e.starts_with(crate::paste_tx::CHORD_FAILED) => return Err(e),
                     Err(e) => {
                         log::warn!("Reliable paste unavailable ({e}); falling back to legacy paste")
                     }

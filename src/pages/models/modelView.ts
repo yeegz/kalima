@@ -53,32 +53,35 @@ export const viewOf = (
   };
 };
 
-export type ModelFilter = "all" | "mac" | "fast" | "acc";
+/** How many models besides Kalima's pick the Recommended group suggests. */
+const MORE_SUGGESTIONS = 2;
 
-/** The board's filters: All (covering first, then accuracy), On Mac, Fastest (measured under 0.5 s), Most accurate. */
-export const filterViews = (
+const byFit = (a: ModelView, b: ModelView) =>
+  Number(b.coversAll) - Number(a.coversAll) || a.mean - b.mean;
+
+/**
+ * The list's groups. onMac: what's on this Mac or downloading, the ones in
+ * use first. recommended: Kalima's pick, then the most accurate models that
+ * hear all your languages. more: everything else, best fit first.
+ */
+export const sectionViews = (
   views: ModelView[],
-  filter: ModelFilter,
-): ModelView[] => {
-  switch (filter) {
-    case "mac":
-      return views.filter((v) => v.state === "use" || v.state === "mac");
-    case "fast":
-      return views
-        .filter((v) => v.model.macSeconds != null && v.model.macSeconds <= 0.5)
-        .sort((a, b) => a.model.macSeconds! - b.model.macSeconds!);
-    case "acc":
-      return views
-        .filter((v) => Number.isFinite(v.mean))
-        .sort((a, b) => a.mean - b.mean);
-    case "all":
-      return views
-        .slice()
-        .sort(
-          (a, b) =>
-            Number(b.coversAll) - Number(a.coversAll) || a.mean - b.mean,
-        );
-  }
+  pickId: string | undefined,
+): { onMac: ModelView[]; recommended: ModelView[]; more: ModelView[] } => {
+  const onMac = views
+    .filter((v) => v.state !== "none")
+    .sort(
+      (a, b) =>
+        Number(b.state === "use") - Number(a.state === "use") || byFit(a, b),
+    );
+  const rest = views.filter((v) => v.state === "none").sort(byFit);
+  const pick = rest.find((v) => v.model.id === pickId);
+  const others = rest
+    .filter((v) => v !== pick && v.coversAll && Number.isFinite(v.mean))
+    .slice(0, MORE_SUGGESTIONS);
+  const recommended = pick ? [pick, ...others] : others;
+  const more = rest.filter((v) => !recommended.includes(v));
+  return { onMac, recommended, more };
 };
 
 export type CompareSort = "acc" | "speed" | "size";

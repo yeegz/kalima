@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Kalima’s keuze voor {{languages}}",
     "yourLanguages": "je talen",
+    "sections": {
+      "recommended": "Aanbevolen voor {{languages}}",
+      "pick": "Kalima’s keuze",
+      "more": "Meer modellen",
+      "showMore_one": "Nog {{count}} model tonen",
+      "showMore_other": "Nog {{count}} modellen tonen",
+      "showLess": "Minder tonen"
+    },
     "howGraded": "Hoe de beoordelingen werken",
     "compare": "Vergelijken",
     "list": "Lijst",
@@ -15,13 +22,7 @@
       "needsDownload": "Download nodig · {{size}}"
     },
     "filters": {
-      "all": "Alle",
-      "mac": "Op Mac",
-      "fast": "Snelste",
-      "acc": "Nauwkeurigste",
       "emptyAll": "Nog geen modellen.",
-      "emptyMac": "Nog geen modellen op deze Mac.",
-      "emptyFast": "Nog geen model is zo snel gemeten.",
       "emptyAcc": "Nog geen model dekt al je talen."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Niet getest"
     },
     "detail": {
-      "useLine": "In gebruik voor {{languages}}",
       "chosenReady": "Gekozen voor {{languages}} · klaar als de download af is",
       "chosenDownload": "Gekozen voor {{languages}} · download het om te beginnen",
       "pctText": "Downloaden · {{pct}}% van {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Nog niet gemeten in deze taal",
       "wrongWords": "{{n}} foute woorden op 100",
       "wrongCharacters": "{{n}} foute tekens op 100",
-      "useFor": "Gebruiken voor"
+      "use": "Gebruiken",
+      "chosen": "Gekozen",
+      "useForLanguage": "Gebruiken voor {{language}}"
     },
     "routing": {
-      "title": "Toegewezen modellen",
-      "automatic": "Automatisch",
-      "manual": "Handmatig",
-      "choose": "Nog geen",
       "settings": "Taalinstellingen"
     },
     "facts": {

@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Tempo de pressão",
-        "detail": "Um toque mais curto inicia o modo mãos livres."
+        "detail": "Um toque mais curto é ignorado, para que roçar a tecla não comece um ditado."
       },
       "mic": {
         "name": "Microfone",
         "detail": "O Kalima volta para este quando os AirPods desconectam."
       },
       "lid": {
-        "name": "Com a tampa fechada"
+        "name": "Com a tampa fechada",
+        "detail": "Usado no lugar dele quando a tampa do MacBook está fechada."
       },
       "ready": {
         "name": "Manter o microfone pronto",
@@ -125,11 +126,12 @@
         "detail": "Fala e ajuste rodam aqui. Isso só muda se você escolher um provedor na nuvem em Estilos."
       },
       "keepHistory": {
-        "name": "Guardar histórico"
+        "name": "Guardar histórico",
+        "detail": "Ditados mais antigos são apagados. Os que você salvou ficam sempre."
       },
       "keepRecordings": {
         "name": "Guardar gravações",
-        "detail": "Para poder tentar de novo um ditado que falhou."
+        "detail": "O áudio de cada ditado. Suas palavras ficam no histórico, e um ditado que falhou guarda a gravação para você tentar de novo."
       },
       "stats": {
         "name": "Contar palavras para o Início",
@@ -168,7 +170,8 @@
         "detail": "Uma vez por dia. Pergunta antes de instalar."
       },
       "accel": {
-        "name": "Aceleração"
+        "name": "Aceleração",
+        "detail": "O que executa o modelo de fala. Automático escolhe a opção mais rápida deste computador."
       },
       "vad": {
         "name": "Pular silêncio",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Liberar memória do modelo",
         "detail": "Seu Mac recupera memória; o próximo ditado leva um segundo a mais."
-      },
-      "exp": {
-        "name": "Recursos experimentais"
       },
       "data": {
         "name": "Pasta de dados"

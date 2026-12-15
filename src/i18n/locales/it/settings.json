@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Durata della pressione",
-        "detail": "Un tocco più breve avvia invece il vivavoce."
+        "detail": "Una pressione più breve viene ignorata, così sfiorare il tasto non avvia una dettatura."
       },
       "mic": {
         "name": "Microfono",
         "detail": "Kalima torna a questo quando gli AirPods si disconnettono."
       },
       "lid": {
-        "name": "Quando il coperchio è chiuso"
+        "name": "Quando il coperchio è chiuso",
+        "detail": "Usato al suo posto quando il MacBook è chiuso."
       },
       "ready": {
         "name": "Tieni il microfono pronto",
@@ -125,11 +126,12 @@
         "detail": "Voce e rifinitura girano entrambe qui. Cambia solo se scegli un provider cloud in Stili."
       },
       "keepHistory": {
-        "name": "Conserva la cronologia"
+        "name": "Conserva la cronologia",
+        "detail": "Le dettature più vecchie vengono eliminate. Quelle salvate restano sempre."
       },
       "keepRecordings": {
         "name": "Conserva le registrazioni",
-        "detail": "Così una dettatura fallita può essere ritentata."
+        "detail": "L’audio di ogni dettatura. Le parole restano nella cronologia, e una dettatura non riuscita conserva la registrazione per riprovare."
       },
       "stats": {
         "name": "Conta le parole per Home",
@@ -168,7 +170,8 @@
         "detail": "Una volta al giorno. Chiede prima di installare."
       },
       "accel": {
-        "name": "Accelerazione"
+        "name": "Accelerazione",
+        "detail": "Cosa esegue il modello vocale. Automatico sceglie l’opzione più veloce di questo computer."
       },
       "vad": {
         "name": "Salta il silenzio",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Libera la memoria del modello",
         "detail": "Il Mac riprende memoria; la prossima dettatura impiega un secondo in più."
-      },
-      "exp": {
-        "name": "Funzioni sperimentali"
       },
       "data": {
         "name": "Cartella dei dati"

@@ -270,7 +270,9 @@ fn shared_client(base_url: &str) -> Result<&'static reqwest::Client, String> {
         .pool_idle_timeout(Duration::from_secs(30))
         .tcp_keepalive(Duration::from_secs(15))
         .connect_timeout(Duration::from_secs(10))
-        .timeout(Duration::from_secs(45));
+        // Inside the 60 s limit on the whole tidy-up, with room for a cold
+        // local model to answer. A timed-out request is not retried.
+        .timeout(Duration::from_secs(55));
     if direct {
         builder = builder.no_proxy();
     }

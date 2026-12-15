@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Trascritto senza post-elaborazione",
     "filePostProcessFailed": "La post-elaborazione non è terminata, quindi la trascrizione è stata salvata così com'è.",
     "fileTranscriptionFailedTitle": "Trascrizione del file non riuscita",
-    "transcriptionFailedTitle": "Trascrizione non riuscita"
+    "transcriptionFailedTitle": "Trascrizione non riuscita",
+    "settingNotSaved": "Impossibile modificare l’impostazione",
+    "settingsLoadFailed": "Kalima non è riuscito a caricare le impostazioni",
+    "updateBusy": "Attendi la fine della trascrizione, poi aggiorna"
   },
   "notices": {
     "errorOne": "{{n}} errore",

@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Transcribed Without Post-Processing",
     "filePostProcessFailed": "Post Process didn't finish, so the transcript was saved as is.",
     "fileTranscriptionFailedTitle": "File Transcription Failed",
-    "transcriptionFailedTitle": "Transcription Failed"
+    "transcriptionFailedTitle": "Transcription Failed",
+    "settingNotSaved": "Couldn't change that setting",
+    "settingsLoadFailed": "Kalima couldn't load your settings",
+    "updateBusy": "Wait for the transcription to finish, then update"
   },
   "notices": {
     "errorOne": "{{n}} error",

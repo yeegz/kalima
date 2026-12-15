@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { commands } from "@/bindings";
 import { Trans, useTranslation } from "react-i18next";
 import { useSettings } from "@/hooks/useSettings";
 import { keycapLabel, type OSType } from "@/lib/utils/keyboard";
@@ -19,6 +20,8 @@ import {
 import { useOnboardingStore } from "../onboardingStore";
 import { LinuxGuide } from "../LinuxGuide";
 import "./finish.css";
+
+const APPLE = "apple_intelligence";
 
 /** Languages shown by name before "+N more". */
 const SHOWN = 4;
@@ -52,7 +55,7 @@ export const Finish: React.FC<FinishProps> = ({
   onDone,
 }) => {
   const { t, i18n } = useTranslation();
-  const { languages, atLogin, set } = useOnboardingStore();
+  const { languages, atLogin, tidy, preview, set } = useOnboardingStore();
   const settings = useSettings();
   const shortcut =
     settings.getSetting("bindings")?.transcribe?.current_binding ?? "fn";
@@ -63,6 +66,29 @@ export const Finish: React.FC<FinishProps> = ({
   const setKeepBar = (on: boolean) =>
     settings.updateSetting("overlay_keep_on_screen", on);
   const mac = os === "macos";
+
+  // "Tidy up my words", asked here instead of on a page of its own. Turning
+  // it on uses the Mac's own model when it has one: nothing to set up.
+  const [appleReady, setAppleReady] = useState(false);
+  useEffect(() => {
+    commands
+      .checkAppleIntelligenceAvailable()
+      .then(setAppleReady)
+      .catch(() => setAppleReady(false));
+  }, []);
+  const tidyOn = tidy ?? settings.getSetting("post_process_enabled") ?? false;
+  const setTidy = (on: boolean) => {
+    set({ tidy: on });
+    if (preview) return;
+    settings.updateSetting("post_process_enabled", on);
+    const offered = (settings.getSetting("post_process_providers") ?? []).some(
+      (p) => p.id === APPLE,
+    );
+    const onApple = settings.getSetting("post_process_provider_id") === APPLE;
+    if (on && appleReady && offered && !onApple) {
+      settings.setPostProcessProvider(APPLE).catch(console.error);
+    }
+  };
 
   const shown = languages.slice(0, SHOWN);
   const extra = languages.length - shown.length;
@@ -239,6 +265,34 @@ export const Finish: React.FC<FinishProps> = ({
                 </span>
               </div>
             ) : null}
+            <div
+              className="sum-row sum-switch"
+              role="switch"
+              tabIndex={0}
+              aria-checked={tidyOn}
+              onClick={() => setTidy(!tidyOn)}
+              onKeyDown={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  setTidy(!tidyOn);
+                }
+              }}
+            >
+              <span className="sum-ic">
+                <Glyph d={G.pencil} size={15} />
+              </span>
+              <span className="sum-k">
+                {t("styles.tidy")}
+                <span className="sum-sub">
+                  {tidyOn
+                    ? t("onboarding.tidy.yesDetail")
+                    : t("onboarding.tidy.noDetail")}
+                </span>
+              </span>
+              <span className="sw" aria-hidden="true">
+                <span />
+              </span>
+            </div>
             <div
               className="sum-row sum-switch"
               role="switch"

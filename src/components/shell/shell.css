@@ -77,7 +77,8 @@
   transition:
     background-color 120ms ease-out,
     color 120ms,
-    transform 90ms var(--ease-out);
+    transform 90ms var(--ease-out),
+    scale 90ms var(--ease-out);
 }
 .kalima-app .navbtn:hover {
   background: var(--select);
@@ -89,7 +90,7 @@
   font-weight: 600;
 }
 .kalima-app .navbtn:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 .kalima-app .navbtn.small {
   height: 30px;
@@ -295,14 +296,15 @@
   color: var(--ink2);
   transition:
     background-color 120ms,
-    transform 90ms var(--ease-out);
+    transform 90ms var(--ease-out),
+    scale 90ms var(--ease-out);
 }
 .kalima-app .dl-card-btn:hover {
   background: var(--select);
   color: var(--ink);
 }
 .kalima-app .dl-card-btn:active {
-  transform: scale(0.94);
+  scale: 0.94;
 }
 .kalima-app .dl-card-btn .ai {
   width: 13px;
@@ -408,7 +410,7 @@
   }
   .kalima-app .navbtn:active,
   .kalima-app .dl-card-btn:active {
-    transform: none;
+    scale: none;
   }
 }
 @keyframes kalima-fade {

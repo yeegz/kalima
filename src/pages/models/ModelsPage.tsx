@@ -11,27 +11,18 @@ import { MacSpeedBars } from "./MacSpeedBars";
 import { ModelDetail } from "./ModelDetail";
 import {
   compareViews,
-  filterViews,
+  sectionViews,
   viewOf,
   type CompareSort,
-  type ModelFilter,
   type ModelView,
 } from "./modelView";
 import "./models.css";
 
-/** The filter chips' glyphs, from the board (app_script.js filterIcons). */
-const FILTER_GLYPHS: Record<ModelFilter, string> = {
-  all: "M3 4h10M3 8h10m-10 4h10",
-  mac: "M3 3.5h10v7H3zM2 12.5h12",
-  fast: "M8.8 2.2 4.5 8.6h3.1l-.5 5.2 4.4-6.4H8.4z",
-  acc: "M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM5.3 8l1.8 1.8 3.2-3.4",
-};
-const FILTERS: ModelFilter[] = ["all", "mac", "fast", "acc"];
-
 /**
- * Models (main-window board, isModels): Kalima's pick for your languages,
- * the list with a detail panel, or every model that covers your languages
- * side by side. `focus` is a model id to open.
+ * Models: the list in three short groups (on this Mac, recommended for your
+ * languages, then everything else behind "Show more") with a detail panel,
+ * or every model that covers your languages side by side. `focus` is a model
+ * id to open.
  */
 export const ModelsPage: React.FC<{
   focus?: string;
@@ -47,7 +38,7 @@ export const ModelsPage: React.FC<{
   const [grading, setGrading] = useState(false);
   const gradingTrigger = useRef<HTMLButtonElement>(null);
   const gradingClose = useRef<HTMLButtonElement>(null);
-  const [filter, setFilter] = useState<ModelFilter>("all");
+  const [showMore, setShowMore] = useState(false);
   const [sortBy, setSortBy] = useState<CompareSort>("acc");
   const [selected, setSelected] = useState<string | undefined>(focus);
   useEffect(() => {
@@ -74,15 +65,22 @@ export const ModelsPage: React.FC<{
     return id && byId.has(id) ? id : undefined;
   }, [routing.models, languages, byId]);
   const pick = pickId ? byId.get(pickId) : undefined;
-  const shown = filterViews(
-    views.filter((v) => v.model.id !== pickId),
-    filter,
-  );
+  const sections = useMemo(() => sectionViews(views, pickId), [views, pickId]);
+  // A model opened from elsewhere (the download card, a notice) is never
+  // hidden behind "Show more".
+  useEffect(() => {
+    if (focus && sections.more.some((v) => v.model.id === focus))
+      setShowMore(true);
+  }, [focus, sections.more]);
+  const moreOpen = showMore;
   const current =
-    (selected && byId.get(selected)) || pick || shown[0] || views[0];
+    (selected && byId.get(selected)) ||
+    sections.onMac.find((v) => v.state === "use") ||
+    pick ||
+    views[0];
 
   const names = (codes: string[]) => languageList(codes, ui);
-  const pickTitle = t("models.pickFor", {
+  const recommendedTitle = t("models.sections.recommended", {
     languages:
       languages.length && languages.length <= 2
         ? names(languages)
@@ -128,7 +126,12 @@ export const ModelsPage: React.FC<{
           }}
         >
           <span className="model-row-text">
-            <span className="mname">{v.model.name}</span>
+            <span className="mname">
+              {v.model.name}
+              {v.model.id === pickId && (
+                <span className="model-tag">{t("models.sections.pick")}</span>
+              )}
+            </span>
             <span className="msub">{stateText(v)}</span>
           </span>
           <span className="model-row-grades">{grades(v)}</span>
@@ -160,14 +163,13 @@ export const ModelsPage: React.FC<{
     if (grading) gradingClose.current?.focus();
   }, [grading]);
 
-  const emptyLine =
-    filter === "mac"
-      ? t("models.filters.emptyMac")
-      : filter === "fast"
-        ? t("models.filters.emptyFast")
-        : filter === "acc"
-          ? t("models.filters.emptyAcc")
-          : t("models.filters.emptyAll");
+  const group = (title: string, list: ModelView[]) =>
+    list.length > 0 && (
+      <section className="models-group" aria-label={title}>
+        <span className="lbl models-group-title">{title}</span>
+        <div className="card models-list">{list.map(row)}</div>
+      </section>
+    );
 
   return (
     <div className="page models-page" data-step="models">
@@ -217,37 +219,35 @@ export const ModelsPage: React.FC<{
       {!compare && (
         <div className="model-layout">
           <div className="scroll models-column">
-            {pick && (
-              <>
-                <span className="lbl" style={{ padding: "0 4px" }}>
-                  {pickTitle}
-                </span>
-                <div className="card" style={{ padding: 4 }}>
-                  {row(pick)}
-                </div>
-              </>
-            )}
-            <div className="model-filters" role="group">
-              {FILTERS.map((f) => (
+            {group(t("models.facts.onMac"), sections.onMac)}
+            {group(recommendedTitle, sections.recommended)}
+            {sections.more.length > 0 && (
+              <section
+                className="models-group"
+                aria-label={t("models.sections.more")}
+              >
                 <button
-                  key={f}
-                  className="pchip"
-                  aria-pressed={filter === f}
-                  onClick={() => setFilter(f)}
+                  className="act quiet models-more"
+                  aria-expanded={moreOpen}
+                  onClick={() => setShowMore(!moreOpen)}
                 >
-                  <svg className="ai" viewBox="0 0 16 16" aria-hidden="true">
-                    <path d={FILTER_GLYPHS[f]} />
-                  </svg>
-                  {t(`models.filters.${f}`)}
+                  <ActionGlyph name={moreOpen ? "up" : "down"} />
+                  {moreOpen
+                    ? t("models.sections.showLess")
+                    : t("models.sections.showMore", {
+                        count: sections.more.length,
+                      })}
                 </button>
-              ))}
-            </div>
-            <div className="card models-list">
-              {shown.map(row)}
-              {!shown.length && !loading && (
-                <p className="models-empty">{emptyLine}</p>
-              )}
-            </div>
+                {moreOpen && (
+                  <div className="card models-list">
+                    {sections.more.map(row)}
+                  </div>
+                )}
+              </section>
+            )}
+            {!views.length && !loading && (
+              <p className="models-empty">{t("models.filters.emptyAll")}</p>
+            )}
           </div>
           {current ? (
             <ModelDetail

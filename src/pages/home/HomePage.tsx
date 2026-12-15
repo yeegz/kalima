@@ -159,6 +159,22 @@ export const HomePage: React.FC<{
     [spoken, entries],
   );
   const apps = useMemo(() => appChoices(entries), [entries]);
+  // A filter whose app or language has left the list (its last dictation was
+  // deleted) would hide everything behind a chip that no longer names it.
+  useEffect(() => {
+    if (loading) return;
+    setFilters((cur) => {
+      const appGone = cur.app !== "all" && !apps.some((a) => a.id === cur.app);
+      const languageGone =
+        cur.language !== "all" && !languages.includes(cur.language);
+      if (!appGone && !languageGone) return cur;
+      return {
+        ...cur,
+        app: appGone ? "all" : cur.app,
+        language: languageGone ? "all" : cur.language,
+      };
+    });
+  }, [apps, languages, loading]);
   const groups = useMemo(
     () => groupByDay(entries.filter((e) => matches(e, filters, spoken))),
     [entries, filters, spoken],

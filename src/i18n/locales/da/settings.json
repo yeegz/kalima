@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Holdetid",
-        "detail": "Et kortere tryk starter håndfri i stedet."
+        "detail": "Et kortere tryk ignoreres, så et strejf af tasten ikke starter en diktering."
       },
       "mic": {
         "name": "Mikrofon",
         "detail": "Kalima vender tilbage til denne, når AirPods afbrydes."
       },
       "lid": {
-        "name": "Når låget er lukket"
+        "name": "Når låget er lukket",
+        "detail": "Bruges i stedet, mens MacBookens låg er lukket."
       },
       "ready": {
         "name": "Hold mikrofonen klar",
@@ -125,11 +126,12 @@
         "detail": "Tale og rettelser kører begge her. Det ændres kun, hvis du vælger en cloududbyder under Stilarter."
       },
       "keepHistory": {
-        "name": "Gem historik"
+        "name": "Gem historik",
+        "detail": "Ældre dikteringer slettes. Dem, du har gemt, beholdes altid."
       },
       "keepRecordings": {
         "name": "Gem optagelser",
-        "detail": "Så et mislykket diktat kan prøves igen."
+        "detail": "Lyden fra hver diktering. Dine ord bliver i historikken, og en diktering, der mislykkedes, beholder sin optagelse, så du kan prøve igen."
       },
       "stats": {
         "name": "Tæl ord til Hjem",
@@ -168,7 +170,8 @@
         "detail": "Én gang om dagen. Spørger før installation."
       },
       "accel": {
-        "name": "Acceleration"
+        "name": "Acceleration",
+        "detail": "Det, der kører talemodellen. Automatisk vælger den hurtigste mulighed på denne computer."
       },
       "vad": {
         "name": "Spring stilhed over",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Frigør modelhukommelse",
         "detail": "Din Mac får hukommelse tilbage; næste diktat tager et sekund længere."
-      },
-      "exp": {
-        "name": "Eksperimentelle funktioner"
       },
       "data": {
         "name": "Datamappe"

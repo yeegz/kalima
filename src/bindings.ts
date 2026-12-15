@@ -1494,9 +1494,9 @@ kalima_prompts_version?: number; mute_while_recording?: boolean; append_trailing
  */
 airpods_mode?: boolean; keyboard_implementation?: KeyboardImplementation; show_tray_icon?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
 /**
- * Debug-gated ("beta") receipt-sequenced paste: restore the clipboard only
- * after the target app actually reads the transcript, instead of after a
- * fixed delay. See `paste_tx`. macOS and Windows only.
+ * Receipt-sequenced paste: restore the clipboard only after the target
+ * app actually reads the transcript, instead of after a fixed delay. See
+ * `paste_tx`. macOS and Windows only; elsewhere the fixed delay is used.
  */
 reliable_paste?: boolean; typing_tool?: TypingTool; external_script_path?: string | null; filler_word_removal_enabled?: boolean; custom_filler_words?: string[] | null; 
 /**
@@ -1587,7 +1587,11 @@ dictionary_snippets?: DictionarySnippet[];
 /**
  * `custom_words` became dictionary words, once.
  */
-kalima_dictionary_migrated?: boolean }
+kalima_dictionary_migrated?: boolean; 
+/**
+ * Reliable paste was turned on, once (it was a debug-only beta).
+ */
+kalima_reliable_paste_on?: boolean }
 /**
  * An app with its own style ("For each app").
  */

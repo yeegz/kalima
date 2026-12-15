@@ -201,6 +201,18 @@ impl KalimaStyle {
         matches!(self, KalimaStyle::EmailFormal | KalimaStyle::EmailFriendly)
     }
 
+    /// Polished styles (formal, work-formal, every email) write one language
+    /// throughout: a part said in another language is translated into the
+    /// one most of the dictation is in. Casual and AI styles keep a mix as
+    /// spoken.
+    pub fn unifies_language(self) -> bool {
+        use KalimaStyle::*;
+        matches!(
+            self,
+            PersonalFormal | WorkFormal | EmailFormal | EmailFriendly | EmailShort
+        )
+    }
+
     /// The tidy-up prompt (`${output}` is the transcript), or `None` for "Just my words".
     pub fn prompt(self) -> Option<String> {
         let (place, how) = self.brief()?;
@@ -209,11 +221,16 @@ impl KalimaStyle {
         } else {
             "Keep every fact, name, number, sign-off, and greeting exactly as spoken (never swap one greeting for another). Add nothing they did not say: no new greetings, sign-offs, names, subject lines or emoji."
         };
+        let language = if self.unifies_language() {
+            UNIFY_RULE
+        } else {
+            "Write in the language of the dictation. If it mixes languages, keep each part in the language it was spoken in. Never translate."
+        };
         Some(format!(
             "You are an expert editor. Someone dictated the text below by voice, and it goes into {place}. Rewrite it in this style:\n\
              {how}\n\n\
              Rules:\n\
-             - Write in the language of the dictation. If it mixes languages, keep each part in the language it was spoken in. Never translate.\n\
+             - {language}\n\
              - {keep}\n\
              - Remove filler words, stutters, repeats and false starts. When the speaker corrects themselves, keep only the correction. Fix a speech-recognition slip only when you are sure.\n\
              - Turn spoken punctuation, such as \"comma\" or \"new line\", into the mark itself only when it is clearly meant that way.\n\
@@ -729,6 +746,11 @@ pub fn style_for_pick(
 /// on. A pick that matches what the app gets anyway leaves no entry behind.
 /// Returns whether anything changed.
 pub fn remember_pick(settings: &mut AppSettings, take: &Take, pick: Option<&str>) -> bool {
+    // While tidy-up is off, remembered styles wait: a one-off pick then must
+    // not overwrite or erase the app's style for when it is back on.
+    if !settings.post_process_enabled {
+        return false;
+    }
     let Some(app) = take.app.as_ref() else {
         return false;
     };
@@ -926,10 +948,18 @@ pub fn email_subject_prompt() -> String {
         .to_string()
 }
 
+/// The language rule of the polished styles. `with_language_hint` looks for
+/// it to tell those prompts apart, so keep it word for word.
+const UNIFY_RULE: &str = "Write all of it in the dictation's main language, the one most of it is spoken in. If some parts were said in another language, translate them into the main language so it reads as one text. Keep names, brands, product names, code and technical terms as said.";
+
 /// The language a dictation is written in, named for the prompt, when its
 /// letters are mostly of one non-Latin script. Small on-device models drift
 /// into English on Arabic, Hebrew or Russian unless told plainly.
 pub fn language_hint(text: &str) -> Option<String> {
+    language_hint_for(text, false)
+}
+
+fn language_hint_for(text: &str, unify: bool) -> Option<String> {
     let (mut latin, mut counts) = (0usize, [0usize; 11]);
     for c in text.chars().filter(|c| c.is_alphabetic()) {
         let i = match c as u32 {
@@ -1001,6 +1031,16 @@ pub fn language_hint(text: &str) -> Option<String> {
             said.push(w);
         }
     }
+    if unify {
+        let translate = if latin > 0 {
+            format!(" Translate the parts said in English or another language into {name}, keeping names, brands and technical terms as said.")
+        } else {
+            String::new()
+        };
+        return Some(format!(
+            "Language: the dictation is mostly in {name}. Write all of your answer in {name}.{translate} Do not translate it into English."
+        ));
+    }
     let mixed = match said.len() {
         0 if latin > 0 => {
             ", keeping any words they said in English or another language as they are".to_string()
@@ -1018,7 +1058,7 @@ pub fn language_hint(text: &str) -> Option<String> {
 
 /// The prompt with its language line, put before "Return only".
 pub fn with_language_hint(prompt: &str, transcription: &str) -> String {
-    match language_hint(transcription) {
+    match language_hint_for(transcription, prompt.contains(UNIFY_RULE)) {
         Some(hint) => crate::screen_context::with_context(prompt, Some(&hint)),
         None => prompt.to_string(),
     }
@@ -1708,10 +1748,10 @@ fn decide_style(settings: &AppSettings, take: Option<&Take>, forced: bool) -> Ti
     }
 
     if !settings.post_process_enabled && !forced {
-        // A style picked for this app by name still applies.
-        return own_style(&settings.app_styles, take.and_then(|t| t.app.as_ref()))
-            .map(Tidy::style)
-            .unwrap_or(Tidy::No);
+        // "Tidy up my words" off means the words as said, everywhere. Styles
+        // remembered for an app wait until it's on again; only a pick made
+        // for this one take (above) or the tidy-up shortcut tidies.
+        return Tidy::No;
     }
 
     let app = take.and_then(|t| t.app.as_ref());
@@ -1878,7 +1918,7 @@ mod tests {
     }
 
     #[test]
-    fn just_my_words_has_no_prompt_and_the_rest_keep_the_language() {
+    fn just_my_words_has_no_prompt_and_the_rest_set_the_language() {
         for category in StyleCategory::ALL {
             for style in category.styles() {
                 match style.prompt() {
@@ -1886,7 +1926,11 @@ mod tests {
                     Some(prompt) => {
                         assert!(!style.is_just_my_words());
                         assert!(prompt.contains("${output}"));
-                        assert!(prompt.contains("Never translate"));
+                        if style.unifies_language() {
+                            assert!(prompt.contains(UNIFY_RULE));
+                        } else {
+                            assert!(prompt.contains("Never translate"));
+                        }
                         if style.lays_out_email() {
                             assert!(prompt.contains("Add no facts"));
                             assert!(!prompt.contains("ubject line"));
@@ -2228,26 +2272,27 @@ mod tests {
     }
 
     #[test]
-    fn a_remembered_pick_applies_even_with_tidy_off() {
+    fn tidy_off_ignores_remembered_picks_until_it_is_on() {
         let mut settings = get_default_settings();
-        settings.post_process_enabled = false;
+        settings.post_process_enabled = true;
         let slack = take_in("com.tinyspeck.slackmacgap", "Slack");
-        assert_eq!(decide(&settings, Some(&slack), false), Tidy::No);
         assert!(remember_pick(
             &mut settings,
             &slack,
             Some("kalima_style_email")
         ));
+        // Off means the words as said, even in an app with its own style.
+        settings.post_process_enabled = false;
+        assert_eq!(decide(&settings, Some(&slack), false), Tidy::No);
+        // A one-off pick while off leaves the remembered style alone.
+        assert!(!remember_pick(&mut settings, &slack, None));
+        assert_eq!(settings.app_styles.len(), 1);
+        // Back on, the remembered pick applies again.
+        settings.post_process_enabled = true;
         assert_eq!(
             tidy_id(&decide(&settings, Some(&slack), false)),
             Some("kalima_email_formal")
         );
-        // Other apps still paste the words as said.
-        let notes = take_in("com.apple.Notes", "Notes");
-        assert_eq!(decide(&settings, Some(&notes), false), Tidy::No);
-        // "Just my words" is what it gets anyway: the entry goes.
-        assert!(remember_pick(&mut settings, &slack, None));
-        assert!(settings.app_styles.is_empty());
     }
 
     fn formal() -> Option<EmailFrame> {
@@ -2448,5 +2493,19 @@ mod tests {
         assert_eq!(take_category(Some(&take)), StyleCategory::Email);
         assert!(email_frame("kalima_style_email").is_some());
         assert!(email_frame("kalima_email_short").is_none());
+    }
+
+    #[test]
+    fn polished_styles_write_one_language_and_casual_ones_keep_the_mix() {
+        let formal = KalimaStyle::EmailFormal.prompt().unwrap();
+        assert!(formal.contains(UNIFY_RULE));
+        let casual = KalimaStyle::PersonalCasual.prompt().unwrap();
+        assert!(!casual.contains(UNIFY_RULE));
+        assert!(casual.contains("Never translate"));
+        let mixed = "ممكن نأجل الاجتماع لبكرة because I have a deadline";
+        let hinted = with_language_hint(&formal, mixed);
+        assert!(hinted.contains("Translate the parts said in English"));
+        let kept = with_language_hint(&casual, mixed);
+        assert!(kept.contains("keeping the words they said in English"));
     }
 }

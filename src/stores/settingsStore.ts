@@ -19,6 +19,9 @@ import { commands } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
 import i18n, { getSupportedLanguage } from "@/i18n";
 
+/** Set by the first initialize(); the store's listeners live for the app. */
+let initializing = false;
+
 interface SettingsStore {
   settings: Settings | null;
   defaultSettings: Settings | null;
@@ -300,6 +303,10 @@ export const useSettingsStore = create<SettingsStore>()(
           set({ settings: normalizedSettings, isLoading: false });
         } else {
           console.error("Failed to load settings:", result.error);
+          notify({
+            title: i18n.t("errors.settingsLoadFailed"),
+            detail: String(result.error),
+          });
           set({ isLoading: false });
         }
       } catch (error) {
@@ -386,7 +393,23 @@ export const useSettingsStore = create<SettingsStore>()(
 
         const updater = settingUpdaters[key];
         if (updater) {
-          await updater(value);
+          // Most commands report a refusal as `{ status: "error" }` rather
+          // than throwing: treat it as one, so the control goes back to what
+          // the app actually uses and the person is told why.
+          const result: unknown = await updater(value);
+          if (
+            result &&
+            typeof result === "object" &&
+            "status" in result &&
+            result.status === "error"
+          ) {
+            const reason = String((result as { error?: unknown }).error ?? "");
+            notify({
+              title: i18n.t("errors.settingNotSaved"),
+              detail: reason || undefined,
+            });
+            throw new Error(reason);
+          }
         } else if (key !== "bindings" && key !== "selected_model") {
           console.warn(`No handler for setting: ${String(key)}`);
         }
@@ -405,9 +428,12 @@ export const useSettingsStore = create<SettingsStore>()(
         }
       } catch (error) {
         console.error(`Failed to update setting ${String(key)}:`, error);
-        if (settings) {
-          set({ settings: { ...settings, [key]: originalValue } });
-        }
+        // Put back only this setting: others may have changed meanwhile.
+        set((state) =>
+          state.settings
+            ? { settings: { ...state.settings, [key]: originalValue } }
+            : {},
+        );
       } finally {
         setUpdating(updateKey, false);
       }
@@ -731,6 +757,9 @@ export const useSettingsStore = create<SettingsStore>()(
 
     // Initialize everything
     initialize: async () => {
+      // Every useSettings caller may ask while loading: listen only once.
+      if (initializing) return;
+      initializing = true;
       const {
         refreshSettings,
         checkCustomSounds,

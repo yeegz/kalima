@@ -41,6 +41,11 @@ pub async fn get_audio_file_path(
     file_name: String,
 ) -> Result<String, String> {
     let path = history_manager.get_audio_file_path(&file_name);
+    // "Keep recordings" may have deleted it: say so instead of handing the
+    // player a path that won't load.
+    if !path.exists() {
+        return Err("The recording is no longer on this Mac".to_string());
+    }
     path.to_str()
         .ok_or_else(|| "Invalid file path".to_string())
         .map(|s| s.to_string())
@@ -123,9 +128,11 @@ pub async fn update_recording_retention_period(
     let retention_period = match period.as_str() {
         "never" => RecordingRetentionPeriod::Never,
         "preserve_limit" => RecordingRetentionPeriod::PreserveLimit,
-        "days3" => RecordingRetentionPeriod::Days3,
-        "weeks2" => RecordingRetentionPeriod::Weeks2,
-        "months3" => RecordingRetentionPeriod::Months3,
+        // The settings store sends serde's names (`days_3`); older callers
+        // sent `days3`.
+        "days_3" | "days3" => RecordingRetentionPeriod::Days3,
+        "weeks_2" | "weeks2" => RecordingRetentionPeriod::Weeks2,
+        "months_3" | "months3" => RecordingRetentionPeriod::Months3,
         _ => return Err(format!("Invalid retention period: {}", period)),
     };
 

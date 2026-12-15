@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Haltedauer",
-        "detail": "Ein kürzerer Tipp startet stattdessen den freihändigen Modus."
+        "detail": "Ein kürzerer Druck wird ignoriert, damit ein versehentliches Antippen kein Diktat startet."
       },
       "mic": {
         "name": "Mikrofon",
         "detail": "Kalima kehrt zu diesem zurück, wenn AirPods getrennt werden."
       },
       "lid": {
-        "name": "Bei geschlossenem Deckel"
+        "name": "Bei geschlossenem Deckel",
+        "detail": "Wird stattdessen verwendet, solange das MacBook zugeklappt ist."
       },
       "ready": {
         "name": "Mikrofon bereithalten",
@@ -125,11 +126,12 @@
         "detail": "Sprache und Bereinigung laufen beide hier. Das ändert sich nur, wenn du unter Stile einen Cloud-Anbieter wählst."
       },
       "keepHistory": {
-        "name": "Verlauf behalten"
+        "name": "Verlauf behalten",
+        "detail": "Ältere Diktate werden gelöscht. Gespeicherte bleiben immer erhalten."
       },
       "keepRecordings": {
         "name": "Aufnahmen behalten",
-        "detail": "Damit ein fehlgeschlagenes Diktat erneut versucht werden kann."
+        "detail": "Der Ton jedes Diktats. Deine Worte bleiben im Verlauf, und ein fehlgeschlagenes Diktat behält seine Aufnahme, damit du es erneut versuchen kannst."
       },
       "stats": {
         "name": "Wörter für Start zählen",
@@ -168,7 +170,8 @@
         "detail": "Einmal am Tag. Fragt vor der Installation."
       },
       "accel": {
-        "name": "Beschleunigung"
+        "name": "Beschleunigung",
+        "detail": "Womit das Sprachmodell läuft. Automatisch wählt die schnellste Option dieses Computers."
       },
       "vad": {
         "name": "Stille überspringen",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Modellspeicher freigeben",
         "detail": "Dein Mac bekommt Speicher zurück; das nächste Diktat dauert eine Sekunde länger."
-      },
-      "exp": {
-        "name": "Experimentelle Funktionen"
       },
       "data": {
         "name": "Datenordner"

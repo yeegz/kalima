@@ -12,7 +12,7 @@ use crate::language_detection::speech::speech_head;
 use crate::language_detection::{
     IdentifyError, LanguageDecision, LanguageDetector, LanguageSource, Plan,
 };
-use crate::managers::audio::{create_smoothed_detector, AudioRecordingManager};
+use crate::managers::audio::{create_detector, create_smoothed_detector, AudioRecordingManager};
 use crate::managers::model::ModelManager;
 use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::overlay;
@@ -278,6 +278,10 @@ pub struct TranscriptionManager {
     /// Handy's spoken-language detector, loaded in this process on first
     /// use and unloaded with the model.
     language_detector: Arc<LanguageDetector>,
+    /// The language the detector last picked with confidence. A take too
+    /// short to detect is most likely in the language spoken just before,
+    /// not in the first preferred language.
+    last_detected_language: Arc<Mutex<Option<String>>>,
 }
 
 impl TranscriptionManager {
@@ -299,6 +303,7 @@ impl TranscriptionManager {
             active_stream_worker: Arc::new(AtomicU64::new(0)),
             job_active: Arc::new(AtomicBool::new(false)),
             language_detector: Arc::new(LanguageDetector::default()),
+            last_detected_language: Arc::new(Mutex::new(None)),
         };
 
         // Start the idle watcher
@@ -826,14 +831,12 @@ impl TranscriptionManager {
             .filter(|_| plan.detects())
             .map(|_| self.detection_speech(&settings, audio));
         let decision = plan.decide(speech.as_deref(), |speech, allowed| {
-            self.language_detector
-                .identify(
-                    detector.as_deref().ok_or(IdentifyError::Missing)?,
-                    speech,
-                    allowed,
-                )
+            let path = detector.as_deref().ok_or(IdentifyError::Missing)?;
+            let recent = self.recent_label(&plan);
+            self.identify_surely(path, &settings, audio, speech, allowed, recent.as_deref())
                 .map_err(IdentifyError::Failed)
         });
+        let decision = self.recall_language(&plan, decision);
         let model = routing.model_after_detection_with_support(
             decision.language.as_deref(),
             &downloaded,
@@ -1167,7 +1170,7 @@ impl TranscriptionManager {
         }
 
         let outcome = match live {
-            Some(outcome) => outcome,
+            Some(outcome) => self.split_if_mixed(outcome, &audio)?,
             None => self.decode_batch(audio, routed)?,
         };
         let settings = get_settings(&self.app_handle);
@@ -1207,6 +1210,42 @@ impl TranscriptionManager {
             text: final_result,
             language: Some(language),
         })
+    }
+
+    /// A take decoded live, chunk by chunk, ran in one language. When it
+    /// switched language between phrases, decode it again, each run in its
+    /// own language, so the English half isn't written in Arabic.
+    fn split_if_mixed(&self, outcome: RunOutcome, audio: &[f32]) -> Result<RunOutcome> {
+        let Some(info) = self.engine.loaded() else {
+            return Ok(outcome);
+        };
+        let mark = self.engine.cancel_mark();
+        let settings = get_settings(&self.app_handle);
+        let active_model = self
+            .get_current_model()
+            .unwrap_or_else(|| settings.selected_model.clone());
+        let Some(runs) =
+            self.language_runs(mark, &settings, &info, &active_model, &outcome.setup, audio)
+        else {
+            return Ok(outcome);
+        };
+        let (transcripts, setup) = self
+            .decode_runs(mark, &info, &settings, &active_model, runs, audio)
+            .map_err(engine_error)?;
+        let (text, model_detected_language) = join_chunks(transcripts);
+        Ok(RunOutcome {
+            setup,
+            text,
+            model_detected_language,
+        })
+    }
+
+    /// Blocks until no model load is under way.
+    pub fn wait_for_load(&self) {
+        let mut is_loading = self.is_loading.lock().unwrap();
+        while *is_loading {
+            is_loading = self.loading_condvar.wait(is_loading).unwrap();
+        }
     }
 
     /// Decode a whole clip with the loaded model, loading it first if a load
@@ -1328,10 +1367,11 @@ impl TranscriptionManager {
                 .model_manager
                 .language_detector_path()
                 .ok_or(IdentifyError::Missing)?;
-            self.language_detector
-                .identify(&path, speech, allowed)
+            let recent = self.recent_label(plan);
+            self.identify_surely(&path, settings, audio, speech, allowed, recent.as_deref())
                 .map_err(IdentifyError::Failed)
         });
+        let language = self.recall_language(plan, language);
         info!(
             "Transcription language: {} ({:?})",
             language.intent(),
@@ -1340,6 +1380,252 @@ impl TranscriptionManager {
         let current = self.get_current_model();
         let active_model = current.as_deref().unwrap_or(&settings.selected_model);
         run_setup(info, settings, active_model, language)
+    }
+
+    /// Runs the detector on `speech` (the first window of the take). When it
+    /// can't tell the languages apart (the top two too close) and the take
+    /// has more speech, it listens again to up to three times as much: a
+    /// longer stretch is far more reliable than a coin flip on a few words.
+    fn identify_surely(
+        &self,
+        path: &std::path::Path,
+        settings: &AppSettings,
+        audio: &[f32],
+        speech: &[f32],
+        allowed: &[String],
+        recent: Option<&str>,
+    ) -> Result<crate::language_detection::Identified> {
+        let first = self.language_detector.identify(path, speech, allowed)?;
+        let window = settings.language_detection_window_samples();
+        if !is_unsure(&first) {
+            return Ok(first);
+        }
+        if speech.len() < window {
+            return Ok(lean_on_recent(first, speech.len(), recent));
+        }
+        let longer = create_smoothed_detector(settings.vad_backend, &self.app_handle)
+            .and_then(|mut vad| speech_head(&mut vad, audio, window * 3))
+            .unwrap_or_default();
+        if longer.len() <= speech.len() {
+            return Ok(first);
+        }
+        info!(
+            "Language detection unsure on {:.1} s; listening to {:.1} s",
+            speech.len() as f32 / 16_000.0,
+            longer.len() as f32 / 16_000.0
+        );
+        match self.language_detector.identify(path, &longer, allowed) {
+            Ok(second) => Ok(lean_on_recent(second, longer.len(), recent)),
+            Err(e) => {
+                warn!("Language detection on more speech failed: {e:#}");
+                Ok(first)
+            }
+        }
+    }
+
+    /// Remembers a confident detection, and swaps a fallback to the first
+    /// preferred language for the language detected last, when that is one
+    /// of the plan's languages.
+    /// The detector's label for the language detected last, if this plan
+    /// can still pick it.
+    fn recent_label(&self, plan: &Plan) -> Option<String> {
+        let Plan::Detect {
+            languages, allowed, ..
+        } = plan
+        else {
+            return None;
+        };
+        let last = self
+            .last_detected_language
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()?;
+        let i = languages.iter().position(|l| *l == last)?;
+        allowed.get(i).cloned()
+    }
+
+    fn recall_language(&self, plan: &Plan, decision: LanguageDecision) -> LanguageDecision {
+        let Plan::Detect {
+            languages,
+            fallback: crate::language_detection::DetectFallback::FirstLanguage,
+            ..
+        } = plan
+        else {
+            return decision;
+        };
+        let mut last = self
+            .last_detected_language
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        match decision.source {
+            LanguageSource::Detected => {
+                *last = decision.language.clone();
+                decision
+            }
+            LanguageSource::Fallback => match last.as_ref().filter(|l| languages.contains(l)) {
+                Some(recent) => {
+                    info!("Language detection couldn't decide; using '{recent}', detected last");
+                    LanguageDecision {
+                        language: Some(recent.clone()),
+                        source: LanguageSource::Fallback,
+                    }
+                }
+                None => decision,
+            },
+            _ => decision,
+        }
+    }
+
+    /// Where a take switches language, on a model that serves both: the
+    /// take's runs of one language, cut in pauses. `None` keeps one language
+    /// for the whole take (one language heard, too little speech to tell, a
+    /// language the person picked, or the model detects it itself).
+    fn language_runs(
+        &self,
+        mark: CancelMark,
+        settings: &AppSettings,
+        info: &LoadedInfo,
+        active_model: &str,
+        setup: &RunSetup,
+        audio: &[f32],
+    ) -> Option<Vec<(std::ops::Range<usize>, String)>> {
+        use crate::language_detection::{runs, UNSURE_RATIO};
+        if !matches!(
+            setup.language.source,
+            LanguageSource::Detected | LanguageSource::Fallback
+        ) || setup.output_was_translated
+        {
+            return None;
+        }
+        let Plan::Detect {
+            languages, allowed, ..
+        } = self.language_plan(settings, active_model, info)
+        else {
+            return None;
+        };
+        let detector = self.model_manager.language_detector_path()?;
+        let mut scorer = create_detector(settings.vad_backend, &self.app_handle)
+            .inspect_err(|e| warn!("Mixed-language check: VAD failed to load: {e:#}"))
+            .ok()?;
+        let segments = chunking::clip_speech_segments(scorer.as_mut(), audio)
+            .inspect_err(|e| warn!("Mixed-language check: VAD failed: {e:#}"))
+            .ok()?;
+        let speech: usize = segments.iter().map(|s| s.len()).sum();
+        if speech < runs::MIN_SPLIT_SPEECH_SAMPLES {
+            return None;
+        }
+        let pieces = runs::pieces(&segments);
+        if pieces.len() < 2 {
+            return None;
+        }
+        let base = setup.language.language.clone();
+        let mut detected: Vec<Option<String>> = Vec::with_capacity(pieces.len());
+        for piece in &pieces {
+            // Esc while checking: stop here, the decode notices the cancel.
+            if self.engine.cancelled_since(mark) {
+                return None;
+            }
+            // The head of a piece is enough to tell its language, and keeps
+            // a long take's check cheap.
+            let end = piece.end.min(piece.start + PIECE_LISTEN_SAMPLES);
+            let identified =
+                match self
+                    .language_detector
+                    .identify(&detector, &audio[piece.start..end], &allowed)
+                {
+                    Ok(identified) => identified,
+                    Err(e) => {
+                        // One failure means the detector is unusable this take.
+                        debug!("Mixed-language check: detection failed: {e:#}");
+                        return None;
+                    }
+                };
+            let mut ranked = identified.candidates.iter();
+            let language = ranked.next().and_then(|(label, p)| {
+                let language = allowed
+                    .iter()
+                    .position(|a| a == label)
+                    .and_then(|i| languages.get(i).cloned())?;
+                // Leaving the take's language needs a clear win: a wrong
+                // switch turns the words into the other language.
+                let ratio = if base.as_ref() == Some(&language) {
+                    UNSURE_RATIO
+                } else {
+                    SWITCH_RATIO
+                };
+                match ranked.next() {
+                    Some((_, second)) if *p < ratio * second => None,
+                    _ => Some(language),
+                }
+            });
+            detected.push(language);
+        }
+        let runs = runs::runs(&pieces, &detected, audio.len(), base.as_deref());
+        if runs.len() < 2 {
+            return None;
+        }
+        info!(
+            "Mixed-language take: {}",
+            runs.iter()
+                .map(|(range, language)| format!(
+                    "{language} {:.1}–{:.1} s",
+                    range.start as f32 / 16_000.0,
+                    range.end as f32 / 16_000.0
+                ))
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+        Some(runs)
+    }
+
+    /// Decodes each run of a mixed-language take in its own language. The
+    /// setup returned is the longest run's.
+    fn decode_runs(
+        &self,
+        mark: CancelMark,
+        info: &LoadedInfo,
+        settings: &AppSettings,
+        active_model: &str,
+        runs: Vec<(std::ops::Range<usize>, String)>,
+        audio: &[f32],
+    ) -> Result<(Vec<Transcript>, RunSetup), EngineError> {
+        let mut transcripts = Vec::new();
+        let mut longest: Option<(usize, RunSetup)> = None;
+        for (range, language) in runs {
+            let setup = run_setup(
+                info,
+                settings,
+                active_model,
+                LanguageDecision {
+                    language: Some(language),
+                    source: LanguageSource::Detected,
+                },
+            );
+            let len = range.len();
+            let pcm = audio[range].to_vec();
+            let (mut decoded, setup) =
+                match batch_decode(ModelTraits::of(info), settings.long_form_chunking) {
+                    BatchDecode::Chunked => ChunkedDecode::decode_clip(
+                        self,
+                        mark,
+                        ChunkSetup::Ready(Box::new(setup)),
+                        pcm,
+                        active_model,
+                        settings.vad_backend,
+                    )?,
+                    BatchDecode::Whole => {
+                        let transcript =
+                            self.run_batch(mark, pcm, &setup.run_options, active_model)?;
+                        (vec![transcript], setup)
+                    }
+                };
+            transcripts.append(&mut decoded);
+            if longest.as_ref().is_none_or(|(most, _)| len > *most) {
+                longest = Some((len, setup));
+            }
+        }
+        let (_, setup) = longest.expect("at least two runs");
+        Ok((transcripts, setup))
     }
 
     /// The first window of speech in `audio`: silence is always cut out by
@@ -1378,7 +1664,11 @@ impl TranscriptionManager {
         .then(|| audio.clone());
         // `mark` covers every chunk, so a cancel between two stops the rest.
         // A failed chunk fails the whole transcription.
-        let (transcripts, setup) =
+        let runs = self.language_runs(mark, &settings, &info, &active_model, &setup, &audio);
+        let (transcripts, setup) = if let Some(runs) = runs {
+            self.decode_runs(mark, &info, &settings, &active_model, runs, &audio)
+                .map_err(engine_error)?
+        } else {
             match batch_decode(ModelTraits::of(&info), settings.long_form_chunking) {
                 BatchDecode::Chunked => ChunkedDecode::decode_clip(
                     self,
@@ -1395,7 +1685,8 @@ impl TranscriptionManager {
                         .map_err(engine_error)?;
                     (vec![transcript], setup)
                 }
-            };
+            }
+        };
         let (text, model_detected_language) = join_chunks(transcripts);
         // Heard in a language they don't speak (Arabic as Persian, Russian as
         // Macedonian, English as Spanish): run once more in the spoken
@@ -2407,9 +2698,84 @@ pub fn get_available_accelerators(tm: &TranscriptionManager) -> AvailableAcceler
     }
 }
 
+/// How much of each piece the mixed-language check listens to.
+const PIECE_LISTEN_SAMPLES: usize = 16_000 * 3;
+/// How many times likelier than the runner-up a piece's language must be to
+/// break away from the take's language.
+const SWITCH_RATIO: f32 = 3.0;
+
+/// The detector's top two are too close to call.
+fn is_unsure(identified: &crate::language_detection::Identified) -> bool {
+    match (identified.candidates.first(), identified.candidates.get(1)) {
+        (Some((_, top)), Some((_, second))) => {
+            *top < crate::language_detection::UNSURE_RATIO * second
+        }
+        _ => false,
+    }
+}
+
+/// Short takes ("ok", "thanks", a name) carry too little sound for the
+/// detector to be sure. When it can't tell its top two apart on under
+/// `SHORT_TAKE_SAMPLES` of speech and the runner-up is the language spoken
+/// last, that one wins: people mostly keep talking in the language they
+/// were just using, so it beats a coin flip. A clear pick is never
+/// overridden, so switching languages still works.
+fn lean_on_recent(
+    mut identified: crate::language_detection::Identified,
+    speech_samples: usize,
+    recent: Option<&str>,
+) -> crate::language_detection::Identified {
+    const SHORT_TAKE_SAMPLES: usize = 16_000 * 2;
+    if speech_samples >= SHORT_TAKE_SAMPLES || !is_unsure(&identified) {
+        return identified;
+    }
+    let runner_up_is_recent = identified
+        .candidates
+        .get(1)
+        .is_some_and(|(label, _)| Some(label.as_str()) == recent);
+    if runner_up_is_recent {
+        info!(
+            "Language detection: too close to call on {:.1} s; keeping '{}', spoken last",
+            speech_samples as f32 / 16_000.0,
+            identified.candidates[1].0
+        );
+        identified.candidates.swap(0, 1);
+    }
+    identified
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn identified(pairs: &[(&str, f32)]) -> crate::language_detection::Identified {
+        crate::language_detection::Identified {
+            candidates: pairs.iter().map(|(l, p)| (l.to_string(), *p)).collect(),
+            allowed_mass: 1.0,
+            elapsed: std::time::Duration::ZERO,
+        }
+    }
+
+    #[test]
+    fn a_short_coin_flip_keeps_the_language_spoken_last() {
+        let close = identified(&[("en", 0.52), ("ar", 0.48)]);
+        let kept = lean_on_recent(close, 16_000, Some("ar"));
+        assert_eq!(kept.candidates[0].0, "ar");
+    }
+
+    #[test]
+    fn a_clear_or_long_pick_is_never_overridden() {
+        let clear = identified(&[("en", 0.9), ("ar", 0.1)]);
+        assert_eq!(
+            lean_on_recent(clear, 16_000, Some("ar")).candidates[0].0,
+            "en"
+        );
+        let long = identified(&[("en", 0.52), ("ar", 0.48)]);
+        assert_eq!(
+            lean_on_recent(long, 16_000 * 4, Some("ar")).candidates[0].0,
+            "en"
+        );
+    }
 
     fn languages(codes: &[&str]) -> Vec<String> {
         codes.iter().map(|code| (*code).to_string()).collect()

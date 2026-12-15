@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Տառադարձվեց առանց հետմշակման",
     "filePostProcessFailed": "Հետմշակումը չավարտվեց, ուստի տառադարձումը պահպանվեց ինչպես կա։",
     "fileTranscriptionFailedTitle": "Ֆայլի տառադարձումը ձախողվեց",
-    "transcriptionFailedTitle": "Տառադարձումը ձախողվեց"
+    "transcriptionFailedTitle": "Տառադարձումը ձախողվեց",
+    "settingNotSaved": "Չհաջողվեց փոխել կարգավորումը",
+    "settingsLoadFailed": "Kalima-ն չկարողացավ բեռնել կարգավորումները",
+    "updateBusy": "Սպասեք, մինչև տառադարձումն ավարտվի, ապա թարմացրեք"
   },
   "notices": {
     "errorOne": "{{n}} սխալ",

@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Tiempo de pulsación",
-        "detail": "Una pulsación más corta inicia el modo manos libres."
+        "detail": "Una pulsación más corta se ignora, así que rozar la tecla no inicia un dictado."
       },
       "mic": {
         "name": "Micrófono",
         "detail": "Kalima vuelve a este cuando se desconectan los AirPods."
       },
       "lid": {
-        "name": "Con la tapa cerrada"
+        "name": "Con la tapa cerrada",
+        "detail": "Se usa en su lugar mientras la tapa del MacBook está cerrada."
       },
       "ready": {
         "name": "Mantener el micrófono listo",
@@ -125,11 +126,12 @@
         "detail": "La voz y el retoque se ejecutan aquí. Solo cambia si eliges un proveedor en la nube en Estilos."
       },
       "keepHistory": {
-        "name": "Guardar historial"
+        "name": "Guardar historial",
+        "detail": "Los dictados más antiguos se borran. Los que guardaste se conservan siempre."
       },
       "keepRecordings": {
         "name": "Guardar grabaciones",
-        "detail": "Para poder reintentar un dictado que falló."
+        "detail": "El audio de cada dictado. Tus palabras quedan en el historial, y un dictado que falló conserva su grabación para que lo intentes de nuevo."
       },
       "stats": {
         "name": "Contar palabras para Inicio",
@@ -168,7 +170,8 @@
         "detail": "Una vez al día. Pregunta antes de instalar."
       },
       "accel": {
-        "name": "Aceleración"
+        "name": "Aceleración",
+        "detail": "Lo que ejecuta el modelo de voz. Automático elige la opción más rápida de este ordenador."
       },
       "vad": {
         "name": "Omitir silencios",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Liberar memoria del modelo",
         "detail": "Tu Mac recupera memoria; el siguiente dictado tarda un segundo más."
-      },
-      "exp": {
-        "name": "Funciones experimentales"
       },
       "data": {
         "name": "Carpeta de datos"

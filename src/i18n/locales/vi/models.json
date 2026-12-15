@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Lựa chọn của Kalima cho {{languages}}",
     "yourLanguages": "các ngôn ngữ của bạn",
+    "sections": {
+      "recommended": "Đề xuất cho {{languages}}",
+      "pick": "Lựa chọn của Kalima",
+      "more": "Mô hình khác",
+      "showMore_one": "Hiện thêm {{count}} mô hình",
+      "showMore_other": "Hiện thêm {{count}} mô hình",
+      "showLess": "Thu gọn"
+    },
     "howGraded": "Cách tính điểm",
     "compare": "So sánh",
     "list": "Danh sách",
@@ -15,13 +22,7 @@
       "needsDownload": "Cần tải xuống · {{size}}"
     },
     "filters": {
-      "all": "Tất cả",
-      "mac": "Trên Mac",
-      "fast": "Nhanh nhất",
-      "acc": "Chính xác nhất",
       "emptyAll": "Chưa có mô hình nào.",
-      "emptyMac": "Chưa có mô hình nào trên máy Mac này.",
-      "emptyFast": "Chưa có mô hình nào được đo nhanh đến mức đó.",
       "emptyAcc": "Chưa có mô hình nào hỗ trợ tất cả ngôn ngữ của bạn."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Chưa kiểm thử"
     },
     "detail": {
-      "useLine": "Đang dùng cho {{languages}}",
       "chosenReady": "Đã chọn cho {{languages}} · sẵn sàng khi tải xong",
       "chosenDownload": "Đã chọn cho {{languages}} · tải xuống để bắt đầu",
       "pctText": "Đang tải · {{pct}}% / {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Chưa đo trên ngôn ngữ này",
       "wrongWords": "{{n}} từ sai trên 100 từ",
       "wrongCharacters": "{{n}} ký tự sai trên 100 ký tự",
-      "useFor": "Dùng cho"
+      "use": "Dùng",
+      "chosen": "Đã chọn",
+      "useForLanguage": "Dùng cho {{language}}"
     },
     "routing": {
-      "title": "Mô hình đã gán",
-      "automatic": "Tự động",
-      "manual": "Thủ công",
-      "choose": "Chưa có",
       "settings": "Cài đặt ngôn ngữ"
     },
     "facts": {

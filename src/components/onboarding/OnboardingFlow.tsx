@@ -14,10 +14,7 @@ import type { ChineseScriptChoice } from "@/lib/utils/languageSuggestions";
 import { isChinese } from "@/lib/utils/languageSuggestions";
 import { Welcome } from "./screens/Welcome";
 import { Permissions } from "./screens/Permissions";
-import { Shortcut } from "./screens/Shortcut";
 import { Practice } from "./screens/Practice";
-import { Tidy } from "./screens/Tidy";
-import { Guide } from "./screens/Guide";
 import { Finish } from "./screens/Finish";
 import { useOsType } from "@/hooks/useOsType";
 import { DownloadStatus } from "./DownloadStatus";
@@ -41,7 +38,7 @@ const SCRIPT_SETTING: Record<ChineseScriptChoice, ChineseScript> = {
   "zh-HK": "traditional_hk",
 };
 
-/** First-run onboarding: Welcome, Permissions, Shortcut, Try it, Tidy up, Styles guide, You're set. */
+/** First-run onboarding: Welcome, Permissions (when needed), Try it, You're set. */
 export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   preview = false,
   previewStep,
@@ -256,16 +253,6 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           onContinue={next}
         />
       );
-    case "shortcut":
-      return (
-        <Shortcut
-          progress={progress}
-          os={osType}
-          download={footerDownload}
-          onBack={back}
-          onContinue={next}
-        />
-      );
     case "try":
       return (
         <Practice
@@ -280,19 +267,6 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             setWelcomeSheet("model");
             go("welcome");
           }}
-          onBack={back}
-          onContinue={next}
-        />
-      );
-    case "tidy":
-      return (
-        <Tidy progress={progress} os={osType} onBack={back} onContinue={next} />
-      );
-    case "guide":
-      return (
-        <Guide
-          progress={progress}
-          os={osType}
           onBack={back}
           onContinue={next}
         />

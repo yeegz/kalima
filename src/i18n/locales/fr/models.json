@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Le choix de Kalima pour {{languages}}",
     "yourLanguages": "vos langues",
+    "sections": {
+      "recommended": "Recommandés pour {{languages}}",
+      "pick": "Le choix de Kalima",
+      "more": "Autres modèles",
+      "showMore_one": "Afficher {{count}} autre modèle",
+      "showMore_other": "Afficher {{count}} autres modèles",
+      "showLess": "Afficher moins"
+    },
     "howGraded": "Comment fonctionnent les notes",
     "compare": "Comparer",
     "list": "Liste",
@@ -15,13 +22,7 @@
       "needsDownload": "À télécharger · {{size}}"
     },
     "filters": {
-      "all": "Tous",
-      "mac": "Sur le Mac",
-      "fast": "Les plus rapides",
-      "acc": "Les plus précis",
       "emptyAll": "Aucun modèle pour l’instant.",
-      "emptyMac": "Aucun modèle sur ce Mac pour l’instant.",
-      "emptyFast": "Aucun modèle n’a encore été mesuré aussi rapide.",
       "emptyAcc": "Aucun modèle ne couvre encore toutes vos langues."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Non testé"
     },
     "detail": {
-      "useLine": "Utilisé pour {{languages}}",
       "chosenReady": "Choisi pour {{languages}} · prêt à la fin du téléchargement",
       "chosenDownload": "Choisi pour {{languages}} · téléchargez-le pour commencer",
       "pctText": "Téléchargement · {{pct}} % de {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Pas encore mesuré dans cette langue",
       "wrongWords": "{{n}} mots faux sur 100",
       "wrongCharacters": "{{n}} caractères faux sur 100",
-      "useFor": "L’utiliser pour"
+      "use": "Utiliser",
+      "chosen": "Choisi",
+      "useForLanguage": "Utiliser pour {{language}}"
     },
     "routing": {
-      "title": "Modèles attribués",
-      "automatic": "Automatique",
-      "manual": "Manuel",
-      "choose": "Aucun pour l’instant",
       "settings": "Réglages de langue"
     },
     "facts": {

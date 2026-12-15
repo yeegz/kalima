@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Temps de pulsació",
-        "detail": "Una pulsació més curta inicia el mode mans lliures."
+        "detail": "Una pulsació més curta s’ignora, així que tocar la tecla sense voler no comença un dictat."
       },
       "mic": {
         "name": "Micròfon",
         "detail": "Kalima torna a aquest quan es desconnecten els AirPods."
       },
       "lid": {
-        "name": "Amb la tapa tancada"
+        "name": "Amb la tapa tancada",
+        "detail": "S’utilitza en el seu lloc mentre la tapa del MacBook és tancada."
       },
       "ready": {
         "name": "Mantén el micròfon a punt",
@@ -125,11 +126,12 @@
         "detail": "La veu i el polit s'executen aquí. Només canvia si tries un proveïdor al núvol a Estils."
       },
       "keepHistory": {
-        "name": "Desa l'historial"
+        "name": "Desa l'historial",
+        "detail": "Els dictats més antics s’esborren. Els que has desat es conserven sempre."
       },
       "keepRecordings": {
         "name": "Desa els enregistraments",
-        "detail": "Per poder tornar a provar un dictat que ha fallat."
+        "detail": "L’àudio de cada dictat. Les paraules es queden a l’historial, i un dictat que ha fallat conserva la gravació per tornar-ho a provar."
       },
       "stats": {
         "name": "Compta paraules per a Inici",
@@ -168,7 +170,8 @@
         "detail": "Un cop al dia. Pregunta abans d'instal·lar."
       },
       "accel": {
-        "name": "Acceleració"
+        "name": "Acceleració",
+        "detail": "Què executa el model de veu. Automàtic tria l’opció més ràpida d’aquest ordinador."
       },
       "vad": {
         "name": "Omet els silencis",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Allibera la memòria del model",
         "detail": "El Mac recupera memòria; el pròxim dictat triga un segon més."
-      },
-      "exp": {
-        "name": "Funcions experimentals"
       },
       "data": {
         "name": "Carpeta de dades"

@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Son işlem olmadan yazıya döküldü",
     "filePostProcessFailed": "Son işlem tamamlanmadı, bu yüzden metin olduğu gibi kaydedildi.",
     "fileTranscriptionFailedTitle": "Dosya transkripsiyonu başarısız oldu",
-    "transcriptionFailedTitle": "Transkripsiyon başarısız oldu"
+    "transcriptionFailedTitle": "Transkripsiyon başarısız oldu",
+    "settingNotSaved": "Bu ayar değiştirilemedi",
+    "settingsLoadFailed": "Kalima ayarlarını yükleyemedi",
+    "updateBusy": "Transkripsiyonun bitmesini bekle, sonra güncelle"
   },
   "notices": {
     "errorOne": "{{n}} hata",

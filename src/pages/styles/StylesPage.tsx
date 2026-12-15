@@ -325,7 +325,7 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
 type ModelsState =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "ok"; models: string[] }
+  | { kind: "ok"; models: string[]; key: string }
   | { kind: "error" };
 
 /** Asks a provider for its models whenever `key` changes. */
@@ -345,7 +345,7 @@ const useModels = (providerId: string | null, key: string) => {
         if (!live) return;
         setState(
           r.status === "ok"
-            ? { kind: "ok", models: r.data }
+            ? { kind: "ok", models: r.data, key }
             : { kind: "error" },
         );
       })
@@ -527,19 +527,22 @@ const LocalFields: React.FC<{
   const { state, retry } = useModels(LOCAL, url);
   const appName = server ? t(`styles.${server}`) : url;
 
-  // No model picked yet: use the first one the app has, once.
-  const picked = useRef(false);
+  // No model picked yet: use the first one the app has, once per server
+  // (switching servers clears the model). Only from this server's own list:
+  // the previous server's can still be on screen for a moment.
+  const pickedFor = useRef<string | null>(null);
   useEffect(() => {
     if (
       !model &&
-      !picked.current &&
+      pickedFor.current !== url &&
       state.kind === "ok" &&
+      state.key === url &&
       state.models.length
     ) {
-      picked.current = true;
+      pickedFor.current = url;
       onModel(state.models[0]);
     }
-  }, [model, state, onModel]);
+  }, [model, state, url, onModel]);
 
   return (
     <div className="expand k-fields">

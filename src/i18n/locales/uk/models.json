@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Вибір Kalima для {{languages}}",
     "yourLanguages": "ваших мов",
+    "sections": {
+      "recommended": "Рекомендовано для {{languages}}",
+      "pick": "Вибір Kalima",
+      "more": "Інші моделі",
+      "showMore_one": "Показати ще {{count}} модель",
+      "showMore_other": "Ще моделей: {{count}}",
+      "showLess": "Згорнути"
+    },
     "howGraded": "Як виставляються оцінки",
     "compare": "Порівняти",
     "list": "Список",
@@ -15,13 +22,7 @@
       "needsDownload": "Потрібно завантажити · {{size}}"
     },
     "filters": {
-      "all": "Усі",
-      "mac": "На Mac",
-      "fast": "Найшвидші",
-      "acc": "Найточніші",
       "emptyAll": "Моделей поки немає.",
-      "emptyMac": "На цьому Mac поки немає моделей.",
-      "emptyFast": "Жодна модель ще не показала такої швидкості.",
       "emptyAcc": "Жодна модель ще не охоплює всі ваші мови."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Не тестувалося"
     },
     "detail": {
-      "useLine": "Використовується для {{languages}}",
       "chosenReady": "Обрано для {{languages}} · буде готова після завантаження",
       "chosenDownload": "Обрано для {{languages}} · завантажте, щоб почати",
       "pctText": "Завантаження · {{pct}} % із {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Ще не виміряно для цієї мови",
       "wrongWords": "{{n}} помилкових слів на 100",
       "wrongCharacters": "{{n}} помилкових символів на 100",
-      "useFor": "Використовувати для"
+      "use": "Використовувати",
+      "chosen": "Вибрано",
+      "useForLanguage": "Використовувати для {{language}}"
     },
     "routing": {
-      "title": "Призначені моделі",
-      "automatic": "Автоматично",
-      "manual": "Вручну",
-      "choose": "Поки немає",
       "settings": "Налаштування мов"
     },
     "facts": {

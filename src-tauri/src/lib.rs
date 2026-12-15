@@ -64,8 +64,9 @@ use managers::history::HistoryManager;
 use managers::model::ModelManager;
 use managers::transcription::TranscriptionManager;
 use managers::transcription_jobs::TranscriptionJobManager;
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use tauri::image::Image;
 pub use transcription_coordinator::TranscriptionCoordinator;
 
@@ -226,6 +227,16 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     );
     let history_manager =
         Arc::new(HistoryManager::new(app_handle).expect("Failed to initialize history manager"));
+    // Retention only ran when a dictation was saved: apply it on launch too,
+    // off the startup path.
+    {
+        let history = history_manager.clone();
+        std::thread::spawn(move || {
+            if let Err(e) = history.cleanup_old_entries() {
+                log::warn!("Startup history cleanup failed: {e}");
+            }
+        });
+    }
 
     // Add managers to Tauri's managed state
     app_handle.manage(recording_manager.clone());
@@ -403,25 +414,57 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     }
 
     // A model download shows in the menu bar icon: its bars fill a quarter
-    // at a time, and it returns to the plain mark when the download ends.
+    // at a time, and it returns to the plain mark when the last download
+    // ends. With several downloads at once the icon follows the slowest one,
+    // like the Models badge, instead of jumping between them.
     {
-        let handle = app_handle.clone();
-        app_handle.listen("model-download-progress", move |event| {
-            let percentage = serde_json::from_str::<serde_json::Value>(event.payload())
-                .ok()
-                .and_then(|v| v.get("percentage").and_then(|p| p.as_f64()));
-            if let Some(percentage) = percentage {
-                tray::set_download_progress(&handle, Some(percentage));
-            }
-        });
-    }
-    for event in [
-        "model-download-complete",
-        "model-download-cancelled",
-        "model-download-failed",
-    ] {
-        let handle = app_handle.clone();
-        app_handle.listen(event, move |_| tray::set_download_progress(&handle, None));
+        let live: Arc<Mutex<HashMap<String, f64>>> = Arc::default();
+        let show = |handle: &AppHandle, live: &HashMap<String, f64>| {
+            let slowest = live.values().copied().reduce(f64::min);
+            tray::set_download_progress(handle, slowest);
+        };
+        {
+            let handle = app_handle.clone();
+            let live = live.clone();
+            app_handle.listen("model-download-progress", move |event| {
+                let Ok(v) = serde_json::from_str::<serde_json::Value>(event.payload()) else {
+                    return;
+                };
+                let id = v.get("model_id").and_then(|m| m.as_str());
+                let percentage = v.get("percentage").and_then(|p| p.as_f64());
+                if let (Some(id), Some(percentage)) = (id, percentage) {
+                    let mut live = live.lock().unwrap();
+                    live.insert(id.to_string(), percentage);
+                    show(&handle, &live);
+                }
+            });
+        }
+        for event in [
+            "model-download-complete",
+            "model-download-cancelled",
+            "model-download-failed",
+        ] {
+            let handle = app_handle.clone();
+            let live = live.clone();
+            app_handle.listen(event, move |event| {
+                // Complete and cancelled carry the model id; failed carries
+                // `{ model_id, error }`.
+                let payload = serde_json::from_str::<serde_json::Value>(event.payload()).ok();
+                let id = payload.as_ref().and_then(|v| {
+                    v.as_str()
+                        .or_else(|| v.get("model_id").and_then(|m| m.as_str()))
+                        .map(str::to_string)
+                });
+                let mut live = live.lock().unwrap();
+                match id {
+                    Some(id) => {
+                        live.remove(&id);
+                    }
+                    None => live.clear(),
+                }
+                show(&handle, &live);
+            });
+        }
     }
 
     // Apply the autostart preference (SMAppService login item on macOS 13+,

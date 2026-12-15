@@ -894,24 +894,96 @@ impl HistoryManager {
         Ok(entry)
     }
 
+    /// "Keep history" caps how many dictations are kept; "Keep recordings"
+    /// decides how long their audio stays. Both always apply.
     pub fn cleanup_old_entries(&self) -> Result<()> {
-        let retention_period = crate::settings::get_recording_retention_period(&self.app_handle);
+        use crate::settings::RecordingRetentionPeriod as Period;
+        let limit = crate::settings::get_history_limit(&self.app_handle);
+        self.cleanup_by_count(limit)?;
 
-        match retention_period {
-            crate::settings::RecordingRetentionPeriod::Never => {
-                // Don't delete anything
-                Ok(())
+        let now = Utc::now().timestamp();
+        const DAY: i64 = 24 * 60 * 60;
+        // Recordings of dictations from before this go; `None` keeps them as
+        // long as their dictation.
+        let cutoff = match crate::settings::get_recording_retention_period(&self.app_handle) {
+            Period::PreserveLimit => None,
+            // "Don't keep": a recording goes once its dictation worked. A
+            // failed one stays, so it can be tried again.
+            Period::Never => Some(now + 1),
+            Period::Days3 => Some(now - 3 * DAY),
+            Period::Weeks2 => Some(now - 14 * DAY),
+            Period::Months3 => Some(now - 90 * DAY),
+        };
+        if let Some(cutoff) = cutoff {
+            self.cleanup_recordings_before(cutoff)?;
+        }
+        self.cleanup_orphan_recordings()?;
+        Ok(())
+    }
+
+    /// Deletes dictation recordings no history entry points to: takes that
+    /// were cancelled or dropped after their audio was written. Nothing can
+    /// play them, so they only fill the disk. A file stays for a few minutes
+    /// first, in case its take is still being transcribed.
+    fn cleanup_orphan_recordings(&self) -> Result<()> {
+        const GRACE: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+        let conn = self.get_connection()?;
+        let known: std::collections::HashSet<String> = conn
+            .prepare("SELECT file_name FROM transcription_history")?
+            .query_map([], |row| row.get::<_, String>(0))?
+            .collect::<std::result::Result<_, _>>()?;
+        let Ok(dir) = std::fs::read_dir(&self.recordings_dir) else {
+            return Ok(());
+        };
+        let mut removed = 0;
+        for entry in dir.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if !is_orphan_candidate(&name) || known.contains(&name) {
+                continue;
             }
-            crate::settings::RecordingRetentionPeriod::PreserveLimit => {
-                // Use the old count-based logic with history_limit
-                let limit = crate::settings::get_history_limit(&self.app_handle);
-                self.cleanup_by_count(limit)
-            }
-            _ => {
-                // Use time-based logic
-                self.cleanup_by_time(retention_period)
+            let old_enough = entry
+                .metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.elapsed().ok())
+                .is_some_and(|age| age >= GRACE);
+            if old_enough && std::fs::remove_file(entry.path()).is_ok() {
+                removed += 1;
             }
         }
+        if removed > 0 {
+            info!("Removed {removed} recordings of cancelled takes");
+        }
+        Ok(())
+    }
+
+    /// Deletes the audio of unsaved dictations from before `cutoff` that have
+    /// text. The dictations themselves stay in history.
+    fn cleanup_recordings_before(&self, cutoff: i64) -> Result<()> {
+        let conn = self.get_connection()?;
+        let mut stmt = conn.prepare(
+            "SELECT file_name FROM transcription_history
+             WHERE saved = 0 AND source_name IS NULL AND timestamp < ?1
+               AND TRIM(transcription_text) != ''",
+        )?;
+        let files = stmt
+            .query_map(params![cutoff], |row| row.get::<_, String>(0))?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        let mut removed = 0;
+        for file_name in files {
+            let path = self.recordings_dir.join(&file_name);
+            if !path.exists() {
+                continue;
+            }
+            match fs::remove_file(&path) {
+                Ok(()) => removed += 1,
+                Err(e) => error!("Failed to delete recording {}: {}", file_name, e),
+            }
+        }
+        if removed > 0 {
+            debug!("Deleted {} old recordings", removed);
+        }
+        Ok(())
     }
 
     fn delete_entries_and_files(&self, entries: &[(i64, String)]) -> Result<usize> {
@@ -975,48 +1047,6 @@ impl HistoryManager {
             if deleted_count > 0 {
                 debug!("Cleaned up {} old history entries by count", deleted_count);
             }
-        }
-
-        Ok(())
-    }
-
-    fn cleanup_by_time(
-        &self,
-        retention_period: crate::settings::RecordingRetentionPeriod,
-    ) -> Result<()> {
-        let conn = self.get_connection()?;
-
-        // Calculate cutoff timestamp (current time minus retention period)
-        let now = Utc::now().timestamp();
-        let cutoff_timestamp = match retention_period {
-            crate::settings::RecordingRetentionPeriod::Days3 => now - (3 * 24 * 60 * 60), // 3 days in seconds
-            crate::settings::RecordingRetentionPeriod::Weeks2 => now - (2 * 7 * 24 * 60 * 60), // 2 weeks in seconds
-            crate::settings::RecordingRetentionPeriod::Months3 => now - (3 * 30 * 24 * 60 * 60), // 3 months in seconds (approximate)
-            _ => unreachable!("Should not reach here"),
-        };
-
-        // Unsaved dictations older than the cutoff; transcribed files are only
-        // ever deleted explicitly.
-        let mut stmt = conn.prepare(
-            "SELECT id, file_name FROM transcription_history WHERE saved = 0 AND source_name IS NULL AND timestamp < ?1",
-        )?;
-
-        let rows = stmt.query_map(params![cutoff_timestamp], |row| {
-            Ok((row.get::<_, i64>("id")?, row.get::<_, String>("file_name")?))
-        })?;
-
-        let mut entries_to_delete: Vec<(i64, String)> = Vec::new();
-        for row in rows {
-            entries_to_delete.push(row?);
-        }
-
-        let deleted_count = self.delete_entries_and_files(&entries_to_delete)?;
-
-        if deleted_count > 0 {
-            debug!(
-                "Cleaned up {} old history entries based on retention period",
-                deleted_count
-            );
         }
 
         Ok(())
@@ -1196,6 +1226,14 @@ impl HistoryManager {
             format!("Recording {}", timestamp)
         }
     }
+}
+
+/// A dictation's own recording (`handy-<ms>.wav`), the only kind the orphan
+/// sweep may delete.
+fn is_orphan_candidate(name: &str) -> bool {
+    name.strip_prefix("handy-")
+        .and_then(|rest| rest.strip_suffix(".wav"))
+        .is_some_and(|ms| !ms.is_empty() && ms.bytes().all(|b| b.is_ascii_digit()))
 }
 
 #[cfg(test)]
@@ -1458,5 +1496,14 @@ mod tests {
         entry.post_processed_text = None;
         entry.use_said = false;
         assert_eq!(entry.shown_text(), "um hi sara");
+    }
+
+    #[test]
+    fn only_dictation_recordings_can_be_swept() {
+        assert!(is_orphan_candidate("handy-1734230000000.wav"));
+        assert!(!is_orphan_candidate("handy-.wav"));
+        assert!(!is_orphan_candidate("meeting.wav"));
+        assert!(!is_orphan_candidate("handy-123.wav.part"));
+        assert!(!is_orphan_candidate("handy-12a.wav"));
     }
 }

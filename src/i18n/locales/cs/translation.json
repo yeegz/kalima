@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Přepsáno bez následného zpracování",
     "filePostProcessFailed": "Následné zpracování se nedokončilo, takže byl přepis uložen beze změn.",
     "fileTranscriptionFailedTitle": "Přepis souboru selhal",
-    "transcriptionFailedTitle": "Přepis selhal"
+    "transcriptionFailedTitle": "Přepis selhal",
+    "settingNotSaved": "Nastavení se nepodařilo změnit",
+    "settingsLoadFailed": "Kalima nemohla načíst nastavení",
+    "updateBusy": "Počkejte, až přepis skončí, a pak aktualizujte"
   },
   "notices": {
     "errorOne": "{{n}} chyba",

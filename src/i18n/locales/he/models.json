@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "הבחירה של Kalima עבור {{languages}}",
     "yourLanguages": "השפות שלכם",
+    "sections": {
+      "recommended": "מומלצים עבור {{languages}}",
+      "pick": "הבחירה של Kalima",
+      "more": "מודלים נוספים",
+      "showMore_one": "הצגת מודל נוסף",
+      "showMore_other": "הצגת {{count}} מודלים נוספים",
+      "showLess": "הצגת פחות"
+    },
     "howGraded": "איך נקבעים הציונים",
     "compare": "השוואה",
     "list": "רשימה",
@@ -15,13 +22,7 @@
       "needsDownload": "דרושה הורדה · {{size}}"
     },
     "filters": {
-      "all": "הכול",
-      "mac": "ב-Mac",
-      "fast": "המהירים ביותר",
-      "acc": "המדויקים ביותר",
       "emptyAll": "עדיין אין מודלים.",
-      "emptyMac": "עדיין אין מודלים ב-Mac הזה.",
-      "emptyFast": "עדיין לא נמדד מודל מהיר כל כך.",
       "emptyAcc": "עדיין אין מודל שמכסה את כל השפות שלכם."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "לא נבדק"
     },
     "detail": {
-      "useLine": "בשימוש עבור {{languages}}",
       "chosenReady": "נבחר עבור {{languages}} · יהיה מוכן בסיום ההורדה",
       "chosenDownload": "נבחר עבור {{languages}} · הורידו כדי להתחיל",
       "pctText": "בהורדה · {{pct}}% מתוך {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "עדיין לא נמדד בשפה זו",
       "wrongWords": "{{n}} מילים שגויות מתוך 100",
       "wrongCharacters": "{{n}} תווים שגויים מתוך 100",
-      "useFor": "שימוש עבור"
+      "use": "שימוש",
+      "chosen": "נבחר",
+      "useForLanguage": "שימוש עבור {{language}}"
     },
     "routing": {
-      "title": "מודלים מוקצים",
-      "automatic": "אוטומטי",
-      "manual": "ידני",
-      "choose": "עדיין אין",
       "settings": "הגדרות שפה"
     },
     "facts": {

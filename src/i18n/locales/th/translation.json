@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "ถอดเสียงโดยไม่มีการปรับแต่งข้อความ",
     "filePostProcessFailed": "การปรับแต่งข้อความไม่เสร็จสมบูรณ์ จึงบันทึกข้อความที่ถอดได้ตามเดิม",
     "fileTranscriptionFailedTitle": "ถอดเสียงไฟล์ไม่สำเร็จ",
-    "transcriptionFailedTitle": "ถอดเสียงไม่สำเร็จ"
+    "transcriptionFailedTitle": "ถอดเสียงไม่สำเร็จ",
+    "settingNotSaved": "เปลี่ยนการตั้งค่านี้ไม่ได้",
+    "settingsLoadFailed": "Kalima โหลดการตั้งค่าของคุณไม่ได้",
+    "updateBusy": "รอให้ถอดความเสร็จก่อน แล้วจึงอัปเดต"
   },
   "notices": {
     "errorOne": "ข้อผิดพลาด {{n}} รายการ",

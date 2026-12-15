@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "{{languages}}向けの Kalima おすすめ",
     "yourLanguages": "お使いの言語",
+    "sections": {
+      "recommended": "{{languages}}におすすめ",
+      "pick": "Kalima のおすすめ",
+      "more": "その他のモデル",
+      "showMore_one": "さらに {{count}} 件のモデルを表示",
+      "showMore_other": "さらに {{count}} 件のモデルを表示",
+      "showLess": "表示を減らす"
+    },
     "howGraded": "評価の基準",
     "compare": "比較",
     "list": "リスト",
@@ -15,13 +22,7 @@
       "needsDownload": "ダウンロードが必要 · {{size}}"
     },
     "filters": {
-      "all": "すべて",
-      "mac": "Mac 内",
-      "fast": "最速",
-      "acc": "最高精度",
       "emptyAll": "モデルがまだありません。",
-      "emptyMac": "この Mac にはまだモデルがありません。",
-      "emptyFast": "それほど高速と計測されたモデルはまだありません。",
       "emptyAcc": "選択したすべての言語に対応するモデルはまだありません。"
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "未テスト"
     },
     "detail": {
-      "useLine": "{{languages}}で使用中",
       "chosenReady": "{{languages}}向けに選択済み · ダウンロード完了後に使用可能",
       "chosenDownload": "{{languages}}向けに選択済み · ダウンロードして開始",
       "pctText": "ダウンロード中 · {{size}} 中 {{pct}}%",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "この言語ではまだ計測されていません",
       "wrongWords": "100語中 {{n}} 語の誤り",
       "wrongCharacters": "100文字中 {{n}} 文字の誤り",
-      "useFor": "使用する言語"
+      "use": "使う",
+      "chosen": "選択済み",
+      "useForLanguage": "{{language}}で使う"
     },
     "routing": {
-      "title": "割り当て済みモデル",
-      "automatic": "自動",
-      "manual": "手動",
-      "choose": "未設定",
       "settings": "言語設定"
     },
     "facts": {

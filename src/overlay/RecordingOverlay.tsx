@@ -60,8 +60,8 @@ const SLOW_MODEL_LOAD_MS = 2000;
 const OVERLAY_FADE_MS = 300;
 
 // The window sizes `overlay.rs` gives each form; the style menu adds to them.
-const COMPACT = { w: 360, h: 96 };
-const LIVE = { w: 400, h: 188 };
+const COMPACT = { w: 360, h: 104 };
+const LIVE = { w: 400, h: 196 };
 const MENU_ROW = 30;
 // The menu's padding, its gap to the chips, and the switch-keys line.
 const MENU_CHROME = 10 + 8 + 27;
@@ -196,6 +196,9 @@ const RecordingOverlay: React.FC = () => {
   const [position, setPosition] = useState<"top" | "bottom">("bottom");
   const [notice, setNotice] = useState<Notice | null>(null);
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  /** Bumped by every show, rest and hide: a show still reading settings
+   * when a hide arrives (a quick tap) must not bring the pill back. */
+  const visibilitySeqRef = useRef(0);
   // The take landed: the bar folds into its handle, rests and fades.
   const [pasted, setPasted] = useState(false);
   const [destination, setDestination] = useState<{
@@ -351,6 +354,7 @@ const RecordingOverlay: React.FC = () => {
 
       add(
         await listen("show-overlay", async (event) => {
+          const seq = ++visibilitySeqRef.current;
           const overlayState = event.payload as OverlayState;
           clearTimeout(fadeTimerRef.current);
           if (!isNoticeState(overlayState)) setNotice(null);
@@ -386,6 +390,7 @@ const RecordingOverlay: React.FC = () => {
           } catch {
             // Keep the last placement and styles.
           }
+          if (seq !== visibilitySeqRef.current) return;
           setState(overlayState);
           setPeek(false);
           if (overlayState === "streaming") {
@@ -407,6 +412,7 @@ const RecordingOverlay: React.FC = () => {
       // Docked as the handle (kept on screen): nothing else showing.
       add(
         await listen("overlay-rest", async () => {
+          const seq = ++visibilitySeqRef.current;
           clearTimeout(fadeTimerRef.current);
           try {
             const settings = await commands.getAppSettings();
@@ -420,6 +426,7 @@ const RecordingOverlay: React.FC = () => {
           } catch {
             // Keep the last placement.
           }
+          if (seq !== visibilitySeqRef.current) return;
           setNotice(null);
           setIsVisible(false);
           setPasted(false);
@@ -431,6 +438,7 @@ const RecordingOverlay: React.FC = () => {
 
       add(
         await listen("hide-overlay", () => {
+          visibilitySeqRef.current++;
           setResting(false);
           setIsVisible(false);
           setCaptureReady(false);

@@ -45,11 +45,12 @@
   cursor: pointer;
   transition:
     transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
     background-color 120ms ease-out,
     box-shadow 120ms ease-out;
 }
 .kalima-app .btn:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 .kalima-app .btn:focus-visible {
   outline: none;
@@ -295,12 +296,13 @@
   cursor: pointer;
   transition:
     transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
     background-color 120ms,
     box-shadow 120ms;
 }
 .kalima-app .lchip:active,
 .kalima-app .mrow:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 .kalima-app .lchip.small {
   height: 28px;
@@ -355,7 +357,8 @@
   font-family: inherit;
   transition:
     box-shadow 120ms ease-out,
-    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .kalima-app .grade {
   display: inline-flex;
@@ -426,7 +429,9 @@
   height: 18px;
   border-radius: 999px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    scale 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 .kalima-app .sw:focus-visible {
   outline: none;
@@ -444,7 +449,7 @@
   .kalima-app .btn:active,
   .kalima-app .lchip:active,
   .kalima-app .mrow:active {
-    transform: none;
+    scale: none;
   }
 }
 .kalima-app .hrow:focus-visible,
@@ -500,7 +505,9 @@
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.12),
     0 0 0 0.5px var(--ring);
-  transition: transform 380ms var(--spring-snappy);
+  transition:
+    transform 380ms var(--spring-snappy),
+    scale 380ms var(--spring-snappy);
 }
 .kalima-app .pchip {
   display: inline-flex;
@@ -518,11 +525,12 @@
   white-space: nowrap;
   transition:
     transform 90ms var(--ease-out),
+    scale 90ms var(--ease-out),
     background-color 140ms,
     color 140ms;
 }
 .kalima-app .pchip:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 .kalima-app .menu {
   position: absolute;
@@ -661,10 +669,11 @@
   text-align: start;
   transition:
     box-shadow 140ms ease-out,
-    transform 90ms var(--ease-out);
+    transform 90ms var(--ease-out),
+    scale 90ms var(--ease-out);
 }
 .kalima-app .scard:active {
-  transform: scale(0.98);
+  scale: 0.98;
 }
 .kalima-app .bubble {
   padding: 9px 11px;
@@ -687,10 +696,11 @@
   font-family: inherit;
   transition:
     box-shadow 120ms ease-out,
-    transform 90ms var(--ease-out);
+    transform 90ms var(--ease-out),
+    scale 90ms var(--ease-out);
 }
 .kalima-app .erow:active {
-  transform: scale(0.98);
+  scale: 0.98;
 }
 .kalima-app .flabel {
   display: flex;
@@ -1106,7 +1116,7 @@
   .kalima-app .erow:active,
   .kalima-app .scard:active,
   .kalima-app .pchip:active {
-    transform: none;
+    scale: none;
   }
 }
 .kalima-app .act {
@@ -1128,13 +1138,14 @@
   cursor: default;
   transition:
     background-color 120ms ease-out,
-    transform 90ms var(--ease-out);
+    transform 90ms var(--ease-out),
+    scale 90ms var(--ease-out);
 }
 .kalima-app .act:hover {
   background: var(--select);
 }
 .kalima-app .act:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 .kalima-app .act:focus-visible {
   outline: none;
@@ -1163,14 +1174,15 @@
   cursor: default;
   transition:
     background-color 140ms ease-out,
-    transform 90ms var(--ease-out);
+    transform 90ms var(--ease-out),
+    scale 90ms var(--ease-out);
 }
 .kalima-app .week:hover,
 .kalima-app .week[aria-expanded="true"] {
   background: var(--select);
 }
 .kalima-app .week:active {
-  transform: scale(0.98);
+  scale: 0.98;
 }
 .kalima-app .week:focus-visible {
   outline: none;
@@ -1298,6 +1310,7 @@
   transition:
     opacity 240ms ease-out 45ms,
     transform 420ms var(--spring-smooth) 45ms,
+    scale 420ms var(--spring-smooth) 45ms,
     filter 240ms ease-out 45ms;
 }
 .kalima-app .week-text.on .week-fact-copy > * {
@@ -1307,6 +1320,7 @@
   transition:
     opacity 260ms ease-out 90ms,
     transform 420ms var(--spring-smooth) 90ms,
+    scale 420ms var(--spring-smooth) 90ms,
     filter 260ms ease-out 90ms;
 }
 .kalima-app .week-text.on .week-fact-copy > span {
@@ -1319,6 +1333,7 @@
   transition:
     opacity 170ms ease-in,
     transform 210ms cubic-bezier(0.4, 0, 1, 1),
+    scale 210ms cubic-bezier(0.4, 0, 1, 1),
     filter 170ms ease-in;
 }
 .kalima-app .week-text.out .week-fact-copy > * {
@@ -1328,6 +1343,7 @@
   transition:
     opacity 180ms ease-in,
     transform 220ms cubic-bezier(0.4, 0, 1, 1),
+    scale 220ms cubic-bezier(0.4, 0, 1, 1),
     filter 180ms ease-in;
 }
 .kalima-app .week-text.out .week-fact-copy > span {
@@ -1400,7 +1416,7 @@
     animation: none;
   }
   .kalima-app .week:active {
-    transform: none;
+    scale: none;
   }
   .kalima-app .week-fact-icon,
   .kalima-app .week-text.on .week-fact-icon,
@@ -1440,7 +1456,8 @@
   cursor: pointer;
   transition:
     background 130ms,
-    transform 100ms;
+    transform 100ms,
+    scale 100ms;
 }
 .kalima-app .style-choice .ai {
   flex: none;
@@ -1449,7 +1466,7 @@
   background: var(--select);
 }
 .kalima-app .style-choice:active {
-  transform: scale(0.98);
+  scale: 0.98;
 }
 .kalima-app .style-choice[aria-pressed="true"] {
   background: var(--ink);
@@ -1465,23 +1482,6 @@
   display: grid;
   grid-template-columns: minmax(280px, 0.87fr) minmax(0, 1fr);
   gap: 14px;
-}
-.kalima-app .model-filters {
-  display: flex;
-  gap: 4px;
-  padding: 2px 0;
-  align-items: center;
-}
-.kalima-app .model-filters .pchip {
-  height: 28px;
-  padding: 0 6px;
-  font-size: 11px;
-  gap: 3px;
-}
-.kalima-app .model-filters .ai {
-  width: 12px;
-  height: 12px;
-  flex: none;
 }
 .kalima-app .model-layout .mrow2 {
   min-height: 43px;
@@ -1546,38 +1546,6 @@
 }
 .kalima-app .model-detail .kv {
   min-height: 22px;
-}
-.kalima-app .model-language-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.kalima-app .model-routing {
-  display: grid;
-  gap: 5px;
-  padding: 9px;
-  border-radius: 9px;
-  background: var(--sunk);
-}
-.kalima-app .model-routing-header,
-.kalima-app .model-route {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  color: var(--ink2);
-  font-size: 12px;
-}
-.kalima-app .model-routing-header strong {
-  color: var(--ink);
-}
-.kalima-app .model-route bdi {
-  color: var(--ink);
-  text-align: end;
-  overflow-wrap: anywhere;
-}
-.kalima-app .model-routing > .act {
-  justify-self: start;
 }
 @media (prefers-reduced-motion: reduce) {
   .kalima-app .style-choice {
@@ -1953,4 +1921,31 @@
 }
 .kalima-app .model-note.paused .track span {
   background: var(--ink3);
+}
+
+/* One press for everything you can press. Components with their own press
+   (.btn, .mrow, chips, cards) set `scale` more specifically and win; the
+   rest get this, so no button feels dead. `scale` composes with whatever
+   `transform` a control already uses, so nothing it positions moves. */
+.kalima-app
+  :is(
+    button,
+    [role="button"],
+    [role="switch"],
+    [role="tab"],
+    [role="option"]
+  ):not(:disabled, [aria-disabled="true"], [data-no-press]):active {
+  scale: 0.97;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app
+    :is(
+      button,
+      [role="button"],
+      [role="switch"],
+      [role="tab"],
+      [role="option"]
+    ):active {
+    scale: none;
+  }
 }

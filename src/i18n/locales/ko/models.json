@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "{{languages}}에 대한 Kalima의 추천",
     "yourLanguages": "내 언어",
+    "sections": {
+      "recommended": "{{languages}}에 추천",
+      "pick": "Kalima의 추천",
+      "more": "다른 모델",
+      "showMore_one": "모델 {{count}}개 더 보기",
+      "showMore_other": "모델 {{count}}개 더 보기",
+      "showLess": "간단히 보기"
+    },
     "howGraded": "등급 기준",
     "compare": "비교",
     "list": "목록",
@@ -15,13 +22,7 @@
       "needsDownload": "다운로드 필요 · {{size}}"
     },
     "filters": {
-      "all": "전체",
-      "mac": "Mac에 있음",
-      "fast": "가장 빠름",
-      "acc": "가장 정확함",
       "emptyAll": "아직 모델이 없습니다.",
-      "emptyMac": "이 Mac에 아직 모델이 없습니다.",
-      "emptyFast": "그만큼 빠르게 측정된 모델이 아직 없습니다.",
       "emptyAcc": "선택한 모든 언어를 지원하는 모델이 아직 없습니다."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "테스트 안 됨"
     },
     "detail": {
-      "useLine": "{{languages}}에 사용 중",
       "chosenReady": "{{languages}}용으로 선택됨 · 다운로드가 끝나면 사용 가능",
       "chosenDownload": "{{languages}}용으로 선택됨 · 시작하려면 다운로드하세요",
       "pctText": "다운로드 중 · {{size}} 중 {{pct}}%",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "이 언어는 아직 측정되지 않았습니다",
       "wrongWords": "100단어 중 {{n}}개 오류",
       "wrongCharacters": "100글자 중 {{n}}개 오류",
-      "useFor": "사용할 언어"
+      "use": "사용",
+      "chosen": "선택됨",
+      "useForLanguage": "{{language}}에 사용"
     },
     "routing": {
-      "title": "할당된 모델",
-      "automatic": "자동",
-      "manual": "수동",
-      "choose": "아직 없음",
       "settings": "언어 설정"
     },
     "facts": {

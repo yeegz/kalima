@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Przetranskrybowano bez postprocesu",
     "filePostProcessFailed": "Postproces nie został ukończony, więc transkrypcja została zapisana bez zmian.",
     "fileTranscriptionFailedTitle": "Transkrypcja pliku nie powiodła się",
-    "transcriptionFailedTitle": "Transkrypcja nie powiodła się"
+    "transcriptionFailedTitle": "Transkrypcja nie powiodła się",
+    "settingNotSaved": "Nie udało się zmienić ustawienia",
+    "settingsLoadFailed": "Kalima nie mogła wczytać ustawień",
+    "updateBusy": "Poczekaj na koniec transkrypcji, a potem zaktualizuj"
   },
   "notices": {
     "errorOne": "{{n}} błąd",

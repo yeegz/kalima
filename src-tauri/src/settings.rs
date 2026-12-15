@@ -554,10 +554,10 @@ pub struct AppSettings {
     pub paste_delay_ms: u64,
     #[serde(default = "default_paste_delay_after_ms")]
     pub paste_delay_after_ms: u64,
-    /// Debug-gated ("beta") receipt-sequenced paste: restore the clipboard only
-    /// after the target app actually reads the transcript, instead of after a
-    /// fixed delay. See `paste_tx`. macOS and Windows only.
-    #[serde(default)]
+    /// Receipt-sequenced paste: restore the clipboard only after the target
+    /// app actually reads the transcript, instead of after a fixed delay. See
+    /// `paste_tx`. macOS and Windows only; elsewhere the fixed delay is used.
+    #[serde(default = "default_reliable_paste")]
     pub reliable_paste: bool,
     #[serde(default = "default_typing_tool")]
     pub typing_tool: TypingTool,
@@ -649,6 +649,9 @@ pub struct AppSettings {
     /// `custom_words` became dictionary words, once.
     #[serde(default)]
     pub kalima_dictionary_migrated: bool,
+    /// Reliable paste was turned on, once (it was a debug-only beta).
+    #[serde(default)]
+    pub kalima_reliable_paste_on: bool,
 }
 
 /// Main window text size (Settings › App › Text size).
@@ -769,6 +772,13 @@ fn default_word_correction_threshold() -> f64 {
 
 fn default_learn_from_fixes() -> bool {
     true
+}
+
+/// On wherever it exists: a fixed delay restores the old clipboard before a
+/// slow app (Electron, a busy browser tab) has read the transcript, so it
+/// pastes the old clipboard or nothing.
+fn default_reliable_paste() -> bool {
+    cfg!(any(target_os = "macos", target_os = "windows"))
 }
 
 fn default_paste_delay_ms() -> u64 {
@@ -1354,7 +1364,7 @@ pub fn get_default_settings() -> AppSettings {
         show_tray_icon: default_show_tray_icon(),
         paste_delay_ms: default_paste_delay_ms(),
         paste_delay_after_ms: default_paste_delay_after_ms(),
-        reliable_paste: false,
+        reliable_paste: default_reliable_paste(),
         typing_tool: default_typing_tool(),
         external_script_path: None,
         filler_word_removal_enabled: default_filler_word_removal_enabled(),
@@ -1385,6 +1395,7 @@ pub fn get_default_settings() -> AppSettings {
         dictionary_snippets: Vec::new(),
         // Imports old custom words on first load.
         kalima_dictionary_migrated: false,
+        kalima_reliable_paste_on: true,
     }
 }
 
@@ -1575,6 +1586,21 @@ fn apply_settings_migrations(
             };
             updated = true;
         }
+    }
+
+    // Kalima: reliable paste was a debug-only beta, and the fixed delay it
+    // replaces lost the race in slow apps (the words never arrived). Turn it
+    // on for existing installs, once.
+    // Read from the file itself: a settings file that had to be salvaged
+    // gets the flag from the defaults, which would skip this.
+    let reliable_paste_done = settings_value
+        .get("kalima_reliable_paste_on")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    if !reliable_paste_done {
+        settings.reliable_paste = default_reliable_paste();
+        settings.kalima_reliable_paste_on = true;
+        updated = true;
     }
 
     // Kalima: the talk key is hold-only, as its shortcut card says. Hold or
@@ -2542,7 +2568,8 @@ mod tests {
             "overlay_style": "live",
             "chinese_script": "as_transcribed",
             "transcribe_accelerator": "gpu",
-            "transcribe_gpu_device": settings.transcribe_gpu_device
+            "transcribe_gpu_device": settings.transcribe_gpu_device,
+            "kalima_reliable_paste_on": true
         });
 
         assert!(!apply_settings_migrations(&mut settings, &raw));

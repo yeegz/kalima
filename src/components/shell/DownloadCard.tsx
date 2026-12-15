@@ -130,11 +130,17 @@ export const DownloadCard: React.FC<{ onOpen: (modelId: string) => void }> = ({
   };
 
   return (
-    <div
-      className={`dl-card${isPaused ? " paused" : ""}`}
-      role="status"
-      aria-label={`${name}: ${line}`}
-    >
+    <div className={`dl-card${isPaused ? " paused" : ""}`}>
+      {/* Read out in 10 % steps, not every percent. */}
+      <span className="sr-only" role="status">
+        {`${name}: ${
+          isPaused
+            ? t("shell.download.paused", { pct })
+            : t("shell.download.downloading", {
+                pct: Math.floor(pct / 10) * 10,
+              })
+        }`}
+      </span>
       <button className="dl-card-text" onClick={() => onOpen(id)}>
         <b>{name}</b>
         <span>{line}</span>

@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Kalimas valg til {{languages}}",
     "yourLanguages": "dine sprog",
+    "sections": {
+      "recommended": "Anbefalet til {{languages}}",
+      "pick": "Kalimas valg",
+      "more": "Flere modeller",
+      "showMore_one": "Vis {{count}} model mere",
+      "showMore_other": "Vis {{count}} modeller mere",
+      "showLess": "Vis færre"
+    },
     "howGraded": "Sådan fungerer karaktererne",
     "compare": "Sammenlign",
     "list": "Liste",
@@ -15,13 +22,7 @@
       "needsDownload": "Skal hentes · {{size}}"
     },
     "filters": {
-      "all": "Alle",
-      "mac": "På Mac",
-      "fast": "Hurtigste",
-      "acc": "Mest præcise",
       "emptyAll": "Ingen modeller endnu.",
-      "emptyMac": "Ingen modeller på denne Mac endnu.",
-      "emptyFast": "Ingen model er målt så hurtig endnu.",
       "emptyAcc": "Ingen model dækker alle dine sprog endnu."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Ikke testet"
     },
     "detail": {
-      "useLine": "I brug til {{languages}}",
       "chosenReady": "Valgt til {{languages}} · klar, når hentningen er færdig",
       "chosenDownload": "Valgt til {{languages}} · hent den for at begynde",
       "pctText": "Henter · {{pct}} % af {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Endnu ikke målt på dette sprog",
       "wrongWords": "{{n}} forkerte ord ud af 100",
       "wrongCharacters": "{{n}} forkerte tegn ud af 100",
-      "useFor": "Brug den til"
+      "use": "Brug",
+      "chosen": "Valgt",
+      "useForLanguage": "Brug til {{language}}"
     },
     "routing": {
-      "title": "Tildelte modeller",
-      "automatic": "Automatisk",
-      "manual": "Manuel",
-      "choose": "Ingen endnu",
       "settings": "Sprogindstillinger"
     },
     "facts": {

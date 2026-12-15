@@ -37,6 +37,11 @@
 
 use std::time::{Duration, Instant};
 
+/// Starts the error of a reliable paste whose keystroke could not be sent.
+/// The transcript is already published, so the caller must not paste again
+/// the old way: it reports the failure and leaves the words to paste by hand.
+pub(crate) const CHORD_FAILED: &str = "paste keystroke failed: ";
+
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "windows")]

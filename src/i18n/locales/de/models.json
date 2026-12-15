@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Kalimas Wahl für {{languages}}",
     "yourLanguages": "deine Sprachen",
+    "sections": {
+      "recommended": "Empfohlen für {{languages}}",
+      "pick": "Kalimas Wahl",
+      "more": "Weitere Modelle",
+      "showMore_one": "{{count}} weiteres Modell zeigen",
+      "showMore_other": "{{count}} weitere Modelle zeigen",
+      "showLess": "Weniger zeigen"
+    },
     "howGraded": "So funktionieren die Bewertungen",
     "compare": "Vergleichen",
     "list": "Liste",
@@ -15,13 +22,7 @@
       "needsDownload": "Download nötig · {{size}}"
     },
     "filters": {
-      "all": "Alle",
-      "mac": "Auf dem Mac",
-      "fast": "Am schnellsten",
-      "acc": "Am genauesten",
       "emptyAll": "Noch keine Modelle.",
-      "emptyMac": "Noch keine Modelle auf diesem Mac.",
-      "emptyFast": "Noch kein Modell wurde so schnell gemessen.",
       "emptyAcc": "Noch kein Modell deckt alle deine Sprachen ab."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Nicht getestet"
     },
     "detail": {
-      "useLine": "In Verwendung für {{languages}}",
       "chosenReady": "Gewählt für {{languages}} · bereit, sobald der Download fertig ist",
       "chosenDownload": "Gewählt für {{languages}} · zum Starten laden",
       "pctText": "Lädt · {{pct}} % von {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "In dieser Sprache noch nicht gemessen",
       "wrongWords": "{{n}} falsche Wörter von 100",
       "wrongCharacters": "{{n}} falsche Zeichen von 100",
-      "useFor": "Verwenden für"
+      "use": "Verwenden",
+      "chosen": "Gewählt",
+      "useForLanguage": "Für {{language}} verwenden"
     },
     "routing": {
-      "title": "Zugewiesene Modelle",
-      "automatic": "Automatisch",
-      "manual": "Manuell",
-      "choose": "Noch keines",
       "settings": "Spracheinstellungen"
     },
     "facts": {

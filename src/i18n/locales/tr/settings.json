@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Basılı tutma süresi",
-        "detail": "Bundan kısa bir dokunuş bunun yerine eller serbest modunu başlatır."
+        "detail": "Bundan kısa basışlar yok sayılır; tuşa yanlışlıkla dokunmak dikte başlatmaz."
       },
       "mic": {
         "name": "Mikrofon",
         "detail": "AirPods bağlantısı kesilince Kalima bu mikrofona döner."
       },
       "lid": {
-        "name": "Kapak kapalıyken"
+        "name": "Kapak kapalıyken",
+        "detail": "MacBook'un kapağı kapalıyken onun yerine kullanılır."
       },
       "ready": {
         "name": "Mikrofonu hazır tut",
@@ -125,11 +126,12 @@
         "detail": "Konuşma tanıma ve düzeltme ikisi de burada çalışır. Bu, yalnızca Stiller'de bir bulut sağlayıcı seçerseniz değişir."
       },
       "keepHistory": {
-        "name": "Geçmişi tut"
+        "name": "Geçmişi tut",
+        "detail": "Daha eski dikteler silinir. Kaydettiklerin her zaman saklanır."
       },
       "keepRecordings": {
         "name": "Kayıtları tut",
-        "detail": "Başarısız bir dikteyi yeniden deneyebilmeniz için."
+        "detail": "Her diktenin sesi. Sözlerin geçmişte kalır, başarısız olan bir dikte ise yeniden deneyebilmen için kaydını saklar."
       },
       "stats": {
         "name": "Ana Sayfa için sözcükleri say",
@@ -168,7 +170,8 @@
         "detail": "Günde bir kez. Yüklemeden önce sorar."
       },
       "accel": {
-        "name": "Hızlandırma"
+        "name": "Hızlandırma",
+        "detail": "Konuşma modelini çalıştıran şey. Otomatik, bu bilgisayardaki en hızlı seçeneği seçer."
       },
       "vad": {
         "name": "Sessizliği atla",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Model belleğini boşalt",
         "detail": "Mac'iniz belleği geri alır; sonraki dikte bir saniye daha uzun sürer."
-      },
-      "exp": {
-        "name": "Deneysel özellikler"
       },
       "data": {
         "name": "Veri klasörü"

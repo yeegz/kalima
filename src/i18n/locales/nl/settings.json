@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Houdduur",
-        "detail": "Een kortere tik start in plaats daarvan handsfree."
+        "detail": "Een kortere druk wordt genegeerd, zodat het per ongeluk aanraken van de toets geen dictaat start."
       },
       "mic": {
         "name": "Microfoon",
         "detail": "Kalima keert hierheen terug als AirPods de verbinding verliezen."
       },
       "lid": {
-        "name": "Als het scherm dicht is"
+        "name": "Als het scherm dicht is",
+        "detail": "Wordt in plaats daarvan gebruikt als het deksel van de MacBook dicht is."
       },
       "ready": {
         "name": "Houd de microfoon klaar",
@@ -125,11 +126,12 @@
         "detail": "Spraak en opschoning draaien allebei hier. Dit verandert alleen als je bij Stijlen een cloudaanbieder kiest."
       },
       "keepHistory": {
-        "name": "Bewaar geschiedenis"
+        "name": "Bewaar geschiedenis",
+        "detail": "Oudere dictaten worden verwijderd. Bewaarde dictaten blijven altijd staan."
       },
       "keepRecordings": {
         "name": "Bewaar opnames",
-        "detail": "Zodat een mislukt dictaat opnieuw kan worden geprobeerd."
+        "detail": "Het geluid van elk dictaat. Je woorden blijven in de geschiedenis, en een mislukt dictaat houdt zijn opname zodat je het opnieuw kunt proberen."
       },
       "stats": {
         "name": "Tel woorden voor Home",
@@ -168,7 +170,8 @@
         "detail": "Eén keer per dag. Vraagt voor het installeren."
       },
       "accel": {
-        "name": "Versnelling"
+        "name": "Versnelling",
+        "detail": "Waarop het spraakmodel draait. Automatisch kiest de snelste optie op deze computer."
       },
       "vad": {
         "name": "Sla stilte over",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Maak modelgeheugen vrij",
         "detail": "Je Mac krijgt geheugen terug; het volgende dictaat duurt een seconde langer."
-      },
-      "exp": {
-        "name": "Experimentele functies"
       },
       "data": {
         "name": "Gegevensmap"

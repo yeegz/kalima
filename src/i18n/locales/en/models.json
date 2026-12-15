@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Kalima's pick for {{languages}}",
     "yourLanguages": "your languages",
+    "sections": {
+      "recommended": "Recommended for {{languages}}",
+      "pick": "Kalima's pick",
+      "more": "More models",
+      "showMore_one": "Show {{count}} more model",
+      "showMore_other": "Show {{count}} more models",
+      "showLess": "Show fewer"
+    },
     "howGraded": "How grades work",
     "compare": "Compare",
     "list": "List",
@@ -15,13 +22,7 @@
       "needsDownload": "Needs download · {{size}}"
     },
     "filters": {
-      "all": "All",
-      "mac": "On Mac",
-      "fast": "Fastest",
-      "acc": "Most accurate",
       "emptyAll": "No models yet.",
-      "emptyMac": "No models on this Mac yet.",
-      "emptyFast": "No model has been measured that fast yet.",
       "emptyAcc": "No model covers all your languages yet."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Not tested"
     },
     "detail": {
-      "useLine": "In use for {{languages}}",
       "chosenReady": "Chosen for {{languages}} · ready when the download finishes",
       "chosenDownload": "Chosen for {{languages}} · download it to start",
       "pctText": "Downloading · {{pct}}% of {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Not measured in this language yet",
       "wrongWords": "{{n}} wrong words in 100",
       "wrongCharacters": "{{n}} wrong characters in 100",
-      "useFor": "Use it for"
+      "use": "Use",
+      "chosen": "Chosen",
+      "useForLanguage": "Use for {{language}}"
     },
     "routing": {
-      "title": "Assigned models",
-      "automatic": "Automatic",
-      "manual": "Manual",
-      "choose": "None yet",
       "settings": "Language settings"
     },
     "facts": {

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import type { ActionGlyphName } from "@/components/shell/glyphs";
@@ -147,6 +147,15 @@ export const Slider: React.FC<{
   const [draft, setDraft] = useState<number | null>(null);
   const shown = draft ?? value;
   const pct = ((shown - min) / (max - min)) * 100;
+  // Saved when the drag or key press ends. VoiceOver moves a slider with
+  // neither, so a change also saves once it has rested a moment.
+  const idle = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(idle.current), []);
+  const commit = (next: number | null) => {
+    clearTimeout(idle.current);
+    if (next !== null && next !== value) onChange(next);
+    setDraft(null);
+  };
   return (
     <span className={`set-slider${disabled ? " off" : ""}`}>
       <span className="track" style={{ width: 140, height: 4 }}>
@@ -160,15 +169,15 @@ export const Slider: React.FC<{
           step={step}
           value={shown}
           disabled={disabled}
-          onChange={(e) => setDraft(Number(e.target.value))}
-          onPointerUp={() => {
-            if (draft !== null) onChange(draft);
-            setDraft(null);
+          onChange={(e) => {
+            const next = Number(e.target.value);
+            setDraft(next);
+            clearTimeout(idle.current);
+            idle.current = setTimeout(() => commit(next), 700);
           }}
-          onKeyUp={() => {
-            if (draft !== null) onChange(draft);
-            setDraft(null);
-          }}
+          onPointerUp={() => commit(draft)}
+          onKeyUp={() => commit(draft)}
+          onBlur={() => commit(draft)}
         />
       </span>
       <span className="set-slider-value">{format(shown)}</span>

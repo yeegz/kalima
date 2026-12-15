@@ -7,30 +7,16 @@ import {
 } from "@/lib/utils/languageSuggestions";
 
 /** The flow's steps; the model and the languages are sheets over Welcome. */
-export type OnboardingStep =
-  | "welcome"
-  | "permissions"
-  | "shortcut"
-  | "try"
-  | "tidy"
-  | "guide"
-  | "done";
+export type OnboardingStep = "welcome" | "permissions" | "try" | "done";
 
+/** Pick a language and model, allow the mic, try it once, done. The keys
+ * live in Try it, Tidy up on the last page, and styles teach themselves. */
 export const STEP_ORDER: OnboardingStep[] = [
   "welcome",
   "permissions",
-  "shortcut",
   "try",
-  "tidy",
-  "guide",
   "done",
 ];
-
-/** Steps from before the five-step flow, mapped to where they now live. */
-const OLD_STEPS: Record<string, OnboardingStep> = {
-  model: "welcome",
-  demo: "shortcut",
-};
 
 /** How someone speaks a language: dialect, accent (region) and script codes; "" is the default. */
 export interface Speak {

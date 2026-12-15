@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Transkriberat utan efterbearbetning",
     "filePostProcessFailed": "Efterbearbetningen slutfördes inte, så transkriptionen sparades som den är.",
     "fileTranscriptionFailedTitle": "Transkriptionen av filen misslyckades",
-    "transcriptionFailedTitle": "Transkriptionen misslyckades"
+    "transcriptionFailedTitle": "Transkriptionen misslyckades",
+    "settingNotSaved": "Inställningen kunde inte ändras",
+    "settingsLoadFailed": "Kalima kunde inte läsa in dina inställningar",
+    "updateBusy": "Vänta tills transkriberingen är klar och uppdatera sedan"
   },
   "notices": {
     "errorOne": "{{n}} fel",

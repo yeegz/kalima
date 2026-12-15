@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Kalimas val för {{languages}}",
     "yourLanguages": "dina språk",
+    "sections": {
+      "recommended": "Rekommenderas för {{languages}}",
+      "pick": "Kalimas val",
+      "more": "Fler modeller",
+      "showMore_one": "Visa {{count}} modell till",
+      "showMore_other": "Visa {{count}} modeller till",
+      "showLess": "Visa färre"
+    },
     "howGraded": "Så fungerar betygen",
     "compare": "Jämför",
     "list": "Lista",
@@ -15,13 +22,7 @@
       "needsDownload": "Behöver hämtas · {{size}}"
     },
     "filters": {
-      "all": "Alla",
-      "mac": "På Macen",
-      "fast": "Snabbast",
-      "acc": "Mest exakta",
       "emptyAll": "Inga modeller än.",
-      "emptyMac": "Inga modeller på den här Macen än.",
-      "emptyFast": "Ingen modell har uppmätts så snabb än.",
       "emptyAcc": "Ingen modell täcker alla dina språk än."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Inte testat"
     },
     "detail": {
-      "useLine": "Används för {{languages}}",
       "chosenReady": "Vald för {{languages}} · klar när hämtningen är färdig",
       "chosenDownload": "Vald för {{languages}} · hämta den för att börja",
       "pctText": "Hämtar · {{pct}} % av {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Inte uppmätt på det här språket än",
       "wrongWords": "{{n}} fel ord av 100",
       "wrongCharacters": "{{n}} fel tecken av 100",
-      "useFor": "Använd den för"
+      "use": "Använd",
+      "chosen": "Vald",
+      "useForLanguage": "Använd för {{language}}"
     },
     "routing": {
-      "title": "Tilldelade modeller",
-      "automatic": "Automatiskt",
-      "manual": "Manuellt",
-      "choose": "Ingen än",
       "settings": "Språkinställningar"
     },
     "facts": {

@@ -260,21 +260,44 @@ pub async fn get_available_microphones() -> Result<Vec<AudioDevice>, String> {
 #[specta::specta]
 pub async fn set_selected_microphone(app: AppHandle, device_name: String) -> Result<(), String> {
     let mut settings = get_settings(&app);
+    let previous = settings.selected_microphone.clone();
     settings.selected_microphone = if device_name == "default" {
         None
     } else {
         Some(device_name)
     };
     write_settings(&app, settings);
+    apply_microphone_change(&app, |s| s.selected_microphone = previous).await
+}
 
-    // Update the audio manager to use the new device. update_selected_device
-    // can restart the cpal stream (blocking CoreAudio) — run it on a blocking
-    // thread, not inline on the webview/main run loop.
+/// Restarts capture on the newly chosen microphone. If it can't switch (a
+/// take is recording), `undo` puts the setting back, so Settings never shows
+/// a microphone that isn't the one in use.
+async fn apply_microphone_change(
+    app: &AppHandle,
+    undo: impl FnOnce(&mut crate::settings::AppSettings),
+) -> Result<(), String> {
+    // update_selected_device can restart the cpal stream (blocking
+    // CoreAudio) — run it on a blocking thread, not inline on the
+    // webview/main run loop.
     let rm = app.state::<Arc<AudioRecordingManager>>().inner().clone();
-    tokio::task::spawn_blocking(move || rm.update_selected_device())
+    let restart = rm.clone();
+    let result = tokio::task::spawn_blocking(move || restart.update_selected_device())
         .await
-        .map_err(|e| format!("audio task join failed: {}", e))?
-        .map_err(|e| format!("Failed to update selected device: {}", e))
+        .map_err(|e| format!("audio task join failed: {}", e))?;
+    if let Err(e) = result {
+        let mut settings = get_settings(app);
+        undo(&mut settings);
+        write_settings(app, settings);
+        // The failed restart closed an always-on microphone: reopen it on
+        // the microphone it had, so the level meter and the next take work.
+        let reopened = tokio::task::spawn_blocking(move || rm.update_selected_device()).await;
+        if let Ok(Err(again)) = reopened {
+            log::warn!("Could not reopen the previous microphone: {again}");
+        }
+        return Err(e.to_string());
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -350,15 +373,21 @@ pub async fn play_test_sound(app: AppHandle, sound_type: String) {
 
 #[tauri::command]
 #[specta::specta]
-pub fn set_clamshell_microphone(app: AppHandle, device_name: String) -> Result<(), String> {
+pub async fn set_clamshell_microphone(app: AppHandle, device_name: String) -> Result<(), String> {
     let mut settings = get_settings(&app);
+    let previous = settings.clamshell_microphone.clone();
     settings.clamshell_microphone = if device_name == "default" {
         None
     } else {
         Some(device_name)
     };
     write_settings(&app, settings);
-    Ok(())
+    // With the lid closed, a warm microphone reopens on the lid microphone
+    // now. With it open the lid choice isn't in use, so nothing restarts.
+    if !crate::helpers::clamshell::is_clamshell().unwrap_or(false) {
+        return Ok(());
+    }
+    apply_microphone_change(&app, |s| s.clamshell_microphone = previous).await
 }
 
 #[tauri::command]

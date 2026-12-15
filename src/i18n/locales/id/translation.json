@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Ditranskripsi Tanpa Pascaproses",
     "filePostProcessFailed": "Pascaproses tidak selesai, jadi transkrip disimpan apa adanya.",
     "fileTranscriptionFailedTitle": "Transkripsi File Gagal",
-    "transcriptionFailedTitle": "Transkripsi Gagal"
+    "transcriptionFailedTitle": "Transkripsi Gagal",
+    "settingNotSaved": "Pengaturan ini tidak dapat diubah",
+    "settingsLoadFailed": "Kalima tidak dapat memuat pengaturan Anda",
+    "updateBusy": "Tunggu transkripsi selesai, lalu perbarui"
   },
   "notices": {
     "errorOne": "{{n}} kesalahan",

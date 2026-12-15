@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Getranscribeerd zonder naverwerking",
     "filePostProcessFailed": "De naverwerking is niet voltooid, dus de transcriptie is ongewijzigd opgeslagen.",
     "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
-    "transcriptionFailedTitle": "Transcriptie mislukt"
+    "transcriptionFailedTitle": "Transcriptie mislukt",
+    "settingNotSaved": "Deze instelling kon niet worden gewijzigd",
+    "settingsLoadFailed": "Kalima kon je instellingen niet laden",
+    "updateBusy": "Wacht tot de transcriptie klaar is en werk dan bij"
   },
   "notices": {
     "errorOne": "{{n}} fout",

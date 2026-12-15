@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Transcrit sense postprocessament",
     "filePostProcessFailed": "El postprocessament no ha acabat, així que la transcripció s'ha desat tal qual.",
     "fileTranscriptionFailedTitle": "La transcripció del fitxer ha fallat",
-    "transcriptionFailedTitle": "La transcripció ha fallat"
+    "transcriptionFailedTitle": "La transcripció ha fallat",
+    "settingNotSaved": "No s’ha pogut canviar aquest ajust",
+    "settingsLoadFailed": "El Kalima no ha pogut carregar els ajustos",
+    "updateBusy": "Espera que acabi la transcripció i després actualitza"
   },
   "notices": {
     "errorOne": "{{n}} error",

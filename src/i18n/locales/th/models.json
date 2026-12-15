@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "ตัวเลือกที่ Kalima แนะนำสำหรับ{{languages}}",
     "yourLanguages": "ภาษาของคุณ",
+    "sections": {
+      "recommended": "แนะนำสำหรับ{{languages}}",
+      "pick": "ตัวเลือกของ Kalima",
+      "more": "โมเดลอื่น ๆ",
+      "showMore_one": "แสดงอีก {{count}} โมเดล",
+      "showMore_other": "แสดงอีก {{count}} โมเดล",
+      "showLess": "แสดงน้อยลง"
+    },
     "howGraded": "วิธีให้คะแนน",
     "compare": "เปรียบเทียบ",
     "list": "รายการ",
@@ -15,13 +22,7 @@
       "needsDownload": "ต้องดาวน์โหลด · {{size}}"
     },
     "filters": {
-      "all": "ทั้งหมด",
-      "mac": "บน Mac",
-      "fast": "เร็วที่สุด",
-      "acc": "แม่นยำที่สุด",
       "emptyAll": "ยังไม่มีโมเดล",
-      "emptyMac": "ยังไม่มีโมเดลบน Mac เครื่องนี้",
-      "emptyFast": "ยังไม่มีโมเดลที่วัดความเร็วได้เร็วขนาดนั้น",
       "emptyAcc": "ยังไม่มีโมเดลที่รองรับทุกภาษาของคุณ"
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "ยังไม่ทดสอบ"
     },
     "detail": {
-      "useLine": "กำลังใช้สำหรับ{{languages}}",
       "chosenReady": "เลือกไว้สำหรับ{{languages}} · พร้อมใช้เมื่อดาวน์โหลดเสร็จ",
       "chosenDownload": "เลือกไว้สำหรับ{{languages}} · ดาวน์โหลดเพื่อเริ่มต้นใช้งาน",
       "pctText": "กำลังดาวน์โหลด · {{pct}}% จาก {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "ยังไม่ได้วัดผลในภาษานี้",
       "wrongWords": "ผิด {{n}} คำใน 100 คำ",
       "wrongCharacters": "ผิด {{n}} ตัวอักษรใน 100 ตัวอักษร",
-      "useFor": "ใช้สำหรับ"
+      "use": "ใช้",
+      "chosen": "เลือกแล้ว",
+      "useForLanguage": "ใช้กับ{{language}}"
     },
     "routing": {
-      "title": "โมเดลที่กำหนดไว้",
-      "automatic": "อัตโนมัติ",
-      "manual": "ด้วยตนเอง",
-      "choose": "ยังไม่ได้เลือก",
       "settings": "การตั้งค่าภาษา"
     },
     "facts": {

@@ -331,6 +331,33 @@ fn hf_caches() -> Vec<Cache> {
     caches
 }
 
+/// hf-hub's resumable partial downloads for `repo_id` (`blobs/*.sync.part`),
+/// in every cache Kalima reads. hf-hub sizes one to the whole file up
+/// front, so a stray one can hold gigabytes.
+fn hf_sync_parts(repo_id: &str) -> Vec<PathBuf> {
+    let folder = format!("models--{}", repo_id.replace('/', "--"));
+    hf_caches()
+        .iter()
+        .filter_map(|cache| fs::read_dir(cache.path().join(&folder).join("blobs")).ok())
+        .flat_map(|dir| dir.flatten().map(|e| e.path()))
+        .filter(|p| p.to_string_lossy().ends_with(".sync.part"))
+        .collect()
+}
+
+/// Removes `repo_id`'s hf-hub partials and their locks.
+fn remove_hf_sync_parts(repo_id: &str) {
+    for part in hf_sync_parts(repo_id) {
+        let lock = PathBuf::from(format!("{}.lock", part.to_string_lossy()));
+        for path in [part, lock] {
+            if path.exists() {
+                if let Err(e) = fs::remove_file(&path) {
+                    warn!("Could not remove HF partial {:?}: {}", path, e);
+                }
+            }
+        }
+    }
+}
+
 fn hf_cached_path(repo_id: &str, revision: &str, filename: &str) -> Option<PathBuf> {
     hf_cached_path_in(&hf_caches(), repo_id, revision, filename)
 }
@@ -740,7 +767,9 @@ impl Drop for RescanGuard {
 /// every error path without requiring manual cleanup at each `?` or `return Err`.
 struct DownloadCleanup<'a> {
     available_models: &'a Mutex<HashMap<String, ModelInfo>>,
-    cancel_flags: &'a Arc<Mutex<HashMap<String, CancellationToken>>>,
+    cancel_flags: &'a Arc<Mutex<HashMap<String, DownloadFlag>>>,
+    /// The flag this download registered; only that one is removed.
+    generation: u64,
     model_id: String,
     disarmed: bool,
 }
@@ -756,7 +785,48 @@ impl<'a> Drop for DownloadCleanup<'a> {
                 model.is_downloading = false;
             }
         }
-        self.cancel_flags.lock().unwrap().remove(&self.model_id);
+        release_flag(self.cancel_flags, &self.model_id, self.generation);
+    }
+}
+
+/// A running download's cancel token, tagged with the download it belongs
+/// to: a download that ends late (a pause during the checksum, then Resume)
+/// must not remove the token of the one that replaced it.
+pub(crate) struct DownloadFlag {
+    generation: u64,
+    token: CancellationToken,
+}
+
+static NEXT_DOWNLOAD: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// Registers a download of `id`, or `None` when one is already running and
+/// not cancelled: a second start joins it instead of racing it for the same
+/// files.
+fn claim_flag(
+    flags: &Mutex<HashMap<String, DownloadFlag>>,
+    id: &str,
+) -> Option<(u64, CancellationToken)> {
+    let mut flags = flags.lock().unwrap();
+    if flags.get(id).is_some_and(|f| !f.token.is_cancelled()) {
+        return None;
+    }
+    let generation = NEXT_DOWNLOAD.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let token = CancellationToken::new();
+    flags.insert(
+        id.to_string(),
+        DownloadFlag {
+            generation,
+            token: token.clone(),
+        },
+    );
+    Some((generation, token))
+}
+
+/// Removes `id`'s flag if it is still the one `generation` registered.
+fn release_flag(flags: &Mutex<HashMap<String, DownloadFlag>>, id: &str, generation: u64) {
+    let mut flags = flags.lock().unwrap();
+    if flags.get(id).is_some_and(|f| f.generation == generation) {
+        flags.remove(id);
     }
 }
 
@@ -868,7 +938,7 @@ pub struct ModelManager {
     app_handle: AppHandle,
     models_dir: PathBuf,
     available_models: Mutex<HashMap<String, ModelInfo>>,
-    cancel_flags: Arc<Mutex<HashMap<String, CancellationToken>>>,
+    cancel_flags: Arc<Mutex<HashMap<String, DownloadFlag>>>,
     /// Single-flight guard for [`Self::rescan_local_models`] so concurrent
     /// refresh requests coalesce instead of scanning the disk in parallel.
     is_rescanning: Arc<AtomicBool>,
@@ -1328,7 +1398,22 @@ impl ModelManager {
                 model.is_downloaded = hf_cached_path(repo_id, revision, &model.filename).is_some()
                     || local_path.exists();
                 model.is_downloading = false;
-                model.partial_size = partial_path.metadata().map(|m| m.len()).unwrap_or(0);
+                // A paused download is either the mirror's partial or
+                // hf-hub's own, in the repo's blobs: either reads as paused.
+                let hf_part = if model.is_downloaded {
+                    0
+                } else {
+                    hf_sync_parts(repo_id)
+                        .iter()
+                        .filter_map(|p| p.metadata().ok().map(|m| m.len()))
+                        .max()
+                        .unwrap_or(0)
+                };
+                model.partial_size = partial_path
+                    .metadata()
+                    .map(|m| m.len())
+                    .unwrap_or(0)
+                    .max(hf_part);
                 // Alternate-quant entries exist only because their file was
                 // discovered on disk — the catalog offers just the default
                 // quant, so they are never presented for download. When the
@@ -1844,15 +1929,15 @@ impl ModelManager {
 
         // Register a cancellation token so `cancel_download` can abort this
         // transfer promptly. The guard removes it on every exit path.
-        let cancel_token = CancellationToken::new();
-        {
-            let mut flags = self.cancel_flags.lock().unwrap();
-            flags.insert(model_id.clone(), cancel_token.clone());
-        }
+        let Some((generation, cancel_token)) = claim_flag(&self.cancel_flags, &model_id) else {
+            info!("Download of {model_id} already running");
+            return Ok(());
+        };
 
         let mut cleanup = DownloadCleanup {
             available_models: &self.available_models,
             cancel_flags: &self.cancel_flags,
+            generation,
             model_id: model_id.clone(),
             disarmed: false,
         };
@@ -1909,7 +1994,7 @@ impl ModelManager {
 
         cleanup.disarmed = true;
         self.update_download_status()?;
-        self.cancel_flags.lock().unwrap().remove(&model_id);
+        release_flag(&self.cancel_flags, &model_id, generation);
         let _ = self.app_handle.emit("model-download-complete", &model_id);
         info!("HF model {} downloaded", model_id);
         Ok(())
@@ -1937,18 +2022,15 @@ impl ModelManager {
     /// Download the language detector on its own, tracked and cancelled under
     /// [`LANGUAGE_DETECTOR_ID`] like a model.
     pub async fn download_language_detector(&self) -> Result<()> {
-        let cancel_token = CancellationToken::new();
-        self.cancel_flags
-            .lock()
-            .unwrap()
-            .insert(LANGUAGE_DETECTOR_ID.to_string(), cancel_token.clone());
+        let Some((generation, cancel_token)) = claim_flag(&self.cancel_flags, LANGUAGE_DETECTOR_ID)
+        else {
+            info!("The language detector is already downloading");
+            return Ok(());
+        };
         let fetched = self
             .fetch_language_detector(ProgressTarget::own(LANGUAGE_DETECTOR_ID), &cancel_token)
             .await;
-        self.cancel_flags
-            .lock()
-            .unwrap()
-            .remove(LANGUAGE_DETECTOR_ID);
+        release_flag(&self.cancel_flags, LANGUAGE_DETECTOR_ID, generation);
         if fetched? {
             let _ = self
                 .app_handle
@@ -2193,6 +2275,8 @@ impl ModelManager {
                     .await
                 {
                     Ok(true) => {
+                        // hf-hub's half-done copy is no use now.
+                        remove_hf_sync_parts(transfer.repo_id);
                         completed = true;
                         break;
                     }
@@ -2305,17 +2389,17 @@ impl ModelManager {
         }
 
         // Create cancellation token for this download
-        let cancel_token = CancellationToken::new();
-        {
-            let mut flags = self.cancel_flags.lock().unwrap();
-            flags.insert(model_id.to_string(), cancel_token.clone());
-        }
+        let Some((generation, cancel_token)) = claim_flag(&self.cancel_flags, model_id) else {
+            info!("Download of {model_id} already running");
+            return Ok(());
+        };
 
         // Guard ensures is_downloading and cancel_flags are cleaned up on every
         // error path. Disarmed only on success (which sets is_downloaded = true).
         let mut cleanup = DownloadCleanup {
             available_models: &self.available_models,
             cancel_flags: &self.cancel_flags,
+            generation,
             model_id: model_id.to_string(),
             disarmed: false,
         };
@@ -2355,7 +2439,7 @@ impl ModelManager {
                 model.partial_size = 0;
             }
         }
-        self.cancel_flags.lock().unwrap().remove(model_id);
+        release_flag(&self.cancel_flags, model_id, generation);
 
         // Emit completion event
         let _ = self.app_handle.emit("model-download-complete", model_id);
@@ -2391,6 +2475,13 @@ impl ModelManager {
             // removed before it stay removed, and the entry keeps reading as
             // downloaded while any copy remains.
             let mut deleted = Self::delete_hf_cache_file(repo_id, revision, &model_info.filename)?;
+            // A paused download's partial goes too, unless a download is
+            // running (it may be writing one of the repo's partials).
+            let downloading = !self.cancel_flags.lock().unwrap().is_empty();
+            if !downloading && !hf_sync_parts(repo_id).is_empty() {
+                remove_hf_sync_parts(repo_id);
+                deleted = true;
+            }
             // Also remove a models-dir copy (mirror fallback / manual drop-in)
             // and any resumable partial next to it.
             for path in [
@@ -2585,8 +2676,8 @@ impl ModelManager {
         // observes it on the next chunk of its stream loop.
         {
             let flags = self.cancel_flags.lock().unwrap();
-            if let Some(token) = flags.get(model_id) {
-                token.cancel();
+            if let Some(flag) = flags.get(model_id) {
+                flag.token.cancel();
                 info!("Cancellation token triggered for: {}", model_id);
             } else {
                 warn!("No active download found for: {}", model_id);

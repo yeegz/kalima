@@ -160,6 +160,7 @@
   user-select: none;
   transition:
     transform 90ms var(--ease-move),
+    scale 90ms var(--ease-move),
     filter 120ms ease-out;
 }
 .practice-hold:hover {

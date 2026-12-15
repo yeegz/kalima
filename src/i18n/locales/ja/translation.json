@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "後処理なしで文字起こししました",
     "filePostProcessFailed": "後処理が完了しなかったため、文字起こしをそのまま保存しました。",
     "fileTranscriptionFailedTitle": "ファイルの文字起こしに失敗しました",
-    "transcriptionFailedTitle": "文字起こしに失敗しました"
+    "transcriptionFailedTitle": "文字起こしに失敗しました",
+    "settingNotSaved": "この設定を変更できませんでした",
+    "settingsLoadFailed": "Kalima が設定を読み込めませんでした",
+    "updateBusy": "文字起こしが終わってからアップデートしてください"
   },
   "notices": {
     "errorOne": "エラー {{n}} 件",

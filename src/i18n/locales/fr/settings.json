@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Durée d’appui",
-        "detail": "Un appui plus court lance le mode mains libres."
+        "detail": "Un appui plus court est ignoré : effleurer la touche ne lance pas de dictée."
       },
       "mic": {
         "name": "Micro",
         "detail": "Kalima revient à celui-ci quand les AirPods se déconnectent."
       },
       "lid": {
-        "name": "Quand le capot est fermé"
+        "name": "Quand le capot est fermé",
+        "detail": "Utilisé à la place quand l’écran du MacBook est fermé."
       },
       "ready": {
         "name": "Garder le micro prêt",
@@ -125,11 +126,12 @@
         "detail": "La voix et la mise au propre tournent toutes deux ici. Cela change seulement si vous choisissez un fournisseur cloud dans Styles."
       },
       "keepHistory": {
-        "name": "Garder l’historique"
+        "name": "Garder l’historique",
+        "detail": "Les dictées plus anciennes sont supprimées. Celles que vous avez enregistrées sont toujours gardées."
       },
       "keepRecordings": {
         "name": "Garder les enregistrements",
-        "detail": "Pour pouvoir réessayer une dictée qui a échoué."
+        "detail": "L’audio de chaque dictée. Vos mots restent dans l’historique, et une dictée qui a échoué garde son enregistrement pour réessayer."
       },
       "stats": {
         "name": "Compter les mots pour l’accueil",
@@ -168,7 +170,8 @@
         "detail": "Une fois par jour. Demande avant d’installer."
       },
       "accel": {
-        "name": "Accélération"
+        "name": "Accélération",
+        "detail": "Ce qui fait tourner le modèle vocal. Automatique choisit l’option la plus rapide de cet ordinateur."
       },
       "vad": {
         "name": "Ignorer les silences",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Libérer la mémoire du modèle",
         "detail": "Votre Mac récupère de la mémoire ; la prochaine dictée prend une seconde de plus."
-      },
-      "exp": {
-        "name": "Fonctions expérimentales"
       },
       "data": {
         "name": "Dossier de données"

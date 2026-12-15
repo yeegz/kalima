@@ -20,6 +20,11 @@ export const appIconSrc = (appId: string): Promise<string | null> => {
       )
       .catch(() => null);
     icons.set(appId, found);
+    // A site's icon is fetched in the background the first time: forget a
+    // miss so the next row asks again and shows it once it has arrived.
+    void found.then((u) => {
+      if (u === null) icons.delete(appId);
+    });
   }
   return found;
 };

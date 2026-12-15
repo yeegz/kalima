@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Hold threshold",
-        "detail": "A tap shorter than this starts hands-free instead."
+        "detail": "A press shorter than this is ignored, so brushing the key doesn't start a dictation."
       },
       "mic": {
         "name": "Microphone",
         "detail": "Kalima comes back to this one when AirPods disconnect."
       },
       "lid": {
-        "name": "When the lid is closed"
+        "name": "When the lid is closed",
+        "detail": "Used instead while your MacBook's lid is closed."
       },
       "ready": {
         "name": "Keep the microphone ready",
@@ -125,11 +126,12 @@
         "detail": "Speech and tidy-up both run here. This changes only if you pick a cloud provider in Styles."
       },
       "keepHistory": {
-        "name": "Keep history"
+        "name": "Keep history",
+        "detail": "Older dictations are deleted. Ones you saved are always kept."
       },
       "keepRecordings": {
         "name": "Keep recordings",
-        "detail": "So a dictation that failed can be tried again."
+        "detail": "The audio of each dictation. Your words stay in history, and a dictation that failed keeps its recording so you can try again."
       },
       "stats": {
         "name": "Count words for Home",
@@ -168,7 +170,8 @@
         "detail": "Once a day. Asks before installing."
       },
       "accel": {
-        "name": "Acceleration"
+        "name": "Acceleration",
+        "detail": "What runs the speech model. Auto picks the fastest option on this computer."
       },
       "vad": {
         "name": "Skip silence",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Free model memory",
         "detail": "Your Mac gets memory back; the next dictation takes a second longer."
-      },
-      "exp": {
-        "name": "Experimental features"
       },
       "data": {
         "name": "Data folder"

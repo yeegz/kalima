@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { useNavigate } from "@/components/shell/navigation";
@@ -33,12 +33,20 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
   const ui = i18n.language;
   const go = useNavigate();
   const [confirming, setConfirming] = useState(false);
+  const removeRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  // The question replaces the Remove button: keyboard focus moves to it.
+  useEffect(() => {
+    if (confirming) confirmRef.current?.focus();
+  }, [confirming]);
   const { model, state, paused, pct, usedFor, chosenFor } = view;
-  const { languages, assignments, byId } = routing;
+  const { languages, assignments } = routing;
   const size = formatSize(model.sizeMib, ui);
   const names = (codes: string[]) => languageList(codes, ui);
   const also = alsoGreatAt(model.catalog, languages);
-  const canRemove = model.info.is_downloaded && state !== "dl";
+  // A paused download can be thrown away too.
+  const canRemove =
+    (model.info.is_downloaded || model.info.partial_size > 0) && state !== "dl";
 
   const best = model.catalog
     ? t(`models.best.${bestKey(model.catalog.id)}`, {
@@ -72,15 +80,6 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
       </header>
 
       <div className="model-detail-actions">
-        {state === "use" && (
-          <span className="model-use-line">
-            <ActionGlyph
-              name="check"
-              style={{ color: "var(--accent)", strokeWidth: 2 }}
-            />
-            {t("models.detail.useLine", { languages: names(usedFor) })}
-          </span>
-        )}
         {chosenFor.length > 0 && (
           <span className="chosen-line">
             {state === "dl"
@@ -139,38 +138,7 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
             {t("models.detail.useAll")}
           </button>
         )}
-        {canRemove && !confirming && (
-          <button className="act danger" onClick={() => setConfirming(true)}>
-            <ActionGlyph name="trash" />
-            {t("models.detail.remove")}
-          </button>
-        )}
       </div>
-      {canRemove && confirming && (
-        <div
-          className="expand model-remove-confirm"
-          role="group"
-          aria-label={t("models.detail.remove")}
-        >
-          <span>
-            {t("models.detail.removeAsk", { name: model.name, size })}
-          </span>
-          <button
-            className="btn danger sm"
-            onClick={async () => {
-              setConfirming(false);
-              await routing.remove(model.id);
-            }}
-          >
-            <ActionGlyph name="trash" />
-            {t("models.detail.removeConfirm")}
-          </button>
-          <button className="act quiet" onClick={() => setConfirming(false)}>
-            {t("models.detail.cancel")}
-          </button>
-        </div>
-      )}
-
       {best && (
         <div className="dsec model-purpose">
           <span>{best}</span>
@@ -183,24 +151,56 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
           {languages.map((code) => {
             const error = errorOn(model, code);
             const n = error == null ? "" : formatDecimal(error, 1, ui);
+            const mine = assignments[code] === model.id;
+            const name = languageName(code, ui);
             return (
               <div key={code} className="model-grade-row">
-                <span className="model-grade-lang">
-                  {languageName(code, ui)}
+                <span className="model-grade-lang">{name}</span>
+                <span className="model-grade-score">
+                  <RatingWord rating={ratingFor(error)} />
+                  <span className="model-grade-line">
+                    {error === undefined
+                      ? t("models.detail.doesNotKnow")
+                      : error === null
+                        ? t("models.detail.notMeasuredLanguage")
+                        : scoredByCharacter(code)
+                          ? t("models.detail.wrongCharacters", { n })
+                          : t("models.detail.wrongWords", { n })}
+                  </span>
                 </span>
-                <RatingWord rating={ratingFor(error)} />
-                <span className="model-grade-line">
-                  {error === undefined
-                    ? t("models.detail.doesNotKnow")
-                    : error === null
-                      ? t("models.detail.notMeasuredLanguage")
-                      : scoredByCharacter(code)
-                        ? t("models.detail.wrongCharacters", { n })
-                        : t("models.detail.wrongWords", { n })}
-                </span>
+                {mine ? (
+                  <span className="model-grade-use">
+                    <ActionGlyph name="check" />
+                    {model.info.is_downloaded
+                      ? t("models.state.inUse")
+                      : t("models.detail.chosen")}
+                  </span>
+                ) : error !== undefined ? (
+                  <button
+                    className="btn secondary sm"
+                    aria-label={t("models.detail.useForLanguage", {
+                      language: name,
+                    })}
+                    onClick={async () => {
+                      await routing.setLanguageModel(code, model.id);
+                      if (state === "none") routing.download(model.id);
+                    }}
+                  >
+                    {t("models.detail.use")}
+                  </button>
+                ) : (
+                  <span />
+                )}
               </div>
             );
           })}
+          <button
+            className="act quiet model-language-settings"
+            onClick={() => go({ kind: "settings", group: "languages" })}
+          >
+            <ActionGlyph name="globe2" />
+            {t("models.routing.settings")}
+          </button>
         </div>
       )}
 
@@ -219,97 +219,6 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
               ? ` +${(also.length - 16).toLocaleString(ui)}`
               : ""}
           </span>
-        </div>
-      )}
-
-      {languages.length > 0 && (
-        <div className="dsec">
-          <span className="lbl">{t("models.detail.useFor")}</span>
-          <div className="model-language-buttons">
-            {languages.map((code) => {
-              const on = assignments[code] === model.id;
-              const ok = errorOn(model, code) !== undefined;
-              return (
-                <button
-                  key={code}
-                  className="pchip"
-                  aria-pressed={on}
-                  aria-disabled={!ok}
-                  onClick={async () => {
-                    if (!ok || on) return;
-                    await routing.setLanguageModel(code, model.id);
-                    if (state === "none") {
-                      routing.download(model.id);
-                    }
-                  }}
-                >
-                  {languageName(code, ui)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {languages.length > 0 && (
-        <div className="model-routing">
-          <div className="model-routing-header">
-            <strong>{t("models.routing.title")}</strong>
-            <span className="sub">
-              {routing.automatic
-                ? t("models.routing.automatic")
-                : t("models.routing.manual")}
-            </span>
-          </div>
-          {languages.map((code) => {
-            const id = assignments[code] ?? "";
-            const compatible = routing.listed
-              .filter((m) => errorOn(m, code) !== undefined)
-              .sort((a, b) => {
-                const aReady = a.info.is_downloaded ? 0 : 1;
-                const bReady = b.info.is_downloaded ? 0 : 1;
-                if (aReady !== bReady) return aReady - bReady;
-                return (errorOn(a, code) ?? 999) - (errorOn(b, code) ?? 999);
-              });
-            return (
-              <div key={code} className="model-route">
-                <span>{languageName(code, ui)}</span>
-                <select
-                  className="select"
-                  aria-label={languageName(code, ui)}
-                  value={id}
-                  onChange={async (e) => {
-                    const nextId = e.target.value;
-                    if (!nextId) return;
-                    await routing.setLanguageModel(code, nextId);
-                    const picked = byId.get(nextId);
-                    if (picked && !picked.info.is_downloaded) {
-                      routing.download(nextId);
-                    }
-                  }}
-                >
-                  {!id && (
-                    <option value="">{t("models.routing.choose")}</option>
-                  )}
-                  {compatible.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                      {m.info.is_downloaded
-                        ? ""
-                        : ` (${formatSize(m.sizeMib, ui)})`}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            );
-          })}
-          <button
-            className="act"
-            onClick={() => go({ kind: "settings", group: "languages" })}
-          >
-            <ActionGlyph name="globe2" />
-            {t("models.routing.settings")}
-          </button>
         </div>
       )}
 
@@ -344,6 +253,50 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
           <span>{model.licence ?? t("models.facts.ownLicence")}</span>
         </div>
       </div>
+
+      {canRemove && !confirming && (
+        <div className="model-remove">
+          <button
+            ref={removeRef}
+            className="act danger"
+            onClick={() => setConfirming(true)}
+          >
+            <ActionGlyph name="trash" />
+            {t("models.detail.remove")}
+          </button>
+        </div>
+      )}
+      {canRemove && confirming && (
+        <div
+          className="expand model-remove-confirm"
+          role="group"
+          aria-label={t("models.detail.remove")}
+        >
+          <span>
+            {t("models.detail.removeAsk", { name: model.name, size })}
+          </span>
+          <button
+            ref={confirmRef}
+            className="btn danger sm"
+            onClick={async () => {
+              setConfirming(false);
+              await routing.remove(model.id);
+            }}
+          >
+            <ActionGlyph name="trash" />
+            {t("models.detail.removeConfirm")}
+          </button>
+          <button
+            className="act quiet"
+            onClick={() => {
+              setConfirming(false);
+              requestAnimationFrame(() => removeRef.current?.focus());
+            }}
+          >
+            {t("models.detail.cancel")}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

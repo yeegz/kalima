@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Kalima 為{{languages}}推薦的模型",
     "yourLanguages": "你的語言",
+    "sections": {
+      "recommended": "推薦用於{{languages}}",
+      "pick": "Kalima 推薦",
+      "more": "更多模型",
+      "showMore_one": "再顯示 {{count}} 個模型",
+      "showMore_other": "再顯示 {{count}} 個模型",
+      "showLess": "收合"
+    },
     "howGraded": "評分方式",
     "compare": "比較",
     "list": "列表",
@@ -15,13 +22,7 @@
       "needsDownload": "需要下載 · {{size}}"
     },
     "filters": {
-      "all": "全部",
-      "mac": "在 Mac 上",
-      "fast": "最快",
-      "acc": "最準確",
       "emptyAll": "尚無模型。",
-      "emptyMac": "這部 Mac 上還沒有模型。",
-      "emptyFast": "尚未測得這麼快的模型。",
       "emptyAcc": "尚無涵蓋你所有語言的模型。"
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "未測試"
     },
     "detail": {
-      "useLine": "正用於{{languages}}",
       "chosenReady": "已為{{languages}}選擇 · 下載完成即可使用",
       "chosenDownload": "已為{{languages}}選擇 · 下載後即可開始",
       "pctText": "正在下載 · {{pct}}%（共 {{size}}）",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "尚未在此語言上測量",
       "wrongWords": "每 100 詞錯 {{n}} 詞",
       "wrongCharacters": "每 100 字錯 {{n}} 字",
-      "useFor": "將其用於"
+      "use": "使用",
+      "chosen": "已選擇",
+      "useForLanguage": "用於{{language}}"
     },
     "routing": {
-      "title": "已指派的模型",
-      "automatic": "自動",
-      "manual": "手動",
-      "choose": "尚無",
       "settings": "語言設定"
     },
     "facts": {

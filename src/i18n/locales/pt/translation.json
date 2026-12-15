@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Transcrito sem pós-processamento",
     "filePostProcessFailed": "O pós-processamento não terminou, então a transcrição foi salva como está.",
     "fileTranscriptionFailedTitle": "Falha na transcrição do arquivo",
-    "transcriptionFailedTitle": "Falha na transcrição"
+    "transcriptionFailedTitle": "Falha na transcrição",
+    "settingNotSaved": "Não foi possível alterar esta configuração",
+    "settingsLoadFailed": "O Kalima não conseguiu carregar suas configurações",
+    "updateBusy": "Espere a transcrição terminar e depois atualize"
   },
   "notices": {
     "errorOne": "{{n}} erro",

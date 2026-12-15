@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Pilihan Kalima untuk {{languages}}",
     "yourLanguages": "bahasa Anda",
+    "sections": {
+      "recommended": "Disarankan untuk {{languages}}",
+      "pick": "Pilihan Kalima",
+      "more": "Model lainnya",
+      "showMore_one": "Tampilkan {{count}} model lagi",
+      "showMore_other": "Tampilkan {{count}} model lagi",
+      "showLess": "Tampilkan lebih sedikit"
+    },
     "howGraded": "Cara penilaian bekerja",
     "compare": "Bandingkan",
     "list": "Daftar",
@@ -15,13 +22,7 @@
       "needsDownload": "Perlu diunduh · {{size}}"
     },
     "filters": {
-      "all": "Semua",
-      "mac": "Di Mac",
-      "fast": "Tercepat",
-      "acc": "Paling akurat",
       "emptyAll": "Belum ada model.",
-      "emptyMac": "Belum ada model di Mac ini.",
-      "emptyFast": "Belum ada model yang terukur secepat itu.",
       "emptyAcc": "Belum ada model yang mencakup semua bahasa Anda."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Belum diuji"
     },
     "detail": {
-      "useLine": "Digunakan untuk {{languages}}",
       "chosenReady": "Dipilih untuk {{languages}} · siap setelah unduhan selesai",
       "chosenDownload": "Dipilih untuk {{languages}} · unduh untuk memulai",
       "pctText": "Mengunduh · {{pct}}% dari {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Belum diukur dalam bahasa ini",
       "wrongWords": "{{n}} kata salah dari 100",
       "wrongCharacters": "{{n}} karakter salah dari 100",
-      "useFor": "Gunakan untuk"
+      "use": "Gunakan",
+      "chosen": "Dipilih",
+      "useForLanguage": "Gunakan untuk {{language}}"
     },
     "routing": {
-      "title": "Model yang ditetapkan",
-      "automatic": "Otomatis",
-      "manual": "Manual",
-      "choose": "Belum ada",
       "settings": "Pengaturan bahasa"
     },
     "facts": {

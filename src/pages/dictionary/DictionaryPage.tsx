@@ -60,8 +60,10 @@ export const DictionaryPage: React.FC<{ focus?: string }> = ({ focus }) => {
     setEditing(null);
   };
 
-  const save = (next: Pair[], which: Tab = tab) =>
-    which === "words"
+  // The backend merges duplicates (any capitalisation) as it saves: show
+  // what it kept, not the list as sent.
+  const save = async (next: Pair[], which: Tab = tab) => {
+    await (which === "words"
       ? updateSetting(
           "dictionary_words",
           next.map((p) => ({ heard: p.a, written: p.b })),
@@ -69,7 +71,9 @@ export const DictionaryPage: React.FC<{ focus?: string }> = ({ focus }) => {
       : updateSetting(
           "dictionary_snippets",
           next.map((p) => ({ said: p.a, written: p.b })),
-        );
+        ));
+    await refreshSettings();
+  };
 
   const commit = (edit: Editing) => {
     const a = edit.a.trim();

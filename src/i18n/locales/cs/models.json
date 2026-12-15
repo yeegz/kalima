@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Výběr Kalimy pro {{languages}}",
     "yourLanguages": "vaše jazyky",
+    "sections": {
+      "recommended": "Doporučené pro {{languages}}",
+      "pick": "Výběr Kalimy",
+      "more": "Další modely",
+      "showMore_one": "Zobrazit ještě {{count}} model",
+      "showMore_other": "Další modely: {{count}}",
+      "showLess": "Zobrazit méně"
+    },
     "howGraded": "Jak fungují známky",
     "compare": "Porovnat",
     "list": "Seznam",
@@ -15,13 +22,7 @@
       "needsDownload": "Vyžaduje stažení · {{size}}"
     },
     "filters": {
-      "all": "Všechny",
-      "mac": "Na Macu",
-      "fast": "Nejrychlejší",
-      "acc": "Nejpřesnější",
       "emptyAll": "Zatím žádné modely.",
-      "emptyMac": "Na tomto Macu zatím nejsou žádné modely.",
-      "emptyFast": "Žádný model zatím nebyl změřen tak rychle.",
       "emptyAcc": "Žádný model zatím nepokrývá všechny vaše jazyky."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Netestováno"
     },
     "detail": {
-      "useLine": "Používá se pro {{languages}}",
       "chosenReady": "Vybráno pro {{languages}} · připraveno po dokončení stahování",
       "chosenDownload": "Vybráno pro {{languages}} · stáhněte pro spuštění",
       "pctText": "Stahuje se · {{pct}} % z {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "V tomto jazyce zatím nezměřeno",
       "wrongWords": "{{n}} chybných slov ze 100",
       "wrongCharacters": "{{n}} chybných znaků ze 100",
-      "useFor": "Použít pro"
+      "use": "Použít",
+      "chosen": "Vybráno",
+      "useForLanguage": "Použít pro {{language}}"
     },
     "routing": {
-      "title": "Přiřazené modely",
-      "automatic": "Automatické",
-      "manual": "Ruční",
-      "choose": "Zatím žádný",
       "settings": "Nastavení jazyka"
     },
     "facts": {

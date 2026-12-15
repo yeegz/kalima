@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { areModelsLocked } from "@/stores/transcriptionJobsStore";
+import { notify } from "@/stores/noticeStore";
+import i18n from "@/i18n";
 
 export type UpdateStatus =
   | "idle"
@@ -148,7 +150,9 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         await prev.close().catch(() => {});
       }
       const nowIso = new Date().toISOString();
-      writeStorage(LAST_CHECKED_KEY, nowIso);
+      // Only a check that found nothing waits a day: a found update lives in
+      // memory, so after a restart the next check must find it again.
+      if (!update) writeStorage(LAST_CHECKED_KEY, nowIso);
 
       if (update) {
         set({
@@ -203,6 +207,8 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         errorMessage:
           "Wait for the active transcription to finish before updating.",
       });
+      // The update notice has already closed: say why nothing happened.
+      notify({ title: i18n.t("errors.updateBusy") });
       return;
     }
 

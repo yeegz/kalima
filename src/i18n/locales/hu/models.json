@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "A Kalima választása ehhez: {{languages}}",
     "yourLanguages": "az Ön nyelvei",
+    "sections": {
+      "recommended": "Ajánlott ehhez: {{languages}}",
+      "pick": "A Kalima választása",
+      "more": "További modellek",
+      "showMore_one": "Még {{count}} modell",
+      "showMore_other": "Még {{count}} modell",
+      "showLess": "Kevesebb"
+    },
     "howGraded": "Hogyan működik az értékelés",
     "compare": "Összehasonlítás",
     "list": "Lista",
@@ -15,13 +22,7 @@
       "needsDownload": "Letöltés szükséges · {{size}}"
     },
     "filters": {
-      "all": "Összes",
-      "mac": "A Macen",
-      "fast": "Leggyorsabb",
-      "acc": "Legpontosabb",
       "emptyAll": "Még nincsenek modellek.",
-      "emptyMac": "Még nincsenek modellek ezen a Macen.",
-      "emptyFast": "Még egyetlen modellt sem mértek ilyen gyorsnak.",
       "emptyAcc": "Még egyetlen modell sem fedi le az összes nyelvét."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Nincs tesztelve"
     },
     "detail": {
-      "useLine": "Használatban ehhez: {{languages}}",
       "chosenReady": "Kiválasztva ehhez: {{languages}} · a letöltés után azonnal kész",
       "chosenDownload": "Kiválasztva ehhez: {{languages}} · töltse le a kezdéshez",
       "pctText": "Letöltés · {{pct}}% / {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Ezen a nyelven még nincs mérve",
       "wrongWords": "{{n}} hibás szó 100-ból",
       "wrongCharacters": "{{n}} hibás karakter 100-ból",
-      "useFor": "Használat ehhez"
+      "use": "Használat",
+      "chosen": "Kiválasztva",
+      "useForLanguage": "Használat ehhez: {{language}}"
     },
     "routing": {
-      "title": "Hozzárendelt modellek",
-      "automatic": "Automatikus",
-      "manual": "Kézi",
-      "choose": "Még nincs",
       "settings": "Nyelvi beállítások"
     },
     "facts": {

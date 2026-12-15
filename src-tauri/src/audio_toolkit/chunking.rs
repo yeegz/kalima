@@ -90,6 +90,18 @@ fn speech_segments(probs: &[f32], frame_samples: usize, samples: usize) -> Vec<R
     segments
 }
 
+/// The speech segments of a whole clip, in samples, scored with a fresh
+/// `scorer`. A trailing part frame is left unscored.
+pub fn clip_speech_segments(
+    scorer: &mut dyn SpeechScorer,
+    audio: &[f32],
+) -> Result<Vec<Range<usize>>> {
+    let frame = scorer.frame_samples();
+    let whole = audio.len() / frame * frame;
+    let probs = scorer.score(&audio[..whole])?;
+    Ok(speech_segments(&probs, frame, audio.len()))
+}
+
 /// A place a chunk may end: the middle of a pause.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct CutCandidate {

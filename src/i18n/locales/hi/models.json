@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "{{languages}} के लिए Kalima की पसंद",
     "yourLanguages": "आपकी भाषाएँ",
+    "sections": {
+      "recommended": "{{languages}} के लिए सुझाए गए",
+      "pick": "Kalima की पसंद",
+      "more": "और मॉडल",
+      "showMore_one": "{{count}} और मॉडल दिखाएँ",
+      "showMore_other": "{{count}} और मॉडल दिखाएँ",
+      "showLess": "कम दिखाएँ"
+    },
     "howGraded": "ग्रेड कैसे काम करते हैं",
     "compare": "तुलना करें",
     "list": "सूची",
@@ -15,13 +22,7 @@
       "needsDownload": "डाउनलोड आवश्यक · {{size}}"
     },
     "filters": {
-      "all": "सभी",
-      "mac": "Mac पर",
-      "fast": "सबसे तेज़",
-      "acc": "सबसे सटीक",
       "emptyAll": "अभी कोई मॉडल नहीं है।",
-      "emptyMac": "इस Mac पर अभी कोई मॉडल नहीं है।",
-      "emptyFast": "अभी तक इतना तेज़ कोई मॉडल मापा नहीं गया है।",
       "emptyAcc": "अभी कोई मॉडल आपकी सभी भाषाओं को कवर नहीं करता।"
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "परीक्षित नहीं"
     },
     "detail": {
-      "useLine": "{{languages}} के लिए उपयोग में",
       "chosenReady": "{{languages}} के लिए चुना गया · डाउनलोड पूरा होने पर तैयार",
       "chosenDownload": "{{languages}} के लिए चुना गया · शुरू करने के लिए इसे डाउनलोड करें",
       "pctText": "डाउनलोड हो रहा है · {{size}} का {{pct}}%",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "इस भाषा में अभी मापा नहीं गया",
       "wrongWords": "100 में {{n}} गलत शब्द",
       "wrongCharacters": "100 में {{n}} गलत अक्षर",
-      "useFor": "इसके लिए उपयोग करें"
+      "use": "उपयोग करें",
+      "chosen": "चुना गया",
+      "useForLanguage": "{{language}} के लिए उपयोग करें"
     },
     "routing": {
-      "title": "नियत मॉडल",
-      "automatic": "स्वचालित",
-      "manual": "मैनुअल",
-      "choose": "अभी कोई नहीं",
       "settings": "भाषा सेटिंग्ज़"
     },
     "facts": {

@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Đã chép lời không qua xử lý sau",
     "filePostProcessFailed": "Xử lý sau chưa hoàn tất nên bản chép lời được lưu nguyên trạng.",
     "fileTranscriptionFailedTitle": "Phiên âm tệp thất bại",
-    "transcriptionFailedTitle": "Phiên âm thất bại"
+    "transcriptionFailedTitle": "Phiên âm thất bại",
+    "settingNotSaved": "Không thể đổi cài đặt này",
+    "settingsLoadFailed": "Kalima không tải được cài đặt của bạn",
+    "updateBusy": "Hãy chờ chép lời xong rồi cập nhật"
   },
   "notices": {
     "errorOne": "{{n}} lỗi",

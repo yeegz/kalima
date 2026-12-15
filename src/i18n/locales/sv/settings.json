@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Hålltid",
-        "detail": "Ett kortare tryck startar handsfree i stället."
+        "detail": "Ett kortare tryck ignoreras, så att snudda vid tangenten inte startar en diktering."
       },
       "mic": {
         "name": "Mikrofon",
         "detail": "Kalima går tillbaka till den här när AirPods kopplas från."
       },
       "lid": {
-        "name": "När locket är stängt"
+        "name": "När locket är stängt",
+        "detail": "Används i stället när MacBookens lock är stängt."
       },
       "ready": {
         "name": "Håll mikrofonen redo",
@@ -125,11 +126,12 @@
         "detail": "Tal och putsning körs båda här. Det ändras bara om du väljer en molntjänst under Stilar."
       },
       "keepHistory": {
-        "name": "Spara historik"
+        "name": "Spara historik",
+        "detail": "Äldre dikteringar raderas. De du har sparat finns alltid kvar."
       },
       "keepRecordings": {
         "name": "Spara inspelningar",
-        "detail": "Så att en misslyckad diktering kan provas igen."
+        "detail": "Ljudet från varje diktering. Dina ord finns kvar i historiken, och en diktering som misslyckades behåller sin inspelning så att du kan försöka igen."
       },
       "stats": {
         "name": "Räkna ord för Hem",
@@ -168,7 +170,8 @@
         "detail": "En gång om dagen. Frågar före installation."
       },
       "accel": {
-        "name": "Acceleration"
+        "name": "Acceleration",
+        "detail": "Det som kör talmodellen. Automatiskt väljer det snabbaste alternativet på den här datorn."
       },
       "vad": {
         "name": "Hoppa över tystnad",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Frigör modellminne",
         "detail": "Din Mac får tillbaka minne; nästa diktering tar en sekund längre."
-      },
-      "exp": {
-        "name": "Experimentella funktioner"
       },
       "data": {
         "name": "Datamapp"

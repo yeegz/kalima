@@ -222,6 +222,7 @@ export const useSettingsGroups = (extra: {
           {
             id: "lid",
             name: n("lid"),
+            detail: d("lid"),
             control: (
               <Select
                 label={n("lid")}
@@ -400,26 +401,38 @@ export const useSettingsGroups = (extra: {
         />
       ),
     },
-    {
-      id: "restore",
-      name: n("restore"),
-      detail: d("restore"),
-      control: (
-        <Switch
-          on={getSetting("clipboard_handling") !== "copy_to_clipboard"}
-          label={n("restore")}
-          onChange={(on) =>
-            updateSetting(
-              "clipboard_handling",
-              on ? "dont_modify" : "copy_to_clipboard",
-            )
-          }
-        />
-      ),
-    },
-    sw("enter", "auto_submit", true, d("enter")),
+    // Putting the clipboard back only matters when the words go in by
+    // pasting; Enter, the space and waiting for the app need the words to go
+    // in at all (not just onto the clipboard).
+    ...(pasteChoice === "ctrl_v"
+      ? [
+          {
+            id: "restore",
+            name: n("restore"),
+            detail: d("restore"),
+            control: (
+              <Switch
+                on={getSetting("clipboard_handling") !== "copy_to_clipboard"}
+                label={n("restore")}
+                onChange={(on) =>
+                  updateSetting(
+                    "clipboard_handling",
+                    on ? "dont_modify" : "copy_to_clipboard",
+                  )
+                }
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(pasteChoice !== "none"
+      ? [sw("enter", "auto_submit", true, d("enter"))]
+      : []),
+    // The space is added to copied words too.
     sw("space", "append_trailing_space", true, d("space")),
-    sw("wait", "paste_where_started", true, d("wait")),
+    ...(pasteChoice !== "none"
+      ? [sw("wait", "paste_where_started", true, d("wait"))]
+      : []),
   ];
 
   // ---- Privacy -------------------------------------------------------------
@@ -447,6 +460,7 @@ export const useSettingsGroups = (extra: {
     {
       id: "keepHistory",
       name: n("keepHistory"),
+      detail: d("keepHistory"),
       control: (
         <Select
           label={n("keepHistory")}
@@ -701,6 +715,7 @@ export const useSettingsGroups = (extra: {
     {
       id: "accel",
       name: n("accel"),
+      detail: d("accel"),
       control: (
         <Select
           label={n("accel")}
@@ -757,7 +772,6 @@ export const useSettingsGroups = (extra: {
         />
       ),
     },
-    sw("exp", "experimental_enabled", false),
     {
       id: "data",
       name: n("data"),

@@ -151,9 +151,8 @@ fn finish_without_text(
 
 const CANCELLATION_POLL_INTERVAL: Duration = Duration::from_millis(25);
 
-/// Deadline for the whole post-processing step, retries included. The HTTP
-/// client only bounds connecting, so an endpoint that accepts the request and
-/// never answers would otherwise hold the dictation until a proxy gives up.
+/// Deadline for the whole post-processing step, retries included. Each HTTP
+/// request also stops at 55 s (`llm_client`), and a timeout isn't retried.
 const POST_PROCESS_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// Bumped per recording session, so a late paste from an earlier session
@@ -1284,6 +1283,20 @@ async fn post_process_transcription_detailed(
                 return PostProcessOutcome::Failed;
             }
             Err(e) => {
+                // A slow or unreachable engine fails the same way the second
+                // time; retrying would only spend the rest of the time limit.
+                let text = e.to_string().to_lowercase();
+                if text.contains("timed out")
+                    || text.contains("timeout")
+                    || text.contains("connection refused")
+                    || text.contains("error sending request")
+                {
+                    warn!(
+                        "Structured output failed for provider '{}': {}. Not retrying.",
+                        provider.id, e
+                    );
+                    return PostProcessOutcome::Failed;
+                }
                 warn!(
                     "Structured output failed for provider '{}': {}. Falling back to legacy mode.",
                     provider.id, e
@@ -1617,6 +1630,11 @@ pub(crate) async fn process_take_output(
                     clean_base_prompt_for_retry = Some((id.clone(), name.clone(), prompt.clone()));
                 }
                 let prompt = crate::screen_context::with_context(&prompt, section.as_deref());
+                // Their dictionary, to fix a word the speech model misheard.
+                let prompt = crate::screen_context::with_context(
+                    &prompt,
+                    crate::dictionary::prompt_hint(&settings.dictionary_words).as_deref(),
+                );
                 settings.post_process_prompts.retain(|p| p.id != id);
                 settings
                     .post_process_prompts

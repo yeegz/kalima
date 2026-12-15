@@ -608,6 +608,7 @@ pub(super) fn run(
     // Mark injection *before* sending: enigo holds the chord for ~100ms and a
     // fast target may legitimately read while the chord is still held.
     shared.state.lock().unwrap().injected_at = Some(Instant::now());
+    let mut chord_error = None;
     match send_chord(enigo, paste_method) {
         Ok(()) => {
             info!("[reliable-paste] paste chord sent ({paste_method:?})");
@@ -617,8 +618,12 @@ pub(super) fn run(
             // after the short failed-injection timeout.
             shared.state.lock().unwrap().injection_failed = true;
             error!("[reliable-paste] failed to send paste chord: {e}");
+            chord_error = Some(e);
         }
     }
 
-    Ok(())
+    match chord_error {
+        Some(e) => Err(format!("{}{e}", super::CHORD_FAILED)),
+        None => Ok(()),
+    }
 }

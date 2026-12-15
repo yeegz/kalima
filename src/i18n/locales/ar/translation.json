@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "نُسخ بدون معالجة لاحقة",
     "filePostProcessFailed": "لم تكتمل المعالجة اللاحقة، لذا حُفظ النص المنسوخ كما هو.",
     "fileTranscriptionFailedTitle": "فشل التفريغ النصي للملف",
-    "transcriptionFailedTitle": "فشل التفريغ النصي"
+    "transcriptionFailedTitle": "فشل التفريغ النصي",
+    "settingNotSaved": "تعذّر تغيير هذا الإعداد",
+    "settingsLoadFailed": "تعذّر على Kalima تحميل إعداداتك",
+    "updateBusy": "انتظر حتى ينتهي النسخ، ثم حدّث"
   },
   "notices": {
     "errorOne": "{{n}} خطأ",

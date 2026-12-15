@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Розшифровано без постобробки",
     "filePostProcessFailed": "Постобробка не завершилася, тому розшифровку збережено як є.",
     "fileTranscriptionFailedTitle": "Помилка транскрипції файлу",
-    "transcriptionFailedTitle": "Помилка транскрипції"
+    "transcriptionFailedTitle": "Помилка транскрипції",
+    "settingNotSaved": "Не вдалося змінити налаштування",
+    "settingsLoadFailed": "Kalima не вдалося завантажити налаштування",
+    "updateBusy": "Дочекайтеся кінця розшифрування, потім оновіть"
   },
   "notices": {
     "errorOne": "{{n}} помилка",

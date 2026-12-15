@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Изборът на Kalima за {{languages}}",
     "yourLanguages": "вашите езици",
+    "sections": {
+      "recommended": "Препоръчани за {{languages}}",
+      "pick": "Изборът на Kalima",
+      "more": "Още модели",
+      "showMore_one": "Покажи още {{count}} модел",
+      "showMore_other": "Покажи още {{count}} модела",
+      "showLess": "Покажи по-малко"
+    },
     "howGraded": "Как се изчисляват оценките",
     "compare": "Сравни",
     "list": "Списък",
@@ -15,13 +22,7 @@
       "needsDownload": "Трябва изтегляне · {{size}}"
     },
     "filters": {
-      "all": "Всички",
-      "mac": "На Mac",
-      "fast": "Най-бързи",
-      "acc": "Най-точни",
       "emptyAll": "Все още няма модели.",
-      "emptyMac": "Все още няма модели на този Mac.",
-      "emptyFast": "Никой модел все още не е измерен толкова бързо.",
       "emptyAcc": "Никой модел все още не покрива всички ваши езици."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Не е тестван"
     },
     "detail": {
-      "useLine": "Използва се за {{languages}}",
       "chosenReady": "Избран за {{languages}} · готов след края на изтеглянето",
       "chosenDownload": "Избран за {{languages}} · изтеглете го, за да започнете",
       "pctText": "Изтегляне · {{pct}}% от {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Все още не е измерен за този език",
       "wrongWords": "{{n}} сгрешени думи на 100",
       "wrongCharacters": "{{n}} сгрешени знака на 100",
-      "useFor": "Използвай го за"
+      "use": "Използвай",
+      "chosen": "Избран",
+      "useForLanguage": "Използвай за {{language}}"
     },
     "routing": {
-      "title": "Зададени модели",
-      "automatic": "Автоматично",
-      "manual": "Ръчно",
-      "choose": "Няма все още",
       "settings": "Настройки на езика"
     },
     "facts": {

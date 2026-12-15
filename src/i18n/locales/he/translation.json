@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "תומלל ללא עיבוד משלים",
     "filePostProcessFailed": "העיבוד המשלים לא הסתיים, ולכן התמלול נשמר כפי שהוא.",
     "fileTranscriptionFailedTitle": "תמלול הקובץ נכשל",
-    "transcriptionFailedTitle": "התמלול נכשל"
+    "transcriptionFailedTitle": "התמלול נכשל",
+    "settingNotSaved": "לא ניתן היה לשנות את ההגדרה",
+    "settingsLoadFailed": "Kalima לא הצליחה לטעון את ההגדרות",
+    "updateBusy": "יש להמתין לסיום התמלול ואז לעדכן"
   },
   "notices": {
     "errorOne": "{{n}} שגיאה",

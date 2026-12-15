@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Kalima-ի ընտրությունը {{languages}} համար",
     "yourLanguages": "ձեր լեզուները",
+    "sections": {
+      "recommended": "Առաջարկվում է {{languages}} համար",
+      "pick": "Kalima-ի ընտրությունը",
+      "more": "Այլ մոդելներ",
+      "showMore_one": "Ցույց տալ ևս {{count}} մոդել",
+      "showMore_other": "Ցույց տալ ևս {{count}} մոդել",
+      "showLess": "Ցույց տալ ավելի քիչ"
+    },
     "howGraded": "Ինչպես են տրվում գնահատականները",
     "compare": "Համեմատել",
     "list": "Ցանկ",
@@ -15,13 +22,7 @@
       "needsDownload": "Անհրաժեշտ է ներբեռնում · {{size}}"
     },
     "filters": {
-      "all": "Բոլորը",
-      "mac": "Mac-ում",
-      "fast": "Ամենաարագը",
-      "acc": "Ամենաճշգրիտը",
       "emptyAll": "Դեռ մոդելներ չկան։",
-      "emptyMac": "Այս Mac-ում դեռ մոդելներ չկան։",
-      "emptyFast": "Դեռ ոչ մի մոդել այդքան արագ չի չափվել։",
       "emptyAcc": "Դեռ ոչ մի մոդել չի ընդգրկում ձեր բոլոր լեզուները։"
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Չի փորձարկվել"
     },
     "detail": {
-      "useLine": "Օգտագործվում է {{languages}} համար",
       "chosenReady": "Ընտրված է {{languages}} համար · պատրաստ կլինի ներբեռնումից հետո",
       "chosenDownload": "Ընտրված է {{languages}} համար · ներբեռնեք սկսելու համար",
       "pctText": "Ներբեռնվում է · {{pct}}% ({{size}}-ից)",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Այս լեզվով դեռ չի չափվել",
       "wrongWords": "{{n}} սխալ բառ 100-ից",
       "wrongCharacters": "{{n}} սխալ նիշ 100-ից",
-      "useFor": "Օգտագործել հետևյալի համար"
+      "use": "Օգտագործել",
+      "chosen": "Ընտրված է",
+      "useForLanguage": "Օգտագործել {{language}}-ի համար"
     },
     "routing": {
-      "title": "Նշանակված մոդելներ",
-      "automatic": "Ավտոմատ",
-      "manual": "Ձեռքով",
-      "choose": "Դեռ ոչ մեկը",
       "settings": "Լեզվի կարգավորումներ"
     },
     "facts": {

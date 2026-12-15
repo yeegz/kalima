@@ -164,11 +164,16 @@ impl ModelManager {
         let path = path.to_path_buf();
         let expected = expected_sha256.map(str::to_string);
         let id = model_id.to_string();
-        tokio::task::spawn_blocking(move || Self::verify_sha256(&path, expected.as_deref(), &id))
-            .await
-            .map_err(|e| anyhow::anyhow!("SHA256 task panicked: {}", e))??;
+        let result = tokio::task::spawn_blocking(move || {
+            Self::verify_sha256(&path, expected.as_deref(), &id)
+        })
+        .await
+        .map_err(|e| anyhow::anyhow!("SHA256 task panicked: {}", e))
+        .and_then(|r| r);
+        // Ends the "Checking" state either way: a failed check that left it
+        // on showed "Checking" for the rest of the download.
         emit(HttpDownloadEvent::VerificationCompleted);
-        Ok(())
+        result
     }
 
     /// [`Self::download_http_resumable_with_events`] wired to the Tauri event

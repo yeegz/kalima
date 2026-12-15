@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "पोस्ट प्रोसेस के बिना ट्रांसक्राइब किया गया",
     "filePostProcessFailed": "पोस्ट प्रोसेस पूरा नहीं हुआ, इसलिए ट्रांसक्रिप्ट जैसा था वैसा ही सहेजा गया।",
     "fileTranscriptionFailedTitle": "फ़ाइल का ट्रांसक्रिप्शन नहीं हो सका",
-    "transcriptionFailedTitle": "ट्रांसक्रिप्शन नहीं हो सका"
+    "transcriptionFailedTitle": "ट्रांसक्रिप्शन नहीं हो सका",
+    "settingNotSaved": "यह सेटिंग बदली नहीं जा सकी",
+    "settingsLoadFailed": "Kalima आपकी सेटिंग्स लोड नहीं कर सका",
+    "updateBusy": "ट्रांसक्रिप्शन पूरा होने तक रुकें, फिर अपडेट करें"
   },
   "notices": {
     "errorOne": "{{n}} त्रुटि",

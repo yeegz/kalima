@@ -1,4 +1,10 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { ActionGlyph } from "@/components/shell/Glyph";
@@ -102,12 +108,20 @@ export const BoardMenu: React.FC<{
   onClose: () => void;
 }> = ({ items, label, align = "start", onClose }) => {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Focus goes back to what opened the menu when it closes (a pick or
+    // Escape), so the keyboard never ends up on the page itself.
+    const opener = document.activeElement as HTMLElement | null;
     const first =
       ref.current?.querySelector<HTMLButtonElement>(
         '.mitem[aria-checked="true"]',
       ) ?? ref.current?.querySelector<HTMLButtonElement>(".mitem");
     first?.focus();
+    const menu = ref.current;
+    return () => {
+      const at = document.activeElement;
+      if (!at || at === document.body || menu?.contains(at)) opener?.focus();
+    };
   }, []);
   return (
     <div
@@ -208,6 +222,11 @@ const loadIcon = (bundleId: string) => {
       )
       .catch(() => null);
     iconUrls.set(bundleId, url);
+    // A site's icon is fetched in the background the first time: forget a
+    // miss so the next row asks again and shows it once it has arrived.
+    void url.then((u) => {
+      if (u === null) iconUrls.delete(bundleId);
+    });
   }
   return url;
 };

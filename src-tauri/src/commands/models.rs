@@ -118,6 +118,14 @@ pub async fn delete_model(
     transcription_manager: State<'_, Arc<TranscriptionManager>>,
     model_id: String,
 ) -> Result<(), String> {
+    // A load under way would finish after the delete and report a deleted
+    // model as loaded: let it land first, then unload it below.
+    {
+        let tm = Arc::clone(&transcription_manager);
+        tauri::async_runtime::spawn_blocking(move || tm.wait_for_load())
+            .await
+            .map_err(|e| format!("Failed to wait for the model load: {}", e))?;
+    }
     // If deleting the currently loaded or default model, unload it first so the
     // worker releases the file handle cleanly before deletion.
     let settings = get_settings(&app_handle);

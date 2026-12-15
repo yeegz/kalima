@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import "./kalimaBar.css";
 
 /**
- * Kalima's bar. A 54x8 handle grows into a 128x36 capsule while you talk:
+ * Kalima's bar. A 54x8 handle grows into a 140x44 capsule while you talk:
  * its ten bars wake from the centre out and carry the voice outward, so the
  * newest sound sits in the middle and the row keeps a floor through short
  * pauses. Letting go snaps the bars to dots at once. When you let go the capsule settles to
@@ -18,11 +18,13 @@ export type KalimaBarTone = "plain" | "ai";
 const BARS = 10;
 const MID = (BARS - 1) / 2;
 const BASE_BAR_H = 4;
+/** How far a bar can rise above its dot while you talk: nearly the capsule. */
+const TALK_RANGE = 32;
 const HANDLE = { w: 54, h: 8 };
-const TALK = { w: 128, h: 36 };
+const TALK = { w: 140, h: 44 };
 const WORK = { w: 112, h: 32 };
 /** Bar heights for the reduced-motion still of a take (centre-weighted). */
-const STILL = [6, 9, 13, 18, 22, 20, 16, 12, 8, 6];
+const STILL = [8, 12, 18, 25, 31, 28, 22, 16, 11, 8];
 /** After the paste, the handle rests this long, then fades. */
 const REST_MS = 1800;
 const FADE_MS = 260;
@@ -163,12 +165,19 @@ const frame = (
       if (wake > 0) {
         // The voice travels outward: an end shows what the middle showed
         // a moment ago, and the ends move less.
-        const lv = level(tp - d * 140);
-        const shimmer = 0.86 + 0.14 * Math.sin(tp / 130 + i * 1.9);
-        const spread = 1 - 0.45 * d;
-        goal = BASE_BAR_H + lv * spread * 22 * shimmer;
+        // Lifted so quiet speech still moves the row, and loud speech fills
+        // the capsule.
+        const lv = Math.pow(level(tp - d * 140), 0.75);
+        // Each bar breathes on its own beat, so the row never moves as one
+        // flat block.
+        const shimmer =
+          0.78 +
+          0.14 * Math.sin(tp / 120 + i * 1.9) +
+          0.08 * Math.sin(tp / 53 + i * 3.7);
+        const spread = 1 - 0.3 * d;
+        goal = BASE_BAR_H + lv * spread * TALK_RANGE * shimmer;
         // Mid-sentence floor: the row dips between words but stays up.
-        goal = Math.max(goal, BASE_BAR_H + speaking * spread * 7 * shimmer);
+        goal = Math.max(goal, BASE_BAR_H + speaking * spread * 9 * shimmer);
       }
     } else if (phase === "work") {
       const bump = Math.exp(-Math.pow(i - crest, 2) / 1.5);
@@ -380,7 +389,7 @@ export const KalimaBar: React.FC<{
       for (let i = 0; i < BARS; i++) {
         const goal = f.goals[i];
         // Rise fast, fall slower: speech attacks and decays.
-        const tau = goal > hs[i] ? 55 : 130;
+        const tau = goal > hs[i] ? 40 : 120;
         hs[i] =
           inner === "rest"
             ? BASE_BAR_H

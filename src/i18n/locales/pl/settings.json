@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Czas przytrzymania",
-        "detail": "Krótsze stuknięcie zamiast tego włącza tryb bez rąk."
+        "detail": "Krótsze naciśnięcie jest ignorowane, więc przypadkowe muśnięcie klawisza nie rozpoczyna dyktowania."
       },
       "mic": {
         "name": "Mikrofon",
         "detail": "Kalima wraca do tego mikrofonu, gdy AirPods się rozłączą."
       },
       "lid": {
-        "name": "Gdy klapa jest zamknięta"
+        "name": "Gdy klapa jest zamknięta",
+        "detail": "Używany zamiast niego, gdy pokrywa MacBooka jest zamknięta."
       },
       "ready": {
         "name": "Trzymaj mikrofon w gotowości",
@@ -125,11 +126,12 @@
         "detail": "Rozpoznawanie mowy i poprawki działają tutaj. Zmieni się to tylko po wybraniu dostawcy w chmurze w Stylach."
       },
       "keepHistory": {
-        "name": "Zachowuj historię"
+        "name": "Zachowuj historię",
+        "detail": "Starsze dyktowania są usuwane. Zapisane zostają zawsze."
       },
       "keepRecordings": {
         "name": "Zachowuj nagrania",
-        "detail": "Żeby nieudany dyktat można było spróbować ponownie."
+        "detail": "Dźwięk każdego dyktowania. Słowa zostają w historii, a nieudane dyktowanie zachowuje nagranie, by można było spróbować ponownie."
       },
       "stats": {
         "name": "Licz słowa dla Start",
@@ -168,7 +170,8 @@
         "detail": "Raz dziennie. Pyta przed instalacją."
       },
       "accel": {
-        "name": "Akceleracja"
+        "name": "Akceleracja",
+        "detail": "Na czym działa model mowy. Automatycznie wybiera najszybszą opcję na tym komputerze."
       },
       "vad": {
         "name": "Pomijaj ciszę",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Zwalniaj pamięć modelu",
         "detail": "Twój Mac odzyskuje pamięć; następny dyktat trwa o sekundę dłużej."
-      },
-      "exp": {
-        "name": "Funkcje eksperymentalne"
       },
       "data": {
         "name": "Folder danych"

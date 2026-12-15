@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "Wybór Kalimy dla: {{languages}}",
     "yourLanguages": "Twoje języki",
+    "sections": {
+      "recommended": "Polecane dla: {{languages}}",
+      "pick": "Wybór Kalimy",
+      "more": "Więcej modeli",
+      "showMore_one": "Pokaż jeszcze {{count}} model",
+      "showMore_other": "Więcej modeli: {{count}}",
+      "showLess": "Pokaż mniej"
+    },
     "howGraded": "Jak działają oceny",
     "compare": "Porównaj",
     "list": "Lista",
@@ -15,13 +22,7 @@
       "needsDownload": "Wymaga pobrania · {{size}}"
     },
     "filters": {
-      "all": "Wszystkie",
-      "mac": "Na Macu",
-      "fast": "Najszybsze",
-      "acc": "Najdokładniejsze",
       "emptyAll": "Brak modeli.",
-      "emptyMac": "Brak modeli na tym Macu.",
-      "emptyFast": "Żaden model nie osiągnął jeszcze takiej szybkości.",
       "emptyAcc": "Żaden model nie obsługuje jeszcze wszystkich Twoich języków."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Nietestowany"
     },
     "detail": {
-      "useLine": "W użyciu dla: {{languages}}",
       "chosenReady": "Wybrano dla: {{languages}} · gotowy po zakończeniu pobierania",
       "chosenDownload": "Wybrano dla: {{languages}} · pobierz, aby zacząć",
       "pctText": "Pobieranie · {{pct}}% z {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Jeszcze niezmierzony dla tego języka",
       "wrongWords": "{{n}} błędnych słów na 100",
       "wrongCharacters": "{{n}} błędnych znaków na 100",
-      "useFor": "Używaj dla"
+      "use": "Użyj",
+      "chosen": "Wybrany",
+      "useForLanguage": "Użyj dla: {{language}}"
     },
     "routing": {
-      "title": "Przypisane modele",
-      "automatic": "Automatycznie",
-      "manual": "Ręcznie",
-      "choose": "Brak",
       "settings": "Ustawienia języka"
     },
     "facts": {

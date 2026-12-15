@@ -43,14 +43,15 @@
       },
       "holdThreshold": {
         "name": "Ngưỡng giữ",
-        "detail": "Chạm ngắn hơn mức này sẽ bắt đầu chế độ rảnh tay."
+        "detail": "Nhấn ngắn hơn mức này sẽ bị bỏ qua, nên lỡ chạm phím không bắt đầu đọc chính tả."
       },
       "mic": {
         "name": "Micrô",
         "detail": "Kalima quay lại micrô này khi AirPods ngắt kết nối."
       },
       "lid": {
-        "name": "Khi đóng nắp"
+        "name": "Khi đóng nắp",
+        "detail": "Được dùng thay thế khi nắp MacBook đóng."
       },
       "ready": {
         "name": "Giữ micrô sẵn sàng",
@@ -125,11 +126,12 @@
         "detail": "Nhận dạng giọng nói và chỉnh sửa đều chạy tại đây. Điều này chỉ thay đổi nếu bạn chọn nhà cung cấp đám mây trong Kiểu."
       },
       "keepHistory": {
-        "name": "Giữ lịch sử"
+        "name": "Giữ lịch sử",
+        "detail": "Các lần đọc cũ hơn sẽ bị xóa. Những lần bạn đã lưu luôn được giữ."
       },
       "keepRecordings": {
         "name": "Giữ bản ghi âm",
-        "detail": "Để có thể thử lại một lần đọc chính tả bị lỗi."
+        "detail": "Âm thanh của mỗi lần đọc. Chữ của bạn vẫn ở trong lịch sử, và lần đọc bị lỗi giữ lại bản ghi để bạn thử lại."
       },
       "stats": {
         "name": "Đếm từ cho Trang chủ",
@@ -168,7 +170,8 @@
         "detail": "Mỗi ngày một lần. Hỏi trước khi cài."
       },
       "accel": {
-        "name": "Tăng tốc"
+        "name": "Tăng tốc",
+        "detail": "Thứ chạy mô hình giọng nói. Tự động chọn cách nhanh nhất trên máy tính này."
       },
       "vad": {
         "name": "Bỏ qua khoảng lặng",
@@ -181,9 +184,6 @@
       "unload": {
         "name": "Giải phóng bộ nhớ mô hình",
         "detail": "Máy Mac lấy lại bộ nhớ; lần đọc chính tả tiếp theo lâu hơn một giây."
-      },
-      "exp": {
-        "name": "Tính năng thử nghiệm"
       },
       "data": {
         "name": "Thư mục dữ liệu"

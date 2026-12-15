@@ -50,6 +50,14 @@ interface ModelsStore {
   setLoading: (loading: boolean) => void;
 }
 
+/** When each download last ended, to drop its late progress events. */
+const endedAt = new Map<string, number>();
+const markEnded = (id: string) => endedAt.set(id, Date.now());
+const justEnded = (id: string) => {
+  const at = endedAt.get(id);
+  return at !== undefined && Date.now() - at < 3000;
+};
+
 export const useModelStore = create<ModelsStore>()(
   subscribeWithSelector((set, get) => ({
     models: [],
@@ -153,6 +161,7 @@ export const useModelStore = create<ModelsStore>()(
     },
 
     downloadModel: async (modelId: string) => {
+      endedAt.delete(modelId);
       try {
         useNoticeStore.getState().clearLocal(downloadNoticeKey(modelId));
         set({ error: null });
@@ -265,13 +274,28 @@ export const useModelStore = create<ModelsStore>()(
         const progress = event.payload;
         set(
           produce((state) => {
+            // A throttled event can land just after the download was
+            // cancelled or finished; letting it back in leaves a stuck bar.
+            if (justEnded(progress.model_id)) return;
+            const prev = state.downloadProgress[progress.model_id];
+            // Keep the bar steady: a retry can report a little less than
+            // what's on disk. A big drop is a real restart (another mirror,
+            // a server that can't resume), and the bar follows it.
+            if (prev && progress.total === prev.total) {
+              const drop = prev.percentage - progress.percentage;
+              if (drop > 0 && drop < 5) return;
+            }
             state.downloadProgress[progress.model_id] = progress;
           }),
         );
       });
 
-      listen<string>("model-download-complete", (event) => {
+      listen<string>("model-download-complete", async (event) => {
         const modelId = event.payload;
+        markEnded(modelId);
+        // Read the model as downloaded before it stops counting as
+        // downloading, so "it's ready" confirmations see the change.
+        await get().loadModels();
         set(
           produce((state) => {
             delete state.downloadingModels[modelId];
@@ -279,13 +303,13 @@ export const useModelStore = create<ModelsStore>()(
             delete state.downloadProgress[modelId];
           }),
         );
-        get().loadModels();
       });
 
       listen<{ model_id: string; error: string }>(
         "model-download-failed",
         (event) => {
           const { model_id: modelId, error } = event.payload;
+          markEnded(modelId);
           set(
             produce((state) => {
               delete state.downloadingModels[modelId];
@@ -322,6 +346,7 @@ export const useModelStore = create<ModelsStore>()(
 
       listen<string>("model-download-cancelled", (event) => {
         const modelId = event.payload;
+        markEnded(modelId);
         set(
           produce((state) => {
             delete state.downloadingModels[modelId];

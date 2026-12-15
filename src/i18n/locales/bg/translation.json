@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Транскрибирано без постобработка",
     "filePostProcessFailed": "Постобработката не завърши, затова транскрипцията беше запазена без промени.",
     "fileTranscriptionFailedTitle": "Неуспешна транскрипция на файла",
-    "transcriptionFailedTitle": "Неуспешна транскрипция"
+    "transcriptionFailedTitle": "Неуспешна транскрипция",
+    "settingNotSaved": "Настройката не можа да се промени",
+    "settingsLoadFailed": "Kalima не успя да зареди настройките ви",
+    "updateBusy": "Изчакайте транскрипцията да завърши, после обновете"
   },
   "notices": {
     "errorOne": "{{n}} грешка",

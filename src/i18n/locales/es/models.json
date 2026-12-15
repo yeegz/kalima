@@ -1,7 +1,14 @@
 {
   "models": {
-    "pickFor": "La elección de Kalima para {{languages}}",
     "yourLanguages": "tus idiomas",
+    "sections": {
+      "recommended": "Recomendados para {{languages}}",
+      "pick": "La elección de Kalima",
+      "more": "Más modelos",
+      "showMore_one": "Mostrar {{count}} modelo más",
+      "showMore_other": "Mostrar {{count}} modelos más",
+      "showLess": "Mostrar menos"
+    },
     "howGraded": "Cómo funcionan las notas",
     "compare": "Comparar",
     "list": "Lista",
@@ -15,13 +22,7 @@
       "needsDownload": "Requiere descarga · {{size}}"
     },
     "filters": {
-      "all": "Todos",
-      "mac": "En el Mac",
-      "fast": "Más rápidos",
-      "acc": "Más precisos",
       "emptyAll": "Aún no hay modelos.",
-      "emptyMac": "Aún no hay modelos en este Mac.",
-      "emptyFast": "Aún no se ha medido ningún modelo tan rápido.",
       "emptyAcc": "Ningún modelo cubre todavía todos tus idiomas."
     },
     "compareTable": {
@@ -46,7 +47,6 @@
       "notTested": "Sin probar"
     },
     "detail": {
-      "useLine": "En uso para {{languages}}",
       "chosenReady": "Elegido para {{languages}} · listo cuando termine la descarga",
       "chosenDownload": "Elegido para {{languages}} · descárgalo para empezar",
       "pctText": "Descargando · {{pct}} % de {{size}}",
@@ -66,13 +66,11 @@
       "notMeasuredLanguage": "Aún no medido en este idioma",
       "wrongWords": "{{n}} palabras erróneas de cada 100",
       "wrongCharacters": "{{n}} caracteres erróneos de cada 100",
-      "useFor": "Usarlo para"
+      "use": "Usar",
+      "chosen": "Elegido",
+      "useForLanguage": "Usar para {{language}}"
     },
     "routing": {
-      "title": "Modelos asignados",
-      "automatic": "Automático",
-      "manual": "Manual",
-      "choose": "Ninguno aún",
       "settings": "Ajustes de idioma"
     },
     "facts": {

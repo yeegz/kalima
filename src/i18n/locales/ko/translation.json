@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "후처리 없이 받아씀",
     "filePostProcessFailed": "후처리가 완료되지 않아 받아쓰기 결과를 그대로 저장했습니다.",
     "fileTranscriptionFailedTitle": "파일 음성 인식 실패",
-    "transcriptionFailedTitle": "음성 인식 실패"
+    "transcriptionFailedTitle": "음성 인식 실패",
+    "settingNotSaved": "이 설정을 바꾸지 못했어요",
+    "settingsLoadFailed": "Kalima가 설정을 불러오지 못했어요",
+    "updateBusy": "전사가 끝난 뒤 업데이트하세요"
   },
   "notices": {
     "errorOne": "오류 {{n}}개",

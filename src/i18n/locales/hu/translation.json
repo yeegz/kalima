@@ -1112,7 +1112,10 @@
     "filePostProcessFailedTitle": "Átírva utófeldolgozás nélkül",
     "filePostProcessFailed": "Az utófeldolgozás nem fejeződött be, ezért az eredeti átirat lett mentve.",
     "fileTranscriptionFailedTitle": "A fájl átírása sikertelen",
-    "transcriptionFailedTitle": "Az átírás sikertelen"
+    "transcriptionFailedTitle": "Az átírás sikertelen",
+    "settingNotSaved": "Nem sikerült módosítani a beállítást",
+    "settingsLoadFailed": "A Kalima nem tudta betölteni a beállításokat",
+    "updateBusy": "Várd meg az átírás végét, aztán frissíts"
   },
   "notices": {
     "errorOne": "{{n}} hiba",

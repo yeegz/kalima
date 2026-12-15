@@ -13,10 +13,6 @@ use tauri_specta::Event;
 
 const DEBOUNCE: Duration = Duration::from_millis(30);
 const RELEASE_GRACE: Duration = Duration::from_millis(50);
-/// Push-to-talk: a key let go sooner than this was a tap, not speech (a
-/// modifier brushed on the way to a shortcut, say). The take is dropped:
-/// nothing is transcribed or pasted.
-const ACCIDENTAL_TAP: Duration = Duration::from_millis(250);
 
 /// Recording phase events for windows that follow along (onboarding's Try it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -174,7 +170,7 @@ struct InputEvent {
     /// They fire on every edge by design and must never be debounced —
     /// dropping one desyncs toggle parity and wedges recording on.
     external: bool,
-    /// Push-to-talk from a real key: a tap shorter than [`ACCIDENTAL_TAP`]
+    /// Push-to-talk from a real key: a tap shorter than the hold threshold
     /// drops the take instead of transcribing a blip.
     drop_taps: bool,
     /// When the sender observed the edge, not when the coordinator thread
@@ -200,7 +196,13 @@ impl InputEvent {
     /// Below this hold the take is dropped rather than transcribed.
     fn effective_discard_below(&self) -> Duration {
         match self.mode {
-            ShortcutActivation::PushToTalk if self.drop_taps && !self.external => ACCIDENTAL_TAP,
+            // Push-to-talk: a key let go sooner than Settings' hold threshold
+            // was a tap, not speech (a modifier brushed on the way to a
+            // shortcut, say). The take is dropped: nothing is transcribed.
+            // Capped at 250 ms, so a quick "yes" or "ok" still counts.
+            ShortcutActivation::PushToTalk if self.drop_taps && !self.external => {
+                self.hold_threshold.min(Duration::from_millis(250))
+            }
             _ => Duration::ZERO,
         }
     }
