@@ -955,6 +955,7 @@ const UNIFY_RULE: &str = "Write all of it in the dictation's main language, the 
 /// The language a dictation is written in, named for the prompt, when its
 /// letters are mostly of one non-Latin script. Small on-device models drift
 /// into English on Arabic, Hebrew or Russian unless told plainly.
+#[cfg(test)]
 pub fn language_hint(text: &str) -> Option<String> {
     language_hint_for(text, false)
 }
