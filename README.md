@@ -5,6 +5,7 @@
 <h1 align="center">Kalima — كلمة</h1>
 <p align="center"><b>Your voice. Your words. Your rules.</b><br>Free, open-source, offline AI dictation for macOS, Windows, and Linux — without mandatory subscriptions or cloud dependence.</p>
 <p align="center">
+  <a href="https://yousofselim.com/kalima-site/">Website</a> ·
   <a href="https://github.com/yeegz/kalima/releases/latest">Download Latest Release</a> ·
   <a href="docs/comparisons/COMPETITIVE-MATRIX.md">Compare Alternatives</a> ·
   <a href="docs/RELEASE-READINESS-MATRIX.md">Platform Matrix</a> ·

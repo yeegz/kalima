@@ -7,6 +7,7 @@
 <h1 align="center">كلمة — Kalima</h1>
 <p align="center"><b>صوتك. كلماتك. قواعدك.</b><br>تطبيق إملاء صوتي ذكي، مجاني ومفتوح المصدر لأنظمة macOS و Windows و Linux — يعمل محليًا بالكامل دون إنترنت ودون اشتراك شهري.</p>
 <p align="center">
+  <a href="https://yousofselim.com/kalima-site/">الموقع</a> ·
   <a href="https://github.com/yeegz/kalima/releases/latest">تحميل أحدث إصدار</a> ·
   <a href="docs/comparisons/COMPETITIVE-MATRIX.md">مقارنة مع البدائل</a> ·
   <a href="docs/RELEASE-READINESS-MATRIX.md">مصفوفة المنصات</a> ·
