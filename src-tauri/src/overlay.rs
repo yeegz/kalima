@@ -939,7 +939,7 @@ pub fn hide_recording_overlay(app_handle: &AppHandle) {
 /// handle (180 ms), rests (1.8 s) and fades (260 ms). Kept in step with
 /// `KalimaBar.tsx`.
 const OVERLAY_SETTLE_MS: u64 = 520 + 180 + 1800 + 260 + 40;
-const OVERLAY_FADE_MS: u64 = 160;
+const OVERLAY_FADE_MS: u64 = 300;
 
 /// The take landed: the pill folds into its handle, rests and fades, and the
 /// window hides once it has.

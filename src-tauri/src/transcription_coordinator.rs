@@ -184,6 +184,23 @@ struct InputEvent {
 }
 
 impl InputEvent {
+    // A lone Command also starts other apps' shortcuts. Wait briefly for
+    // key-up before opening CoreAudio. Preserve the original press timestamp.
+    fn command_guard(&self) -> Duration {
+        if self.is_pressed
+            && self.binding_id == "transcribe"
+            && matches!(
+                self.hotkey_string.as_str(),
+                "command_right" | "command_left" | "command"
+            )
+        {
+            self.effective_discard_below()
+                .min(Duration::from_millis(85))
+        } else {
+            Duration::ZERO
+        }
+    }
+
     /// The hold duration at or above which a release stops recording.
     fn effective_hold_threshold(&self) -> Duration {
         match self.mode {
@@ -230,6 +247,37 @@ enum Command {
     Input(InputEvent),
     Cancel { recording_was_active: bool },
     ProcessingFinished,
+}
+
+// Only defer idle starts. A release during the guard consumes both edges.
+// Cancel and competing commands take precedence over an unconfirmed press.
+fn guard_command_press(rx: &mpsc::Receiver<Command>, cmd: Command, idle: bool) -> Option<Command> {
+    match cmd {
+        Command::Input(input) if idle && !input.command_guard().is_zero() => {
+            let deadline = input.received_at + input.command_guard();
+            loop {
+                match rx.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
+                    Ok(Command::Input(edge)) if edge.binding_id == input.binding_id => {
+                        if edge.is_pressed {
+                            continue;
+                        }
+                        debug!(
+                            "Command guard dropped short tap ({:?}) for '{}'",
+                            edge.received_at
+                                .saturating_duration_since(input.received_at),
+                            input.binding_id
+                        );
+                        break None;
+                    }
+                    Ok(Command::ProcessingFinished) => continue,
+                    Ok(other) => break Some(other),
+                    Err(mpsc::RecvTimeoutError::Timeout) => break Some(Command::Input(input)),
+                    Err(mpsc::RecvTimeoutError::Disconnected) => return None,
+                }
+            }
+        }
+        other => Some(other),
+    }
 }
 
 /// Decide whether a key-up should be deferred (so auto-repeat can cancel it)
@@ -678,6 +726,11 @@ impl TranscriptionCoordinator {
                         }
                     };
 
+                    let Some(cmd) =
+                        guard_command_press(&rx, cmd, matches!(state.stage, Stage::Idle))
+                    else {
+                        continue;
+                    };
                     let was_locked = state.is_recording_locked();
                     match cmd {
                         Command::Input(input) => {
@@ -1029,6 +1082,51 @@ mod tests {
         starts: u32,
         stops: u32,
         stage: Stage,
+    }
+
+    #[test]
+    fn only_guard_physical_command_holds() {
+        let mut input = ptt_input(true);
+        input.binding_id = "transcribe".into();
+        input.hotkey_string = "command_right".into();
+        input.hold_threshold = Duration::from_millis(300);
+        input.drop_taps = true;
+        assert_eq!(input.command_guard(), Duration::from_millis(85));
+        let (tx, rx) = mpsc::channel();
+        let make_press = || {
+            Command::Input(InputEvent {
+                binding_id: "transcribe".into(),
+                hotkey_string: "command_right".into(),
+                hold_threshold: Duration::from_millis(300),
+                drop_taps: true,
+                ..ptt_input(true)
+            })
+        };
+        tx.send(Command::Input(InputEvent {
+            binding_id: "transcribe".into(),
+            ..ptt_input(false)
+        }))
+        .unwrap();
+        assert!(guard_command_press(&rx, make_press(), true).is_none());
+        tx.send(Command::Cancel {
+            recording_was_active: false,
+        })
+        .unwrap();
+        assert!(matches!(
+            guard_command_press(&rx, make_press(), true),
+            Some(Command::Cancel { .. })
+        ));
+        assert!(
+            matches!(guard_command_press(&rx, make_press(), true), Some(Command::Input(i)) if i.is_pressed)
+        );
+        input.external = true;
+        assert!(input.command_guard().is_zero());
+        input.external = false;
+        input.mode = ShortcutActivation::Toggle;
+        assert!(input.command_guard().is_zero());
+        input.mode = ShortcutActivation::PushToTalk;
+        input.hotkey_string = "command+space".into();
+        assert!(input.command_guard().is_zero());
     }
 
     fn ptt_input(is_pressed: bool) -> InputEvent {

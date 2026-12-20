@@ -200,6 +200,7 @@ const RecordingOverlay: React.FC = () => {
    * when a hide arrives (a quick tap) must not bring the pill back. */
   const visibilitySeqRef = useRef(0);
   // The take landed: the bar folds into its handle, rests and fades.
+  const [exiting, setExiting] = useState(false);
   const [pasted, setPasted] = useState(false);
   const [destination, setDestination] = useState<{
     name: string;
@@ -226,6 +227,7 @@ const RecordingOverlay: React.FC = () => {
   );
   const enhancementSessionRef = useRef<number>(0);
   const enhancementTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const transcribingChipTimerRef = useRef<ReturnType<typeof setTimeout>>();
   // A rewrite just landed: the bar fills and draws its check.
   const [doneFlash, setDoneFlash] = useState(false);
   const doneTimerRef = useRef<ReturnType<typeof setTimeout>>();
@@ -235,10 +237,23 @@ const RecordingOverlay: React.FC = () => {
   // Brief pill badge when the user switches dictation language (⌃⌥L / Ctrl+Alt+L).
   const [switchedLang, setSwitchedLang] = useState<string | null>(null);
   const langToastTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  // Hold the last status chip while the status layer fades out so clearing a
+  // badge never swaps back to the app/style chips mid-fade.
+  const lastStatusRef = useRef<{
+    key: string;
+    className: string;
+    icon: "nib" | "check" | "quiet" | null;
+    label: string;
+  } | null>(null);
 
   // Mic level, smoothed, for the bar.
   const levelRef = useRef(0);
-  const level = useCallback(() => levelRef.current, []);
+  const lastLevelAt = useRef(0);
+  const level = useCallback(() => {
+    // Let the bars settle if a device stops delivering callbacks.
+    const stale = Math.max(0, performance.now() - lastLevelAt.current - 120);
+    return levelRef.current * Math.exp(-stale / 100);
+  }, []);
 
   const capRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef(true);
@@ -252,6 +267,7 @@ const RecordingOverlay: React.FC = () => {
     (async () => {
       add(
         await listen<Notice>("overlay-notice", (event) => {
+          setExiting(false);
           clearTimeout(fadeTimerRef.current);
           setNotice(event.payload);
         }),
@@ -265,6 +281,7 @@ const RecordingOverlay: React.FC = () => {
           if (payload.session < enhancementSessionRef.current) return;
           enhancementSessionRef.current = payload.session;
           clearTimeout(enhancementTimerRef.current);
+          clearTimeout(transcribingChipTimerRef.current);
 
           if (
             payload.stage === "idle" ||
@@ -272,6 +289,18 @@ const RecordingOverlay: React.FC = () => {
             payload.stage === "cancelled"
           ) {
             setEnhancement(null);
+            return;
+          }
+
+          // Delay the "Transcribing" badge so quick local takes never flash a
+          // status chip in place of the app/style chips while the bar already
+          // animates its working crest.
+          if (payload.stage === "transcribing") {
+            transcribingChipTimerRef.current = setTimeout(() => {
+              if (enhancementSessionRef.current === payload.session) {
+                setEnhancement(payload);
+              }
+            }, 450);
             return;
           }
 
@@ -285,11 +314,18 @@ const RecordingOverlay: React.FC = () => {
             );
           }
           if (isTerminalEnhancement(payload.stage)) {
+            const holdMs =
+              payload.stage === "enhanced"
+                ? DONE_MS + 140
+                : payload.stage === "unchanged" ||
+                    payload.stage === "skipped_fast_path"
+                  ? 650
+                  : 1100;
             enhancementTimerRef.current = setTimeout(() => {
               setEnhancement((curr) =>
                 curr && curr.session === payload.session ? null : curr,
               );
-            }, 1350);
+            }, holdMs);
           }
         }),
       );
@@ -327,6 +363,7 @@ const RecordingOverlay: React.FC = () => {
         await listen<string>("overlay-language", (event) => {
           const code = event.payload;
           if (!code) return;
+          setExiting(false);
           clearTimeout(langToastTimerRef.current);
           setSwitchedLang(code);
           langToastTimerRef.current = setTimeout(() => {
@@ -356,6 +393,7 @@ const RecordingOverlay: React.FC = () => {
         await listen("show-overlay", async (event) => {
           const seq = ++visibilitySeqRef.current;
           const overlayState = event.payload as OverlayState;
+          setExiting(false);
           clearTimeout(fadeTimerRef.current);
           if (!isNoticeState(overlayState)) setNotice(null);
           // Reset before the settings read: a fast microphone can send
@@ -365,14 +403,30 @@ const RecordingOverlay: React.FC = () => {
             setPasted(false);
             setMenuOpen(false);
             clearTimeout(enhancementTimerRef.current);
+            clearTimeout(transcribingChipTimerRef.current);
             setEnhancement(null);
             clearTimeout(doneTimerRef.current);
             setDoneFlash(false);
             setQuiet(false);
+            lastStatusRef.current = null;
             lastSoundRef.current = performance.now();
             levelRef.current = 0;
+            lastLevelAt.current = 0;
             setStreamText({ committed: "", tentative: "" });
             pinnedRef.current = true;
+          } else if (
+            overlayState === "transcribing" ||
+            overlayState === "processing"
+          ) {
+            // Switch immediately within an active take: settings were loaded
+            // when recording started, so awaiting IPC here would lag the bar
+            // behind enhancement events.
+            setState(overlayState);
+            setPeek(false);
+            setMenuOpen(false);
+            setQuiet(false);
+            setIsVisible(true);
+            return;
           }
 
           await syncLanguageFromSettings();
@@ -403,6 +457,12 @@ const RecordingOverlay: React.FC = () => {
 
       add(
         await listen("overlay-pasted", () => {
+          setExiting(false);
+          clearTimeout(fadeTimerRef.current);
+          clearTimeout(transcribingChipTimerRef.current);
+          setEnhancement((curr) =>
+            curr && curr.stage === "transcribing" ? null : curr,
+          );
           setPasted(true);
           setMenuOpen(false);
           setCaptureReady(false);
@@ -412,6 +472,7 @@ const RecordingOverlay: React.FC = () => {
       // Docked as the handle (kept on screen): nothing else showing.
       add(
         await listen("overlay-rest", async () => {
+          setExiting(false);
           const seq = ++visibilitySeqRef.current;
           clearTimeout(fadeTimerRef.current);
           try {
@@ -427,6 +488,13 @@ const RecordingOverlay: React.FC = () => {
             // Keep the last placement.
           }
           if (seq !== visibilitySeqRef.current) return;
+          clearTimeout(transcribingChipTimerRef.current);
+          clearTimeout(enhancementTimerRef.current);
+          clearTimeout(doneTimerRef.current);
+          setEnhancement(null);
+          setDoneFlash(false);
+          setQuiet(false);
+          lastStatusRef.current = null;
           setNotice(null);
           setIsVisible(false);
           setPasted(false);
@@ -439,14 +507,23 @@ const RecordingOverlay: React.FC = () => {
       add(
         await listen("hide-overlay", () => {
           visibilitySeqRef.current++;
+          setExiting(true);
+          setPasted(false);
           setResting(false);
           setIsVisible(false);
           setCaptureReady(false);
           setMenuOpen(false);
+          setQuiet(false);
+          clearTimeout(transcribingChipTimerRef.current);
+          clearTimeout(enhancementTimerRef.current);
+          clearTimeout(doneTimerRef.current);
+          setEnhancement(null);
+          setDoneFlash(false);
           // A notice keeps rendering while it fades; drop the transcript so a
           // later notice never shows an old session's text.
           clearTimeout(fadeTimerRef.current);
           fadeTimerRef.current = setTimeout(() => {
+            setExiting(false);
             setNotice(null);
             setStreamText({ committed: "", tentative: "" });
           }, OVERLAY_FADE_MS);
@@ -464,11 +541,17 @@ const RecordingOverlay: React.FC = () => {
         await listen<number[]>("mic-level", (event) => {
           // 16 buckets; the voice sits in the low ones.
           const buckets = event.payload.slice(0, 10);
-          const avg =
-            buckets.reduce((sum, v) => sum + (v || 0), 0) /
-            Math.max(1, buckets.length);
-          const target = Math.min(1, Math.pow(avg, 0.7) * 1.6);
-          levelRef.current = levelRef.current * 0.6 + target * 0.4;
+          // RMS preserves speech concentrated in a few frequency bands.
+          const energy = buckets.reduce(
+            (sum, v) => (Number.isFinite(v) && v > 0 ? sum + v * v : sum),
+            0,
+          );
+          const rms = Math.sqrt(energy / Math.max(1, buckets.length));
+          const target = Math.min(1, Math.pow(rms, 0.7) * 1.6);
+          const current = level();
+          lastLevelAt.current = performance.now();
+          levelRef.current =
+            current + (target - current) * (target > current ? 0.65 : 0.35);
           if (levelRef.current > QUIET_LEVEL)
             lastSoundRef.current = performance.now();
         }),
@@ -518,6 +601,9 @@ const RecordingOverlay: React.FC = () => {
       clearTimeout(modelLoadTimerRef.current);
       clearTimeout(fadeTimerRef.current);
       clearTimeout(doneTimerRef.current);
+      clearTimeout(enhancementTimerRef.current);
+      clearTimeout(transcribingChipTimerRef.current);
+      clearTimeout(langToastTimerRef.current);
       if (iconUrlRef.current) URL.revokeObjectURL(iconUrlRef.current);
     };
   }, []);
@@ -571,6 +657,7 @@ const RecordingOverlay: React.FC = () => {
   const talking =
     !pasted && !working && (state === "recording" || state === "streaming");
   const hasEnhancementChip =
+    !exiting &&
     !!enhancement &&
     !talking &&
     !menuOpen &&
@@ -593,7 +680,14 @@ const RecordingOverlay: React.FC = () => {
     return () => clearInterval(id);
   }, [listening]);
 
-  if (!isVisible && !shownNotice && !pasted && !docked && !hasEnhancementChip)
+  if (
+    !exiting &&
+    !isVisible &&
+    !shownNotice &&
+    !pasted &&
+    !docked &&
+    !hasEnhancementChip
+  )
     return null;
 
   const pickStyle = (id: string | null) => {
@@ -717,10 +811,48 @@ const RecordingOverlay: React.FC = () => {
     }
   })();
 
+  const activeStatus =
+    switchedLang && !enhancementBadge
+      ? {
+          key: `lang-${switchedLang}`,
+          className: "kp-chip kp-enhance kp-enhance-done",
+          icon: null as "nib" | "check" | "quiet" | null,
+          label:
+            switchedLang === "auto"
+              ? t("languages.detection.automatic")
+              : languageName(switchedLang, i18n.language),
+        }
+      : enhancementBadge
+        ? {
+            key:
+              enhancementBadge.tone === "done"
+                ? `done-${writing}`
+                : "enhance-status",
+            className: `kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`,
+            icon:
+              enhancementBadge.tone === "active"
+                ? ("nib" as const)
+                : enhancementBadge.tone === "done"
+                  ? ("check" as const)
+                  : null,
+            label: enhancementBadge.label,
+          }
+        : quiet && talking
+          ? {
+              key: "quiet",
+              className: "kp-chip kp-enhance kp-quiet",
+              icon: "quiet" as const,
+              label: t("overlay.quiet"),
+            }
+          : null;
+  if (activeStatus) lastStatusRef.current = activeStatus;
+  const shownStatus = activeStatus ?? lastStatusRef.current;
+  const contextChipsOn = (chipsOn || menuOpen) && !activeStatus;
+
   return (
     <div
       dir={direction}
-      className={`kp-stage ${position} ${isVisible || pasted || docked || hasEnhancementChip || !!switchedLang ? "show" : ""}`}
+      className={`kp-stage ${position} ${!exiting && (isVisible || pasted || docked || hasEnhancementChip || !!switchedLang) ? "show" : ""}`}
     >
       {menuOpen && (
         <div
@@ -798,161 +930,129 @@ const RecordingOverlay: React.FC = () => {
         </button>
       ) : (
         <>
-          <div
-            className="kp-chips"
-            data-on={
-              chipsOn ||
-              menuOpen ||
-              (quiet && talking) ||
-              !!enhancementBadge ||
-              !!switchedLang ||
-              undefined
-            }
-          >
-            {switchedLang && !enhancementBadge ? (
-              <div
-                key={`lang-${switchedLang}`}
-                className="kp-chip kp-enhance kp-enhance-done"
-                role="status"
-                aria-live="polite"
-              >
-                <span>
-                  {switchedLang === "auto"
-                    ? t("languages.detection.automatic")
-                    : languageName(switchedLang, i18n.language)}
-                </span>
-              </div>
-            ) : enhancementBadge ? (
-              <div
-                key={`${enhancement?.stage}-${writing}`}
-                className={`kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`}
-                role="status"
-                aria-live="polite"
-              >
-                {enhancementBadge.tone === "active" && <NibGlyph />}
-                {enhancementBadge.tone === "done" && (
-                  <Check
-                    className="kp-enhance-check"
-                    size={12}
-                    strokeWidth={2.6}
-                    aria-hidden="true"
-                  />
-                )}
-                <span>{enhancementBadge.label}</span>
-              </div>
-            ) : quiet && talking ? (
-              <div
-                className="kp-chip kp-enhance kp-quiet"
-                role="status"
-                aria-live="polite"
-              >
-                <QuietGlyph />
-                <span>{t("overlay.quiet")}</span>
-              </div>
-            ) : (
-              <>
-                {destination && (
-                  <div
-                    className="kp-chip kp-dest"
-                    aria-label={t("overlay.destination", {
-                      app: destination.name,
-                    })}
-                  >
-                    {destination.icon ? (
-                      <img
-                        src={destination.icon}
-                        alt=""
-                        width={16}
-                        height={16}
-                      />
-                    ) : (
-                      <span className="kp-dest-plate" aria-hidden="true" />
-                    )}
-                    <span className="kp-dest-name">{destination.name}</span>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="kp-chip kp-style"
-                  aria-expanded={menuOpen}
-                  aria-label={t("overlay.style.label")}
-                  title={`${t("overlay.style.label")} (${os === "macos" ? "⌘/" : "Alt+/"})`}
-                  onClick={() => setMenuOpen((o) => !o)}
+          <div className="kp-chips-slot">
+            <div className="kp-chips" data-on={contextChipsOn || undefined}>
+              {destination && (
+                <div
+                  className="kp-chip kp-dest"
+                  aria-label={t("overlay.destination", {
+                    app: destination.name,
+                  })}
                 >
-                  {os === "macos" &&
-                    rowId === styleId &&
-                    styleIndex >= 0 &&
-                    styleIndex < 5 && (
-                      <span className="kp-key">{"⌘" + styleIndex}</span>
-                    )}
-                  <span>{styleName}</span>
-                  <svg
-                    width="10"
-                    height="10"
-                    viewBox="0 0 10 10"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M2 3.5 L5 6.5 L8 3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-                {context &&
-                  styleId !== null &&
-                  (subjectField ? (
-                    <div className="kp-chip kp-context">
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 12 12"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M2.5 4h7M2.5 7.5h5"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                      <span className="kp-context-text">
-                        {t("overlay.context.subject")}
-                      </span>
-                    </div>
+                  {destination.icon ? (
+                    <img src={destination.icon} alt="" width={16} height={16} />
                   ) : (
-                    <div
-                      className="kp-chip kp-context"
-                      title={t("overlay.context.label")}
-                      aria-label={`${t("overlay.context.label")}: ${
-                        context.title ?? t("overlay.context.draft")
-                      }`}
+                    <span className="kp-dest-plate" aria-hidden="true" />
+                  )}
+                  <span className="kp-dest-name">{destination.name}</span>
+                </div>
+              )}
+              <button
+                type="button"
+                className="kp-chip kp-style"
+                aria-expanded={menuOpen}
+                aria-label={t("overlay.style.label")}
+                title={`${t("overlay.style.label")} (${os === "macos" ? "⌘/" : "Alt+/"})`}
+                onClick={() => setMenuOpen((o) => !o)}
+              >
+                {os === "macos" &&
+                  rowId === styleId &&
+                  styleIndex >= 0 &&
+                  styleIndex < 5 && (
+                    <span className="kp-key">{"⌘" + styleIndex}</span>
+                  )}
+                <span>{styleName}</span>
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 10 10"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 3.5 L5 6.5 L8 3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              {context &&
+                styleId !== null &&
+                (subjectField ? (
+                  <div className="kp-chip kp-context">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      aria-hidden="true"
                     >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 12 12"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.3"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                      <span className="kp-context-text" dir="auto">
-                        {context.title ?? t("overlay.context.draft")}
-                      </span>
-                    </div>
-                  ))}
-              </>
-            )}
+                      <path
+                        d="M2.5 4h7M2.5 7.5h5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="kp-context-text">
+                      {t("overlay.context.subject")}
+                    </span>
+                  </div>
+                ) : (
+                  <div
+                    className="kp-chip kp-context"
+                    title={t("overlay.context.label")}
+                    aria-label={`${t("overlay.context.label")}: ${
+                      context.title ?? t("overlay.context.draft")
+                    }`}
+                  >
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.3"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="kp-context-text" dir="auto">
+                      {context.title ?? t("overlay.context.draft")}
+                    </span>
+                  </div>
+                ))}
+            </div>
+            <div
+              className="kp-status-layer"
+              data-on={!!activeStatus || undefined}
+              aria-live="polite"
+            >
+              {shownStatus && (
+                <div
+                  key={shownStatus.key}
+                  className={shownStatus.className}
+                  role="status"
+                >
+                  {shownStatus.icon === "nib" && <NibGlyph />}
+                  {shownStatus.icon === "check" && (
+                    <Check
+                      className="kp-enhance-check"
+                      size={12}
+                      strokeWidth={2.6}
+                      aria-hidden="true"
+                    />
+                  )}
+                  {shownStatus.icon === "quiet" && <QuietGlyph />}
+                  <span>{shownStatus.label}</span>
+                </div>
+              )}
+            </div>
           </div>
           {docked ? (
             <button

@@ -30,7 +30,7 @@ const REST_MS = 1800;
 const FADE_MS = 260;
 const FOLD_MS = 180;
 /** Closing with nothing to paste is quicker than opening (Wispr: ~130 ms). */
-const DISMISS_MS = 150;
+const DISMISS_MS = 210;
 /** While talking, the bars keep a floor this long after a sound, so a
  * pause between syllables never reads as "stopped" (Wispr floors at ~40%). */
 const SPEAKING_HOLD_MS = 450;
@@ -133,7 +133,8 @@ const frame = (
     // One soft pop as it lands, then still.
     scale = 1 + 0.07 * Math.sin(Math.PI * clamp(tp / 280));
     fill = tone === "ai" ? outCubic(tp / 160) : 0;
-    check = outCubic((tp - 60) / 240);
+    const progress = clamp((tp - 30) / 280);
+    check = progress * progress * (3 - 2 * progress);
     checkO = clamp((tp - 40) / 80);
   } else if (phase === "fold" || phase === "dismiss") {
     const dur = phase === "fold" ? FOLD_MS : DISMISS_MS;
@@ -141,10 +142,10 @@ const frame = (
     w = start.w + (HANDLE.w - start.w) * e;
     h = start.h + (HANDLE.h - start.h) * e;
     k = 1 - e;
-    // A finished rewrite keeps its fill and check as it folds, fading.
-    fill = phase === "fold" && tone === "ai" ? 1 - e : 0;
-    check = 1;
-    checkO = phase === "fold" ? Math.max(0, 1 - tp / 90) : 0;
+    // A finished rewrite keeps its fill and check via `previous` in tick().
+    fill = 0;
+    check = 0;
+    checkO = 0;
   }
 
   const goals: number[] = [];
@@ -194,13 +195,14 @@ const frame = (
     barO.push(o);
     colors.push(ck > 0 ? mix(INK, ACCENT, ck) : "");
   }
+  const dismissP = clamp((tp - 70) / (DISMISS_MS - 70));
   const vis =
     phase === "talk"
       ? clamp(tp / 90)
       : phase === "dismiss"
         ? stay
           ? 1
-          : 1 - clamp((tp - 80) / (DISMISS_MS - 80))
+          : 1 - dismissP * dismissP * (3 - 2 * dismissP)
         : phase !== "rest"
           ? 1
           : 1 - clamp((idle - REST_MS) / FADE_MS);
@@ -251,6 +253,7 @@ export const KalimaBar: React.FC<{
   /** Each bar's speed, for the spring that moves it. */
   const speeds = useRef<number[]>(Array(BARS).fill(0));
   const lastDim = useRef<Dim>({ ...HANDLE });
+  const lastPaint = useRef<Frame | null>(null);
   const prev = useRef<KalimaBarPhase>("hidden");
   const levelRef = useRef(level);
   levelRef.current = level;
@@ -261,6 +264,7 @@ export const KalimaBar: React.FC<{
     const el = root.current;
     if (!el) return;
     const paint = (f: Frame, hs: number[]) => {
+      lastPaint.current = f;
       lastDim.current = { w: f.w, h: f.h };
       el.style.opacity = f.vis.toFixed(3);
       el.style.transform = `scale(${((0.92 + 0.08 * f.vis) * f.scale).toFixed(3)})`;
@@ -320,6 +324,7 @@ export const KalimaBar: React.FC<{
     // Hidden straight from talk (nothing heard, or cancelled): fold from the
     // live size and fade with it.
     const start = { ...lastDim.current };
+    const previous = lastPaint.current;
     let inner: Inner =
       phase === "hidden"
         ? from === "hidden"
@@ -398,6 +403,14 @@ export const KalimaBar: React.FC<{
         stay,
         speaking,
       );
+      // Fold only what was actually painted. A plain paste has no check.
+      if (inner === "fold" && previous) {
+        const fade = 1 - clamp(tp / FOLD_MS);
+        f.check = previous.check;
+        f.checkO = previous.checkO * fade * fade;
+        f.fill = previous.fill * fade;
+        f.scale = 1 + (previous.scale - 1) * fade;
+      }
       const hs = heights.current;
       for (let i = 0; i < BARS; i++) {
         const goal = f.goals[i];
