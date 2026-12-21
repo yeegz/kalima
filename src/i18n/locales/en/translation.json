@@ -51,7 +51,7 @@
       },
       "breeze-asr": {
         "name": "Breeze ASR",
-        "description": "Optimized for Taiwanese Mandarin. Code-switching support."
+        "description": "Optimised for Taiwanese Mandarin. Code-switching support."
       }
     },
     "errors": {
@@ -526,10 +526,10 @@
         "title": "Preferred Languages",
         "description": "The languages you speak. Kalima uses them to recommend models.",
         "noMatch": "No language matches “{{query}}”",
-        "weak": "No model recognizes {{languages}} well yet."
+        "weak": "No model recognises {{languages}} well yet."
       },
       "shortcutActivation": {
-        "title": "Shortcut Behavior",
+        "title": "Shortcut Behaviour",
         "description": "Choose how the transcribe shortcut starts and stops recording.",
         "options": {
           "holdOrToggle": "Auto",
@@ -572,7 +572,7 @@
           "accelerated": "How long 30 seconds of speech takes to type out on our test laptop’s graphics chip. This computer may differ.",
           "cpu": "How long 30 seconds of speech takes to type out on our test laptop’s processor. This computer may differ."
         },
-        "marks": "? hasn’t been measured yet. — doesn’t hear that language."
+        "marks": "A question mark means it hasn’t been measured yet. A dash means it doesn’t hear that language."
       },
       "retiredNotice": {
         "title": "Old models no longer work with Kalima",
@@ -663,7 +663,7 @@
       "overlay": {
         "style": {
           "title": "Overlay",
-          "description": "Choose the recording overlay: None hides it, Minimal shows a compact pill, Live shows transcription in real time as you speak (streaming-capable models only — look for the Streaming badge in the model picker). On Linux 'None' is recommended.",
+          "description": "Choose the recording overlay: None hides it, Minimal shows a compact pill, Live shows transcription in real time as you speak (streaming-capable models only; look for the Streaming badge in the model picker). On Linux 'None' is recommended.",
           "options": {
             "none": "None",
             "minimal": "Minimal",
@@ -738,7 +738,7 @@
       },
       "customWords": {
         "title": "Custom Words",
-        "description": "Help supported models recognize names and specialized terms. Fuzzy correction is currently limited to words using A–Z and numbers.",
+        "description": "Help supported models recognise names and specialised terms. Fuzzy correction is currently limited to words using A–Z and numbers.",
         "placeholder": "Add a word",
         "add": "Add",
         "remove": "Remove {{word}}",
@@ -1002,7 +1002,7 @@
       },
       "keyboardDiagnostic": {
         "title": "Keyboard Diagnostic",
-        "description": "Checks whether keyboard events reach Kalima. Only event counts are recorded — never which keys you press.",
+        "description": "Checks whether keyboard events reach Kalima. Only event counts are recorded, never which keys you press.",
         "run": "Run 10s diagnostic",
         "running": "Listening… press your shortcut a few times (e.g. Option+Space)",
         "secureInputLabel": "Secure Input",
@@ -1014,10 +1014,10 @@
         "keyUp": "Key up",
         "flagsChanged": "Modifiers",
         "mouse": "Mouse",
-        "verdictBlocked": "Secure Input is blocking key events — keyed shortcuts cannot work until it is resolved.",
-        "verdictSuspicious": "Modifier events arrived but no key events — something is suppressing keys even though Secure Input reports disabled. Please report this on GitHub.",
+        "verdictBlocked": "Secure Input is blocking key events. Shortcuts with keys can’t work until it’s resolved.",
+        "verdictSuspicious": "Modifier events arrived but no key events. Something is holding keys back even though Secure Input says it’s off. Please report this on GitHub.",
         "verdictOk": "Key events are reaching Kalima normally.",
-        "verdictNoEvents": "No events captured — did you press any keys during the test?",
+        "verdictNoEvents": "No events captured. Did you press any keys during the test?",
         "failed": "Diagnostic failed: {{error}}"
       }
     },
@@ -1042,7 +1042,7 @@
       },
       "supportDevelopment": {
         "title": "Handy",
-        "description": "Kalima is a fork of Handy by CJ Pais, under the MIT license",
+        "description": "Kalima is a fork of Handy by CJ Pais, under the MIT licence",
         "button": "Support Handy"
       },
       "acknowledgments": {
@@ -1065,9 +1065,9 @@
     "preparing": "Preparing...",
     "checkForUpdates": "Check for updates",
     "portableUpdateTitle": "Manual update required",
-    "portableUpdateMessage": "Portable installs cannot be updated automatically. Download the installer for your system below, run it, and install to the same folder — your Data/ folder (settings, models, recordings) is kept in place.",
+    "portableUpdateMessage": "Portable installs cannot be updated automatically. Download the installer for your system below, run it, and install to the same folder. Your Data/ folder (settings, models, recordings) is kept in place.",
     "portableUpdateButton": "Download installer",
-    "portableUpdateBrowseMessage": "Portable installs cannot be updated automatically. Download the latest version for your system from GitHub Releases and install it to the same folder — your Data/ folder (settings, models, recordings) is kept in place.",
+    "portableUpdateBrowseMessage": "Portable installs cannot be updated automatically. Download the latest version for your system from GitHub Releases and install it to the same folder. Your Data/ folder (settings, models, recordings) is kept in place.",
     "portableUpdateBrowseButton": "Open GitHub Releases"
   },
   "whatsNew": {
@@ -1164,7 +1164,7 @@
     "recorderBlockedWithCulprit": "{{name}} may be blocking shortcut changes",
     "recorderBlockedNoCulprit": "macOS is temporarily blocking shortcut changes",
     "learnMore": "How to fix",
-    "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
+    "recorderBlocked": "Can't record shortcuts right now: macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
     "dismiss": "Dismiss"
   }
 }
