@@ -1424,9 +1424,12 @@
     transition: opacity var(--dur-micro) var(--ease-out-soft);
   }
 }
+/* Tabs size to their labels and share the spare width, so a long label
+   never wraps inside its tab; if a locale's labels outgrow the bar, the row
+   wraps whole tabs instead of breaking or cutting a label. */
 .kalima-app .styles-choices {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 3px;
   padding: 4px;
   border-radius: 12px;
@@ -1435,12 +1438,13 @@
 }
 .kalima-app .style-choice {
   display: flex;
+  flex: 1 1 auto;
   justify-content: center;
   align-items: center;
   gap: 7px;
-  padding: 5px 8px;
-  min-width: 0;
+  padding: 5px 12px;
   min-height: 36px;
+  white-space: nowrap;
   border: 0;
   border-radius: 9px;
   background: none;

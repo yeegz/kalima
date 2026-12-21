@@ -2,8 +2,8 @@
   "styles": {
     "tidy": "Tidy up my words",
     "cats": {
-      "personal": "Personal messages",
-      "work": "Work messages",
+      "personal": "Personal",
+      "work": "Work",
       "email": "Email",
       "ai": "AI and code",
       "other": "Everything else"
