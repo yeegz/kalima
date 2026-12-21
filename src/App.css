@@ -3,6 +3,7 @@
 @import "tailwindcss" source(".");
 @import "./styles/theme.css";
 @import "./styles/kalima-tokens.css";
+@import "./styles/arabic.css";
 
 /* Register the shared color tokens (src/styles/theme.css) as Tailwind
    utilities */

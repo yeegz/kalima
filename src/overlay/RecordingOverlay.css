@@ -1,5 +1,6 @@
 @import "../styles/theme.css";
 @import "../styles/kalima-tokens.css";
+@import "../styles/arabic.css";
 
 /* Kalima's pill (RecordingOverlay.tsx), the board's direction D
    (canvas-project/Pill.dc.html). The window (overlay.rs) is 320x84, 400x176
