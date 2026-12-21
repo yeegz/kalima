@@ -29,6 +29,50 @@
     "importFailed": "{{file}} पढ़ी नहीं जा सकी",
     "import": "आयात करें",
     "fillerExamples": "उदाहरण के लिए {{words}}",
-    "useDefaultFillers": "डिफ़ॉल्ट उपयोग करें"
+    "useDefaultFillers": "डिफ़ॉल्ट उपयोग करें",
+    "me": {
+      "tab": "मैं",
+      "add": "जानकारी जोड़ें",
+      "mainTitle": "मेरी जानकारी लिखें",
+      "mainLine": "कहें “here’s my LinkedIn” और Kalima लिंक लिख देता है। “I updated my LinkedIn” जैसा कहा, वैसा ही रहता है।",
+      "labelCol": "जानकारी",
+      "valueCol": "लिखता है",
+      "sayHint": "कहें “{{cue}}”",
+      "emptyTitle": "अभी आपके बारे में कुछ नहीं",
+      "emptyLine": "अपना ईमेल, लिंक और नंबर जोड़ें। आवाज़ से दें और Kalima लिख देगा।",
+      "privacy": "आपकी जानकारी इसी कंप्यूटर पर रहती है। यह कभी क्लाउड सुधार मॉडल को नहीं भेजी जाती: Kalima इसे बाद में भरता है।",
+      "kindLabel": "प्रकार",
+      "labelPlaceholder": "आप इसे क्या कहते हैं, जैसे LinkedIn",
+      "cuesLabel": "आप क्या कहते हैं (हर एक के बीच कॉमा)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "स्टाइल इसे सही वर्तनी और हस्ताक्षर के लिए इस्तेमाल कर सकते हैं",
+      "saveFailed": "आपकी जानकारी सहेजी नहीं जा सकी",
+      "kinds": {
+        "name": "नाम",
+        "email": "ईमेल",
+        "phone": "फ़ोन",
+        "link": "लिंक",
+        "handle": "यूज़रनेम",
+        "address": "पता",
+        "text": "अन्य"
+      },
+      "starters": {
+        "name": "नाम",
+        "email": "ईमेल",
+        "phone": "फ़ोन",
+        "linkedin": "LinkedIn",
+        "website": "वेबसाइट",
+        "address": "पता"
+      },
+      "valuePlaceholder": {
+        "name": "आपका पूरा नाम",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "गली, शहर, पिन कोड",
+        "text": "Kalima क्या लिखे"
+      }
+    }
   }
 }

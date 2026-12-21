@@ -1019,6 +1019,20 @@
         "verdictOk": "Toetsgebeurtenissen bereiken Kalima normaal.",
         "verdictNoEvents": "Geen gebeurtenissen vastgelegd — heb je tijdens de test toetsen ingedrukt?",
         "failed": "Diagnose mislukt: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Test systeemgeluid",
+        "description": "Neemt een paar seconden je microfoon en het geluid van je computer op en bewaart beide. Speel tijdens de test een video af.",
+        "run": "Test van {{seconds}} s",
+        "running": "Bezig met opnemen. Speel iets met geluid af en zeg een paar woorden.",
+        "failed": "De test is mislukt: {{error}}",
+        "mic": "Microfoon",
+        "system": "Systeemgeluid",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} s, piek {{peak}}%",
+        "channelSilent": "{{label}}: {{device}} nam alleen stilte op.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Er speelde niets tijdens de test, of Kalima mag het systeemgeluid niet opnemen. Speel een video af en probeer het opnieuw.",
+        "showFiles": "Opnames tonen"
       }
     },
     "about": {

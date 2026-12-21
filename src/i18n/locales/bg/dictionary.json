@@ -29,6 +29,50 @@
     "importFailed": "{{file}} не може да се прочете",
     "import": "Импорт",
     "fillerExamples": "Например {{words}}",
-    "useDefaultFillers": "Използвай стандартните"
+    "useDefaultFillers": "Използвай стандартните",
+    "me": {
+      "tab": "Аз",
+      "add": "Добави данни",
+      "mainTitle": "Пиши моите данни",
+      "mainLine": "Кажете „here’s my LinkedIn“ и Kalima пише връзката. „I updated my LinkedIn“ остава както сте го казали.",
+      "labelCol": "Данни",
+      "valueCol": "Пише",
+      "sayHint": "Кажете „{{cue}}“",
+      "emptyTitle": "Още нищо за вас",
+      "emptyLine": "Добавете имейл, връзки и номера. Подайте ги с глас и Kalima ги пише.",
+      "privacy": "Данните ви остават на този компютър. Никога не стигат до облачен модел за редакция: Kalima ги попълва след това.",
+      "kindLabel": "Вид",
+      "labelPlaceholder": "Как го наричате, напр. LinkedIn",
+      "cuesLabel": "Какво казвате (разделете със запетая)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Стиловете могат да го ползват за правопис и подпис",
+      "saveFailed": "Данните не бяха запазени",
+      "kinds": {
+        "name": "Име",
+        "email": "Имейл",
+        "phone": "Телефон",
+        "link": "Връзка",
+        "handle": "Потребител",
+        "address": "Адрес",
+        "text": "Друго"
+      },
+      "starters": {
+        "name": "Име",
+        "email": "Имейл",
+        "phone": "Телефон",
+        "linkedin": "LinkedIn",
+        "website": "Уебсайт",
+        "address": "Адрес"
+      },
+      "valuePlaceholder": {
+        "name": "Пълното ви име",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Улица, град, пощенски код",
+        "text": "Какво пише Kalima"
+      }
+    }
   }
 }

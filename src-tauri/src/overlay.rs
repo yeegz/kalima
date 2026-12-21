@@ -929,6 +929,12 @@ static OVERLAY_SESSION_SHOWING: AtomicBool = AtomicBool::new(false);
 /// can't say: a model that doesn't stream gets the compact pill under Live too.
 static OVERLAY_SESSION_LIVE: AtomicBool = AtomicBool::new(false);
 
+/// Whether this take's overlay was shown as the Live window. Stop follows
+/// this, so it never sends live-only updates to a compact pill.
+pub fn session_is_live() -> bool {
+    OVERLAY_SESSION_LIVE.load(Ordering::SeqCst)
+}
+
 /// Hides the recording overlay window with fade-out animation
 pub fn hide_recording_overlay(app_handle: &AppHandle) {
     hide_overlay_after(app_handle, "hide-overlay", OVERLAY_FADE_MS);

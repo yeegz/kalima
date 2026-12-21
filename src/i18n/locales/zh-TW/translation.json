@@ -1019,6 +1019,20 @@
         "verdictOk": "按鍵事件正常送達 Kalima。",
         "verdictNoEvents": "未擷取到任何事件——測試期間您有按鍵嗎？",
         "failed": "診斷失敗：{{error}}"
+      },
+      "systemAudioTest": {
+        "title": "系統音訊測試",
+        "description": "錄製幾秒鐘的麥克風和電腦播放的聲音，然後儲存兩者。測試時請播放一段影片。",
+        "run": "執行 {{seconds}} 秒測試",
+        "running": "正在錄製。請播放有聲音的內容並說幾句話。",
+        "failed": "測試失敗：{{error}}",
+        "mic": "麥克風",
+        "system": "系統音訊",
+        "channelOk": "{{label}}：{{device}}，{{seconds}} 秒，峰值 {{peak}}%",
+        "channelSilent": "{{label}}：{{device}} 只錄到靜音。",
+        "channelFailed": "{{label}}：{{error}}",
+        "silentHint": "測試期間沒有播放聲音，或 Kalima 無權錄製系統音訊。請播放影片後再試一次。",
+        "showFiles": "顯示錄音"
       }
     },
     "about": {

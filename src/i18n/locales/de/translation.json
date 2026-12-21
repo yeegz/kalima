@@ -1019,6 +1019,20 @@
         "verdictOk": "Tastenereignisse erreichen Kalima normal.",
         "verdictNoEvents": "Keine Ereignisse erfasst — hast du während des Tests Tasten gedrückt?",
         "failed": "Diagnose fehlgeschlagen: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Systemton-Test",
+        "description": "Nimmt einige Sekunden lang dein Mikrofon und den Ton deines Computers auf und speichert beides. Spiel währenddessen ein Video ab.",
+        "run": "{{seconds}}-s-Test starten",
+        "running": "Aufnahme läuft. Spiel etwas mit Ton ab und sag ein paar Worte.",
+        "failed": "Der Test ist fehlgeschlagen: {{error}}",
+        "mic": "Mikrofon",
+        "system": "Systemton",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} s, Spitze {{peak}} %",
+        "channelSilent": "{{label}}: {{device}} hat nur Stille aufgenommen.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Während des Tests lief nichts, oder Kalima darf den Systemton nicht aufnehmen. Spiel ein Video ab und versuch es erneut.",
+        "showFiles": "Aufnahmen zeigen"
       }
     },
     "about": {

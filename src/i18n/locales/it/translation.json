@@ -1019,6 +1019,20 @@
         "verdictOk": "Gli eventi dei tasti arrivano a Kalima normalmente.",
         "verdictNoEvents": "Nessun evento rilevato: hai premuto qualche tasto durante il test?",
         "failed": "Diagnostica non riuscita: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Test dell’audio di sistema",
+        "description": "Registra il microfono e il suono del computer per qualche secondo, poi salva entrambi. Avvia un video durante il test.",
+        "run": "Test di {{seconds}} s",
+        "running": "Registrazione in corso. Riproduci qualcosa con audio e di’ qualche parola.",
+        "failed": "Il test non è riuscito: {{error}}",
+        "mic": "Microfono",
+        "system": "Audio di sistema",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} s, picco {{peak}}%",
+        "channelSilent": "{{label}}: {{device}} ha registrato solo silenzio.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Durante il test non è stato riprodotto nulla, oppure Kalima non ha il permesso di registrare l’audio di sistema. Avvia un video e riprova.",
+        "showFiles": "Mostra le registrazioni"
       }
     },
     "about": {

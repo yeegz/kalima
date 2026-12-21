@@ -29,6 +29,50 @@
     "importFailed": "No s'ha pogut llegir {{file}}",
     "import": "Importa",
     "fillerExamples": "Per exemple, {{words}}",
-    "useDefaultFillers": "Fes servir els valors per defecte"
+    "useDefaultFillers": "Fes servir els valors per defecte",
+    "me": {
+      "tab": "Jo",
+      "add": "Afegeix una dada",
+      "mainTitle": "Escriu les meves dades",
+      "mainLine": "Digues “here’s my LinkedIn” i Kalima escriu l’enllaç. “I updated my LinkedIn” es queda com ho has dit.",
+      "labelCol": "Dada",
+      "valueCol": "Escriu",
+      "sayHint": "Digues “{{cue}}”",
+      "emptyTitle": "Encara res sobre tu",
+      "emptyLine": "Afegeix el correu, enllaços i números. Dona’n un amb la veu i Kalima l’escriu.",
+      "privacy": "Les teves dades es queden en aquest ordinador. No van mai a un model de polit al núvol: Kalima les omple després.",
+      "kindLabel": "Tipus",
+      "labelPlaceholder": "Com l’anomenes, per exemple LinkedIn",
+      "cuesLabel": "Què dius (separa-ho amb comes)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Els estils ho poden fer servir per escriure-ho bé i signar",
+      "saveFailed": "No s’han pogut desar les dades",
+      "kinds": {
+        "name": "Nom",
+        "email": "Correu",
+        "phone": "Telèfon",
+        "link": "Enllaç",
+        "handle": "Usuari",
+        "address": "Adreça",
+        "text": "Altres"
+      },
+      "starters": {
+        "name": "Nom",
+        "email": "Correu",
+        "phone": "Telèfon",
+        "linkedin": "LinkedIn",
+        "website": "Web",
+        "address": "Adreça"
+      },
+      "valuePlaceholder": {
+        "name": "El teu nom complet",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Carrer, ciutat, codi postal",
+        "text": "El que escriu Kalima"
+      }
+    }
   }
 }

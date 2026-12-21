@@ -29,6 +29,50 @@
     "importFailed": "无法读取 {{file}}",
     "import": "导入",
     "fillerExamples": "例如 {{words}}",
-    "useDefaultFillers": "使用默认值"
+    "useDefaultFillers": "使用默认值",
+    "me": {
+      "tab": "我",
+      "add": "添加信息",
+      "mainTitle": "写入我的信息",
+      "mainLine": "说“here’s my LinkedIn”，Kalima 就会写出链接。“I updated my LinkedIn”会保持原样。",
+      "labelCol": "信息",
+      "valueCol": "写入",
+      "sayHint": "说“{{cue}}”",
+      "emptyTitle": "还没有你的信息",
+      "emptyLine": "添加你的邮箱、链接和号码。用语音给出，Kalima 就会写入。",
+      "privacy": "你的信息只留在这台电脑上，从不发送给云端润色模型：Kalima 会在之后填入。",
+      "kindLabel": "类型",
+      "labelPlaceholder": "你对它的称呼，例如 LinkedIn",
+      "cuesLabel": "你说的话（用逗号分隔）",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "允许风格用它来正确拼写和署名",
+      "saveFailed": "无法保存你的信息",
+      "kinds": {
+        "name": "姓名",
+        "email": "邮箱",
+        "phone": "电话",
+        "link": "链接",
+        "handle": "用户名",
+        "address": "地址",
+        "text": "其他"
+      },
+      "starters": {
+        "name": "姓名",
+        "email": "邮箱",
+        "phone": "电话",
+        "linkedin": "LinkedIn",
+        "website": "网站",
+        "address": "地址"
+      },
+      "valuePlaceholder": {
+        "name": "你的全名",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "街道、城市、邮编",
+        "text": "Kalima 写入的内容"
+      }
+    }
   }
 }

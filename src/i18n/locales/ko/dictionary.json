@@ -29,6 +29,50 @@
     "importFilter": "단어 목록",
     "importNothing": "{{file}}에 새 항목이 없습니다",
     "importFailed": "{{file}}을(를) 읽을 수 없습니다",
-    "import": "가져오기"
+    "import": "가져오기",
+    "me": {
+      "tab": "나",
+      "add": "정보 추가",
+      "mainTitle": "내 정보 쓰기",
+      "mainLine": "“here’s my LinkedIn”이라고 하면 Kalima가 링크를 씁니다. “I updated my LinkedIn”는 말한 그대로 남습니다.",
+      "labelCol": "정보",
+      "valueCol": "쓰는 내용",
+      "sayHint": "“{{cue}}”라고 말하기",
+      "emptyTitle": "아직 정보가 없습니다",
+      "emptyLine": "이메일, 링크, 번호를 추가하세요. 목소리로 건네면 Kalima가 씁니다.",
+      "privacy": "정보는 이 컴퓨터에만 남습니다. 클라우드 다듬기 모델로 보내지 않고 Kalima가 나중에 채웁니다.",
+      "kindLabel": "종류",
+      "labelPlaceholder": "부르는 이름(예: LinkedIn)",
+      "cuesLabel": "말하는 표현(쉼표로 구분)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "스타일이 맞춤법과 서명에 사용하도록 허용",
+      "saveFailed": "정보를 저장하지 못했습니다",
+      "kinds": {
+        "name": "이름",
+        "email": "이메일",
+        "phone": "전화",
+        "link": "링크",
+        "handle": "핸들",
+        "address": "주소",
+        "text": "기타"
+      },
+      "starters": {
+        "name": "이름",
+        "email": "이메일",
+        "phone": "전화",
+        "linkedin": "LinkedIn",
+        "website": "웹사이트",
+        "address": "주소"
+      },
+      "valuePlaceholder": {
+        "name": "전체 이름",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "도로명, 도시, 우편번호",
+        "text": "Kalima가 쓰는 내용"
+      }
+    }
   }
 }

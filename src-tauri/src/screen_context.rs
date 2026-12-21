@@ -450,7 +450,20 @@ pub fn section_for_style(
 
 /// The first name of the person signed in to this computer, for an email's
 /// sign-off. Read once.
+/// A name to sign with that wins over the account's (Dictionary › Me).
+static WRITER_OVERRIDE: std::sync::RwLock<Option<String>> = std::sync::RwLock::new(None);
+
+/// Sets or clears the sign-off name from Me.
+pub fn set_writer_override(name: Option<String>) {
+    if let Ok(mut w) = WRITER_OVERRIDE.write() {
+        *w = name;
+    }
+}
+
 pub fn writer_name() -> Option<String> {
+    if let Some(name) = WRITER_OVERRIDE.read().ok().and_then(|w| w.clone()) {
+        return Some(name);
+    }
     static NAME: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
     NAME.get_or_init(|| {
         let full = full_user_name()?;

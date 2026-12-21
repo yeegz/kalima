@@ -846,6 +846,14 @@ async rescanLocalModels() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async runSystemAudioTest(seconds: number | null) : Promise<Result<SystemAudioTestReport, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("run_system_audio_test", { seconds }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async updateMicrophoneMode(alwaysOn: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_microphone_mode", { alwaysOn }) };
@@ -1262,6 +1270,34 @@ async setDictionaryWords(words: DictionaryWord[]) : Promise<Result<null, string>
 }
 },
 /**
+ * Replaces the list of personal items (Dictionary › Me).
+ */
+async setPersonalItems(items: PersonalItem[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_personal_items", { items }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The main switch: off, nothing is written and styles learn nothing.
+ */
+async setPersonalInfoEnabled(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_personal_info_enabled", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * What you can say for an item before you set your own cues.
+ */
+async personalDefaultCues(kind: PersonalKind, label: string) : Promise<string[]> {
+    return await TAURI_INVOKE("personal_default_cues", { kind, label });
+},
+/**
  * Replaces the snippet list ("When I say → It writes").
  */
 async setDictionarySnippets(snippets: DictionarySnippet[]) : Promise<Result<null, string>> {
@@ -1585,6 +1621,14 @@ dictionary_words?: DictionaryWord[];
  */
 dictionary_snippets?: DictionarySnippet[]; 
 /**
+ * Me: the main switch for personal info (Dictionary › Me).
+ */
+personal_info_enabled?: boolean; 
+/**
+ * Me: facts about you, written when you hand them over.
+ */
+personal_items?: PersonalItem[]; 
+/**
  * `custom_words` became dictionary words, once.
  */
 kalima_dictionary_migrated?: boolean; 
@@ -1629,6 +1673,31 @@ export type CategoryStyles = { personal: KalimaStyle; work: KalimaStyle; email: 
  * Settings from before the AI kind start on "Clear prompt".
  */
 ai?: KalimaStyle; other: KalimaStyle }
+export type ChannelReport = { 
+/**
+ * The device the channel recorded from.
+ */
+device: string | null; 
+/**
+ * The WAV written for it.
+ */
+path: string | null; sample_rate: number; channels: number; 
+/**
+ * Seconds of audio actually captured.
+ */
+seconds: number; 
+/**
+ * Peak and RMS level, 0 to 1.
+ */
+peak: number; rms: number; 
+/**
+ * True when the channel captured nothing above the noise floor.
+ */
+silent: boolean; 
+/**
+ * Why the channel could not record, in plain words.
+ */
+error: string | null }
 /**
  * Script applied to Mandarin and Cantonese output. Traditional carries its region
  * (Taiwan vs Hong Kong forms, e.g. 裡/裏) rather than guessing it.
@@ -1931,6 +2000,27 @@ export type PaginatedHistory = { entries: HistoryEntry[]; has_more: boolean }
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script"
 export type PermissionAccess = "allowed" | "denied" | "unknown"
 /**
+ * One fact about the user.
+ */
+export type PersonalItem = { id: string; kind: PersonalKind; 
+/**
+ * Shown in the list ("LinkedIn").
+ */
+label: string; 
+/**
+ * What Kalima writes.
+ */
+value: string; 
+/**
+ * What you say for it. Empty means the defaults from the label.
+ */
+cues?: string[]; enabled?: boolean; 
+/**
+ * Styles may read it (name, role, company), to spell it and sign off.
+ */
+use_as_context?: boolean }
+export type PersonalKind = "name" | "email" | "phone" | "link" | "handle" | "address" | "text"
+/**
  * Request format a post-processing endpoint speaks. Built-in providers have a
  * fixed format; only the custom provider lets the user change it.
  */
@@ -2064,6 +2154,19 @@ export type StreamWorkKind = "transcribing" | "polishing"
  * A kind of app, as the Styles page groups them.
  */
 export type StyleCategory = "personal" | "work" | "email" | "ai" | "other"
+export type SystemAudioTestReport = { mic: ChannelReport; system: ChannelReport; 
+/**
+ * Folder holding both WAVs.
+ */
+folder: string; 
+/**
+ * The OS version, where known ("14.4.1").
+ */
+os_version: string | null; 
+/**
+ * False when this OS is too old for system audio capture.
+ */
+system_audio_supported: boolean }
 /**
  * Main window text size (Settings › App › Text size).
  */

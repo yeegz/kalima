@@ -29,6 +29,50 @@
     "importFilter": "単語リスト",
     "importNothing": "{{file}}に新しいものはありません",
     "importFailed": "{{file}}を読み込めません",
-    "import": "読み込む"
+    "import": "読み込む",
+    "me": {
+      "tab": "自分",
+      "add": "情報を追加",
+      "mainTitle": "自分の情報を入力",
+      "mainLine": "「here’s my LinkedIn」と言うとKalimaがリンクを書きます。「I updated my LinkedIn」は話したとおりに残ります。",
+      "labelCol": "情報",
+      "valueCol": "入力内容",
+      "sayHint": "「{{cue}}」と言う",
+      "emptyTitle": "まだ情報がありません",
+      "emptyLine": "メール、リンク、電話番号を追加してください。声で伝えるとKalimaが入力します。",
+      "privacy": "情報はこのコンピューターに残ります。クラウドの整形モデルには送られず、Kalimaが後から入れます。",
+      "kindLabel": "種類",
+      "labelPlaceholder": "呼び名（例：LinkedIn）",
+      "cuesLabel": "話す言葉（カンマ区切り）",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "スタイルが正しい表記や署名に使えるようにする",
+      "saveFailed": "情報を保存できませんでした",
+      "kinds": {
+        "name": "名前",
+        "email": "メール",
+        "phone": "電話",
+        "link": "リンク",
+        "handle": "ハンドル",
+        "address": "住所",
+        "text": "その他"
+      },
+      "starters": {
+        "name": "名前",
+        "email": "メール",
+        "phone": "電話",
+        "linkedin": "LinkedIn",
+        "website": "ウェブサイト",
+        "address": "住所"
+      },
+      "valuePlaceholder": {
+        "name": "フルネーム",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "番地、市区町村、郵便番号",
+        "text": "Kalimaが入力する内容"
+      }
+    }
   }
 }

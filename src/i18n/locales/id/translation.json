@@ -1019,6 +1019,20 @@
         "verdictOk": "Peristiwa tombol mencapai Kalima secara normal.",
         "verdictNoEvents": "Tidak ada peristiwa yang tertangkap — apakah Anda menekan tombol selama pengujian?",
         "failed": "Diagnostik gagal: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Tes audio sistem",
+        "description": "Merekam mikrofon dan suara yang diputar komputer selama beberapa detik, lalu menyimpan keduanya. Putar video selama tes berjalan.",
+        "run": "Jalankan tes {{seconds}} dtk",
+        "running": "Merekam. Putar sesuatu yang bersuara dan ucapkan beberapa kata.",
+        "failed": "Tes gagal: {{error}}",
+        "mic": "Mikrofon",
+        "system": "Audio sistem",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} dtk, puncak {{peak}}%",
+        "channelSilent": "{{label}}: {{device}} hanya merekam keheningan.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Tidak ada yang diputar selama tes, atau Kalima tidak diizinkan merekam audio sistem. Putar video dan coba lagi.",
+        "showFiles": "Tampilkan rekaman"
       }
     },
     "about": {

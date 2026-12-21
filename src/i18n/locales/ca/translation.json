@@ -1019,6 +1019,20 @@
         "verdictOk": "Els esdeveniments de tecla arriben al Kalima amb normalitat.",
         "verdictNoEvents": "No s'ha capturat cap esdeveniment. Heu premut alguna tecla durant la prova?",
         "failed": "El diagnòstic ha fallat: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Prova de l’àudio del sistema",
+        "description": "Enregistra el micròfon i el so de l’ordinador durant uns segons i desa tots dos. Reprodueix un vídeo mentre dura.",
+        "run": "Prova de {{seconds}} s",
+        "running": "S’està enregistrant. Reprodueix alguna cosa amb so i digues unes paraules.",
+        "failed": "La prova ha fallat: {{error}}",
+        "mic": "Micròfon",
+        "system": "Àudio del sistema",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} s, pic {{peak}}%",
+        "channelSilent": "{{label}}: {{device}} només ha enregistrat silenci.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "No ha sonat res durant la prova, o Kalima no té permís per enregistrar l’àudio del sistema. Reprodueix un vídeo i torna-ho a provar.",
+        "showFiles": "Mostra els enregistraments"
       }
     },
     "about": {

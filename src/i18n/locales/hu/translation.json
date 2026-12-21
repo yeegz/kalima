@@ -1019,6 +1019,20 @@
         "verdictOk": "A billentyűesemények rendesen eljutnak a Kalimához.",
         "verdictNoEvents": "Nem érkezett esemény. Nyomtál meg billentyűket a teszt alatt?",
         "failed": "A diagnosztika sikertelen: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Rendszerhang-teszt",
+        "description": "Néhány másodpercig felveszi a mikrofont és a számítógép hangját, majd mindkettőt menti. Indíts el egy videót közben.",
+        "run": "{{seconds}} mp-es teszt",
+        "running": "Felvétel folyamatban. Indíts el valamit hanggal, és mondj pár szót.",
+        "failed": "A teszt sikertelen: {{error}}",
+        "mic": "Mikrofon",
+        "system": "Rendszerhang",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} mp, csúcs {{peak}}%",
+        "channelSilent": "{{label}}: a(z) {{device}} csak csendet vett fel.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "A teszt alatt semmi sem szólt, vagy a Kalima nem rögzítheti a rendszerhangot. Indíts el egy videót, és próbáld újra.",
+        "showFiles": "Felvételek megjelenítése"
       }
     },
     "about": {

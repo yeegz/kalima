@@ -29,6 +29,50 @@
     "importFailed": "Չհաջողվեց կարդալ {{file}}-ը",
     "import": "Ներմուծել",
     "fillerExamples": "Օրինակ՝ {{words}}",
-    "useDefaultFillers": "Օգտագործել լռելյայնները"
+    "useDefaultFillers": "Օգտագործել լռելյայնները",
+    "me": {
+      "tab": "Ես",
+      "add": "Ավելացնել տվյալ",
+      "mainTitle": "Գրել իմ տվյալները",
+      "mainLine": "Ասեք «here’s my LinkedIn», և Kalima-ն կգրի հղումը։ «I updated my LinkedIn»-ն կմնա այնպես, ինչպես ասել եք։",
+      "labelCol": "Տվյալ",
+      "valueCol": "Գրում է",
+      "sayHint": "Ասեք «{{cue}}»",
+      "emptyTitle": "Ձեր մասին դեռ ոչինչ",
+      "emptyLine": "Ավելացրեք էլ. փոստը, հղումները և համարները։ Տվեք ձայնով, և Kalima-ն կգրի։",
+      "privacy": "Ձեր տվյալները մնում են այս համակարգչում։ Դրանք երբեք չեն ուղարկվում ամպային խմբագրման մոդելին․ Kalima-ն լրացնում է դրանք հետո։",
+      "kindLabel": "Տեսակ",
+      "labelPlaceholder": "Ինչպես եք անվանում, օր.՝ LinkedIn",
+      "cuesLabel": "Ինչ եք ասում (ստորակետով)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Ոճերը կարող են օգտագործել ճիշտ գրելու և ստորագրելու համար",
+      "saveFailed": "Չհաջողվեց պահել տվյալները",
+      "kinds": {
+        "name": "Անուն",
+        "email": "Էլ. փոստ",
+        "phone": "Հեռախոս",
+        "link": "Հղում",
+        "handle": "Օգտանուն",
+        "address": "Հասցե",
+        "text": "Այլ"
+      },
+      "starters": {
+        "name": "Անուն",
+        "email": "Էլ. փոստ",
+        "phone": "Հեռախոս",
+        "linkedin": "LinkedIn",
+        "website": "Կայք",
+        "address": "Հասցե"
+      },
+      "valuePlaceholder": {
+        "name": "Ձեր լրիվ անունը",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Փողոց, քաղաք, փոստային ինդեքս",
+        "text": "Ինչ է գրում Kalima-ն"
+      }
+    }
   }
 }

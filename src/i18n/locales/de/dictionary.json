@@ -29,6 +29,50 @@
     "importFailed": "{{file}} konnte nicht gelesen werden",
     "import": "Importieren",
     "fillerExamples": "Zum Beispiel {{words}}",
-    "useDefaultFillers": "Standard verwenden"
+    "useDefaultFillers": "Standard verwenden",
+    "me": {
+      "tab": "Ich",
+      "add": "Angabe hinzufügen",
+      "mainTitle": "Meine Angaben schreiben",
+      "mainLine": "Sag „here’s my LinkedIn“, und Kalima schreibt den Link. „I updated my LinkedIn“ bleibt, wie du es gesagt hast.",
+      "labelCol": "Angabe",
+      "valueCol": "Schreibt",
+      "sayHint": "Sag „{{cue}}“",
+      "emptyTitle": "Noch nichts über dich",
+      "emptyLine": "Füge E-Mail, Links und Nummern hinzu. Gib sie per Stimme weiter, und Kalima schreibt sie.",
+      "privacy": "Deine Angaben bleiben auf diesem Computer. Sie gehen nie an ein Überarbeitungsmodell in der Cloud: Kalima setzt sie danach ein.",
+      "kindLabel": "Art",
+      "labelPlaceholder": "Wie du es nennst, z. B. LinkedIn",
+      "cuesLabel": "Was du sagst (durch Kommas getrennt)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Stile dürfen es für Schreibweise und Grußformel nutzen",
+      "saveFailed": "Deine Angaben konnten nicht gespeichert werden",
+      "kinds": {
+        "name": "Name",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "link": "Link",
+        "handle": "Nutzername",
+        "address": "Adresse",
+        "text": "Sonstiges"
+      },
+      "starters": {
+        "name": "Name",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "linkedin": "LinkedIn",
+        "website": "Website",
+        "address": "Adresse"
+      },
+      "valuePlaceholder": {
+        "name": "Dein vollständiger Name",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Straße, Ort, PLZ",
+        "text": "Was Kalima schreibt"
+      }
+    }
   }
 }

@@ -29,6 +29,50 @@
     "importFilter": "Listas de palavras",
     "importNothing": "Nada novo em {{file}}",
     "importFailed": "Não foi possível ler {{file}}",
-    "import": "Importar"
+    "import": "Importar",
+    "me": {
+      "tab": "Eu",
+      "add": "Adicionar dado",
+      "mainTitle": "Escrever os meus dados",
+      "mainLine": "Diga “here’s my LinkedIn” e o Kalima escreve o link. “I updated my LinkedIn” fica como disse.",
+      "labelCol": "Dado",
+      "valueCol": "Escreve",
+      "sayHint": "Diga “{{cue}}”",
+      "emptyTitle": "Ainda nada sobre si",
+      "emptyLine": "Adicione o seu e-mail, links e números. Dê-os por voz e o Kalima escreve-os.",
+      "privacy": "Os seus dados ficam neste computador. Nunca vão para um modelo de revisão na nuvem: o Kalima preenche-os depois.",
+      "kindLabel": "Tipo",
+      "labelPlaceholder": "Como lhe chama, por exemplo LinkedIn",
+      "cuesLabel": "O que diz (separado por vírgulas)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Os estilos podem usá-lo para a ortografia e a assinatura",
+      "saveFailed": "Não foi possível guardar os seus dados",
+      "kinds": {
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "Telefone",
+        "link": "Link",
+        "handle": "Utilizador",
+        "address": "Morada",
+        "text": "Outro"
+      },
+      "starters": {
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "Telefone",
+        "linkedin": "LinkedIn",
+        "website": "Site",
+        "address": "Morada"
+      },
+      "valuePlaceholder": {
+        "name": "O seu nome completo",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Rua, cidade, código postal",
+        "text": "O que o Kalima escreve"
+      }
+    }
   }
 }

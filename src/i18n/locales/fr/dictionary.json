@@ -29,6 +29,50 @@
     "importFailed": "Impossible de lire {{file}}",
     "import": "Importer",
     "fillerExamples": "Par exemple {{words}}",
-    "useDefaultFillers": "Valeurs par défaut"
+    "useDefaultFillers": "Valeurs par défaut",
+    "me": {
+      "tab": "Moi",
+      "add": "Ajouter une info",
+      "mainTitle": "Écrire mes infos",
+      "mainLine": "Dites « here’s my LinkedIn » et Kalima écrit le lien. « I updated my LinkedIn » reste tel quel.",
+      "labelCol": "Info",
+      "valueCol": "Écrit",
+      "sayHint": "Dites « {{cue}} »",
+      "emptyTitle": "Rien sur vous pour l’instant",
+      "emptyLine": "Ajoutez votre e-mail, vos liens et numéros. Donnez-en un à voix haute et Kalima l’écrit.",
+      "privacy": "Vos infos restent sur cet ordinateur. Elles ne vont jamais à un modèle de reformulation dans le cloud : Kalima les remplit ensuite.",
+      "kindLabel": "Type",
+      "labelPlaceholder": "Son nom, par exemple LinkedIn",
+      "cuesLabel": "Ce que vous dites (séparé par des virgules)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Les styles peuvent l’utiliser pour l’orthographe et la signature",
+      "saveFailed": "Impossible d’enregistrer vos infos",
+      "kinds": {
+        "name": "Nom",
+        "email": "E-mail",
+        "phone": "Téléphone",
+        "link": "Lien",
+        "handle": "Pseudo",
+        "address": "Adresse",
+        "text": "Autre"
+      },
+      "starters": {
+        "name": "Nom",
+        "email": "E-mail",
+        "phone": "Téléphone",
+        "linkedin": "LinkedIn",
+        "website": "Site web",
+        "address": "Adresse"
+      },
+      "valuePlaceholder": {
+        "name": "Votre nom complet",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Rue, ville, code postal",
+        "text": "Ce que Kalima écrit"
+      }
+    }
   }
 }

@@ -29,6 +29,50 @@
     "importFailed": "Kunne ikke læse {{file}}",
     "import": "Importér",
     "fillerExamples": "For eksempel {{words}}",
-    "useDefaultFillers": "Brug standarder"
+    "useDefaultFillers": "Brug standarder",
+    "me": {
+      "tab": "Mig",
+      "add": "Tilføj oplysning",
+      "mainTitle": "Skriv mine oplysninger",
+      "mainLine": "Sig “here’s my LinkedIn”, og Kalima skriver linket. “I updated my LinkedIn” bliver stående, som du sagde det.",
+      "labelCol": "Oplysning",
+      "valueCol": "Skriver",
+      "sayHint": "Sig “{{cue}}”",
+      "emptyTitle": "Intet om dig endnu",
+      "emptyLine": "Tilføj din e-mail, links og numre. Giv en videre med stemmen, og Kalima skriver den.",
+      "privacy": "Dine oplysninger bliver på denne computer. De sendes aldrig til en oprydningsmodel i skyen: Kalima udfylder dem bagefter.",
+      "kindLabel": "Type",
+      "labelPlaceholder": "Hvad du kalder det, fx LinkedIn",
+      "cuesLabel": "Hvad du siger (komma mellem hver)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Stilarter må bruge det til at stave rigtigt og skrive under",
+      "saveFailed": "Dine oplysninger kunne ikke gemmes",
+      "kinds": {
+        "name": "Navn",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "link": "Link",
+        "handle": "Brugernavn",
+        "address": "Adresse",
+        "text": "Andet"
+      },
+      "starters": {
+        "name": "Navn",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "linkedin": "LinkedIn",
+        "website": "Websted",
+        "address": "Adresse"
+      },
+      "valuePlaceholder": {
+        "name": "Dit fulde navn",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Gade, by, postnummer",
+        "text": "Hvad Kalima skriver"
+      }
+    }
   }
 }

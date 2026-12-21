@@ -29,6 +29,50 @@
     "importFilter": "Listy słów",
     "importNothing": "Nic nowego w {{file}}",
     "importFailed": "Nie udało się odczytać {{file}}",
-    "import": "Importuj"
+    "import": "Importuj",
+    "me": {
+      "tab": "Ja",
+      "add": "Dodaj dane",
+      "mainTitle": "Wpisuj moje dane",
+      "mainLine": "Powiedz „here’s my LinkedIn”, a Kalima wpisze link. „I updated my LinkedIn” zostanie tak, jak powiedziałeś.",
+      "labelCol": "Dane",
+      "valueCol": "Wpisuje",
+      "sayHint": "Powiedz „{{cue}}”",
+      "emptyTitle": "Na razie nic o tobie",
+      "emptyLine": "Dodaj e-mail, linki i numery. Podaj je głosem, a Kalima je wpisze.",
+      "privacy": "Twoje dane zostają na tym komputerze. Nigdy nie trafiają do modelu poprawek w chmurze: Kalima uzupełnia je potem.",
+      "kindLabel": "Rodzaj",
+      "labelPlaceholder": "Jak to nazywasz, np. LinkedIn",
+      "cuesLabel": "Co mówisz (oddziel przecinkami)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Style mogą tego użyć do pisowni i podpisu",
+      "saveFailed": "Nie udało się zapisać danych",
+      "kinds": {
+        "name": "Imię i nazwisko",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "link": "Link",
+        "handle": "Nazwa użytkownika",
+        "address": "Adres",
+        "text": "Inne"
+      },
+      "starters": {
+        "name": "Imię i nazwisko",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "linkedin": "LinkedIn",
+        "website": "Strona",
+        "address": "Adres"
+      },
+      "valuePlaceholder": {
+        "name": "Twoje pełne imię i nazwisko",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Ulica, miasto, kod pocztowy",
+        "text": "Co wpisze Kalima"
+      }
+    }
   }
 }

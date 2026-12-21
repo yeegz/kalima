@@ -29,6 +29,50 @@
     "importFailed": "Nem olvasható: {{file}}",
     "import": "Importálás",
     "fillerExamples": "Például {{words}}",
-    "useDefaultFillers": "Alapértelmezettek használata"
+    "useDefaultFillers": "Alapértelmezettek használata",
+    "me": {
+      "tab": "Én",
+      "add": "Adat hozzáadása",
+      "mainTitle": "Írja az adataimat",
+      "mainLine": "Mondd, hogy „here’s my LinkedIn”, és a Kalima beírja a linket. Az „I updated my LinkedIn” úgy marad, ahogy mondtad.",
+      "labelCol": "Adat",
+      "valueCol": "Ezt írja",
+      "sayHint": "Mondd: „{{cue}}”",
+      "emptyTitle": "Még semmi rólad",
+      "emptyLine": "Add meg az e-mailedet, linkjeidet és számaidat. Add át hanggal, és a Kalima beírja.",
+      "privacy": "Az adataid ezen a gépen maradnak. Soha nem jutnak el felhőalapú szerkesztő modellhez: a Kalima utána tölti ki őket.",
+      "kindLabel": "Típus",
+      "labelPlaceholder": "Hogy hívod, pl. LinkedIn",
+      "cuesLabel": "Mit mondasz (vesszővel elválasztva)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "A stílusok használhatják a helyesíráshoz és az aláíráshoz",
+      "saveFailed": "Nem sikerült menteni az adataidat",
+      "kinds": {
+        "name": "Név",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "link": "Link",
+        "handle": "Felhasználónév",
+        "address": "Cím",
+        "text": "Egyéb"
+      },
+      "starters": {
+        "name": "Név",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "linkedin": "LinkedIn",
+        "website": "Weboldal",
+        "address": "Cím"
+      },
+      "valuePlaceholder": {
+        "name": "A teljes neved",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Utca, város, irányítószám",
+        "text": "Amit a Kalima ír"
+      }
+    }
   }
 }

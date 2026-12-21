@@ -646,6 +646,12 @@ pub struct AppSettings {
     /// Dictionary snippets: when I say → it writes.
     #[serde(default)]
     pub dictionary_snippets: Vec<crate::dictionary::DictionarySnippet>,
+    /// Me: the main switch for personal info (Dictionary › Me).
+    #[serde(default = "default_true")]
+    pub personal_info_enabled: bool,
+    /// Me: facts about you, written when you hand them over.
+    #[serde(default)]
+    pub personal_items: Vec<crate::personal_info::PersonalItem>,
     /// `custom_words` became dictionary words, once.
     #[serde(default)]
     pub kalima_dictionary_migrated: bool,
@@ -1393,6 +1399,8 @@ pub fn get_default_settings() -> AppSettings {
         app_styles: Vec::new(),
         dictionary_words: Vec::new(),
         dictionary_snippets: Vec::new(),
+        personal_info_enabled: true,
+        personal_items: Vec::new(),
         // Imports old custom words on first load.
         kalima_dictionary_migrated: false,
         kalima_reliable_paste_on: true,

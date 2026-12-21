@@ -10,11 +10,13 @@ import { useSettings } from "@/hooks/useSettings";
 import { notify } from "@/stores/noticeStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { PageFrame } from "../PageFrame";
+import { MePanel } from "./MePanel";
 import { BoardSwitch, useFlip } from "../styles/controls";
 import "../styles/styles.css";
 import "./dictionary.css";
 
-type Tab = "words" | "snips";
+type Tab = "words" | "snips" | "me";
+const TABS: Tab[] = ["words", "snips", "me"];
 /** One row of either list: what's said or heard (a), what's written (b). */
 type Pair = { a: string; b: string };
 /** The row being edited: a new one, or the one at `index`. */
@@ -27,7 +29,9 @@ const toPairs = (
 ) =>
   tab === "words"
     ? words.map((w) => ({ a: w.heard, b: w.written }))
-    : snips.map((s) => ({ a: s.said, b: s.written }));
+    : tab === "snips"
+      ? snips.map((s) => ({ a: s.said, b: s.written }))
+      : [];
 
 const fileName = (path: string) => path.split(/[\\/]/).pop() || path;
 
@@ -42,6 +46,9 @@ export const DictionaryPage: React.FC<{ focus?: string }> = ({ focus }) => {
   const flip = useFlip();
   const [tab, setTab] = useState<Tab>("words");
   const [editing, setEditing] = useState<Editing | null>(null);
+  // Bumped by "Add detail" on the Me tab.
+  const [meAdding, setMeAdding] = useState(0);
+  const isMe = tab === "me";
 
   const words = settings?.dictionary_words ?? [];
   const snips = settings?.dictionary_snippets ?? [];
@@ -118,8 +125,18 @@ export const DictionaryPage: React.FC<{ focus?: string }> = ({ focus }) => {
       notify({ title: t("dictionary.importNothing", { file }) });
   };
 
-  const addLabel = t(isWords ? "dictionary.addWord" : "dictionary.addSnippet");
-  const startAdd = () => setEditing({ index: "new", a: "", b: "" });
+  const addLabel = t(
+    isMe
+      ? "dictionary.me.add"
+      : isWords
+        ? "dictionary.addWord"
+        : "dictionary.addSnippet",
+  );
+  const startAdd = () =>
+    isMe
+      ? setMeAdding((n) => n + 1)
+      : setEditing({ index: "new", a: "", b: "" });
+  const tabIndex = TABS.indexOf(tab);
   const showTable = rows.length > 0 || editing !== null;
 
   return (
@@ -127,10 +144,16 @@ export const DictionaryPage: React.FC<{ focus?: string }> = ({ focus }) => {
       title={t("shell.pages.dictionary")}
       aside={
         <div className="k-dict-actions">
-          <button type="button" className="btn secondary" onClick={importFile}>
-            <ActionGlyph name="upload" />
-            {t("dictionary.import")}
-          </button>
+          {!isMe && (
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={importFile}
+            >
+              <ActionGlyph name="upload" />
+              {t("dictionary.import")}
+            </button>
+          )}
           <button type="button" className="btn primary" onClick={startAdd}>
             <ActionGlyph name="plus" />
             {addLabel}
@@ -141,36 +164,37 @@ export const DictionaryPage: React.FC<{ focus?: string }> = ({ focus }) => {
       <div
         role="tablist"
         aria-label={t("shell.pages.dictionary")}
-        className="seg2"
-        style={{ width: 220 }}
+        className="seg2 k-seg3"
       >
         <span
           className="segthumb"
           style={{
-            transform: `translateX(${isWords ? "0%" : flip < 0 ? "-100%" : "100%"})`,
+            transform: `translateX(${tabIndex * 100 * (flip < 0 ? -1 : 1)}%)`,
           }}
         />
-        <button
-          type="button"
-          role="tab"
-          aria-selected={isWords}
-          className="segbtn"
-          onClick={() => switchTab("words")}
-        >
-          {t("dictionary.words")}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!isWords}
-          className="segbtn"
-          onClick={() => switchTab("snips")}
-        >
-          {t("dictionary.snippets")}
-        </button>
+        {TABS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            className="segbtn"
+            onClick={() => switchTab(id)}
+          >
+            {t(
+              id === "words"
+                ? "dictionary.words"
+                : id === "snips"
+                  ? "dictionary.snippets"
+                  : "dictionary.me.tab",
+            )}
+          </button>
+        ))}
       </div>
 
-      {showTable ? (
+      {isMe ? (
+        <MePanel adding={meAdding} />
+      ) : showTable ? (
         <div className="card k-dict-table" role="table">
           <div className="k-dict-grid k-dict-colhead" role="row">
             <span role="columnheader">

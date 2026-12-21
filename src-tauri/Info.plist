@@ -4,5 +4,7 @@
 <dict>
   <key>NSMicrophoneUsageDescription</key>
   <string>Request microphone access to transcribe audio locally</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Kalima records the sound your Mac plays, such as the other side of a call, only when you start a meeting or a system audio test. It stays on your Mac.</string>
 </dict>
 </plist>

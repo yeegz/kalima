@@ -29,6 +29,50 @@
     "importFailed": "{{file}} okunamadı",
     "import": "İçe aktar",
     "fillerExamples": "Örneğin {{words}}",
-    "useDefaultFillers": "Varsayılanları kullan"
+    "useDefaultFillers": "Varsayılanları kullan",
+    "me": {
+      "tab": "Ben",
+      "add": "Bilgi ekle",
+      "mainTitle": "Bilgilerimi yaz",
+      "mainLine": "“here’s my LinkedIn” de, Kalima bağlantıyı yazsın. “I updated my LinkedIn” söylediğin gibi kalır.",
+      "labelCol": "Bilgi",
+      "valueCol": "Yazar",
+      "sayHint": "“{{cue}}” de",
+      "emptyTitle": "Henüz senin hakkında bir şey yok",
+      "emptyLine": "E-postanı, bağlantılarını ve numaralarını ekle. Sesinle ver, Kalima yazsın.",
+      "privacy": "Bilgilerin bu bilgisayarda kalır. Buluttaki düzenleme modeline asla gitmez: Kalima onları sonra doldurur.",
+      "kindLabel": "Tür",
+      "labelPlaceholder": "Ne dediğin, ör. LinkedIn",
+      "cuesLabel": "Ne söylediğin (virgülle ayır)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Stiller doğru yazım ve imza için kullanabilir",
+      "saveFailed": "Bilgilerin kaydedilemedi",
+      "kinds": {
+        "name": "Ad",
+        "email": "E-posta",
+        "phone": "Telefon",
+        "link": "Bağlantı",
+        "handle": "Kullanıcı adı",
+        "address": "Adres",
+        "text": "Diğer"
+      },
+      "starters": {
+        "name": "Ad",
+        "email": "E-posta",
+        "phone": "Telefon",
+        "linkedin": "LinkedIn",
+        "website": "Web sitesi",
+        "address": "Adres"
+      },
+      "valuePlaceholder": {
+        "name": "Tam adın",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Sokak, şehir, posta kodu",
+        "text": "Kalima’nın yazacağı"
+      }
+    }
   }
 }

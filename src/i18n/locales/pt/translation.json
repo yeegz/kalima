@@ -1019,6 +1019,20 @@
         "verdictOk": "Os eventos de tecla estão chegando normalmente ao Kalima.",
         "verdictNoEvents": "Nenhum evento capturado — você pressionou alguma tecla durante o teste?",
         "failed": "Falha no diagnóstico: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Teste do áudio do sistema",
+        "description": "Grava o microfone e o som do computador durante alguns segundos e guarda ambos. Reproduza um vídeo durante o teste.",
+        "run": "Teste de {{seconds}} s",
+        "running": "A gravar. Reproduza algo com som e diga algumas palavras.",
+        "failed": "O teste falhou: {{error}}",
+        "mic": "Microfone",
+        "system": "Áudio do sistema",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} s, pico {{peak}}%",
+        "channelSilent": "{{label}}: {{device}} só gravou silêncio.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Nada tocou durante o teste, ou o Kalima não tem permissão para gravar o áudio do sistema. Reproduza um vídeo e tente novamente.",
+        "showFiles": "Mostrar as gravações"
       }
     },
     "about": {

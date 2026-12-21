@@ -29,6 +29,50 @@
     "importFailed": "Не вдалося прочитати {{file}}",
     "import": "Імпорт",
     "fillerExamples": "Наприклад, {{words}}",
-    "useDefaultFillers": "За замовчуванням"
+    "useDefaultFillers": "За замовчуванням",
+    "me": {
+      "tab": "Я",
+      "add": "Додати дані",
+      "mainTitle": "Вписувати мої дані",
+      "mainLine": "Скажіть «here’s my LinkedIn», і Kalima впише посилання. «I updated my LinkedIn» залишиться як є.",
+      "labelCol": "Дані",
+      "valueCol": "Пише",
+      "sayHint": "Скажіть «{{cue}}»",
+      "emptyTitle": "Поки нічого про вас",
+      "emptyLine": "Додайте пошту, посилання й номери. Передайте голосом, і Kalima впише.",
+      "privacy": "Ваші дані залишаються на цьому комп’ютері. Вони ніколи не йдуть до хмарної моделі редагування: Kalima підставляє їх потім.",
+      "kindLabel": "Тип",
+      "labelPlaceholder": "Як ви це називаєте, наприклад LinkedIn",
+      "cuesLabel": "Що ви кажете (через кому)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Стилі можуть використовувати це для написання й підпису",
+      "saveFailed": "Не вдалося зберегти дані",
+      "kinds": {
+        "name": "Ім’я",
+        "email": "Пошта",
+        "phone": "Телефон",
+        "link": "Посилання",
+        "handle": "Нік",
+        "address": "Адреса",
+        "text": "Інше"
+      },
+      "starters": {
+        "name": "Ім’я",
+        "email": "Пошта",
+        "phone": "Телефон",
+        "linkedin": "LinkedIn",
+        "website": "Сайт",
+        "address": "Адреса"
+      },
+      "valuePlaceholder": {
+        "name": "Ваше повне ім’я",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Вулиця, місто, індекс",
+        "text": "Що впише Kalima"
+      }
+    }
   }
 }

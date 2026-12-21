@@ -29,6 +29,50 @@
     "importFilter": "Списки слов",
     "importNothing": "В {{file}} нет ничего нового",
     "importFailed": "Не удалось прочитать {{file}}",
-    "import": "Импорт"
+    "import": "Импорт",
+    "me": {
+      "tab": "Я",
+      "add": "Добавить данные",
+      "mainTitle": "Вписывать мои данные",
+      "mainLine": "Скажите «here’s my LinkedIn», и Kalima впишет ссылку. «I updated my LinkedIn» останется как есть.",
+      "labelCol": "Данные",
+      "valueCol": "Пишет",
+      "sayHint": "Скажите «{{cue}}»",
+      "emptyTitle": "Пока ничего о вас",
+      "emptyLine": "Добавьте почту, ссылки и номера. Передайте голосом, и Kalima впишет.",
+      "privacy": "Ваши данные остаются на этом компьютере. Они никогда не уходят в облачную модель правки: Kalima подставляет их потом.",
+      "kindLabel": "Тип",
+      "labelPlaceholder": "Как вы это называете, например LinkedIn",
+      "cuesLabel": "Что вы говорите (через запятую)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Стили могут использовать это для написания и подписи",
+      "saveFailed": "Не удалось сохранить данные",
+      "kinds": {
+        "name": "Имя",
+        "email": "Почта",
+        "phone": "Телефон",
+        "link": "Ссылка",
+        "handle": "Ник",
+        "address": "Адрес",
+        "text": "Другое"
+      },
+      "starters": {
+        "name": "Имя",
+        "email": "Почта",
+        "phone": "Телефон",
+        "linkedin": "LinkedIn",
+        "website": "Сайт",
+        "address": "Адрес"
+      },
+      "valuePlaceholder": {
+        "name": "Ваше полное имя",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Улица, город, индекс",
+        "text": "Что впишет Kalima"
+      }
+    }
   }
 }

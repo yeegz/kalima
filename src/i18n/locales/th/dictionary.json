@@ -29,6 +29,50 @@
     "importFailed": "อ่าน {{file}} ไม่ได้",
     "import": "นำเข้า",
     "fillerExamples": "เช่น {{words}}",
-    "useDefaultFillers": "ใช้ค่าเริ่มต้น"
+    "useDefaultFillers": "ใช้ค่าเริ่มต้น",
+    "me": {
+      "tab": "ฉัน",
+      "add": "เพิ่มข้อมูล",
+      "mainTitle": "เขียนข้อมูลของฉัน",
+      "mainLine": "พูดว่า “here’s my LinkedIn” แล้ว Kalima จะเขียนลิงก์ให้ ส่วน “I updated my LinkedIn” จะคงไว้ตามที่พูด",
+      "labelCol": "ข้อมูล",
+      "valueCol": "เขียน",
+      "sayHint": "พูดว่า “{{cue}}”",
+      "emptyTitle": "ยังไม่มีข้อมูลของคุณ",
+      "emptyLine": "เพิ่มอีเมล ลิงก์ และเบอร์ของคุณ บอกด้วยเสียงแล้ว Kalima จะเขียนให้",
+      "privacy": "ข้อมูลของคุณอยู่ในคอมพิวเตอร์เครื่องนี้ ไม่ถูกส่งไปยังโมเดลเกลาข้อความบนคลาวด์ Kalima จะเติมให้ภายหลัง",
+      "kindLabel": "ประเภท",
+      "labelPlaceholder": "ชื่อที่คุณเรียก เช่น LinkedIn",
+      "cuesLabel": "สิ่งที่คุณพูด (คั่นด้วยจุลภาค)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "ให้สไตล์ใช้เพื่อสะกดให้ถูกและลงชื่อ",
+      "saveFailed": "บันทึกข้อมูลไม่สำเร็จ",
+      "kinds": {
+        "name": "ชื่อ",
+        "email": "อีเมล",
+        "phone": "โทรศัพท์",
+        "link": "ลิงก์",
+        "handle": "ชื่อผู้ใช้",
+        "address": "ที่อยู่",
+        "text": "อื่นๆ"
+      },
+      "starters": {
+        "name": "ชื่อ",
+        "email": "อีเมล",
+        "phone": "โทรศัพท์",
+        "linkedin": "LinkedIn",
+        "website": "เว็บไซต์",
+        "address": "ที่อยู่"
+      },
+      "valuePlaceholder": {
+        "name": "ชื่อเต็มของคุณ",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "ถนน เมือง รหัสไปรษณีย์",
+        "text": "สิ่งที่ Kalima เขียน"
+      }
+    }
   }
 }

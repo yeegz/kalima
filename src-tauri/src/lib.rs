@@ -32,6 +32,7 @@ mod memory;
 mod notices;
 mod overlay;
 mod paste_tx;
+mod personal_info;
 pub mod portable;
 #[cfg(target_os = "linux")]
 mod primary_selection;
@@ -40,6 +41,7 @@ mod secure_input;
 mod settings;
 mod shortcut;
 mod signal_handle;
+mod system_audio_test;
 mod system_languages;
 mod transcription_coordinator;
 mod transcription_hook;
@@ -1216,6 +1218,7 @@ pub fn run(cli_args: CliArgs) {
             commands::models::get_transcription_model_status,
             commands::models::is_model_loading,
             commands::models::rescan_local_models,
+            system_audio_test::run_system_audio_test,
             commands::audio::update_microphone_mode,
             commands::audio::get_microphone_mode,
             commands::audio::get_windows_microphone_permission_status,
@@ -1269,6 +1272,9 @@ pub fn run(cli_args: CliArgs) {
             commands::kalima_styles::get_app_category,
             commands::kalima_styles::get_app_icon_png,
             commands::kalima_styles::set_dictionary_words,
+            personal_info::set_personal_items,
+            personal_info::set_personal_info_enabled,
+            personal_info::personal_default_cues,
             commands::kalima_styles::set_dictionary_snippets,
             commands::kalima_styles::import_dictionary_file,
             commands::kalima_styles::change_custom_filler_words_setting,

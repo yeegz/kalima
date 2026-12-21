@@ -1019,6 +1019,20 @@
         "verdictOk": "Tuş olayları Kalima'ye normal şekilde ulaşıyor.",
         "verdictNoEvents": "Hiç olay yakalanmadı — test sırasında herhangi bir tuşa bastınız mı?",
         "failed": "Tanılama başarısız: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Sistem sesi testi",
+        "description": "Birkaç saniye boyunca mikrofonunu ve bilgisayarın çaldığı sesi kaydeder, ardından ikisini de kaydeder. Test sırasında bir video oynat.",
+        "run": "{{seconds}} sn test çalıştır",
+        "running": "Kaydediliyor. Sesli bir şey oynat ve birkaç kelime söyle.",
+        "failed": "Test başarısız oldu: {{error}}",
+        "mic": "Mikrofon",
+        "system": "Sistem sesi",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} sn, tepe %{{peak}}",
+        "channelSilent": "{{label}}: {{device}} yalnızca sessizlik kaydetti.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Test sırasında hiçbir şey çalmadı ya da Kalima'nın sistem sesini kaydetme izni yok. Bir video oynatıp yeniden dene.",
+        "showFiles": "Kayıtları göster"
       }
     },
     "about": {

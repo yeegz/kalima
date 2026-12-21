@@ -29,6 +29,50 @@
     "importFilter": "Woordenlijsten",
     "importNothing": "Niets nieuws in {{file}}",
     "importFailed": "Kan {{file}} niet lezen",
-    "import": "Importeren"
+    "import": "Importeren",
+    "me": {
+      "tab": "Ik",
+      "add": "Gegeven toevoegen",
+      "mainTitle": "Mijn gegevens schrijven",
+      "mainLine": "Zeg ‘here’s my LinkedIn’ en Kalima schrijft de link. ‘I updated my LinkedIn’ blijft zoals je het zei.",
+      "labelCol": "Gegeven",
+      "valueCol": "Schrijft",
+      "sayHint": "Zeg ‘{{cue}}’",
+      "emptyTitle": "Nog niets over jou",
+      "emptyLine": "Voeg je e-mail, links en nummers toe. Geef er een door met je stem en Kalima schrijft het.",
+      "privacy": "Je gegevens blijven op deze computer. Ze gaan nooit naar een opschoonmodel in de cloud: Kalima vult ze achteraf in.",
+      "kindLabel": "Soort",
+      "labelPlaceholder": "Hoe je het noemt, bijv. LinkedIn",
+      "cuesLabel": "Wat je zegt (komma ertussen)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Stijlen mogen dit gebruiken voor spelling en ondertekening",
+      "saveFailed": "Je gegevens konden niet worden opgeslagen",
+      "kinds": {
+        "name": "Naam",
+        "email": "E-mail",
+        "phone": "Telefoon",
+        "link": "Link",
+        "handle": "Gebruikersnaam",
+        "address": "Adres",
+        "text": "Overig"
+      },
+      "starters": {
+        "name": "Naam",
+        "email": "E-mail",
+        "phone": "Telefoon",
+        "linkedin": "LinkedIn",
+        "website": "Website",
+        "address": "Adres"
+      },
+      "valuePlaceholder": {
+        "name": "Je volledige naam",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Straat, plaats, postcode",
+        "text": "Wat Kalima schrijft"
+      }
+    }
   }
 }

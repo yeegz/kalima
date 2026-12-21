@@ -29,6 +29,50 @@
     "importFilter": "قوائم الكلمات",
     "importNothing": "لا جديد في {{file}}",
     "importFailed": "تعذّرت قراءة {{file}}",
-    "import": "استيراد"
+    "import": "استيراد",
+    "me": {
+      "tab": "أنا",
+      "add": "إضافة معلومة",
+      "mainTitle": "اكتب معلوماتي",
+      "mainLine": "قل «هذا لينكدإن الخاص بي» فيكتب Kalima الرابط. أما «حدّثت لينكدإن الخاص بي» فتبقى كما قلتها.",
+      "labelCol": "المعلومة",
+      "valueCol": "يكتب",
+      "sayHint": "قل «{{cue}}»",
+      "emptyTitle": "لا شيء عنك بعد",
+      "emptyLine": "أضف بريدك وروابطك وأرقامك. قدّم أيًّا منها بصوتك فيكتبه Kalima.",
+      "privacy": "تبقى معلوماتك على هذا الجهاز ولا تُرسل أبدًا إلى نموذج تنقيح سحابي: يملؤها Kalima بعد ذلك.",
+      "kindLabel": "النوع",
+      "labelPlaceholder": "ما تسمّيه، مثل لينكدإن",
+      "cuesLabel": "ما تقوله (افصل بفاصلة)",
+      "cuesPlaceholder": "لينكدإن الخاص بي، رابط لينكدإن حقي",
+      "contextLabel": "يمكن للأنماط استخدامها لكتابتها صحيحة وللتوقيع",
+      "saveFailed": "تعذّر حفظ معلوماتك",
+      "kinds": {
+        "name": "الاسم",
+        "email": "البريد",
+        "phone": "الهاتف",
+        "link": "رابط",
+        "handle": "المعرّف",
+        "address": "العنوان",
+        "text": "أخرى"
+      },
+      "starters": {
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف",
+        "linkedin": "لينكدإن",
+        "website": "الموقع",
+        "address": "العنوان"
+      },
+      "valuePlaceholder": {
+        "name": "اسمك الكامل",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "الشارع، المدينة، الرمز البريدي",
+        "text": "ما يكتبه Kalima"
+      }
+    }
   }
 }

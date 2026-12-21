@@ -29,6 +29,50 @@
     "importFailed": "Kunde inte läsa {{file}}",
     "import": "Importera",
     "fillerExamples": "Till exempel {{words}}",
-    "useDefaultFillers": "Använd standard"
+    "useDefaultFillers": "Använd standard",
+    "me": {
+      "tab": "Jag",
+      "add": "Lägg till uppgift",
+      "mainTitle": "Skriv mina uppgifter",
+      "mainLine": "Säg ”here’s my LinkedIn” så skriver Kalima länken. ”I updated my LinkedIn” blir kvar som du sa det.",
+      "labelCol": "Uppgift",
+      "valueCol": "Skriver",
+      "sayHint": "Säg ”{{cue}}”",
+      "emptyTitle": "Inget om dig än",
+      "emptyLine": "Lägg till e-post, länkar och nummer. Lämna över en med rösten så skriver Kalima den.",
+      "privacy": "Dina uppgifter stannar på den här datorn. De skickas aldrig till en putsmodell i molnet: Kalima fyller i dem efteråt.",
+      "kindLabel": "Typ",
+      "labelPlaceholder": "Vad du kallar det, t.ex. LinkedIn",
+      "cuesLabel": "Vad du säger (komma mellan varje)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Stilar får använda detta för stavning och signatur",
+      "saveFailed": "Dina uppgifter kunde inte sparas",
+      "kinds": {
+        "name": "Namn",
+        "email": "E-post",
+        "phone": "Telefon",
+        "link": "Länk",
+        "handle": "Användarnamn",
+        "address": "Adress",
+        "text": "Annat"
+      },
+      "starters": {
+        "name": "Namn",
+        "email": "E-post",
+        "phone": "Telefon",
+        "linkedin": "LinkedIn",
+        "website": "Webbplats",
+        "address": "Adress"
+      },
+      "valuePlaceholder": {
+        "name": "Ditt fullständiga namn",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Gata, ort, postnummer",
+        "text": "Vad Kalima skriver"
+      }
+    }
   }
 }

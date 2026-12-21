@@ -1019,6 +1019,20 @@
         "verdictOk": "Les événements clavier atteignent Kalima normalement.",
         "verdictNoEvents": "Aucun événement capturé : avez-vous appuyé sur des touches pendant le test ?",
         "failed": "Échec du diagnostic : {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Test du son système",
+        "description": "Enregistre le micro et le son de l’ordinateur pendant quelques secondes, puis sauvegarde les deux. Lancez une vidéo pendant le test.",
+        "run": "Test de {{seconds}} s",
+        "running": "Enregistrement en cours. Lancez un son et dites quelques mots.",
+        "failed": "Le test a échoué : {{error}}",
+        "mic": "Micro",
+        "system": "Son système",
+        "channelOk": "{{label}} : {{device}}, {{seconds}} s, crête {{peak}} %",
+        "channelSilent": "{{label}} : {{device}} n’a enregistré que du silence.",
+        "channelFailed": "{{label}} : {{error}}",
+        "silentHint": "Rien n’a été joué pendant le test, ou Kalima n’est pas autorisé à enregistrer le son système. Lancez une vidéo et réessayez.",
+        "showFiles": "Afficher les enregistrements"
       }
     },
     "about": {

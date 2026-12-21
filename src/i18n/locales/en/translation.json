@@ -1019,6 +1019,20 @@
         "verdictOk": "Key events are reaching Kalima normally.",
         "verdictNoEvents": "No events captured — did you press any keys during the test?",
         "failed": "Diagnostic failed: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "System audio test",
+        "description": "Records your microphone and the sound your computer plays for a few seconds, then saves both. Play a video while it runs.",
+        "run": "Run {{seconds}} s test",
+        "running": "Recording. Play something with sound and say a few words.",
+        "failed": "The test failed: {{error}}",
+        "mic": "Microphone",
+        "system": "System audio",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} s, peak {{peak}}%",
+        "channelSilent": "{{label}}: {{device}} recorded only silence.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Nothing played during the test, or Kalima isn’t allowed to record system audio. Play a video and try again.",
+        "showFiles": "Show the recordings"
       }
     },
     "about": {

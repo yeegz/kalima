@@ -29,6 +29,50 @@
     "importFailed": "Soubor {{file}} nelze přečíst",
     "import": "Importovat",
     "fillerExamples": "Například {{words}}",
-    "useDefaultFillers": "Použít výchozí"
+    "useDefaultFillers": "Použít výchozí",
+    "me": {
+      "tab": "Já",
+      "add": "Přidat údaj",
+      "mainTitle": "Psát moje údaje",
+      "mainLine": "Řekněte „here’s my LinkedIn“ a Kalima napíše odkaz. „I updated my LinkedIn“ zůstane, jak jste to řekli.",
+      "labelCol": "Údaj",
+      "valueCol": "Napíše",
+      "sayHint": "Řekněte „{{cue}}“",
+      "emptyTitle": "Zatím nic o vás",
+      "emptyLine": "Přidejte e-mail, odkazy a čísla. Předejte je hlasem a Kalima je napíše.",
+      "privacy": "Vaše údaje zůstávají v tomto počítači. Nikdy nejdou do cloudového modelu pro úpravy: Kalima je doplní až potom.",
+      "kindLabel": "Druh",
+      "labelPlaceholder": "Jak tomu říkáte, např. LinkedIn",
+      "cuesLabel": "Co říkáte (oddělte čárkou)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Styly to mohou použít ke správnému zápisu a podpisu",
+      "saveFailed": "Údaje se nepodařilo uložit",
+      "kinds": {
+        "name": "Jméno",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "link": "Odkaz",
+        "handle": "Uživatel",
+        "address": "Adresa",
+        "text": "Jiné"
+      },
+      "starters": {
+        "name": "Jméno",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "linkedin": "LinkedIn",
+        "website": "Web",
+        "address": "Adresa"
+      },
+      "valuePlaceholder": {
+        "name": "Vaše celé jméno",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Ulice, město, PSČ",
+        "text": "Co Kalima napíše"
+      }
+    }
   }
 }

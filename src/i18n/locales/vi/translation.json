@@ -1019,6 +1019,20 @@
         "verdictOk": "Các sự kiện phím đang đến Kalima bình thường.",
         "verdictNoEvents": "Không ghi nhận sự kiện nào — bạn có bấm phím nào trong lúc kiểm tra không?",
         "failed": "Chẩn đoán thất bại: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Kiểm tra âm thanh hệ thống",
+        "description": "Ghi micrô và âm thanh máy tính phát trong vài giây, rồi lưu cả hai. Hãy mở một video trong lúc kiểm tra.",
+        "run": "Chạy kiểm tra {{seconds}} giây",
+        "running": "Đang ghi. Hãy phát thứ gì đó có tiếng và nói vài từ.",
+        "failed": "Kiểm tra thất bại: {{error}}",
+        "mic": "Micrô",
+        "system": "Âm thanh hệ thống",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} giây, đỉnh {{peak}}%",
+        "channelSilent": "{{label}}: {{device}} chỉ ghi được im lặng.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Không có gì phát trong lúc kiểm tra, hoặc Kalima chưa được phép ghi âm thanh hệ thống. Hãy mở video và thử lại.",
+        "showFiles": "Hiện các bản ghi"
       }
     },
     "about": {

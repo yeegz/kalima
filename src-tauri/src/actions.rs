@@ -1581,9 +1581,20 @@ pub(crate) async fn process_take_output(
     take: Option<crate::kalima_styles::Take>,
 ) -> ProcessedTranscription {
     let mut settings = get_settings(app);
-    let spoken = crate::dictionary::apply(&settings, transcription);
+    // Emails sign off with the name from Me, when it is marked for styles.
+    crate::screen_context::set_writer_override(crate::personal_info::sign_off_name(&settings));
+    // Dictionary words and snippets, then Me. Me writes placeholders, so no
+    // value reaches a model (and no snippet can match inside one); they are
+    // filled in at the end.
+    let worded = crate::dictionary::apply(&settings, transcription);
+    let me =
+        crate::personal_info::expand(&settings, &worded, crate::personal_info::Mode::Placeholders);
+    let me_inserted = me.inserted;
+    let spoken_marked = me.text;
+    let spoken = crate::personal_info::fill(&settings, &spoken_marked, &me_inserted)
+        .unwrap_or_else(|| spoken_marked.clone());
     let raw_text = (spoken != transcription).then(|| transcription.to_string());
-    let transcription = spoken.as_str();
+    let transcription = spoken_marked.as_str();
     // The prompt as history keeps it: without the screen's context.
     let mut base_prompt: Option<String> = None;
     let mut style_label: Option<String> = None;
@@ -1634,6 +1645,15 @@ pub(crate) async fn process_take_output(
                 let prompt = crate::screen_context::with_context(
                     &prompt,
                     crate::dictionary::prompt_hint(&settings.dictionary_words).as_deref(),
+                );
+                // What Me lets styles know, and the rule to keep its placeholders.
+                let prompt = crate::screen_context::with_context(
+                    &prompt,
+                    crate::personal_info::context_line(&settings).as_deref(),
+                );
+                let prompt = crate::screen_context::with_context(
+                    &prompt,
+                    crate::personal_info::placeholder_rule(&me_inserted).as_deref(),
                 );
                 settings.post_process_prompts.retain(|p| p.id != id);
                 settings
@@ -1704,7 +1724,10 @@ pub(crate) async fn process_take_output(
                     .push(crate::settings::LLMPrompt {
                         id: id.clone(),
                         name,
-                        prompt: clean_prompt,
+                        prompt: crate::screen_context::with_context(
+                            &clean_prompt,
+                            crate::personal_info::placeholder_rule(&me_inserted).as_deref(),
+                        ),
                     });
                 settings.post_process_selected_prompt_id = Some(id);
                 detailed_stage = EnhancementStage::Failed;
@@ -1758,7 +1781,7 @@ pub(crate) async fn process_take_output(
                     transcription,
                     writer.as_deref(),
                 );
-                let changed = processed_text.trim() != spoken.trim();
+                let changed = processed_text.trim() != spoken_marked.trim();
                 enhancement_stage = if detailed_stage == EnhancementStage::SkippedFastPath {
                     EnhancementStage::SkippedFastPath
                 } else if changed {
@@ -1783,6 +1806,21 @@ pub(crate) async fn process_take_output(
             }
         }
     }
+
+    // Fill in Me's placeholders. A model that dropped or changed one loses
+    // its rewrite: the untidied words go out with the values in place.
+    let final_text = match crate::personal_info::fill(&settings, &final_text, &me_inserted) {
+        Some(text) => text,
+        None => {
+            warn!("Tidy-up changed a personal info placeholder; pasting the untidied text");
+            post_processed_text = None;
+            post_process_failed = true;
+            enhancement_stage = EnhancementStage::Rejected;
+            spoken.clone()
+        }
+    };
+    let post_processed_text =
+        post_processed_text.and_then(|t| crate::personal_info::fill(&settings, &t, &me_inserted));
 
     ProcessedTranscription {
         spoken_text: spoken,
@@ -2065,7 +2103,11 @@ impl ShortcutAction for TranscribeAction {
         let style = get_settings(app).overlay_style;
         // Capture this before finalizing the stream so every later working state
         // targets the same overlay that was shown for this transcription.
-        let use_streaming_overlay = should_use_streaming_overlay(style, tm.is_streaming());
+        // The window already on screen decides: a compact pill shown at start
+        // gets the compact working states even if the loaded model streams
+        // (it used to get only a stream phase and stay in its recording look).
+        let use_streaming_overlay = should_use_streaming_overlay(style, tm.is_streaming())
+            && crate::overlay::session_is_live();
         emit_enhancement_state(
             app,
             session,

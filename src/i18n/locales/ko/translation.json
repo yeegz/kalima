@@ -1019,6 +1019,20 @@
         "verdictOk": "키 이벤트가 Handy에 정상적으로 도달하고 있습니다.",
         "verdictNoEvents": "이벤트가 감지되지 않았습니다. 테스트 중에 키를 누르셨나요?",
         "failed": "진단 실패: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "시스템 오디오 테스트",
+        "description": "몇 초 동안 마이크와 컴퓨터에서 나오는 소리를 녹음한 뒤 둘 다 저장합니다. 테스트 중에 동영상을 재생하세요.",
+        "run": "{{seconds}}초 테스트 실행",
+        "running": "녹음 중입니다. 소리가 나는 것을 재생하고 몇 마디 말해 보세요.",
+        "failed": "테스트 실패: {{error}}",
+        "mic": "마이크",
+        "system": "시스템 오디오",
+        "channelOk": "{{label}}: {{device}}, {{seconds}}초, 최대 {{peak}}%",
+        "channelSilent": "{{label}}: {{device}}에서 무음만 녹음되었습니다.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "테스트 중에 재생된 소리가 없거나 Kalima에 시스템 오디오 녹음 권한이 없습니다. 동영상을 재생하고 다시 시도하세요.",
+        "showFiles": "녹음 보기"
       }
     },
     "about": {

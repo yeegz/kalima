@@ -49,7 +49,7 @@ const MIN_FUZZY_KEY: usize = 4;
 /// A token's match key: letters and digits only, lowercase, with Arabic
 /// spelling variants folded (أ/إ/آ → ا, ة → ه, ى → ي) and tatweel and
 /// diacritics dropped, so "Sign-off," matches "sign off" and "كلمة" matches "كلمه".
-fn match_key(token: &str) -> String {
+pub(crate) fn match_key(token: &str) -> String {
     token
         .chars()
         .filter(|c| c.is_alphanumeric() && *c != '\u{0640}')

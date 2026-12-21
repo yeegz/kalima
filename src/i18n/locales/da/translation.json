@@ -1019,6 +1019,20 @@
         "verdictOk": "Tastehændelser når frem til Kalima som normalt.",
         "verdictNoEvents": "Ingen hændelser registreret — trykkede du på nogen taster under testen?",
         "failed": "Diagnostik mislykkedes: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Test af systemlyd",
+        "description": "Optager mikrofonen og lyden fra computeren i et par sekunder og gemmer begge. Afspil en video imens.",
+        "run": "Kør test på {{seconds}} s",
+        "running": "Optager. Afspil noget med lyd, og sig et par ord.",
+        "failed": "Testen mislykkedes: {{error}}",
+        "mic": "Mikrofon",
+        "system": "Systemlyd",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} s, top {{peak}} %",
+        "channelSilent": "{{label}}: {{device}} optog kun stilhed.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Der blev ikke afspillet noget under testen, eller Kalima har ikke tilladelse til at optage systemlyd. Afspil en video, og prøv igen.",
+        "showFiles": "Vis optagelserne"
       }
     },
     "about": {

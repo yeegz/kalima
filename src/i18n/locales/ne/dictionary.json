@@ -29,6 +29,50 @@
     "importFilter": "शब्द सूचीहरू",
     "importNothing": "{{file}} मा केही नयाँ छैन",
     "importFailed": "{{file}} पढ्न सकिएन",
-    "import": "आयात"
+    "import": "आयात",
+    "me": {
+      "tab": "म",
+      "add": "विवरण थप्नुहोस्",
+      "mainTitle": "मेरो विवरण लेख्नुहोस्",
+      "mainLine": "“here’s my LinkedIn” भन्नुहोस् र Kalima लिङ्क लेख्छ। “I updated my LinkedIn” जस्तो भनियो त्यस्तै रहन्छ।",
+      "labelCol": "विवरण",
+      "valueCol": "लेख्छ",
+      "sayHint": "“{{cue}}” भन्नुहोस्",
+      "emptyTitle": "तपाईंबारे अहिलेसम्म केही छैन",
+      "emptyLine": "इमेल, लिङ्क र नम्बर थप्नुहोस्। आवाजले दिनुहोस् र Kalima लेख्छ।",
+      "privacy": "तपाईंको विवरण यही कम्प्युटरमा रहन्छ। यो कहिल्यै क्लाउड सुधार मोडेलमा पठाइँदैन: Kalima पछि भर्छ।",
+      "kindLabel": "प्रकार",
+      "labelPlaceholder": "तपाईं के भन्नुहुन्छ, जस्तै LinkedIn",
+      "cuesLabel": "तपाईं के भन्नुहुन्छ (अल्पविरामले छुट्याउनुहोस्)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "शैलीहरूले सही हिज्जे र हस्ताक्षरका लागि प्रयोग गर्न सक्छन्",
+      "saveFailed": "विवरण सुरक्षित गर्न सकिएन",
+      "kinds": {
+        "name": "नाम",
+        "email": "इमेल",
+        "phone": "फोन",
+        "link": "लिङ्क",
+        "handle": "प्रयोगकर्ता नाम",
+        "address": "ठेगाना",
+        "text": "अन्य"
+      },
+      "starters": {
+        "name": "नाम",
+        "email": "इमेल",
+        "phone": "फोन",
+        "linkedin": "LinkedIn",
+        "website": "वेबसाइट",
+        "address": "ठेगाना"
+      },
+      "valuePlaceholder": {
+        "name": "तपाईंको पूरा नाम",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "सडक, शहर, हुलाक कोड",
+        "text": "Kalima ले लेख्ने कुरा"
+      }
+    }
   }
 }

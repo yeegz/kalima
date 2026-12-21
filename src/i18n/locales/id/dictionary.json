@@ -29,6 +29,50 @@
     "importFailed": "Tidak bisa membaca {{file}}",
     "import": "Impor",
     "fillerExamples": "Misalnya {{words}}",
-    "useDefaultFillers": "Gunakan bawaan"
+    "useDefaultFillers": "Gunakan bawaan",
+    "me": {
+      "tab": "Saya",
+      "add": "Tambah info",
+      "mainTitle": "Tulis info saya",
+      "mainLine": "Ucapkan “here’s my LinkedIn” dan Kalima menulis tautannya. “I updated my LinkedIn” tetap seperti yang diucapkan.",
+      "labelCol": "Info",
+      "valueCol": "Menulis",
+      "sayHint": "Ucapkan “{{cue}}”",
+      "emptyTitle": "Belum ada info tentang Anda",
+      "emptyLine": "Tambahkan email, tautan, dan nomor Anda. Berikan lewat suara dan Kalima menuliskannya.",
+      "privacy": "Info Anda tetap di komputer ini. Tidak pernah dikirim ke model perapian di cloud: Kalima mengisinya sesudahnya.",
+      "kindLabel": "Jenis",
+      "labelPlaceholder": "Sebutannya, misalnya LinkedIn",
+      "cuesLabel": "Yang Anda ucapkan (pisahkan dengan koma)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Gaya boleh memakainya untuk ejaan dan tanda tangan",
+      "saveFailed": "Info Anda tidak bisa disimpan",
+      "kinds": {
+        "name": "Nama",
+        "email": "Email",
+        "phone": "Telepon",
+        "link": "Tautan",
+        "handle": "Nama pengguna",
+        "address": "Alamat",
+        "text": "Lainnya"
+      },
+      "starters": {
+        "name": "Nama",
+        "email": "Email",
+        "phone": "Telepon",
+        "linkedin": "LinkedIn",
+        "website": "Situs web",
+        "address": "Alamat"
+      },
+      "valuePlaceholder": {
+        "name": "Nama lengkap Anda",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Jalan, kota, kode pos",
+        "text": "Yang ditulis Kalima"
+      }
+    }
   }
 }

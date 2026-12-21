@@ -1019,6 +1019,20 @@
         "verdictOk": "Tangenthändelser når Kalima som vanligt.",
         "verdictNoEvents": "Inga händelser fångades — tryckte du på några tangenter under testet?",
         "failed": "Diagnostiken misslyckades: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Test av systemljud",
+        "description": "Spelar in mikrofonen och datorns ljud i några sekunder och sparar båda. Spela upp en video under testet.",
+        "run": "Kör test på {{seconds}} s",
+        "running": "Spelar in. Spela upp något med ljud och säg några ord.",
+        "failed": "Testet misslyckades: {{error}}",
+        "mic": "Mikrofon",
+        "system": "Systemljud",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} s, topp {{peak}} %",
+        "channelSilent": "{{label}}: {{device}} spelade bara in tystnad.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Inget spelades under testet, eller så får Kalima inte spela in systemljud. Spela upp en video och försök igen.",
+        "showFiles": "Visa inspelningarna"
       }
     },
     "about": {

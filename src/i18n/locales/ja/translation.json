@@ -1019,6 +1019,20 @@
         "verdictOk": "キーイベントは Kalima に正常に届いています。",
         "verdictNoEvents": "イベントを検出できませんでした。テスト中にキーを押しましたか？",
         "failed": "診断に失敗しました: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "システム音声テスト",
+        "description": "マイクとコンピューターの再生音を数秒間録音し、両方を保存します。テスト中に動画を再生してください。",
+        "run": "{{seconds}}秒テストを実行",
+        "running": "録音中です。音の出るものを再生して、少し話してください。",
+        "failed": "テストに失敗しました：{{error}}",
+        "mic": "マイク",
+        "system": "システム音声",
+        "channelOk": "{{label}}：{{device}}、{{seconds}}秒、ピーク{{peak}}%",
+        "channelSilent": "{{label}}：{{device}}は無音のみを録音しました。",
+        "channelFailed": "{{label}}：{{error}}",
+        "silentHint": "テスト中に何も再生されなかったか、Kalimaにシステム音声の録音が許可されていません。動画を再生してもう一度お試しください。",
+        "showFiles": "録音を表示"
       }
     },
     "about": {

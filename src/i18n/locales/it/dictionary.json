@@ -29,6 +29,50 @@
     "importFailed": "Impossibile leggere {{file}}",
     "import": "Importa",
     "fillerExamples": "Ad esempio {{words}}",
-    "useDefaultFillers": "Usa predefinite"
+    "useDefaultFillers": "Usa predefinite",
+    "me": {
+      "tab": "Io",
+      "add": "Aggiungi dato",
+      "mainTitle": "Scrivi i miei dati",
+      "mainLine": "Di’ “here’s my LinkedIn” e Kalima scrive il link. “I updated my LinkedIn” resta com’è.",
+      "labelCol": "Dato",
+      "valueCol": "Scrive",
+      "sayHint": "Di’ “{{cue}}”",
+      "emptyTitle": "Ancora niente su di te",
+      "emptyLine": "Aggiungi e-mail, link e numeri. Dettane uno e Kalima lo scrive.",
+      "privacy": "I tuoi dati restano su questo computer. Non vanno mai a un modello di rifinitura nel cloud: Kalima li inserisce dopo.",
+      "kindLabel": "Tipo",
+      "labelPlaceholder": "Come lo chiami, per esempio LinkedIn",
+      "cuesLabel": "Cosa dici (separato da virgole)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "Gli stili possono usarlo per scriverlo bene e per la firma",
+      "saveFailed": "Impossibile salvare i tuoi dati",
+      "kinds": {
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "Telefono",
+        "link": "Link",
+        "handle": "Nome utente",
+        "address": "Indirizzo",
+        "text": "Altro"
+      },
+      "starters": {
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "Telefono",
+        "linkedin": "LinkedIn",
+        "website": "Sito web",
+        "address": "Indirizzo"
+      },
+      "valuePlaceholder": {
+        "name": "Il tuo nome completo",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "Via, città, CAP",
+        "text": "Cosa scrive Kalima"
+      }
+    }
   }
 }

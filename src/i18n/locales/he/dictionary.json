@@ -29,6 +29,50 @@
     "importFailed": "לא ניתן לקרוא את {{file}}",
     "import": "ייבוא",
     "fillerExamples": "לדוגמה {{words}}",
-    "useDefaultFillers": "ברירת מחדל"
+    "useDefaultFillers": "ברירת מחדל",
+    "me": {
+      "tab": "אני",
+      "add": "הוספת פרט",
+      "mainTitle": "לכתוב את הפרטים שלי",
+      "mainLine": "אמרו „here’s my LinkedIn” ו־Kalima כותב את הקישור. „I updated my LinkedIn” נשאר כפי שנאמר.",
+      "labelCol": "פרט",
+      "valueCol": "כותב",
+      "sayHint": "אמרו „{{cue}}”",
+      "emptyTitle": "אין עדיין פרטים עליכם",
+      "emptyLine": "הוסיפו אימייל, קישורים ומספרים. מסרו אחד בקול ו־Kalima יכתוב אותו.",
+      "privacy": "הפרטים שלכם נשארים במחשב הזה. הם לא נשלחים למודל עריכה בענן: Kalima ממלא אותם אחר כך.",
+      "kindLabel": "סוג",
+      "labelPlaceholder": "איך אתם קוראים לזה, למשל LinkedIn",
+      "cuesLabel": "מה אומרים (פסיק בין כל אחד)",
+      "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
+      "contextLabel": "סגנונות יכולים להשתמש בזה לאיות ולחתימה",
+      "saveFailed": "לא ניתן היה לשמור את הפרטים",
+      "kinds": {
+        "name": "שם",
+        "email": "אימייל",
+        "phone": "טלפון",
+        "link": "קישור",
+        "handle": "שם משתמש",
+        "address": "כתובת",
+        "text": "אחר"
+      },
+      "starters": {
+        "name": "שם",
+        "email": "אימייל",
+        "phone": "טלפון",
+        "linkedin": "LinkedIn",
+        "website": "אתר",
+        "address": "כתובת"
+      },
+      "valuePlaceholder": {
+        "name": "השם המלא שלכם",
+        "email": "you@example.com",
+        "phone": "+44 20 7946 0000",
+        "link": "https://",
+        "handle": "@yourname",
+        "address": "רחוב, עיר, מיקוד",
+        "text": "מה ש־Kalima כותב"
+      }
+    }
   }
 }

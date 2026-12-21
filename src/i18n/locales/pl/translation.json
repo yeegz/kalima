@@ -1019,6 +1019,20 @@
         "verdictOk": "Zdarzenia klawiszy docierają do Kalima normalnie.",
         "verdictNoEvents": "Nie przechwycono żadnych zdarzeń — czy w trakcie testu naciśnięto jakieś klawisze?",
         "failed": "Diagnostyka nie powiodła się: {{error}}"
+      },
+      "systemAudioTest": {
+        "title": "Test dźwięku systemowego",
+        "description": "Przez kilka sekund nagrywa mikrofon i dźwięk komputera, a potem zapisuje oba. Włącz film podczas testu.",
+        "run": "Test {{seconds}} s",
+        "running": "Nagrywanie. Włącz coś z dźwiękiem i powiedz kilka słów.",
+        "failed": "Test się nie powiódł: {{error}}",
+        "mic": "Mikrofon",
+        "system": "Dźwięk systemowy",
+        "channelOk": "{{label}}: {{device}}, {{seconds}} s, szczyt {{peak}}%",
+        "channelSilent": "{{label}}: {{device}} nagrał tylko ciszę.",
+        "channelFailed": "{{label}}: {{error}}",
+        "silentHint": "Podczas testu nic nie grało albo Kalima nie ma zgody na nagrywanie dźwięku systemowego. Włącz film i spróbuj ponownie.",
+        "showFiles": "Pokaż nagrania"
       }
     },
     "about": {

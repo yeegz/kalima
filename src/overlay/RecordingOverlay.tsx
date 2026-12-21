@@ -447,7 +447,9 @@ const RecordingOverlay: React.FC = () => {
           if (seq !== visibilitySeqRef.current) return;
           setState(overlayState);
           setPeek(false);
-          if (overlayState === "streaming") {
+          // A new take starts listening, live or not: a "working" phase
+          // left from the last take must not carry over.
+          if (overlayState === "streaming" || overlayState === "recording") {
             setPhase("listening");
             setWorkKind("transcribing");
           }
@@ -650,10 +652,13 @@ const RecordingOverlay: React.FC = () => {
   }, [menuOpen, live, isVisible, styles.length]);
 
   const shownNotice = notice && isNoticeState(state) ? notice : null;
+  // Stop can arrive as only a "working" stream phase, even in the compact
+  // pill (the live decision at stop may differ from the one at start), so
+  // the phase counts whatever the state.
   const working =
     state === "transcribing" ||
     state === "processing" ||
-    (state === "streaming" && phase === "working");
+    ((state === "streaming" || state === "recording") && phase === "working");
   const talking =
     !pasted && !working && (state === "recording" || state === "streaming");
   const hasEnhancementChip =
@@ -723,8 +728,11 @@ const RecordingOverlay: React.FC = () => {
     shownNotice && live && !hasText
       ? (noticeDisplay(shownNotice.code).explanation?.(t) ?? shownNotice.detail)
       : null;
+  const loadingModel = modelLoadSlow || (working && modelLoading);
+  // The card only fits the live window; the compact pill says this in its
+  // status chip instead (a card there was clipped into a stray bar).
   const statusLine =
-    modelLoadSlow || (working && modelLoading)
+    live && loadingModel
       ? t("overlay.loadingModel")
       : working && live && !hasText
         ? workKind === "polishing"
@@ -812,39 +820,46 @@ const RecordingOverlay: React.FC = () => {
   })();
 
   const activeStatus =
-    switchedLang && !enhancementBadge
+    !live && loadingModel && !shownNotice
       ? {
-          key: `lang-${switchedLang}`,
-          className: "kp-chip kp-enhance kp-enhance-done",
+          key: "loading-model",
+          className: "kp-chip kp-enhance kp-enhance-active",
           icon: null as "nib" | "check" | "quiet" | null,
-          label:
-            switchedLang === "auto"
-              ? t("languages.detection.automatic")
-              : languageName(switchedLang, i18n.language),
+          label: t("overlay.loadingModel"),
         }
-      : enhancementBadge
+      : switchedLang && !enhancementBadge
         ? {
-            key:
-              enhancementBadge.tone === "done"
-                ? `done-${writing}`
-                : "enhance-status",
-            className: `kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`,
-            icon:
-              enhancementBadge.tone === "active"
-                ? ("nib" as const)
-                : enhancementBadge.tone === "done"
-                  ? ("check" as const)
-                  : null,
-            label: enhancementBadge.label,
+            key: `lang-${switchedLang}`,
+            className: "kp-chip kp-enhance kp-enhance-done",
+            icon: null as "nib" | "check" | "quiet" | null,
+            label:
+              switchedLang === "auto"
+                ? t("languages.detection.automatic")
+                : languageName(switchedLang, i18n.language),
           }
-        : quiet && talking
+        : enhancementBadge
           ? {
-              key: "quiet",
-              className: "kp-chip kp-enhance kp-quiet",
-              icon: "quiet" as const,
-              label: t("overlay.quiet"),
+              key:
+                enhancementBadge.tone === "done"
+                  ? `done-${writing}`
+                  : "enhance-status",
+              className: `kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`,
+              icon:
+                enhancementBadge.tone === "active"
+                  ? ("nib" as const)
+                  : enhancementBadge.tone === "done"
+                    ? ("check" as const)
+                    : null,
+              label: enhancementBadge.label,
             }
-          : null;
+          : quiet && talking
+            ? {
+                key: "quiet",
+                className: "kp-chip kp-enhance kp-quiet",
+                icon: "quiet" as const,
+                label: t("overlay.quiet"),
+              }
+            : null;
   if (activeStatus) lastStatusRef.current = activeStatus;
   const shownStatus = activeStatus ?? lastStatusRef.current;
   const contextChipsOn = (chipsOn || menuOpen) && !activeStatus;
