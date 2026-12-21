@@ -315,14 +315,14 @@
   background: var(--ink3);
 }
 .kalima-app .dl-card.done .track span {
-  background: #1e9e5a;
+  background: var(--color-moss);
 }
 .kalima-app .dl-card-done {
   width: 24px;
   height: 24px;
   display: grid;
   place-items: center;
-  color: #1e9e5a;
+  color: var(--color-moss);
   animation: kalima-check-pop var(--dur-spring-pop) var(--spring-pop) both;
 }
 .kalima-app .dl-card-done .ai {

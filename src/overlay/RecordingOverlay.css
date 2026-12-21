@@ -95,7 +95,7 @@
 }
 .kp-handle:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.45);
+  box-shadow: 0 0 0 3px var(--accentRing);
 }
 
 /* The app the words go to and the writing style, plus the overlaid status
@@ -393,7 +393,7 @@
 }
 .kp-nib {
   flex: none;
-  color: var(--color-logo-primary, #0a84ff);
+  color: var(--kp-ink);
   animation: kp-nib-write var(--dur-morph) var(--ease-layout) 3;
   transform-origin: 50% 90%;
 }
@@ -403,7 +403,7 @@
 }
 .kp-enhance-check {
   flex: none;
-  color: var(--color-logo-primary, #0a84ff);
+  color: var(--kp-ink);
   animation: kp-check-in var(--dur-snappy) var(--ease-out)
     calc(1.5 * var(--stagger-word)) both;
 }

@@ -704,7 +704,7 @@ const RecordingOverlay: React.FC = () => {
       : working
         ? "work"
         : "talk";
-  // Blue while the words are rewritten, and as a finished rewrite folds.
+  // "ai" while the words are rewritten, and as a finished rewrite folds.
   const barTone: KalimaBarTone =
     enhancement &&
     (isActiveEnhancement(enhancement.stage) ||

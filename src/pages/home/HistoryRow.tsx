@@ -274,7 +274,7 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
                 {appName && <span className="history-app">{appName}</span>}
                 {aiStatus && (
                   <span
-                    className={`history-ai-badge history-ai-${aiStatus}`}
+                    className={`history-fact history-ai history-ai-${aiStatus}`}
                     title={
                       aiStatus === "enhanced"
                         ? entry.tidied_by
@@ -287,18 +287,7 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
                           : t("home.row.aiOriginalUsed")
                     }
                   >
-                    {aiStatus === "enhanced" && (
-                      <svg
-                        className="history-ai-sparkle"
-                        width="10"
-                        height="10"
-                        viewBox="0 0 16 16"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d="M8 1.2L9.65 6.35L14.8 8L9.65 9.65L8 14.8L6.35 9.65L1.2 8L6.35 6.35Z" />
-                      </svg>
-                    )}
+                    {aiStatus === "enhanced" && <ActionGlyph name="nib" />}
                     <span>
                       {aiStatus === "enhanced"
                         ? entry.style_name

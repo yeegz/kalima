@@ -5,29 +5,21 @@
 @import "./kalimaUi.css";
 
 [data-onboarding] {
-  --q-ex: #1e9e5a;
-  --q-vg: #5ea83a;
-  --q-gd: #d29a00;
-  --q-fr: #e0701b;
+  --q-ex: var(--grade-ex);
+  --q-vg: var(--grade-vg);
+  --q-gd: var(--grade-gd);
+  --q-fr: var(--grade-fr);
   --amber-ink: #b86e00;
   /* The picked side of a two-way segment. */
   --seg-thumb: var(--surface);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) [data-onboarding] {
-    --q-ex: #34c77b;
-    --q-vg: #84cc52;
-    --q-gd: #ffc53d;
-    --q-fr: #ff9540;
     --amber-ink: #ffb340;
     --seg-thumb: #2e2f38;
   }
 }
 :root[data-theme="dark"] [data-onboarding] {
-  --q-ex: #34c77b;
-  --q-vg: #84cc52;
-  --q-gd: #ffc53d;
-  --q-fr: #ff9540;
   --amber-ink: #ffb340;
   --seg-thumb: #2e2f38;
 }

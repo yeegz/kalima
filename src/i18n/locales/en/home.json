@@ -96,8 +96,8 @@
       "cancel": "Cancel",
       "audioUnavailable": "This recording is unavailable.",
       "leftCloudFailed": "Kalima tried to send the text to {{provider}} for tidy-up.",
-      "aiEnhanced": "Enhanced",
-      "aiEnhancedBy": "Enhanced by {{provider}}",
+      "aiEnhanced": "Tidied",
+      "aiEnhancedBy": "Tidied by {{provider}}",
       "aiOriginalKept": "Original kept",
       "aiOriginalUsed": "Original used"
     },

@@ -1212,7 +1212,7 @@
   opacity: 0.25;
 }
 .kalima-app .week-day.today i {
-  background: var(--accent);
+  background: var(--ink);
   opacity: 1;
 }
 .kalima-app .week-day em {
@@ -1271,11 +1271,9 @@
   flex: none;
   display: grid;
   place-items: center;
-  background: var(
-    --accentTint,
-    color-mix(in srgb, var(--accent) 11%, transparent)
-  );
-  color: var(--accent);
+  /* Ink, like the rest of the week line: colour is kept for status. */
+  background: var(--select);
+  color: var(--ink);
   opacity: 0;
   transform: translateY(5px) scale(0.86);
   filter: blur(2px);
@@ -1724,16 +1722,16 @@
   height: 11px;
 }
 .kalima-app .t-ex {
-  --q: #1e9e5a;
+  --q: var(--grade-ex);
 }
 .kalima-app .t-vg {
-  --q: #5ea83a;
+  --q: var(--grade-vg);
 }
 .kalima-app .t-gd {
-  --q: #d29a00;
+  --q: var(--grade-gd);
 }
 .kalima-app .t-fr {
-  --q: #e0701b;
+  --q: var(--grade-fr);
 }
 .kalima-app .t-pr {
   --q: var(--danger);
@@ -1814,8 +1812,8 @@
   height: 15px;
 }
 .kalima-app .model-note.ready .model-note-ic {
-  background: color-mix(in srgb, #1e9e5a 14%, transparent);
-  color: #1e9e5a;
+  background: var(--color-moss-wash);
+  color: var(--color-moss);
 }
 .kalima-app .model-note-text {
   display: flex;

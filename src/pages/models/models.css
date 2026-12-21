@@ -267,34 +267,6 @@
   color: var(--ink2);
 }
 
-/* The meter's tones on a dark ground. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .kalima-app .t-ex {
-    --q: #34c77b;
-  }
-  :root:not([data-theme="light"]) .kalima-app .t-vg {
-    --q: #84cc52;
-  }
-  :root:not([data-theme="light"]) .kalima-app .t-gd {
-    --q: #ffc53d;
-  }
-  :root:not([data-theme="light"]) .kalima-app .t-fr {
-    --q: #ff9540;
-  }
-}
-:root[data-theme="dark"] .kalima-app .t-ex {
-  --q: #34c77b;
-}
-:root[data-theme="dark"] .kalima-app .t-vg {
-  --q: #84cc52;
-}
-:root[data-theme="dark"] .kalima-app .t-gd {
-  --q: #ffc53d;
-}
-:root[data-theme="dark"] .kalima-app .t-fr {
-  --q: #ff9540;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .kalima-app .models-compare {
     animation: kb-fadein var(--dur-micro) var(--ease-out-soft);

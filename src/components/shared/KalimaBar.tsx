@@ -8,12 +8,12 @@ import "./kalimaBar.css";
  * newest sound sits in the middle and the row keeps a floor through short
  * pauses. Letting go snaps the bars to dots at once. When you let go the capsule settles to
  * 112x32 and the bars drop to dots, with one crest running across them in
- * reading order while the words are worked on (blue when the AI rewrites).
- * A rewrite that lands fills the capsule blue and draws a check; then it
- * folds back into the handle, rests and fades.
+ * reading order while the words are worked on. A rewrite that lands turns
+ * the capsule warm white and draws an ink check; then it folds back into
+ * the handle, rests and fades. Monochrome in every state (11 §3.1).
  */
 export type KalimaBarPhase = "hidden" | "talk" | "work" | "done" | "peek";
-/** "ai": the words are being rewritten (the crest and the done fill). */
+/** "ai": the words are being rewritten (the done fill and check). */
 export type KalimaBarTone = "plain" | "ai";
 
 const BARS = 10;
@@ -59,8 +59,6 @@ const readTimings = () => {
 const SPEAKING_HOLD_MS = 450;
 /** One crest across the dots. */
 const CREST_MS = 1050;
-const INK = [247, 246, 242];
-const ACCENT = [10, 132, 255];
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const outCubic = (p: number) => 1 - Math.pow(1 - clamp(p), 3);
@@ -81,8 +79,6 @@ const pillSpring = (ms: number) => {
         (PILL_Z / PILL_ZR) * Math.sin(PILL_W * PILL_ZR * t))
   );
 };
-const mix = (a: number[], b: number[], k: number) =>
-  `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(" ")})`;
 
 /** A voice-like level: syllables inside phrases, pauses between (the board's `voice()`). */
 export const voiceLevel = (t: number, gain = 1) => {
@@ -104,14 +100,13 @@ type Frame = {
   scale: number;
   rest: boolean;
   shadow: number;
-  /** The blue fill of a finished rewrite, 0–1. */
+  /** The warm-white fill of a finished rewrite, 0–1. */
   fill: number;
   /** How much of the check is drawn, 0–1, and how visible it is. */
   check: number;
   checkO: number;
   goals: number[];
   barO: number[];
-  colors: string[];
 };
 
 type Inner =
@@ -189,7 +184,6 @@ const frame = (
 
   const goals: number[] = [];
   const barO: number[] = [];
-  const colors: string[] = [];
   // The crest's place along the dots, in bar widths (starts off one end).
   const crest =
     ((Math.max(0, tp - 160) % CREST_MS) / CREST_MS) * (BARS + 4) - 2;
@@ -200,7 +194,6 @@ const frame = (
     const d = fromMid(i);
     let goal = BASE_BAR_H;
     let o = 0;
-    let ck = 0;
     if (phase === "talk") {
       // Centre first, the ends ~130 ms later.
       // Reduced: every bar is awake at once (no centre-out wave).
@@ -228,7 +221,6 @@ const frame = (
       const settled = reduced ? 1 : clamp((tp - 120) / 160);
       goal = BASE_BAR_H + 5 * bump * settled;
       o = 0.5 + 0.5 * Math.max(bump * settled, 1 - settled);
-      if (tone === "ai") ck = settled * (0.3 + 0.7 * bump);
     } else if (phase === "done") o = Math.max(0, 1 - tp / 90);
     else if (phase === "dismiss") o = Math.max(0, 1 - tp / 110);
     // Hover on the resting handle: it opens and its dots wake from the centre.
@@ -237,7 +229,6 @@ const frame = (
     else if (phase === "unpeek") o = Math.max(0, 1 - tp / 90);
     goals.push(goal);
     barO.push(o);
-    colors.push(ck > 0 ? mix(INK, ACCENT, ck) : "");
   }
   const dismissP = reduced
     ? clamp(tp / T.fade)
@@ -267,13 +258,12 @@ const frame = (
     checkO,
     goals,
     barO,
-    colors,
   };
 };
 
 export const KalimaBar: React.FC<{
   phase: KalimaBarPhase;
-  /** "ai" while the words are rewritten: the crest and the done fill go blue. */
+  /** "ai" while the words are rewritten: a rewrite that lands fills warm white. */
   tone?: KalimaBarTone;
   /** A demo under reduced motion: hold one still picture per phase. */
   still?: boolean;
@@ -334,7 +324,6 @@ export const KalimaBar: React.FC<{
         if (!b) return;
         b.style.height = `${hs[i].toFixed(2)}px`;
         b.style.opacity = f.barO[i].toFixed(3);
-        b.style.background = f.colors[i];
       });
       if (fillEl.current) fillEl.current.style.opacity = f.fill.toFixed(3);
       if (checkEl.current) checkEl.current.style.opacity = f.checkO.toFixed(3);
