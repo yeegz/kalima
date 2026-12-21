@@ -33,6 +33,7 @@ import { languageName } from "@/lib/constants/languages";
 import { noticeDisplay } from "@/lib/notices";
 import type { ModelStateEvent } from "@/lib/types/events";
 import { getLanguageDirection } from "@/lib/utils/rtl";
+import { useReducedMotion } from "@/lib/utils/motion";
 
 /**
  * Kalima's pill, the board's direction D (Pill.dc.html): the bar from
@@ -118,10 +119,6 @@ const pillRowFor = (id: string | null): string | null => {
 
 type Style = { id: string | null; name: string };
 
-const reduceMotion =
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /** A pen nib, drawn: the words are being written. */
 const NibGlyph: React.FC = () => (
   <svg
@@ -180,6 +177,8 @@ const isActiveEnhancement = (stage: EnhancementStage) =>
 const RecordingOverlay: React.FC = () => {
   const os = useOsType();
   const { t } = useTranslation();
+  // Read live: toggling Reduce motion while Kalima runs applies at once.
+  const reduceMotion = useReducedMotion();
   const [isVisible, setIsVisible] = useState(false);
   const [state, setState] = useState<OverlayState>("recording");
   // Stay arming until the backend has the first microphone samples.
@@ -1077,7 +1076,7 @@ const RecordingOverlay: React.FC = () => {
                 phase={barPhase}
                 tone={barTone}
                 level={level}
-                still={reduceMotion}
+                reduced={reduceMotion}
                 stay
               />
             </button>
@@ -1087,7 +1086,7 @@ const RecordingOverlay: React.FC = () => {
                 phase={barPhase}
                 tone={barTone}
                 level={level}
-                still={reduceMotion}
+                reduced={reduceMotion}
                 stay={keepOnScreen}
               />
             </div>

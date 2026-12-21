@@ -20,10 +20,10 @@ export const Button: React.FC<ButtonProps> = ({
   size = "md",
   ...props
 }) => {
-  // The board's buttons: 9 px corners, a 90 ms press to 0.97, and the one
+  // The board's buttons: 9 px corners, an 80 ms press to 0.97 (160 back), and the one
   // focus ring (3 px, accent).
   const baseClasses =
-    "font-medium rounded-[9px] border focus:outline-none focus-visible:ring-[3px] focus-visible:ring-logo-primary/45 transition-[color,background-color,border-color,filter,transform] duration-[90ms] active:scale-[0.97] motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer";
+    "font-medium rounded-[9px] border focus:outline-none focus-visible:ring-[3px] focus-visible:ring-logo-primary/45 transition-[color,background-color,border-color,filter,transform,scale] duration-(--dur-release) ease-out-soft active:scale-[0.97] active:duration-(--dur-press) motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer";
 
   const variantClasses = {
     // Ink fill with a lip, brightening on hover.

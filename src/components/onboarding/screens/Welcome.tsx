@@ -5,6 +5,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { getLanguage, languageName } from "@/lib/constants/languages";
 import { errorFor, speaksAll } from "@/lib/models/catalog";
 import { formatSize } from "@/lib/models/rating";
+import { useReducedMotion } from "@/lib/utils/motion";
 import {
   KalimaBar,
   voiceLevel,
@@ -133,9 +134,7 @@ export const Welcome: React.FC<WelcomeProps> = ({
     () => welcomeExamples(languages, script),
     [languages, script],
   );
-  const reducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = useReducedMotion();
   const [elapsed, setElapsed] = useState(0);
   const startRef = useRef<number>(performance.now());
 
@@ -288,7 +287,7 @@ export const Welcome: React.FC<WelcomeProps> = ({
             className="folded-note"
             style={{
               transform: noteLift ? "translateY(-4px)" : "translateY(0)",
-              transition: "transform 220ms var(--ease-move)",
+              transition: "transform var(--dur-pop) var(--ease-move)",
             }}
           >
             <div className="preview-app">

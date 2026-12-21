@@ -44,10 +44,10 @@
     sans-serif;
   cursor: pointer;
   transition:
-    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 120ms ease-out,
-    box-shadow 120ms ease-out;
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft),
+    box-shadow var(--dur-micro) var(--ease-out-soft);
 }
 .kalima-app .btn:active {
   scale: 0.97;
@@ -93,7 +93,7 @@
   text-underline-offset: 3px;
   cursor: pointer;
   border-radius: 4px;
-  transition: text-decoration-color 120ms ease-out;
+  transition: text-decoration-color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .link:hover {
   text-decoration-color: var(--ink);
@@ -118,8 +118,8 @@
     sans-serif;
   outline: none;
   transition:
-    box-shadow 120ms ease-out,
-    background-color 120ms ease-out;
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .field::placeholder {
   color: var(--ink3);
@@ -189,8 +189,8 @@
     sans-serif;
   cursor: pointer;
   transition:
-    background-color 120ms ease-out,
-    color 120ms;
+    background-color var(--dur-out) var(--ease-out-soft),
+    color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .tl {
   width: 12px;
@@ -295,10 +295,10 @@
     sans-serif;
   cursor: pointer;
   transition:
-    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 120ms,
-    box-shadow 120ms;
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft),
+    box-shadow var(--dur-micro) var(--ease-out-soft);
 }
 .kalima-app .lchip:active,
 .kalima-app .mrow:active {
@@ -356,9 +356,9 @@
   cursor: pointer;
   font-family: inherit;
   transition:
-    box-shadow 120ms ease-out,
-    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .grade {
   display: inline-flex;
@@ -419,7 +419,7 @@
   padding: 0;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 120ms ease-out;
+  transition: background-color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .sw span {
   position: absolute;
@@ -430,8 +430,8 @@
   border-radius: 999px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transition:
-    transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1),
-    scale 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    transform var(--dur-spring-pop) var(--spring-pop),
+    scale var(--dur-spring-pop) var(--spring-pop);
 }
 .kalima-app .sw:focus-visible {
   outline: none;
@@ -444,7 +444,7 @@
   .kalima-app .mrow,
   .kalima-app .sw span,
   .kalima-app .tab {
-    transition: opacity 120ms;
+    transition: opacity var(--dur-micro) var(--ease-out-soft);
   }
   .kalima-app .btn:active,
   .kalima-app .lchip:active,
@@ -506,8 +506,8 @@
     0 1px 2px rgba(0, 0, 0, 0.12),
     0 0 0 0.5px var(--ring);
   transition:
-    transform 380ms var(--spring-snappy),
-    scale 380ms var(--spring-snappy);
+    transform var(--dur-snappy) var(--spring-snappy),
+    scale var(--dur-snappy) var(--spring-snappy);
 }
 .kalima-app .pchip {
   display: inline-flex;
@@ -524,10 +524,10 @@
     sans-serif;
   white-space: nowrap;
   transition:
-    transform 90ms var(--ease-out),
-    scale 90ms var(--ease-out),
-    background-color 140ms,
-    color 140ms;
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft),
+    color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .pchip:active {
   scale: 0.97;
@@ -543,7 +543,7 @@
   background: var(--pop);
   box-shadow: var(--popShadow);
   transform-origin: top left;
-  animation: kb-popin 220ms var(--spring-snappy);
+  animation: kb-popin var(--dur-pop) var(--ease-out);
 }
 .kalima-app .mitem {
   display: flex;
@@ -581,11 +581,7 @@
   background: linear-gradient(180deg, var(--ground) 70%, transparent);
 }
 .kalima-app .hitem {
-  transition:
-    margin 260ms var(--spring-smooth),
-    border-radius 260ms var(--spring-smooth),
-    box-shadow 260ms ease-out,
-    background-color 200ms ease-out;
+  transition: background-color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .hrow {
   display: flex;
@@ -610,7 +606,7 @@
   align-items: center;
   gap: 4px;
   opacity: 0;
-  transition: opacity 120ms ease-out;
+  transition: opacity var(--dur-micro) var(--ease-out-soft);
 }
 .kalima-app .hrow:hover .rowacts,
 .kalima-app .hrow:focus-visible .rowacts,
@@ -626,8 +622,8 @@
   border-radius: 7px;
   color: var(--ink2);
   transition:
-    background-color 120ms,
-    color 120ms;
+    background-color var(--dur-out) var(--ease-out-soft),
+    color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .iconbtn:hover {
   background: var(--sunk);
@@ -647,10 +643,10 @@
   color: var(--ink2);
 }
 .kalima-app .expand {
-  animation: kb-open 260ms var(--spring-smooth);
+  animation: kb-open var(--dur-pop) var(--ease-out);
 }
 .kalima-app .arrive {
-  animation: kb-arrive 520ms var(--spring-pop) both;
+  animation: kb-arrive var(--dur-spring-pop) var(--spring-pop) both;
 }
 .kalima-app .scroll {
   scrollbar-width: thin;
@@ -668,9 +664,9 @@
   font-family: inherit;
   text-align: start;
   transition:
-    box-shadow 140ms ease-out,
-    transform 90ms var(--ease-out),
-    scale 90ms var(--ease-out);
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .scard:active {
   scale: 0.98;
@@ -695,9 +691,9 @@
   background: var(--well);
   font-family: inherit;
   transition:
-    box-shadow 120ms ease-out,
-    transform 90ms var(--ease-out),
-    scale 90ms var(--ease-out);
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .erow:active {
   scale: 0.98;
@@ -769,7 +765,7 @@
   border-radius: 10px;
   font-family: inherit;
   text-align: start;
-  transition: background-color 140ms ease-out;
+  transition: background-color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .mname {
   font-size: 13px;
@@ -818,7 +814,7 @@
   box-shadow: inset 0 0 0 0.5px var(--line);
 }
 .kalima-app .detail {
-  animation: kb-pagein 160ms ease-out;
+  animation: kb-fadein var(--dur-micro) var(--ease-out);
 }
 .kalima-app .kv {
   display: flex;
@@ -908,7 +904,7 @@
   border-radius: 12px;
   background: var(--pop);
   box-shadow: var(--popShadow);
-  animation: kb-popin 220ms var(--spring-snappy);
+  animation: kb-popin var(--dur-pop) var(--ease-out);
   transform-origin: top right;
 }
 .kalima-app .pic {
@@ -928,7 +924,7 @@
   height: 42px;
   border-radius: 8px;
   overflow: hidden;
-  transition: box-shadow 160ms ease-out;
+  transition: box-shadow var(--dur-micro) var(--ease-out-soft);
 }
 .kalima-app .picside {
   position: absolute;
@@ -966,14 +962,14 @@
   color: var(--ink2);
 }
 .kalima-app .key {
-  animation: kb-keyin 300ms var(--spring-pop) both;
+  animation: kb-keyin var(--dur-spring-pop) var(--spring-pop) both;
 }
 .kalima-app .scrim {
   position: absolute;
   inset: 0;
   z-index: 20;
   background: var(--scrim);
-  animation: kb-fadein 160ms ease-out;
+  animation: kb-fadein var(--dur-quick) var(--ease-out-soft);
 }
 .kalima-app .sheet {
   position: absolute;
@@ -988,7 +984,7 @@
   border-radius: 16px;
   background: var(--pop);
   box-shadow: var(--popShadow);
-  animation: kb-sheetin 340ms var(--spring-smooth);
+  animation: kb-sheetin var(--dur-surface) var(--spring-surface);
 }
 .kalima-app .lrow {
   display: flex;
@@ -1015,7 +1011,7 @@
   height: 18px;
   flex-shrink: 0;
   border-radius: 5px;
-  transition: background-color 140ms ease-out;
+  transition: background-color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .cbox svg {
   width: 13px;
@@ -1025,7 +1021,7 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: opacity 140ms;
+  transition: opacity var(--dur-micro) var(--ease-out-soft);
 }
 @keyframes kb-pagein {
   from {
@@ -1104,14 +1100,14 @@
   .kalima-app .arrive,
   .kalima-app .key,
   .kalima-app .detail {
-    animation: kb-fadein 120ms ease-out;
+    animation: kb-fadein var(--dur-micro) var(--ease-out-soft);
   }
   .kalima-app .erow,
   .kalima-app .scard,
   .kalima-app .pchip,
   .kalima-app .hitem,
   .kalima-app .segthumb {
-    transition: opacity 120ms;
+    transition: opacity var(--dur-micro) var(--ease-out-soft);
   }
   .kalima-app .erow:active,
   .kalima-app .scard:active,
@@ -1137,9 +1133,9 @@
   white-space: nowrap;
   cursor: default;
   transition:
-    background-color 120ms ease-out,
-    transform 90ms var(--ease-out),
-    scale 90ms var(--ease-out);
+    background-color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .act:hover {
   background: var(--select);
@@ -1173,9 +1169,9 @@
   text-align: start;
   cursor: default;
   transition:
-    background-color 140ms ease-out,
-    transform 90ms var(--ease-out),
-    scale 90ms var(--ease-out);
+    background-color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .week:hover,
 .kalima-app .week[aria-expanded="true"] {
@@ -1210,7 +1206,7 @@
   background: var(--ink3);
   opacity: 0.55;
   transform-origin: bottom;
-  animation: kb-weekbar 420ms var(--ease-out) both;
+  animation: kb-weekbar var(--dur-surface) var(--ease-out) both;
 }
 .kalima-app .week-day.none i {
   opacity: 0.25;
@@ -1233,22 +1229,22 @@
   font-weight: 650;
 }
 .kalima-app .week-day:nth-child(2) i {
-  animation-delay: 30ms;
+  animation-delay: var(--stagger-word);
 }
 .kalima-app .week-day:nth-child(3) i {
-  animation-delay: 60ms;
+  animation-delay: calc(2 * var(--stagger-word));
 }
 .kalima-app .week-day:nth-child(4) i {
-  animation-delay: 90ms;
+  animation-delay: calc(3 * var(--stagger-word));
 }
 .kalima-app .week-day:nth-child(5) i {
-  animation-delay: 120ms;
+  animation-delay: calc(4 * var(--stagger-word));
 }
 .kalima-app .week-day:nth-child(6) i {
-  animation-delay: 150ms;
+  animation-delay: calc(5 * var(--stagger-word));
 }
 .kalima-app .week-day:nth-child(7) i {
-  animation-delay: 180ms;
+  animation-delay: calc(6 * var(--stagger-word));
 }
 @keyframes kb-weekbar {
   from {
@@ -1308,46 +1304,47 @@
   transform: none;
   filter: none;
   transition:
-    opacity 240ms ease-out 45ms,
-    transform 420ms var(--spring-smooth) 45ms,
-    scale 420ms var(--spring-smooth) 45ms,
-    filter 240ms ease-out 45ms;
+    opacity var(--dur-pop) var(--ease-out) var(--stagger-word),
+    transform var(--dur-surface) var(--spring-surface) var(--stagger-word),
+    scale var(--dur-surface) var(--spring-surface) var(--stagger-word),
+    filter var(--dur-pop) var(--ease-out) var(--stagger-word);
 }
 .kalima-app .week-text.on .week-fact-copy > * {
   opacity: 1;
   transform: none;
   filter: none;
   transition:
-    opacity 260ms ease-out 90ms,
-    transform 420ms var(--spring-smooth) 90ms,
-    scale 420ms var(--spring-smooth) 90ms,
-    filter 260ms ease-out 90ms;
+    opacity var(--dur-pop) var(--ease-out) calc(2 * var(--stagger-word)),
+    transform var(--dur-surface) var(--spring-surface)
+      calc(2 * var(--stagger-word)),
+    scale var(--dur-surface) var(--spring-surface) calc(2 * var(--stagger-word)),
+    filter var(--dur-pop) var(--ease-out) calc(2 * var(--stagger-word));
 }
 .kalima-app .week-text.on .week-fact-copy > span {
-  transition-delay: 135ms;
+  transition-delay: calc(3 * var(--stagger-word));
 }
 .kalima-app .week-text.out .week-fact-icon {
   opacity: 0;
   transform: translateY(-5px) scale(0.88);
   filter: blur(2px);
   transition:
-    opacity 170ms ease-in,
-    transform 210ms cubic-bezier(0.4, 0, 1, 1),
-    scale 210ms cubic-bezier(0.4, 0, 1, 1),
-    filter 170ms ease-in;
+    opacity var(--dur-out) var(--ease-exit),
+    transform var(--dur-quick) var(--ease-exit),
+    scale var(--dur-quick) var(--ease-exit),
+    filter var(--dur-out) var(--ease-exit);
 }
 .kalima-app .week-text.out .week-fact-copy > * {
   opacity: 0;
   transform: translateY(-6px);
   filter: blur(2px);
   transition:
-    opacity 180ms ease-in,
-    transform 220ms cubic-bezier(0.4, 0, 1, 1),
-    scale 220ms cubic-bezier(0.4, 0, 1, 1),
-    filter 180ms ease-in;
+    opacity var(--dur-quick) var(--ease-exit),
+    transform var(--dur-quick) var(--ease-exit),
+    scale var(--dur-quick) var(--ease-exit),
+    filter var(--dur-quick) var(--ease-exit);
 }
 .kalima-app .week-text.out .week-fact-copy > span {
-  transition-delay: 30ms;
+  transition-delay: var(--stagger-word);
 }
 .kalima-app .week-fact-copy b {
   font-family: Alexandria, sans-serif;
@@ -1426,7 +1423,7 @@
   .kalima-app .week-text.out .week-fact-copy > * {
     transform: none;
     filter: none;
-    transition: opacity 150ms ease-out;
+    transition: opacity var(--dur-micro) var(--ease-out-soft);
   }
 }
 .kalima-app .styles-choices {
@@ -1455,9 +1452,9 @@
   font-weight: 550;
   cursor: pointer;
   transition:
-    background 130ms,
-    transform 100ms,
-    scale 100ms;
+    background var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .style-choice .ai {
   flex: none;
@@ -1615,7 +1612,7 @@
   color: var(--ink2);
 }
 .kalima-app .first-try-example.demo-listening svg {
-  animation: kb-kalima-home-sample 850ms ease-in-out both;
+  animation: kb-kalima-home-sample var(--dur-morph) var(--ease-layout) both;
   transform-origin: center;
 }
 @keyframes kb-kalima-home-sample {
@@ -1646,7 +1643,7 @@
 .kalima-app .history-details {
   display: grid;
   gap: 9px;
-  animation: kb-history-disclose 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: kb-history-disclose var(--dur-pop) var(--ease-out) both;
 }
 .kalima-app .history-original {
   font-size: 13px;
@@ -1694,7 +1691,7 @@
   user-select: none;
 }
 .kalima-app .first-try-example.demo-working svg {
-  animation: kb-kalima-home-sample 440ms ease-out both;
+  animation: kb-kalima-home-sample var(--dur-surface) var(--ease-out) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .kalima-app .first-try-example.demo-working svg {
@@ -1788,7 +1785,7 @@
   border-radius: 10px;
   background: var(--liftBg, var(--surface));
   box-shadow: var(--lift, 0 0 0 1px var(--line));
-  animation: kb-noteIn 320ms var(--spring-smooth) both;
+  animation: kb-noteIn var(--dur-smooth) var(--spring-smooth) both;
 }
 .kalima-app /* Home: a language waiting for its model */
 .model-note {
@@ -1799,7 +1796,7 @@
   border-radius: 12px;
   background: var(--liftBg, var(--surface));
   box-shadow: var(--lift, 0 0 0 1px var(--line));
-  animation: kb-noteIn 320ms var(--spring-smooth) both;
+  animation: kb-noteIn var(--dur-smooth) var(--spring-smooth) both;
 }
 .kalima-app .model-note-ic {
   width: 30px;
@@ -1863,7 +1860,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .kalima-app .model-note {
-    animation: kb-fadein 120ms ease-out;
+    animation: kb-fadein var(--dur-micro) var(--ease-out-soft);
   }
 }
 @keyframes kb-cardOut {
@@ -1895,7 +1892,7 @@
   overflow: hidden;
 }
 .kalima-app .fold.out {
-  animation: kb-foldOut 340ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: kb-foldOut var(--dur-pop) var(--ease-out-soft) forwards;
 }
 @keyframes kb-foldOut {
   to {
@@ -1906,18 +1903,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .kalima-app .fold.out {
-    animation: kb-fadeout 150ms ease-out forwards;
+    animation: kb-fadeout var(--dur-out) var(--ease-exit) forwards;
   }
 }
 @keyframes kb-fadeout {
   to {
     opacity: 0;
   }
-}
-.kalima-app .model-note .track span {
-  transition:
-    width 300ms var(--spring-smooth),
-    background-color 200ms;
 }
 .kalima-app .model-note.paused .track span {
   background: var(--ink3);

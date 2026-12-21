@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { motionMs } from "@/lib/utils/motion";
 import "./kalimaBar.css";
 
 /**
@@ -23,14 +24,36 @@ const TALK_RANGE = 32;
 const HANDLE = { w: 54, h: 8 };
 const TALK = { w: 140, h: 44 };
 const WORK = { w: 112, h: 32 };
-/** Bar heights for the reduced-motion still of a take (centre-weighted). */
+/** Bar heights for a demo's still picture (centre-weighted). */
 const STILL = [8, 12, 18, 25, 31, 28, 22, 16, 11, 8];
 /** After the paste, the handle rests this long, then fades. */
 const REST_MS = 1800;
 const FADE_MS = 260;
-const FOLD_MS = 180;
-/** Closing with nothing to paste is quicker than opening (Wispr: ~130 ms). */
-const DISMISS_MS = 210;
+/**
+ * The engine's timings that have a motion token (kalima-tokens.css), read
+ * each time the phase changes so CSS stays the one source. The fallbacks are
+ * the token values.
+ */
+const T = {
+  /** Folding into the handle after a take (--dur-quick). */
+  fold: 180,
+  /** Closing with nothing to paste is quicker than opening (Wispr: ~130 ms;
+   * --dur-step). */
+  dismiss: 130,
+  /** Settling from talk to the work size (--dur-pop). */
+  work: 220,
+  /** A reduced-motion fade (--dur-micro). */
+  fade: 120,
+  /** The working crest stops here and the words carry on alone (--cap-wait). */
+  cap: 8000,
+};
+const readTimings = () => {
+  T.fold = motionMs("--dur-quick", 180);
+  T.dismiss = motionMs("--dur-step", 130);
+  T.work = motionMs("--dur-pop", 220);
+  T.fade = motionMs("--dur-micro", 120);
+  T.cap = motionMs("--cap-wait", 8000);
+};
 /** While talking, the bars keep a floor this long after a sound, so a
  * pause between syllables never reads as "stopped" (Wispr floors at ~40%). */
 const SPEAKING_HOLD_MS = 450;
@@ -41,11 +64,22 @@ const ACCENT = [10, 132, 255];
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const outCubic = (p: number) => 1 - Math.pow(1 - clamp(p), 3);
-/** easeOutBack, the board's `back()`. */
-const back = (p: number) => {
-  const c1 = 1.3;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+/**
+ * The `pill` spring (05 §8.6a, --spring-pill): response 0.22 s, damping 0.78.
+ * 90% there by ~100 ms, a 2% overshoot, settled by ~280 ms.
+ */
+const PILL_W = (2 * Math.PI) / 0.22;
+const PILL_Z = 0.78;
+const PILL_ZR = Math.sqrt(1 - PILL_Z * PILL_Z);
+const pillSpring = (ms: number) => {
+  const t = Math.max(0, ms) / 1000;
+  if (t >= 0.6) return 1;
+  return (
+    1 -
+    Math.exp(-PILL_Z * PILL_W * t) *
+      (Math.cos(PILL_W * PILL_ZR * t) +
+        (PILL_Z / PILL_ZR) * Math.sin(PILL_W * PILL_ZR * t))
+  );
 };
 const mix = (a: number[], b: number[], k: number) =>
   `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(" ")})`;
@@ -103,6 +137,9 @@ const frame = (
   stay: boolean,
   /** How much they are speaking right now, held through short pauses. */
   speaking = 0,
+  /** Reduced motion: no morphs or crest; shapes cut, opacity fades, and the
+   * bars still follow the voice (live data, not decoration). */
+  reduced = false,
 ): Frame => {
   let k = 0;
   let w = HANDLE.w;
@@ -112,33 +149,35 @@ const frame = (
   let check = 0;
   let checkO = 0;
   if (phase === "talk" || phase === "peek") {
-    k = back(clamp(tp / 200));
+    k = reduced ? 1 : pillSpring(tp);
     w = HANDLE.w + (TALK.w - HANDLE.w) * k;
     h = HANDLE.h + (TALK.h - HANDLE.h) * k;
   } else if (phase === "unpeek") {
-    k = 1 - outCubic(tp / 200);
+    k = reduced ? 0 : 1 - outCubic(tp / 200);
     w = HANDLE.w + (TALK.w - HANDLE.w) * k;
     h = HANDLE.h + (TALK.h - HANDLE.h) * k;
   } else if (phase === "work") {
     // Settle from wherever the capsule was (a short take may not be full).
-    const e = outCubic(tp / 220);
+    const e = reduced ? 1 : outCubic(tp / T.work);
     k = 1;
     w = start.w + (WORK.w - start.w) * e;
     h = start.h + (WORK.h - start.h) * e;
   } else if (phase === "done") {
-    const e = outCubic(tp / 160);
+    const e = reduced ? 1 : outCubic(tp / 160);
     k = 1;
     w = start.w + (WORK.w - start.w) * e;
     h = start.h + (WORK.h - start.h) * e;
-    // One soft pop as it lands, then still.
-    scale = 1 + 0.07 * Math.sin(Math.PI * clamp(tp / 280));
-    fill = tone === "ai" ? outCubic(tp / 160) : 0;
-    const progress = clamp((tp - 30) / 280);
+    // One soft pop as it lands, then still. Reduced: the fill and the check
+    // fade in, nothing draws or pops.
+    scale = reduced ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp(tp / 280));
+    const fadeIn = clamp(tp / T.fade);
+    fill = tone === "ai" ? (reduced ? fadeIn : outCubic(tp / 160)) : 0;
+    const progress = reduced ? 1 : clamp((tp - 30) / 280);
     check = progress * progress * (3 - 2 * progress);
-    checkO = clamp((tp - 40) / 80);
+    checkO = reduced ? fadeIn : clamp((tp - 40) / 80);
   } else if (phase === "fold" || phase === "dismiss") {
-    const dur = phase === "fold" ? FOLD_MS : DISMISS_MS;
-    const e = outCubic(tp / dur);
+    const dur = phase === "fold" ? T.fold : T.dismiss;
+    const e = reduced ? 1 : outCubic(tp / dur);
     w = start.w + (HANDLE.w - start.w) * e;
     h = start.h + (HANDLE.h - start.h) * e;
     k = 1 - e;
@@ -154,6 +193,9 @@ const frame = (
   // The crest's place along the dots, in bar widths (starts off one end).
   const crest =
     ((Math.max(0, tp - 160) % CREST_MS) / CREST_MS) * (BARS + 4) - 2;
+  // Indeterminate motion ends: past --cap-wait the crest fades out over
+  // ~180 ms and the dots rest; the pill's words say it is still working.
+  const crestOn = reduced ? 0 : 1 - clamp((tp - T.cap) / 180);
   for (let i = 0; i < BARS; i++) {
     const d = fromMid(i);
     let goal = BASE_BAR_H;
@@ -161,7 +203,8 @@ const frame = (
     let ck = 0;
     if (phase === "talk") {
       // Centre first, the ends ~130 ms later.
-      const wake = tp - 110 - d * 130;
+      // Reduced: every bar is awake at once (no centre-out wave).
+      const wake = reduced ? Infinity : tp - 110 - d * 130;
       o = wake > 0 ? Math.min(1, 0.5 + wake / 120) : 0.4 * Math.min(1, k);
       if (wake > 0) {
         // The voice travels outward: an end shows what the middle showed
@@ -181,24 +224,27 @@ const frame = (
         goal = Math.max(goal, BASE_BAR_H + speaking * spread * 9 * shimmer);
       }
     } else if (phase === "work") {
-      const bump = Math.exp(-Math.pow(i - crest, 2) / 1.5);
-      const settled = clamp((tp - 120) / 160);
+      const bump = crestOn * Math.exp(-Math.pow(i - crest, 2) / 1.5);
+      const settled = reduced ? 1 : clamp((tp - 120) / 160);
       goal = BASE_BAR_H + 5 * bump * settled;
       o = 0.5 + 0.5 * Math.max(bump * settled, 1 - settled);
       if (tone === "ai") ck = settled * (0.3 + 0.7 * bump);
     } else if (phase === "done") o = Math.max(0, 1 - tp / 90);
     else if (phase === "dismiss") o = Math.max(0, 1 - tp / 110);
     // Hover on the resting handle: it opens and its dots wake from the centre.
-    else if (phase === "peek") o = clamp((tp - 60 - d * 130) / 120);
+    else if (phase === "peek")
+      o = reduced ? clamp(tp / T.fade) : clamp((tp - 60 - d * 130) / 120);
     else if (phase === "unpeek") o = Math.max(0, 1 - tp / 90);
     goals.push(goal);
     barO.push(o);
     colors.push(ck > 0 ? mix(INK, ACCENT, ck) : "");
   }
-  const dismissP = clamp((tp - 70) / (DISMISS_MS - 70));
+  const dismissP = reduced
+    ? clamp(tp / T.fade)
+    : clamp((tp - 40) / Math.max(1, T.dismiss - 40));
   const vis =
     phase === "talk"
-      ? clamp(tp / 90)
+      ? clamp(tp / (reduced ? T.fade : 90))
       : phase === "dismiss"
         ? stay
           ? 1
@@ -229,8 +275,11 @@ export const KalimaBar: React.FC<{
   phase: KalimaBarPhase;
   /** "ai" while the words are rewritten: the crest and the done fill go blue. */
   tone?: KalimaBarTone;
-  /** Reduced motion: hold one still picture per phase. */
+  /** A demo under reduced motion: hold one still picture per phase. */
   still?: boolean;
+  /** Reduced motion with a live voice: shapes cut and opacity fades, but the
+   * bars keep following the level (11 §5.5). */
+  reduced?: boolean;
   /** The voice level for a time in ms; defaults to a speaking voice. */
   level?: (ms: number) => number;
   className?: string;
@@ -240,6 +289,7 @@ export const KalimaBar: React.FC<{
   phase,
   tone = "plain",
   still = false,
+  reduced = false,
   level = voiceLevel,
   className = "",
   stay = false,
@@ -294,6 +344,7 @@ export const KalimaBar: React.FC<{
 
     const from = prev.current;
     prev.current = phase;
+    readTimings();
 
     if (still) {
       const t = toneRef.current;
@@ -367,9 +418,9 @@ export const KalimaBar: React.FC<{
       last = now;
       let tp = now - t0;
       if (
-        (inner === "fold" && tp >= FOLD_MS) ||
-        (inner === "dismiss" && tp >= DISMISS_MS) ||
-        (inner === "unpeek" && tp >= 200)
+        (inner === "fold" && tp >= (reduced ? T.fade : T.fold)) ||
+        (inner === "dismiss" && tp >= (reduced ? T.fade : T.dismiss)) ||
+        (inner === "unpeek" && tp >= (reduced ? T.fade : 200))
       ) {
         if (inner === "dismiss" && !stay) {
           paint(
@@ -402,10 +453,11 @@ export const KalimaBar: React.FC<{
         start,
         stay,
         speaking,
+        reduced,
       );
       // Fold only what was actually painted. A plain paste has no check.
       if (inner === "fold" && previous) {
-        const fade = 1 - clamp(tp / FOLD_MS);
+        const fade = 1 - clamp(tp / (reduced ? T.fade : T.fold));
         f.check = previous.check;
         f.checkO = previous.checkO * fade * fade;
         f.fill = previous.fill * fade;
@@ -443,11 +495,14 @@ export const KalimaBar: React.FC<{
       // changes; talk and work run until it does.
       if (inner === "rest" && (f.vis <= 0 || stay)) return;
       if (inner === "done" && tp > 420) return;
+      // Work ends its motion: at once under reduced motion (still dots), else
+      // once the capped crest has faded and the bars have settled.
+      if (inner === "work" && tp > (reduced ? T.fade : T.cap + 600)) return;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase, still, stay]);
+  }, [phase, still, reduced, stay]);
 
   return (
     <div

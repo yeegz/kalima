@@ -101,7 +101,7 @@ export const ScrollThumb: React.FC<{
         }}
         onPointerUp={release}
         onLostPointerCapture={release}
-        className="pointer-events-auto absolute top-0 start-[3px] end-[4px] rounded-full bg-[color-mix(in_srgb,var(--color-text)_15%,var(--color-background))] opacity-0 transition-[opacity,background-color] duration-300 hover:bg-[color-mix(in_srgb,var(--color-text)_30%,var(--color-background))] group-hover/scroll:opacity-100 data-active:opacity-100 data-dragging:bg-[color-mix(in_srgb,var(--color-text)_30%,var(--color-background))]"
+        className="pointer-events-auto absolute top-0 start-[3px] end-[4px] rounded-full bg-[color-mix(in_srgb,var(--color-text)_15%,var(--color-background))] opacity-0 transition-[opacity,background-color] duration-(--dur-quick) hover:bg-[color-mix(in_srgb,var(--color-text)_30%,var(--color-background))] group-hover/scroll:opacity-100 data-active:opacity-100 data-dragging:bg-[color-mix(in_srgb,var(--color-text)_30%,var(--color-background))]"
       />
     </div>
   );

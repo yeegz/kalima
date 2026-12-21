@@ -160,7 +160,10 @@ export const StylesPage: React.FC<{ focus?: string }> = () => {
                 </span>
                 <ActionGlyph
                   name="check"
-                  style={{ opacity: on ? 1 : 0, transition: "opacity 160ms" }}
+                  style={{
+                    opacity: on ? 1 : 0,
+                    transition: "opacity var(--dur-micro) var(--ease-out-soft)",
+                  }}
                 />
               </span>
               <span className="bubble" dir="auto">

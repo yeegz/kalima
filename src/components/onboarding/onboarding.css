@@ -70,9 +70,9 @@
   color: var(--ink);
   cursor: pointer;
   transition:
-    background-color 120ms ease-out,
-    transform 90ms var(--ease-move),
-    scale 90ms var(--ease-move);
+    background-color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 [data-onboarding] .icon-action:hover {
   background: var(--select);
@@ -97,7 +97,7 @@
   height: 3px;
   border-radius: 2px;
   background: var(--ink);
-  transition: opacity 300ms var(--ease-glide);
+  transition: opacity var(--dur-pop) var(--ease-out-soft);
 }
 [data-onboarding] .chrome-end {
   display: flex;
@@ -189,11 +189,11 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    transform 90ms var(--ease-move),
-    scale 90ms var(--ease-move),
-    background-color 120ms ease-out,
-    box-shadow 120ms ease-out,
-    opacity 120ms ease-out;
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft),
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    opacity var(--dur-micro) var(--ease-out-soft);
 }
 [data-onboarding] .btn:active:not(:disabled) {
   scale: 0.97;
@@ -232,9 +232,9 @@
 }
 [data-onboarding] .text-action {
   transition:
-    background-color 120ms ease-out,
-    transform 90ms var(--ease-move),
-    scale 90ms var(--ease-move);
+    background-color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 [data-onboarding] .key {
   display: inline-flex;
@@ -272,12 +272,16 @@
   overflow: hidden;
 }
 [data-onboarding] .track span {
+  /* Full width, slid in from the start edge (no width tween); --p is 0 to 1. */
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
+  inset: 0;
   border-radius: 999px;
   background: var(--ink);
-  transition: width 240ms linear;
+  transform: translateX(calc((var(--p, 0) - 1) * 100%));
+  transition: transform var(--dur-pop) var(--ease-out-soft);
+}
+[dir="rtl"] [data-onboarding] .track span {
+  transform: translateX(calc((1 - var(--p, 0)) * 100%));
 }
 [data-onboarding] .sr-only {
   position: absolute;
@@ -538,8 +542,8 @@
   color: var(--ink2);
   cursor: pointer;
   transition:
-    background-color 140ms ease-out,
-    color 140ms ease-out;
+    background-color var(--dur-out) var(--ease-out-soft),
+    color var(--dur-out) var(--ease-out-soft);
 }
 [data-onboarding] .ui-lang-btn:hover,
 [data-onboarding] .ui-lang-btn[aria-expanded="true"] {
@@ -568,7 +572,7 @@
   background: var(--surface);
   box-shadow: var(--float);
   transform-origin: top right;
-  animation: kalima-menu 160ms var(--ease-move) both;
+  animation: kalima-menu var(--dur-pop) var(--ease-out) both;
 }
 [dir="rtl"] [data-onboarding] .ui-menu {
   transform-origin: top left;
@@ -616,7 +620,7 @@
   inset: 0;
   z-index: 200;
   background: rgba(10, 12, 18, 0.28);
-  animation: kalima-fade 180ms ease-out both;
+  animation: kalima-fade var(--dur-quick) var(--ease-out-soft) both;
 }
 [data-onboarding] .sheet {
   position: absolute;
@@ -634,7 +638,7 @@
   background: var(--ground);
   box-shadow: var(--float);
   transform: translate(-50%, -50%);
-  animation: kalima-sheet 260ms cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
+  animation: kalima-sheet var(--dur-surface) var(--spring-surface) both;
   text-align: start;
 }
 [data-onboarding] .sheet:focus {
@@ -659,13 +663,13 @@
 }
 [data-onboarding] .sheet > *:not(.sheet-head),
 [data-onboarding] .sheet-head .sheet-title {
-  animation: kalima-view 220ms var(--ease-move) both;
+  animation: kalima-view var(--dur-pop) var(--ease-out) both;
 }
 [data-onboarding] .sheet > *:nth-child(3) {
-  animation-delay: 30ms;
+  animation-delay: var(--stagger-word);
 }
 [data-onboarding] .sheet > *:nth-child(4) {
-  animation-delay: 60ms;
+  animation-delay: calc(2 * var(--stagger-word));
 }
 [data-onboarding] .sheet-head {
   display: flex;
@@ -776,9 +780,9 @@
   text-align: start;
   cursor: pointer;
   transition:
-    background-color 140ms ease-out,
-    transform 110ms var(--ease-move),
-    scale 110ms var(--ease-move);
+    background-color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 [data-onboarding] .sheet-row + .sheet-row::before,
 [data-onboarding] .speak-panel + .sheet-row::before {
@@ -841,10 +845,10 @@
   color: var(--ink3);
   cursor: pointer;
   transition:
-    background-color 140ms ease-out,
-    color 140ms ease-out,
-    transform 110ms var(--ease-move),
-    scale 110ms var(--ease-move);
+    background-color var(--dur-out) var(--ease-out-soft),
+    color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 [data-onboarding] .sheet-remove:hover {
   background: var(--sunk);
@@ -937,7 +941,7 @@
   font-size: 12px;
   color: var(--ink2);
   opacity: 0;
-  transition: opacity 140ms ease-out;
+  transition: opacity var(--dur-micro) var(--ease-out-soft);
 }
 [data-onboarding] .sheet-row:hover .make-main,
 [data-onboarding] .make-main:focus-visible {
@@ -972,10 +976,10 @@
   color: var(--ink2);
   cursor: pointer;
   transition:
-    background-color 120ms,
-    color 120ms,
-    transform 90ms var(--ease-move),
-    scale 90ms var(--ease-move);
+    background-color var(--dur-out) var(--ease-out-soft),
+    color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 [data-onboarding] .speak-btn > span {
   overflow: hidden;
@@ -997,8 +1001,8 @@
 }
 [data-onboarding] .speak-chev {
   transition:
-    transform 200ms var(--ease-move),
-    scale 200ms var(--ease-move);
+    transform var(--dur-out) var(--ease-out-soft),
+    scale var(--dur-out) var(--ease-out-soft);
 }
 [data-onboarding] .speak-btn[aria-expanded="true"] .speak-chev {
   transform: rotate(180deg);
@@ -1011,7 +1015,7 @@
   padding: 10px 12px 12px;
   border-radius: 10px;
   background: var(--sunk);
-  animation: kalima-view 220ms var(--ease-move) both;
+  animation: kalima-view var(--dur-pop) var(--ease-out) both;
 }
 [data-onboarding] .speak-label {
   margin: 2px 0 0;
@@ -1040,10 +1044,10 @@
   color: var(--ink);
   cursor: pointer;
   transition:
-    box-shadow 120ms,
-    background-color 120ms,
-    transform 90ms var(--ease-move),
-    scale 90ms var(--ease-move);
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 [data-onboarding] .speak-chip:hover {
   box-shadow: inset 0 0 0 1px var(--ink3);
@@ -1083,9 +1087,9 @@
   text-align: start;
   cursor: pointer;
   transition:
-    box-shadow 160ms ease-out,
-    transform 110ms var(--ease-move),
-    scale 110ms var(--ease-move);
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 [data-onboarding] .plan:hover {
   box-shadow:
@@ -1199,8 +1203,8 @@
 [data-onboarding] .plan-radio svg {
   transform: scale(0.3);
   transition:
-    transform 240ms cubic-bezier(0.3, 1.5, 0.5, 1),
-    scale 240ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform var(--dur-spring-pop) var(--spring-pop),
+    scale var(--dur-spring-pop) var(--spring-pop);
 }
 [data-onboarding] .plan[aria-checked="true"] .plan-radio {
   background: var(--ink);
@@ -1313,8 +1317,8 @@
 }
 [data-onboarding] .adv-chev {
   transition:
-    transform 180ms var(--ease-move),
-    scale 180ms var(--ease-move);
+    transform var(--dur-out) var(--ease-out-soft),
+    scale var(--dur-out) var(--ease-out-soft);
 }
 [data-onboarding] .adv-toggle[aria-expanded="true"] .adv-chev {
   transform: rotate(90deg);
@@ -1327,7 +1331,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  animation: kalima-view 200ms var(--ease-move) both;
+  animation: kalima-view var(--dur-pop) var(--ease-out) both;
 }
 [data-onboarding] .adv .sheet-foot {
   padding: 10px 14px;
@@ -1453,7 +1457,7 @@
   box-shadow:
     inset 0 0 0 1px var(--line),
     var(--raised);
-  transition: box-shadow 160ms ease-out;
+  transition: box-shadow var(--dur-micro) var(--ease-out-soft);
   text-align: start;
 }
 [data-onboarding] .shortcut-card[data-capturing] {
@@ -1553,7 +1557,7 @@
 @media (prefers-reduced-motion: reduce) {
   [data-onboarding] .sheet,
   [data-onboarding] .sheet-scrim {
-    animation: kalima-fade 120ms linear both;
+    animation: kalima-fade var(--dur-micro) var(--ease-out-soft) both;
   }
   [data-onboarding] .sheet > *,
   [data-onboarding] .sheet-head .sheet-title,

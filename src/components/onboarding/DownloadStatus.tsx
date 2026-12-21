@@ -148,7 +148,7 @@ export const DownloadStatus: React.FC<{
         <div className="sub">{line}</div>
         {showTrack && (
           <span className="track" aria-hidden="true">
-            <span style={{ width: `${pct}%` }} />
+            <span style={{ "--p": pct / 100 } as React.CSSProperties} />
           </span>
         )}
       </div>

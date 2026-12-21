@@ -93,9 +93,9 @@
   color: var(--ink2);
   background: transparent;
   transition:
-    background-color 160ms,
-    box-shadow 160ms,
-    color 160ms;
+    background-color var(--dur-out) var(--ease-out-soft),
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .set-seg .segbtn.on {
   color: var(--ink);
@@ -225,6 +225,6 @@
 @media (prefers-reduced-motion: reduce) {
   .kalima-app .set-seg .segbtn,
   .kalima-app .sw span {
-    transition-duration: 1ms;
+    transition-duration: var(--dur-instant);
   }
 }

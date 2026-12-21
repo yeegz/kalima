@@ -6,6 +6,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { getLanguage, languageName } from "@/lib/constants/languages";
 import { keycapLabel, type OSType } from "@/lib/utils/keyboard";
 import { cjkSubsetFont } from "@/lib/utils/cjkFont";
+import { useReducedMotion } from "@/lib/utils/motion";
 import type { CatalogModel } from "@/lib/models/catalog";
 import i18n from "@/i18n";
 import mailIcon from "../assets/mail.png";
@@ -80,6 +81,7 @@ export const Practice: React.FC<PracticeProps> = ({
   onContinue,
 }) => {
   const { t } = useTranslation();
+  const reducedMotion = useReducedMotion();
   const words = useDownloadWords();
   const e = useTryEngine({ os });
   const { languages, script, detection, preview } = useOnboardingStore();
@@ -300,7 +302,7 @@ export const Practice: React.FC<PracticeProps> = ({
             </div>
             {showTrack && (
               <span className="track" aria-hidden="true">
-                <span style={{ width: `${pct}%` }} />
+                <span style={{ "--p": pct / 100 } as React.CSSProperties} />
               </span>
             )}
           </div>
@@ -483,7 +485,11 @@ export const Practice: React.FC<PracticeProps> = ({
               />
             </label>
             <div className="practice-dock" aria-hidden="true">
-              <KalimaBar phase={phase} level={() => level.current} />
+              <KalimaBar
+                phase={phase}
+                level={() => level.current}
+                reduced={reducedMotion}
+              />
             </div>
             <div className="practice-feedback" role="status">
               {feedback}

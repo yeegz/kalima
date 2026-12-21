@@ -188,7 +188,7 @@
 /* Picking a model for a language: the check settles in where the button was. */
 @media (prefers-reduced-motion: no-preference) {
   .kalima-app .model-grade-use {
-    animation: kalima-use-in 260ms var(--spring-snappy, ease-out) both;
+    animation: kalima-use-in var(--dur-spring-pop) var(--spring-pop) both;
   }
 }
 @keyframes kalima-use-in {
@@ -247,7 +247,7 @@
   min-height: 0;
   overflow: auto;
   padding: 6px 0;
-  animation: kb-pagein 160ms ease-out;
+  animation: kb-fadein var(--dur-micro) var(--ease-out);
 }
 .kalima-app .cmphead {
   min-height: 34px;
@@ -297,7 +297,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kalima-app .models-compare {
-    animation: kb-fadein 120ms ease-out;
+    animation: kb-fadein var(--dur-micro) var(--ease-out-soft);
   }
   .kalima-app .model-detail-progress .track span {
     transition: none;

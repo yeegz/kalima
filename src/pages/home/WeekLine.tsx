@@ -10,9 +10,7 @@ import {
   rotationOrder,
 } from "./homeModel";
 import { useHomeFormat } from "./useHomeFormat";
-
-const prefersReducedMotion = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+import { prefersReducedMotion } from "@/lib/utils/motion";
 
 /**
  * The week line beside Home's title (main-window board, `.week`): a 7-day

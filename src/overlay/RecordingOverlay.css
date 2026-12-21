@@ -1,4 +1,5 @@
 @import "../styles/theme.css";
+@import "../styles/kalima-tokens.css";
 
 /* Kalima's pill (RecordingOverlay.tsx), the board's direction D
    (canvas-project/Pill.dc.html). The window (overlay.rs) is 320x84, 400x176
@@ -58,12 +59,13 @@
   user-select: none;
   cursor: default;
   opacity: 0;
-  /* Smooth exit 200 ms ease-out; enter 180 ms (the bar itself springs). */
-  transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* The exit is shorter than the entrance (11 §5.1): out in --dur-step,
+     in over --dur-quick (the bar itself springs). */
+  transition: opacity var(--dur-step) var(--ease-exit);
 }
 .kp-stage.show {
   opacity: 1;
-  transition: opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity var(--dur-quick) var(--ease-move);
 }
 /* A top pill: everything grows downward from the screen edge. */
 .kp-stage.top {
@@ -119,8 +121,8 @@
   transform: translateY(4px);
   pointer-events: none;
   transition:
-    opacity 140ms ease-out,
-    transform 140ms ease-out;
+    opacity var(--dur-micro) var(--ease-out-soft),
+    transform var(--dur-micro) var(--ease-out-soft);
 }
 .top .kp-chips {
   transform: translateY(-4px);
@@ -129,7 +131,7 @@
   opacity: 1;
   transform: none;
   pointer-events: auto;
-  transition-delay: 120ms;
+  transition-delay: var(--dur-micro);
 }
 .kp-status-layer {
   position: absolute;
@@ -143,8 +145,8 @@
   transform: translateY(4px) scale(0.96);
   pointer-events: none;
   transition:
-    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--dur-release) var(--ease-out),
+    transform var(--dur-release) var(--ease-out);
 }
 .top .kp-status-layer {
   transform: translateY(-4px) scale(0.96);
@@ -242,7 +244,7 @@
   box-shadow:
     0 0 0 0.5px var(--kp-ring),
     0 16px 40px rgba(0, 0, 0, 0.22);
-  animation: kp-drop 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: kp-drop var(--dur-pop) var(--ease-out);
 }
 .kp-menu-item {
   display: flex;
@@ -306,7 +308,7 @@
   box-shadow:
     0 0 0 0.5px var(--kp-ring),
     0 12px 32px rgba(0, 0, 0, 0.16);
-  animation: kp-drop 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: kp-drop var(--dur-pop) var(--ease-out);
 }
 .kp-card-text {
   max-height: calc(19px * 3);
@@ -346,7 +348,7 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  animation: kp-drop 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: kp-drop var(--dur-pop) var(--ease-out);
 }
 .kp-notice > span {
   overflow: hidden;
@@ -392,17 +394,18 @@
 .kp-nib {
   flex: none;
   color: var(--color-logo-primary, #0a84ff);
-  animation: kp-nib-write 900ms cubic-bezier(0.45, 0, 0.55, 1) 3;
+  animation: kp-nib-write var(--dur-morph) var(--ease-layout) 3;
   transform-origin: 50% 90%;
 }
 .kp-enhance-done {
   color: var(--kp-ink);
-  animation: kp-enhance-pop 340ms cubic-bezier(0.18, 1.32, 0.32, 1) both;
+  animation: kp-enhance-pop var(--dur-spring-pop) var(--ease-out) both;
 }
 .kp-enhance-check {
   flex: none;
   color: var(--color-logo-primary, #0a84ff);
-  animation: kp-check-in 260ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: kp-check-in var(--dur-snappy) var(--ease-out)
+    calc(1.5 * var(--stagger-word)) both;
 }
 .kp-quiet {
   color: var(--kp-ink);
@@ -469,18 +472,29 @@
   }
 }
 
+/* Less motion: everything that moves becomes a 120 ms fade in place. */
 @media (prefers-reduced-motion: reduce) {
   .kp-stage,
   .kp-chips,
-  .kp-status-layer {
-    transition: none;
+  .kp-status-layer,
+  .top .kp-chips,
+  .top .kp-status-layer {
+    transform: none;
+    transition: opacity var(--dur-micro) var(--ease-out-soft);
   }
   .kp-menu,
   .kp-card,
   .kp-notice,
   .kp-enhance-done,
-  .kp-nib,
   .kp-enhance-check {
+    animation: kp-fade var(--dur-micro) var(--ease-out-soft) both;
+  }
+  .kp-nib {
     animation: none;
+  }
+}
+@keyframes kp-fade {
+  from {
+    opacity: 0;
   }
 }

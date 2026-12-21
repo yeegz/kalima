@@ -75,13 +75,13 @@
     sans-serif;
   text-align: start;
   transition:
-    background-color 120ms ease-out,
-    color 120ms,
-    transform 90ms var(--ease-out),
-    scale 90ms var(--ease-out);
+    background-color var(--dur-out) var(--ease-out-soft),
+    color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .navbtn:hover {
-  background: var(--select);
+  /* Rows never tint on hover (05 §8.5): only the ink lifts. */
   color: var(--ink);
 }
 .kalima-app .navbtn[aria-current="page"] {
@@ -117,7 +117,7 @@
   stroke-linejoin: round;
 }
 .kalima-app .gi path {
-  transition: fill 160ms ease-out;
+  transition: fill var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .ai {
   width: 14px;
@@ -148,8 +148,8 @@
   border-radius: 8px;
   background: var(--sunk);
   transition:
-    box-shadow 120ms ease-out,
-    background-color 120ms;
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .sfield:focus-within {
   background: var(--surface);
@@ -196,7 +196,9 @@
   flex-grow: 1;
   min-height: 0;
   overflow-y: auto;
-  animation: kalima-pagein 210ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A page change is a 120 ms fade of the new page only: no rise, no flash
+     from half opacity (11 §5.1). */
+  animation: kalima-fade var(--dur-micro) var(--ease-out);
 }
 .kalima-app .page-inner {
   display: flex;
@@ -215,16 +217,6 @@
   letter-spacing: -0.015em;
   color: var(--ink);
 }
-@keyframes kalima-pagein {
-  from {
-    opacity: 0.56;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 /* Progress track. */
 .kalima-app .track {
@@ -236,15 +228,21 @@
   overflow: hidden;
 }
 .kalima-app .track span {
+  /* The fill is full width and slides in from the start edge, so progress
+     moves on the compositor and keeps its round cap (no width tween). The
+     page sets --p, 0 to 1. */
   position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  bottom: 0;
+  inset: 0;
   border-radius: 999px;
   background: var(--ink);
+  transform: translateX(calc((var(--p, 0) - 1) * 100%));
   transition:
-    width 300ms var(--spring-smooth),
-    background-color 200ms;
+    transform var(--dur-pop) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft);
+}
+[dir="rtl"] .kalima-app .track span,
+.kalima-app[dir="rtl"] .track span {
+  transform: translateX(calc((1 - var(--p, 0)) * 100%));
 }
 
 /* Download card at the foot of the sidebar. */
@@ -258,7 +256,7 @@
   border-radius: 10px;
   background: var(--liftBg, var(--surface));
   box-shadow: var(--lift, 0 0 0 1px var(--line));
-  animation: kalima-note-in 320ms var(--spring-smooth) both;
+  animation: kalima-note-in var(--dur-smooth) var(--spring-smooth) both;
 }
 .kalima-app .dl-card-text {
   display: flex;
@@ -295,16 +293,16 @@
   background: transparent;
   color: var(--ink2);
   transition:
-    background-color 120ms,
-    transform 90ms var(--ease-out),
-    scale 90ms var(--ease-out);
+    background-color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .dl-card-btn:hover {
   background: var(--select);
   color: var(--ink);
 }
 .kalima-app .dl-card-btn:active {
-  scale: 0.94;
+  scale: 0.97;
 }
 .kalima-app .dl-card-btn .ai {
   width: 13px;
@@ -325,13 +323,13 @@
   display: grid;
   place-items: center;
   color: #1e9e5a;
-  animation: kalima-check-pop 380ms var(--spring-pop) both;
+  animation: kalima-check-pop var(--dur-spring-pop) var(--spring-pop) both;
 }
 .kalima-app .dl-card-done .ai {
   stroke-width: 2;
 }
 .kalima-app .dl-card.out {
-  animation: kalima-card-out 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: kalima-card-out var(--dur-quick) var(--ease-exit) forwards;
 }
 @keyframes kalima-note-in {
   from {
@@ -403,10 +401,10 @@
   .kalima-app .page,
   .kalima-app .dl-card,
   .kalima-app .dl-card-done {
-    animation: kalima-fade 160ms ease-out both;
+    animation: kalima-fade var(--dur-micro) var(--ease-out-soft) both;
   }
   .kalima-app .dl-card.out {
-    animation: kalima-fade-out 160ms ease-in forwards;
+    animation: kalima-fade-out var(--dur-micro) var(--ease-exit) forwards;
   }
   .kalima-app .navbtn:active,
   .kalima-app .dl-card-btn:active {

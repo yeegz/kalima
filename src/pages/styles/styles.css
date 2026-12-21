@@ -37,7 +37,7 @@
 
 /* Off: the styles stay usable but step back. */
 .kalima-app .k-dim {
-  transition: opacity 200ms var(--ease-out);
+  transition: opacity var(--dur-quick) var(--ease-out-soft);
 }
 .kalima-app .style-choice:focus-visible {
   outline: none;
@@ -209,7 +209,7 @@
   cursor: pointer;
   font-family: inherit;
   max-width: 100%;
-  transition: box-shadow 120ms ease-out;
+  transition: box-shadow var(--dur-micro) var(--ease-out-soft);
 }
 .kalima-app .k-select:focus-visible {
   outline: none;
@@ -269,6 +269,6 @@
 @media (prefers-reduced-motion: reduce) {
   .kalima-app .k-dim,
   .kalima-app .k-select {
-    transition: opacity 120ms;
+    transition: opacity var(--dur-micro) var(--ease-out-soft);
   }
 }

@@ -22,7 +22,7 @@
     0 0 calc(4px + 16px * var(--bar-voice, 0))
       rgb(255 255 255 / calc(0.1 * var(--bar-voice, 0)));
   transform-origin: center;
-  transition: box-shadow 220ms ease-out;
+  transition: box-shadow var(--dur-pop) var(--ease-out-soft);
 }
 /* While talking the light follows the voice frame by frame. */
 .kalima-bar[data-phase="talk"] {
