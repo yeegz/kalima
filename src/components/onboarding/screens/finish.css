@@ -5,9 +5,10 @@
 .finish-step {
   display: grid;
   justify-items: center;
-  gap: 14px;
+  gap: 12px;
   width: 100%;
-  max-width: 440px;
+  /* Welcome's summary width, so long sublines stay on one line. */
+  max-width: 520px;
   margin-inline: auto;
 }
 .finish-step h1 {
@@ -141,7 +142,9 @@
 }
 .sum-k {
   display: flex;
-  flex: 1 0 auto;
+  /* Shrinks so a long subline wraps instead of pushing the switch out. */
+  flex: 1 1 auto;
+  min-width: 0;
   flex-direction: column;
   gap: 1px;
   font-size: 13px;
@@ -183,8 +186,10 @@
   position: relative;
   display: grid;
   flex: none;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 170px;
+  /* Two equal halves, each as wide as the longer label needs. */
+  grid-template-columns: repeat(2, 1fr);
+  width: max-content;
+  min-width: 170px;
   box-sizing: border-box;
   padding: 3px;
   border-radius: 11px;
@@ -194,7 +199,9 @@
 .sum-seg .text-action {
   z-index: 1;
   min-height: 30px;
+  padding-inline: 12px;
   font-size: 12px;
+  white-space: nowrap;
 }
 .sum-seg .text-action {
   color: var(--ink2);

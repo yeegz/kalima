@@ -5,7 +5,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { getLanguage, languageName } from "@/lib/constants/languages";
 import { errorFor, speaksAll } from "@/lib/models/catalog";
 import { formatSize } from "@/lib/models/rating";
-import { useReducedMotion } from "@/lib/utils/motion";
+import { motionMs, useReducedMotion } from "@/lib/utils/motion";
 import {
   KalimaBar,
   voiceLevel,
@@ -63,6 +63,13 @@ export const Welcome: React.FC<WelcomeProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const { updateSetting } = useSettings();
+  // Notes and Messages read in the interface language, as macOS names them.
+  const appLabel = (app: string) =>
+    app === "Notes"
+      ? t("onboarding.demo.apps.notes")
+      : app === "Messages"
+        ? t("onboarding.demo.apps.messages")
+        : app;
   const {
     languages,
     script,
@@ -77,6 +84,26 @@ export const Welcome: React.FC<WelcomeProps> = ({
   const [sheet, setSheet] = useState<"languages" | "model" | null>(
     initialSheet,
   );
+  // A closing sheet stays mounted for its exit, then goes.
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  const openSheet = (next: "languages" | "model") => {
+    window.clearTimeout(closeTimer.current);
+    setClosing(false);
+    setSheet(next);
+  };
+  const closeSheet = () => {
+    if (closing) return;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(
+      () => {
+        setSheet(null);
+        setClosing(false);
+      },
+      motionMs("--dur-out", 150),
+    );
+  };
 
   // Sync Kalima's UI language when the user picks a new interface language from the globe menu,
   // AND make it their main (first) spoken language.
@@ -237,40 +264,47 @@ export const Welcome: React.FC<WelcomeProps> = ({
         </PrimaryButton>
       }
       overlay={
-        sheet === "languages" ? (
-          <LanguagesSheet
-            languages={languages}
-            speak={speak}
-            onChangeLanguages={updateLanguages}
-            onChangeSpeak={(code, next) =>
-              set({ speak: { ...speak, [code]: next } })
-            }
-            onClose={() => setSheet(null)}
-          />
-        ) : sheet === "model" ? (
-          <ModelSheet
-            languages={languages}
-            models={models}
-            selectedId={selectedModel?.id ?? null}
-            languageModels={languageModels}
-            detection={detection}
-            onSelectModel={(id) => set({ modelId: id })}
-            onSelectLanguageModel={(code, id) => {
-              const rest = { ...languageModels };
-              delete rest[code];
-              // The main language's pick is the main model; the others only
-              // differ where they need to.
-              if (code === (languages[0] ?? "en")) {
-                set({ modelId: id, languageModels: rest });
-              } else if (id === selectedModel?.id) {
-                set({ languageModels: rest });
-              } else {
-                set({ languageModels: { ...rest, [code]: id } });
-              }
-            }}
-            onChangeDetection={(mode) => set({ detection: mode })}
-            onClose={() => setSheet(null)}
-          />
+        sheet ? (
+          <div
+            className="contents"
+            data-sheet-closing={closing ? "" : undefined}
+          >
+            {sheet === "languages" ? (
+              <LanguagesSheet
+                languages={languages}
+                speak={speak}
+                onChangeLanguages={updateLanguages}
+                onChangeSpeak={(code, next) =>
+                  set({ speak: { ...speak, [code]: next } })
+                }
+                onClose={closeSheet}
+              />
+            ) : (
+              <ModelSheet
+                languages={languages}
+                models={models}
+                selectedId={selectedModel?.id ?? null}
+                languageModels={languageModels}
+                detection={detection}
+                onSelectModel={(id) => set({ modelId: id })}
+                onSelectLanguageModel={(code, id) => {
+                  const rest = { ...languageModels };
+                  delete rest[code];
+                  // The main language's pick is the main model; the others only
+                  // differ where they need to.
+                  if (code === (languages[0] ?? "en")) {
+                    set({ modelId: id, languageModels: rest });
+                  } else if (id === selectedModel?.id) {
+                    set({ languageModels: rest });
+                  } else {
+                    set({ languageModels: { ...rest, [code]: id } });
+                  }
+                }}
+                onChangeDetection={(mode) => set({ detection: mode })}
+                onClose={closeSheet}
+              />
+            )}
+          </div>
         ) : null
       }
     >
@@ -292,7 +326,7 @@ export const Welcome: React.FC<WelcomeProps> = ({
           >
             <div className="preview-app">
               <img src={sample.icon} alt="" aria-hidden="true" />
-              <span>{sample.app}</span>
+              <span>{appLabel(sample.app)}</span>
             </div>
             <div
               className="preview-text"
@@ -354,7 +388,7 @@ export const Welcome: React.FC<WelcomeProps> = ({
             <button
               type="button"
               className="text-action row-action"
-              onClick={() => setSheet("languages")}
+              onClick={() => openSheet("languages")}
             >
               {t("onboarding.welcome.edit")}
             </button>
@@ -379,7 +413,7 @@ export const Welcome: React.FC<WelcomeProps> = ({
             <button
               type="button"
               className="text-action row-action"
-              onClick={() => setSheet("model")}
+              onClick={() => openSheet("model")}
             >
               {t("onboarding.welcome.change")}
             </button>
