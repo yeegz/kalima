@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "Preferované jazyky",
-        "description": "Jazyky, kterými mluvíte. Kalima podle nich doporučuje modely.",
+        "description": "Kalima poslouchá tyto jazyky. Vyberte jen ty, kterými mluvíte: čím méně, tím méně záměn.",
         "noMatch": "Žádný jazyk neodpovídá „{{query}}“",
         "weak": "Zatím žádný model dobře nerozpoznává: {{languages}}."
       },

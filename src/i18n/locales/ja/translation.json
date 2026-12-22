@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "使用する言語",
-        "description": "あなたが話す言語です。Kalima はこれをもとにモデルをおすすめします。",
+        "description": "Kalima はこれらの言語を聞き取ります。話す言語だけを選んでください。少ないほど取り違えが減ります。",
         "noMatch": "「{{query}}」に一致する言語はありません",
         "weak": "{{languages}}をうまく認識できるモデルはまだありません。"
       },

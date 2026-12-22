@@ -2567,7 +2567,20 @@ impl TranscriptionManager {
                     }
                 }
             };
-            let (text, model_detected_language) = join_chunks(transcripts);
+            let (text, mut model_detected_language) = join_chunks(transcripts);
+            // Chinese sentences sometimes come out right and called English.
+            if retry_audio.is_some() {
+                if let Some(language) = model_detected_language
+                    .as_deref()
+                    .filter(|said| *said == "en")
+                    .and_then(|said| {
+                        language_in_other_script(said, &text, &settings.spoken_languages)
+                    })
+                {
+                    info!("Said to be {model_detected_language:?}, written in '{language}'");
+                    model_detected_language = Some(language);
+                }
+            }
             // Heard in a language they don't speak (Arabic as Persian, Russian as
             // Macedonian, a short "شكرا" as Hindi): run once more in theirs.
             let misheard = retry_audio.as_deref().and_then(|audio| {
@@ -4104,6 +4117,19 @@ mod tests {
         assert!(pick("fr", "Je vous écris au sujet de la réunion.", false).is_empty());
         assert!(pick("en", "Yes.", true).is_empty());
         assert_eq!(pick("fa", "سلام دوست من", false), languages(&["ar"]));
+    }
+
+    #[test]
+    fn a_chinese_sentence_called_english_is_chinese() {
+        let spoken = languages(&["en", "zh"]);
+        assert_eq!(
+            language_in_other_script("en", "房子并不是多重要。", &spoken).as_deref(),
+            Some("zh")
+        );
+        assert_eq!(
+            language_in_other_script("en", "Tell 小明 I am late for the meeting.", &spoken),
+            None
+        );
     }
 
     #[test]

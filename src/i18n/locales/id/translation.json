@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "Bahasa Pilihan",
-        "description": "Bahasa yang Anda gunakan. Kalima memakainya untuk merekomendasikan model.",
+        "description": "Kalima mendengarkan bahasa-bahasa ini. Pilih hanya yang Anda gunakan: makin sedikit, makin jarang tertukar.",
         "noMatch": "Tidak ada bahasa yang cocok dengan “{{query}}”",
         "weak": "Belum ada model yang mengenali {{languages}} dengan baik."
       },

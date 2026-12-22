@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "偏好語言",
-        "description": "您所說的語言。Kalima 會依據這些語言推薦模型。",
+        "description": "Kalima 會聽這些語言。只選您會說的：語言越少，混淆越少。",
         "noMatch": "找不到符合「{{query}}」的語言",
         "weak": "目前還沒有模型能把{{languages}}辨識得很準。"
       },

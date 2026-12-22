@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "Tercih Edilen Diller",
-        "description": "Konuştuğunuz diller. Kalima bunları model önermek için kullanır.",
+        "description": "Kalima bu dilleri dinler. Yalnızca konuştuklarınızı seçin: ne kadar az, o kadar az karışıklık.",
         "noMatch": "“{{query}}” ile eşleşen dil yok",
         "weak": "Henüz hiçbir model {{languages}} dilini iyi tanımıyor."
       },

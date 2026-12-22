@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "Föredragna språk",
-        "description": "Språken du talar. Kalima använder dem för att rekommendera modeller.",
+        "description": "Kalima lyssnar efter de här språken. Välj bara dem du talar: färre språk ger färre förväxlingar.",
         "noMatch": "Inget språk matchar ”{{query}}”",
         "weak": "Ingen modell känner igen {{languages}} bra ännu."
       },

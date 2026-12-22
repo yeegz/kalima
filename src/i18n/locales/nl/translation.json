@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "Voorkeurstalen",
-        "description": "De talen die je spreekt. Kalima gebruikt ze om modellen aan te bevelen.",
+        "description": "Kalima luistert naar deze talen. Kies alleen de talen die je spreekt: minder talen, minder verwisselingen.",
         "noMatch": "Geen taal gevonden voor „{{query}}”",
         "weak": "Geen enkel model herkent {{languages}} al goed."
       },

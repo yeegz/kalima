@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "Preferred Languages",
-        "description": "The languages you speak. Kalima uses them to recommend models.",
+        "description": "Kalima listens for these. Pick only the ones you speak: fewer means fewer mix-ups.",
         "noMatch": "No language matches “{{query}}”",
         "weak": "No model recognises {{languages}} well yet."
       },

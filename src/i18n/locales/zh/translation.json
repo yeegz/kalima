@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "常用语言",
-        "description": "您会说的语言。Kalima 会据此推荐模型。",
+        "description": "Kalima 会听这些语言。只选您会说的：语言越少，混淆越少。",
         "noMatch": "没有与“{{query}}”匹配的语言",
         "weak": "目前还没有模型能很好地识别{{languages}}。"
       },

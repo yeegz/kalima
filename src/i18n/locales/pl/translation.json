@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "Preferowane języki",
-        "description": "Języki, którymi mówisz. Kalima używa ich do polecania modeli.",
+        "description": "Kalima nasłuchuje tych języków. Wybierz tylko te, którymi mówisz: im mniej, tym mniej pomyłek.",
         "noMatch": "Żaden język nie pasuje do „{{query}}”",
         "weak": "Żaden model nie rozpoznaje jeszcze dobrze: {{languages}}."
       },

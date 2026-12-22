@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "Ngôn ngữ ưa thích",
-        "description": "Các ngôn ngữ bạn nói. Kalima dùng chúng để đề xuất mô hình.",
+        "description": "Kalima lắng nghe các ngôn ngữ này. Chỉ chọn những ngôn ngữ bạn nói: càng ít thì càng ít nhầm lẫn.",
         "noMatch": "Không có ngôn ngữ nào khớp với “{{query}}”",
         "weak": "Chưa có mô hình nào nhận dạng tốt {{languages}}."
       },

@@ -531,7 +531,7 @@
       },
       "preferredLanguages": {
         "title": "Előnyben részesített nyelvek",
-        "description": "A nyelvek, amelyeken beszélsz. A Kalima ezek alapján ajánl modelleket.",
+        "description": "A Kalima ezeket a nyelveket figyeli. Csak azokat válaszd, amelyeken beszélsz: kevesebb nyelv, kevesebb tévesztés.",
         "noMatch": "Nincs találat erre: „{{query}}”",
         "weak": "Ezt egyik modell sem ismeri fel még jól: {{languages}}."
       },
