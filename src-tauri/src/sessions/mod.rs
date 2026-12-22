@@ -46,6 +46,10 @@ const TAIL_MIN: usize = RATE * 6 / 10;
 const MIC_GONE: Duration = Duration::from_secs(3);
 /// Nothing but dead silence this long after opening: it is blocked or muted.
 const MIC_SILENT: Duration = Duration::from_secs(8);
+/// The capture loop runs five times a second. A gap this long is the computer
+/// asleep, which Windows counts as time passing: the session was paused, and
+/// isn't owed hours of silence.
+const ASLEEP: Duration = Duration::from_secs(60);
 /// How far a stream may fall behind the session's clock.
 const BEHIND: usize = 3 * RATE;
 
@@ -875,10 +879,10 @@ pub fn import_session(
     };
     save(&app, &session)?;
     let mut channel = Channel::new(Speaker::Me);
-    channel.pending = samples;
+    let mut rest = samples.as_slice();
     let mut waiting = Vec::new();
     let stored: Result<(), String> = loop {
-        let last = channel.pending.len() < CHUNK_MAX;
+        let last = channel.take_from(&mut rest);
         let Some(chunk) = channel.next_chunk(last) else {
             break Ok(());
         };
@@ -1019,6 +1023,17 @@ impl Channel {
         if have + BEHIND < clock {
             self.pending.resize(self.pending.len() + clock - have, 0.0);
         }
+    }
+
+    /// Tops up from a file, no further than the next chunk can reach: moving
+    /// the rest of hours of audio for every chunk is slow. Whether that was
+    /// the end of it.
+    fn take_from(&mut self, file: &mut &[f32]) -> bool {
+        let room = CHUNK_MAX.saturating_sub(self.pending.len());
+        let (now, later) = file.split_at(room.min(file.len()));
+        self.pending.extend_from_slice(now);
+        *file = later;
+        self.pending.len() < CHUNK_MAX
     }
 
     /// The next chunk, if one is ready (or `flush`: whatever is left).
@@ -1177,7 +1192,7 @@ fn capture(
     loop {
         std::thread::sleep(Duration::from_millis(200));
         let is_paused = paused.load(Ordering::SeqCst);
-        if is_paused {
+        if is_paused || last_tick.elapsed() > ASLEEP {
             paused_for += last_tick.elapsed();
         }
         last_tick = Instant::now();
@@ -1913,6 +1928,82 @@ mod tests {
         channel.sent = 60 * RATE;
         channel.pending = speech(RATE);
         assert_eq!(channel.next_chunk(true).unwrap().start_ms, 60_000);
+    }
+
+    /// Talk with a breath every few seconds and a longer stop now and then.
+    /// Every sample is told apart from its neighbours, to find any lost one.
+    fn hours_of_talk(hours: usize) -> Vec<f32> {
+        (0..hours * 3600 * RATE)
+            .map(|i| {
+                let second = i / RATE;
+                let quiet = second % 7 == 6 || second % 95 > 90;
+                let mark = (i % 997) as f32 / 997.0;
+                if quiet {
+                    mark * 0.001
+                } else {
+                    0.1 + mark * 0.2
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    #[ignore = "a four-hour recording: run in release, on its own"]
+    fn four_hours_lose_nothing() {
+        let talk = hours_of_talk(4);
+        let check = |chunks: &[Chunk], name: &str| {
+            let mut at = 0;
+            for chunk in chunks {
+                assert_eq!(chunk.start_ms, (at * 1000 / RATE) as u64, "{name}");
+                assert!(chunk.samples.len() <= CHUNK_MAX, "{name}");
+                assert_eq!(chunk.samples, talk[at..at + chunk.samples.len()], "{name}");
+                at += chunk.samples.len();
+            }
+            assert_eq!(at, talk.len(), "{name}");
+        };
+
+        // As it is recorded: a fifth of a second at a time.
+        let started = Instant::now();
+        let mut live = Channel::new(Speaker::Me);
+        let (mut chunks, mut most) = (Vec::new(), 0);
+        for (i, heard) in talk.chunks(RATE / 5).enumerate() {
+            live.pending.extend_from_slice(heard);
+            live.keep_time((i + 1) * RATE / 5);
+            most = most.max(live.pending.len());
+            while let Some(chunk) = live.next_chunk(false) {
+                chunks.push(chunk);
+            }
+        }
+        while let Some(chunk) = live.next_chunk(true) {
+            chunks.push(chunk);
+        }
+        println!(
+            "live: {} parts, at most {} s waiting, {:.2} s of work",
+            chunks.len(),
+            most / RATE,
+            started.elapsed().as_secs_f32()
+        );
+        check(&chunks, "live");
+        assert!(most <= CHUNK_MAX + RATE);
+
+        // As a file: all of it at once.
+        let mut file = Channel::new(Speaker::Me);
+        let mut rest = talk.as_slice();
+        let started = Instant::now();
+        let mut chunks = Vec::new();
+        loop {
+            let last = file.take_from(&mut rest);
+            let Some(chunk) = file.next_chunk(last) else {
+                break;
+            };
+            chunks.push(chunk);
+        }
+        println!(
+            "file: {} parts, {:.2} s of work",
+            chunks.len(),
+            started.elapsed().as_secs_f32()
+        );
+        check(&chunks, "file");
     }
 
     #[test]

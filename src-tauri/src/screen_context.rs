@@ -744,12 +744,17 @@ mod imp {
             }
             string_for_range(field.0, r)
         })?;
-        let trimmed = selected.trim();
-        if trimmed.is_empty() || trimmed.len() > 65_536 {
-            return None;
-        }
-        Some(trimmed.to_string())
+        super::usable_selection(&selected)
     }
+}
+
+/// The longest selection Voice Edit takes on.
+const SELECTION_MAX: usize = 65_536;
+
+/// What was selected, if there is anything in it and it isn't too long.
+fn usable_selection(text: &str) -> Option<String> {
+    let text = text.trim();
+    (!text.is_empty() && text.len() <= SELECTION_MAX).then(|| text.to_string())
 }
 
 /// Titles belonging to password managers or OS credential prompts that Kalima
@@ -776,7 +781,14 @@ fn is_sensitive_window_title(title: &str) -> bool {
 
 #[cfg(target_os = "windows")]
 mod imp_win {
-    use super::{is_sensitive_window_title, ScreenContext};
+    use super::{is_sensitive_window_title, usable_selection, ScreenContext};
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
+        COINIT_MULTITHREADED,
+    };
+    use windows::Win32::UI::Accessibility::{
+        CUIAutomation8, IUIAutomation2, IUIAutomationTextPattern, UIA_TextPatternId,
+    };
     use windows::Win32::UI::WindowsAndMessaging::{
         GetForegroundWindow, GetGUIThreadInfo, GetWindowLongW, GetWindowTextLengthW,
         GetWindowTextW, GetWindowThreadProcessId, GUITHREADINFO, GWL_STYLE,
@@ -840,27 +852,76 @@ mod imp_win {
         }
     }
 
+    /// How long an app gets to answer: the microphone waits for this.
+    const ANSWER_MS: u32 = 400;
+
     pub fn capture_selected_text(_pid: i32) -> Option<String> {
-        if focused_control_is_password() {
+        if focused_control_is_password() || foreground_is_sensitive() {
             return None;
         }
-        // Only proceed if the foreground window is not a password vault.
+        // On its own thread: UI Automation must not run on one that owns
+        // windows, and an app that hangs must not hold up the shortcut.
+        let (tell, told) = std::sync::mpsc::channel();
+        std::thread::Builder::new()
+            .name("selected-text".into())
+            .spawn(move || {
+                let _ = tell.send(selected_text());
+            })
+            .ok()?;
+        let text = told
+            .recv_timeout(std::time::Duration::from_millis(ANSWER_MS.into()))
+            .ok()??;
+        usable_selection(&text)
+    }
+
+    fn foreground_is_sensitive() -> bool {
         let hwnd = unsafe { GetForegroundWindow() };
         if hwnd.0.is_null() {
+            return true;
+        }
+        let mut buf = [0u16; 513];
+        let written = unsafe { GetWindowTextW(hwnd, &mut buf) }.max(0) as usize;
+        is_sensitive_window_title(&String::from_utf16_lossy(&buf[..written]))
+    }
+
+    /// The text selected in the focused field, as Windows' own accessibility
+    /// interface tells it.
+    fn selected_text() -> Option<String> {
+        if unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_err() {
             return None;
         }
-        let len = unsafe { GetWindowTextLengthW(hwnd) };
-        if len > 0 && len <= 512 {
-            let mut buf = vec![0u16; (len as usize) + 1];
-            let written = unsafe { GetWindowTextW(hwnd, &mut buf) };
-            if written > 0 {
-                let title = String::from_utf16_lossy(&buf[..written as usize]);
-                if is_sensitive_window_title(&title) {
-                    return None;
-                }
+        let text = ask_for_selection();
+        // Everything it opened is closed by now.
+        unsafe { CoUninitialize() };
+        text
+    }
+
+    fn ask_for_selection() -> Option<String> {
+        unsafe {
+            let automation: IUIAutomation2 =
+                CoCreateInstance(&CUIAutomation8, None, CLSCTX_INPROC_SERVER).ok()?;
+            let _ = automation.SetConnectionTimeout(ANSWER_MS);
+            let _ = automation.SetTransactionTimeout(ANSWER_MS);
+            let field = automation.GetFocusedElement().ok()?;
+            // A field that can't say whether it holds a password isn't read.
+            if field.CurrentIsPassword().ok()?.as_bool() {
+                return None;
             }
+            let pattern: IUIAutomationTextPattern =
+                field.GetCurrentPatternAs(UIA_TextPatternId).ok()?;
+            let ranges = pattern.GetSelection().ok()?;
+            let mut text = String::new();
+            for i in 0..ranges.Length().ok()? {
+                let range = ranges.GetElement(i).ok()?;
+                text.push_str(
+                    &range
+                        .GetText(super::SELECTION_MAX as i32 + 1)
+                        .ok()?
+                        .to_string(),
+                );
+            }
+            Some(text)
         }
-        None
     }
 }
 
@@ -930,11 +991,7 @@ mod imp_linux {
             .clipboard(LinuxClipboardKind::Primary)
             .text()
             .ok()?;
-        let trimmed = text.trim();
-        if trimmed.is_empty() || trimmed.len() > 65_536 {
-            return None;
-        }
-        Some(trimmed.to_string())
+        super::usable_selection(&text)
     }
 }
 
@@ -1012,6 +1069,13 @@ mod tests {
             clean_title("New chat | claude.ai", "Safari", Some("Claude")),
             None
         );
+    }
+
+    #[test]
+    fn only_a_real_selection_is_edited() {
+        assert_eq!(usable_selection("  see you \n"), Some("see you".into()));
+        assert_eq!(usable_selection(" \n"), None);
+        assert_eq!(usable_selection(&"a".repeat(SELECTION_MAX + 1)), None);
     }
 
     #[test]

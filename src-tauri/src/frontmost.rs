@@ -189,6 +189,8 @@ pub(crate) use imp_pid::frontmost_pid;
 
 /// Notes the frontmost app as the one this take started in.
 pub fn remember_start() {
+    #[cfg(target_os = "windows")]
+    imp_pid::remember_window();
     START_PID.store(
         imp_pid::frontmost_pid().unwrap_or(0),
         std::sync::atomic::Ordering::SeqCst,
@@ -287,7 +289,14 @@ mod imp_pid {
         GetForegroundWindow, GetWindowThreadProcessId, IsWindow, SetForegroundWindow,
     };
 
+    /// The window the take started in. Only set as a take starts: asking which
+    /// app is in front must not change where "Paste where I started" goes.
     static START_HWND: AtomicIsize = AtomicIsize::new(0);
+
+    pub fn remember_window() {
+        let hwnd = unsafe { GetForegroundWindow() };
+        START_HWND.store(hwnd.0 as isize, Ordering::SeqCst);
+    }
 
     pub fn frontmost_pid() -> Option<i32> {
         let hwnd = unsafe { GetForegroundWindow() };
@@ -299,7 +308,6 @@ mod imp_pid {
         if pid == 0 {
             return None;
         }
-        START_HWND.store(hwnd.0 as isize, Ordering::SeqCst);
         Some(pid as i32)
     }
 
