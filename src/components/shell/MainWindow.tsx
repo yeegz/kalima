@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
-import { commands } from "@/bindings";
+import { commands, type SessionKind } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { useAutoUpdater } from "@/hooks/useAutoUpdater";
 import { getLanguageDirection } from "@/lib/utils/rtl";
@@ -11,11 +11,25 @@ import { HomePage } from "@/pages/home/HomePage";
 import { ModelNotice } from "@/pages/home/ModelNotice";
 import { StylesPage } from "@/pages/styles/StylesPage";
 import { SessionsPage } from "@/pages/sessions/SessionsPage";
+import {
+  onNotesReady,
+  stopLive,
+  useSessionStore,
+} from "@/pages/sessions/sessionStore";
+import { lastKind, startNow } from "@/pages/sessions/startSession";
+import { sessionTitle } from "@/pages/sessions/sessionFormat";
+import { notify } from "@/stores/noticeStore";
 import { DictionaryPage } from "@/pages/dictionary/DictionaryPage";
 import { ModelsPage } from "@/pages/models/ModelsPage";
 import { SettingsPage } from "@/pages/settings/SettingsPage";
 import { AppSidebar } from "./AppSidebar";
-import { routeKey, type Route } from "./routes";
+import {
+  KIND_PAGE,
+  MAIN_PAGES,
+  routeKey,
+  type MainPage,
+  type Route,
+} from "./routes";
 import { NavigationContext } from "./navigation";
 import "./shell.css";
 import "./board.css";
@@ -43,12 +57,55 @@ export const MainWindow: React.FC<{
   onRunModelMigration,
   routeRequest,
 }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { settings } = useSettings();
-  const [route, setRoute] = useState<Route>({ kind: "page", page: "home" });
+  const [route, setRouteRaw] = useState<Route>({ kind: "page", page: "home" });
+  const lastPageRef = useRef<MainPage>("home");
+  const setRoute = useCallback((next: Route) => {
+    if (next.kind === "page") lastPageRef.current = next.page;
+    setRouteRaw(next);
+  }, []);
+  const exitSettings = useCallback(() => {
+    setRouteRaw({ kind: "page", page: lastPageRef.current });
+  }, []);
   const [query, setQuery] = useState("");
   useAppWindowFrame();
   useAutoUpdater();
+
+  // Standard desktop navigation shortcuts: ⌘, for Settings, ⌘1–⌘7 for sections.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+      const el = e.target as HTMLElement | null;
+      if (
+        el &&
+        (el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.isContentEditable ||
+          el.closest("[data-capturing-shortcut]"))
+      ) {
+        return;
+      }
+      if (e.key === ",") {
+        e.preventDefault();
+        setRouteRaw((cur) =>
+          cur.kind === "settings"
+            ? { kind: "page", page: lastPageRef.current }
+            : { kind: "settings", group: "shortcuts" },
+        );
+        return;
+      }
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < MAIN_PAGES.length && /^[1-9]$/.test(e.key)) {
+        e.preventDefault();
+        const page = MAIN_PAGES[idx];
+        lastPageRef.current = page;
+        setRouteRaw({ kind: "page", page });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     if (routeRequest) setRoute(routeRequest);
@@ -62,6 +119,44 @@ export const MainWindow: React.FC<{
       off.then((fn) => fn());
     };
   }, []);
+
+  // From the menu bar or the shortcut: start this kind, or stop what runs.
+  useEffect(() => {
+    const off = listen<SessionKind | null>(
+      "record-session",
+      async ({ payload }) => {
+        const { live } = useSessionStore.getState();
+        const kind = live?.kind ?? payload ?? lastKind();
+        if (!live) await startNow(t, kind);
+        else if (!payload) await stopLive();
+        setRoute({ kind: "page", page: KIND_PAGE[kind] });
+      },
+    );
+    return () => {
+      off.then((fn) => fn());
+    };
+  }, [t]);
+
+  // Notes take a while: whoever went to do something else is told.
+  useEffect(
+    () =>
+      onNotesReady((session) =>
+        notify({
+          title: t("sessions.view.ready"),
+          detail: sessionTitle(t, session),
+          action: {
+            label: t("sessions.view.open"),
+            onClick: () =>
+              setRoute({
+                kind: "page",
+                page: KIND_PAGE[session.kind],
+                focus: session.id,
+              }),
+          },
+        }),
+      ),
+    [t],
+  );
 
   const page = (() => {
     if (route.kind === "settings") {
@@ -88,8 +183,12 @@ export const MainWindow: React.FC<{
             }
           />
         );
-      case "sessions":
-        return <SessionsPage focus={route.focus} />;
+      case "meetings":
+        return <SessionsPage key="meeting" kind="meeting" visit={route} />;
+      case "lectures":
+        return <SessionsPage key="lecture" kind="lecture" visit={route} />;
+      case "notes":
+        return <SessionsPage key="note" kind="note" visit={route} />;
       case "styles":
         return <StylesPage focus={route.focus} />;
       case "dictionary":
@@ -116,6 +215,7 @@ export const MainWindow: React.FC<{
         <AppSidebar
           route={route}
           onRoute={setRoute}
+          onExitSettings={exitSettings}
           query={query}
           onQuery={setQuery}
           showDebug={settings?.debug_mode ?? false}

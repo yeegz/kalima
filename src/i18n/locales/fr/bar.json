@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Maintenez {{keys}} pour dicter"
+      "label": "Maintenez {{keys}} ou cliquez pour parler",
+      "stop": "Cliquez pour arrêter"
     },
     "style": {
       "switch": "Changer de style"
@@ -27,6 +28,7 @@
     "kept": "Gardé pour {{place}}",
     "context": {
       "subject": "Ligne d'objet"
-    }
+    },
+    "slow": "Encore un petit moment"
   }
 }

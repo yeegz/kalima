@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Hold {{keys}} for at diktere"
+      "label": "Hold {{keys}}, eller klik for at tale",
+      "stop": "Klik for at stoppe"
     },
     "style": {
       "switch": "Skift stil"
@@ -27,6 +28,7 @@
     "kept": "Gemt til {{place}}",
     "context": {
       "subject": "Emnelinje"
-    }
+    },
+    "slow": "Tager lidt længere"
   }
 }

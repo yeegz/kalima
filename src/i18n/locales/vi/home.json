@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} giờ {{m}} phút",
       "aria_one": "Tuần này: {{words}} từ trong {{time}}. Xem thêm.",
       "aria_other": "Tuần này: {{words}} từ trong {{time}}. Xem thêm.",
-      "talkTime": "trong {{time}} nói"
+      "talkTime": "trong {{time}} nói",
+      "quiet": "Tuần này chưa có gì",
+      "quietSub": "Tuần của bạn hiện ở đây",
+      "lastWeekLine": "Tuần trước: {{value}}",
+      "more": "Hơn tuần trước {{n}} từ",
+      "more_one": "Hơn tuần trước {{n}} từ",
+      "more_other": "Hơn tuần trước {{n}} từ",
+      "quieter": "Ít hơn tuần trước"
     },
     "search": "Tìm những gì bạn đã nói",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Lọc",
       "app": "Ứng dụng",
       "language": "Ngôn ngữ",
       "any": "Bất kỳ",
-      "mixed": "Cả hai cùng lúc"
+      "mixed": "Cả hai cùng lúc",
+      "style": "Kiểu",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Xóa lọc"
     },
     "transcribeFile": "Chép lời một tệp",
     "transcribeFailed": "Không thể mở tệp đó.",
@@ -54,8 +65,6 @@
       "copy": "Sao chép",
       "copied": "Đã sao chép",
       "copyFailed": "Không thể sao chép.",
-      "pasteAgain": "Dán lại",
-      "pasteFailed": "Không thể dán. Hãy dùng Sao chép thay thế.",
       "more": "Thêm",
       "less": "Thu gọn",
       "youSaid": "Bạn đã nói",
@@ -64,20 +73,25 @@
       "useMine": "Dùng lời tôi nói",
       "useKalima": "Dùng bản Kalima viết",
       "fixWord": "Sửa một từ",
+      "keep": "Giữ lại",
+      "kept": "Đã giữ",
+      "keepFailed": "Không thể thay đổi.",
       "processing": "Thời gian xử lý",
       "style": "Kiểu",
       "justMyWords": "Chỉ dùng lời của tôi",
       "heardBy": "Nghe bởi {{model}}",
       "heardAndTidied": "Nghe bởi {{model}} · trau chuốt bởi {{tidier}}",
-      "leftMac": "Dữ liệu rời khỏi máy Mac của bạn:",
-      "leftNothingTidied": "Không có gì. Nhận dạng giọng nói và trau chuốt đều chạy trên máy Mac này.",
-      "leftNothing": "Không có gì. Nhận dạng giọng nói chạy trên máy Mac này.",
+      "leftMac": "Dữ liệu rời khỏi máy tính của bạn:",
+      "leftNothingTidied": "Không có gì. Nhận dạng giọng nói và trau chuốt đều chạy trên máy tính này.",
+      "leftNothing": "Không có gì. Nhận dạng giọng nói chạy trên máy tính này.",
       "leftCloud": "Chỉ văn bản (không phải âm thanh) được gửi tới {{provider}} để trau chuốt.",
       "delete": "Xóa",
       "deleteFailed": "Không thể xóa.",
       "unknownApp": "Một ứng dụng",
       "notWritten": "Chưa chuyển thành chữ · đã giữ bản ghi {{length}}",
       "notWrittenNoLength": "Chưa chuyển thành chữ · đã giữ bản ghi",
+      "noSpeech": "Không có lời nói trong bản ghi này",
+      "noSpeechReason": "Kalima không tìm thấy từ nào để viết. Mô hình khác có thể nghe được.",
       "failReason": "{{model}} đã dừng trước khi hoàn tất. Bản ghi của bạn vẫn được giữ.",
       "failReasonNoModel": "Mô hình đã dừng trước khi hoàn tất. Bản ghi của bạn vẫn được giữ.",
       "fileNotWritten": "Chưa chuyển thành chữ. Âm thanh của tệp vẫn được giữ.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Đã cải thiện",
       "aiEnhancedBy": "Cải thiện bởi {{provider}}",
       "aiOriginalKept": "Giữ nguyên bản gốc",
-      "aiOriginalUsed": "Dùng bản gốc"
+      "aiOriginalUsed": "Dùng bản gốc",
+      "tidiedAs": "Đã chỉnh kiểu {{style}}"
     },
     "first": {
       "title": "Nói những từ đầu tiên của bạn",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Đếm từ cho Trang chủ",
-      "countWordsDetail": "Chỉ tổng số, lưu trên máy Mac này.",
       "deleteName": "Xóa tất cả",
       "deleteDetail": "Lịch sử, bản ghi âm và số từ.",
       "deleteLink": "Xóa toàn bộ lịch sử",
@@ -133,12 +147,37 @@
     "retry": "Thử lại",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Học một sửa lỗi",
       "heard": "Kalima đã nghe",
       "written": "Viết thành",
       "save": "Thêm vào Từ điển",
       "saved": "Đã thêm sửa lỗi vào Từ điển",
+      "known": "Từ đó đã có trong Từ điển.",
       "failed": "Không thể thêm sửa lỗi đó vào Từ điển."
+    },
+    "latest": "Lần đọc gần nhất",
+    "attention": "{{n}} lần đọc chưa chuyển thành chữ",
+    "attention_one": "{{n}} lần đọc chưa chuyển thành chữ",
+    "attention_other": "{{n}} lần đọc chưa chuyển thành chữ",
+    "dayTotal": "{{n}} từ",
+    "dayTotal_one": "{{n}} từ",
+    "dayTotal_other": "{{n}} từ",
+    "select": {
+      "start": "Chọn",
+      "done": "Xong",
+      "count": "Đã chọn {{n}}",
+      "count_one": "Đã chọn {{n}}",
+      "count_other": "Đã chọn {{n}}",
+      "hint": "Chọn vài lần đọc",
+      "copy": "Sao chép tất cả",
+      "confirm": "Xóa {{n}} lần đọc chính tả và bản ghi âm?",
+      "confirm_one": "Xóa {{n}} lần đọc chính tả và bản ghi âm?",
+      "confirm_other": "Xóa {{n}} lần đọc chính tả và bản ghi âm?"
+    },
+    "strip": {
+      "mic": "Kalima không nghe thấy bạn.",
+      "micAction": "Cho phép micrô",
+      "access": "Kalima không dán được vào ứng dụng của bạn.",
+      "accessAction": "Cho phép Trợ năng"
     }
   }
 }

@@ -8,15 +8,16 @@ import {
 } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { notify } from "@/stores/noticeStore";
+import { Tabs } from "@/components/shell/Tabs";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { PageFrame } from "../PageFrame";
 import { MePanel } from "./MePanel";
 import { BoardSwitch, useFlip } from "../styles/controls";
+import { DeleteConfirm } from "./DeleteConfirm";
 import "../styles/styles.css";
 import "./dictionary.css";
 
 type Tab = "words" | "snips" | "me";
-const TABS: Tab[] = ["words", "snips", "me"];
 /** One row of either list: what's said or heard (a), what's written (b). */
 type Pair = { a: string; b: string };
 /** The row being edited: a new one, or the one at `index`. */
@@ -136,7 +137,6 @@ export const DictionaryPage: React.FC<{ focus?: string }> = ({ focus }) => {
     isMe
       ? setMeAdding((n) => n + 1)
       : setEditing({ index: "new", a: "", b: "" });
-  const tabIndex = TABS.indexOf(tab);
   const showTable = rows.length > 0 || editing !== null;
 
   return (
@@ -161,36 +161,29 @@ export const DictionaryPage: React.FC<{ focus?: string }> = ({ focus }) => {
         </div>
       }
     >
-      <div
-        role="tablist"
-        aria-label={t("shell.pages.dictionary")}
-        className="seg2 k-seg3"
-      >
-        <span
-          className="segthumb"
-          style={{
-            transform: `translateX(${tabIndex * 100 * (flip < 0 ? -1 : 1)}%)`,
-          }}
-        />
-        {TABS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            className="segbtn"
-            onClick={() => switchTab(id)}
-          >
-            {t(
-              id === "words"
-                ? "dictionary.words"
-                : id === "snips"
-                  ? "dictionary.snippets"
-                  : "dictionary.me.tab",
-            )}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        className="k-dict-tabs"
+        label={t("shell.pages.dictionary")}
+        value={tab}
+        onChange={switchTab}
+        items={[
+          {
+            id: "words",
+            label: t("dictionary.words"),
+            icon: <ActionGlyph name="book" />,
+          },
+          {
+            id: "snips",
+            label: t("dictionary.snippets"),
+            icon: <ActionGlyph name="grow" />,
+          },
+          {
+            id: "me",
+            label: t("dictionary.me.tab"),
+            icon: <ActionGlyph name="person" />,
+          },
+        ]}
+      />
 
       {isMe ? (
         <MePanel adding={meAdding} />
@@ -312,6 +305,7 @@ const EditorRow: React.FC<{
   const flip = useFlip();
   const first = useRef<HTMLInputElement>(null);
   const second = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
+  const [confirming, setConfirming] = useState(false);
 
   useLayoutEffect(() => {
     // Prefilled from Home: go straight to how it should be written.
@@ -334,6 +328,7 @@ const EditorRow: React.FC<{
       onCancel();
     } else if (
       e.key === "Enter" &&
+      !(e.target instanceof HTMLButtonElement) &&
       (!snippet || e.target === first.current || e.metaKey)
     ) {
       e.preventDefault();
@@ -395,33 +390,40 @@ const EditorRow: React.FC<{
         >
           <ActionGlyph name="check" />
         </button>
-        {onDelete ? (
+        <button
+          type="button"
+          className="iconbtn"
+          title={t("dictionary.cancel")}
+          aria-label={t("dictionary.cancel")}
+          onClick={onCancel}
+        >
+          <ActionGlyph name="close" />
+        </button>
+        {onDelete && (
           <button
             type="button"
             className="iconbtn k-delete"
             title={t("dictionary.delete")}
             aria-label={t("dictionary.delete")}
-            onClick={onDelete}
+            aria-expanded={confirming}
+            onClick={() => setConfirming(true)}
           >
             <ActionGlyph name="trash" />
           </button>
-        ) : (
-          <button
-            type="button"
-            className="iconbtn"
-            title={t("dictionary.cancel")}
-            aria-label={t("dictionary.cancel")}
-            onClick={onCancel}
-          >
-            <ActionGlyph name="close" />
-          </button>
         )}
       </span>
+      {onDelete && confirming && (
+        <DeleteConfirm
+          question={t(
+            snippet ? "dictionary.deleteSnippet" : "dictionary.deleteWord",
+          )}
+          onDelete={onDelete}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </div>
   );
 };
-
-const FILLER_EXAMPLES = ["uh", "umm", "hmm", "اممم"];
 
 /** "Remove filler words": the switch, the list, and "Edit list". */
 const FillerCard: React.FC = () => {
@@ -429,7 +431,19 @@ const FillerCard: React.FC = () => {
   const { settings, updateSetting } = useSettings();
   const on = settings?.filler_word_removal_enabled ?? true;
   const customList = settings?.custom_filler_words;
-  const list = customList ?? FILLER_EXAMPLES;
+  // The words in use until there is a list of their own.
+  const [builtIn, setBuiltIn] = useState<string[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    commands
+      .defaultFillerWords()
+      .then((words) => live && setBuiltIn(words))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const list = customList ?? builtIn ?? [];
   const sep = t("dictionary.listSeparator");
   const [draft, setDraft] = useState<string | null>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -460,11 +474,9 @@ const FillerCard: React.FC = () => {
         <span className="k-fill-name">{t("dictionary.fillers")}</span>
         {draft === null ? (
           <span className="k-fill-list" dir="auto">
-            {customList == null
-              ? t("dictionary.fillerExamples", { words: list.join(sep) })
-              : list.length
-                ? list.join(sep)
-                : t("dictionary.fillersEmpty")}
+            {list.length
+              ? list.join(sep)
+              : customList && t("dictionary.fillersEmpty")}
           </span>
         ) : (
           <input
@@ -485,6 +497,7 @@ const FillerCard: React.FC = () => {
       <button
         type="button"
         className="act"
+        disabled={!customList && !builtIn}
         onClick={() => (draft === null ? setDraft(list.join(sep)) : done())}
       >
         <ActionGlyph name={draft === null ? "edit" : "check"} />

@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "保持麥克風開啟",
       "kinds": {
         "meeting": "會議",
         "lecture": "課堂",
         "note": "筆記"
       },
       "kindLines": {
-        "meeting": "誰說了什麼、決定和待辦。",
-        "lecture": "重點、術語和需要複習的內容。",
-        "note": "把你的想法整理成要點。"
+        "meeting": "決定、任務和尚未解決的問題。",
+        "lecture": "重點、術語和複習卡片。",
+        "note": "想到什麼就說，回來時已條理分明。"
       },
       "systemAudio": "同時錄製通話聲音",
-      "button": "開始",
-      "failed": "工作階段未能開始"
+      "failed": "工作階段未能開始",
+      "go": {
+        "meeting": "開始會議",
+        "lecture": "開始課堂",
+        "note": "開始筆記"
+      },
+      "starting": "正在開啟麥克風",
+      "import": "使用現有錄音",
+      "importing": "正在讀取檔案",
+      "importFailed": "無法使用這段錄音",
+      "voices": "區分說話者",
+      "voicesGet": "區分說話者（下載 {{size}}）",
+      "voicesGetting": "正在下載說話者模型，{{percent}}%",
+      "goFile": "產生筆記",
+      "record": "錄音",
+      "keepSound": "保留聲音"
     },
     "live": {
       "recording": "正在聆聽",
@@ -24,28 +37,37 @@
       "pause": "暫停",
       "resume": "繼續",
       "stop": "停止並產生筆記",
-      "waiting": "說話時文字會出現在這裡，約每 15 秒更新一次。",
+      "waiting": "大約 15 秒後會出現第一批文字。",
       "you": "你",
       "others": "其他人",
-      "open": "開啟"
+      "open": "全文",
+      "notePlaceholder": "為這一刻記點什麼",
+      "mark": "標記這一刻",
+      "markWord": "標記",
+      "marked": "已標記",
+      "failed": "操作未成功",
+      "voices": "正在確認誰說了什麼",
+      "reading": "正在將錄音轉成文字"
     },
     "find": {
-      "placeholder": "搜尋或詢問你的工作階段",
+      "placeholder": "搜尋或提問",
+      "followUp": "再問點別的",
       "ask": "詢問",
-      "asking": "正在閱讀你的工作階段",
-      "noModel": "在風格中設定整理模型，即可獲得文字回答。相關內容在這裡：",
+      "asking": "正在閱讀",
+      "askingLong": "仍在閱讀。較長的工作階段需要一些時間。",
+      "clear": "清除",
+      "hide": "隱藏",
+      "show": "顯示回答",
+      "noModel": "這些內容最接近。在「風格」中選擇整理模型，即可獲得文字回答。",
+      "noAnswer": "這個問題沒有得到回答。",
       "nothing": "你的工作階段中沒有符合的內容。",
+      "nothingHere": "這裡沒有符合的內容。按 Return 改為提問。",
       "answeredBy": "由 {{name}} 回答",
-      "onDevice": "在這台電腦上",
-      "inTitle": "標題",
-      "inNotes": "筆記",
-      "inTranscript": "逐字稿",
-      "results_one": "{{count}} 個符合",
-      "results_other": "{{count}} 個符合"
+      "answeredHere": "由 {{name}} 在這台電腦上回答",
+      "inNotes": "筆記"
     },
     "list": {
-      "emptyTitle": "還沒有工作階段",
-      "emptyLine": "為下一次會議或課程開始一個。停止後筆記會自動產生。",
+      "emptyLine": "完成第一次工作階段後，筆記會出現在這裡。",
       "tasks_one": "{{count}} 項待辦",
       "tasks_other": "{{count}} 項待辦",
       "minutes": "{{count}} 分鐘",
@@ -53,26 +75,20 @@
       "writing": "正在撰寫筆記"
     },
     "view": {
-      "back": "工作階段",
-      "summary": "摘要",
       "keyPoints": "重點",
       "mainIdeas": "主要想法",
       "actions": "行動項目",
       "homework": "待辦",
+      "dates": "日期",
       "decisions": "決定",
       "questions": "待解決的問題",
       "review": "需複習",
       "terms": "術語",
-      "timeline": "時間軸",
-      "transcript": "逐字稿",
-      "askThis": "詢問這次工作階段",
-      "askPlaceholder": "關於發布，決定了什麼？",
       "notesBy": "筆記由 {{name}} 產生",
-      "notesSimple": "在這台電腦上產生的簡易筆記",
-      "copy": "複製為 Markdown",
+      "notesSimple": "摘自逐字稿。在「風格」中選擇整理模型，即可獲得撰寫好的筆記。",
+      "copy": "複製筆記",
       "copied": "已複製筆記和逐字稿",
       "rewrite": "重新產生筆記",
-      "rewriting": "正在撰寫",
       "delete": "刪除",
       "deleteConfirm": "刪除這次工作階段？筆記和逐字稿將永久消失。",
       "deleteYes": "刪除工作階段",
@@ -80,8 +96,75 @@
       "rename": "重新命名",
       "jump": "跳到逐字稿中的 {{time}}",
       "noWords": "這次工作階段沒有聽到任何內容。",
-      "noNotes": "還沒有筆記。",
-      "systemAudioWarning": "只錄製了你的麥克風。"
+      "tabs": {
+        "notes": "筆記",
+        "transcript": "逐字稿",
+        "revise": "複習"
+      },
+      "timeline": "章節",
+      "askThis": {
+        "meeting": "搜尋或詢問這次會議",
+        "lecture": "搜尋或詢問這堂課",
+        "note": "搜尋或詢問這則筆記"
+      },
+      "marks": "你的筆記",
+      "marked": "你標記了這裡",
+      "notesByHere": "筆記由 {{name}} 在這台電腦上產生",
+      "rewriteFailed": "筆記未能產生",
+      "deleteFailed": "工作階段未能刪除",
+      "tickFailed": "勾選未能儲存",
+      "gone": "這次工作階段已刪除。",
+      "ready": "筆記已完成",
+      "open": "開啟",
+      "copyFailed": "筆記未能複製",
+      "renameFailed": "新名稱未能儲存",
+      "deleteSound": "刪除聲音"
+    },
+    "revise": {
+      "show": "顯示答案",
+      "again": "再看一次",
+      "knew": "記住了",
+      "left_one": "還剩 {{count}} 張",
+      "left_other": "還剩 {{count}} 張",
+      "all_one": "你答對了",
+      "all_other": "{{count}} 張全都答對了",
+      "some": "第一次就答對 {{knew}}/{{total}}",
+      "missed": "複習其餘的",
+      "restart": "重新開始",
+      "every": "所有卡片"
+    },
+    "trouble": {
+      "no_model": "Kalima 需要先有語音模型。請在「模型」中下載一個。",
+      "no_microphone": "Kalima 聽不到麥克風。請檢查它是否已接好，並在系統的隱私權設定中獲得允許。",
+      "no_call_sound": "只會錄製你的麥克風。無法開啟通話聲音。",
+      "busy": "另一個工作階段仍在進行。",
+      "empty_file": "裡面沒有可聽的內容。",
+      "bad_file": "Kalima 無法讀取這類檔案。",
+      "disk": "這次工作階段有一部分未能儲存。磁碟可能已滿。",
+      "part_failed": "有一部分沒有轉寫。聲音已保留，重新產生筆記即可重試。",
+      "no_notes": "整理模型沒有回應。重新產生筆記即可再試一次。"
+    },
+    "voices": {
+      "title": "誰說了話",
+      "unnamed": "說話者 {{number}}",
+      "name": "為這個聲音命名"
+    },
+    "manage": {
+      "all": "全部",
+      "folder": "移至檔案夾",
+      "noFolder": "無檔案夾",
+      "newFolder": "新增檔案夾",
+      "deleteMany": "刪除所選項目？筆記和逐字稿將永久刪除。",
+      "look": "檢視",
+      "cards": "卡片",
+      "list": "列表"
+    },
+    "details": {
+      "date": "日期",
+      "length": "長度",
+      "folder": "檔案夾",
+      "language": "語言",
+      "sound": "聲音"
     }
   }
 }

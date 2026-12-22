@@ -13,24 +13,24 @@
   /* Palette source of truth. Each themed color is defined once as a
      light/dark pair; the active tokens below and the `data-theme` overrides
      in App.css reference these, so a hex value lives in exactly one place. */
-  --light-color-text: #141416;
-  --light-color-background: #f5f6f8;
-  --light-color-logo-primary: #007aff;
-  --light-color-logo-stroke: #141416;
-  --light-color-background-ui: #141416;
-  --light-color-on-ui: #ffffff;
+  --light-color-text: #151413;
+  --light-color-background: #f7f6f5;
+  --light-color-logo-primary: #c2410c;
+  --light-color-logo-stroke: #151413;
+  --light-color-background-ui: #ff6a1a;
+  --light-color-on-ui: #1c0b02;
 
-  --dark-color-text: #f3f3f5;
-  --dark-color-background: #0b0c10;
-  --dark-color-logo-primary: #0a84ff;
-  --dark-color-background-ui: #f3f3f5;
-  --dark-color-on-ui: #141416;
+  --dark-color-text: #f4f3f2;
+  --dark-color-background: #0d0c0b;
+  --dark-color-logo-primary: #ff7a2e;
+  --dark-color-background-ui: #ff6a1a;
+  --dark-color-on-ui: #1c0b02;
 
   /* Status colors. Each has a -wash tint below. */
   --light-color-warning: #d97706;
-  --light-color-error: #c8372b;
+  --light-color-error: #b81d45;
   --dark-color-warning: #fbbf24;
-  --dark-color-error: #ff6b5e;
+  --dark-color-error: #ff7088;
 
   /* Success: its own hue, apart from the accent. */
   --light-color-moss: #2f7d5b;
@@ -42,21 +42,17 @@
 
   /* Demo's drawn app window. */
   --light-color-demo-window: #ffffff;
-  --dark-color-demo-window: #15161b;
+  --dark-color-demo-window: #181716;
 
   /* Demo's laptop: lid, base gradient and wallpaper. */
-  --light-color-demo-lid: #1f1e21;
-  --dark-color-demo-lid: #0f0e10;
-  --light-color-demo-alu-hi: #ececee;
-  --dark-color-demo-alu-hi: #5a585d;
-  --light-color-demo-alu-lo: #cdccd1;
-  --dark-color-demo-alu-lo: #3b3a3e;
-  --light-demo-wallpaper:
-    radial-gradient(110% 80% at 90% 105%, #d6e6fb 0%, transparent 60%),
-    linear-gradient(180deg, #e9ebef, #dfe2e8);
-  --dark-demo-wallpaper:
-    radial-gradient(110% 80% at 90% 105%, #142338 0%, transparent 60%),
-    linear-gradient(180deg, #191a20, #111216);
+  --light-color-demo-lid: #201f1e;
+  --dark-color-demo-lid: #0f0f0e;
+  --light-color-demo-alu-hi: #edeceb;
+  --dark-color-demo-alu-hi: #5a5958;
+  --light-color-demo-alu-lo: #d3cbca;
+  --dark-color-demo-alu-lo: #3c3b3a;
+  --light-demo-wallpaper: linear-gradient(180deg, #ecebea, #e3e2e1);
+  --dark-demo-wallpaper: linear-gradient(180deg, #1c1b1a, #131211);
 
   /* The wordmark: ink, no fill colour. */
   --light-color-wordmark: var(--light-color-text);
@@ -71,7 +67,7 @@
   /* The Kalima bar's ring (boards: --pillRing) and its resting handle. */
   --light-bar-ring: rgba(0, 0, 0, 0);
   --dark-bar-ring: rgba(255, 255, 255, 0.1);
-  --light-bar-rest: rgba(20, 20, 22, 0.35);
+  --light-bar-rest: rgba(21, 20, 19, 0.35);
   --dark-bar-rest: rgba(255, 255, 255, 0.28);
 
   /* Status tints for the box behind a status color. */
@@ -242,12 +238,12 @@
    `transparent` is the color at that alpha. */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
   :root {
-    --light-color-moss-wash: #dde7e5;
-    --dark-color-moss-wash: #1c2625;
-    --light-color-warning-wash: #f2e7db;
-    --dark-color-warning-wash: #2d2513;
-    --light-color-error-wash: #f0dfdf;
-    --dark-color-error-wash: #2d191b;
+    --light-color-moss-wash: #dfe7e3;
+    --dark-color-moss-wash: #1e2620;
+    --light-color-warning-wash: #f3e7d8;
+    --dark-color-warning-wash: #2e250f;
+    --light-color-error-wash: #efdce0;
+    --dark-color-error-wash: #2f1a1d;
 
     --color-line-strong: rgba(128, 128, 128, 0.8);
     --color-line: rgba(128, 128, 128, 0.2);
@@ -255,12 +251,12 @@
 
     /* These follow --color-text / --color-plum, so they need a light/dark
        pair and the same theme switching as the tokens above. */
-    --light-color-ink-2: rgba(20, 20, 22, 0.6);
-    --dark-color-ink-2: rgba(243, 243, 245, 0.6);
-    --light-color-plum-pick: rgba(20, 20, 22, 0.6);
-    --dark-color-plum-pick: rgba(243, 243, 245, 0.6);
-    --light-color-plum-faint: rgba(20, 20, 22, 0.22);
-    --dark-color-plum-faint: rgba(243, 243, 245, 0.22);
+    --light-color-ink-2: rgba(21, 20, 19, 0.6);
+    --dark-color-ink-2: rgba(244, 243, 242, 0.6);
+    --light-color-plum-pick: rgba(21, 20, 19, 0.6);
+    --dark-color-plum-pick: rgba(244, 243, 242, 0.6);
+    --light-color-plum-faint: rgba(21, 20, 19, 0.22);
+    --dark-color-plum-faint: rgba(244, 243, 242, 0.22);
 
     --color-ink-2: var(--light-color-ink-2);
     --color-plum-pick: var(--light-color-plum-pick);
@@ -293,29 +289,29 @@
    used by the onboarding screens' CSS. */
 :root {
   --surface: #ffffff;
-  --sunk: #eceef2;
-  --select: rgba(20, 20, 22, 0.06);
+  --sunk: #efeeed;
+  --select: rgba(21, 20, 19, 0.06);
   --ring: rgba(0, 0, 0, 0.1);
   --glass: rgba(255, 255, 255, 0.74);
   --raised:
-    0 1px 2px rgba(16, 18, 26, 0.05), 0 12px 32px rgba(16, 18, 26, 0.07);
+    0 1px 2px rgba(20, 19, 18, 0.05), 0 12px 32px rgba(20, 19, 18, 0.07);
   --btn-edge:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5c5c63,
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5e5d5c,
     0 2px 6px rgba(0, 0, 0, 0.12);
-  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
+  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(20, 19, 18, 0.18);
   /* The board's grey steps and divider, over the mixed ones above. */
-  --color-ink-2: #5c5c63;
-  --color-ink-3: #6b6b73;
-  --color-line: #e7e8ec;
-  --swOff: #d5d7dd;
+  --color-ink-2: #5e5d5c;
+  --color-ink-3: #6d6c6b;
+  --color-line: #e9e8e7;
+  --swOff: #d8d7d6;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --surface: #15161b;
-    --sunk: #1d1e24;
+    --surface: #181716;
+    --sunk: #201f1e;
     --select: rgba(255, 255, 255, 0.08);
     --ring: rgba(255, 255, 255, 0.1);
-    --glass: rgba(30, 31, 37, 0.74);
+    --glass: rgba(33, 32, 31, 0.74);
     --raised:
       inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4),
       0 14px 34px rgba(0, 0, 0, 0.45);
@@ -324,36 +320,36 @@
       0 6px 16px rgba(0, 0, 0, 0.35);
     --float:
       0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
-    --color-ink-2: #a3a3ac;
-    --color-ink-3: #8c8c96;
-    --color-line: #1f2025;
-    --swOff: #3a3b42;
+    --color-ink-2: #a5a4a3;
+    --color-ink-3: #8e8d8c;
+    --color-line: #21201f;
+    --swOff: #3c3b3a;
   }
 }
 :root[data-theme="light"] {
   --surface: #ffffff;
-  --sunk: #eceef2;
-  --select: rgba(20, 20, 22, 0.06);
+  --sunk: #efeeed;
+  --select: rgba(21, 20, 19, 0.06);
   --ring: rgba(0, 0, 0, 0.1);
   --glass: rgba(255, 255, 255, 0.74);
   --raised:
-    0 1px 2px rgba(16, 18, 26, 0.05), 0 12px 32px rgba(16, 18, 26, 0.07);
+    0 1px 2px rgba(20, 19, 18, 0.05), 0 12px 32px rgba(20, 19, 18, 0.07);
   --btn-edge:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5c5c63,
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5e5d5c,
     0 2px 6px rgba(0, 0, 0, 0.12);
-  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
+  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(20, 19, 18, 0.18);
   /* The board's grey steps and divider, over the mixed ones above. */
-  --color-ink-2: #5c5c63;
-  --color-ink-3: #6b6b73;
-  --color-line: #e7e8ec;
-  --swOff: #d5d7dd;
+  --color-ink-2: #5e5d5c;
+  --color-ink-3: #6d6c6b;
+  --color-line: #e9e8e7;
+  --swOff: #d8d7d6;
 }
 :root[data-theme="dark"] {
-  --surface: #15161b;
-  --sunk: #1d1e24;
+  --surface: #181716;
+  --sunk: #201f1e;
   --select: rgba(255, 255, 255, 0.08);
   --ring: rgba(255, 255, 255, 0.1);
-  --glass: rgba(30, 31, 37, 0.74);
+  --glass: rgba(33, 32, 31, 0.74);
   --raised:
     inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4),
     0 14px 34px rgba(0, 0, 0, 0.45);
@@ -362,8 +358,8 @@
     0 6px 16px rgba(0, 0, 0, 0.35);
   --float:
     0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
-  --color-ink-2: #a3a3ac;
-  --color-ink-3: #8c8c96;
-  --color-line: #1f2025;
-  --swOff: #3a3b42;
+  --color-ink-2: #a5a4a3;
+  --color-ink-3: #8e8d8c;
+  --color-line: #21201f;
+  --swOff: #3c3b3a;
 }

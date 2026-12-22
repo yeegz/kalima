@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Mikrofon offen lassen",
       "kinds": {
         "meeting": "Meeting",
         "lecture": "Vorlesung",
         "note": "Notiz"
       },
       "kindLines": {
-        "meeting": "Wer was gesagt hat, Beschlüsse und Aufgaben.",
-        "lecture": "Kernideen, Begriffe und was du wiederholen solltest.",
-        "note": "Deine Gedanken, in Punkten aufgeräumt."
+        "meeting": "Beschlüsse, Aufgaben und was noch offen ist.",
+        "lecture": "Kernideen, Begriffe und Karten zum Lernen.",
+        "note": "Denk laut. Du bekommst es geordnet zurück."
       },
       "systemAudio": "Auch den Ton des Anrufs aufnehmen",
-      "button": "Start",
-      "failed": "Die Sitzung hat nicht begonnen"
+      "failed": "Die Sitzung hat nicht begonnen",
+      "go": {
+        "meeting": "Meeting starten",
+        "lecture": "Vorlesung starten",
+        "note": "Notiz starten"
+      },
+      "starting": "Mikrofon wird geöffnet",
+      "import": "Aufnahme verwenden",
+      "importing": "Datei wird gelesen",
+      "importFailed": "Diese Aufnahme lässt sich nicht verwenden",
+      "voices": "Stimmen unterscheiden",
+      "voicesGet": "Stimmen unterscheiden ({{size}} Download)",
+      "voicesGetting": "Stimmenmodell wird geladen, {{percent}} %",
+      "goFile": "Notizen schreiben",
+      "record": "Aufnehmen",
+      "keepSound": "Ton behalten"
     },
     "live": {
       "recording": "Hört zu",
@@ -24,28 +37,37 @@
       "pause": "Pause",
       "resume": "Fortsetzen",
       "stop": "Stoppen und Notizen schreiben",
-      "waiting": "Wörter erscheinen hier, während gesprochen wird, etwa alle 15 Sekunden.",
+      "waiting": "Die ersten Worte erscheinen nach etwa 15 Sekunden.",
       "you": "Du",
       "others": "Andere",
-      "open": "Öffnen"
+      "open": "Ganzer Text",
+      "notePlaceholder": "Notiz zu diesem Moment",
+      "mark": "Moment markieren",
+      "markWord": "Merken",
+      "marked": "Gemerkt",
+      "failed": "Das hat nicht geklappt",
+      "voices": "Klärt, wer was gesagt hat",
+      "reading": "Schreibt die Aufnahme aus"
     },
     "find": {
-      "placeholder": "Sitzungen durchsuchen oder befragen",
+      "placeholder": "Suchen oder fragen",
+      "followUp": "Etwas anderes fragen",
       "ask": "Fragen",
-      "asking": "Liest deine Sitzungen",
-      "noModel": "Richte unter Stile ein Aufräum-Modell ein, um geschriebene Antworten zu bekommen. Hier taucht es auf:",
+      "asking": "Liest",
+      "askingLong": "Liest noch. Lange Sitzungen dauern etwas.",
+      "clear": "Leeren",
+      "hide": "Ausblenden",
+      "show": "Antwort anzeigen",
+      "noModel": "Diese Zeilen passen am besten. Wähle unter Stile ein Aufräum-Modell für geschriebene Antworten.",
+      "noAnswer": "Darauf gab es keine Antwort.",
       "nothing": "In deinen Sitzungen passt nichts dazu.",
+      "nothingHere": "Hier passt nichts dazu. Drücke die Eingabetaste, um stattdessen zu fragen.",
       "answeredBy": "Beantwortet von {{name}}",
-      "onDevice": "auf diesem Computer",
-      "inTitle": "Titel",
-      "inNotes": "Notizen",
-      "inTranscript": "Transkript",
-      "results_one": "{{count}} Treffer",
-      "results_other": "{{count}} Treffer"
+      "answeredHere": "Beantwortet von {{name}} auf diesem Computer",
+      "inNotes": "Notizen"
     },
     "list": {
-      "emptyTitle": "Noch keine Sitzungen",
-      "emptyLine": "Starte eine für dein nächstes Meeting oder deinen Kurs. Die Notizen schreiben sich beim Stoppen selbst.",
+      "emptyLine": "Nach der ersten Sitzung findest du hier deine Notizen.",
       "tasks_one": "{{count}} Aufgabe",
       "tasks_other": "{{count}} Aufgaben",
       "minutes": "{{count}} Min.",
@@ -53,26 +75,20 @@
       "writing": "Schreibt Notizen"
     },
     "view": {
-      "back": "Sitzungen",
-      "summary": "Zusammenfassung",
       "keyPoints": "Kernpunkte",
       "mainIdeas": "Kernideen",
       "actions": "Aufgaben",
       "homework": "To-dos",
+      "dates": "Termine",
       "decisions": "Beschlüsse",
       "questions": "Offene Fragen",
       "review": "Zum Wiederholen",
       "terms": "Begriffe",
-      "timeline": "Zeitverlauf",
-      "transcript": "Transkript",
-      "askThis": "Zu dieser Sitzung fragen",
-      "askPlaceholder": "Was wurde zum Launch beschlossen?",
       "notesBy": "Notizen von {{name}}",
-      "notesSimple": "Einfache Notizen, auf diesem Computer erstellt",
-      "copy": "Als Markdown kopieren",
+      "notesSimple": "Aus dem Transkript ausgewählt. Wähle unter Stile ein Aufräum-Modell für geschriebene Notizen.",
+      "copy": "Notizen kopieren",
       "copied": "Notizen und Transkript kopiert",
       "rewrite": "Notizen neu schreiben",
-      "rewriting": "Schreibt",
       "delete": "Löschen",
       "deleteConfirm": "Diese Sitzung löschen? Notizen und Transkript sind dann endgültig weg.",
       "deleteYes": "Sitzung löschen",
@@ -80,8 +96,75 @@
       "rename": "Umbenennen",
       "jump": "Zu {{time}} im Transkript",
       "noWords": "In dieser Sitzung wurde nichts gehört.",
-      "noNotes": "Noch keine Notizen.",
-      "systemAudioWarning": "Nur dein Mikrofon wurde aufgenommen."
+      "tabs": {
+        "notes": "Notizen",
+        "transcript": "Transkript",
+        "revise": "Lernen"
+      },
+      "timeline": "Kapitel",
+      "askThis": {
+        "meeting": "Dieses Meeting durchsuchen oder befragen",
+        "lecture": "Diese Vorlesung durchsuchen oder befragen",
+        "note": "Diese Notiz durchsuchen oder befragen"
+      },
+      "marks": "Deine Notizen",
+      "marked": "Von dir markiert",
+      "notesByHere": "Notizen von {{name}} auf diesem Computer",
+      "rewriteFailed": "Die Notizen wurden nicht geschrieben",
+      "deleteFailed": "Die Sitzung wurde nicht gelöscht",
+      "tickFailed": "Das Häkchen wurde nicht gespeichert",
+      "gone": "Diese Sitzung wurde gelöscht.",
+      "ready": "Deine Notizen sind fertig",
+      "open": "Öffnen",
+      "copyFailed": "Die Notizen wurden nicht kopiert",
+      "renameFailed": "Der neue Name wurde nicht gespeichert",
+      "deleteSound": "Ton löschen"
+    },
+    "revise": {
+      "show": "Antwort anzeigen",
+      "again": "Nochmal",
+      "knew": "Gewusst",
+      "left_one": "Noch {{count}}",
+      "left_other": "Noch {{count}}",
+      "all_one": "Du hast es gewusst",
+      "all_other": "Du hast alle {{count}} gewusst",
+      "some": "{{knew}} von {{total}} auf Anhieb gewusst",
+      "missed": "Den Rest durchgehen",
+      "restart": "Von vorn beginnen",
+      "every": "Alle Karten"
+    },
+    "trouble": {
+      "no_model": "Kalima braucht zuerst ein Sprachmodell. Hol dir eins unter Modelle.",
+      "no_microphone": "Kalima hört kein Mikrofon. Prüfe, ob es angeschlossen und in den Datenschutzeinstellungen deines Systems erlaubt ist.",
+      "no_call_sound": "Nur dein Mikrofon wird aufgenommen. Der Ton des Anrufs war nicht verfügbar.",
+      "busy": "Eine andere Sitzung läuft noch.",
+      "empty_file": "Darin ist nichts zu hören.",
+      "bad_file": "Kalima kann diese Art von Datei nicht lesen.",
+      "disk": "Ein Teil dieser Sitzung konnte nicht gespeichert werden. Vielleicht ist dein Speicher voll.",
+      "part_failed": "Ein Teil wurde nicht transkribiert. Der Ton ist gesichert. Schreib die Notizen neu, um es noch einmal zu versuchen.",
+      "no_notes": "Dein Aufräum-Modell hat nicht geantwortet. Schreib die Notizen neu, um es noch einmal zu versuchen."
+    },
+    "voices": {
+      "title": "Wer gesprochen hat",
+      "unnamed": "Stimme {{number}}",
+      "name": "Dieser Stimme einen Namen geben"
+    },
+    "manage": {
+      "all": "Alle",
+      "folder": "In Ordner verschieben",
+      "noFolder": "Kein Ordner",
+      "newFolder": "Neuer Ordner",
+      "deleteMany": "Auswahl löschen? Notizen und Transkripte sind dann endgültig weg.",
+      "look": "Ansicht",
+      "cards": "Karten",
+      "list": "Liste"
+    },
+    "details": {
+      "date": "Datum",
+      "length": "Dauer",
+      "folder": "Ordner",
+      "language": "Sprache",
+      "sound": "Ton"
     }
   }
 }

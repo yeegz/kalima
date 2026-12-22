@@ -47,3 +47,13 @@ public func freeAppleLLMResponse(_ response: UnsafeMutablePointer<AppleLLMRespon
     
     response.deallocate()
 }
+
+@_cdecl("write_session_notes_apple")
+public func writeSessionNotes(
+    _ systemPrompt: UnsafePointer<CChar>,
+    _ transcript: UnsafePointer<CChar>,
+    kind: Int32,
+    timeoutSeconds: Int32
+) -> UnsafeMutablePointer<AppleLLMResponse> {
+    return processTextWithSystemPrompt(systemPrompt, transcript, maxTokens: 0, guided: 0)
+}

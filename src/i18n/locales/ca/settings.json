@@ -3,6 +3,7 @@
     "cancel": "Cancel·la",
     "change": "Canvia",
     "addShortcut": "Afegeix una drecera",
+    "removeShortcut": "Elimina",
     "pressKeys": "Prem les tecles noves",
     "noResults": "Cap coincidència. Prova amb menys paraules.",
     "open": "Obre",
@@ -35,7 +36,8 @@
         "detail": "Recorre els teus idiomes de dictat."
       },
       "tr": {
-        "name": "Tradueix a l'anglès"
+        "name": "Tradueix a l'anglès",
+        "needsModel": "Cal un model que pugui traduir. Tria'n un a Models."
       },
       "esc": {
         "name": "Cancel·la",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Mostra la barra",
-        "detail": "La petita pastilla que t'escolta."
+        "detail": "La petita barra que t'escolta."
       },
       "pos": {
         "name": "On es posa"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Mostra l'app i l'estil",
-        "detail": "Dues etiquetes petites al costat de la barra."
+        "detail": "Damunt de la barra mentre parles."
       },
       "handle": {
         "name": "Mantén la barra a la pantalla",
-        "detail": "Desactivat: s'amaga 2 segons després d'acabar de parlar."
+        "detail": "Desactivat: marxa així que el text està escrit."
       },
       "sounds": {
         "name": "Sons d'inici i final",
@@ -122,7 +124,7 @@
         "detail": "Si canvies d'app mentre Kalima treballa, el text va igualment a la primera."
       },
       "leaves": {
-        "name": "Què surt d'aquest Mac",
+        "name": "Què surt d'aquest ordinador",
         "detail": "La veu i el polit s'executen aquí. Només canvia si tries un proveïdor al núvol a Estils."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Compta paraules per a Inici",
-        "detail": "Només totals, desats en aquest Mac."
+        "detail": "Només totals, desats en aquest ordinador."
       },
       "deleteAll": {
         "name": "Esborra-ho tot",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Allibera la memòria del model",
-        "detail": "El Mac recupera memòria; el pròxim dictat triga un segon més."
+        "detail": "L'ordinador recupera memòria; el pròxim dictat triga un segon més."
       },
       "data": {
         "name": "Carpeta de dades"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Ajuda",
-        "detail": "Obre un formulari amb les teves versions de macOS i Kalima ja emplenades."
+        "detail": "Obre un formulari amb les versions del sistema i de Kalima ja emplenades."
       },
       "siteIcons": {
         "name": "Icones de llocs web",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Edició per veu de la selecció",
         "detail": "Selecciona text, prem aquesta drecera i digues com vols canviar-lo."
+      },
+      "record": {
+        "name": "Inicia o atura una gravació",
+        "detail": "Una reunió, classe o nota, segons l'última que vas fer."
       }
     },
     "mic": {
-      "system": "Igual que el Mac"
+      "system": "Igual que el sistema",
+      "sameAsAbove": "Igual que el de dalt"
     },
     "bar": {
       "bottom": "A baix",
@@ -236,7 +243,7 @@
       "click": "Clic",
       "pop": "Pop",
       "custom": "El teu",
-      "sameAsMac": "Igual que el Mac"
+      "sameAsMac": "Igual que el sistema"
     },
     "paste": {
       "paste": "Enganxa",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Res",
       "textTo": "Text a {{provider}}",
+      "sendsAll": "Rep les paraules que dictes, el text que edites amb la veu i les transcripcions de les sessions. L'àudio es queda aquí.",
+      "sendsAsked": "Només rep el text que edites amb la veu, les transcripcions de les sessions i els dictats per als quals tries un estil. L'àudio es queda aquí.",
       "last_one": "Últims {{formatted}}",
       "last_other": "Últims {{formatted}}",
       "retention": {
@@ -290,9 +299,12 @@
       "version": "Kalima {{version}}",
       "checkNow": "Comprova ara",
       "available": "Kalima {{version}} està a punt per instal·lar-se.",
+      "install": "Instal·la l'actualització",
+      "lastChecked": "Última comprovació: {{when}}",
+      "notChecked": "Encara no s'ha comprovat",
       "checkFailed": "No s'han pogut cercar actualitzacions. Torna-ho a provar més tard.",
       "mit": "MIT",
-      "handy": "Handy by CJ Pais",
+      "handy": "Handy de CJ Pais",
       "viewSource": "Mostra el codi font",
       "report": "Informa d'un problema"
     }

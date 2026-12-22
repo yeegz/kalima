@@ -18,15 +18,11 @@
       "more_one": "{{count}} de plus",
       "more_other": "{{count}} de plus"
     },
-    "learn": {
-      "title": "Apprendre de mes corrections",
-      "detail": "Les mots que vous corrigez vont dans le Dictionnaire et sont bien entendus la fois suivante."
-    },
     "detection": {
       "title": "Détection de la langue",
       "automatic": "Automatique",
       "manual": "Manuel",
-      "automaticDetail": "Détecter une langue par enregistrement et utiliser son modèle attribué.",
+      "automaticDetail": "Reconnaît laquelle de vos langues vous parlez, même si vous en changez en cours de route.",
       "manualDetail": "Choisissez la langue avant d’enregistrer.",
       "detectorTitle": "Détecteur de langue",
       "detectorDetail": "Téléchargez-le pour choisir le modèle adapté à la langue que vous parlez."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · à télécharger",
       "downloading": "{{model}} · téléchargement {{pct}} %",
       "paused": "{{model}} · en pause {{pct}} %",
-      "omnilingual": "Omnilingual · pas encore noté sur Mac",
+      "omnilingual": "Omnilingual · pas encore noté",
       "noModel": "Pas encore de modèle",
       "closest": "Pas encore de modèle · le plus proche : {{name}}"
     },

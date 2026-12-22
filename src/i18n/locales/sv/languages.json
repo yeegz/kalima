@@ -18,15 +18,11 @@
       "more_one": "{{count}} till",
       "more_other": "{{count}} till"
     },
-    "learn": {
-      "title": "Lär av mina rättelser",
-      "detail": "Ord du rättar hamnar i Ordlistan och uppfattas rätt nästa gång."
-    },
     "detection": {
       "title": "Språkigenkänning",
       "automatic": "Automatiskt",
       "manual": "Manuellt",
-      "automaticDetail": "Känn igen ett språk per inspelning och använd dess tilldelade modell.",
+      "automaticDetail": "Hör vilket av dina språk du talar, även när du byter mitt i.",
       "manualDetail": "Välj språket innan du spelar in.",
       "detectorTitle": "Språkdetektor",
       "detectorDetail": "Hämta den för att välja modell för språket du talar."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · behöver hämtas",
       "downloading": "{{model}} · hämtar {{pct}} %",
       "paused": "{{model}} · pausad {{pct}} %",
-      "omnilingual": "Omnilingual · inte betygsatt på Mac än",
+      "omnilingual": "Omnilingual · inte betygsatt än",
       "noModel": "Ingen modell än",
       "closest": "Ingen modell än · närmast: {{name}}"
     },

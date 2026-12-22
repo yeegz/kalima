@@ -18,15 +18,11 @@
       "more_one": "{{count}} més",
       "more_other": "{{count}} més"
     },
-    "learn": {
-      "title": "Aprèn de les meves correccions",
-      "detail": "Les paraules que corregeixes van al Diccionari i s’entenen bé la propera vegada."
-    },
     "detection": {
       "title": "Detecció de l’idioma",
       "automatic": "Automàtica",
       "manual": "Manual",
-      "automaticDetail": "Detecta un idioma per gravació i fa servir el model assignat.",
+      "automaticDetail": "Reconeix quina de les teves llengües parles, encara que canviïs a mig parlar.",
       "manualDetail": "Tria l’idioma abans de gravar.",
       "detectorTitle": "Detector d'idioma",
       "detectorDetail": "Baixa'l per triar el model de l'idioma que parles."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · cal baixar-lo",
       "downloading": "{{model}} · baixant {{pct}} %",
       "paused": "{{model}} · en pausa {{pct}} %",
-      "omnilingual": "Omnilingual · encara sense nota al Mac",
+      "omnilingual": "Omnilingual · encara sense nota",
       "noModel": "Encara no hi ha model",
       "closest": "Encara no hi ha model · el més proper: {{name}}"
     },

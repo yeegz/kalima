@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Kısayollar Secure Input tarafından engelleniyor",
     "language": "Dil",
     "autoLanguage": "Otomatik",
-    "otherLanguages": "Diğer Diller"
+    "otherLanguages": "Diğer Diller",
+    "recordSession": "Kaydet",
+    "meeting": "Toplantı",
+    "lecture": "Ders",
+    "voiceNote": "Not",
+    "stopSession": "Durdur ve notları yaz"
   },
   "sidebar": {
     "general": "Genel",
@@ -270,6 +275,8 @@
       "yesDetail": "Noktalama eklenir, dolgu sözcükleri çıkar, bulunduğunuz uygulamaya göre yazılır",
       "no": "Yalnızca sözlerim",
       "noDetail": "Tam söylediğiniz gibi",
+      "needsApple": "Apple Intelligence gerekir, ancak bu Mac'te kullanılamıyor. Daha sonra Stiller'de başka bir hizmet seçebilirsiniz.",
+      "needsService": "Bir yazma hizmeti gerekir. Daha sonra Stiller'de seçebilirsiniz.",
       "apple": "Bunu Apple Intelligence, burada Mac’inizde yapar."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Kalima'yi kullanmaya başla",
       "keepBar": "Çubuğu ekranda tut",
       "keepBarOn": "Tıklayabileceğiniz küçük bir çizgi olarak kalır.",
-      "keepBarOff": "Kapalı: konuştuktan 2 sn sonra gizlenir."
+      "keepBarOff": "Kapalı: sözleriniz yerleşir yerleşmez kaybolur."
     },
     "sheets": {
       "done": "Bitti",
@@ -870,7 +877,7 @@
       "showMore": "Daha fazla göster",
       "showLess": "Daha az göster",
       "dropTitle": "Yazıya dökmek için bırakın",
-      "dropDescription": "Geçmiş'te görünecek."
+      "dropDescription": "Ana sayfa'da görünecek."
     },
     "debug": {
       "title": "Hata Ayıklama",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima etkin uygulamaya yapıştıramadı. Metin panoda, yapıştırmaya hazır.",
     "pasteBlockedElevatedTitle": "Yönetici uygulamalarına yapıştırılamaz. Kopyalandı.",
     "pasteBlockedElevated": "Etkin uygulama yönetici olarak çalışıyor, bu yüzden Kalima ona yapıştıramıyor. Metin panoda, yapıştırmaya hazır.",
-    "postProcessFailedTitle": "Son işlem olmadan yapıştırıldı",
-    "postProcessFailed": "Son işlem tamamlanmadı, bu yüzden metin olduğu gibi yapıştırıldı.",
-    "filePostProcessFailedTitle": "Son işlem olmadan yazıya döküldü",
-    "filePostProcessFailed": "Son işlem tamamlanmadı, bu yüzden metin olduğu gibi kaydedildi.",
+    "postProcessFailedTitle": "Toparlanmadan yapıştırıldı",
+    "postProcessFailed": "Toparlama tamamlanmadı, bu yüzden sözleriniz söylediğiniz gibi yapıştırıldı.",
+    "filePostProcessFailedTitle": "Toparlanmadan yazıya döküldü",
+    "filePostProcessFailed": "Toparlama tamamlanmadı, bu yüzden metin olduğu gibi kaydedildi.",
+    "lastCopiedTitle": "Kopyalandı. İstediğin yere yapıştır.",
+    "oneLanguageTitle": "Geçiş için bir dil daha ekle.",
+    "nothingSelectedTitle": "Önce metin seçin",
+    "editFailedTitle": "Düzenlenemedi. Metniniz değişmedi.",
     "fileTranscriptionFailedTitle": "Dosya transkripsiyonu başarısız oldu",
     "transcriptionFailedTitle": "Transkripsiyon başarısız oldu",
     "settingNotSaved": "Bu ayar değiştirilemedi",

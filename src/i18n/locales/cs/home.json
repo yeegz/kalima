@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} h {{m}} min",
       "aria_one": "Tento týden: {{words}} slovo za {{time}}. Zobrazit více.",
       "aria_other": "Tento týden: {{words}} slov za {{time}}. Zobrazit více.",
-      "talkTime": "během {{time}} mluvení"
+      "talkTime": "během {{time}} mluvení",
+      "quiet": "Tento týden zatím nic",
+      "quietSub": "Tady uvidíte svůj týden",
+      "lastWeekLine": "Minulý týden: {{value}}",
+      "more": "Slova navíc oproti minulému týdnu: {{n}}",
+      "more_one": "O {{n}} slovo více než minulý týden",
+      "more_other": "Slova navíc oproti minulému týdnu: {{n}}",
+      "quieter": "Klidnější než minulý týden"
     },
     "search": "Hledat v tom, co jste řekli",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Filtr",
       "app": "Aplikace",
       "language": "Jazyk",
       "any": "Jakýkoli",
-      "mixed": "Oba najednou"
+      "mixed": "Oba najednou",
+      "style": "Styl",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Vymazat"
     },
     "transcribeFile": "Přepsat soubor",
     "transcribeFailed": "Tento soubor se nepodařilo otevřít.",
@@ -54,8 +65,6 @@
       "copy": "Kopírovat",
       "copied": "Zkopírováno",
       "copyFailed": "Nepodařilo se zkopírovat.",
-      "pasteAgain": "Vložit znovu",
-      "pasteFailed": "Nepodařilo se vložit. Použijte Kopírovat.",
       "more": "Více",
       "less": "Méně",
       "youSaid": "Řekli jste",
@@ -64,20 +73,25 @@
       "useMine": "Použít to, co jsem řekl",
       "useKalima": "Použít to, co napsal Kalima",
       "fixWord": "Opravit slovo",
+      "keep": "Ponechat",
+      "kept": "Ponecháno",
+      "keepFailed": "Nepodařilo se to změnit.",
       "processing": "Doba zpracování",
       "style": "Styl",
       "justMyWords": "Jen moje slova",
       "heardBy": "Slyšel {{model}}",
       "heardAndTidied": "Slyšel {{model}} · upravil {{tidier}}",
-      "leftMac": "Co opustilo váš Mac:",
-      "leftNothingTidied": "Nic. Přepis řeči i úpravy proběhly na tomto Macu.",
-      "leftNothing": "Nic. Přepis řeči proběhl na tomto Macu.",
+      "leftMac": "Co opustilo váš počítač:",
+      "leftNothingTidied": "Nic. Přepis řeči i úpravy proběhly na tomto počítači.",
+      "leftNothing": "Nic. Přepis řeči proběhl na tomto počítači.",
       "leftCloud": "Text (nikoli zvuk) byl odeslán službě {{provider}} k úpravě.",
       "delete": "Smazat",
       "deleteFailed": "Nepodařilo se smazat.",
       "unknownApp": "Aplikace",
       "notWritten": "Zatím nenapsáno · nahrávka ({{length}}) uchována",
       "notWrittenNoLength": "Zatím nenapsáno · nahrávka uchována",
+      "noSpeech": "V této nahrávce není řeč",
+      "noSpeechReason": "Kalima nenašla žádná slova k zapsání. Jiný model možná něco uslyší.",
       "failReason": "{{model}} se před dokončením zastavil. Vaše nahrávka je uchována.",
       "failReasonNoModel": "Model se před dokončením zastavil. Vaše nahrávka je uchována.",
       "fileNotWritten": "Zatím nenapsáno. Zvuk souboru je uchován.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Vylepšeno",
       "aiEnhancedBy": "Vylepšeno pomocí {{provider}}",
       "aiOriginalKept": "Originál zachován",
-      "aiOriginalUsed": "Použit originál"
+      "aiOriginalUsed": "Použit originál",
+      "tidiedAs": "Uklizeno: {{style}}"
     },
     "first": {
       "title": "Řekněte svá první slova",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Počítat slova pro Domů",
-      "countWordsDetail": "Pouze součty, uložené na tomto Macu.",
       "deleteName": "Smazat vše",
       "deleteDetail": "Historie, nahrávky a počty slov.",
       "deleteLink": "Smazat celou historii",
@@ -133,12 +147,37 @@
     "retry": "Zkusit znovu",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Naučit opravu",
       "heard": "Kalima slyšel",
       "written": "Napsat jako",
       "save": "Přidat do Slovníku",
       "saved": "Oprava přidána do Slovníku",
+      "known": "To už ve Slovníku je.",
       "failed": "Opravu se nepodařilo přidat do Slovníku."
+    },
+    "latest": "Poslední diktát",
+    "attention": "Zatím nenapsané diktáty: {{n}}",
+    "attention_one": "{{n}} diktát zatím nenapsaný",
+    "attention_other": "Zatím nenapsané diktáty: {{n}}",
+    "dayTotal": "Slova: {{n}}",
+    "dayTotal_one": "{{n}} slovo",
+    "dayTotal_other": "Slova: {{n}}",
+    "select": {
+      "start": "Vybrat",
+      "done": "Hotovo",
+      "count": "Vybráno: {{n}}",
+      "count_one": "Vybráno: {{n}}",
+      "count_other": "Vybráno: {{n}}",
+      "hint": "Vyberte diktáty",
+      "copy": "Kopírovat vše",
+      "confirm": "Smazat vybrané diktáty ({{n}}) a jejich nahrávky?",
+      "confirm_one": "Smazat {{n}} diktát a jeho nahrávku?",
+      "confirm_other": "Smazat vybrané diktáty ({{n}}) a jejich nahrávky?"
+    },
+    "strip": {
+      "mic": "Kalima vás neslyší.",
+      "micAction": "Povolit mikrofon",
+      "access": "Kalima nemůže vkládat do vašich aplikací.",
+      "accessAction": "Povolit Zpřístupnění"
     }
   }
 }

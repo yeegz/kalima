@@ -22,9 +22,13 @@
 //! - `protocol`: the framed request/response protocol between the two.
 //! - `supervisor`: the parent side ([`EngineSupervisor`]).
 //! - `worker`: the child process.
+//! - `language`: a child that keeps the language detector on the GPU.
+//! - `voices`: a child of its own, for one job: telling voices apart.
 
+mod language;
 mod protocol;
 mod supervisor;
+mod voices;
 mod worker;
 
 pub use protocol::{DeviceInfo, DeviceSelector, LoadedInfo};
@@ -32,6 +36,9 @@ pub use supervisor::{
     CancelMark, EngineError, EngineSupervisor, Finalized, LoadSpec, StreamHandle, StreamProgress,
     Unloading,
 };
+
+pub use language::{AskError, LanguageProcess};
+pub use voices::{hear as hear_voices, Heard};
 
 /// Hidden first argument that turns the executable into a worker.
 pub const WORKER_FLAG: &str = "--transcribe-worker";
@@ -42,12 +49,18 @@ const LOG_LEVEL_ENV: &str = "HANDY_TRANSCRIBE_WORKER_LOG";
 /// Whether this process was launched as a transcription worker. Checked in
 /// `main` before CLI parsing, Tauri, or single-instance handling.
 pub fn is_worker_invocation() -> bool {
-    std::env::args_os()
-        .nth(1)
-        .is_some_and(|arg| arg == WORKER_FLAG)
+    std::env::args_os().nth(1).is_some_and(|arg| {
+        [WORKER_FLAG, voices::FLAG, language::FLAG]
+            .iter()
+            .any(|flag| arg == *flag)
+    })
 }
 
 /// Run the worker until the parent closes its stdin. Returns the exit code.
 pub fn run_worker() -> i32 {
-    worker::run()
+    match std::env::args_os().nth(1) {
+        Some(flag) if flag == voices::FLAG => voices::run(),
+        Some(flag) if flag == language::FLAG => language::run(),
+        _ => worker::run(),
+    }
 }

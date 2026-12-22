@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Начало",
-      "sessions": "Сесии",
+      "meetings": "Срещи",
+      "lectures": "Лекции",
+      "notes": "Гласови бележки",
       "styles": "Стилове",
       "dictionary": "Речник",
       "models": "Модели"
@@ -30,10 +32,14 @@
       "downloading": "Изтегляне · {{pct}}%",
       "paused": "На пауза · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "На вашия Mac",
-      "doneAria": "{{name}} е на вашия Mac",
+      "done": "На вашия компютър",
+      "doneAria": "{{name}} е на вашия компютър",
       "pause": "Пауза за {{name}}",
       "resume": "Продължи {{name}}"
+    },
+    "sections": {
+      "recordings": "Записи",
+      "customize": "Настройка"
     }
   }
 }

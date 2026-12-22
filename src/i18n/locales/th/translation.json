@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ ปุ่มลัดถูกบล็อกโดย Secure Input",
     "language": "ภาษา",
     "autoLanguage": "อัตโนมัติ",
-    "otherLanguages": "ภาษาอื่น"
+    "otherLanguages": "ภาษาอื่น",
+    "recordSession": "อัดเสียง",
+    "meeting": "ประชุม",
+    "lecture": "เลคเชอร์",
+    "voiceNote": "โน้ต",
+    "stopSession": "หยุดและเขียนโน้ต"
   },
   "sidebar": {
     "general": "ทั่วไป",
@@ -270,6 +275,8 @@
       "yesDetail": "เติมเครื่องหมายวรรคตอน ตัดคำติดปาก และเขียนให้เข้ากับแอปที่คุณใช้อยู่",
       "no": "เฉพาะคำพูดของฉัน",
       "noDetail": "ตรงตามที่คุณพูดทุกคำ",
+      "needsApple": "ต้องใช้ Apple Intelligence ซึ่งใช้ไม่ได้บน Mac เครื่องนี้ คุณเลือกบริการอื่นภายหลังได้ในรูปแบบ",
+      "needsService": "ต้องใช้บริการช่วยเขียน คุณเลือกภายหลังได้ในรูปแบบ",
       "apple": "Apple Intelligence จัดการให้ ที่นี่บน Mac ของคุณ"
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "เริ่มใช้งาน Kalima",
       "keepBar": "แสดงแถบบนหน้าจอไว้ตลอด",
       "keepBarOn": "แถบจะอยู่เป็นเส้นเล็กๆ ที่คลิกได้",
-      "keepBarOff": "ปิด: แถบจะซ่อนภายใน 2 วินาทีหลังพูดจบ"
+      "keepBarOff": "ปิด: แถบจะหายไปทันทีที่ใส่ข้อความเสร็จ"
     },
     "sheets": {
       "done": "เสร็จ",
@@ -870,7 +877,7 @@
       "showMore": "แสดงเพิ่มเติม",
       "showLess": "แสดงน้อยลง",
       "dropTitle": "วางเพื่อถอดเสียง",
-      "dropDescription": "รายการจะแสดงในประวัติ"
+      "dropDescription": "รายการจะแสดงในหน้าแรก"
     },
     "debug": {
       "title": "ดีบัก",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima วางลงในแอปที่ใช้งานอยู่ไม่ได้ ข้อความอยู่ในคลิปบอร์ด พร้อมวาง",
     "pasteBlockedElevatedTitle": "วางในแอปผู้ดูแลระบบไม่ได้ คัดลอกไว้แล้ว",
     "pasteBlockedElevated": "แอปที่ใช้งานอยู่ทำงานในฐานะผู้ดูแลระบบ Kalima จึงวางลงไปไม่ได้ ข้อความอยู่ในคลิปบอร์ด พร้อมวาง",
-    "postProcessFailedTitle": "วางโดยไม่มีการปรับแต่งข้อความ",
-    "postProcessFailed": "การปรับแต่งข้อความไม่เสร็จสมบูรณ์ จึงวางข้อความที่ถอดได้ตามเดิม",
-    "filePostProcessFailedTitle": "ถอดเสียงโดยไม่มีการปรับแต่งข้อความ",
-    "filePostProcessFailed": "การปรับแต่งข้อความไม่เสร็จสมบูรณ์ จึงบันทึกข้อความที่ถอดได้ตามเดิม",
+    "postProcessFailedTitle": "วางโดยไม่ได้เกลาคำ",
+    "postProcessFailed": "การเกลาคำไม่เสร็จสมบูรณ์ จึงวางตามที่คุณพูด",
+    "filePostProcessFailedTitle": "ถอดเสียงโดยไม่ได้เกลาคำ",
+    "filePostProcessFailed": "การเกลาคำไม่เสร็จสมบูรณ์ จึงบันทึกข้อความที่ถอดได้ตามเดิม",
+    "lastCopiedTitle": "คัดลอกแล้ว วางที่ไหนก็ได้",
+    "oneLanguageTitle": "เพิ่มอีกภาษาเพื่อสลับ",
+    "nothingSelectedTitle": "เลือกข้อความก่อน",
+    "editFailedTitle": "แก้ไขไม่ได้ ข้อความของคุณยังเหมือนเดิม",
     "fileTranscriptionFailedTitle": "ถอดเสียงไฟล์ไม่สำเร็จ",
     "transcriptionFailedTitle": "ถอดเสียงไม่สำเร็จ",
     "settingNotSaved": "เปลี่ยนการตั้งค่านี้ไม่ได้",

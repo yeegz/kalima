@@ -126,13 +126,12 @@ export const ModelsPage: React.FC<{
           }}
         >
           <span className="model-row-text">
-            <span className="mname">
-              {v.model.name}
-              {v.model.id === pickId && (
-                <span className="model-tag">{t("models.sections.pick")}</span>
-              )}
+            <span className="mname">{v.model.name}</span>
+            <span className="msub">
+              {v.model.id === pickId
+                ? [stateText(v), t("models.sections.pick")].join(" · ")
+                : stateText(v)}
             </span>
-            <span className="msub">{stateText(v)}</span>
           </span>
           <span className="model-row-grades">{grades(v)}</span>
         </button>

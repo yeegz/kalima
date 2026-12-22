@@ -341,10 +341,9 @@ pub static CATALOG: Lazy<Vec<ModelDescriptor>> = Lazy::new(|| {
         .collect()
 });
 
-/// The spoken-language detector the catalog names (`languageDetector`): the
-/// file Handy fetches, at the package's default quant, and the labels it can
-/// tell apart.
-pub struct LanguageDetectorFile {
+/// A model that helps rather than transcribes: the file Handy fetches, at the
+/// package's default quant, and the languages it knows.
+pub struct HelperFile {
     pub repo_id: String,
     pub revision: String,
     pub filename: String,
@@ -354,14 +353,20 @@ pub struct LanguageDetectorFile {
     pub labels: Vec<String>,
 }
 
-pub static LANGUAGE_DETECTOR: Lazy<Option<LanguageDetectorFile>> = Lazy::new(|| {
+/// The spoken-language detector the catalog names (`languageDetector`).
+pub static LANGUAGE_DETECTOR: Lazy<Option<HelperFile>> = Lazy::new(|| {
     let id = ROOT.language_detector.as_deref()?;
-    let model = ROOT
-        .models
-        .iter()
-        .find(|m| m.id == id && m.role == "langid")?;
+    helper_file(|m| m.id == id && m.role == "langid")
+});
+
+/// The model that tells voices apart.
+pub static SPEAKER_MODEL: Lazy<Option<HelperFile>> =
+    Lazy::new(|| helper_file(|m| m.role == "diarize"));
+
+fn helper_file(wanted: impl Fn(&CatalogModel) -> bool) -> Option<HelperFile> {
+    let model = ROOT.models.iter().find(|m| wanted(m))?;
     let file = model.default_file()?;
-    Some(LanguageDetectorFile {
+    Some(HelperFile {
         repo_id: model.repository.clone(),
         revision: model.revision.clone(),
         filename: file.filename.clone(),
@@ -369,7 +374,7 @@ pub static LANGUAGE_DETECTOR: Lazy<Option<LanguageDetectorFile>> = Lazy::new(|| 
         sha256: file.sha256.clone(),
         labels: model.languages.clone(),
     })
-});
+}
 
 /// A mirror copy of a catalog model's file, with the expected content hash for
 /// end-to-end verification. Mirrors are untrusted bit-pipes: the sha256 here
@@ -407,17 +412,17 @@ pub fn mirror_fallbacks(model_id: &str) -> Vec<MirrorFile> {
     )
 }
 
-/// Ordered mirror URLs for the language detector's file.
-pub fn language_detector_mirrors() -> Vec<MirrorFile> {
-    LANGUAGE_DETECTOR.as_ref().map_or_else(Vec::new, |d| {
+impl HelperFile {
+    /// Ordered mirror URLs for it.
+    pub fn mirrors(&self) -> Vec<MirrorFile> {
         mirror_files(
-            &d.repo_id,
-            &d.revision,
-            &d.filename,
-            &d.sha256,
-            d.size_bytes,
+            &self.repo_id,
+            &self.revision,
+            &self.filename,
+            &self.sha256,
+            self.size_bytes,
         )
-    })
+    }
 }
 
 fn mirror_files(

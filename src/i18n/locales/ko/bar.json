@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "{{keys}}를 눌러 받아쓰기"
+      "label": "{{keys}}를 누르고 있거나 클릭해 말하기",
+      "stop": "클릭해서 멈추기"
     },
     "style": {
       "switch": "스타일 전환"
@@ -27,6 +28,7 @@
     "kept": "{{place}}에 저장됨",
     "context": {
       "subject": "제목 줄"
-    }
+    },
+    "slow": "조금 더 걸리고 있어요"
   }
 }

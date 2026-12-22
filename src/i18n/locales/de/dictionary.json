@@ -11,7 +11,10 @@
     "save": "Sichern",
     "cancel": "Abbrechen",
     "delete": "Löschen",
+    "deleteWord": "Dieses Wort löschen?",
+    "deleteSnippet": "Diesen Baustein löschen?",
     "fillers": "Füllwörter entfernen",
+    "useDefaultFillers": "Standard verwenden",
     "editList": "Liste bearbeiten",
     "done": "Fertig",
     "fillersEmpty": "Keine Wörter in der Liste",
@@ -28,8 +31,6 @@
     "importNothing": "Nichts Neues in {{file}}",
     "importFailed": "{{file}} konnte nicht gelesen werden",
     "import": "Importieren",
-    "fillerExamples": "Zum Beispiel {{words}}",
-    "useDefaultFillers": "Standard verwenden",
     "me": {
       "tab": "Ich",
       "add": "Angabe hinzufügen",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "Stile dürfen es für Schreibweise und Grußformel nutzen",
       "saveFailed": "Deine Angaben konnten nicht gespeichert werden",
+      "deleteDetail": "Diese Angabe löschen?",
       "kinds": {
         "name": "Name",
         "email": "E-Mail",

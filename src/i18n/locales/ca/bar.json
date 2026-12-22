@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Mantén premut {{keys}} per dictar"
+      "label": "Mantén premut {{keys}} o fes clic per parlar",
+      "stop": "Fes clic per aturar"
     },
     "style": {
       "switch": "Canvia l'estil"
@@ -27,6 +28,7 @@
     "kept": "Desat per a {{place}}",
     "context": {
       "subject": "Línia d'assumpte"
-    }
+    },
+    "slow": "Triga una mica més"
   }
 }

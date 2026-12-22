@@ -576,6 +576,13 @@ fn show_overlay_state(app_handle: &AppHandle, state: &str, style: Option<String>
     let state = state.to_string();
     let _ = app_handle.run_on_main_thread(move || {
         if state == "recording" || state == "streaming" {
+            let settings = settings::get_settings(&handle);
+            let take = crate::kalima_styles::current_take();
+            let _ = handle.emit_to(
+                "recording_overlay",
+                "overlay-styles",
+                crate::kalima_styles::pill_styles(&settings, take.as_ref()),
+            );
             let _ = handle.emit_to("recording_overlay", "overlay-style", style);
         }
         show_overlay_state_on_main(&handle, &state);
@@ -702,15 +709,13 @@ pub fn apply_rest_setting(app_handle: &AppHandle) {
 }
 
 /// Clicking the resting handle starts a hands-free take; clicking the bar
-/// again ends it.
+/// while a take runs on its own ends it.
 #[tauri::command]
 #[specta::specta]
 pub fn toggle_dictation_from_bar(app: AppHandle) {
-    crate::signal_handle::send_transcription_input(
-        &app,
-        crate::transcription_coordinator::HANDS_FREE_BINDING,
-        "bar",
-    );
+    if let Some(coordinator) = app.try_state::<crate::TranscriptionCoordinator>() {
+        coordinator.notify_bar_click();
+    }
 }
 
 /// The pill grows its window for the style menu and back: the overlay asks for
@@ -941,16 +946,28 @@ pub fn hide_recording_overlay(app_handle: &AppHandle) {
 }
 
 /// How long the pill takes after a paste: a finished rewrite holds its check
-/// (up to 520 ms, `DONE_MS` in RecordingOverlay.tsx), then it folds into the
-/// handle (180 ms), rests (1.8 s) and fades (260 ms). Kept in step with
-/// `KalimaBar.tsx`.
-const OVERLAY_SETTLE_MS: u64 = 520 + 180 + 1800 + 260 + 40;
+/// (up to 520 ms, `DONE_MS` in RecordingOverlay.tsx), then it folds away
+/// (180 ms); "Pasted as said" may be read for 1.1 s after it.
+const OVERLAY_SETTLE_MS: u64 = 1300;
+/// "Kept for Slack" stays to be read (`KEPT_MS`, 2.4 s).
+const OVERLAY_KEPT_MS: u64 = 2400 + 180;
+static KEPT_SHOWING: AtomicBool = AtomicBool::new(false);
+
+/// The pill says a style was kept for a place; the window waits for it.
+pub fn show_kept(app_handle: &AppHandle, place: String) {
+    KEPT_SHOWING.store(true, Ordering::SeqCst);
+    let _ = app_handle.emit_to("recording_overlay", "overlay-kept", place);
+}
 const OVERLAY_FADE_MS: u64 = 300;
 
-/// The take landed: the pill folds into its handle, rests and fades, and the
-/// window hides once it has.
+/// The take landed: the pill folds away, and the window hides once it has.
 pub fn settle_recording_overlay(app_handle: &AppHandle) {
-    hide_overlay_after(app_handle, "overlay-pasted", OVERLAY_SETTLE_MS);
+    let hold = if KEPT_SHOWING.swap(false, Ordering::SeqCst) {
+        OVERLAY_KEPT_MS
+    } else {
+        OVERLAY_SETTLE_MS
+    };
+    hide_overlay_after(app_handle, "overlay-pasted", hold);
 }
 
 fn hide_overlay_after(app_handle: &AppHandle, event: &str, delay_ms: u64) {

@@ -18,15 +18,11 @@
       "more_one": "{{count}} weitere",
       "more_other": "{{count}} weitere"
     },
-    "learn": {
-      "title": "Aus meinen Korrekturen lernen",
-      "detail": "Wörter, die du korrigierst, kommen ins Wörterbuch und werden beim nächsten Mal richtig erkannt."
-    },
     "detection": {
       "title": "Spracherkennung",
       "automatic": "Automatisch",
       "manual": "Manuell",
-      "automaticDetail": "Pro Aufnahme eine Sprache erkennen und ihr zugewiesenes Modell verwenden.",
+      "automaticDetail": "Erkennt, welche deiner Sprachen du sprichst, auch wenn du mittendrin wechselst.",
       "manualDetail": "Wähle die Sprache vor der Aufnahme.",
       "detectorTitle": "Spracherkenner",
       "detectorDetail": "Lade ihn herunter, um das Modell für deine gesprochene Sprache zu wählen."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · Download nötig",
       "downloading": "{{model}} · lädt {{pct}} %",
       "paused": "{{model}} · pausiert {{pct}} %",
-      "omnilingual": "Omnilingual · auf dem Mac noch nicht bewertet",
+      "omnilingual": "Omnilingual · noch nicht bewertet",
       "noModel": "Noch kein Modell",
       "closest": "Noch kein Modell · am nächsten: {{name}}"
     },

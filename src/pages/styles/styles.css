@@ -1,20 +1,24 @@
 /* Styles page and the board controls it shares with Dictionary
    (main-window board: app_markup.html isStyles, app_css.txt). */
 
-/* The switch's off track (board: #D5D7DD light, #3A3B42 dark). */
+/* The switch's off track (board: #d8d7d6 light, #3c3b3a dark). */
 .kalima-app {
-  --k-swoff: #d5d7dd;
+  --k-swoff: #d8d7d6;
+  --k-paper: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   .kalima-app {
-    --k-swoff: #3a3b42;
+    --k-swoff: #3c3b3a;
+    --k-paper: #252323;
   }
 }
 :root[data-theme="light"] .kalima-app {
-  --k-swoff: #d5d7dd;
+  --k-swoff: #d8d7d6;
+  --k-paper: #ffffff;
 }
 :root[data-theme="dark"] .kalima-app {
-  --k-swoff: #3a3b42;
+  --k-swoff: #3c3b3a;
+  --k-paper: #252323;
 }
 .kalima-app[dir="rtl"] .k-sw span {
   left: auto;
@@ -35,37 +39,115 @@
   color: var(--ink);
 }
 
-/* Off: the styles stay usable but step back. */
-.kalima-app .k-dim {
-  transition: opacity var(--dur-quick) var(--ease-out-soft);
+/* The stage: one sentence as said and as written. */
+.kalima-app .k-stage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.kalima-app .style-choice:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accentRing);
-}
-
-.kalima-app .k-cards {
+.kalima-app .k-stage-pair {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  min-height: 188px;
 }
-.kalima-app .scard {
-  cursor: pointer;
+.kalima-app :is(.k-said, .k-writes) {
+  padding: 20px 24px 24px;
 }
-.kalima-app .k-card-head {
+.kalima-app .k-writes {
+  margin: 8px 8px 0 0;
+  border-radius: 12px;
+  background: var(--k-paper);
+  box-shadow: var(--raised);
+}
+.kalima-app .k-writes:dir(rtl) {
+  margin: 8px 0 0 8px;
+}
+.kalima-app .k-stage-h {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.kalima-app .k-said p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 25px;
+  color: var(--ink2);
+}
+.kalima-app .k-said [data-gone],
+.kalima-app .k-said span {
+  text-decoration: line-through transparent;
+  transition:
+    color var(--dur-pop) var(--ease-out-soft),
+    text-decoration-color var(--dur-pop) var(--ease-out-soft);
+}
+.kalima-app .k-said [data-gone] {
+  color: var(--ink3);
+  text-decoration-color: currentColor;
+}
+.kalima-app .k-writes-stack {
+  display: grid;
+}
+.kalima-app .k-writes-stack p {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+}
+.kalima-app .k-writes-stack p[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--dur-pop) var(--ease-reveal),
+    transform var(--dur-layout) var(--ease-reveal);
+}
+.kalima-app .k-writes-off {
+  margin: 0;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--ink2);
+}
+.kalima-app .k-stage-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  color: var(--ink);
+  justify-content: flex-end;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  padding: 14px 16px 16px 24px;
 }
-.kalima-app .k-card-name {
+.kalima-app .k-stage-foot:dir(rtl) {
+  padding: 14px 24px 16px 16px;
+}
+.kalima-app .k-usedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-end: auto;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
+  color: var(--ink2);
 }
-.kalima-app[dir="rtl"] .bubble {
-  border-radius: 12px 12px 4px 12px;
+.kalima-app .k-usedin-icons {
+  display: inline-flex;
+  gap: 4px;
+}
+.kalima-app .k-tones {
+  flex: 0 1 372px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  transition: opacity var(--dur-quick) var(--ease-out-soft);
+}
+.kalima-app .k-tones:disabled {
+  opacity: 0.45;
 }
 
 .kalima-app .k-two {
@@ -75,46 +157,71 @@
   align-items: start;
 }
 
-@media (max-width: 620px) {
-  .kalima-app .style-choice {
-    min-height: 44px;
-  }
-  .kalima-app :is(.k-cards, .k-two) {
+@media (max-width: 860px) {
+  .kalima-app :is(.k-stage-pair, .k-two) {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .kalima-app .k-writes,
+  .kalima-app .k-writes:dir(rtl) {
+    margin: 0 8px;
+  }
+  .kalima-app .k-tones {
+    flex-grow: 1;
+  }
+  .kalima-app .k-kinds .ai {
+    display: none;
   }
 }
 
-/* For each app */
+/* Apps with their own style */
 .kalima-app .k-perapp {
   display: flex;
   flex-direction: column;
-  padding: 4px 16px 6px;
+  padding: 16px 8px 8px;
 }
 .kalima-app .k-perapp-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 42px;
+  gap: 12px;
+  min-height: 28px;
+  padding: 0 4px 6px 12px;
+}
+.kalima-app .k-perapp-head:dir(rtl) {
+  padding: 0 12px 6px 4px;
 }
 .kalima-app .k-perapp-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 12px;
+  min-height: 52px;
+  padding-inline: 12px 8px;
 }
-.kalima-app .k-perapp-name {
+.kalima-app .k-perapp-text {
+  display: flex;
+  flex-direction: column;
   flex-grow: 1;
   min-width: 0;
-  font-size: 13px;
+}
+.kalima-app .k-perapp-name {
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 500;
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.kalima-app .k-perapp-kind {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink2);
+}
 .kalima-app .k-perapp-empty {
   margin: 0;
-  padding: 10px 0 12px;
-  font-size: 12px;
+  padding: 4px 12px 14px;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--ink2);
 }
 .kalima-app .k-appicon-tile {
@@ -136,40 +243,89 @@
 .kalima-app .k-engine {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 8px;
+  padding: 16px 8px 8px;
+}
+.kalima-app .k-engine > .h {
+  margin: 0;
+  padding: 4px 12px 2px;
 }
 .kalima-app .k-erows {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
-.kalima-app .erow {
+.kalima-app .k-erow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
   cursor: pointer;
+  transition: background-color var(--dur-out) var(--ease-out-soft);
 }
-.kalima-app .erow[aria-disabled="true"] {
+.kalima-app .k-erow:is(:hover, [aria-checked="true"]) {
+  background: var(--select);
+}
+.kalima-app .k-erow:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .k-erow[aria-disabled="true"] {
   cursor: default;
+  background: transparent;
 }
-.kalima-app .erow[aria-disabled="true"] .k-erow-name {
+.kalima-app .k-erow[aria-disabled="true"] .k-erow-name {
   color: var(--ink3);
 }
-.kalima-app .erow[aria-disabled="true"]:active {
-  scale: none;
+.kalima-app .k-radio {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink3);
+  transition: box-shadow var(--dur-out) var(--ease-out-soft);
+}
+.kalima-app .k-radio::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--surface);
+  scale: 0;
+  transition: scale var(--dur-spring-pop) var(--spring-pop);
+}
+.kalima-app [aria-checked="true"] > .k-radio {
+  box-shadow: inset 0 0 0 9px var(--ink);
+}
+.kalima-app [aria-checked="true"] > .k-radio::after {
+  scale: 1;
 }
 .kalima-app .k-erow-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 2px;
+  min-width: 0;
   text-align: start;
 }
 .kalima-app .k-erow-name {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 500;
   color: var(--ink);
 }
 .kalima-app .k-erow-detail {
   font-size: 12px;
+  line-height: 17px;
   color: var(--ink2);
+}
+.kalima-app .k-engine .k-fields {
+  padding: 4px 12px 10px;
 }
 .kalima-app .k-fields {
   display: grid;
@@ -178,6 +334,9 @@
 }
 .kalima-app .k-span2 {
   grid-column: span 2;
+}
+.kalima-app .k-note.k-warn {
+  color: var(--danger);
 }
 .kalima-app .k-note {
   display: flex;
@@ -252,6 +411,12 @@
   margin: 4px 8px;
   background: var(--line);
 }
+.kalima-app .k-menu-group {
+  padding: 8px 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink3);
+}
 .kalima-app .mitem.k-danger {
   color: var(--danger);
 }
@@ -262,7 +427,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kalima-app .k-dim,
   .kalima-app .k-select {
     transition: opacity var(--dur-micro) var(--ease-out-soft);
   }

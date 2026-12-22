@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "整理我的话",
     "cats": {
-      "personal": "私人消息",
-      "work": "工作消息",
+      "personal": "个人",
+      "work": "工作",
       "email": "邮件",
       "ai": "AI 与代码",
-      "other": "其他一切"
+      "other": "其他"
     },
     "names": {
       "personal_formal": "正式",
@@ -29,24 +29,25 @@
       "personal_formal": "嘿，明天中午有空一起吃饭吗？方便的话就 12 点。",
       "personal_casual": "嘿明天中午有空一起吃饭吗？方便的话就 12 点",
       "personal_very_casual": "嘿明天中午有空一起吃饭吗？方便的话就 12 点",
-      "work_formal": "大家好，构建已可供评审。请在 3 点前查看一下，好吗？",
+      "work_formal": "嗨，构建好了，可以评审了。你们能在 3 点前看一下吗？",
       "work_casual": "嗨，构建好了，可以评审。3 点前看一下？",
-      "work_just_my_words": "嗨 构建好了 可以评审 3 点前看一下",
-      "email_formal": "Sara 你好：\n\n我看过草稿了。我们能把发布改到周四吗？\n\n谢谢，\nYousof",
-      "email_friendly": "Sara 你好！\n\n草稿看了。发布改到周四可以吗？\n\nYousof",
-      "email_short": "Sara，发布改到周四？Y",
-      "ai_prompt": "找出 `auth.ts` 中登录测试失败的原因并修复。\n- 我怀疑令牌过期太早",
+      "work_just_my_words": "嗨，那构建好了，可以评审了。你们 3 点前能看一下吗？",
+      "email_formal": "Sara 你好，\n\n草稿我看过了。我们能把发布改到周四吗？\n\n谢谢\n小林",
+      "email_friendly": "Sara 你好，\n\n草稿我看了，我觉得发布改到周四可以吗？\n\n谢谢\n小林",
+      "email_short": "Sara，草稿我看了。发布改到周四可以吗？",
+      "ai_prompt": "你能看看为什么 `auth.ts` 里的登录测试失败了吗？我觉得令牌过期太早了。",
       "ai_clean": "你能看看为什么 `auth.ts` 里的登录测试失败了吗？我觉得令牌过期太早了。",
-      "ai_just_my_words": "呃你能看看为什么 auth 点 ts 里的登录测试失败了吗我觉得令牌过期太早了",
+      "ai_just_my_words": "你能看看为什么 auth 点 ts 里的登录测试失败了吗？我觉得令牌过期太早了。",
       "other_clean": "明天：给银行打电话，订去开罗的航班，续费域名。",
       "other_list": "明天：\n- 给银行打电话\n- 订去开罗的航班\n- 续费域名",
-      "other_just_my_words": "明天 给银行打电话 订去开罗的航班 续费域名"
+      "other_just_my_words": "好，那明天，给银行打电话，订去开罗的航班，对了，还要续费域名。"
     },
-    "perApp": "按应用",
+    "perApp": "有专属风格的应用",
     "addApp": "添加应用",
-    "noApps": "还没有应用",
+    "noApps": "在这里为应用设置专属风格。在听写条上选的风格只用于这一次听写；在同一应用中选两次同样的风格，它就会保留。",
     "chooseApp": "选择应用…",
     "removeApp": "移除",
+    "otherSites": "其他网站",
     "engine": "由谁整理",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "在系统设置中打开 Apple Intelligence 即可使用。"
       },
       "local": {
-        "name": "这台 Mac 上的模型",
+        "name": "这台电脑上的模型",
         "detail": "通过 Ollama 或 LM Studio，地址 127.0.0.1。"
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "服务商",
     "apiKey": "你的密钥",
     "model": "模型",
-    "cloudNote": "你的文字（绝不包括音频）会发送给这个服务商。主页的每一项都会显示发送时间。",
+    "cloudNote": "你的文字（绝不包括音频）会连同词典中最多 60 个词语一起发送给这个服务商。主页的每一项都会显示发送时间。",
+    "addKey": "添加你的密钥",
+    "badKey": "密钥未被接受",
     "localApp": "应用",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "请打开 {{app}}，然后重试。",
     "retry": "重试",
     "noModels": "未找到模型",
-    "pickModel": "选择模型"
+    "pickModel": "选择模型",
+    "said": "你说的",
+    "writes": "Kalima 写的",
+    "speech": {
+      "personal": "呃 嘿 明天中午有空一起吃饭吗 方便的话就 11 点 不对 12 点",
+      "work": "呃 嗨 那构建好了 可以评审了 你们 3 点前能看一下吗",
+      "email": "Sara 你好 呃 草稿我看了 我觉得发布改到周二 不对 抱歉 周四可以吗 谢谢",
+      "ai": "呃 你能看看为什么 auth 点 ts 里的登录测试失败了吗 我觉得令牌过期太早了",
+      "other": "好 那明天 呃 给银行打电话 订去开罗的航班 对了 还要续费域名"
+    },
+    "tone": "语气",
+    "usedIn": "用于 {{apps}}",
+    "off": "整理已关闭，Kalima 会照你的原话写。"
   }
 }

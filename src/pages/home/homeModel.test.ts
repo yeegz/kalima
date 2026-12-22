@@ -11,7 +11,9 @@ import {
   entryLanguage,
   fold,
   groupByDay,
+  isVoiceEdit,
   languageChoices,
+  lastDictation,
   matches,
   NO_FILTERS,
   rotationOrder,
@@ -218,6 +220,27 @@ const entry = (over: Partial<EntryLike>): EntryLike => ({
     unwritten([blank], (id) => id === blank.id),
     [],
   );
+  assert.deepEqual(
+    unwritten([{ ...blank, no_speech: true }], () => false),
+    [],
+  );
+}
+
+// The last dictation is never a transcribed file, even a newer one.
+{
+  const file = entry({ source_name: "talk.mp3" });
+  const failed = entry({ transcription_text: "" });
+  const older = entry({ transcription_text: "hi" });
+  assert.equal(lastDictation([file, failed, older]), failed);
+  assert.equal(lastDictation([file]), undefined);
+}
+
+// A voice edit's spoken words are an instruction.
+{
+  const edit = entry({ post_process_prompt: "Voice edit: make it shorter" });
+  assert.ok(isVoiceEdit(edit));
+  assert.ok(!isVoiceEdit(entry({ post_process_prompt: "Tidy this up" })));
+  assert.ok(!isVoiceEdit(entry({})));
 }
 
 console.log("homeModel: all checks passed");

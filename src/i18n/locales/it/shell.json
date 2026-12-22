@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Home",
-      "sessions": "Sessioni",
+      "meetings": "Riunioni",
+      "lectures": "Lezioni",
+      "notes": "Note vocali",
       "styles": "Stili",
       "dictionary": "Dizionario",
       "models": "Modelli"
@@ -30,10 +32,14 @@
       "downloading": "Download · {{pct}}%",
       "paused": "In pausa · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "Sul tuo Mac",
-      "doneAria": "{{name}} è sul tuo Mac",
+      "done": "Sul tuo computer",
+      "doneAria": "{{name}} è sul tuo computer",
       "pause": "Metti in pausa {{name}}",
       "resume": "Riprendi {{name}}"
+    },
+    "sections": {
+      "recordings": "Registrazioni",
+      "customize": "Personalizza"
     }
   }
 }

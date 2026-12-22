@@ -18,15 +18,11 @@
       "more_one": "Nog {{count}}",
       "more_other": "Nog {{count}}"
     },
-    "learn": {
-      "title": "Leren van mijn correcties",
-      "detail": "Woorden die je verbetert gaan naar het Woordenboek en worden de volgende keer goed verstaan."
-    },
     "detection": {
       "title": "Taalherkenning",
       "automatic": "Automatisch",
       "manual": "Handmatig",
-      "automaticDetail": "Herken per opname één taal en gebruik het toegewezen model.",
+      "automaticDetail": "Hoort welke van je talen je spreekt, ook als je halverwege wisselt.",
       "manualDetail": "Kies de taal voor je opneemt.",
       "detectorTitle": "Taaldetector",
       "detectorDetail": "Download deze om het model te kiezen voor de taal die je spreekt."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · download nodig",
       "downloading": "{{model}} · downloaden {{pct}}%",
       "paused": "{{model}} · gepauzeerd {{pct}}%",
-      "omnilingual": "Omnilingual · nog niet beoordeeld op Mac",
+      "omnilingual": "Omnilingual · nog niet beoordeeld",
       "noModel": "Nog geen model",
       "closest": "Nog geen model · dichtstbij: {{name}}"
     },

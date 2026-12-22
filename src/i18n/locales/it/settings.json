@@ -3,6 +3,7 @@
     "cancel": "Annulla",
     "change": "Cambia",
     "addShortcut": "Aggiungi scorciatoia",
+    "removeShortcut": "Rimuovi",
     "pressKeys": "Premi i nuovi tasti",
     "noResults": "Nessun risultato. Prova con meno parole.",
     "open": "Apri",
@@ -35,7 +36,8 @@
         "detail": "Scorre le tue lingue di dettatura."
       },
       "tr": {
-        "name": "Traduci in inglese"
+        "name": "Traduci in inglese",
+        "needsModel": "Serve un modello che sappia tradurre. Scegline uno in Modelli."
       },
       "esc": {
         "name": "Annulla",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Mostra la barra",
-        "detail": "La piccola pillola che ascolta."
+        "detail": "La piccola barra che ascolta."
       },
       "pos": {
         "name": "Dove sta"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Mostra app e stile",
-        "detail": "Due piccole etichette accanto alla barra."
+        "detail": "Sopra la barra mentre parli."
       },
       "handle": {
         "name": "Tieni la barra sullo schermo",
-        "detail": "Disattivato: si nasconde 2 secondi dopo che hai finito di parlare."
+        "detail": "Disattivato: scompare appena il testo è inserito."
       },
       "sounds": {
         "name": "Suoni di inizio e fine",
@@ -122,7 +124,7 @@
         "detail": "Se cambi app mentre Kalima lavora, il testo va comunque nella prima."
       },
       "leaves": {
-        "name": "Cosa lascia questo Mac",
+        "name": "Cosa lascia questo computer",
         "detail": "Voce e rifinitura girano entrambe qui. Cambia solo se scegli un provider cloud in Stili."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Conta le parole per Home",
-        "detail": "Solo i totali, conservati su questo Mac."
+        "detail": "Solo i totali, conservati su questo computer."
       },
       "deleteAll": {
         "name": "Elimina tutto",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Libera la memoria del modello",
-        "detail": "Il Mac riprende memoria; la prossima dettatura impiega un secondo in più."
+        "detail": "Il computer riprende memoria; la prossima dettatura impiega un secondo in più."
       },
       "data": {
         "name": "Cartella dei dati"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Aiuto",
-        "detail": "Apre un modulo con le tue versioni di macOS e Kalima già compilate."
+        "detail": "Apre un modulo con le versioni del sistema e di Kalima già compilate."
       },
       "siteIcons": {
         "name": "Icone dei siti web",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Modifica selezione con la voce",
         "detail": "Seleziona del testo, premi questa scorciatoia e di’ come cambiarlo."
+      },
+      "record": {
+        "name": "Avvia o ferma una registrazione",
+        "detail": "Riunione, lezione o nota, in base all'ultima che hai registrato."
       }
     },
     "mic": {
-      "system": "Come il Mac"
+      "system": "Come il sistema",
+      "sameAsAbove": "Come sopra"
     },
     "bar": {
       "bottom": "In basso",
@@ -236,7 +243,7 @@
       "click": "Clic",
       "pop": "Pop",
       "custom": "Il tuo",
-      "sameAsMac": "Come il Mac"
+      "sameAsMac": "Come il sistema"
     },
     "paste": {
       "paste": "Incolla",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Niente",
       "textTo": "Testo a {{provider}}",
+      "sendsAll": "Riceve le parole che detti, il testo che modifichi con la voce e le trascrizioni delle sessioni. L'audio resta qui.",
+      "sendsAsked": "Riceve solo il testo che modifichi con la voce, le trascrizioni delle sessioni e le dettature per cui scegli uno stile. L'audio resta qui.",
       "last_one": "Ultime {{formatted}}",
       "last_other": "Ultime {{formatted}}",
       "retention": {
@@ -290,9 +299,12 @@
       "version": "Kalima {{version}}",
       "checkNow": "Controlla ora",
       "available": "Kalima {{version}} è pronta per l'installazione.",
+      "install": "Installa aggiornamento",
+      "lastChecked": "Ultimo controllo: {{when}}",
+      "notChecked": "Non ancora controllato",
       "checkFailed": "Impossibile controllare gli aggiornamenti. Riprova più tardi.",
       "mit": "MIT",
-      "handy": "Handy by CJ Pais",
+      "handy": "Handy di CJ Pais",
       "viewSource": "Vedi il codice sorgente",
       "report": "Segnala un problema"
     }

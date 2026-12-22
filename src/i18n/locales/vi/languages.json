@@ -18,15 +18,11 @@
       "more_one": "thêm {{count}}",
       "more_other": "thêm {{count}}"
     },
-    "learn": {
-      "title": "Học từ các sửa lỗi của tôi",
-      "detail": "Những từ bạn sửa sẽ được thêm vào Từ điển để lần sau nghe đúng ngay."
-    },
     "detection": {
       "title": "Nhận diện ngôn ngữ",
       "automatic": "Tự động",
       "manual": "Thủ công",
-      "automaticDetail": "Nhận diện một ngôn ngữ cho mỗi bản ghi và dùng mô hình được gán cho ngôn ngữ đó.",
+      "automaticDetail": "Nhận ra bạn đang nói ngôn ngữ nào của mình, kể cả khi bạn đổi giữa chừng.",
       "manualDetail": "Chọn ngôn ngữ trước khi ghi âm.",
       "detectorTitle": "Trình nhận diện ngôn ngữ",
       "detectorDetail": "Tải xuống để chọn mô hình cho ngôn ngữ bạn nói."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · cần tải xuống",
       "downloading": "{{model}} · đang tải {{pct}}%",
       "paused": "{{model}} · đã tạm dừng {{pct}}%",
-      "omnilingual": "Omnilingual · chưa được chấm điểm trên Mac",
+      "omnilingual": "Omnilingual · chưa được chấm điểm",
       "noModel": "Chưa có mô hình",
       "closest": "Chưa có mô hình · gần nhất: {{name}}"
     },

@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Domů",
-      "sessions": "Relace",
+      "meetings": "Schůzky",
+      "lectures": "Přednášky",
+      "notes": "Hlasové poznámky",
       "styles": "Styly",
       "dictionary": "Slovník",
       "models": "Modely"
@@ -30,10 +32,14 @@
       "downloading": "Stahování · {{pct}} %",
       "paused": "Pozastaveno · {{pct}} %",
       "more": " · +{{count}}",
-      "done": "Ve vašem Macu",
-      "doneAria": "{{name}} je ve vašem Macu",
+      "done": "Ve vašem počítači",
+      "doneAria": "{{name}} je ve vašem počítači",
       "pause": "Pozastavit {{name}}",
       "resume": "Pokračovat {{name}}"
+    },
+    "sections": {
+      "recordings": "Nahrávky",
+      "customize": "Přizpůsobit"
     }
   }
 }

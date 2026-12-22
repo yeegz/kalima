@@ -18,15 +18,11 @@
       "more_one": "další {{count}}",
       "more_other": "dalších {{count}}"
     },
-    "learn": {
-      "title": "Učit se z mých oprav",
-      "detail": "Slova, která opravíte, se uloží do Slovníku a příště budou rozpoznána správně."
-    },
     "detection": {
       "title": "Rozpoznání jazyka",
       "automatic": "Automatické",
       "manual": "Ruční",
-      "automaticDetail": "Rozpozná jeden jazyk pro každou nahrávku a použije přiřazený model.",
+      "automaticDetail": "Pozná, kterým ze svých jazyků mluvíte, i když ho uprostřed změníte.",
       "manualDetail": "Jazyk vyberete před nahráváním.",
       "detectorTitle": "Detektor jazyka",
       "detectorDetail": "Stáhněte jej pro výběr modelu podle jazyka, kterým mluvíte."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · vyžaduje stažení",
       "downloading": "{{model}} · stahuje se {{pct}} %",
       "paused": "{{model}} · pozastaveno {{pct}} %",
-      "omnilingual": "Omnilingual · na Macu zatím nehodnoceno",
+      "omnilingual": "Omnilingual · zatím nehodnoceno",
       "noModel": "Zatím žádný model",
       "closest": "Zatím žádný model · nejbližší: {{name}}"
     },

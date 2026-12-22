@@ -51,7 +51,6 @@ export const SettingsPage: React.FC<{
     const languageRows = [
       t("languages.speak.title"),
       t("languages.speak.howYouSpeak", { language: "" }),
-      t("languages.learn.title"),
       t("languages.detection.title"),
       t("languages.dictation.title"),
       t("languages.translate.title"),

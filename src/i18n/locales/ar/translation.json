@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ الاختصارات محجوبة بواسطة Secure Input",
     "language": "اللغة",
     "autoLanguage": "تلقائي",
-    "otherLanguages": "لغات أخرى"
+    "otherLanguages": "لغات أخرى",
+    "recordSession": "تسجيل",
+    "meeting": "اجتماع",
+    "lecture": "محاضرة",
+    "voiceNote": "ملاحظة",
+    "stopSession": "إيقاف وكتابة الملاحظات"
   },
   "sidebar": {
     "general": "عام",
@@ -270,6 +275,8 @@
       "yesDetail": "ترقيم مضاف، وحشو محذوف، وصياغة تناسب التطبيق",
       "no": "كلماتي فقط",
       "noDetail": "تمامًا كما تقولها",
+      "needsApple": "يحتاج إلى Apple Intelligence، وهو غير متاح على هذا الـ Mac. يمكنك اختيار خدمة أخرى لاحقاً من الأساليب.",
+      "needsService": "يحتاج إلى خدمة كتابة. يمكنك اختيار واحدة لاحقاً من الأساليب.",
       "apple": "تتولى Apple Intelligence ذلك هنا على جهاز Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "ابدأ باستخدام Kalima",
       "keepBar": "أبقِ الشريط على الشاشة",
       "keepBarOn": "يبقى كشريط صغير يمكنك النقر عليه.",
-      "keepBarOff": "إيقاف: يختفي بعد ثانيتين من حديثك."
+      "keepBarOff": "إيقاف: يختفي فور إدراج كلماتك."
     },
     "sheets": {
       "done": "تم",
@@ -870,7 +877,7 @@
       "showMore": "عرض المزيد",
       "showLess": "عرض أقل",
       "dropTitle": "أفلت الملف لنسخه",
-      "dropDescription": "سيظهر في السجل."
+      "dropDescription": "سيظهر في الرئيسية."
     },
     "debug": {
       "title": "تصحيح الأخطاء",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "تعذّر على Kalima اللصق في التطبيق النشط. النص في الحافظة وجاهز للصق.",
     "pasteBlockedElevatedTitle": "لا يمكن اللصق في تطبيقات المسؤول. تم النسخ.",
     "pasteBlockedElevated": "التطبيق النشط يعمل بصلاحيات المسؤول، لذا لا يستطيع Kalima اللصق فيه. النص في الحافظة وجاهز للصق.",
-    "postProcessFailedTitle": "لُصق بدون معالجة لاحقة",
-    "postProcessFailed": "لم تكتمل المعالجة اللاحقة، لذا لُصق النص المنسوخ كما هو.",
-    "filePostProcessFailedTitle": "نُسخ بدون معالجة لاحقة",
-    "filePostProcessFailed": "لم تكتمل المعالجة اللاحقة، لذا حُفظ النص المنسوخ كما هو.",
+    "postProcessFailedTitle": "لُصق بدون ترتيب",
+    "postProcessFailed": "لم يكتمل الترتيب، لذا لُصقت كلماتك كما قلتها.",
+    "filePostProcessFailedTitle": "نُسخ بدون ترتيب",
+    "filePostProcessFailed": "لم يكتمل الترتيب، لذا حُفظ النص المنسوخ كما هو.",
+    "lastCopiedTitle": "تم النسخ. الصقه أينما شئت.",
+    "oneLanguageTitle": "أضف لغة أخرى للتبديل بينها.",
+    "nothingSelectedTitle": "حدّد نصًا أولًا",
+    "editFailedTitle": "تعذّر التعديل. لم يتغيّر نصك.",
     "fileTranscriptionFailedTitle": "فشل التفريغ النصي للملف",
     "transcriptionFailedTitle": "فشل التفريغ النصي",
     "settingNotSaved": "تعذّر تغيير هذا الإعداد",

@@ -4,6 +4,8 @@ use crate::app_catalog::{self, AppChoice};
 use crate::dictionary::{self, DictionaryImportKind, DictionarySnippet, DictionaryWord};
 use crate::kalima_styles::{AppStyle, CategoryStyles, StyleCategory};
 use crate::settings::{get_settings, write_settings};
+use serde::Serialize;
+use specta::Type;
 use tauri::AppHandle;
 
 /// The style picked for each kind of app.
@@ -59,11 +61,23 @@ pub fn app_from_path(path: String) -> Result<AppChoice, String> {
     app_catalog::app_at_path(&path).ok_or_else(|| format!("No app at {path}"))
 }
 
-/// The kind of app this is (Mail is Email, Slack is Work messages…).
+/// What an app or website is before it gets a style of its own.
+#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+pub struct AppKind {
+    /// Mail is Email, Slack is Work messages…
+    pub category: StyleCategory,
+    /// A browser's own style reaches only the sites Kalima can't place.
+    pub browser: bool,
+}
+
+/// The kind of app this is.
 #[tauri::command]
 #[specta::specta]
-pub fn get_app_category(bundle_id: String, name: String) -> StyleCategory {
-    crate::kalima_styles::category_for_app(&bundle_id, &name)
+pub fn get_app_kind(bundle_id: String, name: String) -> AppKind {
+    AppKind {
+        category: crate::kalima_styles::category_for_app(&bundle_id, &name),
+        browser: crate::kalima_styles::is_browser(&bundle_id),
+    }
 }
 
 /// A 64 px PNG of an app's icon, when the app is on this Mac.
@@ -120,6 +134,16 @@ pub fn import_dictionary_file(
     let changed = dictionary::merge_import(&mut settings, kind, entries);
     write_settings(&app, settings);
     Ok(changed as u32)
+}
+
+/// The built-in filler words, in use until the user has a list of their own.
+#[tauri::command]
+#[specta::specta]
+pub fn default_filler_words() -> Vec<String> {
+    crate::audio_toolkit::default_filler_words()
+        .into_iter()
+        .map(str::to_string)
+        .collect()
 }
 
 /// The filler words removed when "Remove filler words" is on.

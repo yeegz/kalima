@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Genveje blokeret af Secure Input",
     "language": "Sprog",
     "autoLanguage": "Automatisk",
-    "otherLanguages": "Andre sprog"
+    "otherLanguages": "Andre sprog",
+    "recordSession": "Optag",
+    "meeting": "Møde",
+    "lecture": "Forelæsning",
+    "voiceNote": "Note",
+    "stopSession": "Stop og skriv noter"
   },
   "sidebar": {
     "general": "Generelt",
@@ -270,6 +275,8 @@
       "yesDetail": "Tegnsætning på, fyldord væk, skrevet til den app, du er i",
       "no": "Kun mine ord",
       "noDetail": "Præcis som du siger dem",
+      "needsApple": "Kræver Apple Intelligence, som ikke er tilgængelig på denne Mac. Du kan vælge en anden tjeneste senere under Stilarter.",
+      "needsService": "Kræver en skrivetjeneste. Du kan vælge en senere under Stilarter.",
       "apple": "Apple Intelligence klarer det, her på din Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Begynd at bruge Kalima",
       "keepBar": "Hold bjælken på skærmen",
       "keepBarOn": "Den bliver som en lille linje, du kan klikke på.",
-      "keepBarOff": "Fra: den skjules 2 s efter, du har talt."
+      "keepBarOff": "Fra: den forsvinder, så snart dine ord er på plads."
     },
     "sheets": {
       "done": "Færdig",
@@ -870,7 +877,7 @@
       "showMore": "Vis mere",
       "showLess": "Vis mindre",
       "dropTitle": "Slip for at transskribere",
-      "dropDescription": "Den vises i historikken."
+      "dropDescription": "Den vises på Hjem."
     },
     "debug": {
       "title": "Fejlfinding",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima kunne ikke indsætte i den aktive app. Teksten ligger i udklipsholderen, klar til at indsætte.",
     "pasteBlockedElevatedTitle": "Kan ikke indsætte i administrator-apps. Den er kopieret.",
     "pasteBlockedElevated": "Den aktive app kører som administrator, så Kalima kan ikke indsætte i den. Teksten ligger i udklipsholderen, klar til at indsætte.",
-    "postProcessFailedTitle": "Indsat uden efterbehandling",
-    "postProcessFailed": "Efterbehandlingen blev ikke færdig, så transskriptionen blev indsat, som den er.",
-    "filePostProcessFailedTitle": "Transskriberet uden efterbehandling",
-    "filePostProcessFailed": "Efterbehandlingen blev ikke færdig, så transskriptionen blev gemt, som den er.",
+    "postProcessFailedTitle": "Indsat uden oprydning",
+    "postProcessFailed": "Oprydningen blev ikke færdig, så dine ord blev indsat, som du sagde dem.",
+    "filePostProcessFailedTitle": "Transskriberet uden oprydning",
+    "filePostProcessFailed": "Oprydningen blev ikke færdig, så transskriptionen blev gemt, som den er.",
+    "lastCopiedTitle": "Kopieret. Indsæt det hvor som helst.",
+    "oneLanguageTitle": "Tilføj et sprog mere for at skifte.",
+    "nothingSelectedTitle": "Markér først noget tekst",
+    "editFailedTitle": "Det kunne ikke redigeres. Din tekst er uændret.",
     "fileTranscriptionFailedTitle": "Transskription af fil mislykkedes",
     "transcriptionFailedTitle": "Transskription mislykkedes",
     "settingNotSaved": "Indstillingen kunne ikke ændres",

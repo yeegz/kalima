@@ -11,7 +11,10 @@
     "save": "บันทึก",
     "cancel": "ยกเลิก",
     "delete": "ลบ",
+    "deleteWord": "ลบคำนี้หรือไม่?",
+    "deleteSnippet": "ลบข้อความสำเร็จรูปนี้หรือไม่?",
     "fillers": "ตัดคำเติม",
+    "useDefaultFillers": "ใช้ค่าเริ่มต้น",
     "editList": "แก้ไขรายการ",
     "done": "เสร็จ",
     "fillersEmpty": "ไม่มีคำในรายการ",
@@ -28,8 +31,6 @@
     "importNothing": "ไม่มีอะไรใหม่ใน {{file}}",
     "importFailed": "อ่าน {{file}} ไม่ได้",
     "import": "นำเข้า",
-    "fillerExamples": "เช่น {{words}}",
-    "useDefaultFillers": "ใช้ค่าเริ่มต้น",
     "me": {
       "tab": "ฉัน",
       "add": "เพิ่มข้อมูล",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "ให้สไตล์ใช้เพื่อสะกดให้ถูกและลงชื่อ",
       "saveFailed": "บันทึกข้อมูลไม่สำเร็จ",
+      "deleteDetail": "ลบข้อมูลนี้หรือไม่?",
       "kinds": {
         "name": "ชื่อ",
         "email": "อีเมล",

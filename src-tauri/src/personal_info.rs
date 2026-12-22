@@ -8,8 +8,10 @@
 //! becomes a placeholder (`⟦me:3⟧`); the model is told to keep it, and
 //! Kalima fills in the value on this machine afterwards. If the model drops
 //! or mangles a placeholder, the caller falls back to the untidied text.
+//! Snippets travel the same way, numbered on from the last item.
 
 use crate::dictionary::match_key;
+use crate::screen_context::Writer;
 use crate::settings::{get_settings, write_settings, AppSettings};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -93,7 +95,7 @@ pub fn default_cues(kind: PersonalKind, label: &str) -> Vec<String> {
         PersonalKind::Phone => &["number"],
         PersonalKind::Handle => &["handle"],
         PersonalKind::Name => &[],
-        PersonalKind::Address => &[],
+        PersonalKind::Address => &["address"],
         PersonalKind::Text => &[],
     };
     for word in extra {
@@ -121,20 +123,14 @@ pub enum Mode {
     Placeholders,
 }
 
-/// The result of one pass.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Expansion {
-    pub text: String,
-    /// Index into `personal_items` of each insertion, in order.
-    pub inserted: Vec<usize>,
-}
-
 struct Token {
     start: usize,
     end: usize,
     key: String,
     /// The token ends a sentence (". ! ? ؟" after its last letter).
     ends_sentence: bool,
+    /// The sentence it ends is a question.
+    asks: bool,
     /// The token ends with ":" (a label, "Contact: my email").
     ends_label: bool,
     /// The token ends with a comma (a list goes on).
@@ -155,7 +151,10 @@ fn tokens(text: &str) -> Vec<Token> {
             start: s,
             end: e,
             key: match_key(raw),
-            ends_sentence: tail.chars().any(|c| matches!(c, '.' | '!' | '?' | '؟')),
+            ends_sentence: tail
+                .chars()
+                .any(|c| matches!(c, '.' | '!' | '?' | '؟' | '।' | '。' | '！' | '？')),
+            asks: tail.contains(['?', '؟', '？']),
             ends_label: tail.contains(':'),
             ends_comma: tail.contains(',') || tail.contains('،'),
         });
@@ -177,11 +176,14 @@ fn tokens(text: &str) -> Vec<Token> {
 }
 
 /// Words right before a cue that mean "I am giving you this".
-const GIVE_ONE: &[&str] = &[
-    "heres",
+const GIVE_ONE: &[&str] = &["heres", "هذا", "هذه", "هاي", "اليك", "تفضل"];
+/// Verbs that hand something over only as an instruction, at the start of a
+/// sentence: "Send my email", not "Did you send my email?".
+const TELL: &[&str] = &[
     "add",
     "insert",
     "paste",
+    "include",
     "send",
     "sending",
     "share",
@@ -189,17 +191,18 @@ const GIVE_ONE: &[&str] = &[
     "attach",
     "attaching",
     "attached",
-    "use",
-    "include",
-    "including",
-    "هذا",
-    "هذه",
-    "هاي",
-    "اليك",
-    "تفضل",
     "ارسل",
+    "ارسلي",
+    "ابعت",
+    "شارك",
+    "ارفق",
     "اضف",
     "ادخل",
+];
+/// Words that may stand before an instruction ("Okay, please send my email").
+const TELL_LEADS: &[&str] = &[
+    "please", "just", "and", "then", "now", "also", "so", "ok", "okay", "um", "uh", "من", "فضلك",
+    "لو", "سمحت", "رجاء", "ثم", "طيب",
 ];
 const GIVE_TWO: &[[&str; 2]] = &[
     ["here", "is"],
@@ -270,7 +273,7 @@ fn is_giving(toks: &[Token], i: usize, n: usize, prev_insert_end: Option<usize>)
     if i >= 2 && prev_insert_end == Some(i - 2) && CHAIN.contains(&prev.key.as_str()) {
         return true;
     }
-    if GIVE_ONE.contains(&prev.key.as_str()) {
+    if GIVE_ONE.contains(&prev.key.as_str()) || is_told(toks, i - 1) {
         return true;
     }
     if i >= 2 && !toks[i - 2].ends_sentence {
@@ -280,6 +283,25 @@ fn is_giving(toks: &[Token], i: usize, n: usize, prev_insert_end: Option<usize>)
         }
     }
     false
+}
+
+/// Whether token `at` opens its sentence as an instruction: nothing before it
+/// but a "please" or the like, and the sentence is no question.
+fn is_told(toks: &[Token], at: usize) -> bool {
+    if !TELL.contains(&toks[at].key.as_str()) {
+        return false;
+    }
+    let mut back = at;
+    while back > 0 && !toks[back - 1].ends_sentence {
+        back -= 1;
+        if !TELL_LEADS.contains(&toks[back].key.as_str()) {
+            return false;
+        }
+    }
+    !toks[at..]
+        .iter()
+        .find(|t| t.ends_sentence)
+        .is_some_and(|t| t.asks)
 }
 
 struct Cue {
@@ -319,17 +341,13 @@ fn active_cues(settings: &AppSettings) -> Vec<Cue> {
 }
 
 /// Writes each handed-over item, as its value or as a placeholder.
-pub fn expand(settings: &AppSettings, text: &str, mode: Mode) -> Expansion {
+pub fn expand(settings: &AppSettings, text: &str, mode: Mode) -> String {
     let cues = active_cues(settings);
     if cues.is_empty() || text.trim().is_empty() {
-        return Expansion {
-            text: text.to_string(),
-            inserted: Vec::new(),
-        };
+        return text.to_string();
     }
     let toks = tokens(text);
     let mut out = String::with_capacity(text.len());
-    let mut inserted = Vec::new();
     let mut cursor = 0;
     let mut i = 0;
     let mut prev_insert_end: Option<usize> = None;
@@ -363,7 +381,6 @@ pub fn expand(settings: &AppSettings, text: &str, mode: Mode) -> Expansion {
                     Mode::Placeholders => out.push_str(&placeholder(item)),
                 }
                 out.push_str(after);
-                inserted.push(item);
                 cursor = last.end;
                 prev_insert_end = Some(i + n - 1);
                 i += n;
@@ -372,10 +389,7 @@ pub fn expand(settings: &AppSettings, text: &str, mode: Mode) -> Expansion {
         }
     }
     out.push_str(&text[cursor..]);
-    Expansion {
-        text: out,
-        inserted,
-    }
+    out
 }
 
 /// Punctuation before the first letter and after the last one.
@@ -398,28 +412,120 @@ fn placeholder(item: usize) -> String {
     format!("{OPEN}{item}{CLOSE}")
 }
 
+/// A dictation with its snippets and details as placeholders, and which ones
+/// it holds, in order. This is all a tidy-up model sees.
+pub fn mark(settings: &AppSettings, transcription: &str) -> (String, Vec<usize>) {
+    let worded = crate::dictionary::apply_words(
+        transcription,
+        &settings.dictionary_words,
+        settings.word_correction_threshold,
+    );
+    let first = settings.personal_items.len();
+    let marks: Vec<String> = (0..settings.dictionary_snippets.len())
+        .map(|n| placeholder(first + n))
+        .collect();
+    let worded = crate::dictionary::mark_snippets(&worded, &settings.dictionary_snippets, &marks);
+    let text = expand(settings, &worded, Mode::Placeholders);
+    let inserted = placeholders_in(&text);
+    (text, inserted)
+}
+
+/// The placeholders a text holds, in order.
+pub fn placeholders_in(text: &str) -> Vec<usize> {
+    pieces(text)
+        .map(|pieces| pieces.iter().filter_map(|(_, slot)| *slot).collect())
+        .unwrap_or_default()
+}
+
+/// The placeholders a text opens and closes with.
+pub fn placeholders_at_ends(text: &str) -> (Option<usize>, Option<usize>) {
+    let Some(pieces) = pieces(text) else {
+        return (None, None);
+    };
+    let silent = |said: &str| !said.contains(char::is_alphanumeric);
+    let opening = pieces.first().filter(|(said, _)| silent(said));
+    let closing = match pieces.as_slice() {
+        [.., (_, slot), (after, None)] if silent(after) => *slot,
+        _ => None,
+    };
+    (opening.and_then(|(_, slot)| *slot), closing)
+}
+
+/// What a placeholder stands for: one of Me's items, or a snippet.
+pub fn value_of(settings: &AppSettings, slot: usize) -> Option<&str> {
+    match settings.personal_items.get(slot) {
+        Some(item) => Some(item.value.trim()),
+        None => settings
+            .dictionary_snippets
+            .get(slot - settings.personal_items.len())
+            .map(|s| s.written.as_str()),
+    }
+}
+
+/// The text cut at its placeholders: each piece, then the placeholder after
+/// it (none after the last). `None` if one is malformed.
+fn pieces(text: &str) -> Option<Vec<(&str, Option<usize>)>> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while let Some(at) = rest.find(OPEN) {
+        let after = &rest[at + OPEN.len()..];
+        let end = after.find(CLOSE)?;
+        out.push((&rest[..at], Some(after[..end].parse().ok()?)));
+        rest = &after[end + CLOSE.len_utf8()..];
+    }
+    out.push((rest, None));
+    Some(out)
+}
+
+/// Whether the text is nothing but placeholders: no words left to tidy.
+pub fn only_placeholders(text: &str) -> bool {
+    pieces(text).is_some_and(|pieces| {
+        pieces.len() > 1
+            && pieces
+                .iter()
+                .all(|(said, _)| !said.contains(char::is_alphanumeric))
+    })
+}
+
+/// Puts a placeholder the text ends with in a paragraph of its own, without
+/// a full stop after it (a snippet that signs off an email).
+pub fn set_last_apart(text: &str, slot: usize) -> String {
+    let mark = placeholder(slot);
+    match text
+        .trim_end()
+        .trim_end_matches(['.', ',', '،', '。'])
+        .strip_suffix(mark.as_str())
+    {
+        Some(before) if !before.trim().is_empty() => {
+            [before.trim_end(), "\n\n", mark.as_str()].concat()
+        }
+        _ => text.to_string(),
+    }
+}
+
 /// Replaces each placeholder with its value. `None` when the text does not
 /// hold exactly the placeholders `inserted` expects (the model changed one):
 /// the caller then uses the untidied text instead.
 pub fn fill(settings: &AppSettings, text: &str, inserted: &[usize]) -> Option<String> {
-    if inserted.is_empty() {
-        return (!text.contains(OPEN)).then(|| text.to_string());
-    }
-    let mut out = text.to_string();
-    for (pos, item) in inserted.iter().enumerate() {
-        // Each placeholder once; repeats of the same item are counted.
-        let ph = placeholder(*item);
-        let expected = inserted.iter().filter(|i| *i == item).count();
-        if inserted[..pos].contains(item) {
-            continue;
+    let mut left = inserted.to_vec();
+    let mut out = String::with_capacity(text.len());
+    // In one pass, so a value that looks like a placeholder stays as written.
+    for (said, slot) in pieces(text)? {
+        // A value that ends its own sentence needs no second full stop.
+        let doubled = said.starts_with(['.', '。'])
+            && !said.starts_with("..")
+            && out.ends_with(['.', '!', '?', '؟', '。', '！', '？', '।']);
+        out.push_str(if doubled {
+            &said[said.chars().next().map_or(0, char::len_utf8)..]
+        } else {
+            said
+        });
+        if let Some(slot) = slot {
+            left.swap_remove(left.iter().position(|s| *s == slot)?);
+            out.push_str(value_of(settings, slot)?);
         }
-        if out.matches(&ph).count() != expected {
-            return None;
-        }
-        let value = settings.personal_items.get(*item)?.value.trim();
-        out = out.replace(&ph, value);
     }
-    (!out.contains(OPEN)).then_some(out)
+    left.is_empty().then_some(out)
 }
 
 /// The prompt line that tells the model to keep placeholders, when any.
@@ -474,22 +580,26 @@ pub fn context_line(settings: &AppSettings) -> Option<String> {
     })
 }
 
-/// The first name to sign emails with, from a Name item marked for styles.
-/// Only for an on-device model: the sign-off line is part of the prompt.
-pub fn sign_off_name(settings: &AppSettings) -> Option<String> {
-    if !settings.personal_info_enabled || !tidy_is_on_device(settings) {
-        return None;
+/// Who signs emails: the first name of a Name item marked for styles, nobody
+/// when Me is off or its Name isn't marked, and the computer's account while
+/// Me has no Name at all. Kalima adds it after the rewrite, so it holds for a
+/// cloud model too, which never sees it.
+pub fn sign_off(settings: &AppSettings) -> Writer {
+    if !settings.personal_info_enabled {
+        return Writer::Nobody;
     }
-    settings
+    let mut names = settings
         .personal_items
         .iter()
-        .find(|i| {
-            i.kind == PersonalKind::Name
-                && i.enabled
-                && i.use_as_context
-                && !i.value.trim().is_empty()
-        })
-        .and_then(|i| i.value.split_whitespace().next().map(str::to_string))
+        .filter(|i| i.kind == PersonalKind::Name && !i.value.trim().is_empty())
+        .peekable();
+    if names.peek().is_none() {
+        return Writer::Account;
+    }
+    names
+        .find(|i| i.enabled && i.use_as_context)
+        .and_then(|i| i.value.split_whitespace().next())
+        .map_or(Writer::Nobody, |name| Writer::Named(name.to_string()))
 }
 
 /// Trims items, drops ones with no label, and gives each an id.
@@ -575,7 +685,7 @@ mod tests {
     }
 
     fn values(text: &str) -> String {
-        expand(&settings(), text, Mode::Values).text
+        expand(&settings(), text, Mode::Values)
     }
 
     #[test]
@@ -616,6 +726,65 @@ mod tests {
     }
 
     #[test]
+    fn a_mention_is_not_an_instruction() {
+        for said in [
+            "I'll use my phone.",
+            "Use my work email",
+            "Did you send my email?",
+            "I'll send my email.",
+            "Can you share my LinkedIn?",
+            "Send my email?",
+            "I attached my LinkedIn.",
+            "We should include my phone.",
+            "They added everything, including my email.",
+        ] {
+            assert_eq!(values(said), said, "{said}");
+        }
+        assert_eq!(values("Send my email."), "Send sam@example.com.");
+        assert_eq!(
+            values("Hello there. Okay, please share my LinkedIn."),
+            "Hello there. Okay, please share https://linkedin.com/in/sam."
+        );
+        assert_eq!(
+            values("Attach my LinkedIn and my email."),
+            "Attach https://linkedin.com/in/sam and sam@example.com."
+        );
+    }
+
+    #[test]
+    fn arabic_instructions_get_the_same_care() {
+        let mut s = settings();
+        s.personal_items = vec![item(PersonalKind::Email, "ايميل", "sam@example.com")];
+        s.personal_items[0].cues = vec!["ايميلي".into()];
+        let values = |text: &str| expand(&s, text, Mode::Values);
+        for said in [
+            "هل يمكنك ان ارسل ايميلي؟",
+            "احمد ارسل ايميلي.",
+            "ارسل ايميلي؟",
+        ] {
+            assert_eq!(values(said), said, "{said}");
+        }
+        assert_eq!(values("أرسل ايميلي."), "أرسل sam@example.com.");
+        assert_eq!(
+            values("من فضلك أرسل ايميلي."),
+            "من فضلك أرسل sam@example.com."
+        );
+        assert_eq!(values("هذا ايميلي."), "هذا sam@example.com.");
+    }
+
+    #[test]
+    fn a_cue_in_any_language_works_on_its_own_or_after_a_colon() {
+        let mut s = settings();
+        s.personal_items[1].cues = vec!["meine E-Mail".into(), "मेरा ईमेल".into()];
+        let values = |text: &str| expand(&s, text, Mode::Values);
+        assert_eq!(values("Meine E-Mail."), "sam@example.com.");
+        assert_eq!(values("Kontakt: meine E-Mail"), "Kontakt: sam@example.com");
+        assert_eq!(values("मेरा ईमेल।"), "sam@example.com।");
+        let said = "Hast du meine E-Mail gesendet?";
+        assert_eq!(values(said), said);
+    }
+
+    #[test]
     fn several_in_one_sentence_and_longest_cue_wins() {
         assert_eq!(
             values("Here's my LinkedIn and my email."),
@@ -641,13 +810,13 @@ mod tests {
         let mut s = settings();
         s.personal_items[0].enabled = false;
         assert_eq!(
-            expand(&s, "Here's my LinkedIn.", Mode::Values).text,
+            expand(&s, "Here's my LinkedIn.", Mode::Values),
             "Here's my LinkedIn."
         );
         let mut s = settings();
         s.personal_info_enabled = false;
         assert_eq!(
-            expand(&s, "Here's my email.", Mode::Values).text,
+            expand(&s, "Here's my email.", Mode::Values),
             "Here's my email."
         );
     }
@@ -655,24 +824,94 @@ mod tests {
     #[test]
     fn placeholders_round_trip() {
         let s = settings();
-        let e = expand(&s, "Here's my LinkedIn. My email.", Mode::Placeholders);
-        assert_eq!(e.text, "Here's ⟦me:0⟧. ⟦me:1⟧.");
-        assert_eq!(e.inserted, vec![0, 1]);
-        assert!(!e.text.contains("linkedin.com"));
+        let (text, inserted) = mark(&s, "Here's my LinkedIn. My email.");
+        assert_eq!(text, "Here's ⟦me:0⟧. ⟦me:1⟧.");
+        assert_eq!(inserted, vec![0, 1]);
         // A model that kept them.
         let tidied = "Here is ⟦me:0⟧. ⟦me:1⟧.";
         assert_eq!(
-            fill(&s, tidied, &e.inserted).as_deref(),
+            fill(&s, tidied, &inserted).as_deref(),
             Some("Here is https://linkedin.com/in/sam. sam@example.com.")
         );
         // A model that dropped or changed one.
-        assert_eq!(fill(&s, "Here is my LinkedIn. ⟦me:1⟧.", &e.inserted), None);
-        assert_eq!(
-            fill(&s, "Here is ⟦me:0⟧ ⟦me:0⟧. ⟦me:1⟧.", &e.inserted),
-            None
-        );
+        assert_eq!(fill(&s, "Here is my LinkedIn. ⟦me:1⟧.", &inserted), None);
+        assert_eq!(fill(&s, "Here is ⟦me:0⟧ ⟦me:0⟧. ⟦me:1⟧.", &inserted), None);
         assert_eq!(fill(&s, "⟦me:7⟧", &[]), None);
+        assert_eq!(fill(&s, "⟦me:7⟧", &[7]), None);
+        assert_eq!(fill(&s, "⟦me:x⟧", &[]), None);
         assert_eq!(fill(&s, "plain", &[]).as_deref(), Some("plain"));
+    }
+
+    fn with_snippets() -> AppSettings {
+        let mut s = settings();
+        s.dictionary_snippets = [
+            ("sign off", "Thanks,\nSam"),
+            ("bank details", "IBAN  gb00 – my email, ⟦me:0⟧"),
+            ("عنواني", "12 شارع النيل"),
+        ]
+        .map(|(said, written)| crate::dictionary::DictionarySnippet {
+            said: said.into(),
+            written: written.into(),
+        })
+        .to_vec();
+        s
+    }
+
+    #[test]
+    fn snippets_travel_as_placeholders_and_come_back_exactly() {
+        let mut s = with_snippets();
+        let (text, inserted) = mark(&s, "Here's my email. Um, bank details, thanks.");
+        assert_eq!(text, "Here's ⟦me:1⟧. Um, ⟦me:5⟧, thanks.");
+        assert_eq!(inserted, vec![1, 5]);
+        // Nothing inside a snippet is read as a cue or a placeholder.
+        assert_eq!(
+            fill(&s, "Here's ⟦me:1⟧. ⟦me:5⟧, thanks.", &inserted).as_deref(),
+            Some("Here's sam@example.com. IBAN  gb00 – my email, ⟦me:0⟧, thanks.")
+        );
+        // They have nothing to do with Me's switch.
+        s.personal_info_enabled = false;
+        let (text, inserted) = mark(&s, "أسكن في عنواني");
+        assert_eq!(text, "أسكن في ⟦me:6⟧");
+        assert_eq!(
+            fill(&s, &text, &inserted).as_deref(),
+            Some("أسكن في 12 شارع النيل")
+        );
+    }
+
+    #[test]
+    fn a_snippet_on_its_own_has_nothing_to_tidy() {
+        let s = with_snippets();
+        let (text, inserted) = mark(&s, "Sign off.");
+        assert!(only_placeholders(&text));
+        assert_eq!(fill(&s, &text, &inserted).as_deref(), Some("Thanks,\nSam"));
+        assert!(!only_placeholders(&mark(&s, "See you, sign off.").0));
+        assert!(!only_placeholders("Hello"));
+        assert!(!only_placeholders(""));
+    }
+
+    #[test]
+    fn a_text_knows_what_it_opens_and_closes_with() {
+        assert_eq!(placeholders_at_ends("⟦me:4⟧, see you."), (Some(4), None));
+        assert_eq!(placeholders_at_ends("See you. ⟦me:4⟧."), (None, Some(4)));
+        assert_eq!(placeholders_at_ends("Hi ⟦me:4⟧ there"), (None, None));
+        assert_eq!(placeholders_at_ends("Hi there"), (None, None));
+    }
+
+    #[test]
+    fn a_snippet_that_ends_its_sentence_gets_no_second_full_stop() {
+        let mut s = with_snippets();
+        s.dictionary_snippets[0].written = "Talk soon!".into();
+        assert_eq!(
+            fill(&s, "Bye. ⟦me:4⟧. Then", &[4]).as_deref(),
+            Some("Bye. Talk soon! Then")
+        );
+    }
+
+    #[test]
+    fn a_closing_snippet_gets_its_own_paragraph() {
+        assert_eq!(set_last_apart("See you. ⟦me:4⟧.", 4), "See you.\n\n⟦me:4⟧");
+        assert_eq!(set_last_apart("⟦me:4⟧", 4), "⟦me:4⟧");
+        assert_eq!(set_last_apart("⟦me:4⟧ then", 4), "⟦me:4⟧ then");
     }
 
     #[test]
@@ -684,11 +923,11 @@ mod tests {
             "https://linkedin.com/in/sam",
         )];
         assert_eq!(
-            expand(&s, "هذا لينكدإن الخاص بي", Mode::Values).text,
+            expand(&s, "هذا لينكدإن الخاص بي", Mode::Values),
             "هذا https://linkedin.com/in/sam"
         );
         assert_eq!(
-            expand(&s, "حدثت لينكدإن الخاص بي امس", Mode::Values).text,
+            expand(&s, "حدثت لينكدإن الخاص بي امس", Mode::Values),
             "حدثت لينكدإن الخاص بي امس"
         );
     }
@@ -722,11 +961,29 @@ mod tests {
             use_as_context: true,
             ..item(PersonalKind::Name, "Name", "Sam Carter")
         });
-        assert_eq!(sign_off_name(&s).as_deref(), Some("Sam"));
         assert!(context_line(&s).unwrap().contains("Name: Sam Carter"));
         s.personal_info_enabled = false;
         assert_eq!(context_line(&s), None);
-        assert_eq!(sign_off_name(&s), None);
+    }
+
+    #[test]
+    fn emails_are_signed_only_when_me_allows_it() {
+        // On this device and with a cloud model alike: the name is added here.
+        for provider in [crate::settings::APPLE_INTELLIGENCE_PROVIDER_ID, "groq"] {
+            let mut s = settings();
+            s.post_process_provider_id = provider.into();
+            assert_eq!(sign_off(&s), Writer::Account);
+            s.personal_items
+                .push(item(PersonalKind::Name, "Name", "Sam Carter"));
+            assert_eq!(sign_off(&s), Writer::Nobody, "not marked for styles");
+            s.personal_items.last_mut().unwrap().use_as_context = true;
+            assert_eq!(sign_off(&s), Writer::Named("Sam".into()));
+            s.personal_items.last_mut().unwrap().enabled = false;
+            assert_eq!(sign_off(&s), Writer::Nobody, "switched off");
+            s.personal_items.last_mut().unwrap().enabled = true;
+            s.personal_info_enabled = false;
+            assert_eq!(sign_off(&s), Writer::Nobody, "Me is off");
+        }
     }
 
     #[test]
@@ -739,7 +996,6 @@ mod tests {
         s.post_process_provider_id = "groq".into();
         assert!(!tidy_is_on_device(&s));
         assert_eq!(context_line(&s), None);
-        assert_eq!(sign_off_name(&s), None);
         s.post_process_provider_id = "custom".into();
         for (url, local) in [
             ("http://localhost:11434/v1", true),
@@ -770,5 +1026,17 @@ mod tests {
         assert_eq!(items[0].label, "email");
         assert_eq!(items[0].value, "a@b.c");
         assert_ne!(items[0].id, items[1].id);
+    }
+
+    #[test]
+    fn address_default_cues_add_address_when_missing() {
+        assert_eq!(
+            default_cues(PersonalKind::Address, "Home"),
+            vec!["my home", "my home address"]
+        );
+        assert_eq!(
+            default_cues(PersonalKind::Address, "Address"),
+            vec!["my address"]
+        );
     }
 }

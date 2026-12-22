@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Keep the mic open",
       "kinds": {
         "meeting": "Meeting",
         "lecture": "Lecture",
         "note": "Note"
       },
       "kindLines": {
-        "meeting": "Who said what, decisions and tasks.",
-        "lecture": "Main ideas, terms and what to revise.",
-        "note": "Your thoughts, tidied into points."
+        "meeting": "Decisions, tasks and what's still open.",
+        "lecture": "Main ideas, terms and cards to revise from.",
+        "note": "Think out loud. It comes back in order."
       },
-      "systemAudio": "Also record the call's sound",
-      "button": "Start",
-      "failed": "The session didn't start"
+      "systemAudio": "Record the call's sound too",
+      "failed": "The session didn't start",
+      "go": {
+        "meeting": "Start meeting",
+        "lecture": "Start lecture",
+        "note": "Start note"
+      },
+      "starting": "Opening the mic",
+      "import": "Use a recording",
+      "importing": "Reading the file",
+      "importFailed": "That recording can't be used",
+      "voices": "Tell voices apart",
+      "voicesGet": "Tell voices apart ({{size}} download)",
+      "voicesGetting": "Getting the voice model, {{percent}}%",
+      "goFile": "Write notes",
+      "record": "Record",
+      "keepSound": "Keep the sound"
     },
     "live": {
       "recording": "Listening",
@@ -24,28 +37,37 @@
       "pause": "Pause",
       "resume": "Resume",
       "stop": "Stop and write notes",
-      "waiting": "Words appear here as people speak, about every 15 seconds.",
+      "waiting": "The first words show in about 15 seconds.",
       "you": "You",
       "others": "Others",
-      "open": "Open"
+      "open": "Full transcript",
+      "notePlaceholder": "Note for this moment",
+      "mark": "Mark this moment",
+      "markWord": "Mark",
+      "marked": "Marked",
+      "failed": "That didn't work",
+      "voices": "Working out who said what",
+      "reading": "Writing out the recording"
     },
     "find": {
-      "placeholder": "Search or ask your sessions",
+      "placeholder": "Search or ask",
+      "followUp": "Ask something else",
       "ask": "Ask",
-      "asking": "Reading your sessions",
-      "noModel": "Set up a tidy-up model in Styles to get written answers. Here's where it comes up:",
+      "asking": "Reading",
+      "askingLong": "Still reading. Long sessions take a while.",
+      "clear": "Clear",
+      "hide": "Hide",
+      "show": "Show answer",
+      "noModel": "These lines come closest. Choose a tidy-up model in Styles to get written answers.",
+      "noAnswer": "There was no answer to that.",
       "nothing": "Nothing in your sessions matches that.",
+      "nothingHere": "Nothing here matches that. Press Return to ask instead.",
       "answeredBy": "Answered by {{name}}",
-      "onDevice": "on this computer",
-      "inTitle": "Title",
-      "inNotes": "Notes",
-      "inTranscript": "Transcript",
-      "results_one": "{{count}} match",
-      "results_other": "{{count}} matches"
+      "answeredHere": "Answered by {{name}} on this computer",
+      "inNotes": "Notes"
     },
     "list": {
-      "emptyTitle": "No sessions yet",
-      "emptyLine": "Start one for your next meeting or class. The notes write themselves when you stop.",
+      "emptyLine": "Your notes will be here after the first session.",
       "tasks_one": "{{count}} task",
       "tasks_other": "{{count}} tasks",
       "minutes": "{{count}} min",
@@ -53,26 +75,20 @@
       "writing": "Writing notes"
     },
     "view": {
-      "back": "Sessions",
-      "summary": "Summary",
       "keyPoints": "Key points",
       "mainIdeas": "Main ideas",
       "actions": "Action items",
       "homework": "To do",
+      "dates": "Dates",
       "decisions": "Decisions",
       "questions": "Open questions",
       "review": "To revise",
       "terms": "Terms",
-      "timeline": "Timeline",
-      "transcript": "Transcript",
-      "askThis": "Ask about this session",
-      "askPlaceholder": "What was decided about the launch?",
       "notesBy": "Notes by {{name}}",
-      "notesSimple": "Simple notes made on this computer",
-      "copy": "Copy as Markdown",
+      "notesSimple": "Picked from the transcript. Choose a tidy-up model in Styles for written notes.",
+      "copy": "Copy notes",
       "copied": "Copied the notes and transcript",
       "rewrite": "Write notes again",
-      "rewriting": "Writing",
       "delete": "Delete",
       "deleteConfirm": "Delete this session? Its notes and transcript go for good.",
       "deleteYes": "Delete session",
@@ -80,8 +96,75 @@
       "rename": "Rename",
       "jump": "Go to {{time}} in the transcript",
       "noWords": "Nothing was heard in this session.",
-      "noNotes": "No notes yet.",
-      "systemAudioWarning": "Only your microphone was recorded."
+      "tabs": {
+        "notes": "Notes",
+        "transcript": "Transcript",
+        "revise": "Revise"
+      },
+      "timeline": "Chapters",
+      "askThis": {
+        "meeting": "Search or ask about this meeting",
+        "lecture": "Search or ask about this lecture",
+        "note": "Search or ask about this note"
+      },
+      "marks": "Your notes",
+      "marked": "You marked this",
+      "notesByHere": "Notes by {{name}} on this computer",
+      "rewriteFailed": "The notes weren't written",
+      "deleteFailed": "The session wasn't deleted",
+      "tickFailed": "That tick wasn't saved",
+      "gone": "This session was deleted.",
+      "ready": "Your notes are ready",
+      "open": "Open",
+      "copyFailed": "The notes weren't copied",
+      "renameFailed": "The new name wasn't saved",
+      "deleteSound": "Delete the sound"
+    },
+    "revise": {
+      "show": "Show answer",
+      "again": "Again",
+      "knew": "Got it",
+      "left_one": "{{count}} left",
+      "left_other": "{{count}} left",
+      "all_one": "You knew it",
+      "all_other": "You knew all {{count}}",
+      "some": "You knew {{knew}} of {{total}} first time",
+      "missed": "Go over the rest",
+      "restart": "Start again",
+      "every": "All cards"
+    },
+    "trouble": {
+      "no_model": "Kalima needs a speech model first. Get one in Models.",
+      "no_microphone": "Kalima can't hear a microphone. Check it's plugged in and allowed in your system's privacy settings.",
+      "no_call_sound": "Only your microphone is recorded. The call's sound couldn't be opened.",
+      "busy": "Another session is still running.",
+      "empty_file": "There is nothing to hear in it.",
+      "bad_file": "Kalima can't read this kind of file.",
+      "disk": "Some of this session couldn't be saved. Your disk may be full.",
+      "part_failed": "Part of this wasn't transcribed. Its sound is kept, so write the notes again to retry.",
+      "no_notes": "Your tidy-up model didn't answer. Write the notes again to retry."
+    },
+    "voices": {
+      "title": "Who talked",
+      "unnamed": "Speaker {{number}}",
+      "name": "Name this voice"
+    },
+    "manage": {
+      "all": "All",
+      "folder": "Move to folder",
+      "noFolder": "No folder",
+      "newFolder": "New folder",
+      "deleteMany": "Delete these? Their notes and transcripts go for good.",
+      "look": "View",
+      "cards": "Cards",
+      "list": "List"
+    },
+    "details": {
+      "date": "Date",
+      "length": "Length",
+      "folder": "Folder",
+      "language": "Language",
+      "sound": "Sound"
     }
   }
 }

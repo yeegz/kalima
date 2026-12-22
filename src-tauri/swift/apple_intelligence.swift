@@ -198,3 +198,195 @@ public func freeAppleLLMResponse(_ response: UnsafeMutablePointer<AppleLLMRespon
 
     response.deallocate()
 }
+
+// MARK: - Session notes
+
+@available(macOS 26.0, *)
+@Generable
+private struct NotePoint: Sendable, Encodable {
+    @Guide(description: "One full sentence of 12 to 25 words that makes sense on its own, with the reason, number or name that was said")
+    let text: String
+    @Guide(description: "The time in brackets at the start of the line it comes from, such as 04:32")
+    let at: String
+}
+
+@available(macOS 26.0, *)
+@Generable
+private struct NoteDate: Sendable, Encodable {
+    @Guide(description: "The whole sentence with the day or time in it, word for word")
+    let text: String
+    @Guide(description: "The time in brackets at the start of the line it comes from")
+    let at: String
+}
+
+@available(macOS 26.0, *)
+@Generable
+private struct NoteTask: Sendable, Encodable {
+    @Guide(description: "Something that has to be done, as said")
+    let text: String
+    @Guide(description: "Who does it, as the lines name them, such as Speaker 2, or an empty string when nobody took it on")
+    let owner: String
+    @Guide(description: "The time in brackets at the start of the line it comes from")
+    let at: String
+}
+
+@available(macOS 26.0, *)
+@Generable
+private struct NoteTerm: Sendable, Encodable {
+    let term: String
+    @Guide(description: "What the speaker said it means, in one short sentence")
+    let meaning: String
+}
+
+@available(macOS 26.0, *)
+@Generable
+private struct NoteCard: Sendable, Encodable {
+    @Guide(description: "A question that tests understanding of an idea in the lecture, never about homework or dates")
+    let front: String
+    @Guide(description: "The answer in one sentence, from the lecture")
+    let back: String
+    @Guide(description: "The time in brackets where the answer is said")
+    let at: String
+}
+
+@available(macOS 26.0, *)
+@Generable
+private struct NoteChapter: Sendable, Encodable {
+    @Guide(description: "The topic in two to six words")
+    let title: String
+    @Guide(description: "The time in brackets of its first line")
+    let at: String
+}
+
+@available(macOS 26.0, *)
+@Generable
+private struct LectureNotes: Sendable, Encodable {
+    @Guide(description: "At most seven words naming the topic")
+    let title: String
+    @Guide(description: "Two sentences that say what was said or taught, not only what it was about")
+    let overview: String
+    @Guide(description: "The main ideas taught, in order, from the start of the transcript to its end, not homework or dates", .maximumCount(5))
+    let key_points: [NotePoint]
+    @Guide(description: "Words the speaker explained", .maximumCount(4))
+    let terms: [NoteTerm]
+    @Guide(description: "Study cards", .maximumCount(3))
+    let cards: [NoteCard]
+    @Guide(description: "Each separate topic in order, one entry every time the speaker moves on to a new one", .maximumCount(4))
+    let chapters: [NoteChapter]
+    @Guide(description: "Short questions this could answer later", .maximumCount(2))
+    let suggested_questions: [String]
+}
+
+@available(macOS 26.0, *)
+@Generable
+private struct TalkNotes: Sendable, Encodable {
+    @Guide(description: "At most seven words naming the topic")
+    let title: String
+    @Guide(description: "Two sentences that say what was said or taught, not only what it was about")
+    let overview: String
+    @Guide(description: "What was said that matters, in order, told as a report and never as I", .maximumCount(5))
+    let key_points: [NotePoint]
+    @Guide(description: "A choice the people made together, such as a price or a plan. Never a task, a request or a fact. Empty when none", .maximumCount(4))
+    let decisions: [NotePoint]
+    @Guide(description: "Each separate topic in order, one entry every time the speaker moves on to a new one", .maximumCount(4))
+    let chapters: [NoteChapter]
+    @Guide(description: "Short questions this could answer later", .maximumCount(2))
+    let suggested_questions: [String]
+}
+
+/// What has to be done and when, asked for on its own: next to everything
+/// else a small model forgets it.
+@available(macOS 26.0, *)
+@Generable
+private struct PlanNotes: Sendable, Encodable {
+    @Guide(description: "Each thing that has to be done: homework, reading, exercises, what a speaker must do, needs to do or will do, and what someone asks others to do. Empty when none", .maximumCount(6))
+    let action_items: [NoteTask]
+    @Guide(description: "Every sentence that says when something is due or will happen, such as a deadline, an exam or a meeting, copied word for word. Empty when none", .maximumCount(5))
+    let dates: [NoteDate]
+    @Guide(description: "Questions asked and not answered, and what was left for another time or not covered. Empty when none", .maximumCount(3))
+    let questions: [NotePoint]
+}
+
+/// Notes for part of a session, as JSON. The typed answer can't be malformed
+/// or run on, which a small model asked for JSON in words often is. `kind` is
+/// 0 for a talk, 1 for a lecture and 2 for only the tasks and dates.
+@_cdecl("write_session_notes_apple")
+public func writeSessionNotes(
+    _ systemPrompt: UnsafePointer<CChar>,
+    _ transcript: UnsafePointer<CChar>,
+    kind: Int32,
+    timeoutSeconds: Int32
+) -> UnsafeMutablePointer<AppleLLMResponse> {
+    let instructions = String(cString: systemPrompt)
+    let content = String(cString: transcript)
+    let responsePtr = ResponsePointer.allocate(capacity: 1)
+    responsePtr.initialize(to: AppleLLMResponse(response: nil, success: 0, error_message: nil))
+    guard #available(macOS 26.0, *), SystemLanguageModel.default.availability == .available else {
+        responsePtr.pointee.error_message = duplicateCString(
+            "Apple Intelligence is not currently available on this device."
+        )
+        return responsePtr
+    }
+
+    final class Box: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value: Result<String, Error>?
+        func set(_ new: Result<String, Error>) {
+            lock.lock()
+            value = new
+            lock.unlock()
+        }
+        func get() -> Result<String, Error>? {
+            lock.lock()
+            defer { lock.unlock() }
+            return value
+        }
+    }
+    let box = Box()
+    let semaphore = DispatchSemaphore(value: 0)
+    let task = Task.detached(priority: .userInitiated) {
+        defer { semaphore.signal() }
+        do {
+            let session = LanguageModelSession(
+                model: SystemLanguageModel(guardrails: .permissiveContentTransformations),
+                instructions: instructions
+            )
+            let options = GenerationOptions(sampling: .greedy, maximumResponseTokens: 1400)
+            let json: Data
+            if kind == 2 {
+                json = try JSONEncoder().encode(
+                    try await session.respond(
+                        to: content, generating: PlanNotes.self, options: options
+                    ).content)
+            } else if kind == 1 {
+                json = try JSONEncoder().encode(
+                    try await session.respond(
+                        to: content, generating: LectureNotes.self, options: options
+                    ).content)
+            } else {
+                json = try JSONEncoder().encode(
+                    try await session.respond(
+                        to: content, generating: TalkNotes.self, options: options
+                    ).content)
+            }
+            box.set(.success(String(decoding: json, as: UTF8.self)))
+        } catch {
+            box.set(.failure(error))
+        }
+    }
+    if semaphore.wait(timeout: .now() + .seconds(Int(timeoutSeconds))) == .timedOut {
+        task.cancel()
+        responsePtr.pointee.error_message = duplicateCString("Apple Intelligence timed out.")
+        return responsePtr
+    }
+    switch box.get() {
+    case .success(let json):
+        responsePtr.pointee.response = duplicateCString(json)
+        responsePtr.pointee.success = 1
+    case .failure(let error):
+        responsePtr.pointee.error_message = duplicateCString(error.localizedDescription)
+    case nil:
+        responsePtr.pointee.error_message = duplicateCString("Unknown error")
+    }
+    return responsePtr
+}

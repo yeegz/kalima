@@ -5,16 +5,15 @@ import { ActionGlyph } from "@/components/shell/Glyph";
 import { useNavigate } from "@/components/shell/navigation";
 import { AudioPlayer } from "@/components/ui/AudioPlayer";
 import { copyToClipboard } from "@/components/settings/history/clipboard";
-import { useSettings } from "@/hooks/useSettings";
 import { notify } from "@/stores/noticeStore";
 import type { ActiveJobStatus } from "@/stores/transcriptionJobsStore";
 import { AppIcon } from "./AppIcon";
 import { LearnCorrection } from "./LearnCorrection";
-import { saidText, shownText, writtenText } from "./homeModel";
+import { isVoiceEdit, saidText, shownText, writtenText } from "./homeModel";
 import { useHomeFormat } from "./useHomeFormat";
 
 const COPIED_MS = 1400;
-/** "Fix a word" carries at most this much of a selection to Dictionary. */
+/** "Fix a word" starts with at most this much of a selection. */
 const MAX_WORD = 60;
 
 /** The board's "More" glyph: three dots. */
@@ -67,8 +66,8 @@ interface HistoryRowProps {
  * One dictation in Home's history (main-window board, `.hitem`): app icon,
  * what Kalima wrote on one line, the app, the time and the clip length.
  * Copy shows on hover. Clicking opens it in place, lifted one layer, with
- * Copy, Paste again and More (what you said, Play, Use what I said, Fix a
- * word, the facts, Delete). A failed one says why and offers Try again.
+ * Copy and More (what you said, Play, Use what I said, Fix a word, Keep,
+ * the facts, Delete). A failed one says why and offers Try again.
  */
 export const HistoryRow: React.FC<HistoryRowProps> = ({
   entry,
@@ -86,33 +85,22 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
 }) => {
   const { t } = useTranslation();
   const f = useHomeFormat();
-  const { getSetting } = useSettings();
-  const canLearn = getSetting("learn_from_fixes") ?? true;
   const go = useNavigate();
   const text = shownText(entry);
   const writing = job !== undefined;
   const failed = !writing && text.trim() === "";
+  const silent = failed && entry.no_speech;
   const ok = !writing && !failed;
   const { copied, copy } = useCopy(text);
-  const [pasting, setPasting] = useState(false);
-  const pasteAgain = async () => {
-    setPasting(true);
-    try {
-      const result = await commands.pasteAgain(entry.id);
-      if (result.status === "error") throw new Error(result.error);
-    } catch (error) {
-      console.error("Failed to paste again:", error);
-      notify({ title: t("home.row.pasteFailed") });
-    } finally {
-      setPasting(false);
-    }
-  };
   const selection = useRef("");
   const detailControls = useRef<HTMLDivElement>(null);
   const [stopping, setStopping] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [correction, setCorrection] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  // "Keep recordings" may have deleted it; Play waits until it's known.
+  const [hasRecording, setHasRecording] = useState(false);
   const correctionLink = useRef<HTMLButtonElement>(null);
   const deleteLink = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
@@ -122,6 +110,19 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
   useEffect(() => {
     if (confirming) confirmButton.current?.focus();
   }, [confirming]);
+
+  const playable = details && ok;
+  useEffect(() => {
+    if (!playable) return;
+    let active = true;
+    commands.getAudioFilePath(entry.file_name).then(
+      (result) => active && setHasRecording(result.status === "ok"),
+      () => active && setHasRecording(false),
+    );
+    return () => {
+      active = false;
+    };
+  }, [playable, entry.file_name]);
 
   const isFile = entry.source_name != null;
   const appName = entry.app_name ?? entry.source_name ?? null;
@@ -135,6 +136,8 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
         : job.percent > 0
           ? t("home.row.writingPercent", { percent: job.percent })
           : t("home.row.writing");
+  } else if (silent) {
+    line1 = t("home.row.noSpeech");
   } else if (failed) {
     line1 = length
       ? t("home.row.notWritten", { length })
@@ -152,11 +155,13 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
       : []),
   ];
 
-  const failReason = isFile
-    ? t("home.row.fileNotWritten")
-    : entry.model_name
-      ? t("home.row.failReason", { model: entry.model_name })
-      : t("home.row.failReasonNoModel");
+  const failReason = silent
+    ? t("home.row.noSpeechReason")
+    : isFile
+      ? t("home.row.fileNotWritten")
+      : entry.model_name
+        ? t("home.row.failReason", { model: entry.model_name })
+        : t("home.row.failReasonNoModel");
 
   const swap = async () => {
     try {
@@ -169,6 +174,18 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
       console.error("Failed to swap the text:", error);
       notify({ title: t("home.row.swapFailed") });
     }
+  };
+
+  const toggleKept = async () => {
+    setSaving(true);
+    try {
+      const result = await commands.toggleHistoryEntrySaved(entry.id);
+      if (result.status === "error") throw new Error(result.error);
+    } catch (error) {
+      console.error("Failed to keep the dictation:", error);
+      notify({ title: t("home.row.keepFailed") });
+    }
+    setSaving(false);
   };
 
   const retry = async () => {
@@ -221,12 +238,6 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
       .split(/\n/)[0]
       .slice(0, MAX_WORD);
   };
-  const fixWord = () =>
-    go({
-      kind: "page",
-      page: "dictionary",
-      focus: `add:${selection.current}`,
-    });
 
   const tidied = !!entry.post_processed_text;
   const aiRequested =
@@ -275,25 +286,12 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
         : t("home.row.aiEnhanced")
       : aiTitle;
 
-  /** Paste again and Copy: icons on a row's hover, labelled once it's open. */
-  const pasteButton = (kind: "icon" | "primary" | "secondary") => (
-    <button
-      type="button"
-      className={kind === "icon" ? "iconbtn" : `btn ${kind} sm`}
-      onClick={pasteAgain}
-      disabled={pasting}
-      title={kind === "icon" ? t("home.row.pasteAgain") : undefined}
-      aria-label={kind === "icon" ? t("home.row.pasteAgain") : undefined}
-    >
-      <ActionGlyph name="paste" />
-      {kind !== "icon" && t("home.row.pasteAgain")}
-    </button>
-  );
   const copyLabel = copied ? t("home.row.copied") : t("home.row.copy");
+  /** An icon on a row's hover, labelled once it's open. */
   const copyButton = (kind: "icon" | "secondary") => (
     <button
       type="button"
-      className={kind === "icon" ? "iconbtn" : "btn secondary sm"}
+      className={kind === "icon" ? "iconbtn" : `btn ${kind} sm`}
       onClick={copy}
       title={kind === "icon" ? copyLabel : undefined}
       aria-label={kind === "icon" ? copyLabel : undefined}
@@ -400,16 +398,19 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
                     </span>
                   );
                 })}
+                {entry.saved && (
+                  <span className="history-fact">
+                    <ActionGlyph name="flag" />
+                    <span>{t("home.row.kept")}</span>
+                  </span>
+                )}
               </span>
             </span>
           </button>
           {ok && !latest && !selecting && (
-            <span className="rowacts">
-              {pasteButton("icon")}
-              {copyButton("icon")}
-            </span>
+            <span className="rowacts">{copyButton("icon")}</span>
           )}
-          {failed && !latest && !selecting && !open && (
+          {failed && !silent && !latest && !selecting && !open && (
             <span className="rowacts home-row-retry">
               <button type="button" className="act" onClick={retry}>
                 <ActionGlyph name="retry" />
@@ -445,7 +446,6 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
             )}
             {!selecting && (
               <div className="history-actions">
-                {ok && pasteButton(latest ? "primary" : "secondary")}
                 {ok && copyButton("secondary")}
                 {writing && (
                   <button
@@ -475,16 +475,21 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
                       </span>
                     </div>
                     <div className="history-actions">
-                      <AudioPlayer
-                        onLoadRequest={() => getAudioUrl(entry.file_name)}
-                        compact
-                        onPlaybackError={() =>
-                          notify({ title: t("home.row.audioUnavailable") })
-                        }
-                        playLabel={t("home.row.play")}
-                        pauseLabel={t("home.row.pause")}
-                      />
-                      {(wasEdited || entry.use_said) && (
+                      {hasRecording && (
+                        <AudioPlayer
+                          onLoadRequest={() => getAudioUrl(entry.file_name)}
+                          compact
+                          onPlaybackError={() =>
+                            notify({ title: t("home.row.audioUnavailable") })
+                          }
+                          playLabel={t("home.row.play")}
+                          pauseLabel={t("home.row.pause")}
+                        />
+                      )}
+                      {/* A voice edit's words were an instruction, so they
+                          are never offered; only the way back is. */}
+                      {(entry.use_said ||
+                        (wasEdited && !isVoiceEdit(entry))) && (
                         <button type="button" className="act" onClick={swap}>
                           <ActionGlyph name="undo" />
                           {entry.use_said
@@ -493,34 +498,38 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
                         </button>
                       )}
                       <button
+                        ref={correctionLink}
                         type="button"
                         className="act"
+                        aria-expanded={correction !== null}
                         onPointerDown={grabSelection}
                         onKeyDown={grabSelection}
-                        onClick={fixWord}
+                        onClick={() =>
+                          setCorrection((current) =>
+                            current === null ? selection.current : null,
+                          )
+                        }
                       >
                         <ActionGlyph name="book" />
                         {t("home.row.fixWord")}
                       </button>
-                      {canLearn && !isFile && (
+                      {/* The clean-up never touches files. */}
+                      {!isFile && (
                         <button
-                          ref={correctionLink}
                           type="button"
                           className="act"
-                          aria-expanded={correction !== null}
-                          onPointerDown={grabSelection}
-                          onKeyDown={grabSelection}
-                          onClick={() =>
-                            setCorrection((current) =>
-                              current === null ? selection.current : null,
-                            )
-                          }
+                          aria-pressed={entry.saved}
+                          disabled={saving}
+                          onClick={toggleKept}
                         >
-                          {t("home.correction.action")}
+                          <ActionGlyph name={entry.saved ? "check" : "flag"} />
+                          {entry.saved
+                            ? t("home.row.kept")
+                            : t("home.row.keep")}
                         </button>
                       )}
                     </div>
-                    {canLearn && correction !== null && (
+                    {correction !== null && (
                       <LearnCorrection
                         initial={correction}
                         onClose={() => {

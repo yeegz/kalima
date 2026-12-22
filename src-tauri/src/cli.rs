@@ -38,6 +38,21 @@ pub struct CliArgs {
     #[arg(short = 'f', long, value_name = "WAV")]
     pub transcribe_file: Option<PathBuf>,
 
+    /// Transcribe every WAV named in this file (one path per line) with one
+    /// model load, printing one JSON object per line. For measuring accuracy
+    /// over a set of clips; --as-recording runs them as dictations.
+    #[arg(long, value_name = "LIST")]
+    pub transcribe_list: Option<PathBuf>,
+
+    /// Turn this recording into a session, as the Sessions page does, print
+    /// its notes and transcript as Markdown, and remove it again.
+    #[arg(long, value_name = "AUDIO")]
+    pub session_from: Option<PathBuf>,
+
+    /// What --session-from is: meeting, lecture or note.
+    #[arg(long, value_name = "KIND", default_value = "lecture")]
+    pub session_kind: String,
+
     /// Model id to load for --transcribe-file (default: the selected model).
     #[arg(long)]
     pub model: Option<String>,
@@ -106,6 +121,17 @@ pub struct CliArgs {
     /// decode that starts before detection finishes. For measuring.
     #[arg(long)]
     pub as_recording: bool,
+
+    /// With --transcribe-list and --as-recording: play each clip in at the
+    /// speed it was spoken, as a microphone would, and time only what comes
+    /// after its end. For measuring.
+    #[arg(long)]
+    pub live: bool,
+
+    /// Pretend these are the spoken languages, such as `en,fr`, without
+    /// saving them. For measuring.
+    #[arg(long, value_name = "CODES", value_delimiter = ',')]
+    pub languages: Vec<String>,
 
     /// Wait this long between --repeat runs, as between dictations. For
     /// measuring what idle time costs.

@@ -3,6 +3,7 @@
     "cancel": "Batal",
     "change": "Ubah",
     "addShortcut": "Tambah pintasan",
+    "removeShortcut": "Hapus",
     "pressKeys": "Tekan tombol baru",
     "noResults": "Tidak ada yang cocok. Coba lebih sedikit kata.",
     "open": "Buka",
@@ -35,7 +36,8 @@
         "detail": "Beralih di antara bahasa dikte Anda."
       },
       "tr": {
-        "name": "Terjemahkan ke Inggris"
+        "name": "Terjemahkan ke Inggris",
+        "needsModel": "Perlu model yang bisa menerjemahkan. Pilih satu di Model."
       },
       "esc": {
         "name": "Batal",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Tampilkan bilah",
-        "detail": "Pil kecil yang mendengarkan."
+        "detail": "Bilah kecil yang mendengarkan."
       },
       "pos": {
         "name": "Letaknya"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Tampilkan app dan gaya",
-        "detail": "Dua label kecil di samping bilah."
+        "detail": "Di atas bilah saat Anda bicara."
       },
       "handle": {
         "name": "Biarkan bilah di layar",
-        "detail": "Mati: bilah tersembunyi 2 detik setelah Anda selesai bicara."
+        "detail": "Mati: bilah hilang begitu kata-kata Anda masuk."
       },
       "sounds": {
         "name": "Suara mulai dan berhenti",
@@ -122,7 +124,7 @@
         "detail": "Jika Anda berganti app saat Kalima bekerja, teks tetap masuk ke app pertama."
       },
       "leaves": {
-        "name": "Apa yang keluar dari Mac ini",
+        "name": "Apa yang keluar dari komputer ini",
         "detail": "Pengenalan suara dan perapian berjalan di sini. Ini hanya berubah jika Anda memilih penyedia cloud di Gaya."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Hitung kata untuk Beranda",
-        "detail": "Hanya total, disimpan di Mac ini."
+        "detail": "Hanya total, disimpan di komputer ini."
       },
       "deleteAll": {
         "name": "Hapus semuanya",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Bebaskan memori model",
-        "detail": "Mac Anda mendapat memori kembali; dikte berikutnya butuh satu detik lebih lama."
+        "detail": "Komputer Anda mendapat memori kembali; dikte berikutnya butuh satu detik lebih lama."
       },
       "data": {
         "name": "Folder data"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Bantuan",
-        "detail": "Membuka formulir dengan versi macOS dan Kalima Anda yang sudah terisi."
+        "detail": "Membuka formulir dengan versi sistem dan Kalima Anda yang sudah terisi."
       },
       "siteIcons": {
         "name": "Ikon situs web",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Edit teks terpilih dengan suara",
         "detail": "Pilih teks di aplikasi mana pun, tekan pintasan ini, lalu ucapkan perubahannya."
+      },
+      "record": {
+        "name": "Mulai atau hentikan rekaman",
+        "detail": "Rapat, kuliah, atau catatan, sesuai yang terakhir Anda rekam."
       }
     },
     "mic": {
-      "system": "Sama seperti Mac"
+      "system": "Sama seperti sistem",
+      "sameAsAbove": "Sama seperti di atas"
     },
     "bar": {
       "bottom": "Bawah",
@@ -236,7 +243,7 @@
       "click": "Klik",
       "pop": "Pop",
       "custom": "Milik Anda",
-      "sameAsMac": "Sama seperti Mac"
+      "sameAsMac": "Sama seperti sistem"
     },
     "paste": {
       "paste": "Tempel",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Tidak ada",
       "textTo": "Teks ke {{provider}}",
+      "sendsAll": "Menerima kata-kata yang Anda diktekan, teks yang Anda edit dengan suara, dan transkrip sesi. Audio tetap di sini.",
+      "sendsAsked": "Hanya menerima teks yang Anda edit dengan suara, transkrip sesi, dan dikte yang Anda pilihkan gaya. Audio tetap di sini.",
       "last_one": "{{formatted}} terakhir",
       "last_other": "{{formatted}} terakhir",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "Periksa sekarang",
       "available": "Kalima {{version}} siap dipasang.",
+      "install": "Pasang pembaruan",
+      "lastChecked": "Terakhir diperiksa: {{when}}",
+      "notChecked": "Belum diperiksa",
       "checkFailed": "Tidak bisa memeriksa pembaruan. Coba lagi nanti.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

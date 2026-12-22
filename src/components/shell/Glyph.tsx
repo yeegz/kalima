@@ -19,7 +19,7 @@ export const NavGlyph: React.FC<{
   return (
     <svg className={className} viewBox="0 0 16 16" aria-hidden="true">
       <path d={g.b} fill={on ? "currentColor" : "none"} />
-      {g.i && <path d={g.i} stroke={on ? "var(--side)" : "currentColor"} />}
+      {g.i && <path d={g.i} stroke={on ? "var(--navCut)" : "currentColor"} />}
       {g.o && <path d={g.o} />}
     </svg>
   );

@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} godz. {{m}} min",
       "aria_one": "Ten tydzień: {{words}} słowo w {{time}}. Pokaż więcej.",
       "aria_other": "Ten tydzień: {{words}} słów w {{time}}. Pokaż więcej.",
-      "talkTime": "w {{time}} mówienia"
+      "talkTime": "w {{time}} mówienia",
+      "quiet": "W tym tygodniu jeszcze nic",
+      "quietSub": "Tu pojawi się Twój tydzień",
+      "lastWeekLine": "Zeszły tydzień: {{value}}",
+      "more": "O {{n}} sł. więcej niż w zeszłym tygodniu",
+      "more_one": "O {{n}} słowo więcej niż w zeszłym tygodniu",
+      "more_other": "O {{n}} sł. więcej niż w zeszłym tygodniu",
+      "quieter": "Spokojniej niż w zeszłym tygodniu"
     },
     "search": "Szukaj w tym, co powiedziałeś",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Filtruj",
       "app": "Aplikacja",
       "language": "Język",
       "any": "Dowolny",
-      "mixed": "Oba w jednym"
+      "mixed": "Oba w jednym",
+      "style": "Styl",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Wyczyść"
     },
     "transcribeFile": "Transkrybuj plik",
     "transcribeFailed": "Nie udało się otworzyć tego pliku.",
@@ -54,8 +65,6 @@
       "copy": "Kopiuj",
       "copied": "Skopiowano",
       "copyFailed": "Nie udało się skopiować.",
-      "pasteAgain": "Wklej ponownie",
-      "pasteFailed": "Nie udało się wkleić. Użyj opcji Kopiuj.",
       "more": "Więcej",
       "less": "Mniej",
       "youSaid": "Powiedziałeś",
@@ -64,20 +73,25 @@
       "useMine": "Użyj moich słów",
       "useKalima": "Użyj tekstu Kalimy",
       "fixWord": "Popraw słowo",
+      "keep": "Zachowaj",
+      "kept": "Zachowano",
+      "keepFailed": "Nie udało się tego zmienić.",
       "processing": "Czas przetwarzania",
       "style": "Styl",
       "justMyWords": "Tylko moje słowa",
       "heardBy": "Rozpoznano przez {{model}}",
       "heardAndTidied": "Rozpoznano przez {{model}} · uporządkowano przez {{tidier}}",
-      "leftMac": "Co opuściło Twojego Maca:",
-      "leftNothingTidied": "Nic. Zarówno rozpoznawanie mowy, jak i porządkowanie działały na tym Macu.",
-      "leftNothing": "Nic. Rozpoznawanie mowy działało na tym Macu.",
+      "leftMac": "Co opuściło Twój komputer:",
+      "leftNothingTidied": "Nic. Zarówno rozpoznawanie mowy, jak i porządkowanie działały na tym komputerze.",
+      "leftNothing": "Nic. Rozpoznawanie mowy działało na tym komputerze.",
       "leftCloud": "Tekst (bez dźwięku) został wysłany do {{provider}} w celu uporządkowania.",
       "delete": "Usuń",
       "deleteFailed": "Nie udało się usunąć.",
       "unknownApp": "Aplikacja",
       "notWritten": "Jeszcze nie zapisano · zachowano nagranie ({{length}})",
       "notWrittenNoLength": "Jeszcze nie zapisano · zachowano nagranie",
+      "noSpeech": "W tym nagraniu nie ma mowy",
+      "noSpeechReason": "Kalima nie znalazła słów do zapisania. Inny model może coś usłyszy.",
       "failReason": "Model {{model}} zatrzymał się przed zakończeniem. Nagranie zostało zachowane.",
       "failReasonNoModel": "Model zatrzymał się przed zakończeniem. Nagranie zostało zachowane.",
       "fileNotWritten": "Jeszcze nie zapisano. Dźwięk z pliku został zachowany.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Ulepszono",
       "aiEnhancedBy": "Ulepszone przez {{provider}}",
       "aiOriginalKept": "Zachowano oryginał",
-      "aiOriginalUsed": "Użyto oryginału"
+      "aiOriginalUsed": "Użyto oryginału",
+      "tidiedAs": "Uporządkowano: {{style}}"
     },
     "first": {
       "title": "Powiedz swoje pierwsze słowa",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Licz słowa dla ekranu głównego",
-      "countWordsDetail": "Tylko sumy, przechowywane na tym Macu.",
       "deleteName": "Usuń wszystko",
       "deleteDetail": "Historia, nagrania i liczniki słów.",
       "deleteLink": "Usuń całą historię",
@@ -133,12 +147,37 @@
     "retry": "Spróbuj ponownie",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Zapamiętaj poprawkę",
       "heard": "Kalima usłyszało",
       "written": "Zapisz jako",
       "save": "Dodaj do Słownika",
       "saved": "Dodano poprawkę do Słownika",
+      "known": "To już jest w Słowniku.",
       "failed": "Nie udało się dodać poprawki do Słownika."
+    },
+    "latest": "Ostatnie dyktowanie",
+    "attention": "Jeszcze niezapisane dyktowania: {{n}}",
+    "attention_one": "{{n}} dyktowanie jeszcze niezapisane",
+    "attention_other": "Jeszcze niezapisane dyktowania: {{n}}",
+    "dayTotal": "Słowa: {{n}}",
+    "dayTotal_one": "{{n}} słowo",
+    "dayTotal_other": "Słowa: {{n}}",
+    "select": {
+      "start": "Zaznacz",
+      "done": "Gotowe",
+      "count": "Zaznaczono: {{n}}",
+      "count_one": "Zaznaczono: {{n}}",
+      "count_other": "Zaznaczono: {{n}}",
+      "hint": "Wybierz dyktowania",
+      "copy": "Kopiuj wszystkie",
+      "confirm": "Usunąć dyktowania ({{n}}) i ich nagrania?",
+      "confirm_one": "Usunąć {{n}} dyktowanie i jego nagranie?",
+      "confirm_other": "Usunąć dyktowania ({{n}}) i ich nagrania?"
+    },
+    "strip": {
+      "mic": "Kalima Cię nie słyszy.",
+      "micAction": "Zezwól na mikrofon",
+      "access": "Kalima nie może wklejać tekstu do aplikacji.",
+      "accessAction": "Zezwól na Dostępność"
     }
   }
 }

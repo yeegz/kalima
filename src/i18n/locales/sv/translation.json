@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Kortkommandon blockeras av Secure Input",
     "language": "Språk",
     "autoLanguage": "Automatiskt",
-    "otherLanguages": "Andra språk"
+    "otherLanguages": "Andra språk",
+    "recordSession": "Spela in",
+    "meeting": "Möte",
+    "lecture": "Föreläsning",
+    "voiceNote": "Anteckning",
+    "stopSession": "Stoppa och skriv anteckningar"
   },
   "sidebar": {
     "general": "Allmänt",
@@ -270,6 +275,8 @@
       "yesDetail": "Skiljetecken in, utfyllnadsord ut, skrivet för appen du är i",
       "no": "Bara mina ord",
       "noDetail": "Precis som du säger dem",
+      "needsApple": "Kräver Apple Intelligence, som inte är tillgängligt på den här Macen. Du kan välja en annan tjänst senare under Stilar.",
+      "needsService": "Kräver en skrivtjänst. Du kan välja en senare under Stilar.",
       "apple": "Apple Intelligence gör det, här på din Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Börja använda Kalima",
       "keepBar": "Behåll fältet på skärmen",
       "keepBarOn": "Det ligger kvar som en liten linje du kan klicka på.",
-      "keepBarOff": "Av: det döljs 2 s efter att du har pratat."
+      "keepBarOff": "Av: det försvinner så snart dina ord är på plats."
     },
     "sheets": {
       "done": "Klar",
@@ -870,7 +877,7 @@
       "showMore": "Visa mer",
       "showLess": "Visa mindre",
       "dropTitle": "Släpp för att transkribera",
-      "dropDescription": "Den visas i historiken."
+      "dropDescription": "Den visas på Hem."
     },
     "debug": {
       "title": "Felsökning",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima kunde inte klistra in i den aktiva appen. Texten ligger i urklipp, redo att klistras in.",
     "pasteBlockedElevatedTitle": "Kan inte klistra in i administratörsappar. Den är kopierad.",
     "pasteBlockedElevated": "Den aktiva appen körs som administratör, så Kalima kan inte klistra in i den. Texten ligger i urklipp, redo att klistras in.",
-    "postProcessFailedTitle": "Inklistrat utan efterbearbetning",
-    "postProcessFailed": "Efterbearbetningen slutfördes inte, så transkriptionen klistrades in som den är.",
-    "filePostProcessFailedTitle": "Transkriberat utan efterbearbetning",
-    "filePostProcessFailed": "Efterbearbetningen slutfördes inte, så transkriptionen sparades som den är.",
+    "postProcessFailedTitle": "Inklistrat utan uppstädning",
+    "postProcessFailed": "Uppstädningen slutfördes inte, så orden klistrades in som du sa dem.",
+    "filePostProcessFailedTitle": "Transkriberat utan uppstädning",
+    "filePostProcessFailed": "Uppstädningen slutfördes inte, så transkriptionen sparades som den är.",
+    "lastCopiedTitle": "Kopierat. Klistra in var du vill.",
+    "oneLanguageTitle": "Lägg till ett språk för att byta.",
+    "nothingSelectedTitle": "Markera text först",
+    "editFailedTitle": "Det gick inte att redigera. Din text är oförändrad.",
     "fileTranscriptionFailedTitle": "Transkriptionen av filen misslyckades",
     "transcriptionFailedTitle": "Transkriptionen misslyckades",
     "settingNotSaved": "Inställningen kunde inte ändras",

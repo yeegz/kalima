@@ -245,7 +245,11 @@ enum Effect {
 /// Commands processed sequentially by the coordinator thread.
 enum Command {
     Input(InputEvent),
-    Cancel { recording_was_active: bool },
+    /// A click on the bar.
+    BarClick,
+    Cancel {
+        recording_was_active: bool,
+    },
     ProcessingFinished,
 }
 
@@ -606,6 +610,23 @@ impl CoordinatorState {
         None
     }
 
+    /// A click on the bar starts a hands-free take, or ends the take that is
+    /// running on its own, whichever shortcut began it. While a key is held,
+    /// letting go ends the take, so a click does nothing.
+    fn on_bar_click(&mut self, now: Instant) -> Option<Effect> {
+        let source = "bar".to_string();
+        match &self.stage {
+            Stage::Idle => {
+                Some(self.begin_recording(HANDS_FREE_BINDING.to_string(), source, now, true))
+            }
+            Stage::Recording(id) if self.is_recording_locked() => {
+                let id = id.clone();
+                Some(self.begin_processing(id, source))
+            }
+            Stage::Recording(_) | Stage::Processing => None,
+        }
+    }
+
     fn on_cancel(&mut self, recording_was_active: bool) {
         self.pending_release = None;
         // An explicit cancel abandons any remembered start too — the user
@@ -743,6 +764,11 @@ impl TranscriptionCoordinator {
                                 run_effect(&app, &mut state, effect);
                             }
                         }
+                        Command::BarClick => {
+                            if let Some(effect) = state.on_bar_click(Instant::now()) {
+                                run_effect(&app, &mut state, effect);
+                            }
+                        }
                         Command::Cancel {
                             recording_was_active,
                         } => {
@@ -830,6 +856,13 @@ impl TranscriptionCoordinator {
             }))
             .is_err()
         {
+            warn!("Transcription coordinator channel closed");
+        }
+    }
+
+    /// The bar was clicked: see [`CoordinatorState::on_bar_click`].
+    pub fn notify_bar_click(&self) {
+        if self.tx.send(Command::BarClick).is_err() {
             warn!("Transcription coordinator channel closed");
         }
     }
@@ -1467,6 +1500,46 @@ mod tests {
             hotkey_string: id.to_string(),
             ..input(mode, is_pressed)
         }
+    }
+
+    #[test]
+    fn a_bar_click_starts_a_take_and_the_next_one_ends_it() {
+        let mut state = CoordinatorState::new();
+        let t0 = Instant::now();
+        assert!(matches!(
+            state.on_bar_click(t0),
+            Some(Effect::Start { binding_id, .. }) if binding_id == super::HANDS_FREE_BINDING
+        ));
+        assert!(state.is_recording_locked());
+        assert!(matches!(
+            state.on_bar_click(t0 + ms(2000)),
+            Some(Effect::Stop { binding_id, .. }) if binding_id == super::HANDS_FREE_BINDING
+        ));
+        // The words are being written: a third click does nothing.
+        assert_eq!(state.on_bar_click(t0 + ms(2100)), None);
+        assert_eq!(state.stage, Stage::Processing);
+    }
+
+    #[test]
+    fn a_bar_click_ends_any_locked_take_but_never_a_held_one() {
+        for id in ["transcribe", "translate"] {
+            let mut state = CoordinatorState::new();
+            let t0 = Instant::now();
+            state.on_input(input_for(id, ShortcutActivation::Toggle, true), t0);
+            assert!(matches!(
+                state.on_bar_click(t0 + ms(900)),
+                Some(Effect::Stop { binding_id, .. }) if binding_id == id
+            ));
+        }
+
+        let mut held = CoordinatorState::new();
+        let t0 = Instant::now();
+        held.on_input(
+            input_for("transcribe", ShortcutActivation::PushToTalk, true),
+            t0,
+        );
+        assert_eq!(held.on_bar_click(t0 + ms(900)), None);
+        assert_eq!(held.stage, Stage::Recording("transcribe".into()));
     }
 
     /// fn held, then Space: hands-free takes over the running recording, the

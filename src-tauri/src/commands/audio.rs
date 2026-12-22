@@ -246,7 +246,8 @@ pub async fn get_available_microphones() -> Result<Vec<AudioDevice>, String> {
                 .map(|d| AudioDevice {
                     index: d.id,
                     name: d.name,
-                    is_default: false, // The explicit default is handled separately
+                    // The one "Default" stands for, so it can be named.
+                    is_default: d.is_default,
                 }),
         );
 

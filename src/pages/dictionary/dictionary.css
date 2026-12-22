@@ -4,10 +4,6 @@
   display: flex;
   gap: 8px;
 }
-.kalima-app .segbtn {
-  z-index: 1;
-}
-
 .kalima-app .k-dict-table {
   display: flex;
   flex-direction: column;
@@ -86,6 +82,16 @@
   gap: 2px;
   padding-top: 3px;
 }
+.kalima-app .k-dict-confirm {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink2);
+}
 .kalima-app .iconbtn.k-save {
   color: var(--ink);
 }
@@ -147,18 +153,16 @@
 }
 
 /* Three tabs: Words, Snippets, Me. */
-.kalima-app .seg2.k-seg3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 300px;
-}
-.kalima-app .seg2.k-seg3 .segthumb {
-  width: calc((100% - 4px) / 3);
+.kalima-app .k-dict-tabs {
+  flex: none;
+  width: 372px;
+  max-width: 100%;
 }
 
 /* Me */
 .kalima-app .k-me-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) auto 40px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) 38px 64px;
   gap: 12px;
   align-items: center;
 }
@@ -251,6 +255,10 @@
   gap: 6px;
   margin-top: 8px;
 }
+.kalima-app .k-me-starters.k-me-more {
+  justify-content: flex-start;
+  margin-top: 10px;
+}
 .kalima-app .k-me-note {
   margin: 2px 4px 0;
   font-size: 11px;
@@ -258,7 +266,7 @@
 }
 @media (max-width: 620px) {
   .kalima-app .k-me-grid {
-    grid-template-columns: minmax(0, 1fr) auto 40px;
+    grid-template-columns: minmax(0, 1fr) auto 64px;
   }
   .kalima-app .k-me-grid .k-me-value {
     grid-column: 1 / -1;

@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} ó {{m}} p",
       "aria_one": "Ezen a héten: {{words}} szó {{time}} alatt. Több megjelenítése.",
       "aria_other": "Ezen a héten: {{words}} szó {{time}} alatt. Több megjelenítése.",
-      "talkTime": "{{time}} beszéd alatt"
+      "talkTime": "{{time}} beszéd alatt",
+      "quiet": "Ezen a héten még semmi",
+      "quietSub": "Itt jelenik meg a hete",
+      "lastWeekLine": "Múlt hét: {{value}}",
+      "more": "{{n}} szóval több, mint a múlt héten",
+      "more_one": "{{n}} szóval több, mint a múlt héten",
+      "more_other": "{{n}} szóval több, mint a múlt héten",
+      "quieter": "Csendesebb, mint a múlt hét"
     },
     "search": "Keresés abban, amit mondott",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Szűrés",
       "app": "Alkalmazás",
       "language": "Nyelv",
       "any": "Bármely",
-      "mixed": "Mindkettő együtt"
+      "mixed": "Mindkettő együtt",
+      "style": "Stílus",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Szűrők törlése"
     },
     "transcribeFile": "Fájl átírása",
     "transcribeFailed": "Nem sikerült megnyitni ezt a fájlt.",
@@ -54,8 +65,6 @@
       "copy": "Másolás",
       "copied": "Másolva",
       "copyFailed": "Nem sikerült másolni.",
-      "pasteAgain": "Beillesztés újra",
-      "pasteFailed": "Nem sikerült beilleszteni. Használja helyette a Másolást.",
       "more": "Több",
       "less": "Kevesebb",
       "youSaid": "Ön ezt mondta",
@@ -64,20 +73,25 @@
       "useMine": "Amit én mondtam használata",
       "useKalima": "Amit a Kalima írt használata",
       "fixWord": "Szó javítása",
+      "keep": "Megtartás",
+      "kept": "Megtartva",
+      "keepFailed": "Ezt nem sikerült módosítani.",
       "processing": "Feldolgozási idő",
       "style": "Stílus",
       "justMyWords": "Csak a saját szavaim",
       "heardBy": "Hallotta: {{model}}",
       "heardAndTidied": "Hallotta: {{model}} · rendszerezte: {{tidier}}",
-      "leftMac": "Mi hagyta el a Macet:",
-      "leftNothingTidied": "Semmi. A beszédfelismerés és a szövegrendezés is ezen a Macen futott.",
-      "leftNothing": "Semmi. A beszédfelismerés ezen a Macen futott.",
+      "leftMac": "Mi hagyta el a számítógépedet:",
+      "leftNothingTidied": "Semmi. A beszédfelismerés és a szövegrendezés is ezen a számítógépen futott.",
+      "leftNothing": "Semmi. A beszédfelismerés ezen a számítógépen futott.",
       "leftCloud": "A szöveg (nem a hang) el lett küldve a(z) {{provider}} szolgáltatónak rendezésre.",
       "delete": "Törlés",
       "deleteFailed": "Nem sikerült törölni.",
       "unknownApp": "Egy alkalmazás",
       "notWritten": "Még nincs leírva · {{length}} felvétel megőrizve",
       "notWrittenNoLength": "Még nincs leírva · felvétel megőrizve",
+      "noSpeech": "Nincs beszéd ebben a felvételben",
+      "noSpeechReason": "A Kalima nem talált leírható szavakat. Egy másik modell talán hall valamit.",
       "failReason": "A(z) {{model}} leállt, mielőtt végzett volna. A felvétele megmaradt.",
       "failReasonNoModel": "A modell leállt, mielőtt végzett volna. A felvétele megmaradt.",
       "fileNotWritten": "Még nincs leírva. A fájl hanganyaga megmaradt.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Javítva",
       "aiEnhancedBy": "Javította: {{provider}}",
       "aiOriginalKept": "Eredeti megtartva",
-      "aiOriginalUsed": "Eredeti használva"
+      "aiOriginalUsed": "Eredeti használva",
+      "tidiedAs": "Rendezve: {{style}}"
     },
     "first": {
       "title": "Mondja ki az első szavait",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Szavak számlálása a Kezdőlaphoz",
-      "countWordsDetail": "Csak az összesítések, ezen a Macen tárolva.",
       "deleteName": "Minden törlése",
       "deleteDetail": "Előzmények, felvételek és szószámlálók.",
       "deleteLink": "Összes előzmény törlése",
@@ -133,12 +147,37 @@
     "retry": "Újra",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Javítás megtanítása",
       "heard": "A Kalima ezt hallotta",
       "written": "Így írja",
       "save": "Hozzáadás a Szótárhoz",
       "saved": "Javítás hozzáadva a Szótárhoz",
+      "known": "Ez már benne van a Szótárban.",
       "failed": "Nem sikerült hozzáadni ezt a javítást a Szótárhoz."
+    },
+    "latest": "Utolsó diktálás",
+    "attention": "{{n}} diktálás még nincs leírva",
+    "attention_one": "{{n}} diktálás még nincs leírva",
+    "attention_other": "{{n}} diktálás még nincs leírva",
+    "dayTotal": "{{n}} szó",
+    "dayTotal_one": "{{n}} szó",
+    "dayTotal_other": "{{n}} szó",
+    "select": {
+      "start": "Kijelölés",
+      "done": "Kész",
+      "count": "{{n}} kijelölve",
+      "count_one": "{{n}} kijelölve",
+      "count_other": "{{n}} kijelölve",
+      "hint": "Jelöljön ki diktálásokat",
+      "copy": "Összes másolása",
+      "confirm": "Töröl {{n}} diktálást és azok felvételeit?",
+      "confirm_one": "Töröl {{n}} diktálást és annak felvételét?",
+      "confirm_other": "Töröl {{n}} diktálást és azok felvételeit?"
+    },
+    "strip": {
+      "mic": "A Kalima nem hallja Önt.",
+      "micAction": "Mikrofon engedélyezése",
+      "access": "A Kalima nem tud beilleszteni az alkalmazásaiba.",
+      "accessAction": "Kisegítő lehetőségek engedélyezése"
     }
   }
 }

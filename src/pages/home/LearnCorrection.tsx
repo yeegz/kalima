@@ -5,6 +5,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { notify } from "@/stores/noticeStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
 
+/** "Fix a word", in place: what Kalima heard and how to write it. */
 export function LearnCorrection({
   initial,
   onClose,
@@ -33,7 +34,11 @@ export function LearnCorrection({
       );
       if (result.status === "error") throw new Error(result.error);
       await refreshSettings();
-      if (result.data) notify({ title: t("home.correction.saved") });
+      notify({
+        title: t(
+          result.data ? "home.correction.saved" : "home.correction.known",
+        ),
+      });
       onClose();
     } catch (error) {
       console.error("Failed to learn correction:", error);

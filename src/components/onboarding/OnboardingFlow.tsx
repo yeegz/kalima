@@ -152,9 +152,22 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     if (i > 0) go(steps[i - 1]);
   };
 
+  /** If a model picked for one language lands first, Kalima works with it
+   * meanwhile; the other languages still get the main one once it's here. */
+  const keepMainModel = async () => {
+    const { languages, languageModels } = useOnboardingStore.getState();
+    if (!downloadedInfo || downloadedInfo.is_downloaded) return;
+    if (!languages.some((code) => languageModels[code])) return;
+    for (const code of languages.filter((c) => !languageModels[c]))
+      await commands
+        .setLanguageModel(code, downloadedInfo.id)
+        .catch(console.error);
+  };
+
   const finish = async () => {
     if (!preview) {
       await updateSetting("autostart_enabled", store.atLogin);
+      await keepMainModel();
       await commands.completeOnboarding();
     }
     onComplete();
@@ -216,9 +229,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     : models.downloadState(downloaded);
   const modelReady = downloadNow.state === "ready";
   const modelPending =
-    downloadNow.state === "downloading" ||
-    downloadNow.state === "checking" ||
-    downloadNow.state === "paused";
+    downloadNow.state === "downloading" || downloadNow.state === "checking";
 
   const footerDownload = (
     <DownloadStatus

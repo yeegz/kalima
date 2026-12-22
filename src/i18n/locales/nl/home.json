@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} u {{m}} min",
       "aria_one": "Deze week: {{words}} woord in {{time}}. Meer tonen.",
       "aria_other": "Deze week: {{words}} woorden in {{time}}. Meer tonen.",
-      "talkTime": "in {{time}} praten"
+      "talkTime": "in {{time}} praten",
+      "quiet": "Nog niets deze week",
+      "quietSub": "Hier verschijnt je week",
+      "lastWeekLine": "Vorige week: {{value}}",
+      "more": "{{n}} woorden meer dan vorige week",
+      "more_one": "{{n}} woord meer dan vorige week",
+      "more_other": "{{n}} woorden meer dan vorige week",
+      "quieter": "Rustiger dan vorige week"
     },
     "search": "Zoek in wat je zei",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Filteren",
       "app": "App",
       "language": "Taal",
       "any": "Alle",
-      "mixed": "Beide in één"
+      "mixed": "Beide in één",
+      "style": "Stijl",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Wissen"
     },
     "transcribeFile": "Bestand transcriberen",
     "transcribeFailed": "Kon dat bestand niet openen.",
@@ -54,8 +65,6 @@
       "copy": "Kopiëren",
       "copied": "Gekopieerd",
       "copyFailed": "Kopiëren mislukt.",
-      "pasteAgain": "Opnieuw plakken",
-      "pasteFailed": "Plakken mislukt. Gebruik Kopiëren.",
       "more": "Meer",
       "less": "Minder",
       "youSaid": "Jij zei",
@@ -64,20 +73,25 @@
       "useMine": "Gebruik wat ik zei",
       "useKalima": "Gebruik wat Kalima schreef",
       "fixWord": "Woord corrigeren",
+      "keep": "Bewaren",
+      "kept": "Bewaard",
+      "keepFailed": "Dat kon niet worden gewijzigd.",
       "processing": "Verwerkingstijd",
       "style": "Stijl",
       "justMyWords": "Alleen mijn woorden",
       "heardBy": "Gehoord door {{model}}",
       "heardAndTidied": "Gehoord door {{model}} · opgeschoond door {{tidier}}",
-      "leftMac": "Wat je Mac verliet:",
-      "leftNothingTidied": "Niets. Spraak en opschonen draaiden allebei op deze Mac.",
-      "leftNothing": "Niets. Spraak draaide op deze Mac.",
+      "leftMac": "Wat je computer verliet:",
+      "leftNothingTidied": "Niets. Spraak en opschonen draaiden allebei op deze computer.",
+      "leftNothing": "Niets. Spraak draaide op deze computer.",
       "leftCloud": "De tekst (niet de audio) ging naar {{provider}} om op te schonen.",
       "delete": "Verwijderen",
       "deleteFailed": "Verwijderen mislukt.",
       "unknownApp": "Een app",
       "notWritten": "Nog niet uitgeschreven · opname van {{length}} bewaard",
       "notWrittenNoLength": "Nog niet uitgeschreven · opname bewaard",
+      "noSpeech": "Geen spraak in deze opname",
+      "noSpeechReason": "Kalima vond geen woorden om te schrijven. Een ander model hoort ze misschien wel.",
       "failReason": "{{model}} is gestopt voordat het klaar was. Je opname is bewaard.",
       "failReasonNoModel": "Het model is gestopt voordat het klaar was. Je opname is bewaard.",
       "fileNotWritten": "Nog niet uitgeschreven. De audio van het bestand is bewaard.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Verbeterd",
       "aiEnhancedBy": "Verbeterd door {{provider}}",
       "aiOriginalKept": "Origineel behouden",
-      "aiOriginalUsed": "Origineel gebruikt"
+      "aiOriginalUsed": "Origineel gebruikt",
+      "tidiedAs": "Opgeschoond: {{style}}"
     },
     "first": {
       "title": "Zeg je eerste woorden",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Woorden tellen voor Home",
-      "countWordsDetail": "Alleen totalen, lokaal bewaard op deze Mac.",
       "deleteName": "Alles verwijderen",
       "deleteDetail": "Geschiedenis, opnames en woordentellingen.",
       "deleteLink": "Alle geschiedenis verwijderen",
@@ -133,12 +147,37 @@
     "retry": "Opnieuw proberen",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Correctie leren",
       "heard": "Kalima hoorde",
       "written": "Schrijf het als",
       "save": "Toevoegen aan Woordenboek",
       "saved": "Correctie toegevoegd aan Woordenboek",
+      "known": "Dat staat al in Woordenboek.",
       "failed": "Kon die correctie niet toevoegen aan Woordenboek."
+    },
+    "latest": "Laatste dictaat",
+    "attention": "{{n}} dictaten nog niet uitgeschreven",
+    "attention_one": "{{n}} dictaat nog niet uitgeschreven",
+    "attention_other": "{{n}} dictaten nog niet uitgeschreven",
+    "dayTotal": "{{n}} woorden",
+    "dayTotal_one": "{{n}} woord",
+    "dayTotal_other": "{{n}} woorden",
+    "select": {
+      "start": "Selecteren",
+      "done": "Klaar",
+      "count": "{{n}} geselecteerd",
+      "count_one": "{{n}} geselecteerd",
+      "count_other": "{{n}} geselecteerd",
+      "hint": "Kies een paar dictaten",
+      "copy": "Alles kopiëren",
+      "confirm": "{{n}} dictaten en hun opnames verwijderen?",
+      "confirm_one": "{{n}} dictaat en de opname ervan verwijderen?",
+      "confirm_other": "{{n}} dictaten en hun opnames verwijderen?"
+    },
+    "strip": {
+      "mic": "Kalima kan je niet horen.",
+      "micAction": "Microfoon toestaan",
+      "access": "Kalima kan niet in je apps plakken.",
+      "accessAction": "Toegankelijkheid toestaan"
     }
   }
 }

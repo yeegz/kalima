@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Mettre au propre mes mots",
     "cats": {
-      "personal": "Messages perso",
-      "work": "Messages de travail",
+      "personal": "Perso",
+      "work": "Travail",
       "email": "E-mail",
       "ai": "IA et code",
-      "other": "Tout le reste"
+      "other": "Autre"
     },
     "names": {
       "personal_formal": "Soutenu",
@@ -29,24 +29,25 @@
       "personal_formal": "Salut, tu es libre pour déjeuner demain ? On dit midi si ça te va.",
       "personal_casual": "Salut tu es libre pour déjeuner demain ? On dit midi si ça te va",
       "personal_very_casual": "salut tu es libre pour déjeuner demain ? on dit midi si ça te va",
-      "work_formal": "Bonjour à tous, la build est prête pour la relecture. Pourriez-vous y jeter un œil avant 15 h ?",
+      "work_formal": "Salut l'équipe, la build est prête pour la relecture. Pourriez-vous y jeter un œil avant 15 h ?",
       "work_casual": "Salut l'équipe, build prête pour la relecture. Vous regardez avant 15 h ?",
-      "work_just_my_words": "salut l'équipe build prête pour la relecture vous regardez avant 15 h",
-      "email_formal": "Bonjour Sara,\n\nJ'ai lu le brouillon. Pourrions-nous décaler le lancement à jeudi ?\n\nMerci,\nYousof",
-      "email_friendly": "Salut Sara !\n\nJ'ai lu le brouillon. On peut décaler le lancement à jeudi ?\n\nYousof",
-      "email_short": "Sara, on décale le lancement à jeudi ? Y",
-      "ai_prompt": "Trouve pourquoi le test de connexion échoue dans `auth.ts` et corrige-le.\n- Je soupçonne que le jeton expire trop tôt",
+      "work_just_my_words": "Salut l'équipe, donc la build est prête pour la relecture. Du coup vous regardez avant 15 h ?",
+      "email_formal": "Salut Sara,\n\nJ'ai lu le brouillon. Pourrions-nous décaler le lancement à jeudi ?\n\nMerci,\nAlex",
+      "email_friendly": "Salut Sara,\n\nJ'ai lu le brouillon et je me disais, on peut décaler le lancement à jeudi ?\n\nMerci,\nAlex",
+      "email_short": "Sara, j'ai lu le brouillon. On peut décaler le lancement à jeudi ?",
+      "ai_prompt": "Tu peux regarder pourquoi le test de connexion échoue dans `auth.ts` ? Je pense que le jeton expire trop tôt.",
       "ai_clean": "Tu peux regarder pourquoi le test de connexion échoue dans `auth.ts` ? Je pense que le jeton expire trop tôt.",
-      "ai_just_my_words": "euh tu peux regarder pourquoi le test de connexion échoue dans auth point ts je pense que le jeton expire trop tôt",
+      "ai_just_my_words": "Tu peux regarder pourquoi le test de connexion échoue dans auth point ts ? Je pense que le jeton expire trop tôt.",
       "other_clean": "Pour demain : appeler la banque, réserver le vol pour Le Caire, renouveler le domaine.",
       "other_list": "Pour demain :\n- Appeler la banque\n- Réserver le vol pour Le Caire\n- Renouveler le domaine",
-      "other_just_my_words": "pour demain appeler la banque réserver le vol pour le caire renouveler le domaine"
+      "other_just_my_words": "OK, alors pour demain, appeler la banque, réserver le vol pour Le Caire et, ah oui, renouveler le domaine."
     },
-    "perApp": "Pour chaque app",
+    "perApp": "Apps avec leur propre style",
     "addApp": "Ajouter une app",
-    "noApps": "Aucune app pour l'instant",
+    "noApps": "Donnez ici son propre style à une app. Un style choisi dans la barre vaut pour une dictée ; choisissez le même deux fois dans cette app et il reste.",
     "chooseApp": "Choisir une app…",
     "removeApp": "Retirer",
+    "otherSites": "Autres sites web",
     "engine": "Qui met au propre",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Activez Apple Intelligence dans les Réglages Système pour l'utiliser."
       },
       "local": {
-        "name": "Un modèle sur ce Mac",
+        "name": "Un modèle sur cet ordinateur",
         "detail": "Avec Ollama ou LM Studio, sur 127.0.0.1."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Fournisseur",
     "apiKey": "Votre clé",
     "model": "Modèle",
-    "cloudNote": "Votre texte (jamais l'audio) est envoyé à ce fournisseur. Chaque élément de l'Accueil indique quand c'est arrivé.",
+    "cloudNote": "Votre texte (jamais l'audio) est envoyé à ce fournisseur, avec jusqu'à 60 mots de votre Dictionnaire. Chaque élément de l'Accueil indique quand c'est arrivé.",
+    "addKey": "Ajoutez votre clé",
+    "badKey": "Clé refusée",
     "localApp": "App",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Ouvrez {{app}}, puis réessayez.",
     "retry": "Réessayer",
     "noModels": "Aucun modèle trouvé",
-    "pickModel": "Choisir un modèle"
+    "pickModel": "Choisir un modèle",
+    "said": "Vous avez dit",
+    "writes": "Kalima écrit",
+    "speech": {
+      "personal": "euh salut tu es libre pour déjeuner demain on dit 11 h non attends midi si ça te va",
+      "work": "euh salut l'équipe donc la build est prête pour la relecture du coup vous regardez avant 15 h",
+      "email": "salut Sara euh alors j'ai lu le brouillon et je me disais on peut décaler le lancement à mardi non pardon jeudi merci",
+      "ai": "euh tu peux regarder pourquoi le test de connexion échoue dans auth point ts je pense que le jeton expire trop tôt",
+      "other": "ok alors pour demain euh appeler la banque réserver le vol pour Le Caire et ah oui renouveler le domaine"
+    },
+    "tone": "Le ton",
+    "usedIn": "Utilisé dans {{apps}}",
+    "off": "La mise au propre est désactivée : Kalima écrit vos mots tels que vous les avez dits."
   }
 }

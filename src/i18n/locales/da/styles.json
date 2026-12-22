@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Ryd op i mine ord",
     "cats": {
-      "personal": "Private beskeder",
-      "work": "Arbejdsbeskeder",
+      "personal": "Privat",
+      "work": "Arbejde",
       "email": "E-mail",
       "ai": "AI og kode",
-      "other": "Alt andet"
+      "other": "Andet"
     },
     "names": {
       "personal_formal": "Formel",
@@ -29,24 +29,25 @@
       "personal_formal": "Hej, har du tid til frokost i morgen? Lad os sige kl. 12, hvis det passer dig.",
       "personal_casual": "Hej har du tid til frokost i morgen? Lad os sige kl. 12, hvis det passer dig",
       "personal_very_casual": "hej har du tid til frokost i morgen? lad os sige kl. 12, hvis det passer dig",
-      "work_formal": "Hej alle, buildet er klar til gennemsyn. Kan I kigge på det inden kl. 15?",
+      "work_formal": "Hej team, buildet er klar til gennemsyn. Kan I kigge på det inden 3?",
       "work_casual": "Hej team, buildet er klar til gennemsyn. Kigger I inden 3?",
-      "work_just_my_words": "hej team buildet er klar til gennemsyn kigger i inden 3",
-      "email_formal": "Hej Sara\n\nJeg har læst udkastet. Kan vi rykke lanceringen til torsdag?\n\nTak,\nYousof",
-      "email_friendly": "Hej Sara!\n\nHar kigget på udkastet. Kan vi rykke lanceringen til torsdag?\n\nYousof",
-      "email_short": "Sara, kan vi rykke lanceringen til torsdag? Y",
-      "ai_prompt": "Find ud af, hvorfor login-testen fejler i `auth.ts`, og ret det.\n- Jeg har mistanke om, at tokenet udløber for tidligt",
+      "work_just_my_words": "Hej team, altså, buildet er klar til gennemsyn. Kigger I lige inden 3?",
+      "email_formal": "Hej Sara,\n\nJeg har kigget på udkastet. Kan vi rykke lanceringen til torsdag?\n\nMange tak,\nAlex",
+      "email_friendly": "Hej Sara,\n\nHar kigget på udkastet, og jeg tænkte, kan vi rykke lanceringen til torsdag?\n\nMange tak,\nAlex",
+      "email_short": "Sara, jeg har kigget på udkastet. Kan vi rykke lanceringen til torsdag?",
+      "ai_prompt": "Kan du tjekke, hvorfor login-testen fejler i `auth.ts`? Jeg tror, tokenet udløber for tidligt.",
       "ai_clean": "Kan du tjekke, hvorfor login-testen fejler i `auth.ts`? Jeg tror, tokenet udløber for tidligt.",
-      "ai_just_my_words": "øh kan du tjekke hvorfor login-testen fejler i auth punktum ts jeg tror tokenet udløber for tidligt",
+      "ai_just_my_words": "Kan du tjekke, hvorfor login-testen fejler i auth punktum ts? Jeg tror, tokenet udløber for tidligt.",
       "other_clean": "Til i morgen: ringe til banken, booke flyet til Kairo, forny domænet.",
       "other_list": "Til i morgen:\n- Ringe til banken\n- Booke flyet til Kairo\n- Forny domænet",
-      "other_just_my_words": "til i morgen ringe til banken booke flyet til kairo forny domænet"
+      "other_just_my_words": "Okay, så til i morgen: ringe til banken, booke flyet til Kairo og, nå ja, forny domænet."
     },
-    "perApp": "For hver app",
+    "perApp": "Apps med egen stil",
     "addApp": "Tilføj en app",
-    "noApps": "Ingen apps endnu",
+    "noApps": "Giv en app sin egen stil her. En stil valgt i bjælken gælder for ét diktat; vælg den samme to gange i appen, så bliver den.",
     "chooseApp": "Vælg en app…",
     "removeApp": "Fjern",
+    "otherSites": "Andre websteder",
     "engine": "Hvem rydder op",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Slå Apple Intelligence til i Systemindstillinger for at bruge det."
       },
       "local": {
-        "name": "En model på denne Mac",
+        "name": "En model på denne computer",
         "detail": "Via Ollama eller LM Studio, på 127.0.0.1."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Udbyder",
     "apiKey": "Din nøgle",
     "model": "Model",
-    "cloudNote": "Din tekst (aldrig lyden) sendes til denne udbyder. Hvert punkt i Hjem viser, hvornår det skete.",
+    "cloudNote": "Din tekst (aldrig lyden) sendes til denne udbyder sammen med op til 60 ord fra din Ordbog. Hvert punkt i Hjem viser, hvornår det skete.",
+    "addKey": "Tilføj din nøgle",
+    "badKey": "Nøglen blev ikke godkendt",
     "localApp": "App",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Åbn {{app}}, og prøv igen.",
     "retry": "Prøv igen",
     "noModels": "Ingen modeller fundet",
-    "pickModel": "Vælg en model"
+    "pickModel": "Vælg en model",
+    "said": "Du sagde",
+    "writes": "Kalima skriver",
+    "speech": {
+      "personal": "øh hej har du tid til frokost i morgen lad os sige kl 11 nej vent 12 hvis det passer dig",
+      "work": "øh hej team altså buildet er klar til gennemsyn kigger I lige inden 3",
+      "email": "hej Sara øh altså jeg har kigget på udkastet og jeg tænkte kan vi rykke lanceringen til tirsdag nej undskyld torsdag mange tak",
+      "ai": "øh kan du tjekke hvorfor login-testen fejler i auth punktum ts jeg tror tokenet udløber for tidligt",
+      "other": "okay så til i morgen øh ringe til banken booke flyet til Kairo og nå ja forny domænet"
+    },
+    "tone": "Sådan lyder det",
+    "usedIn": "Bruges i {{apps}}",
+    "off": "Oprydning er slået fra, så Kalima skriver dine ord, som du sagde dem."
   }
 }

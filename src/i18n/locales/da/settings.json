@@ -3,6 +3,7 @@
     "cancel": "Annuller",
     "change": "Skift",
     "addShortcut": "Tilføj genvej",
+    "removeShortcut": "Fjern",
     "pressKeys": "Tryk på de nye taster",
     "noResults": "Ingen match. Prøv med færre ord.",
     "open": "Åbn",
@@ -35,7 +36,8 @@
         "detail": "Går gennem dine diktatsprog."
       },
       "tr": {
-        "name": "Oversæt til engelsk"
+        "name": "Oversæt til engelsk",
+        "needsModel": "Kræver en model, der kan oversætte. Vælg en under Modeller."
       },
       "esc": {
         "name": "Annuller",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Vis bjælken",
-        "detail": "Den lille pille, der lytter."
+        "detail": "Den lille bjælke, der lytter."
       },
       "pos": {
         "name": "Hvor den sidder"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Vis appen og stilen",
-        "detail": "To små mærker ved siden af bjælken."
+        "detail": "Over bjælken, mens du taler."
       },
       "handle": {
         "name": "Behold bjælken på skærmen",
-        "detail": "Fra: den skjules 2 sekunder efter, du er færdig med at tale."
+        "detail": "Fra: den forsvinder, så snart dine ord er på plads."
       },
       "sounds": {
         "name": "Start- og stoplyde",
@@ -122,7 +124,7 @@
         "detail": "Hvis du skifter app, mens Kalima arbejder, går teksten stadig til den første."
       },
       "leaves": {
-        "name": "Hvad der forlader denne Mac",
+        "name": "Hvad der forlader denne computer",
         "detail": "Tale og rettelser kører begge her. Det ændres kun, hvis du vælger en cloududbyder under Stilarter."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Tæl ord til Hjem",
-        "detail": "Kun totaler, gemt på denne Mac."
+        "detail": "Kun totaler, gemt på denne computer."
       },
       "deleteAll": {
         "name": "Slet alt",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Frigør modelhukommelse",
-        "detail": "Din Mac får hukommelse tilbage; næste diktat tager et sekund længere."
+        "detail": "Din computer får hukommelse tilbage; næste diktat tager et sekund længere."
       },
       "data": {
         "name": "Datamappe"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Hjælp",
-        "detail": "Åbner en formular med dine macOS- og Kalima-versioner udfyldt."
+        "detail": "Åbner en formular med dine system- og Kalima-versioner udfyldt."
       },
       "siteIcons": {
         "name": "Webstedsikoner",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Stemmestyret redigering af markering",
         "detail": "Marker tekst, tryk på genvejen, og sig hvordan den skal ændres."
+      },
+      "record": {
+        "name": "Start eller stop en optagelse",
+        "detail": "Et møde, en forelæsning eller en note, alt efter hvad du sidst optog."
       }
     },
     "mic": {
-      "system": "Samme som Mac"
+      "system": "Samme som systemet",
+      "sameAsAbove": "Samme som ovenfor"
     },
     "bar": {
       "bottom": "Nederst",
@@ -236,7 +243,7 @@
       "click": "Klik",
       "pop": "Pop",
       "custom": "Din egen",
-      "sameAsMac": "Samme som Mac"
+      "sameAsMac": "Samme som systemet"
     },
     "paste": {
       "paste": "Indsæt",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Ingenting",
       "textTo": "Tekst til {{provider}}",
+      "sendsAll": "Den får de ord, du dikterer, tekst, du redigerer med stemmen, og udskrifter af sessioner. Lyden bliver her.",
+      "sendsAsked": "Den får kun tekst, du redigerer med stemmen, udskrifter af sessioner og diktater, du vælger en stilart til. Lyden bliver her.",
       "last_one": "Seneste {{formatted}}",
       "last_other": "Seneste {{formatted}}",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "Tjek nu",
       "available": "Kalima {{version}} er klar til installation.",
+      "install": "Installer opdatering",
+      "lastChecked": "Sidst tjekket: {{when}}",
+      "notChecked": "Ikke tjekket endnu",
       "checkFailed": "Kunne ikke tjekke for opdateringer. Prøv igen senere.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

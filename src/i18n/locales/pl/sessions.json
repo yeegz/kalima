@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Zostaw mikrofon włączony",
       "kinds": {
         "meeting": "Spotkanie",
         "lecture": "Wykład",
         "note": "Notatka"
       },
       "kindLines": {
-        "meeting": "Kto co powiedział, decyzje i zadania.",
-        "lecture": "Główne myśli, pojęcia i co powtórzyć.",
-        "note": "Twoje myśli, uporządkowane w punkty."
+        "meeting": "Decyzje, zadania i to, co wciąż otwarte.",
+        "lecture": "Główne myśli, pojęcia i fiszki do powtórki.",
+        "note": "Myśl na głos. Dostaniesz to uporządkowane."
       },
       "systemAudio": "Nagrywaj też dźwięk rozmowy",
-      "button": "Start",
-      "failed": "Sesja nie wystartowała"
+      "failed": "Sesja nie wystartowała",
+      "go": {
+        "meeting": "Zacznij spotkanie",
+        "lecture": "Zacznij wykład",
+        "note": "Zacznij notatkę"
+      },
+      "starting": "Włączam mikrofon",
+      "import": "Użyj nagrania",
+      "importing": "Czytam plik",
+      "importFailed": "Nie można użyć tego nagrania",
+      "voices": "Rozróżniaj głosy",
+      "voicesGet": "Rozróżniaj głosy (pobieranie {{size}})",
+      "voicesGetting": "Pobieranie modelu głosów, {{percent}}%",
+      "goFile": "Napisz notatki",
+      "record": "Nagraj",
+      "keepSound": "Zachowaj dźwięk"
     },
     "live": {
       "recording": "Słucham",
@@ -24,28 +37,37 @@
       "pause": "Wstrzymaj",
       "resume": "Wznów",
       "stop": "Zatrzymaj i napisz notatki",
-      "waiting": "Słowa pojawiają się tu w trakcie mówienia, mniej więcej co 15 sekund.",
+      "waiting": "Pierwsze słowa pojawią się za około 15 sekund.",
       "you": "Ty",
       "others": "Inni",
-      "open": "Otwórz"
+      "open": "Cały tekst",
+      "notePlaceholder": "Notatka do tej chwili",
+      "mark": "Oznacz tę chwilę",
+      "markWord": "Zaznacz",
+      "marked": "Zaznaczono",
+      "failed": "Nie udało się",
+      "voices": "Ustalanie, kto co powiedział",
+      "reading": "Spisywanie nagrania"
     },
     "find": {
-      "placeholder": "Szukaj lub pytaj o swoje sesje",
+      "placeholder": "Szukaj lub zapytaj",
+      "followUp": "Zapytaj o coś innego",
       "ask": "Zapytaj",
-      "asking": "Czytam twoje sesje",
-      "noModel": "Ustaw model porządkowania w Stylach, aby dostawać pisemne odpowiedzi. Oto gdzie to występuje:",
+      "asking": "Czytam",
+      "askingLong": "Nadal czytam. Długie sesje trochę trwają.",
+      "clear": "Wyczyść",
+      "hide": "Ukryj",
+      "show": "Pokaż odpowiedź",
+      "noModel": "Te fragmenty pasują najlepiej. Wybierz model porządkowania w Stylach, aby dostawać pisemne odpowiedzi.",
+      "noAnswer": "Nie ma na to odpowiedzi.",
       "nothing": "W twoich sesjach nic tego nie zawiera.",
+      "nothingHere": "Nic tu nie pasuje. Naciśnij Enter, aby zamiast tego zapytać.",
       "answeredBy": "Odpowiedź: {{name}}",
-      "onDevice": "na tym komputerze",
-      "inTitle": "Tytuł",
-      "inNotes": "Notatki",
-      "inTranscript": "Transkrypcja",
-      "results_one": "{{count}} wynik",
-      "results_other": "{{count}} wyników"
+      "answeredHere": "Odpowiedź: {{name}} na tym komputerze",
+      "inNotes": "Notatki"
     },
     "list": {
-      "emptyTitle": "Brak sesji",
-      "emptyLine": "Zacznij jedną na następne spotkanie lub zajęcia. Notatki piszą się same po zatrzymaniu.",
+      "emptyLine": "Po pierwszej sesji znajdziesz tu swoje notatki.",
       "tasks_one": "{{count}} zadanie",
       "tasks_other": "{{count}} zadań",
       "minutes": "{{count}} min",
@@ -53,26 +75,20 @@
       "writing": "Piszę notatki"
     },
     "view": {
-      "back": "Sesje",
-      "summary": "Podsumowanie",
       "keyPoints": "Kluczowe punkty",
       "mainIdeas": "Główne myśli",
       "actions": "Zadania",
       "homework": "Do zrobienia",
+      "dates": "Terminy",
       "decisions": "Decyzje",
       "questions": "Otwarte pytania",
       "review": "Do powtórki",
       "terms": "Pojęcia",
-      "timeline": "Oś czasu",
-      "transcript": "Transkrypcja",
-      "askThis": "Zapytaj o tę sesję",
-      "askPlaceholder": "Co ustalono w sprawie premiery?",
       "notesBy": "Notatki: {{name}}",
-      "notesSimple": "Proste notatki zrobione na tym komputerze",
-      "copy": "Kopiuj jako Markdown",
+      "notesSimple": "Wybrane z transkrypcji. Wybierz model porządkowania w Stylach, aby mieć pisane notatki.",
+      "copy": "Kopiuj notatki",
       "copied": "Skopiowano notatki i transkrypcję",
       "rewrite": "Napisz notatki od nowa",
-      "rewriting": "Piszę",
       "delete": "Usuń",
       "deleteConfirm": "Usunąć tę sesję? Notatki i transkrypcja znikną na zawsze.",
       "deleteYes": "Usuń sesję",
@@ -80,8 +96,75 @@
       "rename": "Zmień nazwę",
       "jump": "Przejdź do {{time}} w transkrypcji",
       "noWords": "W tej sesji nic nie usłyszano.",
-      "noNotes": "Brak notatek.",
-      "systemAudioWarning": "Nagrano tylko twój mikrofon."
+      "tabs": {
+        "notes": "Notatki",
+        "transcript": "Transkrypcja",
+        "revise": "Powtórka"
+      },
+      "timeline": "Rozdziały",
+      "askThis": {
+        "meeting": "Szukaj lub pytaj o to spotkanie",
+        "lecture": "Szukaj lub pytaj o ten wykład",
+        "note": "Szukaj lub pytaj o tę notatkę"
+      },
+      "marks": "Twoje notatki",
+      "marked": "Oznaczone przez ciebie",
+      "notesByHere": "Notatki: {{name}} na tym komputerze",
+      "rewriteFailed": "Notatki nie zostały napisane",
+      "deleteFailed": "Sesja nie została usunięta",
+      "tickFailed": "Zaznaczenie nie zostało zapisane",
+      "gone": "Ta sesja została usunięta.",
+      "ready": "Notatki są gotowe",
+      "open": "Otwórz",
+      "copyFailed": "Notatki nie zostały skopiowane",
+      "renameFailed": "Nowa nazwa nie została zapisana",
+      "deleteSound": "Usuń dźwięk"
+    },
+    "revise": {
+      "show": "Pokaż odpowiedź",
+      "again": "Jeszcze raz",
+      "knew": "Umiem",
+      "left_one": "Zostało: {{count}}",
+      "left_other": "Zostało: {{count}}",
+      "all_one": "Umiesz to",
+      "all_other": "Umiesz wszystko: {{count}}",
+      "some": "Za pierwszym razem: {{knew}} z {{total}}",
+      "missed": "Powtórz resztę",
+      "restart": "Zacznij od nowa",
+      "every": "Wszystkie fiszki"
+    },
+    "trouble": {
+      "no_model": "Kalima potrzebuje najpierw modelu mowy. Pobierz go w Modelach.",
+      "no_microphone": "Kalima nie słyszy mikrofonu. Sprawdź, czy jest podłączony i dozwolony w ustawieniach prywatności systemu.",
+      "no_call_sound": "Nagrywany jest tylko twój mikrofon. Nie udało się przechwycić dźwięku rozmowy.",
+      "busy": "Inna sesja jeszcze trwa.",
+      "empty_file": "Nic w nim nie słychać.",
+      "bad_file": "Kalima nie odczytuje plików tego typu.",
+      "disk": "Części tej sesji nie udało się zapisać. Dysk może być pełny.",
+      "part_failed": "Część nie została przepisana. Dźwięk jest zachowany, więc napisz notatki od nowa, aby spróbować ponownie.",
+      "no_notes": "Model porządkowania nie odpowiedział. Napisz notatki od nowa, aby spróbować jeszcze raz."
+    },
+    "voices": {
+      "title": "Kto mówił",
+      "unnamed": "Mówca {{number}}",
+      "name": "Nazwij ten głos"
+    },
+    "manage": {
+      "all": "Wszystkie",
+      "folder": "Przenieś do folderu",
+      "noFolder": "Bez folderu",
+      "newFolder": "Nowy folder",
+      "deleteMany": "Usunąć zaznaczone? Notatki i transkrypcje znikną na zawsze.",
+      "look": "Widok",
+      "cards": "Karty",
+      "list": "Lista"
+    },
+    "details": {
+      "date": "Data",
+      "length": "Długość",
+      "folder": "Folder",
+      "language": "Język",
+      "sound": "Dźwięk"
     }
   }
 }

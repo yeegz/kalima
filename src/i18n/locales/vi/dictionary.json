@@ -11,7 +11,10 @@
     "save": "Lưu",
     "cancel": "Hủy",
     "delete": "Xóa",
+    "deleteWord": "Xóa từ này?",
+    "deleteSnippet": "Xóa đoạn mẫu này?",
     "fillers": "Bỏ từ đệm",
+    "useDefaultFillers": "Dùng mặc định",
     "editList": "Sửa danh sách",
     "done": "Xong",
     "fillersEmpty": "Danh sách trống",
@@ -28,8 +31,6 @@
     "importNothing": "Không có gì mới trong {{file}}",
     "importFailed": "Không đọc được {{file}}",
     "import": "Nhập",
-    "fillerExamples": "Ví dụ: {{words}}",
-    "useDefaultFillers": "Dùng mặc định",
     "me": {
       "tab": "Tôi",
       "add": "Thêm thông tin",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "Cho phép kiểu viết dùng để viết đúng và ký tên",
       "saveFailed": "Không lưu được thông tin",
+      "deleteDetail": "Xóa thông tin này?",
       "kinds": {
         "name": "Tên",
         "email": "Email",

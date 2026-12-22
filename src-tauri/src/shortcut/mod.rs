@@ -244,13 +244,14 @@ fn reconcile_style_shortcuts(app: &AppHandle, requested: bool) {
     }
 }
 
-/// Apply style key `index` (0 = "Just my words", then the prompts in order) and tell the pill.
+/// Apply style key `index` (0 = "Just my words", then the pill's styles in order) and tell the pill.
 pub fn apply_style_key(app: &AppHandle, index: usize) {
     let settings = get_settings(app);
     let id = if index == 0 {
         None
     } else {
-        match crate::settings::writing_style_order(&settings.post_process_prompts).get(index - 1) {
+        let take = crate::kalima_styles::current_take();
+        match crate::kalima_styles::pill_styles(&settings, take.as_ref()).get(index - 1) {
             Some(id) => Some(id.clone()),
             None => return,
         }
@@ -298,6 +299,13 @@ pub struct BindingResponse {
     error: Option<String>,
 }
 
+/// Whether a shortcut may have no keys. Kalima needs one to talk, and one to
+/// throw a take away.
+fn can_be_empty(id: &str) -> bool {
+    !matches!(id, "transcribe" | "cancel")
+}
+
+/// Changes a shortcut's keys; empty keys remove an optional one.
 #[tauri::command]
 #[specta::specta]
 pub fn change_binding(
@@ -305,8 +313,8 @@ pub fn change_binding(
     id: String,
     binding: String,
 ) -> Result<BindingResponse, String> {
-    // Reject empty bindings — every shortcut should have a value
-    if binding.trim().is_empty() {
+    let removing = binding.trim().is_empty();
+    if removing && !can_be_empty(&id) {
         return Err("Binding cannot be empty".to_string());
     }
 
@@ -359,6 +367,20 @@ pub fn change_binding(
     if let Err(e) = unregister_shortcut(&app, binding_to_modify.clone()) {
         let error_msg = format!("Failed to unregister shortcut: {}", e);
         error!("change_binding error: {}", error_msg);
+    }
+
+    // No keys: nothing to validate or register.
+    if removing {
+        let mut updated_binding = binding_to_modify;
+        updated_binding.current_binding = String::new();
+        settings.bindings.insert(id, updated_binding.clone());
+        settings::write_settings(&app, settings);
+        crate::secure_input::reconcile_fallback(&app);
+        return Ok(BindingResponse {
+            success: true,
+            binding: Some(updated_binding),
+            error: None,
+        });
     }
 
     // Validate the new shortcut for the current keyboard implementation.
@@ -921,12 +943,17 @@ pub fn change_overlay_position_setting(app: AppHandle, position: String) -> Resu
         }
     };
     settings.overlay_position = parsed;
+    let keeps_bar = settings.overlay_keep_on_screen;
     settings::write_settings(&app, settings);
 
     // Whether the overlay shows at all is owned by overlay_style now; position
     // only ever toggles Top/Bottom, so the enabled cache is untouched here.
     // Update overlay position without recreating window
     crate::utils::update_overlay_position(&app);
+    // A resting bar also turns to face its new edge.
+    if keeps_bar {
+        crate::overlay::apply_rest_setting(&app);
+    }
 
     Ok(())
 }
@@ -945,6 +972,7 @@ pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(),
         }
     };
     settings.overlay_style = parsed;
+    let keeps_bar = settings.overlay_keep_on_screen;
     settings::write_settings(&app, settings);
 
     // Keep the cached overlay-enabled flag in sync so emit_levels stops (or
@@ -953,6 +981,10 @@ pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(),
 
     // Reposition in case the window needs to re-center for the new style.
     crate::utils::update_overlay_position(&app);
+    // "Keep the bar on screen": the resting bar comes and goes with it.
+    if keeps_bar {
+        crate::overlay::apply_rest_setting(&app);
+    }
 
     Ok(())
 }
@@ -1581,7 +1613,9 @@ pub fn set_post_process_selected_prompt(app: AppHandle, id: String) -> Result<()
 pub fn set_writing_style(app: AppHandle, id: Option<String>) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     if let Some(id) = &id {
-        if !settings.post_process_prompts.iter().any(|p| &p.id == id) {
+        if crate::kalima_styles::KalimaStyle::from_id(id).is_none()
+            && !settings.post_process_prompts.iter().any(|p| &p.id == id)
+        {
             return Err(format!("Prompt with id '{}' not found", id));
         }
     }
@@ -1768,6 +1802,14 @@ pub async fn get_available_accelerators(
 mod tests {
     use handy_keys::Hotkey;
     use tauri_plugin_global_shortcut::Shortcut;
+
+    #[test]
+    fn only_the_keys_kalima_needs_cannot_be_removed() {
+        for id in super::settings::get_default_settings().bindings.keys() {
+            let needed = id == "transcribe" || id == "cancel";
+            assert_eq!(super::can_be_empty(id), !needed, "{id}");
+        }
+    }
 
     #[test]
     fn compound_shortcut_keys_parse_on_both_backends() {

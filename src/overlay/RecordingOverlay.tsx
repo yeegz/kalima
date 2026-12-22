@@ -79,6 +79,10 @@ type ContextChip = {
 
 /** A rewrite that lands holds its check this long before the bar folds. */
 const DONE_MS = 520;
+/** "Kept for Slack" stays this long after the paste (`OVERLAY_KEPT_MS`). */
+const KEPT_MS = 2400;
+/** "Taking a little longer" after this much work on one take. */
+const SLOW_MS = 6000;
 /** "Can't hear you" after this long of silence in a take. */
 const QUIET_MS = 3000;
 /** A mic level above this counts as sound (the smoothed 0–1 level). */
@@ -87,58 +91,11 @@ const QUIET_LEVEL = 0.06;
 /** Notices whose text was left on the clipboard: they show the paste keys. */
 const COPIED_NOTICES = new Set<string>(["PasteFailed", "PasteBlockedElevated"]);
 
-const KALIMA_STYLE_IDS = [
-  "kalima_style_email",
-  "kalima_style_message",
-  "kalima_style_notes",
-  "kalima_style_prompt",
-];
-
-const STYLE_NAMES: Record<string, string> = {
-  default_improve_transcriptions: "overlay.style.tidy",
-  kalima_style_email: "overlay.style.email",
-  kalima_style_message: "overlay.style.message",
-  kalima_style_notes: "overlay.style.notes",
-  kalima_style_prompt: "overlay.style.prompt",
-};
-
-/**
- * The pill row a built-in style belongs to, so the menu checks it (and ⌘→
- * steps from it) when the app's own style opens the take.
- */
-const pillRowFor = (id: string | null): string | null => {
-  if (!id?.startsWith("kalima_") || id.startsWith("kalima_style_")) return id;
-  if (id.endsWith("_just_my_words")) return null;
-  if (id === "kalima_ai_prompt") return "kalima_style_prompt";
-  if (id === "kalima_other_list") return "kalima_style_notes";
-  if (id.startsWith("kalima_email_")) return "kalima_style_email";
-  if (id.startsWith("kalima_personal_") || id.startsWith("kalima_work_"))
-    return "kalima_style_message";
-  return "default_improve_transcriptions";
-};
+/** The take's kind of app, from a built-in style's id. */
+const kindOf = (id: string | null) =>
+  id?.match(/^kalima_(email|personal|work|ai|other)_/)?.[1] ?? null;
 
 type Style = { id: string | null; name: string };
-
-/** A pen nib, drawn: the words are being written. */
-const NibGlyph: React.FC = () => (
-  <svg
-    className="kp-nib"
-    width="12"
-    height="12"
-    viewBox="0 0 12 12"
-    aria-hidden="true"
-  >
-    <path
-      d="M6 1.2 L9.6 5.4 L6 10.8 L2.4 5.4 Z M6 5.6 V10.4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.25"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    />
-    <circle cx="6" cy="5.4" r="0.95" fill="currentColor" />
-  </svg>
-);
 
 /** A microphone with a line through it: nothing is coming in. */
 const QuietGlyph: React.FC = () => (
@@ -158,6 +115,68 @@ const QuietGlyph: React.FC = () => (
     />
   </svg>
 );
+
+type Status = {
+  /** What it says; a change of words slides over in the same label. */
+  key: string;
+  label: string;
+  tone: "ink" | "muted";
+  icon?: "check" | "quiet";
+};
+
+/**
+ * What the pill is doing, in words. One label for the whole take: it changes
+ * width to fit its words, and the old ones leave as the new ones come, so
+ * nothing above the pill ever blinks or doubles.
+ */
+const StatusLabel: React.FC<{ status: Status }> = ({ status }) => {
+  const inner = useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = useState<number | null>(null);
+  const last = useRef(status);
+  const [leaving, setLeaving] = useState<Status | null>(null);
+  useLayoutEffect(() => {
+    if (last.current.key !== status.key) setLeaving(last.current);
+    last.current = status;
+    if (inner.current) setWidth(Math.ceil(inner.current.offsetWidth));
+  }, [status]);
+  const words = (s: Status) => (
+    <>
+      {s.icon === "check" && (
+        <Check size={12} strokeWidth={2.6} aria-hidden="true" />
+      )}
+      {s.icon === "quiet" && <QuietGlyph />}
+      {s.label}
+    </>
+  );
+  return (
+    <div
+      className="kp-chip kp-status"
+      role="status"
+      style={width ? { width } : undefined}
+    >
+      {leaving && (
+        <span
+          key={`out-${leaving.key}`}
+          className="kp-status-words kp-status-out"
+          data-tone={leaving.tone}
+          aria-hidden="true"
+          onAnimationEnd={() => setLeaving(null)}
+        >
+          {words(leaving)}
+        </span>
+      )}
+      <span
+        key={status.key}
+        ref={inner}
+        className="kp-status-words"
+        data-tone={status.tone}
+        data-in={leaving ? true : undefined}
+      >
+        {words(status)}
+      </span>
+    </div>
+  );
+};
 
 const isTerminalEnhancement = (stage: EnhancementStage) =>
   stage === "enhanced" ||
@@ -209,6 +228,8 @@ const RecordingOverlay: React.FC = () => {
   const [context, setContext] = useState<ContextChip | null>(null);
   const [prompts, setPrompts] = useState<LLMPrompt[]>([]);
   const [styleId, setStyleId] = useState<string | null>(null);
+  /** The styles this take offers, in order (`pill_styles` in Rust). */
+  const [offered, setOffered] = useState<string[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   // The style list and pick, for the ⌘→ / ⌘← keys (listeners outlive renders).
   const styleIdsRef = useRef<(string | null)[]>([]);
@@ -219,6 +240,8 @@ const RecordingOverlay: React.FC = () => {
   const [keepOnScreen, setKeepOnScreen] = useState(false);
   const [showChips, setShowChips] = useState(true);
   const [peek, setPeek] = useState(false);
+  // The take runs on its own (no key held), so a click on the bar ends it.
+  const [canStop, setCanStop] = useState(false);
   const [holdKeys, setHoldKeys] = useState("");
   // Backend-driven AI enhancement state (guarded by monotonic session id).
   const [enhancement, setEnhancement] = useState<EnhancementStateEvent | null>(
@@ -243,12 +266,9 @@ const RecordingOverlay: React.FC = () => {
   const langToastTimerRef = useRef<ReturnType<typeof setTimeout>>();
   // Hold the last status chip while the status layer fades out so clearing a
   // badge never swaps back to the app/style chips mid-fade.
-  const lastStatusRef = useRef<{
-    key: string;
-    className: string;
-    icon: "nib" | "check" | "quiet" | null;
-    label: string;
-  } | null>(null);
+  const lastStatusRef = useRef<Status | null>(null);
+  // The words are taking a while: say so once the pill's motion rests.
+  const [slow, setSlow] = useState(false);
 
   // Mic level, smoothed, for the bar.
   const levelRef = useRef(0);
@@ -354,6 +374,12 @@ const RecordingOverlay: React.FC = () => {
         ),
       );
 
+      add(
+        await listen<string[]>("overlay-styles", (event) =>
+          setOffered(event.payload ?? []),
+        ),
+      );
+
       // The initial style for the destination app, and any in-take shortcut pick.
       add(
         await listen<string | null>("overlay-style", (event) => {
@@ -374,9 +400,9 @@ const RecordingOverlay: React.FC = () => {
       add(
         await listen<string>("overlay-kept", (event) => {
           if (!event.payload) return;
+          // Read after the paste, however long the tidy-up takes.
           clearTimeout(keptTimerRef.current);
           setKeptFor(event.payload);
-          keptTimerRef.current = setTimeout(() => setKeptFor(null), 2400);
         }),
       );
 
@@ -430,6 +456,7 @@ const RecordingOverlay: React.FC = () => {
             clearTimeout(doneTimerRef.current);
             setDoneFlash(false);
             setQuiet(false);
+            setKeptFor(null);
             lastStatusRef.current = null;
             lastSoundRef.current = performance.now();
             levelRef.current = 0;
@@ -488,8 +515,16 @@ const RecordingOverlay: React.FC = () => {
             curr && curr.stage === "transcribing" ? null : curr,
           );
           setPasted(true);
+          clearTimeout(keptTimerRef.current);
+          keptTimerRef.current = setTimeout(() => setKeptFor(null), KEPT_MS);
           setMenuOpen(false);
           setCaptureReady(false);
+        }),
+      );
+
+      add(
+        await events.recordingStateEvent.listen(({ payload }) => {
+          setCanStop(payload.phase === "locked");
         }),
       );
 
@@ -537,6 +572,7 @@ const RecordingOverlay: React.FC = () => {
           setIsVisible(false);
           setCaptureReady(false);
           setMenuOpen(false);
+          setPeek(false);
           setQuiet(false);
           clearTimeout(transcribingChipTimerRef.current);
           clearTimeout(enhancementTimerRef.current);
@@ -640,31 +676,26 @@ const RecordingOverlay: React.FC = () => {
   }, [streamText]);
 
   const live = state === "streaming" || state === "live_notice";
-  // The board's order: Just my words, Email, Message, Notes (⌘0–⌘3), then any
-  // other prompts. Matches `writing_style_order` in settings.rs.
-  const ordered = [
-    ...KALIMA_STYLE_IDS.flatMap((id) => prompts.filter((p) => p.id === id)),
-    ...prompts.filter((p) => !KALIMA_STYLE_IDS.includes(p.id)),
-  ];
-  const styles: Style[] = [
-    { id: null, name: t("overlay.style.justMyWords") },
-    ...ordered.map((p) => ({
-      id: p.id,
-      name: STYLE_NAMES[p.id] ? t(STYLE_NAMES[p.id]) : p.name,
-    })),
-  ];
-  const rowId = pillRowFor(styleId);
+  // The names on the Styles page, in its order; a prompt of the user's own by
+  // the name they gave it.
+  const nameOf = (id: string | null) =>
+    id === null
+      ? t("overlay.style.justMyWords")
+      : id.endsWith("_just_my_words")
+        ? t("overlay.style.justMyWords")
+        : kindOf(id)
+          ? t(`styles.names.${id.slice("kalima_".length)}`)
+          : (prompts.find((p) => p.id === id)?.name ??
+            t("overlay.style.justMyWords"));
+  const styles: Style[] = [null, ...offered].map((id) => ({
+    id,
+    name: nameOf(id),
+  }));
+  const rowId = styleId?.endsWith("_just_my_words") ? null : styleId;
   const styleIndex = styles.findIndex((style) => style.id === rowId);
   styleIdsRef.current = styles.map((style) => style.id);
   styleIdRef.current = rowId;
-  // A pill row by its own name; a built-in style (the app's) by the Styles name.
-  const styleName =
-    styles.find((style) => style.id === styleId)?.name ??
-    (styleId?.startsWith("kalima_")
-      ? t(`styles.names.${styleId.slice("kalima_".length)}`, {
-          defaultValue: styles[0].name,
-        })
-      : styles[0].name);
+  const styleName = nameOf(styleId);
 
   // The window grows for the menu and back, on the pill's edge.
   useEffect(() => {
@@ -690,6 +721,8 @@ const RecordingOverlay: React.FC = () => {
     !talking &&
     !menuOpen &&
     !shownNotice &&
+    // "Tidied up" leaves with the bar that drew the check.
+    !(pasted && enhancement.stage === "enhanced") &&
     (isActiveEnhancement(enhancement.stage) ||
       isTerminalEnhancement(enhancement.stage));
   const docked = (resting || (pasted && keepOnScreen)) && !isVisible;
@@ -708,13 +741,24 @@ const RecordingOverlay: React.FC = () => {
     return () => clearInterval(id);
   }, [listening]);
 
+  const atWork = working && isVisible && !pasted;
+  useEffect(() => {
+    if (!atWork) {
+      setSlow(false);
+      return;
+    }
+    const id = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => clearTimeout(id);
+  }, [atWork]);
+
   if (
     !exiting &&
     !isVisible &&
     !shownNotice &&
     !pasted &&
     !docked &&
-    !hasEnhancementChip
+    !hasEnhancementChip &&
+    !switchedLang
   )
     return null;
 
@@ -774,28 +818,33 @@ const RecordingOverlay: React.FC = () => {
     const label = enhancement?.style_label ?? "";
     if (label === "Voice Edit") return "edit";
     if (subjectField || label === "Subject line") return "subject";
-    const row = pillRowFor(styleId);
-    if (row === "kalima_style_email") return "email";
-    if (row === "kalima_style_prompt" || label.toLowerCase().includes("prompt"))
+    if (
+      styleId === "kalima_ai_prompt" ||
+      label.toLowerCase().includes("prompt")
+    )
       return "prompt";
-    if (row === "kalima_style_message") return "message";
-    if (row === "kalima_style_notes") return "notes";
+    if (styleId === "kalima_other_list") return "notes";
+    const kind = kindOf(styleId);
+    if (kind === "email") return "email";
+    if (kind === "personal" || kind === "work") return "message";
     return "tidy";
   })();
 
-  const enhancementBadge = (() => {
+  const enhancementStatus = ((): Status | null => {
     if (!hasEnhancementChip || !enhancement) return null;
     switch (enhancement.stage) {
       case "transcribing":
         return {
-          tone: "working" as const,
+          key: "transcribing",
+          tone: "muted",
           label: t("overlay.enhance.transcribing"),
         };
       case "refining_prompt":
       case "polishing":
       case "editing":
         return {
-          tone: "active" as const,
+          key: `write-${writing}`,
+          tone: "ink",
           label: t(
             {
               edit: "overlay.enhance.editing",
@@ -808,9 +857,11 @@ const RecordingOverlay: React.FC = () => {
             }[writing],
           ),
         };
+      // The bar draws the check; the words only name what landed.
       case "enhanced":
         return {
-          tone: "done" as const,
+          key: `done-${writing}`,
+          tone: "ink",
           label: t(
             {
               edit: "overlay.enhance.edited",
@@ -826,15 +877,19 @@ const RecordingOverlay: React.FC = () => {
       case "unchanged":
       case "skipped_fast_path":
         return {
-          tone: "neutral" as const,
+          key: "kept-words",
+          tone: "muted",
           label: t("overlay.enhance.originalKept"),
         };
       case "unavailable":
       case "timed_out":
       case "rejected":
       case "failed":
+        // Nothing was pasted: a failed edit has a notice of its own.
+        if (writing === "edit") return null;
         return {
-          tone: "neutral" as const,
+          key: "as-said",
+          tone: "muted",
           label: t("overlay.enhance.originalUsed"),
         };
       default:
@@ -842,54 +897,54 @@ const RecordingOverlay: React.FC = () => {
     }
   })();
 
-  const activeStatus =
-    !live && loadingModel && !shownNotice
-      ? {
-          key: "loading-model",
-          className: "kp-chip kp-enhance kp-enhance-active",
-          icon: null as "nib" | "check" | "quiet" | null,
-          label: t("overlay.loadingModel"),
-        }
-      : switchedLang && !enhancementBadge
-        ? {
-            key: `lang-${switchedLang}`,
-            className: "kp-chip kp-enhance kp-enhance-done",
-            icon: null as "nib" | "check" | "quiet" | null,
-            label:
-              switchedLang === "auto"
-                ? t("languages.detection.automatic")
-                : languageName(switchedLang, i18n.language),
-          }
-        : keptFor && enhancementBadge?.tone !== "active"
+  // One thing at a time above the pill, the most useful first.
+  const activeStatus: Status | null =
+    shownNotice || menuOpen
+      ? null
+      : !live && loadingModel
+        ? { key: "loading", tone: "ink", label: t("overlay.loadingModel") }
+        : switchedLang && !enhancementStatus
           ? {
-              key: `kept-${keptFor}`,
-              className: "kp-chip kp-enhance kp-enhance-done",
-              icon: "check" as const,
-              label: t("overlay.kept", { place: keptFor }),
+              key: `lang-${switchedLang}`,
+              tone: "ink",
+              label:
+                switchedLang === "auto"
+                  ? t("languages.detection.automatic")
+                  : languageName(switchedLang, i18n.language),
             }
-          : enhancementBadge
-            ? {
-                key:
-                  enhancementBadge.tone === "done"
-                    ? `done-${writing}`
-                    : "enhance-status",
-                className: `kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`,
-                icon:
-                  enhancementBadge.tone === "active"
-                    ? ("nib" as const)
-                    : enhancementBadge.tone === "done"
-                      ? ("check" as const)
-                      : null,
-                label: enhancementBadge.label,
-              }
-            : quiet && talking
+          : slow && !doneFlash && atWork
+            ? { key: "slow", tone: "ink", label: t("overlay.slow") }
+            : keptFor && (pasted || !enhancementStatus) && !atWork
               ? {
-                  key: "quiet",
-                  className: "kp-chip kp-enhance kp-quiet",
-                  icon: "quiet" as const,
-                  label: t("overlay.quiet"),
+                  key: `kept-${keptFor}`,
+                  tone: "ink",
+                  icon: "check",
+                  label: t("overlay.kept", { place: keptFor }),
                 }
-              : null;
+              : enhancementStatus
+                ? enhancementStatus
+                : quiet && talking
+                  ? {
+                      key: "quiet",
+                      tone: "ink",
+                      icon: "quiet",
+                      label: t("overlay.quiet"),
+                    }
+                  : docked && peek && holdKeys
+                    ? {
+                        key: "hint",
+                        tone: "ink",
+                        label: t("overlay.rest.label", {
+                          keys: formatKeyCombination(holdKeys, os),
+                        }),
+                      }
+                    : canStop && talking && peek
+                      ? {
+                          key: "stop",
+                          tone: "ink",
+                          label: t("overlay.rest.stop"),
+                        }
+                      : null;
   if (activeStatus) lastStatusRef.current = activeStatus;
   const shownStatus = activeStatus ?? lastStatusRef.current;
   const contextChipsOn = (chipsOn || menuOpen) && !activeStatus;
@@ -914,7 +969,7 @@ const RecordingOverlay: React.FC = () => {
               className="kp-menu-item"
               onClick={() => pickStyle(s.id)}
             >
-              <span className="kp-key">
+              <span className="kp-key" dir="ltr">
                 {os === "macos" && i < 5 ? "⌘" + i : ""}
               </span>
               <span className="kp-menu-name">{s.name}</span>
@@ -922,7 +977,7 @@ const RecordingOverlay: React.FC = () => {
             </button>
           ))}
           <div className="kp-menu-foot" aria-hidden="true">
-            <span className="kp-key">
+            <span className="kp-key" dir="ltr">
               {os === "macos" ? "⌘← ⌘→" : "Alt+← Alt+→"}
             </span>
             {t("overlay.style.switch")}
@@ -934,6 +989,7 @@ const RecordingOverlay: React.FC = () => {
         <div className="kp-card">
           <div
             className="kp-card-text"
+            dir={hasText ? "auto" : undefined}
             ref={capRef}
             onScroll={() => {
               const el = capRef.current;
@@ -1004,7 +1060,9 @@ const RecordingOverlay: React.FC = () => {
                   rowId === styleId &&
                   styleIndex >= 0 &&
                   styleIndex < 5 && (
-                    <span className="kp-key">{"⌘" + styleIndex}</span>
+                    <span className="kp-key" dir="ltr">
+                      {"⌘" + styleIndex}
+                    </span>
                   )}
                 <span>{styleName}</span>
                 <svg
@@ -1078,35 +1136,15 @@ const RecordingOverlay: React.FC = () => {
               data-on={!!activeStatus || undefined}
               aria-live="polite"
             >
-              {shownStatus && (
-                <div
-                  key={shownStatus.key}
-                  className={shownStatus.className}
-                  role="status"
-                >
-                  {shownStatus.icon === "nib" && <NibGlyph />}
-                  {shownStatus.icon === "check" && (
-                    <Check
-                      className="kp-enhance-check"
-                      size={12}
-                      strokeWidth={2.6}
-                      aria-hidden="true"
-                    />
-                  )}
-                  {shownStatus.icon === "quiet" && <QuietGlyph />}
-                  <span>{shownStatus.label}</span>
-                </div>
-              )}
+              {shownStatus && <StatusLabel status={shownStatus} />}
             </div>
           </div>
           {docked ? (
             <button
+              key="rest"
               type="button"
               className="kp-bar kp-handle"
               aria-label={t("overlay.rest.label", {
-                keys: holdKeys ? formatKeyCombination(holdKeys, os) : "",
-              })}
-              title={t("overlay.rest.label", {
                 keys: holdKeys ? formatKeyCombination(holdKeys, os) : "",
               })}
               onMouseEnter={() => setPeek(true)}
@@ -1127,15 +1165,30 @@ const RecordingOverlay: React.FC = () => {
               />
             </button>
           ) : (
-            <div className={`kp-bar ${captureReady ? "" : "arming"}`}>
+            // While a key is held it's only a picture: letting go ends it.
+            <button
+              key="take"
+              type="button"
+              className="kp-bar kp-take"
+              tabIndex={canStop ? 0 : -1}
+              aria-hidden={!canStop || undefined}
+              aria-label={t("overlay.rest.stop")}
+              onMouseEnter={() => setPeek(true)}
+              onMouseLeave={() => setPeek(false)}
+              onClick={() => {
+                if (canStop) commands.toggleDictationFromBar();
+              }}
+            >
               <KalimaBar
+                ready={captureReady}
+                quiet={quiet}
                 phase={barPhase}
                 tone={barTone}
                 level={level}
                 reduced={reduceMotion}
                 stay={keepOnScreen}
               />
-            </div>
+            </button>
           )}
         </>
       )}

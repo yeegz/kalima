@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Atalhos bloqueados pelo Secure Input",
     "language": "Idioma",
     "autoLanguage": "Automático",
-    "otherLanguages": "Outros idiomas"
+    "otherLanguages": "Outros idiomas",
+    "recordSession": "Gravar",
+    "meeting": "Reunião",
+    "lecture": "Aula",
+    "voiceNote": "Nota",
+    "stopSession": "Parar e escrever notas"
   },
   "sidebar": {
     "general": "Geral",
@@ -270,6 +275,8 @@
       "yesDetail": "Pontuação no lugar, sem vícios de linguagem, escrito para o app em que você está",
       "no": "Só as minhas palavras",
       "noDetail": "Exatamente como você diz",
+      "needsApple": "Precisa da Apple Intelligence, que não está disponível neste Mac. Você pode escolher outro serviço depois, em Estilos.",
+      "needsService": "Precisa de um serviço de escrita. Você pode escolher um depois, em Estilos.",
       "apple": "Apple Intelligence faz isso aqui no seu Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Começar a usar o Kalima",
       "keepBar": "Manter a barra na tela",
       "keepBarOn": "Ela fica como uma linha pequena em que você pode clicar.",
-      "keepBarOff": "Desativado: some 2 s depois que você fala."
+      "keepBarOff": "Desativado: ela some assim que o texto é inserido."
     },
     "sheets": {
       "done": "OK",
@@ -870,7 +877,7 @@
       "showMore": "Mostrar mais",
       "showLess": "Mostrar menos",
       "dropTitle": "Solte para transcrever",
-      "dropDescription": "Ele aparecerá no histórico."
+      "dropDescription": "Ele aparecerá em Início."
     },
     "debug": {
       "title": "Depuração",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "O Kalima não conseguiu colar na app ativa. O texto está na área de transferência, pronto a colar.",
     "pasteBlockedElevatedTitle": "Não é possível colar em apps de administrador. Está copiado.",
     "pasteBlockedElevated": "A app ativa está a correr como administrador, por isso o Kalima não consegue colar nela. O texto está na área de transferência, pronto a colar.",
-    "postProcessFailedTitle": "Colado sem pós-processamento",
-    "postProcessFailed": "O pós-processamento não terminou, então a transcrição foi colada como está.",
-    "filePostProcessFailedTitle": "Transcrito sem pós-processamento",
-    "filePostProcessFailed": "O pós-processamento não terminou, então a transcrição foi salva como está.",
+    "postProcessFailedTitle": "Colado sem arrumação",
+    "postProcessFailed": "A arrumação não terminou, então suas palavras foram coladas como você disse.",
+    "filePostProcessFailedTitle": "Transcrito sem arrumação",
+    "filePostProcessFailed": "A arrumação não terminou, então a transcrição foi salva como está.",
+    "lastCopiedTitle": "Copiado. Cole onde quiser.",
+    "oneLanguageTitle": "Adicione outro idioma para trocar.",
+    "nothingSelectedTitle": "Selecione um texto primeiro",
+    "editFailedTitle": "Não foi possível editar. Seu texto não mudou.",
     "fileTranscriptionFailedTitle": "Falha na transcrição do arquivo",
     "transcriptionFailedTitle": "Falha na transcrição",
     "settingNotSaved": "Não foi possível alterar esta configuração",

@@ -3,6 +3,7 @@
     "cancel": "취소",
     "change": "변경",
     "addShortcut": "단축키 추가",
+    "removeShortcut": "제거",
     "pressKeys": "새 키를 누르세요",
     "noResults": "일치하는 항목이 없어요. 단어를 줄여 보세요.",
     "open": "열기",
@@ -35,7 +36,8 @@
         "detail": "받아쓰기 언어를 차례로 바꿔요."
       },
       "tr": {
-        "name": "영어로 번역"
+        "name": "영어로 번역",
+        "needsModel": "번역할 수 있는 모델이 필요해요. 모델에서 골라 주세요."
       },
       "esc": {
         "name": "취소",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "막대 표시",
-        "detail": "듣고 있는 작은 알약 모양이에요."
+        "detail": "듣고 있는 작은 막대예요."
       },
       "pos": {
         "name": "표시 위치"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "앱과 스타일 표시",
-        "detail": "막대 옆에 작은 칩 두 개가 나와요."
+        "detail": "말하는 동안 막대 위에 나와요."
       },
       "handle": {
         "name": "막대를 화면에 유지",
-        "detail": "끄면 말을 마치고 2초 뒤에 숨겨져요."
+        "detail": "끄면 글이 입력되자마자 사라져요."
       },
       "sounds": {
         "name": "시작 및 종료 소리",
@@ -122,7 +124,7 @@
         "detail": "Kalima가 처리하는 동안 앱을 바꿔도 텍스트는 처음 앱으로 들어가요."
       },
       "leaves": {
-        "name": "이 Mac 밖으로 나가는 것",
+        "name": "이 컴퓨터 밖으로 나가는 것",
         "detail": "음성 인식과 다듬기는 모두 여기서 실행돼요. 스타일에서 클라우드 제공업체를 고를 때만 달라져요."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "홈에서 단어 수 집계",
-        "detail": "합계만, 이 Mac에 보관돼요."
+        "detail": "합계만, 이 컴퓨터에 보관돼요."
       },
       "deleteAll": {
         "name": "모두 삭제",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "모델 메모리 비우기",
-        "detail": "Mac에 메모리가 돌아와요. 다음 받아쓰기는 1초쯤 더 걸려요."
+        "detail": "컴퓨터에 메모리가 돌아와요. 다음 받아쓰기는 1초쯤 더 걸려요."
       },
       "data": {
         "name": "데이터 폴더"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "도움말",
-        "detail": "macOS와 Kalima 버전이 미리 채워진 양식을 열어요."
+        "detail": "시스템과 Kalima 버전이 미리 채워진 양식을 열어요."
       },
       "siteIcons": {
         "name": "웹사이트 아이콘",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "선택 텍스트 음성 편집",
         "detail": "텍스트를 선택한 뒤 단축키를 누르고 어떻게 바꿀지 말하세요."
+      },
+      "record": {
+        "name": "녹음 시작 또는 중지",
+        "detail": "회의, 강의, 노트 중 마지막으로 녹음한 종류로 시작합니다."
       }
     },
     "mic": {
-      "system": "Mac과 같게"
+      "system": "시스템과 같게",
+      "sameAsAbove": "위와 같게"
     },
     "bar": {
       "bottom": "아래",
@@ -236,7 +243,7 @@
       "click": "클릭",
       "pop": "팝",
       "custom": "직접 선택",
-      "sameAsMac": "Mac과 같게"
+      "sameAsMac": "시스템과 같게"
     },
     "paste": {
       "paste": "붙여넣기",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "없음",
       "textTo": "{{provider}}로 텍스트 보내기",
+      "sendsAll": "받아쓴 말, 음성으로 편집하는 텍스트, 세션 기록이 전송돼요. 오디오는 여기에 남아요.",
+      "sendsAsked": "음성으로 편집하는 텍스트, 세션 기록, 스타일을 고른 받아쓰기만 전송돼요. 오디오는 여기에 남아요.",
       "last_one": "최근 {{formatted}}",
       "last_other": "최근 {{formatted}}",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "지금 확인",
       "available": "Kalima {{version}}을(를) 설치할 수 있어요.",
+      "install": "업데이트 설치",
+      "lastChecked": "마지막 확인: {{when}}",
+      "notChecked": "아직 확인하지 않았어요",
       "checkFailed": "업데이트를 확인하지 못했어요. 나중에 다시 시도해 주세요.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

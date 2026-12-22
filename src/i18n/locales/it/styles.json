@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Sistema le mie parole",
     "cats": {
-      "personal": "Messaggi personali",
-      "work": "Messaggi di lavoro",
+      "personal": "Personale",
+      "work": "Lavoro",
       "email": "Email",
       "ai": "IA e codice",
-      "other": "Tutto il resto"
+      "other": "Altro"
     },
     "names": {
       "personal_formal": "Formale",
@@ -29,24 +29,25 @@
       "personal_formal": "Ehi, sei libero per pranzo domani? Facciamo alle 12 se ti va bene.",
       "personal_casual": "Ehi sei libero per pranzo domani? Facciamo alle 12 se ti va bene",
       "personal_very_casual": "ehi sei libero per pranzo domani? facciamo alle 12 se ti va bene",
-      "work_formal": "Ciao a tutti, la build è pronta per la revisione. Potreste darle un'occhiata prima delle 15?",
+      "work_formal": "Ciao team, la build è pronta per la revisione. Potreste darle un'occhiata prima delle 15?",
       "work_casual": "Ciao team, build pronta per la revisione. Ci date un'occhiata prima delle 15?",
-      "work_just_my_words": "ciao team build pronta per la revisione ci date un'occhiata prima delle 15",
-      "email_formal": "Ciao Sara,\n\nho letto la bozza. Potremmo spostare il lancio a giovedì?\n\nGrazie,\nYousof",
-      "email_friendly": "Ciao Sara!\n\nVista la bozza. Spostiamo il lancio a giovedì?\n\nYousof",
-      "email_short": "Sara, spostiamo il lancio a giovedì? Y",
-      "ai_prompt": "Scopri perché il test di login fallisce in `auth.ts` e correggilo.\n- Sospetto che il token scada troppo presto",
+      "work_just_my_words": "Ciao team, allora la build è pronta per la revisione. Ci date tipo un'occhiata prima delle 15?",
+      "email_formal": "Ciao Sara,\n\nHo visto la bozza. Potremmo spostare il lancio a giovedì?\n\nGrazie,\nAlex",
+      "email_friendly": "Ciao Sara,\n\nVista la bozza, pensavo, spostiamo il lancio a giovedì?\n\nGrazie,\nAlex",
+      "email_short": "Sara, ho visto la bozza. Spostiamo il lancio a giovedì?",
+      "ai_prompt": "Puoi vedere perché il test di login fallisce in `auth.ts`? Credo che il token scada troppo presto.",
       "ai_clean": "Puoi vedere perché il test di login fallisce in `auth.ts`? Credo che il token scada troppo presto.",
-      "ai_just_my_words": "ehm puoi vedere perché il test di login fallisce in auth punto ts credo che il token scada troppo presto",
+      "ai_just_my_words": "Puoi vedere perché il test di login fallisce in auth punto ts? Credo che il token scada troppo presto.",
       "other_clean": "Per domani: chiamare la banca, prenotare il volo per Il Cairo, rinnovare il dominio.",
       "other_list": "Per domani:\n- Chiamare la banca\n- Prenotare il volo per Il Cairo\n- Rinnovare il dominio",
-      "other_just_my_words": "per domani chiamare la banca prenotare il volo per il cairo rinnovare il dominio"
+      "other_just_my_words": "Ok, allora per domani, chiamare la banca, prenotare il volo per Il Cairo e, ah sì, rinnovare il dominio."
     },
-    "perApp": "Per ogni app",
+    "perApp": "App con uno stile proprio",
     "addApp": "Aggiungi un'app",
-    "noApps": "Ancora nessuna app",
+    "noApps": "Dai qui a un'app il suo stile. Uno stile scelto nella barra vale per una dettatura; scegli lo stesso due volte in quell'app e resta.",
     "chooseApp": "Scegli un'app…",
     "removeApp": "Rimuovi",
+    "otherSites": "Altri siti web",
     "engine": "Chi lo sistema",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Attiva Apple Intelligence in Impostazioni di Sistema per usarlo."
       },
       "local": {
-        "name": "Un modello su questo Mac",
+        "name": "Un modello su questo computer",
         "detail": "Tramite Ollama o LM Studio, su 127.0.0.1."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Fornitore",
     "apiKey": "La tua chiave",
     "model": "Modello",
-    "cloudNote": "Il tuo testo (mai l'audio) viene inviato a questo fornitore. Ogni voce in Home mostra quando è successo.",
+    "cloudNote": "Il tuo testo (mai l'audio) viene inviato a questo fornitore, con un massimo di 60 parole dal tuo Dizionario. Ogni voce in Home mostra quando è successo.",
+    "addKey": "Aggiungi la tua chiave",
+    "badKey": "Chiave non accettata",
     "localApp": "App",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Apri {{app}} e riprova.",
     "retry": "Riprova",
     "noModels": "Nessun modello trovato",
-    "pickModel": "Scegli un modello"
+    "pickModel": "Scegli un modello",
+    "said": "Hai detto",
+    "writes": "Kalima scrive",
+    "speech": {
+      "personal": "ehm ehi sei libero per pranzo domani facciamo alle 11 no aspetta alle 12 se ti va bene",
+      "work": "ehm ciao team allora la build è pronta per la revisione ci date tipo un'occhiata prima delle 15",
+      "email": "ciao Sara ehm allora vista la bozza pensavo spostiamo il lancio a martedì no scusa giovedì grazie",
+      "ai": "ehm puoi vedere perché il test di login fallisce in auth punto ts credo che il token scada troppo presto",
+      "other": "ok allora per domani ehm chiamare la banca prenotare il volo per Il Cairo e ah sì rinnovare il dominio"
+    },
+    "tone": "Che tono ha",
+    "usedIn": "Usato in {{apps}}",
+    "off": "Il riordino è disattivato, quindi Kalima scrive le tue parole come le hai dette."
   }
 }

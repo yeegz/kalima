@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Tahan {{keys}} untuk mendikte"
+      "label": "Tahan {{keys}} atau klik untuk bicara",
+      "stop": "Klik untuk berhenti"
     },
     "style": {
       "switch": "Ganti gaya"
@@ -27,6 +28,7 @@
     "kept": "Disimpan untuk {{place}}",
     "context": {
       "subject": "Baris subjek"
-    }
+    },
+    "slow": "Butuh sedikit lebih lama"
   }
 }

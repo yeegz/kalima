@@ -47,8 +47,8 @@
    Names avoid Tailwind's defaults, which Settings still uses. */
 @theme {
   --font-display:
-    ui-rounded, "SF Pro Rounded", system-ui, -apple-system,
-    "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    Alexandria, system-ui, -apple-system, "Segoe UI Variable Display",
+    "Segoe UI", sans-serif;
   --font-ui:
     system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto,
     "Noto Sans", sans-serif;

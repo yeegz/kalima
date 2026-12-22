@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Hjem",
-      "sessions": "Sessioner",
+      "meetings": "Møder",
+      "lectures": "Forelæsninger",
+      "notes": "Talenoter",
       "styles": "Stilarter",
       "dictionary": "Ordbog",
       "models": "Modeller"
@@ -30,10 +32,14 @@
       "downloading": "Henter · {{pct}} %",
       "paused": "Sat på pause · {{pct}} %",
       "more": " · +{{count}}",
-      "done": "På din Mac",
-      "doneAria": "{{name}} er på din Mac",
+      "done": "På din computer",
+      "doneAria": "{{name}} er på din computer",
       "pause": "Sæt {{name}} på pause",
       "resume": "Genoptag {{name}}"
+    },
+    "sections": {
+      "recordings": "Optagelser",
+      "customize": "Tilpas"
     }
   }
 }

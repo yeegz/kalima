@@ -11,7 +11,10 @@
     "save": "Enregistrer",
     "cancel": "Annuler",
     "delete": "Supprimer",
+    "deleteWord": "Supprimer ce mot ?",
+    "deleteSnippet": "Supprimer ce raccourci ?",
     "fillers": "Retirer les mots de remplissage",
+    "useDefaultFillers": "Valeurs par défaut",
     "editList": "Modifier la liste",
     "done": "Terminé",
     "fillersEmpty": "Aucun mot dans la liste",
@@ -28,8 +31,6 @@
     "importNothing": "Rien de nouveau dans {{file}}",
     "importFailed": "Impossible de lire {{file}}",
     "import": "Importer",
-    "fillerExamples": "Par exemple {{words}}",
-    "useDefaultFillers": "Valeurs par défaut",
     "me": {
       "tab": "Moi",
       "add": "Ajouter une info",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "Les styles peuvent l’utiliser pour l’orthographe et la signature",
       "saveFailed": "Impossible d’enregistrer vos infos",
+      "deleteDetail": "Supprimer cette info ?",
       "kinds": {
         "name": "Nom",
         "email": "E-mail",

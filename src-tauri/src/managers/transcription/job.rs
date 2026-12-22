@@ -10,7 +10,7 @@ use super::{
     agreed_language, engine_error, post_process_transcription_text, real_time_factor, BatchContext,
     Transcription, TranscriptionManager,
 };
-use crate::audio_toolkit::chunking::Chunker;
+use crate::audio_toolkit::chunking::{ChunkLength, Chunker};
 use crate::engine_supervisor::EngineError;
 use crate::managers::audio::create_detector;
 use crate::settings::get_settings;
@@ -62,7 +62,10 @@ impl TranscriptionManager {
 
         let backend = settings.vad_backend;
         let app_handle = self.app_handle.clone();
-        let mut chunker = Chunker::new(Box::new(move || create_detector(backend, &app_handle)));
+        let mut chunker = Chunker::new(
+            Box::new(move || create_detector(backend, &app_handle)),
+            ChunkLength::LONG,
+        );
         let mut pieces = audio.chunks(FEED_SAMPLES);
 
         let mut transcripts: Vec<Transcript> = Vec::new();

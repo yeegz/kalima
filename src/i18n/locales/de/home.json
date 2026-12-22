@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} Std. {{m}} Min.",
       "aria_one": "Diese Woche: {{words}} Wort in {{time}}. Mehr anzeigen.",
       "aria_other": "Diese Woche: {{words}} Wörter in {{time}}. Mehr anzeigen.",
-      "talkTime": "in {{time}} Sprechen"
+      "talkTime": "in {{time}} Sprechen",
+      "quiet": "Noch nichts diese Woche",
+      "quietSub": "Hier erscheint deine Woche",
+      "lastWeekLine": "Letzte Woche: {{value}}",
+      "more": "{{n}} Wörter mehr als letzte Woche",
+      "more_one": "{{n}} Wort mehr als letzte Woche",
+      "more_other": "{{n}} Wörter mehr als letzte Woche",
+      "quieter": "Ruhiger als letzte Woche"
     },
     "search": "Gesagtes durchsuchen",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Filtern",
       "app": "App",
       "language": "Sprache",
       "any": "Alle",
-      "mixed": "Beides gemischt"
+      "mixed": "Beides gemischt",
+      "style": "Stil",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Zurücksetzen"
     },
     "transcribeFile": "Datei transkribieren",
     "transcribeFailed": "Diese Datei konnte nicht geöffnet werden.",
@@ -54,8 +65,6 @@
       "copy": "Kopieren",
       "copied": "Kopiert",
       "copyFailed": "Konnte nicht kopiert werden.",
-      "pasteAgain": "Erneut einsetzen",
-      "pasteFailed": "Konnte nicht eingesetzt werden. Verwende stattdessen Kopieren.",
       "more": "Mehr",
       "less": "Weniger",
       "youSaid": "Du hast gesagt",
@@ -64,20 +73,25 @@
       "useMine": "Verwenden, was ich gesagt habe",
       "useKalima": "Verwenden, was Kalima geschrieben hat",
       "fixWord": "Wort korrigieren",
+      "keep": "Behalten",
+      "kept": "Wird behalten",
+      "keepFailed": "Das konnte nicht geändert werden.",
       "processing": "Verarbeitungszeit",
       "style": "Stil",
       "justMyWords": "Nur meine Wörter",
       "heardBy": "Gehört von {{model}}",
       "heardAndTidied": "Gehört von {{model}} · überarbeitet von {{tidier}}",
-      "leftMac": "Was deinen Mac verlassen hat:",
-      "leftNothingTidied": "Nichts. Spracherkennung und Überarbeitung liefen komplett auf diesem Mac.",
-      "leftNothing": "Nichts. Die Spracherkennung lief komplett auf diesem Mac.",
+      "leftMac": "Was deinen Computer verlassen hat:",
+      "leftNothingTidied": "Nichts. Spracherkennung und Überarbeitung liefen komplett auf diesem Computer.",
+      "leftNothing": "Nichts. Die Spracherkennung lief komplett auf diesem Computer.",
       "leftCloud": "Der Text (nicht das Audio) ging zur Überarbeitung an {{provider}}.",
       "delete": "Löschen",
       "deleteFailed": "Konnte nicht gelöscht werden.",
       "unknownApp": "Eine App",
       "notWritten": "Noch nicht geschrieben · {{length}} Aufnahme behalten",
       "notWrittenNoLength": "Noch nicht geschrieben · Aufnahme behalten",
+      "noSpeech": "Keine Sprache in dieser Aufnahme",
+      "noSpeechReason": "Kalima hat keine Wörter zum Schreiben gefunden. Ein anderes Modell hört vielleicht welche.",
       "failReason": "{{model}} hat vor dem Ende gestoppt. Deine Aufnahme ist gesichert.",
       "failReasonNoModel": "Das Modell hat vor dem Ende gestoppt. Deine Aufnahme ist gesichert.",
       "fileNotWritten": "Noch nicht geschrieben. Das Audio der Datei ist gesichert.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Verbessert",
       "aiEnhancedBy": "Verbessert mit {{provider}}",
       "aiOriginalKept": "Original beibehalten",
-      "aiOriginalUsed": "Original verwendet"
+      "aiOriginalUsed": "Original verwendet",
+      "tidiedAs": "Aufgeräumt: {{style}}"
     },
     "first": {
       "title": "Sag deine ersten Worte",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Wörter für Start zählen",
-      "countWordsDetail": "Nur Summen, lokal auf diesem Mac gespeichert.",
       "deleteName": "Alles löschen",
       "deleteDetail": "Verlauf, Aufnahmen und Wortzählungen.",
       "deleteLink": "Gesamten Verlauf löschen",
@@ -133,12 +147,37 @@
     "retry": "Erneut versuchen",
     "searchKeyWindows": "Strg+F",
     "correction": {
-      "action": "Korrektur lernen",
       "heard": "Kalima hat gehört",
       "written": "Schreiben als",
       "save": "Zum Wörterbuch hinzufügen",
       "saved": "Korrektur zum Wörterbuch hinzugefügt",
+      "known": "Das steht schon im Wörterbuch.",
       "failed": "Korrektur konnte nicht zum Wörterbuch hinzugefügt werden."
+    },
+    "latest": "Letztes Diktat",
+    "attention": "{{n}} Diktate noch nicht geschrieben",
+    "attention_one": "{{n}} Diktat noch nicht geschrieben",
+    "attention_other": "{{n}} Diktate noch nicht geschrieben",
+    "dayTotal": "{{n}} Wörter",
+    "dayTotal_one": "{{n}} Wort",
+    "dayTotal_other": "{{n}} Wörter",
+    "select": {
+      "start": "Auswählen",
+      "done": "Fertig",
+      "count": "{{n}} ausgewählt",
+      "count_one": "{{n}} ausgewählt",
+      "count_other": "{{n}} ausgewählt",
+      "hint": "Wähle Diktate aus",
+      "copy": "Alle kopieren",
+      "confirm": "{{n}} Diktate und ihre Aufnahmen löschen?",
+      "confirm_one": "{{n}} Diktat und seine Aufnahme löschen?",
+      "confirm_other": "{{n}} Diktate und ihre Aufnahmen löschen?"
+    },
+    "strip": {
+      "mic": "Kalima kann dich nicht hören.",
+      "micAction": "Mikrofon erlauben",
+      "access": "Kalima kann in deine Apps nichts einsetzen.",
+      "accessAction": "Bedienungshilfen erlauben"
     }
   }
 }

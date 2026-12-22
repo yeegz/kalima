@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Biarkan mikrofon terbuka",
       "kinds": {
         "meeting": "Rapat",
         "lecture": "Kuliah",
         "note": "Catatan"
       },
       "kindLines": {
-        "meeting": "Siapa bilang apa, keputusan, dan tugas.",
-        "lecture": "Gagasan utama, istilah, dan yang perlu diulang.",
-        "note": "Pikiranmu, dirapikan jadi poin."
+        "meeting": "Keputusan, tugas, dan yang masih terbuka.",
+        "lecture": "Gagasan utama, istilah, dan kartu untuk belajar.",
+        "note": "Ucapkan saja pikiranmu. Hasilnya kembali rapi."
       },
       "systemAudio": "Rekam juga suara panggilan",
-      "button": "Mulai",
-      "failed": "Sesi tidak dimulai"
+      "failed": "Sesi tidak dimulai",
+      "go": {
+        "meeting": "Mulai rapat",
+        "lecture": "Mulai kuliah",
+        "note": "Mulai catatan"
+      },
+      "starting": "Membuka mikrofon",
+      "import": "Pakai rekaman",
+      "importing": "Membaca file",
+      "importFailed": "Rekaman itu tidak bisa dipakai",
+      "voices": "Bedakan suara",
+      "voicesGet": "Bedakan suara (unduhan {{size}})",
+      "voicesGetting": "Mengunduh model suara, {{percent}}%",
+      "goFile": "Tulis catatan",
+      "record": "Rekam",
+      "keepSound": "Simpan suaranya"
     },
     "live": {
       "recording": "Mendengarkan",
@@ -24,28 +37,37 @@
       "pause": "Jeda",
       "resume": "Lanjutkan",
       "stop": "Berhenti dan tulis catatan",
-      "waiting": "Kata muncul di sini saat orang berbicara, sekitar tiap 15 detik.",
+      "waiting": "Kata pertama muncul sekitar 15 detik lagi.",
       "you": "Kamu",
       "others": "Orang lain",
-      "open": "Buka"
+      "open": "Teks lengkap",
+      "notePlaceholder": "Catatan untuk momen ini",
+      "mark": "Tandai momen ini",
+      "markWord": "Tandai",
+      "marked": "Ditandai",
+      "failed": "Itu tidak berhasil",
+      "voices": "Mencari tahu siapa berkata apa",
+      "reading": "Menuliskan isi rekaman"
     },
     "find": {
-      "placeholder": "Cari atau tanyakan sesimu",
+      "placeholder": "Cari atau tanya",
+      "followUp": "Tanya hal lain",
       "ask": "Tanya",
-      "asking": "Membaca sesimu",
-      "noModel": "Atur model perapian di Gaya untuk mendapat jawaban tertulis. Ini tempat yang cocok:",
+      "asking": "Membaca",
+      "askingLong": "Masih membaca. Sesi panjang butuh waktu.",
+      "clear": "Bersihkan",
+      "hide": "Sembunyikan",
+      "show": "Lihat jawaban",
+      "noModel": "Ini bagian yang paling mendekati. Pilih model perapian di Gaya untuk mendapat jawaban tertulis.",
+      "noAnswer": "Tidak ada jawaban untuk itu.",
       "nothing": "Tidak ada yang cocok di sesimu.",
+      "nothingHere": "Tidak ada yang cocok di sini. Tekan Return untuk bertanya.",
       "answeredBy": "Dijawab oleh {{name}}",
-      "onDevice": "di komputer ini",
-      "inTitle": "Judul",
-      "inNotes": "Catatan",
-      "inTranscript": "Transkrip",
-      "results_one": "{{count}} hasil",
-      "results_other": "{{count}} hasil"
+      "answeredHere": "Dijawab oleh {{name}} di komputer ini",
+      "inNotes": "Catatan"
     },
     "list": {
-      "emptyTitle": "Belum ada sesi",
-      "emptyLine": "Mulai satu untuk rapat atau kelas berikutnya. Catatan tertulis sendiri saat kamu berhenti.",
+      "emptyLine": "Catatanmu akan ada di sini setelah sesi pertama.",
       "tasks_one": "{{count}} tugas",
       "tasks_other": "{{count}} tugas",
       "minutes": "{{count}} mnt",
@@ -53,26 +75,20 @@
       "writing": "Menulis catatan"
     },
     "view": {
-      "back": "Sesi",
-      "summary": "Ringkasan",
       "keyPoints": "Poin penting",
       "mainIdeas": "Gagasan utama",
       "actions": "Tindakan",
       "homework": "Yang perlu dikerjakan",
+      "dates": "Tanggal",
       "decisions": "Keputusan",
       "questions": "Pertanyaan terbuka",
       "review": "Untuk diulang",
       "terms": "Istilah",
-      "timeline": "Linimasa",
-      "transcript": "Transkrip",
-      "askThis": "Tanya tentang sesi ini",
-      "askPlaceholder": "Apa keputusan soal peluncuran?",
       "notesBy": "Catatan oleh {{name}}",
-      "notesSimple": "Catatan sederhana dibuat di komputer ini",
-      "copy": "Salin sebagai Markdown",
+      "notesSimple": "Diambil dari transkrip. Pilih model perapian di Gaya untuk catatan yang ditulis utuh.",
+      "copy": "Salin catatan",
       "copied": "Catatan dan transkrip disalin",
       "rewrite": "Tulis ulang catatan",
-      "rewriting": "Menulis",
       "delete": "Hapus",
       "deleteConfirm": "Hapus sesi ini? Catatan dan transkripnya hilang selamanya.",
       "deleteYes": "Hapus sesi",
@@ -80,8 +96,75 @@
       "rename": "Ganti nama",
       "jump": "Ke {{time}} di transkrip",
       "noWords": "Tidak ada suara terdengar di sesi ini.",
-      "noNotes": "Belum ada catatan.",
-      "systemAudioWarning": "Hanya mikrofonmu yang direkam."
+      "tabs": {
+        "notes": "Catatan",
+        "transcript": "Transkrip",
+        "revise": "Belajar"
+      },
+      "timeline": "Bab",
+      "askThis": {
+        "meeting": "Cari atau tanya tentang rapat ini",
+        "lecture": "Cari atau tanya tentang kuliah ini",
+        "note": "Cari atau tanya tentang catatan ini"
+      },
+      "marks": "Catatanmu",
+      "marked": "Kamu menandai ini",
+      "notesByHere": "Catatan oleh {{name}} di komputer ini",
+      "rewriteFailed": "Catatan tidak berhasil ditulis",
+      "deleteFailed": "Sesi tidak berhasil dihapus",
+      "tickFailed": "Centang itu tidak tersimpan",
+      "gone": "Sesi ini sudah dihapus.",
+      "ready": "Catatan Anda sudah siap",
+      "open": "Buka",
+      "copyFailed": "Catatan tidak tersalin",
+      "renameFailed": "Nama baru tidak tersimpan",
+      "deleteSound": "Hapus suaranya"
+    },
+    "revise": {
+      "show": "Lihat jawaban",
+      "again": "Ulangi",
+      "knew": "Sudah tahu",
+      "left_one": "Sisa {{count}}",
+      "left_other": "Sisa {{count}}",
+      "all_one": "Kamu sudah tahu",
+      "all_other": "Kamu tahu semua {{count}}",
+      "some": "Kamu tahu {{knew}} dari {{total}} sejak awal",
+      "missed": "Pelajari sisanya",
+      "restart": "Mulai lagi",
+      "every": "Semua kartu"
+    },
+    "trouble": {
+      "no_model": "Kalima perlu model ucapan dulu. Unduh di Model.",
+      "no_microphone": "Kalima tidak mendengar mikrofon. Pastikan sudah terpasang dan diizinkan di pengaturan privasi sistem.",
+      "no_call_sound": "Hanya mikrofonmu yang direkam. Suara panggilan tidak bisa dibuka.",
+      "busy": "Sesi lain masih berjalan.",
+      "empty_file": "Tidak ada suara di dalamnya.",
+      "bad_file": "Kalima tidak bisa membaca jenis file ini.",
+      "disk": "Sebagian sesi ini tidak bisa disimpan. Disk mungkin penuh.",
+      "part_failed": "Sebagian belum ditranskripsi. Suaranya tetap disimpan, jadi tulis ulang catatan untuk mencoba lagi.",
+      "no_notes": "Model perapian Anda tidak menjawab. Tulis ulang catatan untuk mencoba lagi."
+    },
+    "voices": {
+      "title": "Siapa yang bicara",
+      "unnamed": "Pembicara {{number}}",
+      "name": "Beri nama suara ini"
+    },
+    "manage": {
+      "all": "Semua",
+      "folder": "Pindahkan ke folder",
+      "noFolder": "Tanpa folder",
+      "newFolder": "Folder baru",
+      "deleteMany": "Hapus yang dipilih? Catatan dan transkripnya hilang selamanya.",
+      "look": "Tampilan",
+      "cards": "Kartu",
+      "list": "Daftar"
+    },
+    "details": {
+      "date": "Tanggal",
+      "length": "Durasi",
+      "folder": "Folder",
+      "language": "Bahasa",
+      "sound": "Suara"
     }
   }
 }

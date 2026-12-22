@@ -3,6 +3,7 @@
     "cancel": "Hủy",
     "change": "Đổi",
     "addShortcut": "Thêm phím tắt",
+    "removeShortcut": "Gỡ bỏ",
     "pressKeys": "Nhấn các phím mới",
     "noResults": "Không có kết quả. Hãy thử ít từ hơn.",
     "open": "Mở",
@@ -35,7 +36,8 @@
         "detail": "Lần lượt chuyển qua các ngôn ngữ đọc chính tả của bạn."
       },
       "tr": {
-        "name": "Dịch sang tiếng Anh"
+        "name": "Dịch sang tiếng Anh",
+        "needsModel": "Cần một mô hình có thể dịch. Hãy chọn trong Mô hình."
       },
       "esc": {
         "name": "Hủy",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Hiện thanh",
-        "detail": "Viên thuốc nhỏ đang lắng nghe."
+        "detail": "Thanh nhỏ đang lắng nghe."
       },
       "pos": {
         "name": "Vị trí"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Hiện ứng dụng và kiểu",
-        "detail": "Hai nhãn nhỏ cạnh thanh."
+        "detail": "Phía trên thanh khi bạn nói."
       },
       "handle": {
         "name": "Giữ thanh trên màn hình",
-        "detail": "Tắt: thanh ẩn sau 2 giây khi bạn nói xong."
+        "detail": "Tắt: thanh ẩn ngay khi chữ đã được chèn."
       },
       "sounds": {
         "name": "Âm thanh bắt đầu và dừng",
@@ -122,7 +124,7 @@
         "detail": "Nếu bạn chuyển ứng dụng khi Kalima đang xử lý, văn bản vẫn vào ứng dụng đầu tiên."
       },
       "leaves": {
-        "name": "Những gì rời khỏi máy Mac này",
+        "name": "Những gì rời khỏi máy tính này",
         "detail": "Nhận dạng giọng nói và chỉnh sửa đều chạy tại đây. Điều này chỉ thay đổi nếu bạn chọn nhà cung cấp đám mây trong Kiểu."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Đếm từ cho Trang chủ",
-        "detail": "Chỉ tổng số, lưu trên máy Mac này."
+        "detail": "Chỉ tổng số, lưu trên máy tính này."
       },
       "deleteAll": {
         "name": "Xóa tất cả",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Giải phóng bộ nhớ mô hình",
-        "detail": "Máy Mac lấy lại bộ nhớ; lần đọc chính tả tiếp theo lâu hơn một giây."
+        "detail": "Máy tính lấy lại bộ nhớ; lần đọc chính tả tiếp theo lâu hơn một giây."
       },
       "data": {
         "name": "Thư mục dữ liệu"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Trợ giúp",
-        "detail": "Mở một biểu mẫu đã điền sẵn phiên bản macOS và Kalima của bạn."
+        "detail": "Mở một biểu mẫu đã điền sẵn phiên bản hệ thống và Kalima của bạn."
       },
       "siteIcons": {
         "name": "Biểu tượng trang web",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Sửa đoạn chọn bằng giọng nói",
         "detail": "Chọn văn bản, nhấn phím tắt này và nói cách bạn muốn thay đổi."
+      },
+      "record": {
+        "name": "Bắt đầu hoặc dừng ghi âm",
+        "detail": "Cuộc họp, bài giảng hoặc ghi chú, tùy loại bạn ghi gần nhất."
       }
     },
     "mic": {
-      "system": "Giống máy Mac"
+      "system": "Giống hệ thống",
+      "sameAsAbove": "Giống ở trên"
     },
     "bar": {
       "bottom": "Dưới",
@@ -236,7 +243,7 @@
       "click": "Nhấp",
       "pop": "Pop",
       "custom": "Của riêng bạn",
-      "sameAsMac": "Giống máy Mac"
+      "sameAsMac": "Giống hệ thống"
     },
     "paste": {
       "paste": "Dán",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Không gì cả",
       "textTo": "Văn bản tới {{provider}}",
+      "sendsAll": "Dịch vụ này nhận lời bạn đọc, văn bản bạn sửa bằng giọng nói và bản chép lời của các phiên. Âm thanh ở lại đây.",
+      "sendsAsked": "Dịch vụ này chỉ nhận văn bản bạn sửa bằng giọng nói, bản chép lời của các phiên và những lần đọc bạn chọn kiểu. Âm thanh ở lại đây.",
       "last_one": "{{formatted}} gần nhất",
       "last_other": "{{formatted}} gần nhất",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "Kiểm tra ngay",
       "available": "Kalima {{version}} đã sẵn sàng để cài đặt.",
+      "install": "Cài bản cập nhật",
+      "lastChecked": "Kiểm tra lần cuối: {{when}}",
+      "notChecked": "Chưa kiểm tra",
       "checkFailed": "Không thể kiểm tra bản cập nhật. Hãy thử lại sau.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

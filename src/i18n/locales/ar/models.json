@@ -56,7 +56,12 @@
       "download": "نزّل · {{size}}",
       "useAll": "استخدمه لكل لغاتي",
       "remove": "احذف",
-      "removeAsk": "حذف {{name}} من هذا الجهاز؟ يحرّر {{size}}. يمكنك تنزيله مجدداً.",
+      "removeAsk": "حذف {{name}} من هذا الجهاز؟ يحرّر {{size}}.",
+      "removeOnly": "هذا نموذجك الوحيد، فلن تتمكن من الإملاء حتى تنزّل غيره.",
+      "removeMoved": "مستخدم الآن: {{languages}}. سيحل محله نموذج آخر لديك.",
+      "removeLost": "مستخدم الآن: {{languages}}. لا يوجد لديك نموذج آخر يحل محله.",
+      "removeAgain": "يمكنك تنزيله مجدداً.",
+      "removeCustom": "هذا ملفك الخاص، لذا لا يستطيع Kalima تنزيله مجدداً.",
       "removeConfirm": "احذف",
       "cancel": "إلغاء",
       "yourLanguages": "لغاتك",
@@ -78,13 +83,14 @@
       "speed": "السرعة",
       "notMeasured": "لم يُقس على هذا الجهاز بعد",
       "speedLine": "{{s}} ث لكل 10 ث من الكلام",
-      "measured": "مقيس على MacBook Pro هذا (M1 Pro)، وسيط 5 تشغيلات",
+      "measured": "على MacBook Pro بمعالج M1 Pro",
       "size": "التنزيل",
       "languages": "اللغات",
       "languageCount_one": "لغة واحدة",
       "languageCount_other": "{{count}} لغة",
       "licence": "الترخيص",
-      "ownLicence": "ترخيص خاص"
+      "ownLicence": "ترخيص خاص",
+      "about": "عن هذا النموذج"
     },
     "errors": {
       "assignFailed": "تعذّر تغيير النموذج",
@@ -102,6 +108,7 @@
       "ready_other": "{{languages}} جاهزتان",
       "readySub": "الإملاء باستخدام {{model}}",
       "onMac": "{{model}} على جهازك",
+      "skipped": "لم يتغير: {{languages}}. لا يدعم {{model}} ذلك.",
       "pickIt": "اختره في النماذج لاستخدامه",
       "download": "نزّل"
     },

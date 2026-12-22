@@ -256,62 +256,60 @@
 }
 
 :root {
-  --ground: #f5f6f8;
+  --ground: #f7f6f5;
   --surface: #ffffff;
-  --sunk: #eceef2;
-  --ink: #141416;
-  --ink2: #5c5c63;
-  --ink3: #6b6b73;
-  --line: rgba(20, 22, 30, 0.08);
-  --accent: #007aff;
-  --accentRing: rgba(0, 122, 255, 0.35);
-  --select: rgba(20, 20, 22, 0.06);
-  --danger: #c8372b;
+  --sunk: #efeeed;
+  --ink: #151413;
+  --ink2: #5e5d5c;
+  --ink3: #6d6c6b;
+  --line: rgba(24, 23, 22, 0.08);
+  --accent: #c2410c;
+  --accentRing: rgba(194, 65, 12, 0.3);
+  --select: rgba(21, 20, 19, 0.06);
+  --danger: #b81d45;
   --glass: rgba(255, 255, 255, 0.74);
   --ring: rgba(0, 0, 0, 0.1);
   --pillRing: rgba(0, 0, 0, 0);
   --raised:
-    0 1px 2px rgba(16, 18, 26, 0.05), 0 12px 32px rgba(16, 18, 26, 0.07);
-  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
-  --btnBg: #141416;
-  --btnInk: #ffffff;
-  --btnEdge:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5c5c63,
-    0 2px 6px rgba(0, 0, 0, 0.12);
+    0 1px 2px rgba(20, 19, 18, 0.05), 0 12px 32px rgba(20, 19, 18, 0.07);
+  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(20, 19, 18, 0.18);
+  --btnBg: #ff6a1a;
+  --btnInk: #1c0b02;
+  --btnEdge: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
   --knob: #ffffff;
-  --on: #141416;
-  --stage: linear-gradient(180deg, #e9ebef, #dfe2e8);
-  --side: #eceef1;
+  --on: #1b1a19;
+  --stage: linear-gradient(180deg, #ecebea, #e3e2e1);
+  --side: #efeeed;
   --liftBg: #ffffff;
   --lift:
-    0 0 0 0.5px rgba(16, 18, 26, 0.08), 0 2px 4px rgba(16, 18, 26, 0.04),
-    0 14px 34px rgba(16, 18, 26, 0.1);
+    0 0 0 0.5px rgba(20, 19, 18, 0.08), 0 2px 4px rgba(20, 19, 18, 0.04),
+    0 14px 34px rgba(20, 19, 18, 0.1);
   --pop: #ffffff;
   --popShadow:
-    0 0 0 0.5px rgba(16, 18, 26, 0.12), 0 8px 20px rgba(16, 18, 26, 0.12),
-    0 24px 60px rgba(16, 18, 26, 0.14);
-  --well: #f3f4f7;
-  --scrim: rgba(18, 20, 26, 0.18);
+    0 0 0 0.5px rgba(20, 19, 18, 0.12), 0 8px 20px rgba(20, 19, 18, 0.12),
+    0 24px 60px rgba(20, 19, 18, 0.14);
+  --well: #f5f4f3;
+  --scrim: rgba(21, 20, 19, 0.18);
   /* The model meter's grades (excellent, very good, good, fair). */
   --grade-ex: #1e9e5a;
   --grade-vg: #5ea83a;
   --grade-gd: #d29a00;
-  --grade-fr: #e0701b;
+  --grade-fr: #c2455e;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #0b0c10;
-    --surface: #15161b;
-    --sunk: #1d1e24;
-    --ink: #f3f3f5;
-    --ink2: #a3a3ac;
-    --ink3: #8c8c96;
+    --ground: #0d0c0b;
+    --surface: #181716;
+    --sunk: #201f1e;
+    --ink: #f4f3f2;
+    --ink2: #a5a4a3;
+    --ink3: #8e8d8c;
     --line: rgba(255, 255, 255, 0.08);
-    --accent: #0a84ff;
-    --accentRing: rgba(10, 132, 255, 0.45);
+    --accent: #ff7a2e;
+    --accentRing: rgba(255, 122, 46, 0.4);
     --select: rgba(255, 255, 255, 0.08);
-    --danger: #ff6b5e;
-    --glass: rgba(30, 31, 37, 0.74);
+    --danger: #ff7088;
+    --glass: rgba(33, 32, 31, 0.74);
     --ring: rgba(255, 255, 255, 0.1);
     --pillRing: rgba(255, 255, 255, 0.1);
     --raised:
@@ -319,87 +317,83 @@
       0 14px 34px rgba(0, 0, 0, 0.45);
     --float:
       0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
-    --btnBg: #f3f3f5;
-    --btnInk: #141416;
-    --btnEdge:
-      inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.5),
-      0 6px 16px rgba(0, 0, 0, 0.35);
-    --knob: #141416;
-    --on: #f3f3f5;
-    --stage: linear-gradient(180deg, #191a20, #111216);
-    --side: #101116;
-    --liftBg: #1b1c22;
+    --btnBg: #ff6a1a;
+    --btnInk: #1c0b02;
+    --btnEdge: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+    --knob: #1b1a19;
+    --on: #f4f3f2;
+    --stage: linear-gradient(180deg, #1c1b1a, #131211);
+    --side: #131211;
+    --liftBg: #1e1d1c;
     --lift:
       inset 0 1px 0 rgba(255, 255, 255, 0.07),
       0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 16px 36px rgba(0, 0, 0, 0.45);
-    --pop: #202127;
+    --pop: #232121;
     --popShadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
       0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
-    --well: #0f1014;
+    --well: #11100f;
     --scrim: rgba(0, 0, 0, 0.45);
     --grade-ex: #34c77b;
     --grade-vg: #84cc52;
     --grade-gd: #ffc53d;
-    --grade-fr: #ff9540;
+    --grade-fr: #ff8095;
   }
 }
 :root[data-theme="light"] {
-  --ground: #f5f6f8;
+  --ground: #f7f6f5;
   --surface: #ffffff;
-  --sunk: #eceef2;
-  --ink: #141416;
-  --ink2: #5c5c63;
-  --ink3: #6b6b73;
-  --line: rgba(20, 22, 30, 0.08);
-  --accent: #007aff;
-  --accentRing: rgba(0, 122, 255, 0.35);
-  --select: rgba(20, 20, 22, 0.06);
-  --danger: #c8372b;
+  --sunk: #efeeed;
+  --ink: #151413;
+  --ink2: #5e5d5c;
+  --ink3: #6d6c6b;
+  --line: rgba(24, 23, 22, 0.08);
+  --accent: #c2410c;
+  --accentRing: rgba(194, 65, 12, 0.3);
+  --select: rgba(21, 20, 19, 0.06);
+  --danger: #b81d45;
   --glass: rgba(255, 255, 255, 0.74);
   --ring: rgba(0, 0, 0, 0.1);
   --pillRing: rgba(0, 0, 0, 0);
   --raised:
-    0 1px 2px rgba(16, 18, 26, 0.05), 0 12px 32px rgba(16, 18, 26, 0.07);
-  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(16, 18, 26, 0.18);
-  --btnBg: #141416;
-  --btnInk: #ffffff;
-  --btnEdge:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1.5px 0 #5c5c63,
-    0 2px 6px rgba(0, 0, 0, 0.12);
+    0 1px 2px rgba(20, 19, 18, 0.05), 0 12px 32px rgba(20, 19, 18, 0.07);
+  --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(20, 19, 18, 0.18);
+  --btnBg: #ff6a1a;
+  --btnInk: #1c0b02;
+  --btnEdge: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
   --knob: #ffffff;
-  --on: #141416;
-  --stage: linear-gradient(180deg, #e9ebef, #dfe2e8);
-  --side: #eceef1;
+  --on: #1b1a19;
+  --stage: linear-gradient(180deg, #ecebea, #e3e2e1);
+  --side: #efeeed;
   --liftBg: #ffffff;
   --lift:
-    0 0 0 0.5px rgba(16, 18, 26, 0.08), 0 2px 4px rgba(16, 18, 26, 0.04),
-    0 14px 34px rgba(16, 18, 26, 0.1);
+    0 0 0 0.5px rgba(20, 19, 18, 0.08), 0 2px 4px rgba(20, 19, 18, 0.04),
+    0 14px 34px rgba(20, 19, 18, 0.1);
   --pop: #ffffff;
   --popShadow:
-    0 0 0 0.5px rgba(16, 18, 26, 0.12), 0 8px 20px rgba(16, 18, 26, 0.12),
-    0 24px 60px rgba(16, 18, 26, 0.14);
-  --well: #f3f4f7;
-  --scrim: rgba(18, 20, 26, 0.18);
+    0 0 0 0.5px rgba(20, 19, 18, 0.12), 0 8px 20px rgba(20, 19, 18, 0.12),
+    0 24px 60px rgba(20, 19, 18, 0.14);
+  --well: #f5f4f3;
+  --scrim: rgba(21, 20, 19, 0.18);
   /* The model meter's grades (excellent, very good, good, fair). */
   --grade-ex: #1e9e5a;
   --grade-vg: #5ea83a;
   --grade-gd: #d29a00;
-  --grade-fr: #e0701b;
+  --grade-fr: #c2455e;
 }
 :root[data-theme="dark"] {
-  --ground: #0b0c10;
-  --surface: #15161b;
-  --sunk: #1d1e24;
-  --ink: #f3f3f5;
-  --ink2: #a3a3ac;
-  --ink3: #8c8c96;
+  --ground: #0d0c0b;
+  --surface: #181716;
+  --sunk: #201f1e;
+  --ink: #f4f3f2;
+  --ink2: #a5a4a3;
+  --ink3: #8e8d8c;
   --line: rgba(255, 255, 255, 0.08);
-  --accent: #0a84ff;
-  --accentRing: rgba(10, 132, 255, 0.45);
+  --accent: #ff7a2e;
+  --accentRing: rgba(255, 122, 46, 0.4);
   --select: rgba(255, 255, 255, 0.08);
-  --danger: #ff6b5e;
-  --glass: rgba(30, 31, 37, 0.74);
+  --danger: #ff7088;
+  --glass: rgba(33, 32, 31, 0.74);
   --ring: rgba(255, 255, 255, 0.1);
   --pillRing: rgba(255, 255, 255, 0.1);
   --raised:
@@ -407,27 +401,25 @@
     0 14px 34px rgba(0, 0, 0, 0.45);
   --float:
     0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
-  --btnBg: #f3f3f5;
-  --btnInk: #141416;
-  --btnEdge:
-    inset 0 1px 0 #ffffff, 0 1px 2px rgba(0, 0, 0, 0.5),
-    0 6px 16px rgba(0, 0, 0, 0.35);
-  --knob: #141416;
-  --on: #f3f3f5;
-  --stage: linear-gradient(180deg, #191a20, #111216);
-  --side: #101116;
-  --liftBg: #1b1c22;
+  --btnBg: #ff6a1a;
+  --btnInk: #1c0b02;
+  --btnEdge: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  --knob: #1b1a19;
+  --on: #f4f3f2;
+  --stage: linear-gradient(180deg, #1c1b1a, #131211);
+  --side: #131211;
+  --liftBg: #1e1d1c;
   --lift:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
     0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 16px 36px rgba(0, 0, 0, 0.45);
-  --pop: #202127;
+  --pop: #232121;
   --popShadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
-  --well: #0f1014;
+  --well: #11100f;
   --scrim: rgba(0, 0, 0, 0.45);
   --grade-ex: #34c77b;
   --grade-vg: #84cc52;
   --grade-gd: #ffc53d;
-  --grade-fr: #ff9540;
+  --grade-fr: #ff8095;
 }

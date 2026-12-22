@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "홈",
-      "sessions": "세션",
+      "meetings": "회의",
+      "lectures": "강의",
+      "notes": "음성 메모",
       "styles": "스타일",
       "dictionary": "사전",
       "models": "모델"
@@ -30,10 +32,14 @@
       "downloading": "다운로드 중 · {{pct}}%",
       "paused": "일시 정지됨 · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "Mac에 있음",
-      "doneAria": "{{name}}이(가) Mac에 있습니다",
+      "done": "컴퓨터에 있음",
+      "doneAria": "{{name}}이(가) 컴퓨터에 있습니다",
       "pause": "{{name}} 일시 정지",
       "resume": "{{name}} 재개"
+    },
+    "sections": {
+      "recordings": "녹음",
+      "customize": "사용자 설정"
     }
   }
 }

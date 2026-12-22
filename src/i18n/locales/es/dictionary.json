@@ -11,7 +11,10 @@
     "save": "Guardar",
     "cancel": "Cancelar",
     "delete": "Eliminar",
+    "deleteWord": "¿Eliminar esta palabra?",
+    "deleteSnippet": "¿Eliminar este fragmento?",
     "fillers": "Quitar muletillas",
+    "useDefaultFillers": "Usar valores predeterminados",
     "editList": "Editar lista",
     "done": "Listo",
     "fillersEmpty": "No hay palabras en la lista",
@@ -28,8 +31,6 @@
     "importNothing": "Nada nuevo en {{file}}",
     "importFailed": "No se pudo leer {{file}}",
     "import": "Importar",
-    "fillerExamples": "Por ejemplo, {{words}}",
-    "useDefaultFillers": "Usar valores predeterminados",
     "me": {
       "tab": "Yo",
       "add": "Añadir dato",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "Los estilos pueden usarlo para escribirlo bien y firmar",
       "saveFailed": "No se han podido guardar tus datos",
+      "deleteDetail": "¿Eliminar este dato?",
       "kinds": {
         "name": "Nombre",
         "email": "Correo",

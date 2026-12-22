@@ -18,15 +18,11 @@
       "more_one": "{{count}} more",
       "more_other": "{{count}} more"
     },
-    "learn": {
-      "title": "Learn from my fixes",
-      "detail": "Words you correct go to Dictionary and are heard right next time."
-    },
     "detection": {
       "title": "Language detection",
       "automatic": "Automatic",
       "manual": "Manual",
-      "automaticDetail": "Detect one language per recording and use its assigned model.",
+      "automaticDetail": "Hears which of your languages you're speaking, even when you switch partway.",
       "manualDetail": "Choose the language before recording.",
       "detectorTitle": "Language detector",
       "detectorDetail": "Download it to choose the model for the language you speak."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · needs download",
       "downloading": "{{model}} · downloading {{pct}}%",
       "paused": "{{model}} · paused {{pct}}%",
-      "omnilingual": "Omnilingual · not graded on Mac yet",
+      "omnilingual": "Omnilingual · not graded yet",
       "noModel": "No model yet",
       "closest": "No model yet · closest: {{name}}"
     },

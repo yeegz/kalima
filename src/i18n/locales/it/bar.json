@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Tieni premuto {{keys}} per dettare"
+      "label": "Tieni premuto {{keys}} o fai clic per parlare",
+      "stop": "Fai clic per fermare"
     },
     "style": {
       "switch": "Cambia stile"
@@ -27,6 +28,7 @@
     "kept": "Salvato per {{place}}",
     "context": {
       "subject": "Riga dell'oggetto"
-    }
+    },
+    "slow": "Ci vuole un po' di più"
   }
 }

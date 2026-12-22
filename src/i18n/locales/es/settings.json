@@ -3,6 +3,7 @@
     "cancel": "Cancelar",
     "change": "Cambiar",
     "addShortcut": "Añadir atajo",
+    "removeShortcut": "Quitar",
     "pressKeys": "Pulsa las teclas nuevas",
     "noResults": "No hay coincidencias. Prueba con menos palabras.",
     "open": "Abrir",
@@ -35,7 +36,8 @@
         "detail": "Recorre tus idiomas de dictado."
       },
       "tr": {
-        "name": "Traducir al inglés"
+        "name": "Traducir al inglés",
+        "needsModel": "Necesita un modelo que pueda traducir. Elige uno en Modelos."
       },
       "esc": {
         "name": "Cancelar",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Mostrar la barra",
-        "detail": "La pequeña píldora que escucha."
+        "detail": "La pequeña barra que escucha."
       },
       "pos": {
         "name": "Dónde se coloca"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Mostrar la app y el estilo",
-        "detail": "Dos pequeñas etiquetas junto a la barra."
+        "detail": "Encima de la barra mientras hablas."
       },
       "handle": {
         "name": "Mantener la barra en pantalla",
-        "detail": "Desactivado: se oculta 2 segundos después de que termines de hablar."
+        "detail": "Desactivado: se va en cuanto tu texto está escrito."
       },
       "sounds": {
         "name": "Sonidos de inicio y fin",
@@ -122,7 +124,7 @@
         "detail": "Si cambias de app mientras Kalima trabaja, el texto va igualmente a la primera."
       },
       "leaves": {
-        "name": "Qué sale de este Mac",
+        "name": "Qué sale de este ordenador",
         "detail": "La voz y el retoque se ejecutan aquí. Solo cambia si eliges un proveedor en la nube en Estilos."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Contar palabras para Inicio",
-        "detail": "Solo totales, guardados en este Mac."
+        "detail": "Solo totales, guardados en este ordenador."
       },
       "deleteAll": {
         "name": "Borrar todo",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Liberar memoria del modelo",
-        "detail": "Tu Mac recupera memoria; el siguiente dictado tarda un segundo más."
+        "detail": "Tu ordenador recupera memoria; el siguiente dictado tarda un segundo más."
       },
       "data": {
         "name": "Carpeta de datos"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Ayuda",
-        "detail": "Abre un formulario con tus versiones de macOS y Kalima ya rellenas."
+        "detail": "Abre un formulario con las versiones de tu sistema y de Kalima ya rellenas."
       },
       "siteIcons": {
         "name": "Iconos de sitios web",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Editar selección por voz",
         "detail": "Selecciona texto en cualquier app, pulsa este atajo y di cómo cambiarlo."
+      },
+      "record": {
+        "name": "Iniciar o detener una grabación",
+        "detail": "Reunión, clase o nota, según lo último que grabaste."
       }
     },
     "mic": {
-      "system": "Igual que el Mac"
+      "system": "Igual que el sistema",
+      "sameAsAbove": "Igual que el de arriba"
     },
     "bar": {
       "bottom": "Abajo",
@@ -236,7 +243,7 @@
       "click": "Clic",
       "pop": "Pop",
       "custom": "El tuyo",
-      "sameAsMac": "Igual que el Mac"
+      "sameAsMac": "Igual que el sistema"
     },
     "paste": {
       "paste": "Pegar",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Nada",
       "textTo": "Texto a {{provider}}",
+      "sendsAll": "Recibe las palabras que dictas, el texto que editas por voz y las transcripciones de las sesiones. El audio se queda aquí.",
+      "sendsAsked": "Solo recibe el texto que editas por voz, las transcripciones de las sesiones y los dictados para los que eliges un estilo. El audio se queda aquí.",
       "last_one": "Últimos {{formatted}}",
       "last_other": "Últimos {{formatted}}",
       "retention": {
@@ -290,9 +299,12 @@
       "version": "Kalima {{version}}",
       "checkNow": "Comprobar ahora",
       "available": "Kalima {{version}} está lista para instalar.",
+      "install": "Instalar actualización",
+      "lastChecked": "Última comprobación: {{when}}",
+      "notChecked": "Aún sin comprobar",
       "checkFailed": "No se pudo buscar actualizaciones. Inténtalo más tarde.",
       "mit": "MIT",
-      "handy": "Handy by CJ Pais",
+      "handy": "Handy de CJ Pais",
       "viewSource": "Ver código fuente",
       "report": "Informar de un problema"
     }

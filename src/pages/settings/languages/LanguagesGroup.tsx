@@ -1,3 +1,4 @@
+import { Tabs } from "@/components/shell/Tabs";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
@@ -38,24 +39,20 @@ const Segmented: React.FC<{
   value: string;
   onPick: (id: string) => void;
 }> = ({ label, options, value, onPick }) => (
-  <div role="group" aria-label={label} className="lang-seg">
-    {options.map((o) => (
-      <button
-        key={o.id}
-        aria-pressed={o.id === value}
-        className="segbtn"
-        onClick={() => o.id !== value && onPick(o.id)}
-      >
-        {o.name}
-      </button>
-    ))}
-  </div>
+  <Tabs
+    kind="radio"
+    className="set-tabs"
+    label={label}
+    items={options.map((o) => ({ id: o.id, label: o.name }))}
+    value={value}
+    onChange={onPick}
+  />
 );
 
 /**
  * Settings › Languages (main-window board, G[1]): the languages you speak
- * and the sheet to change them, how you speak each one, learning from your
- * fixes, Automatic or Manual language detection, and translation to English.
+ * and the sheet to change them, how you speak each one, Automatic or Manual
+ * language detection, and translation to English.
  */
 export const LanguagesGroup: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -95,16 +92,6 @@ export const LanguagesGroup: React.FC = () => {
 
   const selected = settings?.selected_language ?? "auto";
   const failed = () => notify({ title: t("languages.errors.saveFailed") });
-
-  const setLearn = async (on: boolean) => {
-    try {
-      const result = await commands.changeLearnFromFixesSetting(on);
-      if (result.status === "error") failed();
-      await refreshSettings();
-    } catch {
-      failed();
-    }
-  };
 
   const setDetection = (id: string) => {
     if (id === "auto") return updateSetting("selected_language", "auto");
@@ -150,17 +137,6 @@ export const LanguagesGroup: React.FC = () => {
             onFailed={failed}
           />
         ))}
-
-        <Row
-          name={t("languages.learn.title")}
-          detail={t("languages.learn.detail")}
-        >
-          <Switch
-            ariaLabel={t("languages.learn.title")}
-            checked={settings?.learn_from_fixes ?? true}
-            onChange={setLearn}
-          />
-        </Row>
 
         <Row
           name={t("languages.detection.title")}

@@ -5,6 +5,9 @@
 
 
 export const commands = {
+/**
+ * Changes a shortcut's keys; empty keys remove an optional one.
+ */
 async changeBinding(id: string, binding: string) : Promise<Result<BindingResponse, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_binding", { id, binding }) };
@@ -460,7 +463,7 @@ async changeKalimaSetting(key: string, value: KalimaSettingValue) : Promise<Resu
 },
 /**
  * Clicking the resting handle starts a hands-free take; clicking the bar
- * again ends it.
+ * while a take runs on its own ends it.
  */
 async toggleDictationFromBar() : Promise<void> {
     await TAURI_INVOKE("toggle_dictation_from_bar");
@@ -775,6 +778,23 @@ async downloadLanguageDetector() : Promise<Result<null, string>> {
 async isLanguageDetectorDownloaded() : Promise<boolean> {
     return await TAURI_INVOKE("is_language_detector_downloaded");
 },
+/**
+ * Download it, reported like the language detector under `SPEAKER_MODEL_ID`.
+ */
+async downloadSpeakerModel() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("download_speaker_model") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Whether the model that tells voices apart is on disk.
+ */
+async isSpeakerModelDownloaded() : Promise<boolean> {
+    return await TAURI_INVOKE("is_speaker_model_downloaded");
+},
 async deleteModel(modelId: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("delete_model", { modelId }) };
@@ -858,9 +878,9 @@ async runSystemAudioTest(seconds: number | null) : Promise<Result<SystemAudioTes
  * Starts a session. A meeting also records the computer's sound when
  * `system_audio` is set and the system allows it.
  */
-async startSession(kind: SessionKind, systemAudio: boolean) : Promise<Result<Session, string>> {
+async startSession(kind: SessionKind, systemAudio: boolean, tellVoices: boolean, keepSound: boolean) : Promise<Result<Session, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("start_session", { kind, systemAudio }) };
+    return { status: "ok", data: await TAURI_INVOKE("start_session", { kind, systemAudio, tellVoices, keepSound }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -887,7 +907,30 @@ async pauseSession(paused: boolean) : Promise<Result<null, string>> {
 }
 },
 /**
- * The session being recorded or finished off, if any.
+ * Marks this moment of the live session, with an optional note. The notes
+ * make sure to cover it.
+ */
+async markSession(text: string) : Promise<Result<Session, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("mark_session", { text }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Ticks an action item off, or back on.
+ */
+async tickSessionAction(id: string, index: number, done: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("tick_session_action", { id, index, done }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The session being recorded, if any.
  */
 async liveSession() : Promise<Session | null> {
     return await TAURI_INVOKE("live_session");
@@ -925,11 +968,75 @@ async renameSession(id: string, title: string) : Promise<Result<null, string>> {
 }
 },
 /**
+ * Puts a session in a folder, or in none. Folders exist while something is
+ * in them.
+ */
+async fileSession(id: string, folder: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("file_session", { id, folder }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Says it was a lecture, not a meeting. Its notes are written again after.
+ */
+async setSessionKind(id: string, kind: SessionKind) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_session_kind", { id, kind }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Writes the notes again (after a model change, say).
  */
 async summariseSession(id: string) : Promise<Result<Session, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("summarise_session", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Notes from a recording made elsewhere (a voice memo, a saved call). The
+ * audio is cut and stored as a live session's is, then written up in the
+ * background.
+ */
+async importSession(kind: SessionKind, path: string, tellVoices: boolean, keepSound: boolean) : Promise<Result<Session, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("import_session", { kind, path, tellVoices, keepSound }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Gives a voice its name, in the notes already written too.
+ */
+async nameSessionVoice(id: string, voice: number, name: string) : Promise<Result<Session, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("name_session_voice", { id, voice, name }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Where a session's sound is, when it was kept.
+ */
+async sessionSound(id: string) : Promise<string | null> {
+    return await TAURI_INVOKE("session_sound", { id });
+},
+/**
+ * Deletes the sound and keeps the notes and the transcript.
+ */
+async deleteSessionSound(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_session_sound", { id }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -950,16 +1057,16 @@ async sessionMarkdown(id: string) : Promise<Result<string, string>> {
  * Every session's title, notes and transcript lines that hold all the
  * words searched for (a word's start is enough: "deadl" finds "deadline").
  */
-async searchSessions(query: string) : Promise<SearchHit[]> {
-    return await TAURI_INVOKE("search_sessions", { query });
+async searchSessions(ids: string[], query: string) : Promise<SearchHit[]> {
+    return await TAURI_INVOKE("search_sessions", { ids, query });
 },
 /**
  * Answers a question from one session (`id`) or all of them, citing the
  * moments the answer comes from.
  */
-async askSessions(id: string | null, question: string) : Promise<Result<Answer, string>> {
+async askSessions(ids: string[], question: string, previous: Turn[]) : Promise<Result<Answer, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("ask_sessions", { id, question }) };
+    return { status: "ok", data: await TAURI_INVOKE("ask_sessions", { ids, question, previous }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1265,7 +1372,7 @@ async setLanguageModel(language: string, modelId: string | null) : Promise<Resul
 },
 /**
  * "Use for all my languages": the model becomes every spoken language's
- * model that it can hear. Returns those languages.
+ * model that it can hear. Returns the languages it can't, left as they were.
  */
 async setModelForAllLanguages(modelId: string) : Promise<Result<string[], string>> {
     try {
@@ -1296,7 +1403,8 @@ async changeLearnFromFixesSetting(enabled: boolean) : Promise<Result<null, strin
 }
 },
 /**
- * Learns only the pair explicitly submitted in a Kalima transcript.
+ * Learns only the pair explicitly submitted in a Kalima transcript. Returns
+ * `false` when the dictionary already has it.
  */
 async learnDictationCorrection(heard: string, written: string) : Promise<Result<boolean, string>> {
     try {
@@ -1358,10 +1466,10 @@ async appFromPath(path: string) : Promise<Result<AppChoice, string>> {
 }
 },
 /**
- * The kind of app this is (Mail is Email, Slack is Work messages…).
+ * The kind of app this is.
  */
-async getAppCategory(bundleId: string, name: string) : Promise<StyleCategory> {
-    return await TAURI_INVOKE("get_app_category", { bundleId, name });
+async getAppKind(bundleId: string, name: string) : Promise<AppKind> {
+    return await TAURI_INVOKE("get_app_kind", { bundleId, name });
 },
 /**
  * A 64 px PNG of an app's icon, when the app is on this Mac.
@@ -1432,6 +1540,12 @@ async importDictionaryFile(path: string, kind: DictionaryImportKind) : Promise<R
 }
 },
 /**
+ * The built-in filler words, in use until the user has a list of their own.
+ */
+async defaultFillerWords() : Promise<string[]> {
+    return await TAURI_INVOKE("default_filler_words");
+},
+/**
  * The filler words removed when "Remove filler words" is on.
  */
 async changeCustomFillerWordsSetting(words: string[] | null) : Promise<Result<null, string>> {
@@ -1450,19 +1564,6 @@ async changeCustomFillerWordsSetting(words: string[] | null) : Promise<Result<nu
 async getWeekStats() : Promise<Result<WeekStats | null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_week_stats") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Paste an entry's text into the app you were in before Kalima: Kalima steps
- * aside first. If it can't paste, the text is left on the clipboard and the
- * pill says so.
- */
-async pasteAgain(id: number) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("paste_again", { id }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1564,7 +1665,11 @@ sources: AnswerSource[];
  * The numbers the answer cites, in the order it cites them.
  */
 cited: number[]; made_by: string; on_device: boolean }
-export type AnswerSource = { session_id: string; title: string; at_ms: number; quote: string }
+export type AnswerSource = { session_id: string; title: string; 
+/**
+ * The line it was said on; none for a session's summary.
+ */
+at_ms: number | null; quote: string }
 /**
  * An app the user can give its own style.
  */
@@ -1573,6 +1678,18 @@ export type AppChoice = { bundle_id: string; name: string;
  * The kind of app it is, which decides its style until it gets its own.
  */
 category: StyleCategory }
+/**
+ * What an app or website is before it gets a style of its own.
+ */
+export type AppKind = { 
+/**
+ * Mail is Email, Slack is Work messages…
+ */
+category: StyleCategory; 
+/**
+ * A browser's own style reaches only the sites Kalima can't place.
+ */
+browser: boolean }
 /**
  * The container-level `serde(default)` (backed by the `Default` impl below)
  * guarantees every field — including ones added in the future — falls back to
@@ -1791,6 +1908,10 @@ export type AutoUnavailableReason =
 export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDeviceOption[] }
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
 /**
+ * A study card: something to recall, and the answer from the lecture.
+ */
+export type Card = { front: string; back: string; at_ms?: number | null }
+/**
  * The style picked for each kind of app.
  */
 export type CategoryStyles = { personal: KalimaStyle; work: KalimaStyle; email: KalimaStyle; 
@@ -1942,8 +2063,12 @@ use_said: boolean;
 /**
  * Words heard before the Dictionary ran, when it changed the transcript.
  */
-raw_transcription_text: string | null }
-export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number } | 
+raw_transcription_text: string | null; 
+/**
+ * The model ran and found nothing said, so there is no text to wait for.
+ */
+no_speech: boolean }
+export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | 
 /**
  * Every entry and recording was deleted.
  */
@@ -2084,7 +2209,23 @@ detail: string | null }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed" | 
+/**
+ * Kalima copied the last dictation instead of putting it into an app.
+ */
+"LastCopied" | 
+/**
+ * "Switch language" with fewer than two languages.
+ */
+"OneLanguage" | 
+/**
+ * Voice edit with no text selected.
+ */
+"NothingSelected" | 
+/**
+ * Voice edit couldn't rewrite the selected text, which stays as it was.
+ */
+"EditFailed"
 export type NoticeLevel = 
 /**
  * Nothing came out, or Handy can't do its job.
@@ -2154,7 +2295,11 @@ at_ms?: number | null;
 /**
  * Who it falls to (action items), when someone was named.
  */
-owner?: string | null }
+owner?: string | null; 
+/**
+ * Ticked off by the person (action items).
+ */
+done?: boolean }
 /**
  * Request format a post-processing endpoint speaks. Built-in providers have a
  * fixed format; only the custom provider lets the user change it.
@@ -2238,12 +2383,21 @@ uncovered_bindings: string[];
  * warning banner appears and explains why recording refused.
  */
 recorder_blocked: boolean }
-export type Segment = { start_ms: number; end_ms: number; speaker: Speaker; text: string; language?: string | null }
+export type Segment = { start_ms: number; end_ms: number; speaker: Speaker; text: string; language?: string | null; 
+/**
+ * Which of the voices on this recording, from 1, once they have been
+ * told apart.
+ */
+voice?: number | null }
 export type Session = { id: string; kind: SessionKind; title: string; 
 /**
  * Unix time in milliseconds.
  */
 started_at: number; duration_ms: number; status: SessionStatus; system_audio: boolean; segments?: Segment[]; notes?: SessionNotes | null; 
+/**
+ * Moments the person marked while it ran, with a word on why (or none).
+ */
+marks?: Point[]; 
 /**
  * Why the computer's sound, or anything else, couldn't be recorded.
  */
@@ -2251,17 +2405,41 @@ warning?: string | null;
 /**
  * Whether the person named it (the notes don't rename it then).
  */
-named?: boolean }
+named?: boolean; 
+/**
+ * Whether to tell the voices apart when it ends.
+ */
+tell_voices?: boolean; 
+/**
+ * Whether its sound is kept to listen back to. It is deleted otherwise.
+ */
+keep_sound?: boolean; 
+/**
+ * What the person calls each voice, by number; empty until they do.
+ */
+voice_names?: string[]; 
+/**
+ * The folder it is kept in; empty for none.
+ */
+folder?: string }
 export type SessionKind = "meeting" | "lecture" | "note"
 /**
  * One row of the Sessions list.
  */
-export type SessionListItem = { id: string; kind: SessionKind; title: string; started_at: number; duration_ms: number; status: SessionStatus; overview: string | null; action_count: number; languages: string[] }
-export type SessionNotes = { title?: string | null; overview: string; key_points?: Point[]; action_items?: Point[]; decisions?: Point[]; questions?: Point[]; 
+export type SessionListItem = { id: string; kind: SessionKind; title: string; started_at: number; duration_ms: number; status: SessionStatus; overview: string | null; action_count: number; languages: string[]; folder: string }
+export type SessionNotes = { title?: string | null; overview: string; key_points?: Point[]; action_items?: Point[]; decisions?: Point[]; 
+/**
+ * Deadlines, exams, meetings: each the sentence it was said in.
+ */
+dates?: Point[]; questions?: Point[]; 
 /**
  * Words a lecture defined.
  */
-terms?: Term[]; chapters?: Chapter[]; 
+terms?: Term[]; 
+/**
+ * Study cards, for lectures.
+ */
+cards?: Card[]; chapters?: Chapter[]; 
 /**
  * Questions worth asking about it, for the Ask box.
  */
@@ -2275,7 +2453,11 @@ export type SessionStatus = "recording" | "paused" |
 /**
  * Capture stopped; the last chunks are still being transcribed.
  */
-"transcribing" | "summarising" | "done"
+"transcribing" | 
+/**
+ * Every word is in; the voices are being told apart.
+ */
+"voices" | "summarising" | "done"
 /**
  * How the transcribe shortcut's key events drive a recording.
  */
@@ -2402,6 +2584,10 @@ export type TranscriptionOutcome =
  * Transcribing or pasting failed.
  */
 "failed"
+/**
+ * An earlier question and its answer, so "and who does that?" makes sense.
+ */
+export type Turn = { question: string; answer: string }
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 /**
  * Detects whether Kalima should self-update in-app (`"self_update"`) or defer

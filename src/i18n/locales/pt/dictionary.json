@@ -11,8 +11,9 @@
     "save": "Salvar",
     "cancel": "Cancelar",
     "delete": "Apagar",
+    "deleteWord": "Apagar esta palavra?",
+    "deleteSnippet": "Apagar este trecho?",
     "fillers": "Tirar palavras de preenchimento",
-    "fillerExamples": "Por exemplo, {{words}}",
     "useDefaultFillers": "Usar padrões",
     "editList": "Editar lista",
     "done": "Pronto",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "Os estilos podem usá-lo para a ortografia e a assinatura",
       "saveFailed": "Não foi possível guardar os seus dados",
+      "deleteDetail": "Apagar este dado?",
       "kinds": {
         "name": "Nome",
         "email": "E-mail",

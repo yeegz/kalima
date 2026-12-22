@@ -11,7 +11,10 @@
     "save": "Desa",
     "cancel": "Cancel·la",
     "delete": "Suprimeix",
+    "deleteWord": "Vols suprimir aquesta paraula?",
+    "deleteSnippet": "Vols suprimir aquest fragment?",
     "fillers": "Treu les crosses",
+    "useDefaultFillers": "Fes servir els valors per defecte",
     "editList": "Edita la llista",
     "done": "Fet",
     "fillersEmpty": "No hi ha paraules a la llista",
@@ -28,8 +31,6 @@
     "importNothing": "Res de nou a {{file}}",
     "importFailed": "No s'ha pogut llegir {{file}}",
     "import": "Importa",
-    "fillerExamples": "Per exemple, {{words}}",
-    "useDefaultFillers": "Fes servir els valors per defecte",
     "me": {
       "tab": "Jo",
       "add": "Afegeix una dada",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "Els estils ho poden fer servir per escriure-ho bé i signar",
       "saveFailed": "No s’han pogut desar les dades",
+      "deleteDetail": "Vols suprimir aquesta dada?",
       "kinds": {
         "name": "Nom",
         "email": "Correu",

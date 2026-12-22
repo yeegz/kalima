@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Hold mikrofonen åben",
       "kinds": {
         "meeting": "Møde",
         "lecture": "Forelæsning",
         "note": "Note"
       },
       "kindLines": {
-        "meeting": "Hvem sagde hvad, beslutninger og opgaver.",
-        "lecture": "Hovedpointer, begreber og hvad du skal repetere.",
-        "note": "Dine tanker, ryddet op i punkter."
+        "meeting": "Beslutninger, opgaver og det, der stadig er åbent.",
+        "lecture": "Hovedpointer, begreber og kort at repetere med.",
+        "note": "Tænk højt. Du får det tilbage i orden."
       },
       "systemAudio": "Optag også opkaldets lyd",
-      "button": "Start",
-      "failed": "Sessionen startede ikke"
+      "failed": "Sessionen startede ikke",
+      "go": {
+        "meeting": "Start møde",
+        "lecture": "Start forelæsning",
+        "note": "Start note"
+      },
+      "starting": "Åbner mikrofonen",
+      "import": "Brug en optagelse",
+      "importing": "Læser filen",
+      "importFailed": "Optagelsen kan ikke bruges",
+      "voices": "Skeln mellem stemmer",
+      "voicesGet": "Skeln mellem stemmer (hentes, {{size}})",
+      "voicesGetting": "Henter stemmemodellen, {{percent}} %",
+      "goFile": "Skriv noter",
+      "record": "Optag",
+      "keepSound": "Behold lyden"
     },
     "live": {
       "recording": "Lytter",
@@ -24,28 +37,37 @@
       "pause": "Pause",
       "resume": "Fortsæt",
       "stop": "Stop og skriv noter",
-      "waiting": "Ordene dukker op her, mens folk taler, cirka hvert 15. sekund.",
+      "waiting": "De første ord vises om cirka 15 sekunder.",
       "you": "Dig",
       "others": "Andre",
-      "open": "Åbn"
+      "open": "Hele teksten",
+      "notePlaceholder": "Note til dette øjeblik",
+      "mark": "Markér øjeblikket",
+      "markWord": "Markér",
+      "marked": "Markeret",
+      "failed": "Det virkede ikke",
+      "voices": "Finder ud af, hvem der sagde hvad",
+      "reading": "Skriver optagelsen ud"
     },
     "find": {
-      "placeholder": "Søg eller spørg i dine sessioner",
+      "placeholder": "Søg eller spørg",
+      "followUp": "Spørg om noget andet",
       "ask": "Spørg",
-      "asking": "Læser dine sessioner",
-      "noModel": "Opsæt en oprydningsmodel i Stilarter for at få skrevne svar. Her er hvor det dukker op:",
+      "asking": "Læser",
+      "askingLong": "Læser stadig. Lange sessioner tager lidt tid.",
+      "clear": "Ryd",
+      "hide": "Skjul",
+      "show": "Vis svar",
+      "noModel": "Disse linjer kommer tættest på. Vælg en oprydningsmodel i Stilarter for at få skrevne svar.",
+      "noAnswer": "Det var der ikke noget svar på.",
       "nothing": "Intet i dine sessioner passer.",
+      "nothingHere": "Intet her passer. Tryk på Retur for at spørge i stedet.",
       "answeredBy": "Besvaret af {{name}}",
-      "onDevice": "på denne computer",
-      "inTitle": "Titel",
-      "inNotes": "Noter",
-      "inTranscript": "Udskrift",
-      "results_one": "{{count}} match",
-      "results_other": "{{count}} match"
+      "answeredHere": "Besvaret af {{name}} på denne computer",
+      "inNotes": "Noter"
     },
     "list": {
-      "emptyTitle": "Ingen sessioner endnu",
-      "emptyLine": "Start en til dit næste møde eller din næste time. Noterne skriver sig selv, når du stopper.",
+      "emptyLine": "Dine noter ligger her efter den første session.",
       "tasks_one": "{{count}} opgave",
       "tasks_other": "{{count}} opgaver",
       "minutes": "{{count}} min",
@@ -53,26 +75,20 @@
       "writing": "Skriver noter"
     },
     "view": {
-      "back": "Sessioner",
-      "summary": "Resumé",
       "keyPoints": "Nøglepunkter",
       "mainIdeas": "Hovedideer",
       "actions": "Handlinger",
       "homework": "Skal gøres",
+      "dates": "Datoer",
       "decisions": "Beslutninger",
       "questions": "Åbne spørgsmål",
       "review": "Til repetition",
       "terms": "Begreber",
-      "timeline": "Tidslinje",
-      "transcript": "Udskrift",
-      "askThis": "Spørg om denne session",
-      "askPlaceholder": "Hvad blev besluttet om lanceringen?",
       "notesBy": "Noter af {{name}}",
-      "notesSimple": "Enkle noter lavet på denne computer",
-      "copy": "Kopiér som Markdown",
+      "notesSimple": "Plukket fra udskriften. Vælg en oprydningsmodel i Stilarter for at få skrevne noter.",
+      "copy": "Kopiér noter",
       "copied": "Noter og udskrift kopieret",
       "rewrite": "Skriv noterne igen",
-      "rewriting": "Skriver",
       "delete": "Slet",
       "deleteConfirm": "Slet denne session? Dens noter og udskrift forsvinder for altid.",
       "deleteYes": "Slet session",
@@ -80,8 +96,75 @@
       "rename": "Omdøb",
       "jump": "Gå til {{time}} i udskriften",
       "noWords": "Intet blev hørt i denne session.",
-      "noNotes": "Ingen noter endnu.",
-      "systemAudioWarning": "Kun din mikrofon blev optaget."
+      "tabs": {
+        "notes": "Noter",
+        "transcript": "Udskrift",
+        "revise": "Repetér"
+      },
+      "timeline": "Kapitler",
+      "askThis": {
+        "meeting": "Søg eller spørg om dette møde",
+        "lecture": "Søg eller spørg om denne forelæsning",
+        "note": "Søg eller spørg om denne note"
+      },
+      "marks": "Dine noter",
+      "marked": "Du markerede dette",
+      "notesByHere": "Noter af {{name}} på denne computer",
+      "rewriteFailed": "Noterne blev ikke skrevet",
+      "deleteFailed": "Sessionen blev ikke slettet",
+      "tickFailed": "Fluebenet blev ikke gemt",
+      "gone": "Denne session er slettet.",
+      "ready": "Dine noter er klar",
+      "open": "Åbn",
+      "copyFailed": "Noterne blev ikke kopieret",
+      "renameFailed": "Det nye navn blev ikke gemt",
+      "deleteSound": "Slet lyden"
+    },
+    "revise": {
+      "show": "Vis svar",
+      "again": "Igen",
+      "knew": "Kunne den",
+      "left_one": "{{count}} tilbage",
+      "left_other": "{{count}} tilbage",
+      "all_one": "Du kunne den",
+      "all_other": "Du kunne alle {{count}}",
+      "some": "Du kunne {{knew}} af {{total}} i første forsøg",
+      "missed": "Gennemgå resten",
+      "restart": "Start forfra",
+      "every": "Alle kort"
+    },
+    "trouble": {
+      "no_model": "Kalima skal først bruge en talemodel. Hent en i Modeller.",
+      "no_microphone": "Kalima kan ikke høre en mikrofon. Tjek, at den er sat til og tilladt i systemets indstillinger for anonymitet.",
+      "no_call_sound": "Kun din mikrofon optages. Opkaldets lyd kunne ikke åbnes.",
+      "busy": "En anden session er stadig i gang.",
+      "empty_file": "Der er intet at høre i den.",
+      "bad_file": "Kalima kan ikke læse denne type fil.",
+      "disk": "Noget af sessionen kunne ikke gemmes. Disken er måske fuld.",
+      "part_failed": "En del af dette blev ikke transskriberet. Lyden er gemt, så skriv noterne igen for at prøve på ny.",
+      "no_notes": "Din oprydningsmodel svarede ikke. Skriv noterne igen for at prøve en gang til."
+    },
+    "voices": {
+      "title": "Hvem talte",
+      "unnamed": "Taler {{number}}",
+      "name": "Giv stemmen et navn"
+    },
+    "manage": {
+      "all": "Alle",
+      "folder": "Flyt til mappe",
+      "noFolder": "Ingen mappe",
+      "newFolder": "Ny mappe",
+      "deleteMany": "Slet de valgte? Noter og udskrifter forsvinder for altid.",
+      "look": "Visning",
+      "cards": "Kort",
+      "list": "Liste"
+    },
+    "details": {
+      "date": "Dato",
+      "length": "Længde",
+      "folder": "Mappe",
+      "language": "Sprog",
+      "sound": "Lyd"
     }
   }
 }

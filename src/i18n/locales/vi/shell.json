@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Trang chủ",
-      "sessions": "Phiên",
+      "meetings": "Cuộc họp",
+      "lectures": "Bài giảng",
+      "notes": "Ghi chú thoại",
       "styles": "Kiểu",
       "dictionary": "Từ điển",
       "models": "Mô hình"
@@ -30,10 +32,14 @@
       "downloading": "Đang tải · {{pct}}%",
       "paused": "Đã tạm dừng · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "Trên máy Mac",
-      "doneAria": "{{name}} đã có trên máy Mac",
+      "done": "Trên máy tính của bạn",
+      "doneAria": "{{name}} đã có trên máy tính của bạn",
       "pause": "Tạm dừng {{name}}",
       "resume": "Tiếp tục {{name}}"
+    },
+    "sections": {
+      "recordings": "Bản ghi",
+      "customize": "Tùy chỉnh"
     }
   }
 }

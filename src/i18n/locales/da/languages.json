@@ -18,15 +18,11 @@
       "more_one": "{{count}} mere",
       "more_other": "{{count}} mere"
     },
-    "learn": {
-      "title": "Lær af mine rettelser",
-      "detail": "Ord, du retter, kommer i Ordbogen og bliver hørt rigtigt næste gang."
-    },
     "detection": {
       "title": "Sproggenkendelse",
       "automatic": "Automatisk",
       "manual": "Manuel",
-      "automaticDetail": "Genkend ét sprog pr. optagelse, og brug dets tildelte model.",
+      "automaticDetail": "Hører, hvilket af dine sprog du taler, også når du skifter undervejs.",
       "manualDetail": "Vælg sproget, før du optager.",
       "detectorTitle": "Sprogdetektor",
       "detectorDetail": "Download den for at vælge modellen til det sprog, du taler."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · skal hentes",
       "downloading": "{{model}} · henter {{pct}} %",
       "paused": "{{model}} · på pause {{pct}} %",
-      "omnilingual": "Omnilingual · endnu ikke bedømt på Mac",
+      "omnilingual": "Omnilingual · endnu ikke bedømt",
       "noModel": "Ingen model endnu",
       "closest": "Ingen model endnu · nærmeste: {{name}}"
     },

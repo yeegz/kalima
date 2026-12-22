@@ -18,15 +18,11 @@
       "more_one": "{{count}}개 더",
       "more_other": "{{count}}개 더"
     },
-    "learn": {
-      "title": "수정한 내용에서 학습",
-      "detail": "고친 단어는 사전에 추가되어 다음에는 올바르게 인식됩니다."
-    },
     "detection": {
       "title": "언어 감지",
       "automatic": "자동",
       "manual": "수동",
-      "automaticDetail": "녹음마다 하나의 언어를 감지해 지정된 모델을 사용합니다.",
+      "automaticDetail": "지금 어떤 언어로 말하는지 알아듣고, 중간에 바꿔도 따라가요.",
       "manualDetail": "녹음 전에 언어를 직접 선택합니다.",
       "detectorTitle": "언어 감지기",
       "detectorDetail": "말하는 언어에 맞는 모델을 선택하려면 다운로드하세요."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · 다운로드 필요",
       "downloading": "{{model}} · 다운로드 중 {{pct}}%",
       "paused": "{{model}} · 일시 중지 {{pct}}%",
-      "omnilingual": "Omnilingual · Mac에서 아직 평가되지 않음",
+      "omnilingual": "Omnilingual · 아직 평가되지 않음",
       "noModel": "아직 모델 없음",
       "closest": "아직 모델 없음 · 가장 가까운 언어: {{name}}"
     },

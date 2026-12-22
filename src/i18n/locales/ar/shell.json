@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "الرئيسية",
-      "sessions": "الجلسات",
+      "meetings": "الاجتماعات",
+      "lectures": "المحاضرات",
+      "notes": "ملاحظات صوتية",
       "styles": "الأساليب",
       "dictionary": "القاموس",
       "models": "النماذج"
@@ -34,6 +36,10 @@
       "doneAria": "{{name}} على جهازك",
       "pause": "أوقف {{name}} مؤقتاً",
       "resume": "تابع {{name}}"
+    },
+    "sections": {
+      "recordings": "التسجيلات",
+      "customize": "تخصيص"
     }
   }
 }

@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "按住 {{keys}} 聽寫"
+      "label": "按住 {{keys}} 或點一下即可說話",
+      "stop": "點一下停止"
     },
     "style": {
       "switch": "切換風格"
@@ -27,6 +28,7 @@
     "kept": "已為 {{place}} 儲存",
     "context": {
       "subject": "主旨行"
-    }
+    },
+    "slow": "還需要一點時間"
   }
 }

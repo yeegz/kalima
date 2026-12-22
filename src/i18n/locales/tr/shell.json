@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Ana sayfa",
-      "sessions": "Oturumlar",
+      "meetings": "Toplantılar",
+      "lectures": "Dersler",
+      "notes": "Sesli notlar",
       "styles": "Stiller",
       "dictionary": "Sözlük",
       "models": "Modeller"
@@ -30,10 +32,14 @@
       "downloading": "İndiriliyor · %{{pct}}",
       "paused": "Duraklatıldı · %{{pct}}",
       "more": " · +{{count}}",
-      "done": "Mac'inizde",
-      "doneAria": "{{name}} Mac'inizde",
+      "done": "Bilgisayarınızda",
+      "doneAria": "{{name}} bilgisayarınızda",
       "pause": "{{name}} duraklat",
       "resume": "{{name}} sürdür"
+    },
+    "sections": {
+      "recordings": "Kayıtlar",
+      "customize": "Özelleştir"
     }
   }
 }

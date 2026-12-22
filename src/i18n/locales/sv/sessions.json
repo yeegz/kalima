@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Låt mikrofonen vara på",
       "kinds": {
         "meeting": "Möte",
         "lecture": "Föreläsning",
         "note": "Anteckning"
       },
       "kindLines": {
-        "meeting": "Vem som sa vad, beslut och uppgifter.",
-        "lecture": "Huvudidéer, begrepp och vad du ska repetera.",
-        "note": "Dina tankar, städade till punkter."
+        "meeting": "Beslut, uppgifter och det som fortfarande är öppet.",
+        "lecture": "Huvudidéer, begrepp och kort att repetera med.",
+        "note": "Tänk högt. Du får tillbaka det i ordning."
       },
       "systemAudio": "Spela även in samtalets ljud",
-      "button": "Starta",
-      "failed": "Sessionen startade inte"
+      "failed": "Sessionen startade inte",
+      "go": {
+        "meeting": "Starta möte",
+        "lecture": "Starta föreläsning",
+        "note": "Starta anteckning"
+      },
+      "starting": "Öppnar mikrofonen",
+      "import": "Använd en inspelning",
+      "importing": "Läser filen",
+      "importFailed": "Inspelningen går inte att använda",
+      "voices": "Skilj på röster",
+      "voicesGet": "Skilj på röster (hämtning på {{size}})",
+      "voicesGetting": "Hämtar röstmodellen, {{percent}} %",
+      "goFile": "Skriv anteckningar",
+      "record": "Spela in",
+      "keepSound": "Behåll ljudet"
     },
     "live": {
       "recording": "Lyssnar",
@@ -24,28 +37,37 @@
       "pause": "Pausa",
       "resume": "Återuppta",
       "stop": "Stoppa och skriv anteckningar",
-      "waiting": "Orden dyker upp här medan folk pratar, ungefär var 15:e sekund.",
+      "waiting": "De första orden visas om ungefär 15 sekunder.",
       "you": "Du",
       "others": "Andra",
-      "open": "Öppna"
+      "open": "Hela texten",
+      "notePlaceholder": "Anteckning för det här ögonblicket",
+      "mark": "Markera ögonblicket",
+      "markWord": "Markera",
+      "marked": "Markerat",
+      "failed": "Det gick inte",
+      "voices": "Tar reda på vem som sa vad",
+      "reading": "Skriver ut inspelningen"
     },
     "find": {
-      "placeholder": "Sök eller fråga i dina sessioner",
+      "placeholder": "Sök eller fråga",
+      "followUp": "Fråga något annat",
       "ask": "Fråga",
-      "asking": "Läser dina sessioner",
-      "noModel": "Ställ in en städmodell under Stilar för att få skrivna svar. Här dyker det upp:",
+      "asking": "Läser",
+      "askingLong": "Läser fortfarande. Långa sessioner tar en stund.",
+      "clear": "Rensa",
+      "hide": "Dölj",
+      "show": "Visa svaret",
+      "noModel": "De här raderna ligger närmast. Välj en städmodell under Stilar för att få skrivna svar.",
+      "noAnswer": "Det fanns inget svar på det.",
       "nothing": "Inget i dina sessioner matchar.",
+      "nothingHere": "Inget här matchar. Tryck på Retur för att fråga i stället.",
       "answeredBy": "Besvarat av {{name}}",
-      "onDevice": "på den här datorn",
-      "inTitle": "Titel",
-      "inNotes": "Anteckningar",
-      "inTranscript": "Utskrift",
-      "results_one": "{{count}} träff",
-      "results_other": "{{count}} träffar"
+      "answeredHere": "Besvarat av {{name}} på den här datorn",
+      "inNotes": "Anteckningar"
     },
     "list": {
-      "emptyTitle": "Inga sessioner än",
-      "emptyLine": "Starta en till nästa möte eller lektion. Anteckningarna skriver sig själva när du stoppar.",
+      "emptyLine": "Dina anteckningar finns här efter första sessionen.",
       "tasks_one": "{{count}} uppgift",
       "tasks_other": "{{count}} uppgifter",
       "minutes": "{{count}} min",
@@ -53,26 +75,20 @@
       "writing": "Skriver anteckningar"
     },
     "view": {
-      "back": "Sessioner",
-      "summary": "Sammanfattning",
       "keyPoints": "Nyckelpunkter",
       "mainIdeas": "Huvudidéer",
       "actions": "Åtgärder",
       "homework": "Att göra",
+      "dates": "Datum",
       "decisions": "Beslut",
       "questions": "Öppna frågor",
       "review": "Att repetera",
       "terms": "Begrepp",
-      "timeline": "Tidslinje",
-      "transcript": "Utskrift",
-      "askThis": "Fråga om den här sessionen",
-      "askPlaceholder": "Vad bestämdes om lanseringen?",
       "notesBy": "Anteckningar av {{name}}",
-      "notesSimple": "Enkla anteckningar gjorda på den här datorn",
-      "copy": "Kopiera som Markdown",
+      "notesSimple": "Plockat ur utskriften. Välj en städmodell under Stilar för skrivna anteckningar.",
+      "copy": "Kopiera anteckningar",
       "copied": "Anteckningar och utskrift kopierade",
       "rewrite": "Skriv anteckningarna igen",
-      "rewriting": "Skriver",
       "delete": "Radera",
       "deleteConfirm": "Radera den här sessionen? Anteckningar och utskrift försvinner för alltid.",
       "deleteYes": "Radera session",
@@ -80,8 +96,75 @@
       "rename": "Byt namn",
       "jump": "Gå till {{time}} i utskriften",
       "noWords": "Inget hördes i den här sessionen.",
-      "noNotes": "Inga anteckningar än.",
-      "systemAudioWarning": "Bara din mikrofon spelades in."
+      "tabs": {
+        "notes": "Anteckningar",
+        "transcript": "Utskrift",
+        "revise": "Repetera"
+      },
+      "timeline": "Kapitel",
+      "askThis": {
+        "meeting": "Sök eller fråga om mötet",
+        "lecture": "Sök eller fråga om föreläsningen",
+        "note": "Sök eller fråga om anteckningen"
+      },
+      "marks": "Dina anteckningar",
+      "marked": "Du markerade det här",
+      "notesByHere": "Anteckningar av {{name}} på den här datorn",
+      "rewriteFailed": "Anteckningarna skrevs inte",
+      "deleteFailed": "Sessionen raderades inte",
+      "tickFailed": "Bocken sparades inte",
+      "gone": "Den här sessionen är raderad.",
+      "ready": "Dina anteckningar är klara",
+      "open": "Öppna",
+      "copyFailed": "Anteckningarna kopierades inte",
+      "renameFailed": "Det nya namnet sparades inte",
+      "deleteSound": "Radera ljudet"
+    },
+    "revise": {
+      "show": "Visa svaret",
+      "again": "Igen",
+      "knew": "Kunde det",
+      "left_one": "{{count}} kvar",
+      "left_other": "{{count}} kvar",
+      "all_one": "Du kunde det",
+      "all_other": "Du kunde alla {{count}}",
+      "some": "Du kunde {{knew}} av {{total}} på första försöket",
+      "missed": "Gå igenom resten",
+      "restart": "Börja om",
+      "every": "Alla kort"
+    },
+    "trouble": {
+      "no_model": "Kalima behöver en talmodell först. Hämta en under Modeller.",
+      "no_microphone": "Kalima hör ingen mikrofon. Kontrollera att den är inkopplad och tillåten i systemets integritetsinställningar.",
+      "no_call_sound": "Bara din mikrofon spelas in. Samtalets ljud gick inte att öppna.",
+      "busy": "En annan session pågår fortfarande.",
+      "empty_file": "Det finns inget att höra i den.",
+      "bad_file": "Kalima kan inte läsa den här typen av fil.",
+      "disk": "En del av sessionen kunde inte sparas. Disken kan vara full.",
+      "part_failed": "En del av det här transkriberades inte. Ljudet finns kvar, så skriv anteckningarna igen för att försöka på nytt.",
+      "no_notes": "Din städmodell svarade inte. Skriv anteckningarna igen för att försöka på nytt."
+    },
+    "voices": {
+      "title": "Vilka som pratade",
+      "unnamed": "Talare {{number}}",
+      "name": "Namnge rösten"
+    },
+    "manage": {
+      "all": "Alla",
+      "folder": "Flytta till mapp",
+      "noFolder": "Ingen mapp",
+      "newFolder": "Ny mapp",
+      "deleteMany": "Radera de valda? Anteckningar och utskrifter försvinner för gott.",
+      "look": "Vy",
+      "cards": "Kort",
+      "list": "Lista"
+    },
+    "details": {
+      "date": "Datum",
+      "length": "Längd",
+      "folder": "Mapp",
+      "language": "Språk",
+      "sound": "Ljud"
     }
   }
 }

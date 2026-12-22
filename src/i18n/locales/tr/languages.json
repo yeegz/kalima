@@ -18,15 +18,11 @@
       "more_one": "{{count}} tane daha",
       "more_other": "{{count}} tane daha"
     },
-    "learn": {
-      "title": "Düzeltmelerimden öğren",
-      "detail": "Düzelttiğiniz sözcükler Sözlüğe eklenir ve bir sonraki seferde doğru duyulur."
-    },
     "detection": {
       "title": "Dil algılama",
       "automatic": "Otomatik",
       "manual": "Elle",
-      "automaticDetail": "Her kayıtta bir dil algıla ve atanan modelini kullan.",
+      "automaticDetail": "Dillerinizden hangisini konuştuğunuzu anlar, yarıda değiştirseniz bile.",
       "manualDetail": "Kayıttan önce dili seçin.",
       "detectorTitle": "Dil algılayıcı",
       "detectorDetail": "Konuştuğunuz dil için model seçebilmek üzere indirin."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · indirilmesi gerekiyor",
       "downloading": "{{model}} · indiriliyor %{{pct}}",
       "paused": "{{model}} · duraklatıldı %{{pct}}",
-      "omnilingual": "Omnilingual · henüz Mac'te derecelendirilmedi",
+      "omnilingual": "Omnilingual · henüz derecelendirilmedi",
       "noModel": "Henüz model yok",
       "closest": "Henüz model yok · en yakın: {{name}}"
     },

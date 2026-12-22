@@ -18,15 +18,11 @@
       "more_one": "另有 {{count}} 種",
       "more_other": "另有 {{count}} 種"
     },
-    "learn": {
-      "title": "從我的修正中學習",
-      "detail": "你修正過的詞語會加入詞典，下次就能正確辨識。"
-    },
     "detection": {
       "title": "語言偵測",
       "automatic": "自動",
       "manual": "手動",
-      "automaticDetail": "每次錄音偵測一種語言，並使用為其指派的模型。",
+      "automaticDetail": "能聽出你在說哪種語言，中途切換也沒問題。",
       "manualDetail": "錄音前先選擇語言。",
       "detectorTitle": "語言偵測器",
       "detectorDetail": "下載後即可為你說的語言自動挑選模型。"
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · 需要下載",
       "downloading": "{{model}} · 正在下載 {{pct}}%",
       "paused": "{{model}} · 已暫停 {{pct}}%",
-      "omnilingual": "Omnilingual · 尚未在 Mac 上評分",
+      "omnilingual": "Omnilingual · 尚未評分",
       "noModel": "尚無模型",
       "closest": "尚無模型 · 最接近：{{name}}"
     },

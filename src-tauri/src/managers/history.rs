@@ -103,6 +103,10 @@ const ADDED_COLUMNS: &[(&str, &str)] = &[
         "raw_transcription_text",
         "ALTER TABLE transcription_history ADD COLUMN raw_transcription_text TEXT",
     ),
+    (
+        "no_speech",
+        "ALTER TABLE transcription_history ADD COLUMN no_speech INTEGER",
+    ),
 ];
 
 /// Home's week line: words and talking time per local day, totals only.
@@ -118,7 +122,8 @@ const WORD_TOTALS_TABLE: &str = "CREATE TABLE IF NOT EXISTS word_totals (
 const ENTRY_COLUMNS: &str = "id, file_name, timestamp, saved, title, transcription_text, \
     post_processed_text, post_process_prompt, post_process_requested, source_name, language, \
     language_source, duration_ms, word_count, app_name, app_id, model_id, model_name, \
-    processing_ms, style_name, tidied_by, sent_to_cloud, use_said, raw_transcription_text";
+    processing_ms, style_name, tidied_by, sent_to_cloud, use_said, raw_transcription_text, \
+    no_speech";
 
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct PaginatedHistory {
@@ -135,8 +140,6 @@ pub enum HistoryUpdatePayload {
     Updated { entry: HistoryEntry },
     #[serde(rename = "deleted")]
     Deleted { id: i64 },
-    #[serde(rename = "toggled")]
-    Toggled { id: i64 },
     /// Every entry and recording was deleted.
     #[serde(rename = "cleared")]
     Cleared,
@@ -184,9 +187,22 @@ pub struct HistoryEntry {
     pub use_said: bool,
     /// Words heard before the Dictionary ran, when it changed the transcript.
     pub raw_transcription_text: Option<String>,
+    /// The model ran and found nothing said, so there is no text to wait for.
+    pub no_speech: bool,
 }
 
+/// How the pipeline starts the saved prompt of a voice edit.
+const VOICE_EDIT_PROMPT: &str = "Voice edit: ";
+
 impl HistoryEntry {
+    /// A voice edit keeps the spoken instruction as what was heard, and the
+    /// text it changed as `transcription_text`.
+    pub fn is_voice_edit(&self) -> bool {
+        self.post_process_prompt
+            .as_deref()
+            .is_some_and(|prompt| prompt.starts_with(VOICE_EDIT_PROMPT))
+    }
+
     pub fn said_text(&self) -> &str {
         self.raw_transcription_text
             .as_deref()
@@ -511,6 +527,7 @@ impl HistoryManager {
             tx.execute("DELETE FROM word_totals", [])?;
         }
         tx.commit()?;
+        crate::tray::update_tray_menu(&self.app_handle);
         if removed.len() != files.len() {
             for id in removed {
                 if let Err(e) = (HistoryUpdatePayload::Deleted { id }).emit(&self.app_handle) {
@@ -649,6 +666,7 @@ impl HistoryManager {
             sent_to_cloud: row.get("sent_to_cloud")?,
             use_said: row.get::<_, Option<bool>>("use_said")?.unwrap_or(false),
             raw_transcription_text: row.get("raw_transcription_text")?,
+            no_speech: row.get::<_, Option<bool>>("no_speech")?.unwrap_or(false),
         })
     }
 
@@ -686,6 +704,7 @@ impl HistoryManager {
             entry.word_count = word_count_of(entry.shown_text());
         }
         let entry = self.insert_entry(entry)?;
+        crate::kalima_shortcuts::note_saved(entry.id);
 
         self.cleanup_old_entries()?;
 
@@ -844,7 +863,8 @@ impl HistoryManager {
                  sent_to_cloud = ?12,
                  duration_ms = COALESCE(duration_ms, ?13),
                  raw_transcription_text = ?14,
-                 use_said = NULL
+                 use_said = NULL,
+                 no_speech = NULL
              WHERE id = ?15",
             params![
                 transcription_text,
@@ -892,6 +912,34 @@ impl HistoryManager {
         }
 
         Ok(entry)
+    }
+
+    /// Records that an entry without text has no speech in it, so Home stops
+    /// offering to write it. Returns `false`, changing nothing, when the
+    /// entry already has text.
+    pub fn mark_no_speech(&self, id: i64) -> Result<bool> {
+        let conn = self.get_connection()?;
+        if !Self::mark_no_speech_with_conn(&conn, id)? {
+            return Ok(false);
+        }
+        let entry = conn.query_row(
+            &format!("SELECT {ENTRY_COLUMNS} FROM transcription_history WHERE id = ?1"),
+            params![id],
+            Self::map_history_entry,
+        )?;
+        if let Err(e) = (HistoryUpdatePayload::Updated { entry }).emit(&self.app_handle) {
+            error!("Failed to emit history-updated event: {}", e);
+        }
+        Ok(true)
+    }
+
+    fn mark_no_speech_with_conn(conn: &Connection, id: i64) -> Result<bool> {
+        let updated = conn.execute(
+            "UPDATE transcription_history SET no_speech = 1
+             WHERE id = ?1 AND TRIM(transcription_text) = ''",
+            params![id],
+        )?;
+        Ok(updated > 0)
     }
 
     /// "Keep history" caps how many dictations are kept; "Keep recordings"
@@ -1142,6 +1190,17 @@ impl HistoryManager {
         Ok(entry)
     }
 
+    /// Whether "Paste the last dictation" has anything to paste.
+    pub fn has_completed_entry(&self) -> bool {
+        match self.get_latest_completed_entry() {
+            Ok(entry) => entry.is_some(),
+            Err(e) => {
+                warn!("Couldn't look for the last dictation: {e}");
+                true
+            }
+        }
+    }
+
     pub async fn toggle_saved_status(&self, id: i64) -> Result<()> {
         let conn = self.get_connection()?;
 
@@ -1161,9 +1220,11 @@ impl HistoryManager {
 
         debug!("Toggled saved status for entry {}: {}", id, new_saved);
 
-        // Emit history updated event
-        if let Err(e) = (HistoryUpdatePayload::Toggled { id }).emit(&self.app_handle) {
-            error!("Failed to emit history-updated event: {}", e);
+        // The whole entry, so a listener can't get out of step by flipping it.
+        if let Some(entry) = self.get_entry_by_id(id).await? {
+            if let Err(e) = (HistoryUpdatePayload::Updated { entry }).emit(&self.app_handle) {
+                error!("Failed to emit history-updated event: {}", e);
+            }
         }
 
         Ok(())
@@ -1213,6 +1274,8 @@ impl HistoryManager {
         if let Err(e) = (HistoryUpdatePayload::Deleted { id }).emit(&self.app_handle) {
             error!("Failed to emit history-updated event: {}", e);
         }
+        // The menu greys out "Paste the last dictation" with none left.
+        crate::tray::update_tray_menu(&self.app_handle);
 
         Ok(())
     }
@@ -1496,6 +1559,38 @@ mod tests {
         entry.post_processed_text = None;
         entry.use_said = false;
         assert_eq!(entry.shown_text(), "um hi sara");
+    }
+
+    #[test]
+    fn only_an_entry_without_text_is_marked_as_having_no_speech() {
+        let conn = setup_conn();
+        insert_entry(&conn, 100, "words", None);
+        insert_entry(&conn, 200, "", None);
+        assert!(!HistoryManager::mark_no_speech_with_conn(&conn, 1).unwrap());
+        assert!(HistoryManager::mark_no_speech_with_conn(&conn, 2).unwrap());
+        let marked: Vec<bool> = conn
+            .prepare(&format!(
+                "SELECT {ENTRY_COLUMNS} FROM transcription_history ORDER BY id"
+            ))
+            .unwrap()
+            .query_map([], HistoryManager::map_history_entry)
+            .unwrap()
+            .map(|entry| entry.unwrap().no_speech)
+            .collect();
+        assert_eq!(marked, [false, true]);
+    }
+
+    #[test]
+    fn a_voice_edit_is_told_by_its_prompt() {
+        let mut entry = HistoryEntry {
+            post_process_prompt: Some("Voice edit: make it shorter".into()),
+            ..Default::default()
+        };
+        assert!(entry.is_voice_edit());
+        entry.post_process_prompt = Some("Fix this voice edit: x".into());
+        assert!(!entry.is_voice_edit());
+        entry.post_process_prompt = None;
+        assert!(!entry.is_voice_edit());
     }
 
     #[test]

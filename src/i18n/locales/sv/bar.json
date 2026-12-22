@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Håll {{keys}} för att diktera"
+      "label": "Håll {{keys}} eller klicka för att prata",
+      "stop": "Klicka för att stoppa"
     },
     "style": {
       "switch": "Byt stil"
@@ -27,6 +28,7 @@
     "kept": "Sparat för {{place}}",
     "context": {
       "subject": "Ämnesrad"
-    }
+    },
+    "slow": "Tar lite längre tid"
   }
 }

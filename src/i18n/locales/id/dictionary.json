@@ -11,7 +11,10 @@
     "save": "Simpan",
     "cancel": "Batal",
     "delete": "Hapus",
+    "deleteWord": "Hapus kata ini?",
+    "deleteSnippet": "Hapus cuplikan ini?",
     "fillers": "Hapus kata pengisi",
+    "useDefaultFillers": "Gunakan bawaan",
     "editList": "Ubah daftar",
     "done": "Selesai",
     "fillersEmpty": "Daftar kosong",
@@ -28,8 +31,6 @@
     "importNothing": "Tidak ada yang baru di {{file}}",
     "importFailed": "Tidak bisa membaca {{file}}",
     "import": "Impor",
-    "fillerExamples": "Misalnya {{words}}",
-    "useDefaultFillers": "Gunakan bawaan",
     "me": {
       "tab": "Saya",
       "add": "Tambah info",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "Gaya boleh memakainya untuk ejaan dan tanda tangan",
       "saveFailed": "Info Anda tidak bisa disimpan",
+      "deleteDetail": "Hapus info ini?",
       "kinds": {
         "name": "Nama",
         "email": "Email",

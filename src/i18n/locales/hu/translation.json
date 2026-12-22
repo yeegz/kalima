@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ A Biztonságos bevitel letiltotta a billentyűparancsokat",
     "language": "Nyelv",
     "autoLanguage": "Automatikus",
-    "otherLanguages": "További nyelvek"
+    "otherLanguages": "További nyelvek",
+    "recordSession": "Felvétel",
+    "meeting": "Megbeszélés",
+    "lecture": "Előadás",
+    "voiceNote": "Jegyzet",
+    "stopSession": "Leállítás és jegyzetek írása"
   },
   "sidebar": {
     "general": "Általános",
@@ -270,6 +275,8 @@
       "yesDetail": "Írásjelek be, töltelékszavak ki, az éppen használt alkalmazáshoz igazítva",
       "no": "Csak a szavaim",
       "noDetail": "Pontosan úgy, ahogy mondja",
+      "needsApple": "Apple Intelligence kell hozzá, amely ezen a Macen nem érhető el. Később másik szolgáltatást is választhat a Stílusoknál.",
+      "needsService": "Írási szolgáltatás kell hozzá. Később választhat egyet a Stílusoknál.",
       "apple": "Ezt az Apple Intelligence végzi, itt, a Mac gépén."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "A Kalima használatának kezdése",
       "keepBar": "Sáv megtartása a képernyőn",
       "keepBarOn": "Egy kis vonalként marad, amelyre kattinthat.",
-      "keepBarOff": "Kikapcsolva: a beszéd után 2 mp-cel elrejtőzik."
+      "keepBarOff": "Kikapcsolva: eltűnik, amint a szavai a helyükre kerülnek."
     },
     "sheets": {
       "done": "Kész",
@@ -870,7 +877,7 @@
       "showMore": "Több megjelenítése",
       "showLess": "Kevesebb megjelenítése",
       "dropTitle": "Engedd el az átíráshoz",
-      "dropDescription": "Megjelenik az Előzményekben."
+      "dropDescription": "Megjelenik a Kezdőlapon."
     },
     "debug": {
       "title": "Hibakeresés",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "A Kalima nem tudott beilleszteni az aktív appba. A szöveg a vágólapon van, beillesztésre készen.",
     "pasteBlockedElevatedTitle": "Rendszergazdai appokba nem lehet beilleszteni. Kimásolva.",
     "pasteBlockedElevated": "Az aktív app rendszergazdaként fut, ezért a Kalima nem tud beilleszteni. A szöveg a vágólapon van, beillesztésre készen.",
-    "postProcessFailedTitle": "Beillesztve utófeldolgozás nélkül",
-    "postProcessFailed": "Az utófeldolgozás nem fejeződött be, ezért az eredeti átirat lett beillesztve.",
-    "filePostProcessFailedTitle": "Átírva utófeldolgozás nélkül",
-    "filePostProcessFailed": "Az utófeldolgozás nem fejeződött be, ezért az eredeti átirat lett mentve.",
+    "postProcessFailedTitle": "Beillesztve rendbetétel nélkül",
+    "postProcessFailed": "A rendbetétel nem fejeződött be, ezért a szavaid úgy lettek beillesztve, ahogy elmondtad.",
+    "filePostProcessFailedTitle": "Átírva rendbetétel nélkül",
+    "filePostProcessFailed": "A rendbetétel nem fejeződött be, ezért az eredeti átirat lett mentve.",
+    "lastCopiedTitle": "Kimásolva. Illeszd be bárhová.",
+    "oneLanguageTitle": "A váltáshoz adj hozzá még egy nyelvet.",
+    "nothingSelectedTitle": "Előbb jelölj ki szöveget",
+    "editFailedTitle": "Nem sikerült szerkeszteni. A szöveged nem változott.",
     "fileTranscriptionFailedTitle": "A fájl átírása sikertelen",
     "transcriptionFailedTitle": "Az átírás sikertelen",
     "settingNotSaved": "Nem sikerült módosítani a beállítást",

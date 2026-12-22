@@ -7,12 +7,14 @@ use std::sync::{Arc, Mutex};
 use log::{debug, error, info};
 use transcribe_cpp::StreamOptions;
 
+use super::by_ear::ByEar;
 use super::chunked::{ChunkSetup, ChunkedDecode, PendingSetup};
 use super::policy::LiveDecode;
 use super::{
     emit_stream_text, join_chunks, lock_perf, PreviewScript, RunOutcome, RunSetup,
     StreamFinalizeReply, StreamPerf, TranscriptionManager,
 };
+use crate::audio_toolkit::chunking::ChunkLength;
 use crate::audio_toolkit::OutputLanguageEvidence;
 use crate::engine_supervisor::{EngineError, LoadedInfo, StreamHandle, StreamProgress};
 use crate::settings::{get_settings, AppSettings};
@@ -27,6 +29,8 @@ enum LiveDecoder<'a> {
     Stream(StreamSession<'a>, Box<RunSetup>),
     /// Its setup is resolved by its first chunk.
     Chunked(Box<ChunkedDecode<'a>>),
+    /// Pieces the model names the language of.
+    ByEar(Box<ByEar<'a>>),
 }
 
 /// A decoded text and the language the model detected in it, if any.
@@ -77,8 +81,16 @@ impl<'a> LiveSession<'a> {
         Some(Self { decoder })
     }
 
+    /// A take in one of several languages, heard piece by piece.
+    pub(super) fn by_ear(tm: &'a TranscriptionManager) -> Self {
+        Self {
+            decoder: LiveDecoder::ByEar(Box::new(ByEar::new(tm, ChunkLength::TALKING))),
+        }
+    }
+
     pub(super) fn feed(&mut self, pcm: Vec<f32>) {
         match &mut self.decoder {
+            LiveDecoder::ByEar(pieces) => pieces.feed(pcm),
             LiveDecoder::Stream(stream, _) => stream.feed(pcm),
             LiveDecoder::Chunked(chunks) => chunks.push(pcm),
         }
@@ -92,12 +104,14 @@ impl<'a> LiveSession<'a> {
                 Ok(stream
                     .finish()?
                     .map(|(text, model_detected_language)| RunOutcome {
+                        mixed: false,
                         setup: *setup,
                         text,
                         model_detected_language,
                     }))
             }
             LiveDecoder::Chunked(chunks) => finish_chunks(*chunks, recorded_samples),
+            LiveDecoder::ByEar(pieces) => pieces.finish_live(recorded_samples),
         }
     }
 }
@@ -127,6 +141,7 @@ fn finish_chunks(
             }
             let (text, model_detected_language) = join_chunks(transcripts);
             Ok(Some(RunOutcome {
+                mixed: false,
                 setup,
                 text,
                 model_detected_language,

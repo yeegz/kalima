@@ -5,8 +5,8 @@
 //! website in a browser, can have its own style. When a take starts the
 //! frontmost app (and, in a browser, the site) is noted; when the text is
 //! ready its style decides the tidy-up prompt, unless the pill picked a style
-//! during that take, which wins for that one dictation and is remembered for
-//! that app or site from then on.
+//! during that take, which wins for that one dictation. The same pick in the
+//! same app or site on two takes is kept for it.
 
 use crate::settings::{AppSettings, APPLE_INTELLIGENCE_PROVIDER_ID};
 use serde::{Deserialize, Serialize};
@@ -149,11 +149,11 @@ impl KalimaStyle {
             ),
             PersonalCasual => (
                 personal,
-                "Normal capital letters and light punctuation. No full stop at the very end of the message; keep a final question mark.",
+                "Normal capital letters and light punctuation, in the speaker's own relaxed words. A question ends with a question mark; a statement stays a statement. No full stop at the very end of the message.",
             ),
             PersonalVeryCasual => (
                 personal,
-                "All lowercase (in scripts that have capital letters), very light punctuation and no full stop at the end. Keep question marks.",
+                "All lowercase (in scripts that have capital letters), very light punctuation and no full stop at the end. Spell every word out in full (\"you\", never \"u\"). Questions end with a question mark.",
             ),
             WorkFormal => (
                 work,
@@ -161,7 +161,7 @@ impl KalimaStyle {
             ),
             WorkCasual => (
                 work,
-                "Short, direct sentences with normal capitalization and light punctuation. Plain and friendly.",
+                "Short, direct sentences with normal capitalization and punctuation, all in one paragraph. Plain and friendly, in the speaker's own words.",
             ),
             EmailFormal => (
                 email,
@@ -177,19 +177,19 @@ impl KalimaStyle {
             ),
             AiPrompt => (
                 ai,
-                "Rewrite as the speaker's own message to the assistant, in their own words and voice:\n- Fix capital letters and punctuation; a question ends with \"?\".\n- Drop fillers such as um, uh, so, okay, basically, like and you know.\n- When they correct themselves (\"wait no\", \"I mean\", \"actually\"), keep only the correction.\n- Keep every detail, condition and constraint, and keep file names, code, commands and URLs exactly as said.\n- Keep their wording: no new requests, questions or details, and never answer it.\nFor example, \"um so whats the capital of peru wait no of chile\" becomes \"What's the capital of Chile?\""
+                "Rewrite as the speaker's own message to the assistant, in their own words and voice:\n- Fix capital letters and punctuation; a question ends with \"?\".\n- Drop fillers such as um, uh, so, okay, basically, like and you know.\n- When they correct themselves (\"wait no\", \"I mean\", \"actually\"), keep only the correction.\n- Keep every detail, condition and constraint, stay as unsure as they were, and keep file names, code, commands and URLs exactly as said.\n- Keep their wording: no new requests, questions or details, and never answer it.\nFor example, \"um so whats the capital of peru wait no of chile\" becomes \"What's the capital of Chile?\""
             ),
             AiClean => (
                 ai,
-                "Clean, precise sentences in the first person, close to the speaker's wording. Keep code identifiers, file paths, URLs, commands and error text separated by spaces exactly as spoken.",
+                "Clean, precise sentences in the first person, close to the speaker's wording. If they sound unsure of something, stay just as unsure. Keep code identifiers, file paths, URLs, commands and error text separated by spaces exactly as spoken.",
             ),
             OtherClean => (
                 other,
-                "Clean prose with correct capitalization, punctuation and spacing.",
+                "Clean prose with correct capitalization, punctuation and spacing, close to the speaker's wording. Keep when and where things happen.",
             ),
             OtherList => (
                 other,
-                "When there are several items or steps, put any lead-in the speaker said on its own line ending with a colon, then one item per line, each starting with \"- \", in the order said. When there is only one point, write one clean sentence.",
+                "When there are several items or steps, put any lead-in the speaker said on its own line ending with a colon, then one item per line, each starting with \"- \", in the order said. When there is only one point, write one clean sentence.\nFor example, \"so for monday pay the rent and oh yeah water the plants\" becomes:\nFor Monday:\n- Pay the rent\n- Water the plants",
             ),
             WorkJustMyWords | AiJustMyWords | OtherJustMyWords => return None,
         })
@@ -217,9 +217,9 @@ impl KalimaStyle {
     pub fn prompt(self) -> Option<String> {
         let (place, how) = self.brief()?;
         let keep = if self.lays_out_email() {
-            "Keep every fact, name and number exactly as spoken. Add no facts, requests, dates or details they did not say, and no emoji."
+            "Keep every fact, name, number, day and time exactly as spoken. Add no facts, requests, dates or details they did not say, and no emoji."
         } else {
-            "Keep every fact, name, number, sign-off, and greeting exactly as spoken (never swap one greeting for another). Add nothing they did not say: no new greetings, sign-offs, names, subject lines or emoji."
+            "Keep every fact, name, number, day, time, sign-off, and greeting exactly as spoken (never swap one greeting for another). Add nothing they did not say: no new greetings, sign-offs, names, subject lines or emoji."
         };
         let language = if self.unifies_language() {
             UNIFY_RULE
@@ -696,9 +696,13 @@ pub fn site_for(url: Option<&str>, title: Option<&str>) -> Option<String> {
     })
 }
 
-/// Which kind of app this is: by bundle id, then by a word in its name.
+/// Which kind of app this is: by bundle id, then by a word in its name. A
+/// website among the apps (`site_key`) is of its site's kind.
 pub fn category_for_app(bundle_id: &str, name: &str) -> StyleCategory {
     let id = bundle_id.trim().to_lowercase();
+    if let Some(host) = id.strip_prefix("site:") {
+        return category_for_site(host).unwrap_or(StyleCategory::Other);
+    }
     if let Some((_, category)) = APP_CATEGORIES.iter().find(|(known, _)| *known == id) {
         return *category;
     }
@@ -767,6 +771,16 @@ pub fn style_for_app(
     own(&app.bundle_id).unwrap_or_else(|| category_styles.get(app.category()))
 }
 
+/// The kind an app shows as with its own `style`. Personal messages and Email
+/// have no "Just my words" of their own, so they keep the last kind's: that
+/// one says how the words are written, never that the app moved.
+pub fn kind_with(style: KalimaStyle, kind: StyleCategory) -> StyleCategory {
+    match style {
+        KalimaStyle::OtherJustMyWords => kind,
+        style => style.category(),
+    }
+}
+
 /// The app's (or, in a browser, the site's) own style, if it has one.
 pub fn own_style(app_styles: &[AppStyle], app: Option<&TakeApp>) -> Option<KalimaStyle> {
     let app = app?;
@@ -817,6 +831,24 @@ pub fn style_for_pick(
         }),
         other => KalimaStyle::from_id(other),
     }
+}
+
+/// The styles the pill offers in a take, after "Just my words" (⌘0): the ones
+/// its app's kind has on the Styles page, in that order, then the user's own
+/// prompts. The same names in both places, so a pick means what it says.
+pub fn pill_styles(settings: &AppSettings, take: Option<&Take>) -> Vec<String> {
+    let app = take.and_then(|t| t.app.as_ref());
+    // An app given a style of another kind offers that kind's styles.
+    let kind = take_category(take);
+    let kind = own_style(&settings.app_styles, app).map_or(kind, |s| kind_with(s, kind));
+    let mut ids: Vec<String> = kind
+        .styles()
+        .into_iter()
+        .filter(|s| !s.is_just_my_words())
+        .map(|s| s.id().to_string())
+        .collect();
+    ids.extend(crate::settings::own_prompts(&settings.post_process_prompts));
+    ids
 }
 
 /// Keeps the pill's pick as the style of the take's app (or website) from now
@@ -1221,11 +1253,15 @@ pub fn with_language_hint(prompt: &str, transcription: &str) -> String {
 }
 
 /// How an email style frames its message when the speaker said no greeting
-/// or sign-off: (greeting, sign-off), in Latin-script languages.
+/// or sign-off: (greeting, sign-off), in Latin-script languages. An empty one
+/// is never added.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EmailFrame {
     pub greeting: &'static str,
     pub sign_off: &'static str,
+    /// The model was told the writer's name, so it may have written it in
+    /// another script.
+    pub knows_writer: bool,
 }
 
 /// The email frame a style id lays its rewrite out in, if it writes whole
@@ -1240,13 +1276,36 @@ pub fn email_frame(id: &str) -> Option<EmailFrame> {
         KalimaStyle::EmailFormal => Some(EmailFrame {
             greeting: "Hello,",
             sign_off: "Best regards,",
+            knows_writer: false,
         }),
         KalimaStyle::EmailFriendly => Some(EmailFrame {
             greeting: "Hi,",
             sign_off: "Best,",
+            knows_writer: false,
         }),
         _ => None,
     }
+}
+
+impl EmailFrame {
+    /// A snippet that opens or closes the dictation with a greeting or a
+    /// sign-off of its own stands in for the frame's.
+    pub fn around(mut self, opening: Option<&str>, closing: Option<&str>) -> EmailFrame {
+        if opening.is_some_and(|text| opening_greeting(text).is_some()) {
+            self.greeting = "";
+        }
+        if closing.is_some_and(signs_off) {
+            self.sign_off = "";
+        }
+        self
+    }
+}
+
+/// Whether a text is a sign-off: one of its short lines is a closing.
+pub fn signs_off(text: &str) -> bool {
+    text.lines()
+        .filter(|l| l.split_whitespace().count() <= 5)
+        .any(|l| starts_with_any(l, SIGN_OFFS))
 }
 
 const GREETING_STARTS: &[&str] = &[
@@ -1258,28 +1317,79 @@ const GREETING_STARTS: &[&str] = &[
     "good afternoon",
     "good evening",
     "greetings",
+    "guten tag",
+    "guten morgen",
+    "guten abend",
     "hallo",
     "liebe",
     "lieber",
     "sehr geehrte",
     "bonjour",
+    "bonsoir",
     "salut",
     "cher",
     "chère",
     "hola",
+    "buenos días",
+    "buenas tardes",
     "estimado",
     "estimada",
+    "bon dia",
+    "bona tarda",
     "ciao",
+    "buongiorno",
+    "buonasera",
     "gentile",
     "olá",
     "oi",
+    "bom dia",
+    "boa tarde",
     "prezado",
     "prezada",
     "hej",
+    "hallå",
+    "god morgon",
     "beste",
+    "hoi",
+    "goedemorgen",
+    "goedemiddag",
     "merhaba",
+    "selam",
+    "günaydın",
+    "iyi günler",
+    "sayın",
+    "cześć",
+    "dzień dobry",
+    "szanowny",
+    "szanowna",
+    "ahoj",
+    "dobrý den",
+    "szia",
+    "sziasztok",
+    "kedves",
+    "jó napot",
+    "chào",
+    "xin chào",
+    "kính gửi",
+    "halo",
+    "selamat pagi",
+    "selamat siang",
+    "selamat sore",
     "здравствуйте",
+    "добрый день",
+    "доброе утро",
+    "добрый вечер",
     "привет",
+    "привіт",
+    "добрий день",
+    "вітаю",
+    "здравей",
+    "здравейте",
+    "здрасти",
+    "добър ден",
+    "բարև",
+    "բարեւ",
+    "բարի օր",
     "уважаем",
     "مرحبا",
     "مرحباً",
@@ -1294,10 +1404,26 @@ const GREETING_STARTS: &[&str] = &[
     "حضرة",
     "سلام",
     "שלום",
+    "היי",
+    "בוקר טוב",
+    "ערב טוב",
+    "नमस्ते",
+    "नमस्कार",
+    "हाय",
+    "हाइ",
+    "หวัดดี",
+    "สวัสดี",
+    "สวัสดีครับ",
+    "สวัสดีค่ะ",
     "こんにちは",
+    "おはようございます",
+    "お疲れ様です",
     "안녕하세요",
+    "안녕하십니까",
     "您好",
     "你好",
+    "大家好",
+    "嗨",
 ];
 const SIGN_OFFS: &[&str] = &[
     "best",
@@ -1319,22 +1445,94 @@ const SIGN_OFFS: &[&str] = &[
     "mit freundlichen grüßen",
     "liebe grüße",
     "danke",
+    "vielen dank",
     "cordialement",
     "merci",
+    "merci beaucoup",
+    "merci d'avance",
     "bien à vous",
     "saludos",
     "gracias",
+    "muchas gracias",
     "un saludo",
     "atentamente",
+    "gràcies",
+    "moltes gràcies",
+    "salutacions",
     "cordiali saluti",
     "grazie",
+    "grazie mille",
     "obrigado",
     "obrigada",
+    "muito obrigado",
+    "muito obrigada",
     "atenciosamente",
     "met vriendelijke groet",
     "groeten",
+    "groetjes",
+    "bedankt",
+    "alvast bedankt",
+    "dank je",
+    "mange tak",
+    "på forhånd tak",
+    "med venlig hilsen",
+    "venlig hilsen",
+    "tack",
+    "tack så mycket",
+    "med vänliga hälsningar",
+    "hälsningar",
+    "dzięki",
+    "dziękuję",
+    "pozdrawiam",
+    "z poważaniem",
+    "díky",
+    "děkuji",
+    "s pozdravem",
+    "köszi",
+    "köszönöm",
+    "üdvözlettel",
+    "teşekkürler",
+    "teşekkür ederim",
+    "saygılarımla",
+    "sevgiler",
+    "cảm ơn",
+    "cám ơn",
+    "trân trọng",
+    "makasih",
+    "terima kasih",
+    "salam hangat",
+    "hormat saya",
     "с уважением",
     "спасибо",
+    "большое спасибо",
+    "дякую",
+    "з повагою",
+    "благодаря",
+    "поздрави",
+    "с уважение",
+    "շնորհակալություն",
+    "շնորհակալ եմ",
+    "հարգանքով",
+    "תודה",
+    "תודה רבה",
+    "בברכה",
+    "धन्यवाद",
+    "शुक्रिया",
+    "सादर",
+    "ขอบคุณ",
+    "ขอบคุณครับ",
+    "ขอบคุณค่ะ",
+    "ありがとうございます",
+    "お願いします",
+    "よろしくお願いします",
+    "よろしくお願いいたします",
+    "감사합니다",
+    "고맙습니다",
+    "고마워요",
+    "谢谢",
+    "謝謝",
+    "此致敬礼",
+    "此致敬禮",
     "شكرا",
     "شكراً",
     "مع التحية",
@@ -1401,24 +1599,95 @@ pub fn plain(s: &str) -> String {
         .join(" ")
 }
 
+/// Words that may come before a greeting.
+const LEAD_INS: &[&str] = &[
+    "um", "uh", "so", "okay", "ok", "well", "oh", "yeah", "эм", "ну", "طيب", "يعني",
+];
+
+/// Scripts that write words without spaces between them.
+fn unspaced(c: char) -> bool {
+    matches!(c as u32, 0x0E00..=0x0E7F | 0x3000..=0x9FFF | 0xF900..=0xFAFF)
+}
+
+/// What follows `greeting` (as `plain` spells it) at the start of `text`.
+fn after_greeting<'a>(text: &'a str, greeting: &str) -> Option<&'a str> {
+    let text = text.trim_start();
+    let runs_on = greeting.chars().all(unspaced);
+    text.char_indices()
+        .map(|(at, c)| at + c.len_utf8())
+        .find(|end| {
+            let more = text[*end..].chars().next();
+            (runs_on || !more.is_some_and(char::is_alphanumeric))
+                && plain(&text[..*end]) == greeting
+        })
+        .map(|end| &text[end..])
+}
+
+/// The greeting's own words, spelled as they were said, with a capital.
+fn greeting_as_said(spoken: &str, greeting: &str) -> String {
+    let mut from = spoken.trim_start();
+    while let Some(word) = from.split_whitespace().next() {
+        if !LEAD_INS.contains(&plain(word).as_str()) {
+            break;
+        }
+        from = from[word.len()..].trim_start();
+    }
+    let said =
+        after_greeting(from, greeting).map_or(greeting, |rest| &from[..from.len() - rest.len()]);
+    let mut cs = said.chars();
+    cs.next()
+        .map(|c| c.to_uppercase().chain(cs).collect())
+        .unwrap_or_default()
+}
+
+/// Puts back the greeting they said when the model wrote another one
+/// ("Привет" turned into "Здравствуйте"). Hi, hey and hello are one greeting,
+/// and a style may choose among them.
+pub fn keep_greeting(spoken: &str, written: &str) -> String {
+    let casual = |g: &str| matches!(g, "hi" | "hey" | "hello");
+    let (Some((said, _)), Some((wrote, _))) = (opening_greeting(spoken), opening_greeting(written))
+    else {
+        return written.to_string();
+    };
+    if said == wrote || (casual(&said) && casual(&wrote)) {
+        return written.to_string();
+    }
+    // The mark after it stays ("Здравствуйте, команда").
+    let Some(rest) = after_greeting(written, &wrote) else {
+        return written.to_string();
+    };
+    [greeting_as_said(spoken, &said).as_str(), rest].concat()
+}
+
 /// The greeting a dictation opens with ("hi", "dear", "안녕하세요") and the
 /// word after it, usually who it is for: kept so a rewrite can be checked
 /// against them.
 pub fn opening_greeting(text: &str) -> Option<(String, Option<String>)> {
+    // "So, hey team" opens with "hey".
     let p = plain(text);
+    let mut p = p.as_str();
+    while let Some((first, rest)) = p.split_once(' ') {
+        if !LEAD_INS.contains(&first) {
+            break;
+        }
+        p = rest;
+    }
     GREETING_STARTS
         .iter()
         .map(|g| plain(g))
-        // Chinese, Japanese and Korean may run the greeting into the name.
+        // Chinese, Japanese, Korean and Thai may run the greeting into the name.
         .filter(|g| {
             p == *g
                 || p.starts_with(&format!("{g} "))
-                || (g.chars().all(|c| c as u32 >= 0x3000) && p.starts_with(g.as_str()))
+                || (g.chars().all(|c| unspaced(c) || c as u32 >= 0x3000)
+                    && p.starts_with(g.as_str()))
         })
         .max_by_key(|g| g.chars().count())
         .map(|g| {
+            // Run together, nothing tells the name from the message after it.
+            let runs_on = p[g.len()..].starts_with(unspaced);
             // "اهلا يا سارة": the name comes after the calling word.
-            let next = p[g.len()..]
+            let next = p[if runs_on { p.len() } else { g.len() }..]
                 .split_whitespace()
                 .find(|w| !matches!(*w, "يا" | "ya"))
                 .map(str::to_string);
@@ -1440,12 +1709,81 @@ fn is_latin(text: &str) -> bool {
         .all(|c| (c as u32) < 0x0250)
 }
 
+/// Which script a text is written in, as a number to compare. Latin words
+/// inside another script don't count.
+fn script_of(text: &str) -> u8 {
+    text.chars()
+        .filter(|c| c.is_alphabetic())
+        .map(|c| match c as u32 {
+            0x0000..=0x024F | 0x1E00..=0x1EFF => 0,
+            0x0400..=0x052F => 1,
+            0x0530..=0x058F => 2,
+            0x0590..=0x05FF => 3,
+            0x0600..=0x077F => 4,
+            0x0900..=0x097F => 5,
+            0x0E00..=0x0E7F => 6,
+            0x3000..=0x9FFF => 7,
+            0xAC00..=0xD7AF => 8,
+            _ => 9,
+        })
+        .max()
+        .unwrap_or(0)
+}
+
+/// Where `phrase` last starts in `text`, ignoring case.
+fn rfind_ignoring_case(text: &str, phrase: &str) -> Option<usize> {
+    let phrase = phrase.to_lowercase();
+    text.char_indices()
+        .rev()
+        .map(|(at, _)| at)
+        .find(|at| text[*at..].to_lowercase().starts_with(&phrase))
+}
+
+/// Whether the dictation closed with `phrase` (a name may come after it).
+fn closed_with(spoken: &str, phrase: &str) -> bool {
+    let (spoken, phrase) = (plain(spoken), plain(phrase));
+    if phrase.is_empty() {
+        return false;
+    }
+    if phrase.contains(unspaced) {
+        let tail: Vec<char> = spoken.chars().filter(|c| !c.is_whitespace()).collect();
+        let phrase: Vec<char> = phrase.chars().filter(|c| !c.is_whitespace()).collect();
+        let from = tail.len().saturating_sub(phrase.len() + 6);
+        return tail[from..].windows(phrase.len()).any(|w| w == phrase);
+    }
+    let words: Vec<&str> = spoken.split_whitespace().collect();
+    let wanted: Vec<&str> = phrase.split_whitespace().collect();
+    let from = words.len().saturating_sub(wanted.len() + 1);
+    words[from..].windows(wanted.len()).any(|w| w == wanted)
+}
+
+/// The closing's own words, spelled as they were said.
+fn closing_as_said(spoken: &str, closing: &str) -> String {
+    let words: Vec<&str> = spoken.split_whitespace().collect();
+    let n = closing.split_whitespace().count();
+    (n <= words.len())
+        .then(|| {
+            words
+                .windows(n)
+                .rev()
+                .map(|w| w.join(" "))
+                .find(|w| plain(w) == closing)
+        })
+        .flatten()
+        .map(|w| {
+            w.trim_matches(|c: char| c.is_ascii_punctuation() || matches!(c, '،' | '؟' | '।'))
+                .to_string()
+        })
+        .unwrap_or_else(|| closing.to_string())
+}
+
 /// The rewrite's layout, made tidy whatever the model did: no trailing
 /// spaces, at most one blank line in a row. An email is laid out in code, so
 /// it never depends on the model's whims: a greeting line (never a name that
 /// wasn't said), the message in paragraphs, a sign-off line and the writer's
 /// name under it; no subject line, list numbers, or greeting the field
-/// already has.
+/// already has. Text already in the field makes this the next part of an
+/// email: only a greeting, sign-off and name they said go in.
 pub fn tidy_layout(
     text: &str,
     frame: Option<EmailFrame>,
@@ -1522,9 +1860,19 @@ fn lay_out_email(
             .collect::<Vec<_>>()
             .join(" "),
     );
+    let script = script_of(
+        &rows
+            .iter()
+            .map(|r| r.0.as_str())
+            .collect::<Vec<_>>()
+            .join(" "),
+    );
     let spoken_plain = plain(spoken);
     let spoken_words: Vec<&str> = spoken_plain.split_whitespace().collect();
     let writer_plain = writer.map(plain);
+    let goes_on = draft.is_some_and(|d| !d.trim().is_empty());
+    let may_greet = !goes_on && !frame.greeting.is_empty();
+    let may_close = !goes_on && !frame.sign_off.is_empty();
 
     // The greeting: the first row, or its start up to the comma
     // ("Hi Sarah, just checking…").
@@ -1572,20 +1920,25 @@ fn lay_out_email(
             // Their greeting word for word: "hi sarah" stays "Hi Sarah",
             // never "Dear Sarah".
             if said != starter {
-                let n_said = said.split_whitespace().count();
-                let n_wrote = starter.split_whitespace().count();
-                let said_words: Vec<&str> = spoken.split_whitespace().take(n_said).collect();
-                let rest: Vec<&str> = g.split_whitespace().skip(n_wrote).collect();
-                let mut said = said_words.join(" ");
-                if let Some(c) = said.chars().next() {
-                    said = c.to_uppercase().chain(said.chars().skip(1)).collect();
+                if let Some(rest) = after_greeting(g, &starter) {
+                    greeting = Some([greeting_as_said(spoken, &said).as_str(), rest].concat());
                 }
-                greeting = Some(
-                    std::iter::once(said.as_str())
-                        .chain(rest)
-                        .collect::<Vec<_>>()
-                        .join(" "),
-                );
+            }
+        }
+    }
+    // "مرحبا، / أستاذ أحمد. أود…": the name they greeted belongs beside it.
+    if let (Some(g), Some((_, Some(next)))) = (greeting.clone(), opening_greeting(spoken)) {
+        if opening_greeting(&g).is_some_and(|(_, name)| name.is_none()) && !rows.is_empty() {
+            let first = rows[0].0.clone();
+            if let Some(at) = first.find(['.', ',', '،']) {
+                let mark = first[at..].chars().next().map_or(1, char::len_utf8);
+                let (name, rest) = (first[..at].trim(), first[at + mark..].trim());
+                let addressed = plain(name).split_whitespace().next() == Some(next.as_str());
+                if addressed && name.split_whitespace().count() <= 3 && !rest.is_empty() {
+                    let hello = g.trim_end_matches([',', '،', '.', '!']);
+                    greeting = Some([hello, name].join(" "));
+                    rows[0].0 = rest.to_string();
+                }
             }
         }
     }
@@ -1606,8 +1959,9 @@ fn lay_out_email(
             // a name never said (the writer's name written in that script).
             let tail: Vec<&str> = spoken_words.iter().rev().take(3).copied().collect();
             let said_last = lp.split_whitespace().all(|n| tail.contains(&n));
-            let transliterated =
-                !latin && lp.split_whitespace().all(|n| !spoken_words.contains(&n));
+            let transliterated = frame.knows_writer
+                && !latin
+                && lp.split_whitespace().all(|n| !spoken_words.contains(&n));
             if writer_plain.as_deref() == Some(lp.as_str()) || said_last || transliterated {
                 name = Some(last.trim_end_matches(['.', ',', '،']).to_string());
             }
@@ -1628,7 +1982,9 @@ fn lay_out_email(
             let tail_words: Vec<&str> = spoken_words.iter().rev().take(3).copied().collect();
             if writer_plain.as_deref() == Some(tp.as_str())
                 || tp.split_whitespace().all(|n| tail_words.contains(&n))
-                || (!latin && tp.split_whitespace().all(|n| !spoken_words.contains(&n)))
+                || (frame.knows_writer
+                    && !latin
+                    && tp.split_whitespace().all(|n| !spoken_words.contains(&n)))
             {
                 name = tail.map(|t| t.trim_end_matches('.').to_string());
             }
@@ -1639,11 +1995,10 @@ fn lay_out_email(
             rows.pop();
         } else {
             // "...last week. Best regards, Yousof" on one line.
-            let lower = last.to_lowercase();
-            if let Some((at, _)) = SIGN_OFFS
+            if let Some(at) = SIGN_OFFS
                 .iter()
-                .filter_map(|so| lower.rfind(&format!(". {so}")).map(|at| (at, so)))
-                .max_by_key(|(at, _)| *at)
+                .filter_map(|so| rfind_ignoring_case(&last, &format!(". {so}")))
+                .max()
             {
                 let tail = last[at + 2..].trim().to_string();
                 if tail.split_whitespace().count() <= 5 {
@@ -1674,25 +2029,30 @@ fn lay_out_email(
         .collect::<Vec<_>>()
         .join(" ");
     let sign_offs_plain: Vec<String> = SIGN_OFFS.iter().map(|so| plain(so)).collect();
+    // A placeholder at the end is part of the message, not their name.
+    let ends_on_mark = spoken.trim_end_matches(['.', ',', '!']).ends_with('⟧');
+    let names_after = usize::from(!ends_on_mark);
+    let mut said_closing = false;
     if let Some(said) = sign_offs_plain
         .iter()
         .filter(|so| {
             let so_n = so.split_whitespace().count();
             let words: Vec<&str> = tail3.split_whitespace().collect();
             // The closing ends the take, or is followed only by their name.
-            (0..=1.min(words.len())).any(|skip| {
+            (0..=names_after.min(words.len())).any(|skip| {
                 let end = words.len() - skip;
                 end >= so_n && words[end - so_n..end].join(" ") == so.as_str()
             })
         })
         .max_by_key(|so| so.len())
     {
-        let mut cs = said.chars();
+        said_closing = true;
+        let spelled = closing_as_said(spoken, said);
+        let mut cs = spelled.chars();
         sign_off = cs.next().map(|c| c.to_uppercase().chain(cs).collect());
         // Its words no longer end the message, nor does the model's own
         // closing sentence ("Thank you." before "Thanks,").
         if let Some((row, _)) = rows.last_mut() {
-            let lower = row.to_lowercase();
             let last_sentence_at = row
                 .trim_end_matches(['.', '!', '؟', '?'])
                 .rfind(['.', '!', '?', '؟'])
@@ -1705,8 +2065,8 @@ fn lay_out_email(
                     || starts_with_any(&last_sentence, &["thank you", "شكرا لك", "شكرا لكم"]))
             {
                 *row = row[..last_sentence_at].trim_end().to_string();
-            } else if let Some(at) = lower.rfind(said.as_str()) {
-                if lower[at..].split_whitespace().count() <= said.split_whitespace().count() + 1 {
+            } else if let Some(at) = rfind_ignoring_case(row, &spelled) {
+                if row[at..].split_whitespace().count() <= said.split_whitespace().count() + 1 {
                     *row = row[..at].trim_end_matches([' ', ',', '،']).to_string();
                     if !row.ends_with(['.', '?', '!', '؟']) && !row.is_empty() {
                         row.push('.');
@@ -1718,30 +2078,63 @@ fn lay_out_email(
             }
         }
     }
-    if name.is_none() && latin {
-        name = writer.map(str::to_string);
+    if !may_close {
+        if !said_closing
+            && !sign_off
+                .as_deref()
+                .is_some_and(|so| closed_with(spoken, so))
+        {
+            sign_off = None;
+            // A closing in words Kalima has no list for.
+            while rows.len() > 1 {
+                let (row, para) = &rows[rows.len() - 1];
+                let own_paragraph = rows[rows.len() - 2].1 != *para;
+                let words = plain(row);
+                let said = words.contains(|c: char| c.is_numeric())
+                    || words.split_whitespace().any(|w| {
+                        spoken_words.iter().any(|s| {
+                            let stem =
+                                |a: &str, b: &str| a.chars().count() >= 3 && b.starts_with(a);
+                            *s == w || stem(s, w) || stem(w, s)
+                        })
+                    })
+                    || words
+                        .chars()
+                        .any(|c| unspaced(c) && spoken_plain.contains(c));
+                if said || !own_paragraph || row.split_whitespace().count() > 4 {
+                    break;
+                }
+                rows.pop();
+            }
+        }
+        name = name.filter(|n| closed_with(spoken, n));
+    } else if name.is_none() {
+        // In another script it would stand out as someone else's.
+        name = writer
+            .filter(|w| script_of(w) == script)
+            .map(str::to_string);
     }
 
     let comma = |t: String| -> String {
         let t = t.trim_end_matches(['.', '!', ',', '،', ':']).to_string();
-        if latin {
-            format!("{t},")
-        } else if t.chars().any(|c| ('\u{0600}'..='\u{06FF}').contains(&c)) {
+        if t.chars().any(|c| ('\u{0600}'..='\u{06FF}').contains(&c)) {
             format!("{t}،")
-        } else {
+        } else if t.contains(|c: char| unspaced(c) || ('\u{AC00}'..='\u{D7AF}').contains(&c)) {
             t
+        } else {
+            format!("{t},")
         }
     };
-    let greeting = if field_has_greeting {
+    let greeting = if field_has_greeting || (!may_greet && opening_greeting(spoken).is_none()) {
         None
     } else {
         greeting
             .map(comma)
-            .or_else(|| latin.then(|| frame.greeting.to_string()))
+            .or_else(|| (latin && may_greet).then(|| frame.greeting.to_string()))
     };
     let sign_off = sign_off
         .map(comma)
-        .or_else(|| latin.then(|| frame.sign_off.to_string()));
+        .or_else(|| (latin && may_close).then(|| frame.sign_off.to_string()));
 
     // The message: rows of one paragraph joined, paragraphs apart.
     let mut body: Vec<String> = vec![];
@@ -1760,13 +2153,14 @@ fn lay_out_email(
     let mut out: Vec<String> = greeting.into_iter().collect();
     out.extend(body);
     let mut text = out.join("\n\n");
-    if let Some(so) = sign_off {
+    // Their name on its own only when they said it.
+    let ending: Vec<String> = match (sign_off, name) {
+        (None, Some(name)) if !closed_with(spoken, &name) => vec![],
+        (sign_off, name) => sign_off.into_iter().chain(name).collect(),
+    };
+    if !ending.is_empty() {
         text.push_str("\n\n");
-        text.push_str(&so);
-        if let Some(n) = name {
-            text.push('\n');
-            text.push_str(&n);
-        }
+        text.push_str(&ending.join("\n"));
     }
     text.trim().to_string()
 }
@@ -1896,6 +2290,10 @@ fn decide_style(settings: &AppSettings, take: Option<&Take>, forced: bool) -> Ti
             }
         }
         Some(Some(id)) => {
+            // One of the kind's own styles, by the name the Styles page uses.
+            if let Some(style) = KalimaStyle::from_id(id) {
+                return Tidy::style(style);
+            }
             if let Some(tidy) = Tidy::user_prompt(settings, id) {
                 return tidy;
             }
@@ -2196,6 +2594,49 @@ mod tests {
             tidy_id(&decide(&settings, Some(&take), false)),
             Some("kalima_email_formal")
         );
+    }
+
+    #[test]
+    fn the_pill_offers_the_styles_of_the_kind_of_app() {
+        let mut settings = tidy_on();
+        let slack = take_in("com.tinyspeck.slackmacgap", "Slack");
+        assert_eq!(
+            pill_styles(&settings, Some(&slack)),
+            ["kalima_work_formal", "kalima_work_casual"]
+        );
+        let mail = take_in("com.apple.mail", "Mail");
+        assert_eq!(pill_styles(&settings, Some(&mail)).len(), 3);
+        assert_eq!(
+            pill_styles(&settings, None),
+            ["kalima_other_clean", "kalima_other_list"]
+        );
+
+        // Each one offered is the one that is written.
+        for take in [&slack, &mail] {
+            for id in pill_styles(&settings, Some(take)) {
+                let mut take = take.clone();
+                take.pill = Some(Some(id.clone()));
+                assert_eq!(tidy_id(&decide(&settings, Some(&take), false)), Some(&*id));
+            }
+        }
+
+        // An app given another kind's style offers that kind.
+        settings.app_styles.push(AppStyle {
+            bundle_id: "com.tinyspeck.slackmacgap".to_string(),
+            name: "Slack".to_string(),
+            style: KalimaStyle::AiPrompt,
+        });
+        assert_eq!(
+            pill_styles(&settings, Some(&slack)),
+            ["kalima_ai_prompt", "kalima_ai_clean"]
+        );
+        // The user's own prompts come last.
+        settings.post_process_prompts.push(LLMPrompt {
+            id: "mine".to_string(),
+            name: "Mine".to_string(),
+            prompt: "Fix ${output}".to_string(),
+        });
+        assert_eq!(pill_styles(&settings, Some(&slack)).last().unwrap(), "mine");
     }
 
     #[test]
@@ -2537,7 +2978,42 @@ mod tests {
     }
 
     fn formal() -> Option<EmailFrame> {
-        email_frame("kalima_email_formal")
+        email_frame("kalima_email_formal").map(|frame| EmailFrame {
+            knows_writer: true,
+            ..frame
+        })
+    }
+
+    #[test]
+    fn just_my_words_keeps_the_apps_own_kind() {
+        for (bundle, name, kind) in [
+            ("net.whatsapp.whatsapp", "WhatsApp", StyleCategory::Personal),
+            ("com.apple.mail", "Mail", StyleCategory::Email),
+        ] {
+            let mut settings = tidy_on();
+            let take = take_in(bundle, name);
+            let offered = pill_styles(&settings, Some(&take));
+            assert_eq!(take_category(Some(&take)), kind);
+            assert!(remember_pick(&mut settings, &take, None));
+            let own = settings.app_styles[0].style;
+            assert!(own.is_just_my_words());
+            assert_eq!(kind_with(own, category_for_app(bundle, name)), kind);
+            assert_eq!(pill_styles(&settings, Some(&take)), offered);
+        }
+        // A website kept among the apps is of its site's kind.
+        assert_eq!(
+            category_for_app("site:mail.google.com", "Gmail"),
+            StyleCategory::Email
+        );
+        assert_eq!(
+            category_for_app("site:slack-fans.example", "Slack fans"),
+            StyleCategory::Other
+        );
+        // Any other style of another kind moves the app there.
+        assert_eq!(
+            kind_with(KalimaStyle::AiPrompt, StyleCategory::Work),
+            StyleCategory::Ai
+        );
     }
 
     #[test]
@@ -2615,7 +3091,204 @@ mod tests {
             "the proposal looks good",
             Some("Yousof"),
         );
-        assert_eq!(out, "The proposal looks good.\n\nBest regards,\nYousof");
+        assert_eq!(out, "The proposal looks good.");
+    }
+
+    #[test]
+    fn a_second_dictation_adds_no_frame_of_its_own() {
+        let next = |text: &str, spoken: &str| {
+            tidy_layout(
+                text,
+                formal(),
+                Some("Hi Omar,\n\nThe proposal looks good."),
+                spoken,
+                Some("Sam"),
+            )
+        };
+        // Whatever language the model closed in.
+        for closing in [
+            "Best regards,\nSam",
+            "Cordialement,\nSam",
+            "Lep pozdrav,\nSam",
+        ] {
+            let text = ["Can we meet on Tuesday?\n\n", closing].concat();
+            assert_eq!(
+                next(&text, "can we meet on tuesday"),
+                "Can we meet on Tuesday?",
+                "{closing}"
+            );
+        }
+        assert_eq!(
+            next(
+                "Привет,\n\nВстретимся во вторник?\n\nС уважением,\nСэм",
+                "встретимся во вторник"
+            ),
+            "Встретимся во вторник?"
+        );
+        assert_eq!(
+            next("我们周二见面吗？\n\n谢谢", "我们周二见面吗"),
+            "我们周二见面吗？"
+        );
+        // Said, it stays, and only as much as was said.
+        assert_eq!(
+            next(
+                "Can we meet on Tuesday?\n\nThanks,\nSam",
+                "can we meet on tuesday thanks"
+            ),
+            "Can we meet on Tuesday?\n\nThanks,"
+        );
+        assert_eq!(
+            next(
+                "Can we meet on Tuesday?\n\nThanks,\nSam",
+                "can we meet on tuesday thanks sam"
+            ),
+            "Can we meet on Tuesday?\n\nThanks,\nSam"
+        );
+        assert_eq!(
+            next("我们周二见面吗？\n\n谢谢", "我们周二见面吗，谢谢"),
+            "我们周二见面吗？\n\n谢谢"
+        );
+        // An empty field is a new email.
+        let new = tidy_layout(
+            "Can we meet on Tuesday?",
+            formal(),
+            Some("  \n"),
+            "can we meet on tuesday",
+            Some("Sam"),
+        );
+        assert!(new.ends_with("Best regards,\nSam"), "{new}");
+    }
+
+    #[test]
+    fn closings_and_names_fit_the_language() {
+        let mail = |text: &str, spoken: &str, writer: &str| {
+            tidy_layout(
+                text,
+                email_frame("kalima_email_formal"),
+                None,
+                spoken,
+                Some(writer),
+            )
+        };
+        // Spelled as said, and signed in the same script only.
+        assert_eq!(
+            mail(
+                "Cześć Sara,\n\nCzy raport jest gotowy? Dzięki.",
+                "cześć sara czy raport jest gotowy dzięki",
+                "Alex"
+            ),
+            "Cześć Sara,\n\nCzy raport jest gotowy?\n\nDzięki,\nAlex"
+        );
+        assert_eq!(
+            mail(
+                "नमस्ते सारा,\n\nक्या रिपोर्ट तैयार है?\n\nधन्यवाद",
+                "नमस्ते सारा क्या रिपोर्ट तैयार है धन्यवाद",
+                "Alex"
+            ),
+            "नमस्ते सारा,\n\nक्या रिपोर्ट तैयार है?\n\nधन्यवाद,"
+        );
+        assert_eq!(
+            mail(
+                "Привет, Сара!\n\nОтчёт готов?\n\nСпасибо",
+                "привет сара отчёт готов спасибо",
+                "Саша"
+            ),
+            "Привет, Сара,\n\nОтчёт готов?\n\nСпасибо,\nСаша"
+        );
+        // A cloud model never heard the name: one it wrote is made up.
+        assert_eq!(
+            mail(
+                "Привет, Сара!\n\nОтчёт готов?\n\nСпасибо,\nВаше имя",
+                "привет сара отчёт готов спасибо",
+                "Alex"
+            ),
+            "Привет, Сара,\n\nОтчёт готов?\n\nСпасибо,"
+        );
+        // Nobody signs when Me is off.
+        let unsigned = tidy_layout(
+            "Is the report ready?",
+            email_frame("kalima_email_formal"),
+            None,
+            "is the report ready",
+            None,
+        );
+        assert!(unsigned.ends_with("\n\nBest regards,"), "{unsigned}");
+    }
+
+    #[test]
+    fn the_styles_pages_email_examples_are_what_the_layout_writes() {
+        let locales = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/i18n/locales");
+        let mut seen = 0;
+        let mut wrong = vec![];
+        for dir in std::fs::read_dir(locales).unwrap().flatten() {
+            let Ok(json) = std::fs::read_to_string(dir.path().join("styles.json")) else {
+                continue;
+            };
+            let json: serde_json::Value = serde_json::from_str(&json).unwrap();
+            let spoken = json["styles"]["speech"]["email"].as_str().unwrap();
+            for (key, id) in [
+                ("email_formal", "kalima_email_formal"),
+                ("email_friendly", "kalima_email_friendly"),
+            ] {
+                let sample = json["styles"]["samples"][key].as_str().unwrap();
+                let (unsigned, name) = sample.rsplit_once('\n').unwrap();
+                let out = tidy_layout(unsigned, email_frame(id), None, spoken, Some(name));
+                let out = crate::spoken_fixes::finish(id, &out);
+                if out != sample {
+                    wrong.push((dir.file_name(), key, out));
+                }
+            }
+            seen += 1;
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
+        assert_eq!(seen, 29);
+    }
+
+    #[test]
+    fn a_greeting_run_into_its_message_only_swaps_the_greeting() {
+        assert_eq!(
+            keep_greeting("你好王伟我们明天开会吗", "您好王伟，我们明天开会吗？"),
+            "你好王伟，我们明天开会吗？"
+        );
+        assert_eq!(
+            keep_greeting("привет команда", "Здравствуйте, команда"),
+            "Привет, команда"
+        );
+        assert_eq!(
+            opening_greeting("สวัสดีคุณนิด ประชุมกี่โมง").map(|(_, next)| next),
+            Some(None)
+        );
+    }
+
+    #[test]
+    fn a_snippet_can_be_the_greeting_or_the_sign_off() {
+        let frame = email_frame("kalima_email_formal").unwrap().around(
+            Some("Hello from Acme!"),
+            Some("Kind regards,\nSam Carter\nAcme"),
+        );
+        let out = tidy_layout(
+            "Hello,\n\n⟦me:4⟧\n\nThe report is ready.\n\nBest regards,\n⟦me:5⟧",
+            Some(frame),
+            None,
+            "⟦me:4⟧ the report is ready ⟦me:5⟧",
+            Some("Sam"),
+        );
+        assert_eq!(out, "⟦me:4⟧\n\nThe report is ready.\n\n⟦me:5⟧");
+        // Any other snippet leaves the email's own frame.
+        let frame = email_frame("kalima_email_formal").unwrap();
+        assert_eq!(
+            frame.around(Some("12 Nile Street"), Some("IBAN GB00")),
+            frame
+        );
+        // Words before a snippet are not taken for the closing.
+        let out = tidy_layout(
+            "Pay here with thanks ⟦me:5⟧.",
+            Some(frame),
+            None,
+            "pay here with thanks ⟦me:5⟧",
+            Some("Sam"),
+        );
+        assert!(out.contains("⟦me:5⟧"), "{out}");
     }
 
     #[test]

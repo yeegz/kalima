@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Gardez le micro ouvert",
       "kinds": {
         "meeting": "Réunion",
         "lecture": "Cours",
         "note": "Note"
       },
       "kindLines": {
-        "meeting": "Qui a dit quoi, décisions et tâches.",
-        "lecture": "Idées clés, termes et points à réviser.",
-        "note": "Vos pensées, mises au propre en points."
+        "meeting": "Les décisions, les tâches et ce qui reste ouvert.",
+        "lecture": "Idées clés, termes et cartes pour réviser.",
+        "note": "Pensez à voix haute. Tout revient en ordre."
       },
       "systemAudio": "Enregistrer aussi le son de l'appel",
-      "button": "Démarrer",
-      "failed": "La session n'a pas démarré"
+      "failed": "La session n'a pas démarré",
+      "go": {
+        "meeting": "Démarrer la réunion",
+        "lecture": "Démarrer le cours",
+        "note": "Démarrer la note"
+      },
+      "starting": "Ouverture du micro",
+      "import": "Utiliser un enregistrement",
+      "importing": "Lecture du fichier",
+      "importFailed": "Cet enregistrement est inutilisable",
+      "voices": "Distinguer les voix",
+      "voicesGet": "Distinguer les voix (téléchargement de {{size}})",
+      "voicesGetting": "Téléchargement du modèle de voix, {{percent}} %",
+      "goFile": "Rédiger les notes",
+      "record": "Enregistrer",
+      "keepSound": "Garder le son"
     },
     "live": {
       "recording": "À l'écoute",
@@ -24,28 +37,37 @@
       "pause": "Pause",
       "resume": "Reprendre",
       "stop": "Arrêter et rédiger les notes",
-      "waiting": "Les mots apparaissent ici pendant qu'on parle, environ toutes les 15 secondes.",
+      "waiting": "Les premiers mots s'affichent au bout de 15 secondes environ.",
       "you": "Vous",
       "others": "Les autres",
-      "open": "Ouvrir"
+      "open": "Texte complet",
+      "notePlaceholder": "Note pour ce moment",
+      "mark": "Marquer ce moment",
+      "markWord": "Marquer",
+      "marked": "Marqué",
+      "failed": "Ça n'a pas marché",
+      "voices": "Recherche de qui a dit quoi",
+      "reading": "Transcription de l'enregistrement"
     },
     "find": {
-      "placeholder": "Cherchez ou interrogez vos sessions",
+      "placeholder": "Rechercher ou demander",
+      "followUp": "Posez une autre question",
       "ask": "Demander",
-      "asking": "Lecture de vos sessions",
-      "noModel": "Configurez un modèle de mise au propre dans Styles pour obtenir des réponses écrites. Voici où cela apparaît :",
+      "asking": "Lecture",
+      "askingLong": "Lecture en cours. Les longues sessions prennent du temps.",
+      "clear": "Effacer",
+      "hide": "Masquer",
+      "show": "Voir la réponse",
+      "noModel": "Ces lignes s'en rapprochent le plus. Choisissez un modèle de mise au propre dans Styles pour obtenir des réponses écrites.",
+      "noAnswer": "Pas de réponse à cette question.",
       "nothing": "Rien dans vos sessions ne correspond.",
+      "nothingHere": "Rien ne correspond ici. Appuyez sur Entrée pour poser la question.",
       "answeredBy": "Réponse de {{name}}",
-      "onDevice": "sur cet ordinateur",
-      "inTitle": "Titre",
-      "inNotes": "Notes",
-      "inTranscript": "Transcription",
-      "results_one": "{{count}} résultat",
-      "results_other": "{{count}} résultats"
+      "answeredHere": "Réponse de {{name}} sur cet ordinateur",
+      "inNotes": "Notes"
     },
     "list": {
-      "emptyTitle": "Aucune session pour l'instant",
-      "emptyLine": "Lancez-en une pour votre prochaine réunion ou classe. Les notes s'écrivent seules à l'arrêt.",
+      "emptyLine": "Vos notes seront ici après la première session.",
       "tasks_one": "{{count}} tâche",
       "tasks_other": "{{count}} tâches",
       "minutes": "{{count}} min",
@@ -53,26 +75,20 @@
       "writing": "Rédaction des notes"
     },
     "view": {
-      "back": "Sessions",
-      "summary": "Résumé",
       "keyPoints": "Points clés",
       "mainIdeas": "Idées principales",
       "actions": "Actions",
       "homework": "À faire",
+      "dates": "Dates",
       "decisions": "Décisions",
       "questions": "Questions ouvertes",
       "review": "À réviser",
       "terms": "Termes",
-      "timeline": "Chronologie",
-      "transcript": "Transcription",
-      "askThis": "Interroger cette session",
-      "askPlaceholder": "Qu'a-t-on décidé pour le lancement ?",
       "notesBy": "Notes de {{name}}",
-      "notesSimple": "Notes simples créées sur cet ordinateur",
-      "copy": "Copier en Markdown",
+      "notesSimple": "Extraites de la transcription. Choisissez un modèle de mise au propre dans Styles pour des notes rédigées.",
+      "copy": "Copier les notes",
       "copied": "Notes et transcription copiées",
       "rewrite": "Réécrire les notes",
-      "rewriting": "Rédaction",
       "delete": "Supprimer",
       "deleteConfirm": "Supprimer cette session ? Ses notes et sa transcription disparaissent définitivement.",
       "deleteYes": "Supprimer la session",
@@ -80,8 +96,75 @@
       "rename": "Renommer",
       "jump": "Aller à {{time}} dans la transcription",
       "noWords": "Rien n'a été entendu dans cette session.",
-      "noNotes": "Pas encore de notes.",
-      "systemAudioWarning": "Seul votre micro a été enregistré."
+      "tabs": {
+        "notes": "Notes",
+        "transcript": "Transcription",
+        "revise": "Réviser"
+      },
+      "timeline": "Chapitres",
+      "askThis": {
+        "meeting": "Cherchez ou interrogez cette réunion",
+        "lecture": "Cherchez ou interrogez ce cours",
+        "note": "Cherchez ou interrogez cette note"
+      },
+      "marks": "Vos notes",
+      "marked": "Marqué par vous",
+      "notesByHere": "Notes de {{name}} sur cet ordinateur",
+      "rewriteFailed": "Les notes n'ont pas été rédigées",
+      "deleteFailed": "La session n'a pas été supprimée",
+      "tickFailed": "La coche n'a pas été enregistrée",
+      "gone": "Cette session a été supprimée.",
+      "ready": "Vos notes sont prêtes",
+      "open": "Ouvrir",
+      "copyFailed": "Les notes n'ont pas été copiées",
+      "renameFailed": "Le nouveau nom n'a pas été enregistré",
+      "deleteSound": "Supprimer le son"
+    },
+    "revise": {
+      "show": "Voir la réponse",
+      "again": "À revoir",
+      "knew": "Je savais",
+      "left_one": "{{count}} restante",
+      "left_other": "{{count}} restantes",
+      "all_one": "Vous le saviez",
+      "all_other": "Vous saviez les {{count}}",
+      "some": "{{knew}} sur {{total}} sues du premier coup",
+      "missed": "Revoir le reste",
+      "restart": "Recommencer",
+      "every": "Toutes les cartes"
+    },
+    "trouble": {
+      "no_model": "Il faut d'abord un modèle vocal à Kalima. Prenez-en un dans Modèles.",
+      "no_microphone": "Kalima ne détecte aucun micro. Vérifiez qu'il est branché et autorisé dans les réglages de confidentialité de votre système.",
+      "no_call_sound": "Seul votre micro est enregistré. Le son de l'appel n'a pas pu être capté.",
+      "busy": "Une autre session est encore en cours.",
+      "empty_file": "Il n'y a rien à entendre dedans.",
+      "bad_file": "Kalima ne peut pas lire ce type de fichier.",
+      "disk": "Une partie de cette session n'a pas pu être enregistrée. Votre disque est peut-être plein.",
+      "part_failed": "Une partie n'a pas été transcrite. Le son est conservé : réécrivez les notes pour réessayer.",
+      "no_notes": "Votre modèle de mise au propre n'a pas répondu. Réécrivez les notes pour réessayer."
+    },
+    "voices": {
+      "title": "Qui a parlé",
+      "unnamed": "Voix {{number}}",
+      "name": "Nommer cette voix"
+    },
+    "manage": {
+      "all": "Tout",
+      "folder": "Déplacer vers un dossier",
+      "noFolder": "Aucun dossier",
+      "newFolder": "Nouveau dossier",
+      "deleteMany": "Supprimer la sélection ? Les notes et transcriptions seront perdues pour de bon.",
+      "look": "Affichage",
+      "cards": "Cartes",
+      "list": "Liste"
+    },
+    "details": {
+      "date": "Date",
+      "length": "Durée",
+      "folder": "Dossier",
+      "language": "Langue",
+      "sound": "Son"
     }
   }
 }

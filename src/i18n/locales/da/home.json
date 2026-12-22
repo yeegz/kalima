@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} t {{m}} min",
       "aria_one": "Denne uge: {{words}} ord på {{time}}. Vis mere.",
       "aria_other": "Denne uge: {{words}} ord på {{time}}. Vis mere.",
-      "talkTime": "på {{time}} tale"
+      "talkTime": "på {{time}} tale",
+      "quiet": "Intet endnu i denne uge",
+      "quietSub": "Din uge vises her",
+      "lastWeekLine": "Sidste uge: {{value}}",
+      "more": "{{n}} flere ord end sidste uge",
+      "more_one": "{{n}} ord mere end sidste uge",
+      "more_other": "{{n}} flere ord end sidste uge",
+      "quieter": "Mere stille end sidste uge"
     },
     "search": "Søg i det, du har sagt",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Filtrer",
       "app": "App",
       "language": "Sprog",
       "any": "Alle",
-      "mixed": "Begge i én"
+      "mixed": "Begge i én",
+      "style": "Stil",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Ryd"
     },
     "transcribeFile": "Transskribér en fil",
     "transcribeFailed": "Kunne ikke åbne den fil.",
@@ -54,8 +65,6 @@
       "copy": "Kopiér",
       "copied": "Kopieret",
       "copyFailed": "Kunne ikke kopiere det.",
-      "pasteAgain": "Indsæt igen",
-      "pasteFailed": "Kunne ikke indsætte det. Brug Kopiér i stedet.",
       "more": "Mere",
       "less": "Mindre",
       "youSaid": "Du sagde",
@@ -64,20 +73,25 @@
       "useMine": "Brug det, jeg sagde",
       "useKalima": "Brug det, Kalima skrev",
       "fixWord": "Ret et ord",
+      "keep": "Behold",
+      "kept": "Beholdt",
+      "keepFailed": "Det kunne ikke ændres.",
       "processing": "Behandlingstid",
       "style": "Stil",
       "justMyWords": "Bare mine ord",
       "heardBy": "Hørt af {{model}}",
       "heardAndTidied": "Hørt af {{model}} · pudset af {{tidier}}",
-      "leftMac": "Hvad der forlod din Mac:",
-      "leftNothingTidied": "Intet. Både tale og efterbehandling kørte på denne Mac.",
-      "leftNothing": "Intet. Talegenkendelse kørte på denne Mac.",
+      "leftMac": "Hvad der forlod din computer:",
+      "leftNothingTidied": "Intet. Både tale og efterbehandling kørte på denne computer.",
+      "leftNothing": "Intet. Talegenkendelse kørte på denne computer.",
       "leftCloud": "Teksten (ikke lyden) blev sendt til {{provider}} til efterbehandling.",
       "delete": "Slet",
       "deleteFailed": "Kunne ikke slette den.",
       "unknownApp": "En app",
       "notWritten": "Ikke skrevet endnu · optagelse på {{length}} gemt",
       "notWrittenNoLength": "Ikke skrevet endnu · optagelse gemt",
+      "noSpeech": "Ingen tale i denne optagelse",
+      "noSpeechReason": "Kalima fandt ingen ord at skrive. En anden model kan måske høre nogle.",
       "failReason": "{{model}} stoppede, før den var færdig. Din optagelse er gemt.",
       "failReasonNoModel": "Modellen stoppede, før den var færdig. Din optagelse er gemt.",
       "fileNotWritten": "Ikke skrevet endnu. Filens lyd er gemt.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Forbedret",
       "aiEnhancedBy": "Forbedret af {{provider}}",
       "aiOriginalKept": "Original beholdt",
-      "aiOriginalUsed": "Original brugt"
+      "aiOriginalUsed": "Original brugt",
+      "tidiedAs": "Ryddet op: {{style}}"
     },
     "first": {
       "title": "Sig dine første ord",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Tæl ord til Hjem",
-      "countWordsDetail": "Kun totaler, gemt på denne Mac.",
       "deleteName": "Slet alt",
       "deleteDetail": "Historik, optagelser og ordoptællinger.",
       "deleteLink": "Slet al historik",
@@ -133,12 +147,37 @@
     "retry": "Prøv igen",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Lær en rettelse",
       "heard": "Kalima hørte",
       "written": "Skriv det som",
       "save": "Føj til Ordbog",
       "saved": "Rettelse føjet til Ordbog",
+      "known": "Det er allerede i Ordbog.",
       "failed": "Kunne ikke føje den rettelse til Ordbog."
+    },
+    "latest": "Seneste diktat",
+    "attention": "{{n}} diktater er ikke skrevet endnu",
+    "attention_one": "{{n}} diktat er ikke skrevet endnu",
+    "attention_other": "{{n}} diktater er ikke skrevet endnu",
+    "dayTotal": "{{n}} ord",
+    "dayTotal_one": "{{n}} ord",
+    "dayTotal_other": "{{n}} ord",
+    "select": {
+      "start": "Vælg",
+      "done": "Færdig",
+      "count": "{{n}} valgt",
+      "count_one": "{{n}} valgt",
+      "count_other": "{{n}} valgt",
+      "hint": "Vælg nogle diktater",
+      "copy": "Kopiér alle",
+      "confirm": "Vil du slette {{n}} diktater og deres optagelser?",
+      "confirm_one": "Vil du slette {{n}} diktat og dets optagelse?",
+      "confirm_other": "Vil du slette {{n}} diktater og deres optagelser?"
+    },
+    "strip": {
+      "mic": "Kalima kan ikke høre dig.",
+      "micAction": "Tillad mikrofonen",
+      "access": "Kalima kan ikke indsætte i dine apps.",
+      "accessAction": "Tillad Hjælpemidler"
     }
   }
 }

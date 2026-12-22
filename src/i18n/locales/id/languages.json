@@ -18,15 +18,11 @@
       "more_one": "{{count}} lagi",
       "more_other": "{{count}} lagi"
     },
-    "learn": {
-      "title": "Belajar dari perbaikan saya",
-      "detail": "Kata yang Anda perbaiki masuk ke Kamus dan didengar dengan benar lain kali."
-    },
     "detection": {
       "title": "Deteksi bahasa",
       "automatic": "Otomatis",
       "manual": "Manual",
-      "automaticDetail": "Deteksi satu bahasa per rekaman dan gunakan model yang ditetapkan.",
+      "automaticDetail": "Mengenali bahasa mana yang sedang Anda pakai, meski Anda berganti di tengah jalan.",
       "manualDetail": "Pilih bahasa sebelum merekam.",
       "detectorTitle": "Pendeteksi bahasa",
       "detectorDetail": "Unduh untuk memilih model bagi bahasa yang Anda ucapkan."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · perlu diunduh",
       "downloading": "{{model}} · mengunduh {{pct}}%",
       "paused": "{{model}} · dijeda {{pct}}%",
-      "omnilingual": "Omnilingual · belum dinilai di Mac",
+      "omnilingual": "Omnilingual · belum dinilai",
       "noModel": "Belum ada model",
       "closest": "Belum ada model · terdekat: {{name}}"
     },

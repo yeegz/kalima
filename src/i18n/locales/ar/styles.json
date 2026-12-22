@@ -6,7 +6,7 @@
       "work": "العمل",
       "email": "البريد",
       "ai": "الذكاء والبرمجة",
-      "other": "كل شيء آخر"
+      "other": "أخرى"
     },
     "names": {
       "personal_formal": "رسمي",
@@ -26,27 +26,28 @@
       "other_just_my_words": "كلماتي فقط"
     },
     "samples": {
-      "personal_formal": "Hey, are you free for lunch tomorrow? Let's do 12 if that works for you.",
-      "personal_casual": "Hey are you free for lunch tomorrow? Let's do 12 if that works for you",
-      "personal_very_casual": "hey are you free for lunch tomorrow? let's do 12 if that works for you",
-      "work_formal": "Hi team, the build is ready for review. Could you take a look before 3?",
-      "work_casual": "Hey team, build is ready for review. Can you look before 3?",
-      "work_just_my_words": "hey team the build is ready for review can you look before 3",
-      "email_formal": "Hi Sara,\n\nI looked at the draft. Could we move the launch to Thursday?\n\nThanks,\nYousof",
-      "email_friendly": "Hi Sara!\n\nLooked at the draft. Can we move the launch to Thursday?\n\nYousof",
-      "email_short": "Sara, can we move the launch to Thursday? Y",
-      "ai_prompt": "Find out why the login test fails in `auth.ts` and fix it.\n- I suspect the token expires too early",
-      "ai_clean": "Can you check why the login test fails in `auth.ts`? I think the token expires too early.",
-      "ai_just_my_words": "um can you check why the login test fails in auth dot ts I think the token expires too early",
-      "other_clean": "For tomorrow: call the bank, book the flight to Cairo, renew the domain.",
-      "other_list": "For tomorrow:\n- Call the bank\n- Book the flight to Cairo\n- Renew the domain",
-      "other_just_my_words": "for tomorrow call the bank book the flight to cairo renew the domain"
+      "personal_formal": "مرحبًا، هل أنت متفرغ للغداء غدًا؟ لنلتقِ الساعة 12 إن كان ذلك يناسبك.",
+      "personal_casual": "مرحبًا هل أنت متفرغ للغداء غدًا؟ لنلتقِ الساعة 12 إن كان ذلك يناسبك",
+      "personal_very_casual": "مرحبًا متفرغ للغداء غدًا؟ لنلتقِ 12 إن كان يناسبك",
+      "work_formal": "مرحبًا يا فريق، النسخة الجديدة جاهزة للمراجعة. هل يمكنكم إلقاء نظرة عليها قبل الساعة 3؟",
+      "work_casual": "مرحبًا يا فريق، النسخة الجديدة جاهزة للمراجعة. هل يمكنكم إلقاء نظرة قبل 3؟",
+      "work_just_my_words": "مرحبًا يا فريق، طيب، النسخة الجديدة جاهزة للمراجعة. هل يمكنكم يعني إلقاء نظرة قبل الساعة 3؟",
+      "email_formal": "مرحبًا سارة،\n\nاطلعت على المسودة. هل يمكننا نقل موعد الإطلاق إلى الخميس؟\n\nشكرًا،\nنور",
+      "email_friendly": "مرحبًا سارة،\n\nاطلعت على المسودة وكنت أفكر، هل يمكننا نقل الإطلاق إلى الخميس؟\n\nشكرًا،\nنور",
+      "email_short": "سارة، اطلعت على المسودة. هل يمكننا نقل الإطلاق إلى الخميس؟",
+      "ai_prompt": "هل يمكنك معرفة سبب فشل اختبار تسجيل الدخول في `auth.ts`؟ أظن أن رمز الوصول تنتهي صلاحيته مبكرًا جدًا.",
+      "ai_clean": "هل يمكنك معرفة سبب فشل اختبار تسجيل الدخول في `auth.ts`؟ أظن أن رمز الوصول تنتهي صلاحيته مبكرًا جدًا.",
+      "ai_just_my_words": "هل يمكنك معرفة سبب فشل اختبار تسجيل الدخول في auth نقطة ts؟ أظن أن رمز الوصول تنتهي صلاحيته مبكرًا جدًا.",
+      "other_clean": "مهام الغد: الاتصال بالبنك، حجز الرحلة إلى القاهرة، تجديد نطاق الموقع.",
+      "other_list": "مهام الغد:\n- الاتصال بالبنك\n- حجز الرحلة إلى القاهرة\n- تجديد نطاق الموقع",
+      "other_just_my_words": "طيب، مهام الغد: الاتصال بالبنك، حجز الرحلة إلى القاهرة، وآه صحيح، تجديد نطاق الموقع."
     },
-    "perApp": "لكل تطبيق",
+    "perApp": "تطبيقات لها أسلوبها الخاص",
     "addApp": "أضف تطبيقاً",
-    "noApps": "لا تطبيقات بعد",
+    "noApps": "خصّص أسلوبًا لأي تطبيق هنا. الأسلوب الذي تختاره من الشريط يسري على إملاء واحد؛ اختره مرتين في التطبيق نفسه فيبقى.",
     "chooseApp": "اختر تطبيقاً…",
     "removeApp": "أزِل",
+    "otherSites": "مواقع أخرى",
     "engine": "من يرتّب النص",
     "engines": {
       "apple": {
@@ -66,7 +67,9 @@
     "provider": "المزوّد",
     "apiKey": "مفتاحك",
     "model": "النموذج",
-    "cloudNote": "يُرسل نصك (وليس الصوت أبداً) إلى هذا المزوّد. يظهر ذلك عند كل عنصر في الرئيسية.",
+    "cloudNote": "يُرسل نصك (وليس الصوت أبداً) إلى هذا المزوّد، مع ما يصل إلى 60 كلمة من القاموس. يظهر ذلك عند كل عنصر في الرئيسية.",
+    "addKey": "أضف مفتاحك",
+    "badKey": "لم يُقبل المفتاح",
     "localApp": "التطبيق",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "افتح {{app}} ثم حاول مجدداً.",
     "retry": "حاول مجدداً",
     "noModels": "لا نماذج",
-    "pickModel": "اختر نموذجاً"
+    "pickModel": "اختر نموذجاً",
+    "said": "ما قلته",
+    "writes": "ما يكتبه Kalima",
+    "speech": {
+      "personal": "امم مرحبًا هل أنت متفرغ للغداء غدًا لنلتقِ الساعة 11 لا لحظة 12 إن كان ذلك يناسبك",
+      "work": "امم مرحبًا يا فريق طيب النسخة الجديدة جاهزة للمراجعة هل يمكنكم يعني إلقاء نظرة قبل الساعة 3",
+      "email": "مرحبًا سارة امم طيب اطلعت على المسودة وكنت أفكر هل يمكننا نقل الإطلاق إلى الثلاثاء لا عفوًا الخميس شكرًا",
+      "ai": "امم هل يمكنك معرفة سبب فشل اختبار تسجيل الدخول في auth نقطة ts أظن أن رمز الوصول تنتهي صلاحيته مبكرًا جدًا",
+      "other": "طيب مهام الغد امم الاتصال بالبنك حجز الرحلة إلى القاهرة وآه صحيح تجديد نطاق الموقع"
+    },
+    "tone": "نبرة الكتابة",
+    "usedIn": "يُستخدم في {{apps}}",
+    "off": "الترتيب متوقف، لذا يكتب Kalima كلماتك كما قلتها."
   }
 }

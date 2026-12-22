@@ -12,6 +12,7 @@ import { notify } from "@/stores/noticeStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { BoardSwitch } from "../styles/controls";
 import { Select } from "../settings/rows";
+import { DeleteConfirm } from "./DeleteConfirm";
 import "../settings/settings.css";
 
 const KINDS: PersonalKind[] = [
@@ -97,6 +98,26 @@ export const MePanel: React.FC<{
   const allOn = settings?.personal_info_enabled ?? true;
   const [editing, setEditing] = useState<Editing | null>(null);
   const [defaults, setDefaults] = useState<Record<string, string[]>>({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    },
+    [],
+  );
+
+  const copyValue = async (key: string, value: string) => {
+    const ok = await navigator.clipboard.writeText(value).then(
+      () => true,
+      () => false,
+    );
+    if (!ok) return;
+    setCopiedId(key);
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopiedId(null), 1500);
+  };
 
   // The page's "Add detail" button: only presses after this panel opened.
   const seenAdding = useRef(adding);
@@ -180,6 +201,13 @@ export const MePanel: React.FC<{
   };
 
   const showTable = items.length > 0 || editing !== null;
+  const remainingStarters = useMemo(() => {
+    const labels = new Set(items.map((i) => i.label.trim().toLowerCase()));
+    return STARTERS.filter((s) => {
+      const label = t(`dictionary.me.starters.${s.key}`).trim().toLowerCase();
+      return !labels.has(label) && !labels.has(s.key);
+    });
+  }, [items, t]);
 
   return (
     <>
@@ -263,6 +291,19 @@ export const MePanel: React.FC<{
                   <button
                     type="button"
                     className="iconbtn"
+                    title={t("common.copy")}
+                    aria-label={`${t("common.copy")}: ${item.label}`}
+                    onClick={() => copyValue(item.id || String(i), item.value)}
+                  >
+                    <ActionGlyph
+                      name={
+                        copiedId === (item.id || String(i)) ? "check" : "copy"
+                      }
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    className="iconbtn"
                     title={t("dictionary.edit")}
                     aria-label={`${t("dictionary.edit")}: ${item.label}`}
                     onClick={() => setEditing({ index: i, item })}
@@ -302,6 +343,27 @@ export const MePanel: React.FC<{
         </div>
       )}
 
+      {showTable && !editing && remainingStarters.length > 0 && (
+        <div className="k-me-starters k-me-more">
+          {remainingStarters.map((s) => (
+            <button
+              key={s.key}
+              type="button"
+              className="btn secondary sm"
+              onClick={() =>
+                setEditing({
+                  index: "new",
+                  item: blank(s.kind, t(`dictionary.me.starters.${s.key}`)),
+                })
+              }
+            >
+              <ActionGlyph name="plus" />
+              {t(`dictionary.me.starters.${s.key}`)}
+            </button>
+          ))}
+        </div>
+      )}
+
       <p className="k-me-note">{t("dictionary.me.privacy")}</p>
     </>
   );
@@ -319,6 +381,7 @@ const MeEditor: React.FC<{
   const { t } = useTranslation();
   const labelRef = useRef<HTMLInputElement>(null);
   const valueRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const [confirming, setConfirming] = useState(false);
   const [cues, setCues] = useState(edit.item.cues.join(", "));
   // A new item takes the kind its value looks like, until one is picked.
   const [kindPicked, setKindPicked] = useState(edit.index !== "new");
@@ -433,8 +496,12 @@ const MeEditor: React.FC<{
           <span>{t("dictionary.me.contextLabel")}</span>
         </label>
         <span className="k-dict-editacts">
-          {onDelete && (
-            <button type="button" className="act danger" onClick={onDelete}>
+          {onDelete && !confirming && (
+            <button
+              type="button"
+              className="act danger"
+              onClick={() => setConfirming(true)}
+            >
               <ActionGlyph name="trash" />
               {t("dictionary.delete")}
             </button>
@@ -453,6 +520,13 @@ const MeEditor: React.FC<{
           </button>
         </span>
       </div>
+      {onDelete && confirming && (
+        <DeleteConfirm
+          question={t("dictionary.me.deleteDetail")}
+          onDelete={onDelete}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </div>
   );
 };

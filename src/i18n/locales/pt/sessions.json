@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Deixe o microfone aberto",
       "kinds": {
         "meeting": "Reunião",
         "lecture": "Aula",
         "note": "Nota"
       },
       "kindLines": {
-        "meeting": "Quem disse o quê, decisões e tarefas.",
-        "lecture": "Ideias principais, termos e o que revisar.",
-        "note": "Seus pensamentos, arrumados em pontos."
+        "meeting": "Decisões, tarefas e o que ficou em aberto.",
+        "lecture": "Ideias principais, termos e cartões para revisar.",
+        "note": "Pense em voz alta. Tudo volta em ordem."
       },
       "systemAudio": "Gravar também o som da chamada",
-      "button": "Iniciar",
-      "failed": "A sessão não começou"
+      "failed": "A sessão não começou",
+      "go": {
+        "meeting": "Iniciar reunião",
+        "lecture": "Iniciar aula",
+        "note": "Iniciar nota"
+      },
+      "starting": "Abrindo o microfone",
+      "import": "Usar uma gravação",
+      "importing": "Lendo o arquivo",
+      "importFailed": "Não dá para usar essa gravação",
+      "voices": "Distinguir as vozes",
+      "voicesGet": "Distinguir as vozes (download de {{size}})",
+      "voicesGetting": "Baixando o modelo de vozes, {{percent}}%",
+      "goFile": "Escrever as notas",
+      "record": "Gravar",
+      "keepSound": "Manter o som"
     },
     "live": {
       "recording": "Ouvindo",
@@ -24,28 +37,37 @@
       "pause": "Pausar",
       "resume": "Retomar",
       "stop": "Parar e escrever notas",
-      "waiting": "As palavras aparecem aqui enquanto falam, a cada 15 segundos mais ou menos.",
+      "waiting": "As primeiras palavras aparecem em uns 15 segundos.",
       "you": "Você",
       "others": "Outros",
-      "open": "Abrir"
+      "open": "Texto completo",
+      "notePlaceholder": "Nota para este momento",
+      "mark": "Marcar este momento",
+      "markWord": "Marcar",
+      "marked": "Marcado",
+      "failed": "Não funcionou",
+      "voices": "Descobrindo quem disse o quê",
+      "reading": "Transcrevendo a gravação"
     },
     "find": {
-      "placeholder": "Pesquise ou pergunte sobre suas sessões",
+      "placeholder": "Pesquise ou pergunte",
+      "followUp": "Pergunte outra coisa",
       "ask": "Perguntar",
-      "asking": "Lendo suas sessões",
-      "noModel": "Configure um modelo de arrumação em Estilos para receber respostas escritas. Veja onde aparece:",
+      "asking": "Lendo",
+      "askingLong": "Ainda lendo. Sessões longas demoram um pouco.",
+      "clear": "Limpar",
+      "hide": "Ocultar",
+      "show": "Mostrar resposta",
+      "noModel": "Estas linhas são as mais próximas. Escolha um modelo de arrumação em Estilos para receber respostas escritas.",
+      "noAnswer": "Não houve resposta para isso.",
       "nothing": "Nada nas suas sessões corresponde.",
+      "nothingHere": "Nada aqui corresponde. Pressione Enter para perguntar.",
       "answeredBy": "Respondido por {{name}}",
-      "onDevice": "neste computador",
-      "inTitle": "Título",
-      "inNotes": "Notas",
-      "inTranscript": "Transcrição",
-      "results_one": "{{count}} resultado",
-      "results_other": "{{count}} resultados"
+      "answeredHere": "Respondido por {{name}} neste computador",
+      "inNotes": "Notas"
     },
     "list": {
-      "emptyTitle": "Nenhuma sessão ainda",
-      "emptyLine": "Comece uma para sua próxima reunião ou aula. As notas se escrevem sozinhas ao parar.",
+      "emptyLine": "Suas notas ficam aqui depois da primeira sessão.",
       "tasks_one": "{{count}} tarefa",
       "tasks_other": "{{count}} tarefas",
       "minutes": "{{count}} min",
@@ -53,26 +75,20 @@
       "writing": "Escrevendo notas"
     },
     "view": {
-      "back": "Sessões",
-      "summary": "Resumo",
       "keyPoints": "Pontos principais",
       "mainIdeas": "Ideias principais",
       "actions": "Ações",
       "homework": "A fazer",
+      "dates": "Datas",
       "decisions": "Decisões",
       "questions": "Perguntas em aberto",
       "review": "Para revisar",
       "terms": "Termos",
-      "timeline": "Linha do tempo",
-      "transcript": "Transcrição",
-      "askThis": "Pergunte sobre esta sessão",
-      "askPlaceholder": "O que foi decidido sobre o lançamento?",
       "notesBy": "Notas de {{name}}",
-      "notesSimple": "Notas simples feitas neste computador",
-      "copy": "Copiar como Markdown",
+      "notesSimple": "Tiradas da transcrição. Escolha um modelo de arrumação em Estilos para ter notas escritas.",
+      "copy": "Copiar notas",
       "copied": "Notas e transcrição copiadas",
       "rewrite": "Escrever as notas de novo",
-      "rewriting": "Escrevendo",
       "delete": "Excluir",
       "deleteConfirm": "Excluir esta sessão? As notas e a transcrição somem para sempre.",
       "deleteYes": "Excluir sessão",
@@ -80,8 +96,75 @@
       "rename": "Renomear",
       "jump": "Ir para {{time}} na transcrição",
       "noWords": "Nada foi ouvido nesta sessão.",
-      "noNotes": "Ainda sem notas.",
-      "systemAudioWarning": "Só o seu microfone foi gravado."
+      "tabs": {
+        "notes": "Notas",
+        "transcript": "Transcrição",
+        "revise": "Revisar"
+      },
+      "timeline": "Capítulos",
+      "askThis": {
+        "meeting": "Pesquise ou pergunte sobre esta reunião",
+        "lecture": "Pesquise ou pergunte sobre esta aula",
+        "note": "Pesquise ou pergunte sobre esta nota"
+      },
+      "marks": "Suas notas",
+      "marked": "Marcado por você",
+      "notesByHere": "Notas de {{name}} neste computador",
+      "rewriteFailed": "As notas não foram escritas",
+      "deleteFailed": "A sessão não foi excluída",
+      "tickFailed": "A marcação não foi salva",
+      "gone": "Esta sessão foi excluída.",
+      "ready": "Suas notas estão prontas",
+      "open": "Abrir",
+      "copyFailed": "As notas não foram copiadas",
+      "renameFailed": "O novo nome não foi salvo",
+      "deleteSound": "Apagar o som"
+    },
+    "revise": {
+      "show": "Mostrar resposta",
+      "again": "De novo",
+      "knew": "Eu sabia",
+      "left_one": "Falta {{count}}",
+      "left_other": "Faltam {{count}}",
+      "all_one": "Você sabia",
+      "all_other": "Você sabia todos os {{count}}",
+      "some": "Você sabia {{knew}} de {{total}} de primeira",
+      "missed": "Rever o resto",
+      "restart": "Começar de novo",
+      "every": "Todos os cartões"
+    },
+    "trouble": {
+      "no_model": "O Kalima precisa primeiro de um modelo de voz. Baixe um em Modelos.",
+      "no_microphone": "O Kalima não ouve nenhum microfone. Veja se ele está conectado e permitido nos ajustes de privacidade do sistema.",
+      "no_call_sound": "Só o seu microfone está sendo gravado. Não foi possível acessar o som da chamada.",
+      "busy": "Outra sessão ainda está em andamento.",
+      "empty_file": "Não há nada para ouvir nela.",
+      "bad_file": "O Kalima não consegue ler esse tipo de arquivo.",
+      "disk": "Parte desta sessão não pôde ser salva. Seu disco pode estar cheio.",
+      "part_failed": "Uma parte não foi transcrita. O som foi mantido: escreva as notas de novo para tentar outra vez.",
+      "no_notes": "Seu modelo de arrumação não respondeu. Escreva as notas de novo para tentar outra vez."
+    },
+    "voices": {
+      "title": "Quem falou",
+      "unnamed": "Voz {{number}}",
+      "name": "Dar nome a esta voz"
+    },
+    "manage": {
+      "all": "Tudo",
+      "folder": "Mover para pasta",
+      "noFolder": "Sem pasta",
+      "newFolder": "Nova pasta",
+      "deleteMany": "Apagar a seleção? As notas e transcrições somem para sempre.",
+      "look": "Exibição",
+      "cards": "Cartões",
+      "list": "Lista"
+    },
+    "details": {
+      "date": "Data",
+      "length": "Duração",
+      "folder": "Pasta",
+      "language": "Idioma",
+      "sound": "Som"
     }
   }
 }

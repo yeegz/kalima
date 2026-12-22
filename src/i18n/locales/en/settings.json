@@ -3,6 +3,7 @@
     "cancel": "Cancel",
     "change": "Change",
     "addShortcut": "Add shortcut",
+    "removeShortcut": "Remove",
     "pressKeys": "Press the new keys",
     "noResults": "Nothing matches. Try fewer words.",
     "open": "Open",
@@ -35,7 +36,8 @@
         "detail": "Cycle through your dictation languages."
       },
       "tr": {
-        "name": "Translate to English"
+        "name": "Translate to English",
+        "needsModel": "Needs a model that can translate. Choose one in Models."
       },
       "esc": {
         "name": "Cancel",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Show the bar",
-        "detail": "The small pill that listens."
+        "detail": "The small bar that listens."
       },
       "pos": {
         "name": "Where it sits"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Show the app and style",
-        "detail": "Two small chips beside the bar."
+        "detail": "Above the bar while you talk."
       },
       "handle": {
         "name": "Keep the bar on screen",
-        "detail": "Off: it hides 2 seconds after you finish talking."
+        "detail": "Off: it goes as soon as your words are in."
       },
       "sounds": {
         "name": "Start and stop sounds",
@@ -122,7 +124,7 @@
         "detail": "If you switch apps while Kalima works, the text still goes to the first one."
       },
       "leaves": {
-        "name": "What leaves this Mac",
+        "name": "What leaves this computer",
         "detail": "Speech and tidy-up both run here. This changes only if you pick a cloud provider in Styles."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Count words for Home",
-        "detail": "Only totals, kept on this Mac."
+        "detail": "Only totals, kept on this computer."
       },
       "deleteAll": {
         "name": "Delete everything",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Free model memory",
-        "detail": "Your Mac gets memory back; the next dictation takes a second longer."
+        "detail": "Your computer gets memory back; the next dictation takes a second longer."
       },
       "data": {
         "name": "Data folder"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Help",
-        "detail": "Opens a form with your macOS and Kalima versions filled in."
+        "detail": "Opens a form with your system and Kalima versions filled in."
       },
       "siteIcons": {
         "name": "Website icons",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Voice edit selection",
         "detail": "Select text in any app, press this shortcut, and speak how to change it."
+      },
+      "record": {
+        "name": "Start or stop a recording",
+        "detail": "A meeting, lecture or note, whichever you last made."
       }
     },
     "mic": {
-      "system": "Same as the Mac"
+      "system": "Same as the system",
+      "sameAsAbove": "Same as above"
     },
     "bar": {
       "bottom": "Bottom",
@@ -236,7 +243,7 @@
       "click": "Click",
       "pop": "Pop",
       "custom": "Your own",
-      "sameAsMac": "Same as the Mac"
+      "sameAsMac": "Same as the system"
     },
     "paste": {
       "paste": "Paste",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Nothing",
       "textTo": "Text to {{provider}}",
+      "sendsAll": "It gets the words you dictate, text you edit by voice and session transcripts. Audio stays here.",
+      "sendsAsked": "It gets only text you edit by voice, session transcripts and dictations you pick a style for. Audio stays here.",
       "last_one": "Last {{formatted}}",
       "last_other": "Last {{formatted}}",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "Check now",
       "available": "Kalima {{version}} is ready to install.",
+      "install": "Install update",
+      "lastChecked": "Last checked {{when}}",
+      "notChecked": "Not checked yet",
       "checkFailed": "Couldn't check for updates. Try again later.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Hem",
-      "sessions": "Sessioner",
+      "meetings": "Möten",
+      "lectures": "Föreläsningar",
+      "notes": "Röstanteckningar",
       "styles": "Stilar",
       "dictionary": "Ordlista",
       "models": "Modeller"
@@ -30,10 +32,14 @@
       "downloading": "Hämtar · {{pct}} %",
       "paused": "Pausad · {{pct}} %",
       "more": " · +{{count}}",
-      "done": "På din Mac",
-      "doneAria": "{{name}} finns på din Mac",
+      "done": "På din dator",
+      "doneAria": "{{name}} finns på din dator",
       "pause": "Pausa {{name}}",
       "resume": "Återuppta {{name}}"
+    },
+    "sections": {
+      "recordings": "Inspelningar",
+      "customize": "Anpassa"
     }
   }
 }

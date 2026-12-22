@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "หน้าแรก",
-      "sessions": "เซสชัน",
+      "meetings": "การประชุม",
+      "lectures": "การบรรยาย",
+      "notes": "บันทึกเสียง",
       "styles": "รูปแบบ",
       "dictionary": "พจนานุกรม",
       "models": "โมเดล"
@@ -30,10 +32,14 @@
       "downloading": "กำลังดาวน์โหลด · {{pct}}%",
       "paused": "หยุดชั่วคราว · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "อยู่ใน Mac ของคุณ",
-      "doneAria": "{{name}} อยู่ใน Mac ของคุณ",
+      "done": "อยู่ใน คอมพิวเตอร์ของคุณ",
+      "doneAria": "{{name}} อยู่ใน คอมพิวเตอร์ของคุณ",
       "pause": "หยุด {{name}} ชั่วคราว",
       "resume": "ดำเนินการ {{name}} ต่อ"
+    },
+    "sections": {
+      "recordings": "การบันทึก",
+      "customize": "ปรับแต่ง"
     }
   }
 }

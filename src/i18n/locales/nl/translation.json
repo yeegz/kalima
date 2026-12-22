@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Sneltoetsen geblokkeerd door Secure Input",
     "language": "Taal",
     "autoLanguage": "Automatisch",
-    "otherLanguages": "Andere talen"
+    "otherLanguages": "Andere talen",
+    "recordSession": "Opnemen",
+    "meeting": "Vergadering",
+    "lecture": "College",
+    "voiceNote": "Notitie",
+    "stopSession": "Stop en schrijf notities"
   },
   "sidebar": {
     "general": "Algemeen",
@@ -270,6 +275,8 @@
       "yesDetail": "Leestekens erin, stopwoorden eruit, geschreven voor de app waarin je zit",
       "no": "Alleen mijn woorden",
       "noDetail": "Precies zoals je ze zegt",
+      "needsApple": "Hiervoor is Apple Intelligence nodig, en dat is niet beschikbaar op deze Mac. Je kunt later bij Stijlen een andere dienst kiezen.",
+      "needsService": "Hiervoor is een schrijfdienst nodig. Je kunt er later een kiezen bij Stijlen.",
       "apple": "Apple Intelligence doet het, hier op je Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Kalima gaan gebruiken",
       "keepBar": "Balk op het scherm houden",
       "keepBarOn": "De balk blijft als een klein lijntje waarop je kunt klikken.",
-      "keepBarOff": "Uit: verdwijnt 2 s nadat je hebt gepraat."
+      "keepBarOff": "Uit: hij verdwijnt zodra je tekst er staat."
     },
     "sheets": {
       "done": "Klaar",
@@ -870,7 +877,7 @@
       "showMore": "Meer tonen",
       "showLess": "Minder tonen",
       "dropTitle": "Loslaten om te transcriberen",
-      "dropDescription": "Het verschijnt in de geschiedenis."
+      "dropDescription": "Het verschijnt op Start."
     },
     "debug": {
       "title": "Probleemoplossing",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima kon niet plakken in de actieve app. De tekst staat op het klembord, klaar om te plakken.",
     "pasteBlockedElevatedTitle": "Kan niet plakken in beheerder-apps. Het is gekopieerd.",
     "pasteBlockedElevated": "De actieve app draait als beheerder, dus Kalima kan er niet in plakken. De tekst staat op het klembord, klaar om te plakken.",
-    "postProcessFailedTitle": "Geplakt zonder naverwerking",
-    "postProcessFailed": "De naverwerking is niet voltooid, dus de transcriptie is ongewijzigd geplakt.",
-    "filePostProcessFailedTitle": "Getranscribeerd zonder naverwerking",
-    "filePostProcessFailed": "De naverwerking is niet voltooid, dus de transcriptie is ongewijzigd opgeslagen.",
+    "postProcessFailedTitle": "Geplakt zonder opschonen",
+    "postProcessFailed": "Het opschonen is niet voltooid, dus je woorden zijn geplakt zoals je ze zei.",
+    "filePostProcessFailedTitle": "Getranscribeerd zonder opschonen",
+    "filePostProcessFailed": "Het opschonen is niet voltooid, dus de transcriptie is ongewijzigd opgeslagen.",
+    "lastCopiedTitle": "Gekopieerd. Plak het waar je wilt.",
+    "oneLanguageTitle": "Voeg een taal toe om te wisselen.",
+    "nothingSelectedTitle": "Selecteer eerst tekst",
+    "editFailedTitle": "Bewerken is niet gelukt. Je tekst is ongewijzigd.",
     "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
     "transcriptionFailedTitle": "Transcriptie mislukt",
     "settingNotSaved": "Deze instelling kon niet worden gewijzigd",

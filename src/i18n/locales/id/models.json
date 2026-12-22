@@ -16,7 +16,7 @@
     "gradeNote": "Sangat baik: kurang dari 5 kata salah dari 100. Baik sekali: di bawah 10. Baik: di bawah 20. Cukup: di bawah 30. Kurang: 30 atau lebih. Dinilai menggunakan rekaman uji FLEURS dari Google.",
     "state": {
       "inUse": "Digunakan",
-      "onMac": "Di Mac ini",
+      "onMac": "Di komputer ini",
       "paused": "Dijeda · {{pct}}%",
       "downloading": "Mengunduh {{pct}}%",
       "needsDownload": "Perlu diunduh · {{size}}"
@@ -56,7 +56,12 @@
       "download": "Unduh · {{size}}",
       "useAll": "Gunakan untuk semua bahasa saya",
       "remove": "Hapus",
-      "removeAsk": "Hapus {{name}} dari Mac ini? Ini membebaskan {{size}}. Anda dapat mengunduhnya lagi nanti.",
+      "removeAsk": "Hapus {{name}} dari komputer ini? Ini membebaskan {{size}}.",
+      "removeOnly": "Ini satu-satunya model Anda, jadi Anda tidak bisa mendikte sampai mengunduh yang lain.",
+      "removeMoved": "Dipakai untuk {{languages}}; model Anda yang lain akan menggantikannya.",
+      "removeLost": "Dipakai untuk {{languages}}; tidak ada model Anda yang lain yang bisa menggantikannya.",
+      "removeAgain": "Anda dapat mengunduhnya lagi nanti.",
+      "removeCustom": "Ini file Anda sendiri, jadi Kalima tidak bisa mengunduhnya lagi.",
       "removeConfirm": "Hapus",
       "cancel": "Batal",
       "yourLanguages": "Bahasa Anda",
@@ -74,17 +79,18 @@
       "settings": "Pengaturan bahasa"
     },
     "facts": {
-      "onMac": "Di Mac ini",
+      "onMac": "Di komputer ini",
       "speed": "Kecepatan",
-      "notMeasured": "Belum diukur di Mac ini",
+      "notMeasured": "Belum diukur di komputer ini",
       "speedLine": "{{s}} dtk untuk 10 dtk ucapan",
-      "measured": "Diukur di MacBook Pro (M1 Pro) ini, median dari 5 kali uji",
+      "measured": "Di MacBook Pro dengan M1 Pro",
       "size": "Unduhan",
       "languages": "Bahasa",
       "languageCount_one": "{{count}} bahasa",
       "languageCount_other": "{{count}} bahasa",
       "licence": "Lisensi",
-      "ownLicence": "Lisensi sendiri"
+      "ownLicence": "Lisensi sendiri",
+      "about": "Tentang model ini"
     },
     "errors": {
       "assignFailed": "Tidak dapat mengganti model",
@@ -101,14 +107,15 @@
       "ready_one": "{{languages}} siap",
       "ready_other": "{{languages}} siap",
       "readySub": "Mendikte dengan {{model}}",
-      "onMac": "{{model}} ada di Mac Anda",
+      "onMac": "{{model}} ada di komputer Anda",
+      "skipped": "{{model}} tidak mengenal {{languages}}, jadi tidak ada yang berubah di sana.",
       "pickIt": "Pilih di Model untuk menggunakannya",
       "download": "Unduh"
     },
     "best": {
       "cohere-transcribe-arabic-07-2026": "Inggris dan Arab, bahkan dalam satu kalimat",
       "Qwen3-ASR-1_7B": "Bahasa Inggris paling akurat, dan 30 bahasa",
-      "Qwen3-ASR-0_6B": "Mandarin dan Kanton di Mac kecil",
+      "Qwen3-ASR-0_6B": "Mandarin dan Kanton di komputer kecil",
       "parakeet-unified-en-0_6b": "Khusus Inggris, sangat cepat, kata muncul saat Anda bicara",
       "parakeet-ultra": "Bahasa Eropa, cepat",
       "whisper-large-v3": "100 bahasa, saat tidak ada model lain yang mencakup bahasa Anda",

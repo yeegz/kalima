@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Giữ {{keys}} để đọc chính tả"
+      "label": "Giữ {{keys}} hoặc bấm để nói",
+      "stop": "Bấm để dừng"
     },
     "style": {
       "switch": "Đổi phong cách"
@@ -27,6 +28,7 @@
     "kept": "Đã lưu cho {{place}}",
     "context": {
       "subject": "Dòng tiêu đề"
-    }
+    },
+    "slow": "Cần thêm chút thời gian"
   }
 }

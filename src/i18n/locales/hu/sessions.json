@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Hagyd nyitva a mikrofont",
       "kinds": {
         "meeting": "Megbeszélés",
         "lecture": "Előadás",
         "note": "Jegyzet"
       },
       "kindLines": {
-        "meeting": "Ki mit mondott, döntések és feladatok.",
-        "lecture": "Fő gondolatok, fogalmak és az átismétlendők.",
-        "note": "A gondolataid, pontokba rendezve."
+        "meeting": "Döntések, teendők és ami még nyitott.",
+        "lecture": "Fő gondolatok, fogalmak és kártyák az ismétléshez.",
+        "note": "Gondolkodj hangosan. Rendezve kapod vissza."
       },
       "systemAudio": "A hívás hangját is rögzítse",
-      "button": "Indítás",
-      "failed": "A munkamenet nem indult el"
+      "failed": "A munkamenet nem indult el",
+      "go": {
+        "meeting": "Megbeszélés indítása",
+        "lecture": "Előadás indítása",
+        "note": "Jegyzet indítása"
+      },
+      "starting": "Mikrofon megnyitása",
+      "import": "Felvétel használata",
+      "importing": "Fájl olvasása",
+      "importFailed": "Ez a felvétel nem használható",
+      "voices": "Hangok megkülönböztetése",
+      "voicesGet": "Hangok megkülönböztetése ({{size}} letöltés)",
+      "voicesGetting": "A hangmodell letöltése, {{percent}}%",
+      "goFile": "Jegyzetek írása",
+      "record": "Felvétel",
+      "keepSound": "Hang megőrzése"
     },
     "live": {
       "recording": "Hallgat",
@@ -24,28 +37,37 @@
       "pause": "Szünet",
       "resume": "Folytatás",
       "stop": "Leállítás és jegyzetek írása",
-      "waiting": "A szavak itt jelennek meg beszéd közben, nagyjából 15 másodpercenként.",
+      "waiting": "Az első szavak körülbelül 15 másodperc múlva jelennek meg.",
       "you": "Te",
       "others": "Mások",
-      "open": "Megnyitás"
+      "open": "Teljes szöveg",
+      "notePlaceholder": "Jegyzet ehhez a pillanathoz",
+      "mark": "Pillanat megjelölése",
+      "markWord": "Megjelölés",
+      "marked": "Megjelölve",
+      "failed": "Ez nem sikerült",
+      "voices": "Kiderítjük, ki mit mondott",
+      "reading": "A felvétel leírása"
     },
     "find": {
-      "placeholder": "Keress vagy kérdezz a munkameneteidről",
+      "placeholder": "Keress vagy kérdezz",
+      "followUp": "Kérdezz mást",
       "ask": "Kérdés",
-      "asking": "Olvassa a munkameneteidet",
-      "noModel": "Állíts be rendbetevő modellt a Stílusokban, hogy írott válaszokat kapj. Itt bukkan fel:",
+      "asking": "Olvasás",
+      "askingLong": "Még olvas. A hosszú munkamenetek időbe telnek.",
+      "clear": "Törlés",
+      "hide": "Elrejtés",
+      "show": "Válasz mutatása",
+      "noModel": "Ezek a sorok állnak a legközelebb. Írott válaszokhoz válassz rendbetevő modellt a Stílusokban.",
+      "noAnswer": "Erre nem volt válasz.",
       "nothing": "A munkameneteidben nincs ilyen.",
+      "nothingHere": "Itt nincs ilyen. Nyomj Entert, ha inkább kérdeznél.",
       "answeredBy": "Válaszolt: {{name}}",
-      "onDevice": "ezen a számítógépen",
-      "inTitle": "Cím",
-      "inNotes": "Jegyzetek",
-      "inTranscript": "Átirat",
-      "results_one": "{{count}} találat",
-      "results_other": "{{count}} találat"
+      "answeredHere": "Válaszolt: {{name}} ezen a számítógépen",
+      "inNotes": "Jegyzetek"
     },
     "list": {
-      "emptyTitle": "Még nincs munkamenet",
-      "emptyLine": "Indíts egyet a következő megbeszélésedre vagy órádra. A jegyzetek leállításkor maguktól megíródnak.",
+      "emptyLine": "Az első munkamenet után itt lesznek a jegyzeteid.",
       "tasks_one": "{{count}} feladat",
       "tasks_other": "{{count}} feladat",
       "minutes": "{{count}} perc",
@@ -53,26 +75,20 @@
       "writing": "Jegyzetek írása"
     },
     "view": {
-      "back": "Munkamenetek",
-      "summary": "Összefoglaló",
       "keyPoints": "Fő pontok",
       "mainIdeas": "Fő gondolatok",
       "actions": "Teendők",
       "homework": "Tennivaló",
+      "dates": "Dátumok",
       "decisions": "Döntések",
       "questions": "Nyitott kérdések",
       "review": "Átismétlendő",
       "terms": "Fogalmak",
-      "timeline": "Idővonal",
-      "transcript": "Átirat",
-      "askThis": "Kérdezz erről a munkamenetről",
-      "askPlaceholder": "Mit döntöttek az indulásról?",
       "notesBy": "Jegyzetek: {{name}}",
-      "notesSimple": "Egyszerű jegyzetek, ezen a számítógépen készítve",
-      "copy": "Másolás Markdownként",
+      "notesSimple": "Az átiratból válogatva. Írott jegyzetekhez válassz rendbetevő modellt a Stílusokban.",
+      "copy": "Jegyzetek másolása",
       "copied": "A jegyzetek és az átirat másolva",
       "rewrite": "Jegyzetek újraírása",
-      "rewriting": "Írás",
       "delete": "Törlés",
       "deleteConfirm": "Törlöd ezt a munkamenetet? A jegyzetei és az átirata végleg elvesznek.",
       "deleteYes": "Munkamenet törlése",
@@ -80,8 +96,75 @@
       "rename": "Átnevezés",
       "jump": "Ugrás ide az átiratban: {{time}}",
       "noWords": "Ebben a munkamenetben nem hallatszott semmi.",
-      "noNotes": "Még nincs jegyzet.",
-      "systemAudioWarning": "Csak a mikrofonod lett rögzítve."
+      "tabs": {
+        "notes": "Jegyzetek",
+        "transcript": "Átirat",
+        "revise": "Ismétlés"
+      },
+      "timeline": "Fejezetek",
+      "askThis": {
+        "meeting": "Keress vagy kérdezz erről a megbeszélésről",
+        "lecture": "Keress vagy kérdezz erről az előadásról",
+        "note": "Keress vagy kérdezz erről a jegyzetről"
+      },
+      "marks": "Saját jegyzeteid",
+      "marked": "Ezt megjelölted",
+      "notesByHere": "Jegyzetek: {{name}} ezen a számítógépen",
+      "rewriteFailed": "A jegyzetek nem készültek el",
+      "deleteFailed": "A munkamenet nem törlődött",
+      "tickFailed": "A pipa nem lett elmentve",
+      "gone": "Ez a munkamenet törölve lett.",
+      "ready": "Elkészültek a jegyzeteid",
+      "open": "Megnyitás",
+      "copyFailed": "A jegyzetek nem lettek kimásolva",
+      "renameFailed": "Az új név nem lett mentve",
+      "deleteSound": "Hang törlése"
+    },
+    "revise": {
+      "show": "Válasz mutatása",
+      "again": "Újra",
+      "knew": "Tudtam",
+      "left_one": "Még {{count}}",
+      "left_other": "Még {{count}}",
+      "all_one": "Tudtad",
+      "all_other": "Mind tudtad: {{count}}",
+      "some": "Elsőre tudtad: {{knew}} / {{total}}",
+      "missed": "A többi átnézése",
+      "restart": "Újrakezdés",
+      "every": "Minden kártya"
+    },
+    "trouble": {
+      "no_model": "A Kalimának előbb beszédmodell kell. Tölts le egyet a Modellekben.",
+      "no_microphone": "A Kalima nem hall mikrofont. Nézd meg, hogy csatlakoztatva van-e, és engedélyezve van-e a rendszer adatvédelmi beállításaiban.",
+      "no_call_sound": "Csak a mikrofonod hangja kerül a felvételre. A hívás hangját nem sikerült megnyitni.",
+      "busy": "Még fut egy másik munkamenet.",
+      "empty_file": "Semmi sem hallható benne.",
+      "bad_file": "A Kalima nem tudja olvasni ezt a fájltípust.",
+      "disk": "A munkamenet egy részét nem sikerült menteni. Lehet, hogy megtelt a lemezed.",
+      "part_failed": "Egy része nem lett átírva. A hangja megmaradt, ezért az újrapróbáláshoz írasd újra a jegyzeteket.",
+      "no_notes": "A rendbetevő modell nem válaszolt. Írasd újra a jegyzeteket, hogy megint megpróbálja."
+    },
+    "voices": {
+      "title": "Kik beszéltek",
+      "unnamed": "{{number}}. beszélő",
+      "name": "Hang elnevezése"
+    },
+    "manage": {
+      "all": "Összes",
+      "folder": "Áthelyezés mappába",
+      "noFolder": "Nincs mappa",
+      "newFolder": "Új mappa",
+      "deleteMany": "Törlöd a kijelölteket? A jegyzetek és átiratok végleg elvesznek.",
+      "look": "Nézet",
+      "cards": "Kártyák",
+      "list": "Lista"
+    },
+    "details": {
+      "date": "Dátum",
+      "length": "Hossz",
+      "folder": "Mappa",
+      "language": "Nyelv",
+      "sound": "Hang"
     }
   }
 }

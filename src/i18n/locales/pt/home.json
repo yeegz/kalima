@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} h {{m}} min",
       "aria_one": "Esta semana: {{words}} palavra em {{time}}. Mostrar mais.",
       "aria_other": "Esta semana: {{words}} palavras em {{time}}. Mostrar mais.",
-      "talkTime": "em {{time}} falando"
+      "talkTime": "em {{time}} falando",
+      "quiet": "Nada ainda esta semana",
+      "quietSub": "Sua semana aparece aqui",
+      "lastWeekLine": "Semana passada: {{value}}",
+      "more": "{{n}} palavras a mais que na semana passada",
+      "more_one": "{{n}} palavra a mais que na semana passada",
+      "more_other": "{{n}} palavras a mais que na semana passada",
+      "quieter": "Mais tranquila que a semana passada"
     },
     "search": "Pesquisar o que você disse",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Filtrar",
       "app": "App",
       "language": "Idioma",
       "any": "Qualquer",
-      "mixed": "Ambos em um"
+      "mixed": "Ambos em um",
+      "style": "Estilo",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Limpar"
     },
     "transcribeFile": "Transcrever um arquivo",
     "transcribeFailed": "Não foi possível abrir esse arquivo.",
@@ -54,8 +65,6 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "copyFailed": "Não foi possível copiar.",
-      "pasteAgain": "Colar novamente",
-      "pasteFailed": "Não foi possível colar. Use Copiar.",
       "more": "Mais",
       "less": "Menos",
       "youSaid": "Você disse",
@@ -64,20 +73,25 @@
       "useMine": "Usar o que eu disse",
       "useKalima": "Usar o que o Kalima escreveu",
       "fixWord": "Corrigir uma palavra",
+      "keep": "Manter",
+      "kept": "Mantido",
+      "keepFailed": "Não foi possível alterar isso.",
       "processing": "Tempo de processamento",
       "style": "Estilo",
       "justMyWords": "Apenas minhas palavras",
       "heardBy": "Ouvido por {{model}}",
       "heardAndTidied": "Ouvido por {{model}} · organizado por {{tidier}}",
-      "leftMac": "O que saiu do seu Mac:",
-      "leftNothingTidied": "Nada. Tanto a fala quanto a organização rodaram neste Mac.",
-      "leftNothing": "Nada. A fala rodou neste Mac.",
+      "leftMac": "O que saiu do seu computador:",
+      "leftNothingTidied": "Nada. Tanto a fala quanto a organização rodaram neste computador.",
+      "leftNothing": "Nada. A fala rodou neste computador.",
       "leftCloud": "O texto (não o áudio) foi enviado para {{provider}} para organização.",
       "delete": "Apagar",
       "deleteFailed": "Não foi possível apagar.",
       "unknownApp": "Um app",
       "notWritten": "Ainda não escrito · gravação de {{length}} mantida",
       "notWrittenNoLength": "Ainda não escrito · gravação mantida",
+      "noSpeech": "Não há fala nesta gravação",
+      "noSpeechReason": "O Kalima não encontrou palavras para escrever. Outro modelo talvez ouça alguma.",
       "failReason": "{{model}} parou antes de terminar. Sua gravação foi mantida.",
       "failReasonNoModel": "O modelo parou antes de terminar. Sua gravação foi mantida.",
       "fileNotWritten": "Ainda não escrito. O áudio do arquivo foi mantido.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Aprimorado",
       "aiEnhancedBy": "Aprimorado por {{provider}}",
       "aiOriginalKept": "Original mantido",
-      "aiOriginalUsed": "Original usado"
+      "aiOriginalUsed": "Original usado",
+      "tidiedAs": "Organizado: {{style}}"
     },
     "first": {
       "title": "Diga suas primeiras palavras",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Contar palavras para o Início",
-      "countWordsDetail": "Apenas totais, mantidos neste Mac.",
       "deleteName": "Apagar tudo",
       "deleteDetail": "Histórico, gravações e contagem de palavras.",
       "deleteLink": "Apagar todo o histórico",
@@ -133,12 +147,37 @@
     "retry": "Tentar novamente",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Aprender uma correção",
       "heard": "Kalima ouviu",
       "written": "Escrever como",
       "save": "Adicionar ao Dicionário",
       "saved": "Correção adicionada ao Dicionário",
+      "known": "Isso já está no Dicionário.",
       "failed": "Não foi possível adicionar essa correção ao Dicionário."
+    },
+    "latest": "Último ditado",
+    "attention": "{{n}} ditados ainda não escritos",
+    "attention_one": "{{n}} ditado ainda não escrito",
+    "attention_other": "{{n}} ditados ainda não escritos",
+    "dayTotal": "{{n}} palavras",
+    "dayTotal_one": "{{n}} palavra",
+    "dayTotal_other": "{{n}} palavras",
+    "select": {
+      "start": "Selecionar",
+      "done": "Concluir",
+      "count": "{{n}} selecionados",
+      "count_one": "{{n}} selecionado",
+      "count_other": "{{n}} selecionados",
+      "hint": "Escolha alguns ditados",
+      "copy": "Copiar tudo",
+      "confirm": "Apagar {{n}} ditados e suas gravações?",
+      "confirm_one": "Apagar {{n}} ditado e sua gravação?",
+      "confirm_other": "Apagar {{n}} ditados e suas gravações?"
+    },
+    "strip": {
+      "mic": "O Kalima não consegue ouvir você.",
+      "micAction": "Permitir o microfone",
+      "access": "O Kalima não consegue colar nos seus apps.",
+      "accessAction": "Permitir Acessibilidade"
     }
   }
 }

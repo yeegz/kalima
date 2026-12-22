@@ -3,6 +3,7 @@
     "cancel": "Anuluj",
     "change": "Zmień",
     "addShortcut": "Dodaj skrót",
+    "removeShortcut": "Usuń",
     "pressKeys": "Naciśnij nowe klawisze",
     "noResults": "Brak wyników. Spróbuj użyć mniej słów.",
     "open": "Otwórz",
@@ -35,7 +36,8 @@
         "detail": "Przełącza między twoimi językami dyktowania."
       },
       "tr": {
-        "name": "Przetłumacz na angielski"
+        "name": "Przetłumacz na angielski",
+        "needsModel": "Wymaga modelu, który potrafi tłumaczyć. Wybierz go w sekcji Modele."
       },
       "esc": {
         "name": "Anuluj",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Pokaż pasek",
-        "detail": "Mała pigułka, która słucha."
+        "detail": "Mały pasek, który słucha."
       },
       "pos": {
         "name": "Gdzie się znajduje"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Pokaż aplikację i styl",
-        "detail": "Dwa małe znaczniki obok paska."
+        "detail": "Nad paskiem, gdy mówisz."
       },
       "handle": {
         "name": "Trzymaj pasek na ekranie",
-        "detail": "Wyłączone: znika 2 sekundy po zakończeniu mówienia."
+        "detail": "Wyłączone: znika, gdy tylko pojawią się twoje słowa."
       },
       "sounds": {
         "name": "Dźwięki startu i końca",
@@ -122,7 +124,7 @@
         "detail": "Jeśli zmienisz aplikację, gdy Kalima pracuje, tekst i tak trafi do pierwszej."
       },
       "leaves": {
-        "name": "Co opuszcza tego Maca",
+        "name": "Co opuszcza ten komputer",
         "detail": "Rozpoznawanie mowy i poprawki działają tutaj. Zmieni się to tylko po wybraniu dostawcy w chmurze w Stylach."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Licz słowa dla Start",
-        "detail": "Tylko sumy, zapisane na tym Macu."
+        "detail": "Tylko sumy, zapisane na tym komputerze."
       },
       "deleteAll": {
         "name": "Usuń wszystko",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Zwalniaj pamięć modelu",
-        "detail": "Twój Mac odzyskuje pamięć; następny dyktat trwa o sekundę dłużej."
+        "detail": "Komputer odzyskuje pamięć; następny dyktat trwa o sekundę dłużej."
       },
       "data": {
         "name": "Folder danych"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Pomoc",
-        "detail": "Otwiera formularz z wpisanymi wersjami macOS i Kalimy."
+        "detail": "Otwiera formularz z wpisanymi wersjami systemu i Kalimy."
       },
       "siteIcons": {
         "name": "Ikony stron internetowych",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Edycja zaznaczenia głosem",
         "detail": "Zaznacz tekst, naciśnij skrót i powiedz, jak go zmienić."
+      },
+      "record": {
+        "name": "Rozpocznij lub zatrzymaj nagranie",
+        "detail": "Spotkanie, wykład lub notatka, zależnie od ostatniego nagrania."
       }
     },
     "mic": {
-      "system": "Tak jak Mac"
+      "system": "Tak jak system",
+      "sameAsAbove": "Tak jak powyżej"
     },
     "bar": {
       "bottom": "Na dole",
@@ -236,7 +243,7 @@
       "click": "Klik",
       "pop": "Pyknięcie",
       "custom": "Własny",
-      "sameAsMac": "Tak jak Mac"
+      "sameAsMac": "Tak jak system"
     },
     "paste": {
       "paste": "Wklej",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Nic",
       "textTo": "Tekst do {{provider}}",
+      "sendsAll": "Dostaje słowa, które dyktujesz, tekst edytowany głosem i transkrypcje sesji. Dźwięk zostaje tutaj.",
+      "sendsAsked": "Dostaje tylko tekst edytowany głosem, transkrypcje sesji i dyktaty, dla których wybierzesz styl. Dźwięk zostaje tutaj.",
       "last_one": "Ostatnie: {{formatted}}",
       "last_other": "Ostatnie: {{formatted}}",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "Sprawdź teraz",
       "available": "Kalima {{version}} jest gotowa do instalacji.",
+      "install": "Zainstaluj aktualizację",
+      "lastChecked": "Ostatnie sprawdzenie: {{when}}",
+      "notChecked": "Jeszcze nie sprawdzono",
       "checkFailed": "Nie udało się sprawdzić aktualizacji. Spróbuj później.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

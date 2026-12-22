@@ -330,7 +330,7 @@
   height: 44px;
   flex-shrink: 0;
   border-radius: 11px;
-  background: linear-gradient(180deg, #2a2b30, #0e0e10 70%);
+  background: linear-gradient(180deg, #2c2b2a, #0f0f0e 70%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     0 4px 10px rgba(0, 0, 0, 0.2);
@@ -341,7 +341,7 @@
   width: 30px;
   height: 8px;
   border-radius: 999px;
-  background: #131315;
+  background: #141312;
   overflow: hidden;
 }
 .kalima-app .mrow {
@@ -453,13 +453,11 @@
   }
 }
 .kalima-app .hrow:focus-visible,
-.kalima-app .erow:focus-visible,
 .kalima-app .mrow2:focus-visible,
 .kalima-app .pchip:focus-visible,
 .kalima-app .mitem:focus-visible,
 .kalima-app .lrow:focus-visible,
 .kalima-app .pic:focus-visible,
-.kalima-app .scard:focus-visible,
 .kalima-app .cmpbtn:focus-visible,
 .kalima-app .recbox:focus-visible {
   outline: none;
@@ -508,6 +506,56 @@
   transition:
     transform var(--dur-snappy) var(--spring-snappy),
     scale var(--dur-snappy) var(--spring-snappy);
+}
+/* The app's tab bar (Tabs.tsx): equal choices, one sliding thumb. */
+.kalima-app {
+  --k-thumb: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  .kalima-app {
+    --k-thumb: #3b3a39;
+  }
+}
+:root[data-theme="light"] .kalima-app {
+  --k-thumb: #ffffff;
+}
+:root[data-theme="dark"] .kalima-app {
+  --k-thumb: #3b3a39;
+}
+.kalima-app .seg2.k-tabs {
+  grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
+  height: 36px;
+  border-radius: 11px;
+}
+.kalima-app .k-tabs .segthumb {
+  background: var(--k-thumb);
+  width: calc((100% - 4px) / var(--tabs));
+  border-radius: 9px;
+}
+.kalima-app .k-tabs .segbtn {
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ink2);
+  transition: color var(--dur-out) var(--ease-out-soft);
+}
+.kalima-app .k-tabs .segbtn .ai {
+  flex: none;
+  transition: color var(--dur-out) var(--ease-out-soft);
+}
+.kalima-app
+  .k-tabs
+  .segbtn:is([aria-checked="true"], [aria-selected="true"])
+  .ai {
+  color: var(--kc, var(--accent));
+}
+.kalima-app
+  .k-tabs
+  .segbtn:is([aria-checked="true"], [aria-selected="true"], :hover) {
+  color: var(--ink);
 }
 .kalima-app .pchip {
   display: inline-flex;
@@ -564,8 +612,8 @@
   text-align: start;
 }
 .kalima-app .mitem:hover {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--select);
+  color: var(--ink);
 }
 .kalima-app .mitem img {
   border-radius: 4px;
@@ -650,53 +698,6 @@
 }
 .kalima-app .scroll {
   scrollbar-width: thin;
-}
-.kalima-app .scard {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  min-height: 128px;
-  padding: 14px 14px 16px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--surface);
-  font-family: inherit;
-  text-align: start;
-  transition:
-    box-shadow var(--dur-micro) var(--ease-out-soft),
-    transform var(--dur-release) var(--ease-out-soft),
-    scale var(--dur-release) var(--ease-out-soft);
-}
-.kalima-app .scard:active {
-  scale: 0.98;
-}
-.kalima-app .bubble {
-  padding: 9px 11px;
-  border-radius: 12px 12px 12px 4px;
-  background: var(--well);
-  font-size: 12px;
-  line-height: 17px;
-  color: var(--ink);
-  white-space: pre-line;
-  text-align: start;
-}
-.kalima-app .erow {
-  display: flex;
-  width: 100%;
-  padding: 10px 12px;
-  box-sizing: border-box;
-  border: 0;
-  border-radius: 10px;
-  background: var(--well);
-  font-family: inherit;
-  transition:
-    box-shadow var(--dur-micro) var(--ease-out-soft),
-    transform var(--dur-release) var(--ease-out-soft),
-    scale var(--dur-release) var(--ease-out-soft);
-}
-.kalima-app .erow:active {
-  scale: 0.98;
 }
 .kalima-app .flabel {
   display: flex;
@@ -843,7 +844,7 @@
 }
 .kalima-app .cmprow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 110px 110px 64px 104px;
+  grid-template-columns: minmax(0, 1fr) 184px 104px 64px 104px;
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -853,6 +854,7 @@
 .kalima-app .cmpbtn {
   position: relative;
   min-height: 46px;
+  padding-block: 7px;
   text-align: start;
 }
 .kalima-app .cmpname {
@@ -940,7 +942,7 @@
   height: 5px;
   margin-left: -11px;
   border-radius: 999px;
-  background: #131315;
+  background: #141312;
   box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2);
 }
 .kalima-app .recbox {
@@ -1102,15 +1104,11 @@
   .kalima-app .detail {
     animation: kb-fadein var(--dur-micro) var(--ease-out-soft);
   }
-  .kalima-app .erow,
-  .kalima-app .scard,
   .kalima-app .pchip,
   .kalima-app .hitem,
   .kalima-app .segthumb {
     transition: opacity var(--dur-micro) var(--ease-out-soft);
   }
-  .kalima-app .erow:active,
-  .kalima-app .scard:active,
   .kalima-app .pchip:active {
     scale: none;
   }
@@ -1157,10 +1155,13 @@
   position: relative;
 }
 .kalima-app .week {
+  /* The days hold the page's edge and the words sit against them, so a short
+     line leaves no hole on the outside. */
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
-  gap: 12px;
-  padding: 6px 10px 6px 8px;
+  gap: 14px;
+  padding: 6px 10px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -1212,7 +1213,7 @@
   opacity: 0.25;
 }
 .kalima-app .week-day.today i {
-  background: var(--ink);
+  background: var(--accent);
   opacity: 1;
 }
 .kalima-app .week-day em {
@@ -1256,6 +1257,7 @@
 }
 .kalima-app .week-facts {
   display: grid;
+  justify-items: end;
 }
 .kalima-app .week-text {
   grid-area: 1/1;
@@ -1271,8 +1273,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  /* Ink, like the rest of the week line: colour is kept for status. */
-  background: var(--select);
+  /* Ink, like the rest of the week line: colour is kept for status. No
+     plate: on one it read as a button of its own. */
   color: var(--ink);
   opacity: 0;
   transform: translateY(5px) scale(0.86);
@@ -1424,57 +1426,6 @@
     transition: opacity var(--dur-micro) var(--ease-out-soft);
   }
 }
-/* Tabs size to their labels and share the spare width, so a long label
-   never wraps inside its tab; if a locale's labels outgrow the bar, the row
-   wraps whole tabs instead of breaking or cutting a label. */
-.kalima-app .styles-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--sunk);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.kalima-app .style-choice {
-  display: flex;
-  flex: 1 1 auto;
-  justify-content: center;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  min-height: 36px;
-  white-space: nowrap;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  font: inherit;
-  font-size: 12px;
-  line-height: 1.25;
-  font-weight: 550;
-  cursor: pointer;
-  transition:
-    background var(--dur-out) var(--ease-out-soft),
-    transform var(--dur-release) var(--ease-out-soft),
-    scale var(--dur-release) var(--ease-out-soft);
-}
-.kalima-app .style-choice .ai {
-  flex: none;
-}
-.kalima-app .style-choice:hover {
-  background: var(--select);
-}
-.kalima-app .style-choice:active {
-  scale: 0.98;
-}
-.kalima-app .style-choice[aria-pressed="true"] {
-  background: var(--ink);
-  box-shadow: var(--raised);
-}
-.kalima-app .style-choice:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
 .kalima-app .model-layout {
   flex: 1;
   min-height: 0;
@@ -1487,9 +1438,13 @@
 }
 .kalima-app .model-layout .mname {
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .kalima-app .model-detail {
+  /* As tall as what it says, up to the window. */
+  align-self: start;
+  max-height: 100%;
+  box-sizing: border-box;
   min-height: 0;
   overflow: auto;
   padding: 17px 19px;
@@ -1511,26 +1466,14 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-.kalima-app .model-detail-icon {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  border-radius: 9px;
-  background: var(--sunk);
-  color: var(--ink);
-}
-.kalima-app .model-detail-icon .ai {
-  width: 18px;
-  height: 18px;
-}
 .kalima-app .model-purpose {
   font-size: 13px;
   line-height: 18px;
   color: var(--ink);
 }
 .kalima-app .model-detail .dsec {
+  display: flex;
+  flex-direction: column;
   gap: 5px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
@@ -1545,11 +1488,6 @@
 }
 .kalima-app .model-detail .kv {
   min-height: 22px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .kalima-app .style-choice {
-    transition: none;
-  }
 }
 .kalima-app .history-meta {
   display: flex;

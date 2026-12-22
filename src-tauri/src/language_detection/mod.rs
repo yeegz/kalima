@@ -6,13 +6,14 @@ mod detector;
 pub mod policy;
 pub mod runs;
 pub mod speech;
+pub mod switches;
 
 use log::{info, warn};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::time::Duration;
 
-pub use detector::LanguageDetector;
+pub use detector::{computer_is_busy, LanguageDetector};
 pub use policy::{DetectFallback, LanguageStatus, Plan};
 
 use crate::managers::model::ModelInfo;
@@ -118,6 +119,14 @@ pub struct LanguageDecision {
 }
 
 impl LanguageDecision {
+    /// Left to the model, which detects the language as it transcribes.
+    pub fn by_model() -> Self {
+        Self {
+            language: None,
+            source: LanguageSource::Model,
+        }
+    }
+
     /// As a language intent: the code, or `"auto"`.
     pub fn intent(&self) -> &str {
         self.language.as_deref().unwrap_or("auto")

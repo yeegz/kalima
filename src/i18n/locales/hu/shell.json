@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Kezdőlap",
-      "sessions": "Munkamenetek",
+      "meetings": "Megbeszélések",
+      "lectures": "Előadások",
+      "notes": "Hangjegyzetek",
       "styles": "Stílusok",
       "dictionary": "Szótár",
       "models": "Modellek"
@@ -30,10 +32,14 @@
       "downloading": "Letöltés · {{pct}}%",
       "paused": "Szüneteltetve · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "A Maceden",
-      "doneAria": "{{name}} a Maceden van",
+      "done": "A számítógépeden",
+      "doneAria": "{{name}} a számítógépeden van",
       "pause": "{{name}} szüneteltetése",
       "resume": "{{name}} folytatása"
+    },
+    "sections": {
+      "recordings": "Felvételek",
+      "customize": "Testreszabás"
     }
   }
 }

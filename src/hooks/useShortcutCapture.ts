@@ -125,6 +125,21 @@ export const useShortcutCapture = (
     if (capturing) finish();
   }, [capturing, finish]);
 
+  /** Leaves the shortcut without keys. */
+  const clear = useCallback(async () => {
+    // First: ending the capture brings the old keys back.
+    await finish();
+    try {
+      if (!inert) await updateBinding(bindingId, "");
+    } catch (error) {
+      notify({
+        title: t("settings.general.shortcut.errors.set", {
+          error: String(error),
+        }),
+      });
+    }
+  }, [bindingId, finish, inert, t, updateBinding]);
+
   useEffect(() => {
     if (!capturing || !escapeCancels) return;
     const onKey = (e: KeyboardEvent) => {
@@ -208,5 +223,5 @@ export const useShortcutCapture = (
     };
   }, [capturing, handyKeys, commit, escapeCancels, osType]);
 
-  return { capturing, partial, start, cancel };
+  return { capturing, partial, start, cancel, clear };
 };

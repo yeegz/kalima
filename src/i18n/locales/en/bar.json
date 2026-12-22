@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Hold {{keys}} to dictate"
+      "label": "Hold {{keys}} or click to talk",
+      "stop": "Click to stop"
     },
     "style": {
       "switch": "Switch style"
@@ -27,6 +28,7 @@
     "kept": "Kept for {{place}}",
     "context": {
       "subject": "Subject line"
-    }
+    },
+    "slow": "Taking a little longer"
   }
 }

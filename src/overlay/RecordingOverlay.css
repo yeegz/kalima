@@ -10,37 +10,37 @@
 :root {
   --kp-font:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  --kp-glass: rgba(250, 250, 252, 0.82);
+  --kp-glass: rgba(250, 249, 248, 0.86);
   --kp-ring: rgba(0, 0, 0, 0.1);
-  --kp-ink: #141416;
-  --kp-muted: #6b6b72;
-  --kp-plate: #e4e6eb;
+  --kp-ink: #151413;
+  --kp-muted: #6d6c6b;
+  --kp-plate: #e7e6e5;
   --kp-select: rgba(0, 0, 0, 0.05);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --kp-glass: rgba(36, 37, 42, 0.8);
+    --kp-glass: rgba(38, 37, 36, 0.8);
     --kp-ring: rgba(255, 255, 255, 0.12);
-    --kp-ink: #f3f3f5;
-    --kp-muted: #9a9aa3;
-    --kp-plate: #3a3b42;
+    --kp-ink: #f4f3f2;
+    --kp-muted: #9c9b9a;
+    --kp-plate: #3c3b3a;
     --kp-select: rgba(255, 255, 255, 0.08);
   }
 }
 :root[data-theme="light"] {
-  --kp-glass: rgba(250, 250, 252, 0.82);
+  --kp-glass: rgba(250, 249, 248, 0.86);
   --kp-ring: rgba(0, 0, 0, 0.1);
-  --kp-ink: #141416;
-  --kp-muted: #6b6b72;
-  --kp-plate: #e4e6eb;
+  --kp-ink: #151413;
+  --kp-muted: #6d6c6b;
+  --kp-plate: #e7e6e5;
   --kp-select: rgba(0, 0, 0, 0.05);
 }
 :root[data-theme="dark"] {
-  --kp-glass: rgba(36, 37, 42, 0.8);
+  --kp-glass: rgba(38, 37, 36, 0.8);
   --kp-ring: rgba(255, 255, 255, 0.12);
-  --kp-ink: #f3f3f5;
-  --kp-muted: #9a9aa3;
-  --kp-plate: #3a3b42;
+  --kp-ink: #f4f3f2;
+  --kp-muted: #9c9b9a;
+  --kp-plate: #3c3b3a;
   --kp-select: rgba(255, 255, 255, 0.08);
 }
 
@@ -88,13 +88,17 @@
    starts hands-free). Wide enough to hover easily. */
 .kp-handle {
   min-width: 128px;
+}
+.kp-handle,
+.kp-take {
   padding: 0;
   border: 0;
   border-radius: 999px;
   background: none;
   cursor: default;
 }
-.kp-handle:focus-visible {
+.kp-handle:focus-visible,
+.kp-take:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--accentRing);
 }
@@ -152,9 +156,11 @@
 .top .kp-status-layer {
   transform: translateY(-4px) scale(0.96);
 }
+/* It waits for the app and style to leave, so two never show at once. */
 .kp-status-layer[data-on] {
   opacity: 1;
   transform: none;
+  transition-delay: var(--dur-press);
 }
 .kp-chip {
   display: flex;
@@ -373,85 +379,47 @@
   box-shadow: inset 0 0 0 1px var(--kp-ring);
 }
 
-/* What the pill is doing after you let go (the 26px chip slot, so nothing
-   moves). Ink for words, the accent only on the nib and the check; no
-   traffic-light colours. */
-.kp-enhance {
+/* What the pill is doing, in words: one label, as wide as what it says. */
+.kp-status {
   position: relative;
-  padding: 0 11px 0 9px;
+  display: block;
+  overflow: hidden;
+  transition: width var(--dur-pop) var(--ease-layout);
+}
+.kp-status-words {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  height: 26px;
+  padding: 0 12px;
 }
-.kp-enhance-working,
-.kp-enhance-neutral {
-  color: var(--kp-muted);
-  padding-inline-start: 11px;
-}
-.kp-enhance-active {
-  color: var(--kp-ink);
-}
-.kp-nib {
+.kp-status-words svg {
   flex: none;
-  color: var(--kp-ink);
-  animation: kp-nib-write var(--dur-morph) var(--ease-layout) 3;
-  transform-origin: 50% 90%;
 }
-.kp-enhance-done {
-  color: var(--kp-ink);
-  animation: kp-enhance-pop var(--dur-spring-pop) var(--ease-out) both;
-}
-.kp-enhance-check {
-  flex: none;
-  color: var(--kp-ink);
-  animation: kp-check-in var(--dur-snappy) var(--ease-out)
-    calc(1.5 * var(--stagger-word)) both;
-}
-.kp-quiet {
-  color: var(--kp-ink);
-  padding-inline-start: 9px;
-}
+.kp-status-words[data-tone="muted"],
 .kp-quiet-glyph {
-  flex: none;
   color: var(--kp-muted);
 }
-
-@keyframes kp-enhance-pop {
-  0% {
-    opacity: 0;
-    transform: translateY(4px) scale(0.92);
-  }
-  65% {
-    opacity: 1;
-    transform: translateY(0) scale(1.04);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
+.kp-status-words[data-in] {
+  /* After the old words have gone, never over them. */
+  animation: kp-words-in var(--dur-pop) var(--ease-reveal) var(--dur-press) both;
 }
-/* The nib writes a few strokes while the rewrite runs, then rests. */
-@keyframes kp-nib-write {
-  0%,
-  100% {
-    transform: rotate(0deg) translateX(0);
-  }
-  30% {
-    transform: rotate(-14deg) translateX(-0.5px);
-  }
-  65% {
-    transform: rotate(8deg) translateX(0.5px);
-  }
+.kp-status-out {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  animation: kp-words-out var(--dur-press) var(--ease-exit) both;
 }
-@keyframes kp-check-in {
+@keyframes kp-words-in {
   from {
     opacity: 0;
-    transform: scale(0.5) rotate(-12deg);
+    transform: translateY(7px);
   }
+}
+@keyframes kp-words-out {
   to {
-    opacity: 1;
-    transform: none;
+    opacity: 0;
+    transform: translateY(-7px);
   }
 }
 
@@ -486,12 +454,14 @@
   .kp-menu,
   .kp-card,
   .kp-notice,
-  .kp-enhance-done,
-  .kp-enhance-check {
+  .kp-status-words[data-in] {
     animation: kp-fade var(--dur-micro) var(--ease-out-soft) both;
   }
-  .kp-nib {
-    animation: none;
+  .kp-status-out {
+    display: none;
+  }
+  .kp-status {
+    transition: none;
   }
 }
 @keyframes kp-fade {

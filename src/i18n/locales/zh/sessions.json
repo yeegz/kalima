@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "保持麦克风开启",
       "kinds": {
         "meeting": "会议",
         "lecture": "课堂",
         "note": "笔记"
       },
       "kindLines": {
-        "meeting": "谁说了什么、决定和待办。",
-        "lecture": "要点、术语和需要复习的内容。",
-        "note": "把你的想法整理成要点。"
+        "meeting": "决定、任务和尚未解决的问题。",
+        "lecture": "要点、术语和复习卡片。",
+        "note": "想到什么就说，回来时已条理分明。"
       },
       "systemAudio": "同时录制通话声音",
-      "button": "开始",
-      "failed": "会话未能开始"
+      "failed": "会话未能开始",
+      "go": {
+        "meeting": "开始会议",
+        "lecture": "开始课堂",
+        "note": "开始笔记"
+      },
+      "starting": "正在打开麦克风",
+      "import": "使用已有录音",
+      "importing": "正在读取文件",
+      "importFailed": "无法使用这段录音",
+      "voices": "区分说话人",
+      "voicesGet": "区分说话人（下载 {{size}}）",
+      "voicesGetting": "正在下载说话人模型，{{percent}}%",
+      "goFile": "生成笔记",
+      "record": "录音",
+      "keepSound": "保留声音"
     },
     "live": {
       "recording": "正在聆听",
@@ -24,28 +37,37 @@
       "pause": "暂停",
       "resume": "继续",
       "stop": "停止并生成笔记",
-      "waiting": "说话时文字会出现在这里，约每 15 秒更新一次。",
+      "waiting": "大约 15 秒后会出现第一批文字。",
       "you": "你",
       "others": "其他人",
-      "open": "打开"
+      "open": "全文",
+      "notePlaceholder": "为这一刻记点什么",
+      "mark": "标记这一刻",
+      "markWord": "标记",
+      "marked": "已标记",
+      "failed": "操作未成功",
+      "voices": "正在确认谁说了什么",
+      "reading": "正在把录音转成文字"
     },
     "find": {
-      "placeholder": "搜索或询问你的会话",
+      "placeholder": "搜索或提问",
+      "followUp": "再问点别的",
       "ask": "询问",
-      "asking": "正在阅读你的会话",
-      "noModel": "在风格中设置整理模型，即可获得文字回答。相关内容在这里：",
+      "asking": "正在阅读",
+      "askingLong": "仍在阅读。较长的会话需要一些时间。",
+      "clear": "清除",
+      "hide": "隐藏",
+      "show": "显示回答",
+      "noModel": "这些内容最接近。在“风格”中选择整理模型，即可获得文字回答。",
+      "noAnswer": "这个问题没有得到回答。",
       "nothing": "你的会话中没有匹配的内容。",
+      "nothingHere": "这里没有匹配的内容。按 Return 改为提问。",
       "answeredBy": "由 {{name}} 回答",
-      "onDevice": "在这台电脑上",
-      "inTitle": "标题",
-      "inNotes": "笔记",
-      "inTranscript": "转写",
-      "results_one": "{{count}} 个匹配",
-      "results_other": "{{count}} 个匹配"
+      "answeredHere": "由 {{name}} 在这台电脑上回答",
+      "inNotes": "笔记"
     },
     "list": {
-      "emptyTitle": "还没有会话",
-      "emptyLine": "为下一次会议或课程开始一个。停止后笔记会自动生成。",
+      "emptyLine": "完成第一次会话后，笔记会出现在这里。",
       "tasks_one": "{{count}} 项待办",
       "tasks_other": "{{count}} 项待办",
       "minutes": "{{count}} 分钟",
@@ -53,26 +75,20 @@
       "writing": "正在撰写笔记"
     },
     "view": {
-      "back": "会话",
-      "summary": "摘要",
       "keyPoints": "要点",
       "mainIdeas": "主要想法",
       "actions": "行动项",
       "homework": "待办",
+      "dates": "日期",
       "decisions": "决定",
       "questions": "待解决的问题",
       "review": "需复习",
       "terms": "术语",
-      "timeline": "时间线",
-      "transcript": "转写",
-      "askThis": "询问这次会话",
-      "askPlaceholder": "关于发布，决定了什么？",
       "notesBy": "笔记由 {{name}} 生成",
-      "notesSimple": "在这台电脑上生成的简易笔记",
-      "copy": "复制为 Markdown",
+      "notesSimple": "摘自转写。在“风格”中选择整理模型，即可获得撰写好的笔记。",
+      "copy": "复制笔记",
       "copied": "已复制笔记和转写",
       "rewrite": "重新生成笔记",
-      "rewriting": "正在撰写",
       "delete": "删除",
       "deleteConfirm": "删除这次会话？笔记和转写将永久消失。",
       "deleteYes": "删除会话",
@@ -80,8 +96,75 @@
       "rename": "重命名",
       "jump": "跳到转写中的 {{time}}",
       "noWords": "这次会话没有听到任何内容。",
-      "noNotes": "还没有笔记。",
-      "systemAudioWarning": "只录制了你的麦克风。"
+      "tabs": {
+        "notes": "笔记",
+        "transcript": "转写",
+        "revise": "复习"
+      },
+      "timeline": "章节",
+      "askThis": {
+        "meeting": "搜索或询问这次会议",
+        "lecture": "搜索或询问这堂课",
+        "note": "搜索或询问这条笔记"
+      },
+      "marks": "你的笔记",
+      "marked": "你标记了这里",
+      "notesByHere": "笔记由 {{name}} 在这台电脑上生成",
+      "rewriteFailed": "笔记未能生成",
+      "deleteFailed": "会话未能删除",
+      "tickFailed": "勾选未能保存",
+      "gone": "这次会话已删除。",
+      "ready": "笔记已完成",
+      "open": "打开",
+      "copyFailed": "笔记未能复制",
+      "renameFailed": "新名称未能保存",
+      "deleteSound": "删除声音"
+    },
+    "revise": {
+      "show": "显示答案",
+      "again": "再看一次",
+      "knew": "记住了",
+      "left_one": "还剩 {{count}} 张",
+      "left_other": "还剩 {{count}} 张",
+      "all_one": "你答对了",
+      "all_other": "{{count}} 张全都答对了",
+      "some": "第一次就答对 {{knew}}/{{total}}",
+      "missed": "复习其余的",
+      "restart": "重新开始",
+      "every": "所有卡片"
+    },
+    "trouble": {
+      "no_model": "Kalima 需要先有语音模型。请在“模型”中下载一个。",
+      "no_microphone": "Kalima 听不到麦克风。请检查它是否已接好，并在系统的隐私设置中获得允许。",
+      "no_call_sound": "只会录制你的麦克风。无法打开通话声音。",
+      "busy": "另一个会话仍在进行。",
+      "empty_file": "里面没有可听的内容。",
+      "bad_file": "Kalima 无法读取这类文件。",
+      "disk": "这次会话有一部分未能保存。磁盘可能已满。",
+      "part_failed": "有一部分没有转写。声音已保留，重新生成笔记即可重试。",
+      "no_notes": "整理模型没有回应。重新生成笔记即可再试一次。"
+    },
+    "voices": {
+      "title": "谁说了话",
+      "unnamed": "说话人 {{number}}",
+      "name": "为这个声音命名"
+    },
+    "manage": {
+      "all": "全部",
+      "folder": "移到文件夹",
+      "noFolder": "无文件夹",
+      "newFolder": "新建文件夹",
+      "deleteMany": "删除所选内容？笔记和文字记录将永久删除。",
+      "look": "视图",
+      "cards": "卡片",
+      "list": "列表"
+    },
+    "details": {
+      "date": "日期",
+      "length": "时长",
+      "folder": "文件夹",
+      "language": "语言",
+      "sound": "声音"
     }
   }
 }

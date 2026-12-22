@@ -3,6 +3,7 @@
     "cancel": "取消",
     "change": "更改",
     "addShortcut": "添加快捷键",
+    "removeShortcut": "移除",
     "pressKeys": "请按下新的按键",
     "noResults": "没有匹配项。试试少几个词。",
     "open": "打开",
@@ -35,7 +36,8 @@
         "detail": "在你的听写语言之间循环切换。"
       },
       "tr": {
-        "name": "翻译成英文"
+        "name": "翻译成英文",
+        "needsModel": "需要能翻译的模型。请在“模型”中选择。"
       },
       "esc": {
         "name": "取消",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "显示听写条",
-        "detail": "那个负责聆听的小胶囊。"
+        "detail": "那个负责聆听的小听写条。"
       },
       "pos": {
         "name": "显示位置"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "显示应用和风格",
-        "detail": "听写条旁的两个小标签。"
+        "detail": "说话时显示在听写条上方。"
       },
       "handle": {
         "name": "让听写条一直显示",
-        "detail": "关闭：说完 2 秒后自动隐藏。"
+        "detail": "关闭：文字写入后立即隐藏。"
       },
       "sounds": {
         "name": "开始和结束提示音",
@@ -122,7 +124,7 @@
         "detail": "Kalima 处理期间切换应用，文字仍会进入最初的那个应用。"
       },
       "leaves": {
-        "name": "哪些内容会离开这台 Mac",
+        "name": "哪些内容会离开这台电脑",
         "detail": "语音识别和润色都在本机运行。只有在“风格”中选择云服务时才会改变。"
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "为主页统计字数",
-        "detail": "只保存总数，且只保存在这台 Mac 上。"
+        "detail": "只保存总数，且只保存在这台电脑上。"
       },
       "deleteAll": {
         "name": "全部删除",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "释放模型内存",
-        "detail": "Mac 会拿回内存；下次听写会多等大约一秒。"
+        "detail": "电脑会拿回内存；下次听写会多等大约一秒。"
       },
       "data": {
         "name": "数据文件夹"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "帮助",
-        "detail": "打开一份表单，已填好你的 macOS 和 Kalima 版本。"
+        "detail": "打开一份表单，已填好你的系统和 Kalima 版本。"
       },
       "siteIcons": {
         "name": "网站图标",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "语音编辑选中文本",
         "detail": "在任意应用中选中文本，按下此快捷键并说出修改指令。"
+      },
+      "record": {
+        "name": "开始或停止录音",
+        "detail": "会议、讲座或笔记，以你上次录制的为准。"
       }
     },
     "mic": {
-      "system": "与 Mac 相同"
+      "system": "与系统相同",
+      "sameAsAbove": "与上面相同"
     },
     "bar": {
       "bottom": "底部",
@@ -236,7 +243,7 @@
       "click": "点击",
       "pop": "气泡",
       "custom": "自选",
-      "sameAsMac": "与 Mac 相同"
+      "sameAsMac": "与系统相同"
     },
     "paste": {
       "paste": "粘贴",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "无",
       "textTo": "文字发送到 {{provider}}",
+      "sendsAll": "它会收到你听写的文字、用语音编辑的文本和会话文字记录。音频留在本机。",
+      "sendsAsked": "它只会收到用语音编辑的文本、会话文字记录，以及你选了风格的听写。音频留在本机。",
       "last_one": "最近 {{formatted}}",
       "last_other": "最近 {{formatted}}",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "立即检查",
       "available": "Kalima {{version}} 可以安装了。",
+      "install": "安装更新",
+      "lastChecked": "上次检查：{{when}}",
+      "notChecked": "尚未检查",
       "checkFailed": "无法检查更新。请稍后再试。",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

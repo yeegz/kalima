@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "{{keys}} halten zum Diktieren"
+      "label": "{{keys}} halten oder klicken zum Sprechen",
+      "stop": "Zum Beenden klicken"
     },
     "style": {
       "switch": "Stil wechseln"
@@ -27,6 +28,7 @@
     "kept": "Für {{place}} gemerkt",
     "context": {
       "subject": "Betreffzeile"
-    }
+    },
+    "slow": "Dauert etwas länger"
   }
 }

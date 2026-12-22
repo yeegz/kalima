@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Dikte etmek için {{keys}} tuşunu basılı tutun"
+      "label": "Konuşmak için {{keys}} basılı tutun veya tıklayın",
+      "stop": "Durdurmak için tıklayın"
     },
     "style": {
       "switch": "Stili değiştir"
@@ -27,6 +28,7 @@
     "kept": "{{place}} için kaydedildi",
     "context": {
       "subject": "Konu satırı"
-    }
+    },
+    "slow": "Biraz uzun sürüyor"
   }
 }

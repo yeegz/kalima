@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Shortcuts blocked by Secure Input",
     "language": "Language",
     "autoLanguage": "Auto",
-    "otherLanguages": "Other Languages"
+    "otherLanguages": "Other Languages",
+    "recordSession": "Record",
+    "meeting": "Meeting",
+    "lecture": "Lecture",
+    "voiceNote": "Note",
+    "stopSession": "Stop and write notes"
   },
   "sidebar": {
     "general": "General",
@@ -270,6 +275,8 @@
       "yesDetail": "Punctuation in, filler out, written for the app you're in",
       "no": "Just my words",
       "noDetail": "Exactly as you say them",
+      "needsApple": "Needs Apple Intelligence, which isn't available on this Mac. You can pick another service later, in Styles.",
+      "needsService": "Needs a writing service. You can pick one later, in Styles.",
       "apple": "Apple Intelligence does it, here on your Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Start using Kalima",
       "keepBar": "Keep the bar on screen",
       "keepBarOn": "It stays as a small line you can click.",
-      "keepBarOff": "Off: it hides 2 s after you talk."
+      "keepBarOff": "Off: it goes as soon as your words are in."
     },
     "sheets": {
       "done": "Done",
@@ -870,7 +877,7 @@
       "showMore": "Show more",
       "showLess": "Show less",
       "dropTitle": "Drop to transcribe",
-      "dropDescription": "It'll show up in History."
+      "dropDescription": "It'll show up on Home."
     },
     "debug": {
       "title": "Debug",
@@ -1099,34 +1106,38 @@
     "noOptionsFound": "No options found"
   },
   "errors": {
-    "loadDirectory": "Error loading directory: {{error}}",
-    "micPermissionDeniedTitle": "Microphone Access Denied",
+    "loadDirectory": "Couldn't open folder: {{error}}",
+    "micPermissionDeniedTitle": "Microphone access is off",
     "micPermissionDenied": {
-      "generic": "Microphone access was denied by the operating system. Please grant microphone permission in your system settings.",
-      "windows": "Enable microphone access in Settings → Privacy & security → Microphone (including desktop app access).",
-      "macos": "Grant microphone access in System Settings → Privacy & Security → Microphone.",
-      "linux": "Grant microphone access in your system's sound or privacy settings."
+      "generic": "Microphone access is turned off. Allow Kalima in your system privacy settings.",
+      "windows": "Turn on microphone access in Settings → Privacy & security → Microphone (including desktop apps).",
+      "macos": "Allow Kalima in System Settings → Privacy & Security → Microphone.",
+      "linux": "Allow microphone access in your system's sound or privacy settings."
     },
-    "noInputDeviceTitle": "No Microphone Found",
-    "noInputDevice": "No audio input device was detected. Please connect a microphone or headset and try again.",
-    "microphoneSilentTitle": "Microphone Is Silent",
-    "microphoneSilent": "Your microphone sent only silence. Check that it isn't muted, or choose a different microphone in Settings.",
-    "recordingFailedTitle": "Failed to Start Recording",
-    "modelLoadFailed": "Kalima couldn't load this model. Try again or choose a different one.",
-    "modelLoadFailedTitle": "Failed to Load Model",
-    "noModelSelected": "Download or select a model in Settings > Models.",
-    "noModelSelectedTitle": "No Model Selected",
-    "modelDownloadFailed": "Download failed",
+    "noInputDeviceTitle": "No microphone found",
+    "noInputDevice": "Connect a microphone or headset, then try again.",
+    "microphoneSilentTitle": "Microphone is silent",
+    "microphoneSilent": "Check that it isn't muted, or pick another microphone in Settings.",
+    "recordingFailedTitle": "Couldn't start recording",
+    "modelLoadFailed": "Kalima couldn't load this speech model. Try again or pick another one in Models.",
+    "modelLoadFailedTitle": "Couldn't load the speech model",
+    "noModelSelected": "Download or select a speech model in Models.",
+    "noModelSelectedTitle": "No speech model selected",
+    "modelDownloadFailed": "Download stopped",
     "pasteFailedTitle": "Couldn't paste here. It's copied.",
-    "pasteFailed": "Kalima couldn't paste into the active app. The text is on the clipboard, ready to paste.",
+    "pasteFailed": "Kalima couldn't paste into this app. Your words are on the clipboard, ready to paste.",
     "pasteBlockedElevatedTitle": "Can't paste into admin apps. It's copied.",
-    "pasteBlockedElevated": "The active app is running as administrator, so Kalima can't paste into it. The text is on the clipboard, ready to paste.",
-    "postProcessFailedTitle": "Pasted Without Post-Processing",
-    "postProcessFailed": "Post Process didn't finish, so the transcript was pasted as is.",
-    "filePostProcessFailedTitle": "Transcribed Without Post-Processing",
-    "filePostProcessFailed": "Post Process didn't finish, so the transcript was saved as is.",
-    "fileTranscriptionFailedTitle": "File Transcription Failed",
-    "transcriptionFailedTitle": "Transcription Failed",
+    "pasteBlockedElevated": "This app is running as administrator, so Kalima can't paste into it. Your words are on the clipboard.",
+    "postProcessFailedTitle": "Pasted as said",
+    "postProcessFailed": "Tidy-up didn't finish, so your words went in as you said them.",
+    "filePostProcessFailedTitle": "Transcribed without tidy-up",
+    "filePostProcessFailed": "Tidy-up didn't finish, so the transcript was saved as said.",
+    "lastCopiedTitle": "Copied. Paste it anywhere.",
+    "oneLanguageTitle": "Add another language to switch.",
+    "nothingSelectedTitle": "Select some text first",
+    "editFailedTitle": "Couldn't edit that. Your text is unchanged.",
+    "fileTranscriptionFailedTitle": "Couldn't transcribe that file",
+    "transcriptionFailedTitle": "Couldn't transcribe that",
     "settingNotSaved": "Couldn't change that setting",
     "settingsLoadFailed": "Kalima couldn't load your settings",
     "updateBusy": "Wait for the transcription to finish, then update"

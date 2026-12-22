@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Skróty zablokowane przez Secure Input",
     "language": "Język",
     "autoLanguage": "Automatycznie",
-    "otherLanguages": "Inne języki"
+    "otherLanguages": "Inne języki",
+    "recordSession": "Nagraj",
+    "meeting": "Spotkanie",
+    "lecture": "Wykład",
+    "voiceNote": "Notatka",
+    "stopSession": "Zatrzymaj i napisz notatki"
   },
   "sidebar": {
     "general": "Ogólne",
@@ -270,6 +275,8 @@
       "yesDetail": "Interpunkcja dodana, zbędne słowa usunięte, tekst pod aplikację, w której jesteś",
       "no": "Tylko moje słowa",
       "noDetail": "Dokładnie tak, jak je mówisz",
+      "needsApple": "Wymaga Apple Intelligence, które nie jest dostępne na tym Macu. Inną usługę możesz wybrać później w Stylach.",
+      "needsService": "Wymaga usługi do pisania. Możesz ją wybrać później w Stylach.",
       "apple": "Robi to Apple Intelligence, tutaj na twoim Macu."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Zacznij korzystać z Kalimy",
       "keepBar": "Zostaw pasek na ekranie",
       "keepBarOn": "Pozostaje jako mała linia, którą możesz kliknąć.",
-      "keepBarOff": "Wyłączone: znika 2 s po tym, jak przestaniesz mówić."
+      "keepBarOff": "Wyłączone: znika, gdy tylko pojawią się Twoje słowa."
     },
     "sheets": {
       "done": "Gotowe",
@@ -870,7 +877,7 @@
       "showMore": "Pokaż więcej",
       "showLess": "Pokaż mniej",
       "dropTitle": "Upuść, aby transkrybować",
-      "dropDescription": "Pojawi się w historii."
+      "dropDescription": "Pojawi się na stronie Start."
     },
     "debug": {
       "title": "Debugowanie",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima nie mogła wkleić do aktywnej aplikacji. Tekst jest w schowku, gotowy do wklejenia.",
     "pasteBlockedElevatedTitle": "Nie można wklejać do aplikacji administratora. Skopiowano.",
     "pasteBlockedElevated": "Aktywna aplikacja działa jako administrator, więc Kalima nie może do niej wklejać. Tekst jest w schowku, gotowy do wklejenia.",
-    "postProcessFailedTitle": "Wklejono bez postprocesu",
-    "postProcessFailed": "Postproces nie został ukończony, więc transkrypcja została wklejona bez zmian.",
-    "filePostProcessFailedTitle": "Przetranskrybowano bez postprocesu",
-    "filePostProcessFailed": "Postproces nie został ukończony, więc transkrypcja została zapisana bez zmian.",
+    "postProcessFailedTitle": "Wklejono bez porządkowania",
+    "postProcessFailed": "Porządkowanie nie zostało ukończone, więc słowa wklejono tak, jak je mówisz.",
+    "filePostProcessFailedTitle": "Przetranskrybowano bez porządkowania",
+    "filePostProcessFailed": "Porządkowanie nie zostało ukończone, więc transkrypcja została zapisana bez zmian.",
+    "lastCopiedTitle": "Skopiowano. Wklej, gdzie chcesz.",
+    "oneLanguageTitle": "Dodaj drugi język, aby przełączać.",
+    "nothingSelectedTitle": "Najpierw zaznacz tekst",
+    "editFailedTitle": "Nie udało się tego zmienić. Twój tekst jest bez zmian.",
     "fileTranscriptionFailedTitle": "Transkrypcja pliku nie powiodła się",
     "transcriptionFailedTitle": "Transkrypcja nie powiodła się",
     "settingNotSaved": "Nie udało się zmienić ustawienia",

@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "בית",
-      "sessions": "מפגשים",
+      "meetings": "פגישות",
+      "lectures": "הרצאות",
+      "notes": "הערות קוליות",
       "styles": "סגנונות",
       "dictionary": "מילון",
       "models": "מודלים"
@@ -30,10 +32,14 @@
       "downloading": "מוריד · {{pct}}%",
       "paused": "מושהה · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "ב-Mac שלך",
-      "doneAria": "{{name}} נמצא ב-Mac שלך",
+      "done": "במחשב שלך",
+      "doneAria": "{{name}} נמצא במחשב שלך",
       "pause": "השהה את {{name}}",
       "resume": "המשך את {{name}}"
+    },
+    "sections": {
+      "recordings": "הקלטות",
+      "customize": "התאמה אישית"
     }
   }
 }

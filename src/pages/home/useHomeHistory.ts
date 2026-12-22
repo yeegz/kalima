@@ -56,8 +56,6 @@ function applyUpdate(
       };
     case "cleared":
       return { ...state, entries: [], cursor: null, hasMore: false };
-    case "toggled":
-      return state;
   }
 }
 

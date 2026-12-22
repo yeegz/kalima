@@ -225,17 +225,16 @@ impl<'a> Routing<'a> {
     }
 }
 
-/// "Use for all my languages": every spoken language `supports` says the
-/// model hears, in order. Languages it can't hear keep what they had.
+/// "Use for all my languages": the keys of every spoken language `supports`
+/// says the model hears, then the spoken languages it can't hear, which keep
+/// what they had. Both in order.
 pub fn languages_for_all(
     spoken_languages: &[String],
     supports: impl Fn(&str) -> bool,
-) -> Vec<String> {
-    spoken_languages
-        .iter()
-        .filter(|l| supports(l))
-        .map(|l| language_key(l))
-        .collect()
+) -> (Vec<String>, Vec<String>) {
+    let (heard, skipped): (Vec<String>, Vec<String>) =
+        spoken_languages.iter().cloned().partition(|l| supports(l));
+    (heard.iter().map(|l| language_key(l)).collect(), skipped)
 }
 
 // ───────────────────────── varieties ─────────────────────────
@@ -469,7 +468,12 @@ mod tests {
         let spoken = codes(&["en", "ar", "de"]);
         assert_eq!(
             languages_for_all(&spoken, |l| l != "de"),
-            codes(&["en", "ar"])
+            (codes(&["en", "ar"]), codes(&["de"]))
+        );
+        // The skipped ones keep their full code, so they can be named.
+        assert_eq!(
+            languages_for_all(&codes(&["en-US", "zh-Hant"]), |l| l.starts_with("en")),
+            (codes(&["en"]), codes(&["zh-Hant"]))
         );
     }
 

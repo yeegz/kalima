@@ -42,6 +42,7 @@ mod sessions;
 mod settings;
 mod shortcut;
 mod signal_handle;
+mod spoken_fixes;
 mod system_audio_test;
 mod system_languages;
 mod transcription_coordinator;
@@ -126,7 +127,7 @@ fn build_console_filter() -> env_filter::Filter {
     builder.build()
 }
 
-fn show_main_window(app: &AppHandle) {
+pub(crate) fn show_main_window(app: &AppHandle) {
     if let Some(main_window) = app.get_webview_window("main") {
         if let Err(e) = main_window.unminimize() {
             log::error!("Failed to unminimize webview window: {}", e);
@@ -341,8 +342,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                 show_main_window(app);
             }
             "check_updates" => {
-                let settings = settings::get_settings(app);
-                if settings::update_checks_effectively_enabled(&settings) {
+                // Works with automatic checks off: the person asked for this one.
+                if !settings::update_checks_forced_disabled() {
                     show_main_window(app);
                     let _ = app.emit("check-for-updates", ());
                 }
@@ -350,6 +351,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             "paste_last" => {
                 kalima_shortcuts::paste_last_from_menu(app);
             }
+            "session_stop" => sessions::ask_to_record(app, None),
             "cancel" => {
                 use crate::utils::cancel_current_operation;
 
@@ -358,6 +360,9 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             }
             "quit" => {
                 app.exit(0);
+            }
+            id if id.starts_with("session_start:") => {
+                sessions::ask_to_record(app, id.strip_prefix("session_start:"));
             }
             id if id.starts_with("model_select:") => {
                 let model_id = id.strip_prefix("model_select:").unwrap().to_string();
@@ -958,6 +963,17 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
         }
     }
 
+    if !args.languages.is_empty() {
+        let _ = settings::LANGUAGES_FOR_THIS_RUN.set(args.languages.clone());
+    }
+    if let Some(list) = &args.transcribe_list {
+        return run_headless_list(app, args, list);
+    }
+
+    if let Some(audio) = &args.session_from {
+        return run_headless_session(app, args, audio);
+    }
+
     let Some(wav) = args.transcribe_file.clone() else {
         return 0;
     };
@@ -1098,6 +1114,112 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
     0
 }
 
+/// `--session-from`: the Sessions pipeline on a file, start to finish.
+fn run_headless_session(app: &AppHandle, args: &CliArgs, audio: &std::path::Path) -> i32 {
+    let kind = match args.session_kind.as_str() {
+        "meeting" => sessions::SessionKind::Meeting,
+        "note" => sessions::SessionKind::Note,
+        _ => sessions::SessionKind::Lecture,
+    };
+    let started = std::time::Instant::now();
+    let id =
+        match sessions::import_session(app.clone(), kind, audio.display().to_string(), true, false)
+        {
+            Ok(session) => session.id,
+            Err(e) => {
+                eprintln!("error: {e}");
+                return 1;
+            }
+        };
+    let mut heard = None;
+    let code = loop {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        match sessions::get_session(app.clone(), id.clone()) {
+            Ok(s) if s.status == sessions::SessionStatus::Done => {
+                let heard = heard.unwrap_or_default();
+                eprintln!(
+                    "{} s of audio: words in {:.1?}, notes in {:.1?}",
+                    s.duration_ms / 1000,
+                    heard,
+                    started.elapsed() - heard
+                );
+                println!("{}", sessions::notes::markdown(&s));
+                break 0;
+            }
+            Ok(s) if s.status == sessions::SessionStatus::Summarising => {
+                heard.get_or_insert_with(|| started.elapsed());
+            }
+            Ok(_) => {}
+            Err(e) => {
+                eprintln!("error: {e}");
+                break 1;
+            }
+        }
+    };
+    let _ = sessions::delete_session(app.clone(), id);
+    code
+}
+
+/// `--transcribe-list`: every clip on one model load, one JSON object per
+/// line; with `--as-recording`, as a dictation (language routing included).
+fn run_headless_list(app: &AppHandle, args: &CliArgs, list: &std::path::Path) -> i32 {
+    let paths = match std::fs::read_to_string(list) {
+        Ok(text) => text,
+        Err(e) => {
+            eprintln!("error: cannot open {}: {}", list.display(), e);
+            return 2;
+        }
+    };
+    let tm = app.state::<Arc<TranscriptionManager>>();
+    let model_id = args
+        .model
+        .clone()
+        .unwrap_or_else(|| get_settings(app).selected_model);
+    if let Err(e) = tm.load_model_with_device(&model_id, args.device_index) {
+        eprintln!("error: load_model('{}') failed: {}", model_id, e);
+        return 1;
+    }
+    for path in paths.lines().map(str::trim).filter(|p| !p.is_empty()) {
+        let samples = match crate::audio_toolkit::read_wav_samples(path) {
+            Ok(samples) => samples,
+            Err(e) => {
+                eprintln!("error: failed to read {path}: {e}");
+                return 2;
+            }
+        };
+        let audio_secs = samples.len() as f64 / 16_000.0;
+        if args.live {
+            tm.start_stream();
+            let router = tm.stream_router();
+            let began = std::time::Instant::now();
+            for (i, frame) in samples.chunks(480).enumerate() {
+                let due = std::time::Duration::from_millis(30 * (i as u64 + 1));
+                std::thread::sleep(due.saturating_sub(began.elapsed()));
+                router.feed(frame);
+            }
+        }
+        let started = std::time::Instant::now();
+        // Plain `transcribe` keeps the chosen model and its own detection.
+        let result = if args.as_recording {
+            tm.transcribe_recording(samples)
+        } else {
+            tm.transcribe_with_language(samples)
+        };
+        let line = match result {
+            Ok(t) => serde_json::json!({
+                "file": path,
+                "audio_secs": audio_secs,
+                "ms": started.elapsed().as_millis() as u64,
+                "language": t.language.as_ref().and_then(|l| l.language.clone()),
+                "text": t.text,
+            }),
+            Err(e) => serde_json::json!({ "file": path, "error": e.to_string() }),
+        };
+        println!("{line}");
+    }
+    0
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run(cli_args: CliArgs) {
     // Avoid ggml-metal residency-set teardown assertions when a native engine
@@ -1223,6 +1345,8 @@ pub fn run(cli_args: CliArgs) {
             commands::models::download_model,
             commands::models::download_language_detector,
             commands::models::is_language_detector_downloaded,
+            commands::models::download_speaker_model,
+            commands::models::is_speaker_model_downloaded,
             commands::models::delete_model,
             commands::models::get_retired_models,
             commands::models::delete_retired_model,
@@ -1236,13 +1360,21 @@ pub fn run(cli_args: CliArgs) {
             sessions::start_session,
             sessions::stop_session,
             sessions::pause_session,
+            sessions::mark_session,
+            sessions::tick_session_action,
             sessions::live_session,
             sessions::list_sessions,
             sessions::get_session,
             sessions::delete_session,
             sessions::rename_session,
+            sessions::file_session,
+            sessions::set_session_kind,
             sessions::summarise_session,
+            sessions::import_session,
+            sessions::name_session_voice,
             sessions::session_markdown,
+            sessions::session_sound,
+            sessions::delete_session_sound,
             sessions::notes::search_sessions,
             sessions::notes::ask_sessions,
             commands::audio::update_microphone_mode,
@@ -1295,7 +1427,7 @@ pub fn run(cli_args: CliArgs) {
             commands::kalima_styles::set_app_styles,
             commands::kalima_styles::list_running_apps,
             commands::kalima_styles::app_from_path,
-            commands::kalima_styles::get_app_category,
+            commands::kalima_styles::get_app_kind,
             commands::kalima_styles::get_app_icon_png,
             commands::kalima_styles::set_dictionary_words,
             personal_info::set_personal_items,
@@ -1303,9 +1435,9 @@ pub fn run(cli_args: CliArgs) {
             personal_info::personal_default_cues,
             commands::kalima_styles::set_dictionary_snippets,
             commands::kalima_styles::import_dictionary_file,
+            commands::kalima_styles::default_filler_words,
             commands::kalima_styles::change_custom_filler_words_setting,
             home::commands::get_week_stats,
-            home::commands::paste_again,
             home::commands::count_history_entries,
             home::commands::delete_all_history,
             home::commands::set_history_use_said,
@@ -1337,6 +1469,8 @@ pub fn run(cli_args: CliArgs) {
     // The headless path must run as its own instance (see the single-instance
     // note below), not forward to an already-running app.
     let headless_mode = cli_args.transcribe_file.is_some()
+        || cli_args.transcribe_list.is_some()
+        || cli_args.session_from.is_some()
         || cli_args.list_devices
         || cli_args.list_models
         || cli_args.status
@@ -1513,6 +1647,10 @@ pub fn run(cli_args: CliArgs) {
                 });
                 return Ok(());
             }
+
+            // Sessions a crash or a quit cut short.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || sessions::recover(&handle));
 
             // Create main window programmatically so we can set data_directory
             // for portable mode (redirects WebView2 cache to portable Data dir)
@@ -1713,6 +1851,9 @@ pub fn run(cli_args: CliArgs) {
             }
             show_main_window(app);
         }
+        // A meeting still recording: its last seconds go to disk, and the next
+        // start finishes it.
+        tauri::RunEvent::ExitRequested { .. } => sessions::before_exit(),
         // No transcription teardown on exit: transcribe.cpp runs only in the
         // worker process, which exits by itself as soon as this process's end
         // of its stdin closes, even if it is hung. Waiting on an unload here

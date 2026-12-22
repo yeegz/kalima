@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Houd de microfoon open",
       "kinds": {
         "meeting": "Vergadering",
         "lecture": "College",
         "note": "Notitie"
       },
       "kindLines": {
-        "meeting": "Wie wat zei, besluiten en taken.",
-        "lecture": "Hoofdideeën, begrippen en wat je moet herhalen.",
-        "note": "Je gedachten, opgeschoond tot punten."
+        "meeting": "Besluiten, taken en wat nog openstaat.",
+        "lecture": "Hoofdideeën, begrippen en kaartjes om mee te leren.",
+        "note": "Denk hardop. Je krijgt het geordend terug."
       },
       "systemAudio": "Neem ook het geluid van het gesprek op",
-      "button": "Start",
-      "failed": "De sessie is niet gestart"
+      "failed": "De sessie is niet gestart",
+      "go": {
+        "meeting": "Start vergadering",
+        "lecture": "Start college",
+        "note": "Start notitie"
+      },
+      "starting": "Opent de microfoon",
+      "import": "Gebruik een opname",
+      "importing": "Leest het bestand",
+      "importFailed": "Deze opname is niet te gebruiken",
+      "voices": "Stemmen uit elkaar houden",
+      "voicesGet": "Stemmen uit elkaar houden (download van {{size}})",
+      "voicesGetting": "Stemmodel wordt opgehaald, {{percent}}%",
+      "goFile": "Schrijf notities",
+      "record": "Opnemen",
+      "keepSound": "Geluid bewaren"
     },
     "live": {
       "recording": "Luistert",
@@ -24,28 +37,37 @@
       "pause": "Pauze",
       "resume": "Hervat",
       "stop": "Stop en schrijf notities",
-      "waiting": "Woorden verschijnen hier terwijl er gesproken wordt, ongeveer elke 15 seconden.",
+      "waiting": "De eerste woorden verschijnen na ongeveer 15 seconden.",
       "you": "Jij",
       "others": "Anderen",
-      "open": "Open"
+      "open": "Volledige tekst",
+      "notePlaceholder": "Notitie bij dit moment",
+      "mark": "Markeer dit moment",
+      "markWord": "Markeren",
+      "marked": "Gemarkeerd",
+      "failed": "Dat is niet gelukt",
+      "voices": "Uitzoeken wie wat zei",
+      "reading": "De opname wordt uitgeschreven"
     },
     "find": {
-      "placeholder": "Zoek of vraag in je sessies",
+      "placeholder": "Zoek of vraag",
+      "followUp": "Vraag iets anders",
       "ask": "Vraag",
-      "asking": "Leest je sessies",
-      "noModel": "Stel een opschoonmodel in bij Stijlen voor geschreven antwoorden. Hier komt het voor:",
+      "asking": "Leest",
+      "askingLong": "Leest nog. Lange sessies duren even.",
+      "clear": "Wis",
+      "hide": "Verberg",
+      "show": "Toon antwoord",
+      "noModel": "Deze regels komen het dichtst in de buurt. Kies een opschoonmodel bij Stijlen voor geschreven antwoorden.",
+      "noAnswer": "Daar kwam geen antwoord op.",
       "nothing": "Niets in je sessies komt overeen.",
+      "nothingHere": "Niets hier komt overeen. Druk op Enter om het te vragen.",
       "answeredBy": "Beantwoord door {{name}}",
-      "onDevice": "op deze computer",
-      "inTitle": "Titel",
-      "inNotes": "Notities",
-      "inTranscript": "Transcript",
-      "results_one": "{{count}} resultaat",
-      "results_other": "{{count}} resultaten"
+      "answeredHere": "Beantwoord door {{name}} op deze computer",
+      "inNotes": "Notities"
     },
     "list": {
-      "emptyTitle": "Nog geen sessies",
-      "emptyLine": "Start er een voor je volgende vergadering of les. De notities schrijven zichzelf als je stopt.",
+      "emptyLine": "Na de eerste sessie staan je notities hier.",
       "tasks_one": "{{count}} taak",
       "tasks_other": "{{count}} taken",
       "minutes": "{{count}} min",
@@ -53,26 +75,20 @@
       "writing": "Schrijft notities"
     },
     "view": {
-      "back": "Sessies",
-      "summary": "Samenvatting",
       "keyPoints": "Kernpunten",
       "mainIdeas": "Hoofdideeën",
       "actions": "Actiepunten",
       "homework": "Te doen",
+      "dates": "Datums",
       "decisions": "Besluiten",
       "questions": "Open vragen",
       "review": "Te herhalen",
       "terms": "Begrippen",
-      "timeline": "Tijdlijn",
-      "transcript": "Transcript",
-      "askThis": "Vraag over deze sessie",
-      "askPlaceholder": "Wat is er besloten over de lancering?",
       "notesBy": "Notities door {{name}}",
-      "notesSimple": "Eenvoudige notities, gemaakt op deze computer",
-      "copy": "Kopieer als Markdown",
+      "notesSimple": "Uit het transcript gehaald. Kies een opschoonmodel bij Stijlen voor geschreven notities.",
+      "copy": "Kopieer notities",
       "copied": "Notities en transcript gekopieerd",
       "rewrite": "Schrijf notities opnieuw",
-      "rewriting": "Schrijft",
       "delete": "Verwijder",
       "deleteConfirm": "Deze sessie verwijderen? Notities en transcript zijn dan voorgoed weg.",
       "deleteYes": "Verwijder sessie",
@@ -80,8 +96,75 @@
       "rename": "Hernoem",
       "jump": "Ga naar {{time}} in het transcript",
       "noWords": "In deze sessie is niets gehoord.",
-      "noNotes": "Nog geen notities.",
-      "systemAudioWarning": "Alleen je microfoon is opgenomen."
+      "tabs": {
+        "notes": "Notities",
+        "transcript": "Transcript",
+        "revise": "Leren"
+      },
+      "timeline": "Hoofdstukken",
+      "askThis": {
+        "meeting": "Zoek of vraag in deze vergadering",
+        "lecture": "Zoek of vraag in dit college",
+        "note": "Zoek of vraag in deze notitie"
+      },
+      "marks": "Jouw notities",
+      "marked": "Door jou gemarkeerd",
+      "notesByHere": "Notities door {{name}} op deze computer",
+      "rewriteFailed": "De notities zijn niet geschreven",
+      "deleteFailed": "De sessie is niet verwijderd",
+      "tickFailed": "Het vinkje is niet bewaard",
+      "gone": "Deze sessie is verwijderd.",
+      "ready": "Je notities zijn klaar",
+      "open": "Openen",
+      "copyFailed": "De notities zijn niet gekopieerd",
+      "renameFailed": "De nieuwe naam is niet bewaard",
+      "deleteSound": "Geluid verwijderen"
+    },
+    "revise": {
+      "show": "Toon antwoord",
+      "again": "Nog eens",
+      "knew": "Wist ik",
+      "left_one": "Nog {{count}}",
+      "left_other": "Nog {{count}}",
+      "all_one": "Je wist het",
+      "all_other": "Je wist ze alle {{count}}",
+      "some": "Je wist er {{knew}} van de {{total}} in één keer",
+      "missed": "Neem de rest door",
+      "restart": "Begin opnieuw",
+      "every": "Alle kaarten"
+    },
+    "trouble": {
+      "no_model": "Kalima heeft eerst een spraakmodel nodig. Haal er een op bij Modellen.",
+      "no_microphone": "Kalima hoort geen microfoon. Controleer of hij is aangesloten en is toegestaan in de privacyinstellingen van je systeem.",
+      "no_call_sound": "Alleen je microfoon wordt opgenomen. Het geluid van het gesprek was niet beschikbaar.",
+      "busy": "Er loopt nog een andere sessie.",
+      "empty_file": "Er is niets in te horen.",
+      "bad_file": "Kalima kan dit soort bestand niet lezen.",
+      "disk": "Een deel van deze sessie kon niet worden bewaard. Misschien is je schijf vol.",
+      "part_failed": "Een deel is niet getranscribeerd. Het geluid is bewaard, dus schrijf de notities opnieuw om het nog eens te proberen.",
+      "no_notes": "Je opschoonmodel gaf geen antwoord. Schrijf de notities opnieuw om het nog eens te proberen."
+    },
+    "voices": {
+      "title": "Wie er sprak",
+      "unnamed": "Spreker {{number}}",
+      "name": "Geef deze stem een naam"
+    },
+    "manage": {
+      "all": "Alles",
+      "folder": "Naar map verplaatsen",
+      "noFolder": "Geen map",
+      "newFolder": "Nieuwe map",
+      "deleteMany": "Selectie verwijderen? De notities en transcripties zijn dan voorgoed weg.",
+      "look": "Weergave",
+      "cards": "Kaarten",
+      "list": "Lijst"
+    },
+    "details": {
+      "date": "Datum",
+      "length": "Duur",
+      "folder": "Map",
+      "language": "Taal",
+      "sound": "Geluid"
     }
   }
 }

@@ -16,7 +16,7 @@
     "gradeNote": "優秀: 100語あたりの誤り5語未満。非常に良い: 10語未満。良い: 20語未満。普通: 30語未満。低い: 30語以上。Google の FLEURS テスト音声で計測。",
     "state": {
       "inUse": "使用中",
-      "onMac": "この Mac に保存済み",
+      "onMac": "このコンピュータに保存済み",
       "paused": "一時停止 · {{pct}}%",
       "downloading": "ダウンロード中 {{pct}}%",
       "needsDownload": "ダウンロードが必要 · {{size}}"
@@ -56,7 +56,12 @@
       "download": "ダウンロード · {{size}}",
       "useAll": "すべての言語で使う",
       "remove": "削除",
-      "removeAsk": "この Mac から {{name}} を削除しますか？{{size}} の空き容量が増えます。あとで再ダウンロードできます。",
+      "removeAsk": "このコンピュータから {{name}} を削除しますか？{{size}} の空き容量が増えます。",
+      "removeOnly": "これが唯一のモデルです。別のモデルをダウンロードするまで音声入力できません。",
+      "removeMoved": "使用中の言語: {{languages}}。お持ちの別のモデルに切り替わります。",
+      "removeLost": "使用中の言語: {{languages}}。代わりに使えるモデルがほかにありません。",
+      "removeAgain": "あとで再ダウンロードできます。",
+      "removeCustom": "ご自身のファイルなので、Kalima では再ダウンロードできません。",
       "removeConfirm": "削除",
       "cancel": "キャンセル",
       "yourLanguages": "お使いの言語",
@@ -74,17 +79,18 @@
       "settings": "言語設定"
     },
     "facts": {
-      "onMac": "この Mac に保存済み",
+      "onMac": "このコンピュータに保存済み",
       "speed": "速度",
-      "notMeasured": "この Mac ではまだ計測されていません",
+      "notMeasured": "このコンピュータではまだ計測されていません",
       "speedLine": "10秒の音声を {{s}} 秒で処理",
-      "measured": "この MacBook Pro (M1 Pro) で計測、5回実行の中央値",
+      "measured": "MacBook Pro（M1 Pro）で計測",
       "size": "ダウンロード",
       "languages": "言語",
       "languageCount_one": "{{count}} 言語",
       "languageCount_other": "{{count}} 言語",
       "licence": "ライセンス",
-      "ownLicence": "独自ライセンス"
+      "ownLicence": "独自ライセンス",
+      "about": "このモデルについて"
     },
     "errors": {
       "assignFailed": "モデルを変更できませんでした",
@@ -101,14 +107,15 @@
       "ready_one": "{{languages}}の準備ができました",
       "ready_other": "{{languages}}の準備ができました",
       "readySub": "{{model}} で音声入力中",
-      "onMac": "{{model}} は Mac に保存されています",
+      "onMac": "{{model}} はコンピュータに保存されています",
+      "skipped": "{{model}} は{{languages}}に対応していないため、変更していません。",
       "pickIt": "使うには「モデル」で選択してください",
       "download": "ダウンロード"
     },
     "best": {
       "cohere-transcribe-arabic-07-2026": "英語とアラビア語、1つの文に混ざっても対応",
       "Qwen3-ASR-1_7B": "最高精度の英語と30言語に対応",
-      "Qwen3-ASR-0_6B": "軽量な Mac でも動く中国語・広東語モデル",
+      "Qwen3-ASR-0_6B": "軽量なコンピュータでも動く中国語・広東語モデル",
       "parakeet-unified-en-0_6b": "英語専用・超高速、話しながら文字が表示",
       "parakeet-ultra": "ヨーロッパ言語に高速対応",
       "whisper-large-v3": "100言語に対応、他のモデルでカバーできない言語に",

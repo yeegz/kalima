@@ -16,7 +16,7 @@
     "gradeNote": "Doskonały: mniej niż 5 błędnych słów na 100. Bardzo dobry: poniżej 10. Dobry: poniżej 20. Przeciętny: poniżej 30. Słaby: 30 lub więcej. Oceniono na nagraniach testowych Google FLEURS.",
     "state": {
       "inUse": "W użyciu",
-      "onMac": "Na tym Macu",
+      "onMac": "Na tym komputerze",
       "paused": "Wstrzymano · {{pct}}%",
       "downloading": "Pobieranie {{pct}}%",
       "needsDownload": "Wymaga pobrania · {{size}}"
@@ -56,7 +56,12 @@
       "download": "Pobierz · {{size}}",
       "useAll": "Używaj dla wszystkich moich języków",
       "remove": "Usuń",
-      "removeAsk": "Usunąć {{name}} z tego Maca? Zwolni to {{size}}. Możesz go pobrać ponownie.",
+      "removeAsk": "Usunąć {{name}} z tego komputera? Zwolni to {{size}}.",
+      "removeOnly": "To Twój jedyny model: nie podyktujesz niczego, dopóki nie pobierzesz innego.",
+      "removeMoved": "W użyciu dla: {{languages}}. Zastąpi go inny z Twoich modeli.",
+      "removeLost": "W użyciu dla: {{languages}}. Żaden z Twoich pozostałych modeli nie może go zastąpić.",
+      "removeAgain": "Możesz go pobrać ponownie.",
+      "removeCustom": "To Twój własny plik, więc Kalima nie może pobrać go ponownie.",
       "removeConfirm": "Usuń",
       "cancel": "Anuluj",
       "yourLanguages": "Twoje języki",
@@ -74,17 +79,18 @@
       "settings": "Ustawienia języka"
     },
     "facts": {
-      "onMac": "Na tym Macu",
+      "onMac": "Na tym komputerze",
       "speed": "Szybkość",
-      "notMeasured": "Jeszcze niezmierzony na tym Macu",
+      "notMeasured": "Jeszcze niezmierzony na tym komputerze",
       "speedLine": "{{s}} s na 10 s mowy",
-      "measured": "Zmierzono na tym MacBooku Pro (M1 Pro), mediana z 5 prób",
+      "measured": "Na MacBooku Pro z M1 Pro",
       "size": "Pobieranie",
       "languages": "Języki",
       "languageCount_one": "{{count}} język",
       "languageCount_other": "Języki: {{count}}",
       "licence": "Licencja",
-      "ownLicence": "Własna licencja"
+      "ownLicence": "Własna licencja",
+      "about": "O tym modelu"
     },
     "errors": {
       "assignFailed": "Nie udało się zmienić modelu",
@@ -101,14 +107,15 @@
       "ready_one": "{{languages}} gotowy",
       "ready_other": "{{languages}} gotowe",
       "readySub": "Dyktowanie modelem {{model}}",
-      "onMac": "{{model}} jest na Twoim Macu",
+      "onMac": "{{model}} jest na Twoim komputerze",
+      "skipped": "Bez zmian: {{languages}}. {{model}} tego nie obsługuje.",
       "pickIt": "Wybierz go w Modelach, aby użyć",
       "download": "Pobierz"
     },
     "best": {
       "cohere-transcribe-arabic-07-2026": "Angielski i arabski, nawet w jednym zdaniu",
       "Qwen3-ASR-1_7B": "Najdokładniejszy angielski oraz 30 języków",
-      "Qwen3-ASR-0_6B": "Chiński i kantoński na mniejszym Macu",
+      "Qwen3-ASR-0_6B": "Chiński i kantoński na mniejszym komputerze",
       "parakeet-unified-en-0_6b": "Tylko angielski, bardzo szybki, słowa pojawiają się na bieżąco",
       "parakeet-ultra": "Języki europejskie, szybki",
       "whisper-large-v3": "100 języków, gdy żaden inny nie obsługuje Twojego",

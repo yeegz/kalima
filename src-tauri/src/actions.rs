@@ -316,6 +316,78 @@ fn extract_numeric_tokens(text: &str) -> Vec<String> {
     out
 }
 
+/// Numbers and "you" as the speaker's words had them: the model writes
+/// "twelve" for 12 and "u" for "you".
+fn spell_as_said(said: &str, written: &str) -> String {
+    const NUMBERS: [&str; 12] = [
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
+        "twelve",
+    ];
+    let said_words = normalized_words(said);
+    let said_word = |w: &str| said_words.iter().any(|s| s == w);
+    let mut out = String::with_capacity(written.len());
+    for piece in written.split_inclusive(char::is_whitespace) {
+        let word = piece.trim_end();
+        let core = word.trim_matches(|c: char| !c.is_alphanumeric());
+        let lower = core.to_lowercase();
+        let number = NUMBERS
+            .iter()
+            .position(|n| *n == lower)
+            .map(|i| (i + 1).to_string())
+            .filter(|n| said_word(n) && !said_word(&lower));
+        let whole = match lower.as_str() {
+            "u" if !said_word("u") && said_word("you") => Some("you".to_string()),
+            "ur" if !said_word("ur") && said_word("your") => Some("your".to_string()),
+            _ => number,
+        };
+        match whole {
+            Some(whole) => out.push_str(&piece.replacen(core, &whole, 1)),
+            None => out.push_str(piece),
+        }
+    }
+    // Their contractions, whole: "let s" and "dont" are "let's" and "don't".
+    for token in said.split_whitespace() {
+        let c = token
+            .trim_matches(|c: char| !c.is_alphanumeric())
+            .to_lowercase()
+            .replace('’', "'");
+        let Some((head, tail)) = c.split_once('\'') else {
+            continue;
+        };
+        if head.is_empty() || !matches!(tail, "s" | "t" | "re" | "ve" | "ll" | "m" | "d") {
+            continue;
+        }
+        let joined = [head, tail].concat();
+        // "ill", "were", "its" and the like are words of their own.
+        let own_word = matches!(
+            joined.as_str(),
+            "ill" | "id" | "its" | "were" | "well" | "wed" | "hell" | "shell" | "shed" | "cant"
+        ) || said_word(&joined)
+            && said.to_lowercase().split_whitespace().any(|w| w == joined);
+        let mut forms = vec![[head, tail].join(" ")];
+        if !own_word {
+            forms.push(joined);
+        }
+        for form in forms {
+            let Ok(find) = regex::Regex::new(&[r"(?i)\b", &regex::escape(&form), r"\b"].concat())
+            else {
+                continue;
+            };
+            out = find
+                .replace_all(&out, |m: &regex::Captures| {
+                    let capital = m[0].starts_with(char::is_uppercase);
+                    let mut chars = c.chars();
+                    match chars.next() {
+                        Some(first) if capital => first.to_uppercase().chain(chars).collect(),
+                        _ => c.clone(),
+                    }
+                })
+                .into_owned();
+        }
+    }
+    out
+}
+
 /// Guard against small on-device models leaking the system prompt, reversing
 /// negation, dropping URLs/numbers, or hallucinating unrelated instructions.
 /// Returns `None` when the output should be rejected (falling back to the raw
@@ -325,7 +397,10 @@ fn validate_post_processed_output(
     system_prompt: &str,
     raw_output: &str,
 ) -> Option<String> {
-    let cleaned = strip_invisible_chars(raw_output);
+    let cleaned = crate::kalima_styles::keep_greeting(
+        transcription,
+        &spell_as_said(transcription, &strip_invisible_chars(raw_output)),
+    );
     let mut trimmed = cleaned.trim();
     if let Some(inner) = trimmed
         .strip_prefix("<transcript>")
@@ -589,7 +664,9 @@ fn validate_post_processed_output(
             })
             .count()
     };
+    // Their own words, punctuated, are not a speech.
     if src_words.len() <= 10
+        && novel > 0
         && sentences(trimmed) >= 3
         && sentences(trimmed) > sentences(transcription) + 1
     {
@@ -634,29 +711,8 @@ fn validate_post_processed_output(
 
     // 11. Nothing said may go missing. Words after the speaker's last
     // self-correction ("wait no", "I mean") are what they meant.
-    const CORRECTIONS: &[&str] = &[
-        "wait no",
-        "no wait",
-        "i mean",
-        "no actually",
-        "scratch that",
-        "never mind",
-        "or rather",
-        "sorry i mean",
-        "wait sorry",
-        "no sorry",
-        "لا لا",
-        "قصدي",
-        "اقصد",
-        "أقصد",
-        "يعني لا",
-    ];
-    let correction_end = CORRECTIONS
-        .iter()
-        .filter_map(|m| src_lower.rfind(m).map(|i| i + m.len()))
-        .max();
-    let meant =
-        &transcription.trim()[correction_end.unwrap_or(0).min(transcription.trim().len())..];
+    let correction_end = crate::spoken_fixes::last_correction_end(transcription);
+    let meant = &transcription[correction_end.unwrap_or(0)..];
     let out_flat = trimmed.to_lowercase().replace(',', "");
 
     // 11a. Names, numbers, file names and handles they said come through.
@@ -673,6 +729,8 @@ fn validate_post_processed_output(
         let is_name = !starts
             && t.chars().count() >= 3
             && t.chars().next().is_some_and(|c| c.is_uppercase())
+            // "I'll" may become "I will".
+            && !t.starts_with("I'")
             && t.is_ascii();
         // English said inside Arabic, Russian and the like stays English.
         let is_switch = !src_latin && t.is_ascii() && t.chars().count() >= 3;
@@ -681,6 +739,50 @@ fn validate_post_processed_output(
             warn!("Post-processing output dropped '{t}', which the speaker said; falling back to original transcription.");
             return None;
         }
+    }
+
+    // Nobody asked to shout.
+    let capitals = |t: &str| {
+        let (upper, lower) = t.chars().fold((0usize, 0usize), |(u, l), c| {
+            (
+                u + usize::from(c.is_uppercase()),
+                l + usize::from(c.is_lowercase()),
+            )
+        });
+        upper >= 12 && upper > lower
+    };
+    if capitals(trimmed) && !capitals(transcription) {
+        warn!("Post-processing output was all capitals; falling back to original transcription.");
+        return None;
+    }
+
+    // "Start without me" never becomes "I'll start without me". (An email may
+    // need an "I" that "tell him I'm late" leaves out.)
+    let first_person = |words: &[String]| {
+        words
+            .iter()
+            .filter(|w| matches!(w.as_str(), "i" | "im" | "ill" | "ive" | "id"))
+            .count()
+    };
+    let email = [
+        "dictated the text below by voice, and it goes into an email",
+        crate::kalima_styles::SUBJECT_PROMPT_MARK,
+    ]
+    .iter()
+    .any(|m| system_prompt.contains(m));
+    if src_latin && !email && first_person(&out_words) > first_person(&src_words).max(1) {
+        warn!("Post-processing output made the speaker the one doing it; falling back to original transcription.");
+        return None;
+    }
+
+    // A day they named, when it is the one they meant, is never lost.
+    let days = crate::spoken_fixes::days_in(trimmed);
+    if let Some(day) = crate::spoken_fixes::days_in(meant)
+        .iter()
+        .find(|d| !days.contains(d))
+    {
+        warn!("Post-processing output dropped a day the speaker named ({day}); falling back to original transcription.");
+        return None;
     }
 
     // 11b. Who they greeted stays ("hi maya" may become "Maya,", never
@@ -919,7 +1021,7 @@ fn validate_post_processed_output(
         || src_lower.contains("don't ")
         || src_lower.contains("should not ")
         || src_lower.contains("must not ");
-    let has_self_correction = src_lower.contains("no wait") || src_lower.contains("never mind");
+    let has_self_correction = correction_end.is_some();
     let src_has_negation = !has_self_correction
         && (has_do_not
             || src_words
@@ -1022,6 +1124,7 @@ enum PostProcessOutcome {
     Failed,
 }
 
+#[cfg(test)]
 async fn post_process_transcription(
     settings: &AppSettings,
     transcription: &str,
@@ -1564,14 +1667,6 @@ pub(crate) struct ProcessedTranscription {
     pub enhancement_latency_ms: Option<u32>,
 }
 
-pub(crate) async fn process_transcription_output(
-    app: &AppHandle,
-    transcription: &str,
-    post_process: bool,
-) -> ProcessedTranscription {
-    process_take_output(app, transcription, post_process, None).await
-}
-
 /// The Dictionary, then tidy-up in the style of the app the take started in
 /// (or the pill's pick for this take). `post_process` forces a tidy-up.
 pub(crate) async fn process_take_output(
@@ -1581,20 +1676,26 @@ pub(crate) async fn process_take_output(
     take: Option<crate::kalima_styles::Take>,
 ) -> ProcessedTranscription {
     let mut settings = get_settings(app);
-    // Emails sign off with the name from Me, when it is marked for styles.
-    crate::screen_context::set_writer_override(crate::personal_info::sign_off_name(&settings));
-    // Dictionary words and snippets, then Me. Me writes placeholders, so no
-    // value reaches a model (and no snippet can match inside one); they are
-    // filled in at the end.
-    let worded = crate::dictionary::apply(&settings, transcription);
-    let me =
-        crate::personal_info::expand(&settings, &worded, crate::personal_info::Mode::Placeholders);
-    let me_inserted = me.inserted;
-    let spoken_marked = me.text;
-    let spoken = crate::personal_info::fill(&settings, &spoken_marked, &me_inserted)
+    // Emails sign off with the name Me allows.
+    crate::screen_context::set_writer(crate::personal_info::sign_off(&settings));
+    // Dictionary words, then snippets and Me as placeholders, so none of
+    // their text reaches a model; it is filled in at the end.
+    let (spoken_marked, marked) = crate::personal_info::mark(&settings, transcription);
+    let spoken = crate::personal_info::fill(&settings, &spoken_marked, &marked)
         .unwrap_or_else(|| spoken_marked.clone());
     let raw_text = (spoken != transcription).then(|| transcription.to_string());
     let transcription = spoken_marked.as_str();
+    // "Tuesday, no sorry, Thursday" reaches the style as "Thursday".
+    let settled = crate::spoken_fixes::settle_corrections(transcription);
+    let me_inserted = crate::personal_info::placeholders_in(&settled);
+    // Only a snippet or a detail: nothing of theirs to rewrite.
+    let nothing_to_tidy = crate::personal_info::only_placeholders(transcription);
+    let (opening, closing) = crate::personal_info::placeholders_at_ends(&settled);
+    let value = |slot: Option<usize>| {
+        slot.and_then(|slot| crate::personal_info::value_of(&settings, slot))
+            .map(str::to_string)
+    };
+    let (opening_text, closing_text) = (value(opening), value(closing));
     // The prompt as history keeps it: without the screen's context.
     let mut base_prompt: Option<String> = None;
     let mut style_label: Option<String> = None;
@@ -1619,7 +1720,8 @@ pub(crate) async fn process_take_output(
                     .map(|p| p.prompt.clone())
                     .unwrap_or(prompt);
                 base_prompt = Some(prompt.clone());
-                email_layout = crate::kalima_styles::email_frame(&id);
+                email_layout = crate::kalima_styles::email_frame(&id)
+                    .map(|frame| frame.around(opening_text.as_deref(), closing_text.as_deref()));
                 subject_line = id == crate::kalima_styles::EMAIL_SUBJECT_ID;
                 field_draft = take
                     .as_ref()
@@ -1632,11 +1734,13 @@ pub(crate) async fn process_take_output(
                     crate::screen_context::section_for_style(&id, take.app.as_ref(), screen)
                 });
                 had_screen_context = section.is_some();
-                // The name the email signs with, only when the prompt had it.
-                writer = section
-                    .as_deref()
-                    .filter(|s| s.contains("- Sign the email as:"))
-                    .and_then(|_| crate::screen_context::writer_name());
+                // The name goes under the email here, whichever model wrote it.
+                if let Some(frame) = email_layout.as_mut() {
+                    writer = crate::screen_context::writer_name();
+                    frame.knows_writer = section
+                        .as_deref()
+                        .is_some_and(|s| s.contains("- Sign the email as:"));
+                }
                 if had_screen_context {
                     clean_base_prompt_for_retry = Some((id.clone(), name.clone(), prompt.clone()));
                 }
@@ -1673,10 +1777,14 @@ pub(crate) async fn process_take_output(
     let mut post_process_prompt: Option<String> = None;
     let mut post_process_failed = false;
     let mut tidy = None;
-    let mut enhancement_stage = EnhancementStage::Disabled;
+    let mut enhancement_stage = if post_process && nothing_to_tidy {
+        EnhancementStage::SkippedFastPath
+    } else {
+        EnhancementStage::Disabled
+    };
     let mut enhancement_latency_ms: Option<u32> = None;
 
-    if post_process {
+    if post_process && !nothing_to_tidy {
         let enhance_started = Instant::now();
         let mut detailed_stage = EnhancementStage::Failed;
         // A reply that's blank once cleaned is no better than none.
@@ -1684,7 +1792,7 @@ pub(crate) async fn process_take_output(
             POST_PROCESS_TIMEOUT,
             post_process_transcription_detailed(
                 &settings,
-                &final_text,
+                &settled,
                 &mut tidy,
                 &mut detailed_stage,
             ),
@@ -1735,7 +1843,7 @@ pub(crate) async fn process_take_output(
                     POST_PROCESS_TIMEOUT,
                     post_process_transcription_detailed(
                         &settings,
-                        &final_text,
+                        &settled,
                         &mut tidy,
                         &mut detailed_stage,
                     ),
@@ -1778,9 +1886,22 @@ pub(crate) async fn process_take_output(
                     &processed_text,
                     email_layout,
                     field_draft.as_deref(),
-                    transcription,
+                    &settled,
                     writer.as_deref(),
                 );
+                let processed_text = match &settings.post_process_selected_prompt_id {
+                    Some(id) if !subject_line => crate::spoken_fixes::finish(id, &processed_text),
+                    _ => processed_text,
+                };
+                // A snippet that signs the email off stands on its own.
+                let processed_text = match (closing, closing_text.as_deref()) {
+                    (Some(slot), Some(text))
+                        if email_layout.is_some() && crate::kalima_styles::signs_off(text) =>
+                    {
+                        crate::personal_info::set_last_apart(&processed_text, slot)
+                    }
+                    _ => processed_text,
+                };
                 let changed = processed_text.trim() != spoken_marked.trim();
                 enhancement_stage = if detailed_stage == EnhancementStage::SkippedFastPath {
                     EnhancementStage::SkippedFastPath
@@ -1807,12 +1928,19 @@ pub(crate) async fn process_take_output(
         }
     }
 
-    // Fill in Me's placeholders. A model that dropped or changed one loses
-    // its rewrite: the untidied words go out with the values in place.
-    let final_text = match crate::personal_info::fill(&settings, &final_text, &me_inserted) {
+    // Fill in the snippets and details. A model that dropped or changed a
+    // placeholder loses its rewrite: the untidied words go out instead.
+    let expected = if post_processed_text.is_some() {
+        &me_inserted
+    } else {
+        &marked
+    };
+    let final_text = match crate::personal_info::fill(&settings, &final_text, expected) {
         Some(text) => text,
         None => {
-            warn!("Tidy-up changed a personal info placeholder; pasting the untidied text");
+            warn!(
+                "Tidy-up changed a snippet or personal info placeholder; pasting the untidied text"
+            );
             post_processed_text = None;
             post_process_failed = true;
             enhancement_stage = EnhancementStage::Rejected;
@@ -1853,8 +1981,8 @@ fn keep_repeated_pick(app: &AppHandle, take: Option<&crate::kalima_styles::Take>
     };
     log::info!("Style picked again in {place}: kept for it");
     crate::settings::write_settings(app, settings);
-    let _ = tauri::Emitter::emit_to(app, "recording_overlay", "overlay-kept", place);
-    // The Styles page lists it under "For each app".
+    crate::overlay::show_kept(app, place);
+    // The Styles page lists it among the apps with their own style.
     let _ = tauri::Emitter::emit(
         app,
         "settings-changed",
@@ -1870,8 +1998,7 @@ impl ShortcutAction for TranscribeAction {
             warn!("Voice edit started without selected text (or in a secure field); aborting");
             notices::raise(
                 app,
-                Notice::new(NoticeCode::PostProcessFailed, NoticeSource::Dictation)
-                    .with_detail("Select text first to edit with your voice.".to_string()),
+                Notice::new(NoticeCode::NothingSelected, NoticeSource::Dictation),
             );
             return;
         }
@@ -1992,8 +2119,8 @@ impl ShortcutAction for TranscribeAction {
             streaming: model_supports_streaming,
             long_form: false,
         };
-        if !needs_model_routing
-            && live_decode(expected_model, settings.long_form_chunking) != LiveDecode::None
+        if needs_model_routing
+            || live_decode(expected_model, settings.long_form_chunking) != LiveDecode::None
         {
             tm.start_stream();
         }
@@ -2468,6 +2595,45 @@ impl ShortcutAction for TranscribeAction {
                                 processed.enhancement_latency_ms,
                             );
 
+                            // An edit that failed changes nothing: say so, and
+                            // keep the recording to try again from Home.
+                            if is_voice_edit
+                                && processed.post_process_failed
+                                && !transcription.trim().is_empty()
+                            {
+                                notices::raise(
+                                    &ah,
+                                    Notice::new(NoticeCode::EditFailed, NoticeSource::Dictation),
+                                );
+                                if wav_saved {
+                                    if let Err(err) = hm.save_entry(
+                                        file_name,
+                                        String::new(),
+                                        post_process,
+                                        None,
+                                        None,
+                                        None,
+                                        crate::home::TakeDetails::for_take(
+                                            heard_by,
+                                            sample_count,
+                                            target_app,
+                                            stop_time.elapsed(),
+                                            None,
+                                        ),
+                                    ) {
+                                        error!("Failed to save failed history entry: {}", err);
+                                    }
+                                }
+                                set_tray_state(&ah, TrayIconState::Idle);
+                                emit_transcription_complete(
+                                    &ah,
+                                    TranscriptionOutcome::Failed,
+                                    sample_count,
+                                    stop_time,
+                                );
+                                return;
+                            }
+
                             // Save to history if WAV was saved
                             if wav_saved && !processed.final_text.trim().is_empty() {
                                 let mut details = crate::home::TakeDetails::for_take(
@@ -2553,9 +2719,6 @@ impl ShortcutAction for TranscribeAction {
                                                     Notice::new(
                                                         NoticeCode::PasteFailed,
                                                         NoticeSource::Dictation,
-                                                    )
-                                                    .with_detail(
-                                                        "Active window changed — edited text copied to clipboard.".to_string(),
                                                     ),
                                                 );
                                                 set_tray_state(&ah_clone, TrayIconState::Idle);
@@ -2577,6 +2740,7 @@ impl ShortcutAction for TranscribeAction {
                                                     "Text pasted successfully in {:?}",
                                                     paste_time.elapsed()
                                                 );
+                                                crate::kalima_shortcuts::note_dictation_pasted(&ah_clone);
                                                 // Leave a newer session's notice alone.
                                                 if owns_ui() {
                                                     notices::clear(
@@ -2935,15 +3099,24 @@ mod tests {
             "مرحبا أستاذ أحمد أود التأكد من موعد اجتماع يوم الخميس",
             "صباحاً أستاذ أحمد أود التأكد من موعد اجتماع يوم الخميس."
         ));
-        // A greeting swapped for another.
-        assert!(refused(
-            "مرحبا يا احمد ممكن نأجل الاجتماع للساعة تلاتة العصر النهاردة",
-            "صباح الخير يا أحمد ممكن نأجل الاجتماع للساعة ثلاث عصراً النهاردة"
-        ));
-        assert!(refused(
-            "dear professor smith i will miss class tomorrow",
-            "Hi Professor Smith, I will miss class tomorrow."
-        ));
+        // A greeting swapped for another is put back.
+        let written = |src: &str, out: &str| validate_post_processed_output(src, sys, out);
+        assert_eq!(
+            written(
+                "مرحبا يا احمد ممكن نأجل الاجتماع للساعة تلاتة العصر النهاردة",
+                "صباح الخير يا أحمد ممكن نأجل الاجتماع للساعة ثلاث عصراً النهاردة"
+            )
+            .unwrap(),
+            "مرحبا يا أحمد ممكن نأجل الاجتماع للساعة ثلاث عصراً النهاردة"
+        );
+        assert_eq!(
+            written(
+                "dear professor smith i will miss class tomorrow",
+                "Hi Professor Smith, I will miss class tomorrow."
+            )
+            .unwrap(),
+            "Dear Professor Smith, I will miss class tomorrow."
+        );
         // English said inside Arabic, translated.
         assert!(refused(
             "اهلا يا سارة بعتلك لينك ال release v0.1.7 على GitHub عشان تجربيه",
@@ -3867,12 +4040,16 @@ mod tests {
             let template = with_context(&base, section.as_deref());
             let template = crate::kalima_styles::with_language_hint(&template, &c.input);
             let sys = build_system_prompt(&template);
-            let user = build_user_content(&template, &c.input);
-            let frame = crate::kalima_styles::email_frame(&c.style);
-            let writer = section
+            let input = crate::spoken_fixes::settle_corrections(&c.input);
+            let user = build_user_content(&template, &input);
+            let told = section
                 .as_deref()
-                .filter(|s| s.contains("- Sign the email as:"))
-                .and_then(|_| crate::screen_context::writer_name());
+                .is_some_and(|s| s.contains("- Sign the email as:"));
+            let frame = crate::kalima_styles::email_frame(&c.style).map(|mut frame| {
+                frame.knows_writer = told;
+                frame
+            });
+            let writer = crate::screen_context::writer_name();
             for run in 0..repeat {
                 total += 1;
                 let t0 = std::time::Instant::now();
@@ -3884,9 +4061,7 @@ mod tests {
                         tries += 1;
                         last = crate::apple_intelligence::process_text(&sys, &user, 0, guided);
                         match &last {
-                            Ok(t)
-                                if validate_post_processed_output(&c.input, &sys, t).is_some() =>
-                            {
+                            Ok(t) if validate_post_processed_output(&input, &sys, t).is_some() => {
                                 return last;
                             }
                             Ok(t) => {
@@ -3901,7 +4076,9 @@ mod tests {
                 })();
                 match answer {
                     Ok(text) => {
-                        let ok = validate_post_processed_output(&c.input, &sys, &text).is_some();
+                        let valid = validate_post_processed_output(&input, &sys, &text);
+                        let ok = valid.is_some();
+                        let text = valid.unwrap_or(text);
                         let text = if c.style == "subject" {
                             crate::kalima_styles::tidy_subject(&text)
                         } else {
@@ -3911,9 +4088,10 @@ mod tests {
                             &text,
                             frame,
                             c.draft.as_deref(),
-                            &c.input,
+                            &input,
                             writer.as_deref(),
                         );
+                        let text = crate::spoken_fixes::finish(&c.style, &text);
                         accepted += ok as usize;
                         println!(
                             "\n[{}#{run}] {} ({} ms, {tries} tries)\n  IN : {}\n  OUT:\n{}\n",
@@ -3932,6 +4110,70 @@ mod tests {
             }
         }
         println!("\n=== STYLE SUITE: {accepted}/{total} accepted by the validator ===");
+    }
+
+    #[test]
+    fn a_good_rewrite_of_a_corrected_take_is_kept() {
+        let sys = "You are an expert editor.";
+        let ok = |said: &str, wrote: &str| validate_post_processed_output(said, sys, wrote);
+        // The words the app hears come with commas and full stops.
+        assert!(ok(
+            "Hey, are you free? Let's do 11. No, wait, let's do lunch at 12.",
+            "Hey, are you free? Let's do lunch at 12."
+        )
+        .is_some());
+        assert_eq!(
+            ok(
+                "Let's do 12 if that works for you",
+                "Let's do twelve, if that works for u."
+            )
+            .unwrap(),
+            "Let's do 12, if that works for you."
+        );
+        assert_eq!(
+            ok(
+                "Привет, команда, сборка готова.",
+                "Здравствуйте, команда, сборка готова."
+            )
+            .unwrap(),
+            "Привет, команда, сборка готова."
+        );
+        assert!(ok(
+            "Привет команда сборка готова можете посмотреть до трёх часов",
+            "Привет, команда. Сборка готова. Можете посмотреть до трёх часов?"
+        )
+        .is_some());
+        assert!(ok("I'm late, I'll catch up", "I am late. I will catch up.").is_some());
+        assert_eq!(
+            ok(
+                "Let's go, it's late and we don't have its key",
+                "let s go its late and we dont have its key"
+            )
+            .unwrap(),
+            "let's go its late and we don't have its key"
+        );
+    }
+
+    #[test]
+    fn a_rewrite_that_changes_the_meaning_is_refused() {
+        let sys = "You are an expert editor.";
+        let ok = |said: &str, wrote: &str| validate_post_processed_output(said, sys, wrote);
+        assert!(ok(
+            "I'm running late start without me and I'll catch up from the notes",
+            "I'm running late. I'll start without me. I'll catch up from the notes."
+        )
+        .is_none());
+        assert!(ok(
+            "for tomorrow call the bank and renew the domain",
+            "Call the bank. Renew the domain."
+        )
+        .is_none());
+        assert!(ok("Let's do 12 for lunch", "Let's do one for lunch.").is_none());
+        assert!(ok(
+            "The build is ready for review",
+            "THE BUILD IS READY FOR REVIEW."
+        )
+        .is_none());
     }
 
     #[test]

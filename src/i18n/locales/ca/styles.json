@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Endreça les meves paraules",
     "cats": {
-      "personal": "Missatges personals",
-      "work": "Missatges de feina",
+      "personal": "Personal",
+      "work": "Feina",
       "email": "Correu",
       "ai": "IA i codi",
-      "other": "Tota la resta"
+      "other": "Altres"
     },
     "names": {
       "personal_formal": "Formal",
@@ -29,24 +29,25 @@
       "personal_formal": "Ei, estàs lliure per dinar demà? Quedem a les 12 si et va bé.",
       "personal_casual": "Ei estàs lliure per dinar demà? Quedem a les 12 si et va bé",
       "personal_very_casual": "ei estàs lliure per dinar demà? quedem a les 12 si et va bé",
-      "work_formal": "Hola equip, la build està a punt per revisar. Hi podríeu fer un cop d'ull abans de les 3?",
+      "work_formal": "Ei, equip, la build està a punt per revisar. Hi podríeu fer un cop d'ull abans de les 3?",
       "work_casual": "Ei equip, build a punt per revisar. Hi mireu abans de les 3?",
-      "work_just_my_words": "ei equip build a punt per revisar hi mireu abans de les 3",
-      "email_formal": "Hola, Sara,\n\nHe revisat l'esborrany. Podríem passar el llançament a dijous?\n\nGràcies,\nYousof",
-      "email_friendly": "Hola, Sara!\n\nHe vist l'esborrany. Passem el llançament a dijous?\n\nYousof",
-      "email_short": "Sara, passem el llançament a dijous? Y",
-      "ai_prompt": "Esbrina per què falla la prova d'inici de sessió a `auth.ts` i arregla-ho.\n- Sospito que el token caduca massa aviat",
+      "work_just_my_words": "Ei equip, doncs la build està a punt per revisar. A veure, hi mireu abans de les 3?",
+      "email_formal": "Hola, Sara,\n\nHe revisat l'esborrany. Podríem passar el llançament a dijous?\n\nGràcies,\nAlex",
+      "email_friendly": "Hola, Sara,\n\nHe vist l'esborrany i he pensat, passem el llançament a dijous?\n\nGràcies,\nAlex",
+      "email_short": "Sara, he vist l'esborrany. Passem el llançament a dijous?",
+      "ai_prompt": "Pots mirar per què falla la prova d'inici de sessió a `auth.ts`? Crec que el token caduca massa aviat.",
       "ai_clean": "Pots mirar per què falla la prova d'inici de sessió a `auth.ts`? Crec que el token caduca massa aviat.",
-      "ai_just_my_words": "eh pots mirar per què falla la prova d'inici de sessió a auth punt ts crec que el token caduca massa aviat",
+      "ai_just_my_words": "Pots mirar per què falla la prova d'inici de sessió a auth punt ts? Crec que el token caduca massa aviat.",
       "other_clean": "Per a demà: trucar al banc, reservar el vol al Caire, renovar el domini.",
       "other_list": "Per a demà:\n- Trucar al banc\n- Reservar el vol al Caire\n- Renovar el domini",
-      "other_just_my_words": "per a demà trucar al banc reservar el vol al caire renovar el domini"
+      "other_just_my_words": "D'acord, doncs per a demà, trucar al banc, reservar el vol al Caire i, ah, sí, renovar el domini."
     },
-    "perApp": "Per a cada app",
+    "perApp": "Apps amb estil propi",
     "addApp": "Afegeix una app",
-    "noApps": "Encara no hi ha apps",
+    "noApps": "Dona aquí a una app el seu propi estil. Un estil triat a la barra dura un sol dictat; tria'l dues vegades en aquella app i s'hi queda.",
     "chooseApp": "Tria una app…",
     "removeApp": "Treu",
+    "otherSites": "Altres llocs web",
     "engine": "Qui ho endreça",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Activa Apple Intelligence a la Configuració del Sistema per fer-lo servir."
       },
       "local": {
-        "name": "Un model en aquest Mac",
+        "name": "Un model en aquest ordinador",
         "detail": "Amb Ollama o LM Studio, a 127.0.0.1."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Proveïdor",
     "apiKey": "La teva clau",
     "model": "Model",
-    "cloudNote": "El teu text (mai l'àudio) s'envia a aquest proveïdor. Cada element d'Inici mostra quan va passar.",
+    "cloudNote": "El teu text (mai l'àudio) s'envia a aquest proveïdor, amb fins a 60 paraules del teu Diccionari. Cada element d'Inici mostra quan va passar.",
+    "addKey": "Afegeix la teva clau",
+    "badKey": "Clau no acceptada",
     "localApp": "App",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Obre {{app}} i torna-ho a provar.",
     "retry": "Torna-ho a provar",
     "noModels": "No s'han trobat models",
-    "pickModel": "Tria un model"
+    "pickModel": "Tria un model",
+    "said": "Has dit",
+    "writes": "Kalima escriu",
+    "speech": {
+      "personal": "ehm ei estàs lliure per dinar demà quedem a les 11 no espera a les 12 si et va bé",
+      "work": "ehm ei equip doncs la build està a punt per revisar a veure hi mireu abans de les 3",
+      "email": "hola Sara ehm doncs he vist l'esborrany i he pensat passem el llançament a dimarts no perdona dijous gràcies",
+      "ai": "ehm pots mirar per què falla la prova d'inici de sessió a auth punt ts crec que el token caduca massa aviat",
+      "other": "d'acord doncs per a demà ehm trucar al banc reservar el vol al Caire i ah sí renovar el domini"
+    },
+    "tone": "Com sona",
+    "usedIn": "Es fa servir a {{apps}}",
+    "off": "L'endreça està desactivada, així que Kalima escriu les teves paraules tal com les has dit."
   }
 }

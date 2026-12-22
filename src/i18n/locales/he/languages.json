@@ -18,15 +18,11 @@
       "more_one": "עוד {{count}}",
       "more_other": "עוד {{count}}"
     },
-    "learn": {
-      "title": "למידה מהתיקונים שלי",
-      "detail": "מילים שתתקנו ייכנסו למילון וייקלטו נכון בפעם הבאה."
-    },
     "detection": {
       "title": "זיהוי שפה",
       "automatic": "אוטומטי",
       "manual": "ידני",
-      "automaticDetail": "זיהוי שפה אחת בכל הקלטה ושימוש במודל שהוקצה לה.",
+      "automaticDetail": "מזהה באיזו מהשפות שלכם אתם מדברים, גם אם אתם מחליפים באמצע.",
       "manualDetail": "בחירת השפה לפני ההקלטה.",
       "detectorTitle": "מזהה שפה",
       "detectorDetail": "הורידו אותו כדי לבחור את המודל לשפה שאתם מדברים."
@@ -56,7 +52,7 @@
       "needsDownload": "{{model}} · דרושה הורדה",
       "downloading": "{{model}} · בהורדה {{pct}}%",
       "paused": "{{model}} · מושהה {{pct}}%",
-      "omnilingual": "Omnilingual · עדיין לא דורג ב-Mac",
+      "omnilingual": "Omnilingual · עדיין לא דורג",
       "noModel": "עדיין אין מודל",
       "closest": "עדיין אין מודל · הקרוב ביותר: {{name}}"
     },

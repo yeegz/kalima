@@ -96,9 +96,13 @@ export type MenuItem =
       checked?: boolean;
       icon?: React.ReactNode;
       danger?: boolean;
+      /** The name read aloud, where the label needs its heading. */
+      spoken?: string;
       onPick: () => void;
     }
-  | { kind: "sep"; key: string };
+  | { kind: "sep"; key: string }
+  /** A heading over the items that follow it. */
+  | { kind: "group"; key: string; label: string };
 
 /** The board's menu (`.menu` + `.mitem`), opened under its trigger. */
 export const BoardMenu: React.FC<{
@@ -134,12 +138,17 @@ export const BoardMenu: React.FC<{
       {items.map((item) =>
         item.kind === "sep" ? (
           <div key={item.key} className="k-menu-sep" role="separator" />
+        ) : item.kind === "group" ? (
+          <div key={item.key} className="k-menu-group" role="presentation">
+            {item.label}
+          </div>
         ) : (
           <button
             key={item.key}
             type="button"
             role={item.checked === undefined ? "menuitem" : "menuitemradio"}
             aria-checked={item.checked}
+            aria-label={item.spoken}
             className={`mitem${item.danger ? " k-danger" : ""}`}
             onClick={() => {
               item.onPick();

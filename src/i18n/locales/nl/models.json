@@ -16,7 +16,7 @@
     "gradeNote": "Uitstekend: minder dan 5 foute woorden op 100. Zeer goed: onder 10. Goed: onder 20. Redelijk: onder 30. Zwak: 30 of meer. Gemeten op de FLEURS-testopnamen van Google.",
     "state": {
       "inUse": "In gebruik",
-      "onMac": "Op deze Mac",
+      "onMac": "Op deze computer",
       "paused": "Gepauzeerd · {{pct}}%",
       "downloading": "Downloaden {{pct}}%",
       "needsDownload": "Download nodig · {{size}}"
@@ -56,7 +56,12 @@
       "download": "Download · {{size}}",
       "useAll": "Gebruik voor al mijn talen",
       "remove": "Verwijderen",
-      "removeAsk": "{{name}} van deze Mac verwijderen? Dat maakt {{size}} vrij. Je kunt het opnieuw downloaden.",
+      "removeAsk": "{{name}} van deze computer verwijderen? Dat maakt {{size}} vrij.",
+      "removeOnly": "Het is je enige model, dus je kunt pas weer dicteren als je een ander downloadt.",
+      "removeMoved": "In gebruik voor {{languages}}; een ander model van je neemt het over.",
+      "removeLost": "In gebruik voor {{languages}}; geen van je andere modellen kan het overnemen.",
+      "removeAgain": "Je kunt het opnieuw downloaden.",
+      "removeCustom": "Het is je eigen bestand, dus Kalima kan het niet opnieuw downloaden.",
       "removeConfirm": "Verwijderen",
       "cancel": "Annuleren",
       "yourLanguages": "Je talen",
@@ -74,17 +79,18 @@
       "settings": "Taalinstellingen"
     },
     "facts": {
-      "onMac": "Op deze Mac",
+      "onMac": "Op deze computer",
       "speed": "Snelheid",
-      "notMeasured": "Nog niet gemeten op deze Mac",
+      "notMeasured": "Nog niet gemeten op deze computer",
       "speedLine": "{{s}} s voor 10 s spraak",
-      "measured": "Gemeten op deze MacBook Pro (M1 Pro), mediaan van 5 runs",
+      "measured": "Op een MacBook Pro met M1 Pro",
       "size": "Download",
       "languages": "Talen",
       "languageCount_one": "{{count}} taal",
       "languageCount_other": "{{count}} talen",
       "licence": "Licentie",
-      "ownLicence": "Eigen licentie"
+      "ownLicence": "Eigen licentie",
+      "about": "Over dit model"
     },
     "errors": {
       "assignFailed": "Kan het model niet wijzigen",
@@ -101,14 +107,15 @@
       "ready_one": "{{languages}} is klaar",
       "ready_other": "{{languages}} zijn klaar",
       "readySub": "Dicteren met {{model}}",
-      "onMac": "{{model}} staat op je Mac",
+      "onMac": "{{model}} staat op je computer",
+      "skipped": "{{model}} kent {{languages}} niet, dus daar is niets veranderd.",
       "pickIt": "Kies het in Modellen om het te gebruiken",
       "download": "Download"
     },
     "best": {
       "cohere-transcribe-arabic-07-2026": "Engels en Arabisch, zelfs in één zin",
       "Qwen3-ASR-1_7B": "Het nauwkeurigste Engels, en 30 talen",
-      "Qwen3-ASR-0_6B": "Chinees en Kantonees op een kleine Mac",
+      "Qwen3-ASR-0_6B": "Chinees en Kantonees op een kleine computer",
       "parakeet-unified-en-0_6b": "Alleen Engels, heel snel, woorden verschijnen terwijl je praat",
       "parakeet-ultra": "Europese talen, snel",
       "whisper-large-v3": "100 talen, als geen ander de jouwe dekt",

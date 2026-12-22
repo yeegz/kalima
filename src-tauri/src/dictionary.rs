@@ -3,9 +3,11 @@
 //!
 //! Words with the same spelling on both sides go to the model as a vocabulary
 //! hint (`custom_words`, which also drives the fuzzy correction in
-//! `audio_toolkit::text`). Words with a different spelling, and snippets, are
-//! replaced after transcription and before tidy-up, matching whole phrases,
-//! case-insensitively, ignoring punctuation and spacing.
+//! `audio_toolkit::text`). Words with a different spelling are replaced after
+//! transcription and before tidy-up, matching whole phrases,
+//! case-insensitively, ignoring punctuation and spacing. Snippets are marked
+//! at the same point and their text goes in after tidy-up, so it is written
+//! exactly and never sent anywhere.
 
 use crate::settings::AppSettings;
 use serde::{Deserialize, Serialize};
@@ -47,12 +49,16 @@ const MAX_PHRASE_WORDS: usize = 8;
 const MIN_FUZZY_KEY: usize = 4;
 
 /// A token's match key: letters and digits only, lowercase, with Arabic
-/// spelling variants folded (أ/إ/آ → ا, ة → ه, ى → ي) and tatweel and
-/// diacritics dropped, so "Sign-off," matches "sign off" and "كلمة" matches "كلمه".
+/// spelling variants folded (أ/إ/آ → ا, ة → ه, ى → ي) and tatweel, harakat and
+/// Hebrew points dropped, so "Sign-off," matches "sign off" and "كلمة" matches "كلمه".
 pub(crate) fn match_key(token: &str) -> String {
     token
         .chars()
-        .filter(|c| c.is_alphanumeric() && *c != '\u{0640}')
+        .filter(|c| c.is_alphanumeric())
+        // Vowel marks count as letters to Rust, and nobody dictates them.
+        .filter(|c| {
+            !matches!(*c as u32, 0x0640 | 0x064B..=0x065F | 0x0670 | 0x06D6..=0x06ED | 0x0591..=0x05C7)
+        })
         .flat_map(char::to_lowercase)
         .map(|c| match c {
             'أ' | 'إ' | 'آ' | 'ٱ' => 'ا',
@@ -117,6 +123,9 @@ struct Rule<'a> {
     words: usize,
     joined: String,
     out: &'a str,
+    /// Close spellings match too. Only for a word that is itself what gets
+    /// written: "Steven → Stephen" must not catch "seven".
+    loose: bool,
 }
 
 impl<'a> Rule<'a> {
@@ -133,17 +142,19 @@ impl<'a> Rule<'a> {
             words: keys.len(),
             joined: keys.concat(),
             out,
+            loose: match_key(phrase) == match_key(out),
         })
     }
 
     fn fuzzy_ok(&self) -> bool {
-        self.joined.chars().count() >= MIN_FUZZY_KEY
+        self.loose
+            && self.joined.chars().count() >= MIN_FUZZY_KEY
             && self.joined.chars().all(|c| c.is_ascii_alphanumeric())
     }
 }
 
 /// Replaces every phrase in `rules`, longest match first. With `fuzzy`,
-/// ASCII phrases also match spellings within that edit-distance ratio. With
+/// loose ASCII rules also match spellings within that edit-distance ratio. With
 /// `bare_whole`, a phrase that is the whole text comes out without the
 /// punctuation around it (a snippet said on its own).
 fn replace_phrases(text: &str, rules: &[Rule], fuzzy: Option<f64>, bare_whole: bool) -> String {
@@ -237,7 +248,20 @@ pub fn apply_words(text: &str, words: &[DictionaryWord], fuzzy_threshold: f64) -
     replace_phrases(text, &rules, Some(fuzzy_threshold), false)
 }
 
+/// Puts `marks[n]` where snippet `n` was said; its text replaces the mark after
+/// tidy-up (`personal_info::fill`).
+pub fn mark_snippets(text: &str, snippets: &[DictionarySnippet], marks: &[String]) -> String {
+    let rules: Vec<Rule> = snippets
+        .iter()
+        .zip(marks)
+        .filter(|(s, _)| !s.written.trim().is_empty())
+        .filter_map(|(s, mark)| Rule::new(&s.said, mark))
+        .collect();
+    replace_phrases(text, &rules, None, true)
+}
+
 /// Expands each snippet.
+#[cfg(test)]
 pub fn apply_snippets(text: &str, snippets: &[DictionarySnippet]) -> String {
     let rules: Vec<Rule> = snippets
         .iter()
@@ -247,6 +271,7 @@ pub fn apply_snippets(text: &str, snippets: &[DictionarySnippet]) -> String {
 }
 
 /// The dictionary's pass over a finished transcript: words, then snippets.
+#[cfg(test)]
 pub fn apply(settings: &AppSettings, text: &str) -> String {
     let text = apply_words(
         text,
@@ -561,15 +586,60 @@ mod tests {
     }
 
     #[test]
-    fn close_spellings_match_but_short_or_far_ones_dont() {
-        let words = [word("yousef", "Yousof"), word("tory", "Tauri")];
-        assert_eq!(apply_words("thanks joseph", &words, 0.18), "thanks joseph");
+    fn plain_words_match_close_spellings() {
+        let words = [word("kubernetes", "Kubernetes"), word("tory", "Tory")];
         assert_eq!(
-            apply_words("thanks Yousif!", &words, 0.18),
-            "thanks Yousof!"
+            apply_words("on kubernetis!", &words, 0.18),
+            "on Kubernetes!"
         );
+        assert_eq!(apply_words("on cabinets", &words, 0.18), "on cabinets");
         // "tory" is too short for fuzzy matching: "story" stays.
         assert_eq!(apply_words("a story", &words, 0.18), "a story");
+    }
+
+    #[test]
+    fn heard_to_written_pairs_match_exactly() {
+        let words = [
+            word("Steven", "Stephen"),
+            word("Peña", "Penya"),
+            word("محمد", "Mohamed"),
+        ];
+        assert_eq!(
+            apply_words("let's meet at seven", &words, 0.18),
+            "let's meet at seven"
+        );
+        // Nor does the vocabulary pass before it, which knows "Stephen".
+        assert_eq!(
+            crate::audio_toolkit::apply_custom_words(
+                "let's meet at seven",
+                &["Stephen".to_string()],
+                0.18
+            ),
+            "let's meet at seven"
+        );
+        assert_eq!(
+            apply_words("ask steven, or STEVEN!", &words, 0.18),
+            "ask Stephen, or Stephen!"
+        );
+        assert_eq!(apply_words("une peina", &words, 0.18), "une peina");
+        assert_eq!(apply_words("con peña", &words, 0.18), "con Penya");
+        // Written with its vowel marks, it is the same word.
+        assert_eq!(apply_words("مع مُحَمَّد", &words, 0.18), "مع Mohamed");
+    }
+
+    #[test]
+    fn snippets_leave_a_mark_not_their_text() {
+        let snippets = [
+            snip("sign off", "Thanks,\nSam"),
+            snip("توقيعي", "مع التحية"),
+        ];
+        let marks = ["<0>".to_string(), "<1>".to_string()];
+        assert_eq!(mark_snippets("Sign off.", &snippets, &marks), "<0>");
+        assert_eq!(
+            mark_snippets("See you, sign off.", &snippets, &marks),
+            "See you, <0>."
+        );
+        assert_eq!(mark_snippets("توقيعي", &snippets, &marks), "<1>");
     }
 
     #[test]

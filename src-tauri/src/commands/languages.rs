@@ -66,7 +66,7 @@ pub fn set_language_model(
 }
 
 /// "Use for all my languages": the model becomes every spoken language's
-/// model that it can hear. Returns those languages.
+/// model that it can hear. Returns the languages it can't, left as they were.
 #[tauri::command]
 #[specta::specta]
 pub fn set_model_for_all_languages(
@@ -79,7 +79,7 @@ pub fn set_model_for_all_languages(
         .ok_or_else(|| format!("Model not found: {model_id}"))?;
     let mut settings = get_settings(&app);
     // A model that lists no languages hears any of them.
-    let languages = languages_for_all(&settings.spoken_languages, |language| {
+    let (languages, skipped) = languages_for_all(&settings.spoken_languages, |language| {
         model.supported_languages.is_empty()
             || supported_code(language, &model.supported_languages).is_some()
     });
@@ -94,7 +94,7 @@ pub fn set_model_for_all_languages(
     write_settings(&app, settings);
     crate::tray::update_tray_menu(&app);
     changed(&app, "language_models");
-    Ok(languages)
+    Ok(skipped)
 }
 
 /// How `language` is spoken; `None` (or nothing chosen) is "Any accent".
@@ -151,7 +151,8 @@ pub async fn get_keyboard_languages(app: AppHandle) -> Result<Vec<String>, Strin
         .map_err(|e| e.to_string())
 }
 
-/// Learns only the pair explicitly submitted in a Kalima transcript.
+/// Learns only the pair explicitly submitted in a Kalima transcript. Returns
+/// `false` when the dictionary already has it.
 #[tauri::command]
 #[specta::specta]
 pub fn learn_dictation_correction(
@@ -173,9 +174,6 @@ fn learn_correction(
     heard: String,
     written: String,
 ) -> Result<bool, String> {
-    if !settings.learn_from_fixes {
-        return Ok(false);
-    }
     if !heard.chars().any(char::is_alphanumeric) || !written.chars().any(char::is_alphanumeric) {
         return Err("A correction needs both the word heard and the corrected spelling".into());
     }
@@ -203,13 +201,15 @@ mod tests {
     }
 
     #[test]
-    fn learning_is_ignored_when_disabled() {
+    fn a_word_already_in_the_dictionary_is_not_learned_twice() {
+        // The old "Learn from my fixes" switch no longer decides anything.
         let mut settings = AppSettings {
             learn_from_fixes: false,
             ..crate::settings::get_default_settings()
         };
+        assert!(learn_correction(&mut settings, "cal eema".into(), "Kalima".into()).unwrap());
         assert!(!learn_correction(&mut settings, "cal eema".into(), "Kalima".into()).unwrap());
-        assert!(settings.dictionary_words.is_empty());
-        assert!(settings.custom_words.is_empty());
+        // The same word written another way is a new fix.
+        assert!(learn_correction(&mut settings, "cal eema".into(), "KALIMA".into()).unwrap());
     }
 }

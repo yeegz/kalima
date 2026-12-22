@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Start",
-      "sessions": "Sessies",
+      "meetings": "Vergaderingen",
+      "lectures": "Colleges",
+      "notes": "Spraaknotities",
       "styles": "Stijlen",
       "dictionary": "Woordenboek",
       "models": "Modellen"
@@ -30,10 +32,14 @@
       "downloading": "Downloaden · {{pct}}%",
       "paused": "Gepauzeerd · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "Op je Mac",
-      "doneAria": "{{name}} staat op je Mac",
+      "done": "Op je computer",
+      "doneAria": "{{name}} staat op je computer",
       "pause": "{{name}} pauzeren",
       "resume": "{{name}} hervatten"
+    },
+    "sections": {
+      "recordings": "Opnamen",
+      "customize": "Aanpassen"
     }
   }
 }

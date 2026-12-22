@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Kalima — كلمة</h1>
-<p align="center"><b>Your voice. Your words. Your rules.</b><br>Free, open-source, offline AI dictation for macOS, Windows, and Linux — without mandatory subscriptions or cloud dependence.</p>
+<p align="center"><b>Your voice. Your words. Your rules.</b><br>Free, open-source, offline AI dictation and local meeting &amp; lecture notes for macOS, Windows, and Linux — without subscriptions or cloud dependence.</p>
 <p align="center">
   <a href="https://yousofselim.com/kalima-site/">Website</a> ·
   <a href="https://github.com/yeegz/kalima/releases/latest">Download Latest Release</a> ·
@@ -20,13 +20,14 @@
 
 ## Why Kalima?
 
-Most voice-to-text apps force an unnecessary trade-off: polished commercial dictation tools (like Wispr Flow or Aqua Voice) require an internet connection and a monthly subscription, while simpler open-source tools leave out contextual writing styles, Arabic/multilingual craft, voice editing, and developer integrations.
+Most voice-to-text apps force an unnecessary trade-off: polished commercial dictation tools (like Wispr Flow or Aqua Voice) require an internet connection and a monthly subscription, while simpler open-source tools leave out contextual writing styles, real multilingual support, voice editing, and developer integrations.
 
-Kalima is a free, MIT-licensed, local-first alternative to **Wispr Flow**, **Spokenly**, **Superwhisper**, **Aqua Voice**, **VoiceInk**, and **Handy** — built on six principles:
+Kalima is a free, MIT-licensed, local-first alternative to **Wispr Flow**, **Spokenly**, **Superwhisper**, **Aqua Voice**, **VoiceInk**, and **Handy** — built on seven principles:
 
 - **Private by design:** Local-first speech recognition (`transcribe.cpp` + Whisper, NVIDIA Parakeet, Cohere, Moonshine, Silero VAD) and optional on-device AI rewriting (Apple Intelligence on Apple Silicon, or local Ollama / LM Studio / llama.cpp via read-only loopback discovery). No Kalima cloud servers, no account, and no telemetry.
-- **Multilingual by design:** Built from day one for **Arabic**, **English**, **mixed Arabic–English code-switching**, and 100+ spoken languages across **29 fully localized UI languages** (including complete RTL Arabic), with Arabic spelling-variant folding in your personal dictionary and snippets.
-- **Intelligent & transparent by design:** 15 built-in context-aware writing styles (Email, Messages, Notes, **Clear prompt** for Claude Code / Cursor / ChatGPT), per-app & browser-tab style rules, **Native Voice Editing** (`⌃⌥E` / `Ctrl+Alt+E`, strictly separated from ordinary dictation with destination verification and instant undo), and a **backend-driven AI enhancement indicator** on the floating pill and History rows so you always know whether text was enhanced, kept verbatim, or safely fell back to your original words.
+- **Meetings, lectures, and voice notes on your machine:** Record a call, lecture, or thought — or import an existing audio file — from the sidebar, the menu bar, or a global shortcut. Get clean Notion-style note pages with foldable headings, tickable tasks, timestamps, speaker separation, interactive study/revision cards, Q&A with inline citations, folders, cards/list views, and optional **Keep the sound** playback from any transcript line.
+- **Multilingual by design:** 100+ spoken languages, **switching between them mid-dictation**, and **29 fully localized UI languages**, right-to-left ones included.
+- **Intelligent & transparent by design:** 15 built-in context-aware writing styles (Email, Messages, Notes, **Clear prompt** for Claude Code / Cursor / ChatGPT), per-app & browser-tab style rules, **Dictionary › Me** (hand over your email, phone, address, or links by voice while keeping them strictly on-device), **Native Voice Editing** (`⌃⌥E` / `Ctrl+Alt+E`, strictly separated from ordinary dictation with destination verification and instant undo), and a **backend-driven AI enhancement indicator** on the floating pill and History rows so you always know whether text was enhanced, kept verbatim, or safely fell back to your original words.
 - **Resource-conscious architecture:** Isolated `--transcribe-worker` process that unloads cleanly on idle. Measured on an Apple M1 Pro via macOS `footprint` (complete process tree, zero shared-memory double counting): **47 MB** main process / **~203 MB** complete idle UI tree (including WebKit helpers) at `0.0%` CPU, and **497 MB** total when Cohere Q8 is loaded warm in Metal.
 - **Built for developers:** Headless JSON CLI (`--status`, `--history`, `--dictionary`, `--discover-local-llm`, secure stdin-based `--transform-stdin`), hardened **MCP server** (opt-in permissions, disabled by default for history/dictionary/mic, protocol `2025-03-26` / `2024-11-05`), and a 6-command **Raycast extension**.
 - **Open to everyone:** 100% free, MIT-licensed open-source software for **macOS, Windows, and Linux** — no weekly word limits and no paywalled local models.
@@ -56,6 +57,10 @@ See [docs/RELEASE-READINESS-MATRIX.md](docs/RELEASE-READINESS-MATRIX.md) for hon
 | Light mode                                                                                                                                          | Dark mode                                                                                              |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
 | <img src="docs/assets/screens/home-light.png" alt="Kalima Home in light mode with weekly word stats and day-grouped English and Arabic dictations"> | <img src="docs/assets/screens/home-dark.png" alt="Kalima Home in dark mode on deep near-black ground"> |
+
+| Meetings & folders                                                                                                                          | Lecture notes & revision cards                                                                                                                |
+| :------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/assets/screens/meetings-dark.png" alt="Kalima Meetings page in dark mode with recording cards, folders, and search/ask bar"> | <img src="docs/assets/screens/lecture-light.png" alt="Kalima Lecture notes page in light mode with properties, foldable headings, and tasks"> |
 
 | Models & four-step ratings                                                                                                                | Full right-to-left Arabic                                                                                                                      |
 | :---------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |

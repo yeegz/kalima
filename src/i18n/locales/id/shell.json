@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Beranda",
-      "sessions": "Sesi",
+      "meetings": "Rapat",
+      "lectures": "Kuliah",
+      "notes": "Catatan suara",
       "styles": "Gaya",
       "dictionary": "Kamus",
       "models": "Model"
@@ -30,10 +32,14 @@
       "downloading": "Mengunduh · {{pct}}%",
       "paused": "Dijeda · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "Di Mac Anda",
-      "doneAria": "{{name}} ada di Mac Anda",
+      "done": "Di komputer Anda",
+      "doneAria": "{{name}} ada di komputer Anda",
       "pause": "Jeda {{name}}",
       "resume": "Lanjutkan {{name}}"
+    },
+    "sections": {
+      "recordings": "Rekaman",
+      "customize": "Sesuaikan"
     }
   }
 }

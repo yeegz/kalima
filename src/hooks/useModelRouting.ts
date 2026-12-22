@@ -4,6 +4,7 @@ import i18n from "@/i18n";
 import { notify } from "@/stores/noticeStore";
 import { useSettings } from "@/hooks/useSettings";
 import { useModelStore } from "@/stores/modelStore";
+import { languageList } from "@/lib/constants/languages";
 import {
   appModelFor,
   assignmentsFor,
@@ -96,12 +97,19 @@ export const useModelRouting = () => {
       try {
         const result = await commands.setModelForAllLanguages(modelId);
         if (result.status === "error") failed();
+        else if (result.data.length)
+          notify({
+            title: i18n.t("models.notice.skipped", {
+              model: byId.get(modelId)?.name ?? modelId,
+              languages: languageList(result.data, i18n.language),
+            }),
+          });
         await refreshSettings();
       } catch {
         failed();
       }
     },
-    [refreshSettings],
+    [byId, refreshSettings],
   );
 
   const download = useCallback(

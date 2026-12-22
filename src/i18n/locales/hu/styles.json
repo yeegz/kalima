@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Rendbe teszem a szavaim",
     "cats": {
-      "personal": "Személyes üzenetek",
-      "work": "Munkahelyi üzenetek",
+      "personal": "Személyes",
+      "work": "Munka",
       "email": "E-mail",
       "ai": "MI és kód",
-      "other": "Minden más"
+      "other": "Egyéb"
     },
     "names": {
       "personal_formal": "Hivatalos",
@@ -29,24 +29,25 @@
       "personal_formal": "Szia, ráérsz holnap ebédelni? Legyen 12, ha neked jó.",
       "personal_casual": "Szia ráérsz holnap ebédelni? Legyen 12, ha neked jó",
       "personal_very_casual": "szia ráérsz holnap ebédelni? legyen 12, ha neked jó",
-      "work_formal": "Sziasztok, a build készen áll az átnézésre. Rá tudnátok nézni 15 óra előtt?",
+      "work_formal": "Hali csapat, a build készen áll az átnézésre. Rá tudnátok nézni 3 előtt?",
       "work_casual": "Hali csapat, a build kész az átnézésre. Ránéztek 3 előtt?",
-      "work_just_my_words": "hali csapat a build kész az átnézésre ránéztek 3 előtt",
-      "email_formal": "Kedves Sara!\n\nÁtnéztem a vázlatot. Áttehetnénk az indulást csütörtökre?\n\nKöszönöm,\nYousof",
-      "email_friendly": "Szia Sara!\n\nMegnéztem a vázlatot. Áttehetjük az indulást csütörtökre?\n\nYousof",
-      "email_short": "Sara, áttesszük az indulást csütörtökre? Y",
-      "ai_prompt": "Derítsd ki, miért bukik el a bejelentkezési teszt az `auth.ts`-ben, és javítsd ki.\n- Gyanítom, hogy a token túl korán lejár",
+      "work_just_my_words": "Hali csapat, szóval a build kész az átnézésre. Ránéztek mondjuk 3 előtt?",
+      "email_formal": "Szia Sara,\n\nÁtnéztem a vázlatot. Áttehetnénk az indulást csütörtökre?\n\nKöszi,\nAlex",
+      "email_friendly": "Szia Sara,\n\nMegnéztem a vázlatot, és arra gondoltam, áttehetjük az indulást csütörtökre?\n\nKöszi,\nAlex",
+      "email_short": "Sara, megnéztem a vázlatot. Áttehetjük az indulást csütörtökre?",
+      "ai_prompt": "Meg tudod nézni, miért bukik el a bejelentkezési teszt az `auth.ts`-ben? Szerintem a token túl korán lejár.",
       "ai_clean": "Meg tudod nézni, miért bukik el a bejelentkezési teszt az `auth.ts`-ben? Szerintem a token túl korán lejár.",
-      "ai_just_my_words": "öö meg tudod nézni miért bukik el a bejelentkezési teszt az auth pont ts-ben szerintem a token túl korán lejár",
+      "ai_just_my_words": "Meg tudod nézni, miért bukik el a bejelentkezési teszt az auth pont ts-ben? Szerintem a token túl korán lejár.",
       "other_clean": "Holnapra: felhívni a bankot, lefoglalni a kairói járatot, megújítani a domaint.",
       "other_list": "Holnapra:\n- Felhívni a bankot\n- Lefoglalni a kairói járatot\n- Megújítani a domaint",
-      "other_just_my_words": "holnapra felhívni a bankot lefoglalni a kairói járatot megújítani a domaint"
+      "other_just_my_words": "Oké, szóval holnapra: felhívni a bankot, lefoglalni a kairói járatot, és ja igen, megújítani a domaint."
     },
-    "perApp": "Alkalmazásonként",
+    "perApp": "Saját stílusú alkalmazások",
     "addApp": "Alkalmazás hozzáadása",
-    "noApps": "Még nincs alkalmazás",
+    "noApps": "Adj itt saját stílust egy alkalmazásnak. A sávon választott stílus egy diktálásra szól; ha ugyanazt kétszer választod abban az alkalmazásban, megmarad.",
     "chooseApp": "Alkalmazás kiválasztása…",
     "removeApp": "Eltávolítás",
+    "otherSites": "Más webhelyek",
     "engine": "Ki teszi rendbe",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Kapcsold be az Apple Intelligence-t a Rendszerbeállításokban."
       },
       "local": {
-        "name": "Modell ezen a Macen",
+        "name": "Modell ezen a számítógépen",
         "detail": "Ollamán vagy LM Studión át, a 127.0.0.1-en."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Szolgáltató",
     "apiKey": "A kulcsod",
     "model": "Modell",
-    "cloudNote": "A szöveged (soha nem a hang) ehhez a szolgáltatóhoz kerül. A Kezdőlap minden eleme mutatja, mikor történt.",
+    "cloudNote": "A szöveged (soha nem a hang) ehhez a szolgáltatóhoz kerül, a Szótárad legfeljebb 60 szavával együtt. A Kezdőlap minden eleme mutatja, mikor történt.",
+    "addKey": "Add meg a kulcsod",
+    "badKey": "A kulcsot nem fogadták el",
     "localApp": "Alkalmazás",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Nyisd meg: {{app}}, majd próbáld újra.",
     "retry": "Újra",
     "noModels": "Nincs modell",
-    "pickModel": "Válassz modellt"
+    "pickModel": "Válassz modellt",
+    "said": "Ezt mondtad",
+    "writes": "A Kalima ezt írja",
+    "speech": {
+      "personal": "öö szia ráérsz holnap ebédelni legyen 11 nem várj 12 ha neked jó",
+      "work": "öö hali csapat szóval a build kész az átnézésre ránéztek mondjuk 3 előtt",
+      "email": "szia Sara öö szóval megnéztem a vázlatot és arra gondoltam áttehetjük az indulást keddre nem bocs csütörtökre köszi",
+      "ai": "öö meg tudod nézni miért bukik el a bejelentkezési teszt az auth pont ts-ben szerintem a token túl korán lejár",
+      "other": "oké szóval holnapra öö felhívni a bankot lefoglalni a kairói járatot és ja igen megújítani a domaint"
+    },
+    "tone": "Hogyan hangzik",
+    "usedIn": "Itt használod: {{apps}}",
+    "off": "A rendbetétel ki van kapcsolva, ezért a Kalima úgy írja le a szavaidat, ahogy elmondtad."
   }
 }

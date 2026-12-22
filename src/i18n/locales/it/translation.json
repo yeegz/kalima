@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Scorciatoie bloccate da Secure Input",
     "language": "Lingua",
     "autoLanguage": "Automatico",
-    "otherLanguages": "Altre lingue"
+    "otherLanguages": "Altre lingue",
+    "recordSession": "Registra",
+    "meeting": "Riunione",
+    "lecture": "Lezione",
+    "voiceNote": "Nota",
+    "stopSession": "Ferma e scrivi gli appunti"
   },
   "sidebar": {
     "general": "Generale",
@@ -270,6 +275,8 @@
       "yesDetail": "Punteggiatura aggiunta, riempitivi tolti, scritto per l’app in cui sei",
       "no": "Solo le mie parole",
       "noDetail": "Esattamente come le dici",
+      "needsApple": "Serve Apple Intelligence, che non è disponibile su questo Mac. Puoi scegliere un altro servizio più tardi, in Stili.",
+      "needsService": "Serve un servizio di scrittura. Puoi sceglierne uno più tardi, in Stili.",
       "apple": "Ci pensa Apple Intelligence, qui sul tuo Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Inizia a usare Kalima",
       "keepBar": "Tieni la barra sullo schermo",
       "keepBarOn": "Resta come una piccola linea su cui puoi fare clic.",
-      "keepBarOff": "Disattivato: scompare 2 s dopo che parli."
+      "keepBarOff": "Disattivato: scompare appena il testo è inserito."
     },
     "sheets": {
       "done": "Fine",
@@ -870,7 +877,7 @@
       "showMore": "Mostra di più",
       "showLess": "Mostra di meno",
       "dropTitle": "Rilascia per trascrivere",
-      "dropDescription": "Comparirà nella cronologia."
+      "dropDescription": "Comparirà in Home."
     },
     "debug": {
       "title": "Debug",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima non è riuscita a incollare nell'app attiva. Il testo è negli appunti, pronto da incollare.",
     "pasteBlockedElevatedTitle": "Impossibile incollare nelle app amministratore. È copiato.",
     "pasteBlockedElevated": "L'app attiva è in esecuzione come amministratore, quindi Kalima non può incollarvi. Il testo è negli appunti, pronto da incollare.",
-    "postProcessFailedTitle": "Incollato senza post-elaborazione",
-    "postProcessFailed": "La post-elaborazione non è terminata, quindi la trascrizione è stata incollata così com'è.",
-    "filePostProcessFailedTitle": "Trascritto senza post-elaborazione",
-    "filePostProcessFailed": "La post-elaborazione non è terminata, quindi la trascrizione è stata salvata così com'è.",
+    "postProcessFailedTitle": "Incollato senza riordino",
+    "postProcessFailed": "Il riordino non è terminato, quindi le tue parole sono state incollate come le hai dette.",
+    "filePostProcessFailedTitle": "Trascritto senza riordino",
+    "filePostProcessFailed": "Il riordino non è terminato, quindi la trascrizione è stata salvata così com'è.",
+    "lastCopiedTitle": "Copiato. Incollalo dove vuoi.",
+    "oneLanguageTitle": "Aggiungi un’altra lingua per cambiare.",
+    "nothingSelectedTitle": "Prima seleziona del testo",
+    "editFailedTitle": "Modifica non riuscita. Il tuo testo è invariato.",
     "fileTranscriptionFailedTitle": "Trascrizione del file non riuscita",
     "transcriptionFailedTitle": "Trascrizione non riuscita",
     "settingNotSaved": "Impossibile modificare l’impostazione",

@@ -5,16 +5,19 @@
 
 use crate::actions::ShortcutAction;
 use crate::managers::history::{HistoryEntry, HistoryManager};
-use crate::settings;
+use crate::notices::{self, Notice, NoticeCode, NoticeSource};
+use crate::settings::{self, PasteMethod};
 use log::{debug, warn};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 
 pub const PASTE_LAST_BINDING: &str = "paste_last";
 pub const SWAP_SAID_BINDING: &str = "swap_said";
 pub const SWITCH_LANGUAGE_BINDING: &str = "switch_language";
+/// Starts a meeting, lecture or voice note, or stops the one running.
+pub const RECORD_SESSION_BINDING: &str = "record_session";
 /// Records like Hold to talk, but this one recording comes out in English.
 pub const TRANSLATE_BINDING: &str = "translate";
 /// Dedicated Voice Editing mode: captures the user's selected text in the active
@@ -25,6 +28,73 @@ pub const EDIT_SELECTION_BINDING: &str = "edit_selection";
 static TRANSLATE_THIS_RECORDING: AtomicBool = AtomicBool::new(false);
 static EDIT_SELECTION_TEXT: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
+/// How long after a paste "Swap to what I said" may still undo it.
+const UNDO_WINDOW: Duration = Duration::from_secs(120);
+/// How long a passing notice (words copied, one language) stays.
+const TOLD_FOR: Duration = Duration::from_secs(6);
+
+/// The last paste that landed, and can be taken back with one undo.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct LastPaste {
+    entry_id: i64,
+    /// The app it went into.
+    pid: i32,
+    at: Instant,
+    /// The words as said went in, not the tidied text.
+    said: bool,
+}
+
+impl LastPaste {
+    /// Whether an undo now takes back this paste of `entry_id`, not something
+    /// else the person did.
+    fn can_undo(&self, entry_id: i64, front: Option<i32>, now: Instant) -> bool {
+        self.entry_id == entry_id
+            && front == Some(self.pid)
+            && now.saturating_duration_since(self.at) <= UNDO_WINDOW
+    }
+}
+
+static LAST_PASTE: Mutex<Option<LastPaste>> = Mutex::new(None);
+/// The entry of the take that is about to be pasted; 0 for none.
+static SAVED_ENTRY: AtomicI64 = AtomicI64::new(0);
+
+fn last_paste() -> MutexGuard<'static, Option<LastPaste>> {
+    LAST_PASTE.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// A take was saved to history; its paste comes next.
+pub fn note_saved(entry_id: i64) {
+    SAVED_ENTRY.store(entry_id, Ordering::SeqCst);
+}
+
+/// A dictation's paste landed. Call it right after the paste: the app in
+/// front is taken as the one the words went into.
+pub fn note_dictation_pasted(app: &AppHandle) {
+    let entry_id = SAVED_ENTRY.swap(0, Ordering::SeqCst);
+    remember_paste(app, (entry_id != 0).then_some(entry_id), false);
+}
+
+fn remember_paste(app: &AppHandle, entry_id: Option<i64>, said: bool) {
+    let settings = settings::get_settings(app);
+    // After Return the message is sent, and an undo would hit something else.
+    let undoable = pastes_with_keys(settings.paste_method) && !settings.auto_submit;
+    *last_paste() = entry_id
+        .filter(|_| undoable)
+        .zip(crate::frontmost::frontmost_pid())
+        .map(|(entry_id, pid)| LastPaste {
+            entry_id,
+            pid,
+            at: Instant::now(),
+            said,
+        });
+}
+
+/// Whether the text is put into the app in front. "Copy only" pastes nothing,
+/// and what a script did with the text isn't known.
+fn pastes_with_keys(method: PasteMethod) -> bool {
+    !matches!(method, PasteMethod::None | PasteMethod::ExternalScript)
+}
+
 /// Called as every recording starts: remember whether it was the Translate or
 /// Voice Edit shortcut. Returns `false` if Voice Edit was invoked with no
 /// selected text (or in a password field), so the caller aborts cleanly before
@@ -32,6 +102,8 @@ static EDIT_SELECTION_TEXT: std::sync::Mutex<Option<String>> = std::sync::Mutex:
 pub fn begin_recording_for(binding_id: &str) -> bool {
     TRANSLATE_THIS_RECORDING.store(binding_id == TRANSLATE_BINDING, Ordering::SeqCst);
     crate::frontmost::remember_start();
+    // A take that was saved but never pasted must not lend its entry to this one.
+    note_saved(0);
     if let Ok(mut slot) = EDIT_SELECTION_TEXT.lock() {
         *slot = None;
     }
@@ -62,10 +134,11 @@ pub fn translating_this_recording() -> bool {
 }
 
 /// Bindings handled by [`OneShotAction`].
-pub const ONE_SHOT_BINDINGS: [&str; 3] = [
+pub const ONE_SHOT_BINDINGS: [&str; 4] = [
     PASTE_LAST_BINDING,
     SWAP_SAID_BINDING,
     SWITCH_LANGUAGE_BINDING,
+    RECORD_SESSION_BINDING,
 ];
 
 /// Runs on key-down; nothing happens on release.
@@ -80,6 +153,7 @@ impl ShortcutAction for OneShotAction {
             PASTE_LAST_BINDING => paste_last(&app),
             SWAP_SAID_BINDING => swap_to_said(&app),
             SWITCH_LANGUAGE_BINDING => switch_language(&app),
+            RECORD_SESSION_BINDING => crate::sessions::ask_to_record(&app, None),
             _ => {}
         });
     }
@@ -99,12 +173,22 @@ fn latest_entry(app: &AppHandle) -> Option<HistoryEntry> {
 }
 
 /// What Kalima wrote for an entry: the tidied text when there is one.
-pub fn written_text(entry: &HistoryEntry) -> &str {
+fn written_text(entry: &HistoryEntry) -> &str {
     entry
         .post_processed_text
         .as_deref()
         .filter(|t| !t.trim().is_empty())
         .unwrap_or(&entry.transcription_text)
+}
+
+/// What "Swap to what I said" puts back. For a voice edit that is the text it
+/// changed: what was said there is an instruction.
+fn swapped_text(entry: &HistoryEntry) -> &str {
+    if entry.is_voice_edit() {
+        &entry.transcription_text
+    } else {
+        entry.said_text()
+    }
 }
 
 /// The shortcut's own keys are still down when it fires; a paste sent now
@@ -147,11 +231,49 @@ fn modifiers_down() -> bool {
     false
 }
 
-fn paste_text(app: &AppHandle, text: &str) {
-    match crate::utils::paste(text.to_string(), app.clone()) {
-        Ok(crate::clipboard::PasteOutcome::Pasted) => {}
-        Ok(_) | Err(_) => crate::utils::copy_for_manual_paste(app, text),
+/// Raises a notice without taking the pill from a dictation under way.
+fn raise(app: &AppHandle, code: NoticeCode) {
+    let notice = Notice::new(code, NoticeSource::Dictation);
+    if crate::overlay::is_session_showing() {
+        notices::raise_without_overlay(app, notice);
+    } else {
+        notices::raise(app, notice);
     }
+}
+
+/// Says something that is no failure, so it leaves again by itself. Blocks
+/// until then: call it last, off the main thread.
+fn tell(app: &AppHandle, code: NoticeCode) {
+    raise(app, code);
+    std::thread::sleep(TOLD_FOR);
+    notices::clear_matching(app, NoticeSource::Dictation, Some(code));
+}
+
+/// Leaves `text` on the clipboard and says so.
+fn copy_and_tell(app: &AppHandle, text: &str) {
+    crate::utils::copy_for_manual_paste(app, text);
+    tell(app, NoticeCode::LastCopied);
+}
+
+fn paste_entry(app: &AppHandle, entry: &HistoryEntry, text: &str, said: bool) {
+    // Whatever happens now, the paste before this one is no longer the last.
+    *last_paste() = None;
+    let failed = match crate::utils::paste(text.to_string(), app.clone()) {
+        Ok(crate::clipboard::PasteOutcome::Pasted) => {
+            remember_paste(app, Some(entry.id), said);
+            for code in [NoticeCode::PasteFailed, NoticeCode::PasteBlockedElevated] {
+                notices::clear_matching(app, NoticeSource::Dictation, Some(code));
+            }
+            return;
+        }
+        Ok(crate::clipboard::PasteOutcome::Blocked) => NoticeCode::PasteBlockedElevated,
+        Err(e) => {
+            warn!("Couldn't paste the last dictation: {e}");
+            NoticeCode::PasteFailed
+        }
+    };
+    crate::utils::copy_for_manual_paste(app, text);
+    raise(app, failed);
 }
 
 /// "Paste the last dictation" from the menu bar menu: waits for the menu to
@@ -171,28 +293,48 @@ fn paste_last(app: &AppHandle) {
         return;
     };
     wait_for_modifiers_up();
-    paste_text(app, written_text(&entry));
+    let text = entry.shown_text();
+    let kalima_in_front =
+        crate::frontmost::frontmost_pid() == i32::try_from(std::process::id()).ok();
+    let copy_only = settings::get_settings(app).paste_method == PasteMethod::None;
+    if kalima_in_front || copy_only {
+        copy_and_tell(app, text);
+        return;
+    }
+    paste_entry(app, &entry, text, entry.use_said);
 }
 
 /// "Swap to what I said" (⌃⌥Z): undo the tidied text that was just pasted
-/// and paste the exact words instead. Does nothing when nothing was tidied.
+/// and paste the exact words instead. Only that paste is ever undone; when it
+/// can't be, the words are copied. Does nothing when nothing was tidied.
 fn swap_to_said(app: &AppHandle) {
     let Some(entry) = latest_entry(app) else {
         return;
     };
-    let said = entry.transcription_text.trim();
+    let said = swapped_text(&entry).trim();
     if said.is_empty() || written_text(&entry).trim() == said {
         debug!("Swap to what I said: the last dictation wasn't changed");
         return;
     }
     wait_for_modifiers_up();
+    let front = crate::frontmost::frontmost_pid();
+    let undoable = last_paste().filter(|p| p.can_undo(entry.id, front, Instant::now()));
+    let Some(pasted) = undoable else {
+        debug!("Swap to what I said: no recent paste here to undo; copying instead");
+        copy_and_tell(app, said);
+        return;
+    };
+    if pasted.said {
+        debug!("Swap to what I said: those words are already in");
+        return;
+    }
     if let Err(e) = crate::clipboard::send_undo(app) {
         warn!("Swap to what I said: undo failed ({e}); copying instead");
-        crate::utils::copy_for_manual_paste(app, said);
+        copy_and_tell(app, said);
         return;
     }
     std::thread::sleep(Duration::from_millis(60));
-    paste_text(app, said);
+    paste_entry(app, &entry, said, true);
 }
 
 /// The next dictation language in the cycle:
@@ -217,6 +359,7 @@ pub fn next_language(spoken: &[String], current: &str) -> Option<String> {
 fn switch_language(app: &AppHandle) {
     let mut s = settings::get_settings(app);
     let Some(next) = next_language(&s.spoken_languages, &s.selected_language) else {
+        tell(app, NoticeCode::OneLanguage);
         return;
     };
     s.selected_language = next.clone();
@@ -241,7 +384,7 @@ fn switch_language(app: &AppHandle) {
 
 #[cfg(test)]
 mod tests {
-    use super::next_language;
+    use super::*;
 
     fn langs(v: &[&str]) -> Vec<String> {
         v.iter().map(|s| s.to_string()).collect()
@@ -254,6 +397,44 @@ mod tests {
         assert_eq!(next_language(&spoken, "en").as_deref(), Some("ar"));
         assert_eq!(next_language(&spoken, "ar").as_deref(), Some("fr"));
         assert_eq!(next_language(&spoken, "fr").as_deref(), Some("auto"));
+    }
+
+    #[test]
+    fn only_a_recent_paste_in_the_same_app_is_undone() {
+        let at = Instant::now();
+        let paste = LastPaste {
+            entry_id: 7,
+            pid: 42,
+            at,
+            said: false,
+        };
+        assert!(paste.can_undo(7, Some(42), at + Duration::from_secs(5)));
+        assert!(!paste.can_undo(8, Some(42), at + Duration::from_secs(5)));
+        assert!(!paste.can_undo(7, Some(43), at + Duration::from_secs(5)));
+        assert!(!paste.can_undo(7, None, at + Duration::from_secs(5)));
+        assert!(!paste.can_undo(7, Some(42), at + UNDO_WINDOW + Duration::from_secs(1)));
+    }
+
+    #[test]
+    fn copy_only_and_scripts_leave_nothing_to_undo() {
+        assert!(pastes_with_keys(PasteMethod::CtrlV));
+        assert!(pastes_with_keys(PasteMethod::Direct));
+        assert!(!pastes_with_keys(PasteMethod::None));
+        assert!(!pastes_with_keys(PasteMethod::ExternalScript));
+    }
+
+    #[test]
+    fn swapping_a_voice_edit_brings_back_the_text_it_changed() {
+        let mut entry = HistoryEntry {
+            transcription_text: "See you on Tuesday.".into(),
+            raw_transcription_text: Some("make it Thursday".into()),
+            post_processed_text: Some("See you on Thursday.".into()),
+            post_process_prompt: Some("Voice edit: make it Thursday".into()),
+            ..Default::default()
+        };
+        assert_eq!(swapped_text(&entry), "See you on Tuesday.");
+        entry.post_process_prompt = None;
+        assert_eq!(swapped_text(&entry), "make it Thursday");
     }
 
     #[test]

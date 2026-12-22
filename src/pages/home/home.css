@@ -202,11 +202,17 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
+  animation: kalima-fade var(--dur-micro) var(--ease-out);
 }
-.kalima-app .home-filters-fill {
-  flex-grow: 1;
+.kalima-app .home-acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-.kalima-app .home-filters .act[aria-pressed="true"] {
+.kalima-app .home-acts .home-file {
+  margin-inline-start: 4px;
+}
+.kalima-app .home-acts .act:is([aria-pressed="true"], [aria-expanded="true"]) {
   color: var(--ink);
   background: var(--select);
 }

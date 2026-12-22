@@ -16,7 +16,7 @@
     "gradeNote": "Mükemmel: 100 sözcükte 5'ten az hata. Çok iyi: 10'un altında. İyi: 20'nin altında. Orta: 30'un altında. Zayıf: 30 veya daha fazla. Google'ın FLEURS test kayıtlarıyla ölçülmüştür.",
     "state": {
       "inUse": "Kullanımda",
-      "onMac": "Bu Mac'te",
+      "onMac": "Bu bilgisayarda",
       "paused": "Duraklatıldı · %{{pct}}",
       "downloading": "İndiriliyor %{{pct}}",
       "needsDownload": "İndirilmesi gerekiyor · {{size}}"
@@ -56,7 +56,12 @@
       "download": "İndir · {{size}}",
       "useAll": "Tüm dillerim için kullan",
       "remove": "Kaldır",
-      "removeAsk": "{{name}} bu Mac'ten kaldırılsın mı? {{size}} alan açılır. İstediğiniz zaman yeniden indirebilirsiniz.",
+      "removeAsk": "{{name}} bu bilgisayardan kaldırılsın mı? {{size}} alan açılır.",
+      "removeOnly": "Bu sizin tek modeliniz; başka bir model indirene kadar dikte edemezsiniz.",
+      "removeMoved": "Kullanıldığı diller: {{languages}}. Yerini başka bir modeliniz alır.",
+      "removeLost": "Kullanıldığı diller: {{languages}}. Diğer modellerinizden hiçbiri yerini alamaz.",
+      "removeAgain": "İstediğiniz zaman yeniden indirebilirsiniz.",
+      "removeCustom": "Bu sizin kendi dosyanız, bu yüzden Kalima onu yeniden indiremez.",
       "removeConfirm": "Kaldır",
       "cancel": "Vazgeç",
       "yourLanguages": "Dilleriniz",
@@ -74,17 +79,18 @@
       "settings": "Dil ayarları"
     },
     "facts": {
-      "onMac": "Bu Mac'te",
+      "onMac": "Bu bilgisayarda",
       "speed": "Hız",
-      "notMeasured": "Henüz bu Mac'te ölçülmedi",
+      "notMeasured": "Henüz bu bilgisayarda ölçülmedi",
       "speedLine": "10 sn konuşma için {{s}} sn",
-      "measured": "Bu MacBook Pro (M1 Pro) üzerinde ölçüldü, 5 çalıştırmanın ortancası",
+      "measured": "M1 Pro çipli bir MacBook Pro'da",
       "size": "İndirme",
       "languages": "Diller",
       "languageCount_one": "{{count}} dil",
       "languageCount_other": "{{count}} dil",
       "licence": "Lisans",
-      "ownLicence": "Kendi lisansı"
+      "ownLicence": "Kendi lisansı",
+      "about": "Bu model hakkında"
     },
     "errors": {
       "assignFailed": "Model değiştirilemedi",
@@ -101,14 +107,15 @@
       "ready_one": "{{languages}} hazır",
       "ready_other": "{{languages}} hazır",
       "readySub": "{{model}} ile dikte ediliyor",
-      "onMac": "{{model}} Mac'inizde",
+      "onMac": "{{model}} bilgisayarınızda",
+      "skipped": "Değişmedi: {{languages}}. {{model}} bunu desteklemiyor.",
       "pickIt": "Kullanmak için Modeller'den seçin",
       "download": "İndir"
     },
     "best": {
       "cohere-transcribe-arabic-07-2026": "İngilizce ve Arapça, aynı cümlede bile",
       "Qwen3-ASR-1_7B": "En doğru İngilizce ve 30 dil",
-      "Qwen3-ASR-0_6B": "Küçük bir Mac'te Çince ve Kantonca",
+      "Qwen3-ASR-0_6B": "Küçük bir bilgisayarda Çince ve Kantonca",
       "parakeet-unified-en-0_6b": "Yalnızca İngilizce, çok hızlı, konuştukça sözcükler belirir",
       "parakeet-ultra": "Avrupa dilleri, hızlı",
       "whisper-large-v3": "100 dil, başka hiçbir model sizinkini kapsamıyorsa",

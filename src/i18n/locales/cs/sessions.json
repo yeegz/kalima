@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Nechte mikrofon zapnutý",
       "kinds": {
         "meeting": "Schůzka",
         "lecture": "Přednáška",
         "note": "Poznámka"
       },
       "kindLines": {
-        "meeting": "Kdo co řekl, rozhodnutí a úkoly.",
-        "lecture": "Hlavní myšlenky, pojmy a co si zopakovat.",
-        "note": "Vaše myšlenky, uklizené do bodů."
+        "meeting": "Rozhodnutí, úkoly a co zůstává otevřené.",
+        "lecture": "Hlavní myšlenky, pojmy a kartičky k opakování.",
+        "note": "Přemýšlejte nahlas. Vrátí se vám to uspořádané."
       },
       "systemAudio": "Nahrávat i zvuk hovoru",
-      "button": "Start",
-      "failed": "Relace se nespustila"
+      "failed": "Relace se nespustila",
+      "go": {
+        "meeting": "Spustit schůzku",
+        "lecture": "Spustit přednášku",
+        "note": "Spustit poznámku"
+      },
+      "starting": "Zapínám mikrofon",
+      "import": "Použít nahrávku",
+      "importing": "Čtu soubor",
+      "importFailed": "Tuto nahrávku nelze použít",
+      "voices": "Rozlišovat hlasy",
+      "voicesGet": "Rozlišovat hlasy (stažení {{size}})",
+      "voicesGetting": "Stahuje se model hlasů, {{percent}} %",
+      "goFile": "Napsat poznámky",
+      "record": "Nahrát",
+      "keepSound": "Ponechat zvuk"
     },
     "live": {
       "recording": "Poslouchám",
@@ -24,28 +37,37 @@
       "pause": "Pozastavit",
       "resume": "Pokračovat",
       "stop": "Zastavit a napsat poznámky",
-      "waiting": "Slova se tu objevují, jak lidé mluví, zhruba po 15 sekundách.",
+      "waiting": "První slova se objeví asi za 15 sekund.",
       "you": "Vy",
       "others": "Ostatní",
-      "open": "Otevřít"
+      "open": "Celý přepis",
+      "notePlaceholder": "Poznámka k tomuto okamžiku",
+      "mark": "Označit tento okamžik",
+      "markWord": "Označit",
+      "marked": "Označeno",
+      "failed": "To se nepovedlo",
+      "voices": "Zjišťuje se, kdo co řekl",
+      "reading": "Přepisuje se nahrávka"
     },
     "find": {
-      "placeholder": "Hledejte nebo se ptejte na své relace",
+      "placeholder": "Hledejte nebo se ptejte",
+      "followUp": "Zeptat se na něco jiného",
       "ask": "Zeptat se",
-      "asking": "Čtu vaše relace",
-      "noModel": "Nastavte model pro uklizení ve Stylech, abyste dostali napsané odpovědi. Tady se to objevilo:",
+      "asking": "Čtu",
+      "askingLong": "Stále čtu. Dlouhé relace chvíli trvají.",
+      "clear": "Vymazat",
+      "hide": "Skrýt",
+      "show": "Zobrazit odpověď",
+      "noModel": "Tyto řádky jsou nejblíž. Chcete-li napsané odpovědi, vyberte ve Stylech model pro uklizení.",
+      "noAnswer": "Na to se odpověď nenašla.",
       "nothing": "Nic ve vašich relacích tomu neodpovídá.",
+      "nothingHere": "Nic tu tomu neodpovídá. Stisknutím klávesy Enter se můžete zeptat.",
       "answeredBy": "Odpověděl {{name}}",
-      "onDevice": "na tomto počítači",
-      "inTitle": "Název",
-      "inNotes": "Poznámky",
-      "inTranscript": "Přepis",
-      "results_one": "{{count}} shoda",
-      "results_other": "{{count}} shod"
+      "answeredHere": "Odpověděl {{name}} na tomto počítači",
+      "inNotes": "Poznámky"
     },
     "list": {
-      "emptyTitle": "Zatím žádné relace",
-      "emptyLine": "Spusťte jednu na další schůzku nebo hodinu. Poznámky se napíšou samy po zastavení.",
+      "emptyLine": "Po první relaci tu najdete své poznámky.",
       "tasks_one": "{{count}} úkol",
       "tasks_other": "{{count}} úkolů",
       "minutes": "{{count}} min",
@@ -53,26 +75,20 @@
       "writing": "Píšu poznámky"
     },
     "view": {
-      "back": "Relace",
-      "summary": "Shrnutí",
       "keyPoints": "Klíčové body",
       "mainIdeas": "Hlavní myšlenky",
       "actions": "Úkoly",
       "homework": "K udělání",
+      "dates": "Termíny",
       "decisions": "Rozhodnutí",
       "questions": "Otevřené otázky",
       "review": "K opakování",
       "terms": "Pojmy",
-      "timeline": "Časová osa",
-      "transcript": "Přepis",
-      "askThis": "Zeptat se na tuto relaci",
-      "askPlaceholder": "Co se rozhodlo o spuštění?",
       "notesBy": "Poznámky od {{name}}",
-      "notesSimple": "Jednoduché poznámky vytvořené na tomto počítači",
-      "copy": "Kopírovat jako Markdown",
+      "notesSimple": "Vybráno z přepisu. Chcete-li napsané poznámky, vyberte ve Stylech model pro uklizení.",
+      "copy": "Kopírovat poznámky",
       "copied": "Poznámky a přepis zkopírovány",
       "rewrite": "Napsat poznámky znovu",
-      "rewriting": "Píšu",
       "delete": "Smazat",
       "deleteConfirm": "Smazat tuto relaci? Poznámky i přepis zmizí navždy.",
       "deleteYes": "Smazat relaci",
@@ -80,8 +96,75 @@
       "rename": "Přejmenovat",
       "jump": "Přejít na {{time}} v přepisu",
       "noWords": "V této relaci nebylo nic slyšet.",
-      "noNotes": "Zatím žádné poznámky.",
-      "systemAudioWarning": "Nahrál se jen váš mikrofon."
+      "tabs": {
+        "notes": "Poznámky",
+        "transcript": "Přepis",
+        "revise": "Opakování"
+      },
+      "timeline": "Kapitoly",
+      "askThis": {
+        "meeting": "Hledejte nebo se ptejte na tuto schůzku",
+        "lecture": "Hledejte nebo se ptejte na tuto přednášku",
+        "note": "Hledejte nebo se ptejte na tuto poznámku"
+      },
+      "marks": "Vaše poznámky",
+      "marked": "Toto jste označili",
+      "notesByHere": "Poznámky od {{name}} na tomto počítači",
+      "rewriteFailed": "Poznámky se nenapsaly",
+      "deleteFailed": "Relace se nesmazala",
+      "tickFailed": "Zaškrtnutí se neuložilo",
+      "gone": "Tato relace byla smazána.",
+      "ready": "Poznámky jsou hotové",
+      "open": "Otevřít",
+      "copyFailed": "Poznámky se nezkopírovaly",
+      "renameFailed": "Nové jméno se neuložilo",
+      "deleteSound": "Smazat zvuk"
+    },
+    "revise": {
+      "show": "Zobrazit odpověď",
+      "again": "Znovu",
+      "knew": "Umím",
+      "left_one": "Zbývá: {{count}}",
+      "left_other": "Zbývá: {{count}}",
+      "all_one": "Uměli jste to",
+      "all_other": "Uměli jste všechno: {{count}}",
+      "some": "Napoprvé jste uměli {{knew}} z {{total}}",
+      "missed": "Projít zbytek",
+      "restart": "Začít znovu",
+      "every": "Všechny kartičky"
+    },
+    "trouble": {
+      "no_model": "Kalima nejdřív potřebuje hlasový model. Stáhněte si ho v Modelech.",
+      "no_microphone": "Kalima neslyší žádný mikrofon. Zkontrolujte, že je připojený a povolený v nastavení soukromí systému.",
+      "no_call_sound": "Nahrává se jen váš mikrofon. Zvuk hovoru se nepodařilo zachytit.",
+      "busy": "Ještě běží jiná relace.",
+      "empty_file": "Není v něm nic slyšet.",
+      "bad_file": "Kalima tento typ souboru neumí přečíst.",
+      "disk": "Část této relace se nepodařilo uložit. Možná máte plný disk.",
+      "part_failed": "Část se nepřepsala. Zvuk zůstal uložený, takže to zkuste novým napsáním poznámek.",
+      "no_notes": "Model pro uklizení neodpověděl. Zkuste napsat poznámky znovu."
+    },
+    "voices": {
+      "title": "Kdo mluvil",
+      "unnamed": "Mluvčí {{number}}",
+      "name": "Pojmenovat tento hlas"
+    },
+    "manage": {
+      "all": "Vše",
+      "folder": "Přesunout do složky",
+      "noFolder": "Bez složky",
+      "newFolder": "Nová složka",
+      "deleteMany": "Smazat vybrané? Poznámky i přepisy zmizí natrvalo.",
+      "look": "Zobrazení",
+      "cards": "Karty",
+      "list": "Seznam"
+    },
+    "details": {
+      "date": "Datum",
+      "length": "Délka",
+      "folder": "Složka",
+      "language": "Jazyk",
+      "sound": "Zvuk"
     }
   }
 }

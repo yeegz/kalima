@@ -11,8 +11,9 @@
     "save": "저장",
     "cancel": "취소",
     "delete": "삭제",
+    "deleteWord": "이 단어를 삭제할까요?",
+    "deleteSnippet": "이 상용구를 삭제할까요?",
     "fillers": "군말 지우기",
-    "fillerExamples": "예: {{words}}",
     "useDefaultFillers": "기본값 사용",
     "editList": "목록 편집",
     "done": "완료",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "스타일이 맞춤법과 서명에 사용하도록 허용",
       "saveFailed": "정보를 저장하지 못했습니다",
+      "deleteDetail": "이 정보를 삭제할까요?",
       "kinds": {
         "name": "이름",
         "email": "이메일",

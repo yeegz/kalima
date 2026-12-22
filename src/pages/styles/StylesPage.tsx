@@ -10,6 +10,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import {
   commands,
   type AppChoice,
+  type AppKind,
   type AppStyle,
   type CategoryStyles,
   type KalimaStyle,
@@ -19,7 +20,9 @@ import { useSettings } from "@/hooks/useSettings";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import { Tabs } from "@/components/shell/Tabs";
 import { PageFrame } from "../PageFrame";
+import { spokenParts } from "./spoken";
 import {
   AppIcon,
   BoardMenu,
@@ -78,19 +81,31 @@ type Engine = "apple" | "local" | "cloud";
 const serverOf = (url: string): LocalServer | null =>
   url.includes(":11434") ? "ollama" : url.includes(":1234") ? "lmStudio" : null;
 
-/** Styles (main-window board `isStyles`): how Kalima writes in each kind of app. */
+/** Styles: how Kalima writes in each kind of app, shown on a real sentence. */
 export const StylesPage: React.FC<{ focus?: string }> = () => {
   const { t } = useTranslation();
   const os = useOsType();
   const { settings, updateSetting } = useSettings();
   const [cat, setCat] = useState<StyleCategory>("personal");
+  const [running, setRunning] = useState<AppChoice[]>([]);
+
+  useEffect(() => {
+    let live = true;
+    commands
+      .listRunningApps()
+      .then((list) => live && setRunning(list))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const tidyOn = settings?.post_process_enabled ?? false;
   // Settings from before the AI kind have no pick for it yet.
   const picks: CategoryStyles = settings?.category_styles
     ? { ...DEFAULT_PICKS, ...settings.category_styles }
     : DEFAULT_PICKS;
-  const dim: React.CSSProperties = { opacity: tidyOn ? 1 : 0.4 };
+  const own = settings?.app_styles ?? [];
 
   return (
     <PageFrame
@@ -106,75 +121,38 @@ export const StylesPage: React.FC<{ focus?: string }> = () => {
         </label>
       }
     >
-      <div
-        className="styles-choices k-dim"
-        role="group"
-        aria-label={t("shell.pages.styles")}
-        style={dim}
-      >
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-pressed={cat === c}
-            className="style-choice"
-            style={{ color: cat === c ? "var(--ground)" : "var(--ink)" }}
-            onClick={() => setCat(c)}
-          >
+      <Tabs
+        className="k-kinds"
+        label={t("shell.pages.styles")}
+        value={cat}
+        onChange={setCat}
+        items={CATEGORIES.map((c) => ({
+          id: c,
+          label: t(`styles.cats.${c}`),
+          icon: (
             <svg className="ai" viewBox="0 0 16 16" aria-hidden="true">
               <path d={CATEGORY_GLYPHS[c]} />
             </svg>
-            {t(`styles.cats.${c}`)}
-          </button>
-        ))}
-      </div>
+          ),
+        }))}
+      />
 
-      <div
-        role="radiogroup"
-        aria-label={t(`styles.cats.${cat}`)}
-        className="k-cards k-dim"
-        style={dim}
-      >
-        {STYLES[cat].map((style) => {
-          const on = picks[cat] === style;
-          return (
-            <button
-              key={style}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              className="scard"
-              style={{
-                boxShadow: on
-                  ? "0 0 0 1.5px var(--ink), var(--raised)"
-                  : "0 0 0 1px var(--line), var(--raised)",
-              }}
-              onClick={() =>
-                !on &&
-                updateSetting("category_styles", { ...picks, [cat]: style })
-              }
-            >
-              <span className="k-card-head">
-                <span className="k-card-name">
-                  {t(`styles.names.${style}`)}
-                </span>
-                <ActionGlyph
-                  name="check"
-                  style={{
-                    opacity: on ? 1 : 0,
-                    transition: "opacity var(--dur-micro) var(--ease-out-soft)",
-                  }}
-                />
-              </span>
-              <span className="bubble" dir="auto">
-                {t(`styles.samples.${style}`)}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <Stage
+        cat={cat}
+        style={picks[cat] ?? STYLES[cat][0]}
+        tidyOn={tidyOn}
+        apps={running.filter(
+          (app) =>
+            app.category === cat &&
+            app.name !== "Kalima" &&
+            !own.some((o) => o.bundle_id === app.bundle_id),
+        )}
+        onStyle={(style) =>
+          updateSetting("category_styles", { ...picks, [cat]: style })
+        }
+      />
 
-      <div className="k-two k-dim" style={dim}>
+      <div className="k-two">
         <PerAppCard picks={picks} canAdd={os === "macos"} />
         <EngineCard />
       </div>
@@ -183,8 +161,130 @@ export const StylesPage: React.FC<{ focus?: string }> = () => {
 };
 
 /**
+ * One sentence, twice: as it was said, with what Kalima takes out struck
+ * through, and as Kalima writes it in the picked style.
+ */
+const Stage: React.FC<{
+  cat: StyleCategory;
+  style: KalimaStyle;
+  tidyOn: boolean;
+  apps: AppChoice[];
+  onStyle: (style: KalimaStyle) => void;
+}> = ({ cat, style, tidyOn, apps, onStyle }) => {
+  const { t, i18n } = useTranslation();
+  const said = t(`styles.speech.${cat}`);
+  const written = t(`styles.samples.${style}`);
+  const parts = useMemo(
+    () => spokenParts(said, tidyOn ? written : said),
+    [said, written, tidyOn],
+  );
+  const shown = apps.slice(0, 4);
+  const names = new Intl.ListFormat(i18n.language, {
+    type: "conjunction",
+  }).format(shown.map((app) => app.name));
+
+  return (
+    <section className="card k-stage">
+      <div className="k-stage-pair">
+        <div className="k-said">
+          <h2 className="k-stage-h">{t("styles.said")}</h2>
+          <p key={cat}>
+            <bdi>
+              {parts.map((part, i) =>
+                /\S/.test(part.text) ? (
+                  <span key={i} data-gone={part.gone || undefined}>
+                    {part.text}
+                  </span>
+                ) : (
+                  part.text
+                ),
+              )}
+            </bdi>
+          </p>
+        </div>
+        <div className="k-writes">
+          <h2 className="k-stage-h">{t("styles.writes")}</h2>
+          {tidyOn ? (
+            // Every style of the kind holds the space, so nothing below
+            // moves when another one is picked.
+            <div className="k-writes-stack">
+              {STYLES[cat].map((s) => (
+                <p key={s} data-on={s === style} aria-hidden={s !== style}>
+                  <bdi>{t(`styles.samples.${s}`)}</bdi>
+                </p>
+              ))}
+            </div>
+          ) : (
+            <p className="k-writes-off">{t("styles.off")}</p>
+          )}
+        </div>
+      </div>
+      <div className="k-stage-foot">
+        {shown.length > 0 && (
+          <span className="k-usedin">
+            <span className="k-usedin-icons">
+              {shown.map((app) => (
+                <AppIcon
+                  key={app.bundle_id}
+                  bundleId={app.bundle_id}
+                  name={app.name}
+                  size={20}
+                />
+              ))}
+            </span>
+            {t("styles.usedIn", { apps: names })}
+          </span>
+        )}
+        <fieldset className="k-tones" disabled={!tidyOn}>
+          <Tabs
+            kind="radio"
+            label={t("styles.tone")}
+            value={style}
+            onChange={onStyle}
+            items={STYLES[cat].map((s) => ({
+              id: s,
+              label: t(`styles.names.${s}`),
+            }))}
+          />
+        </fieldset>
+      </div>
+    </section>
+  );
+};
+
+/** What each app is without a style of its own, by bundle id. */
+const useAppKinds = (apps: AppStyle[]) => {
+  const [kinds, setKinds] = useState<Record<string, AppKind>>({});
+  const missing = apps.filter((app) => !(app.bundle_id in kinds));
+  const key = missing.map((app) => app.bundle_id).join("\n");
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    Promise.all(
+      missing.map(
+        async (app) =>
+          [
+            app.bundle_id,
+            await commands.getAppKind(app.bundle_id, app.name),
+          ] as const,
+      ),
+    )
+      .then((found) => {
+        if (live) setKinds((k) => ({ ...k, ...Object.fromEntries(found) }));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+    // `key` stands for the apps still to look up.
+  }, [key]);
+  return kinds;
+};
+
+/**
  * "For each app": apps and websites with their own style, added here or by
- * picking a style in the pill. Adding by hand needs the Mac app list.
+ * picking the same style twice in the pill. Adding by hand needs the Mac app
+ * list.
  */
 const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
   picks,
@@ -193,6 +293,7 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
   const { t } = useTranslation();
   const { settings, updateSetting } = useSettings();
   const apps = settings?.app_styles ?? [];
+  const appKinds = useAppKinds(apps);
   const [adding, setAdding] = useState(false);
   const [running, setRunning] = useState<AppChoice[] | null>(null);
   const addRef = useRef<HTMLDivElement>(null);
@@ -235,6 +336,45 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
     if (app.status === "ok") add(app.data);
   };
 
+  // "Just my words" of Everything else also serves the kinds without one of
+  // their own: it never moves an app out of its kind.
+  const kindOf = (app: AppStyle): StyleCategory =>
+    app.style === "other_just_my_words"
+      ? (appKinds[app.bundle_id]?.category ?? "other")
+      : categoryOf(app.style);
+  const kindLabel = (app: AppStyle) => {
+    const kind = kindOf(app);
+    if (!appKinds[app.bundle_id]?.browser) return t(`styles.cats.${kind}`);
+    // A browser's own style: sites Kalima knows follow their own kind.
+    return kind === "other"
+      ? t("styles.otherSites")
+      : `${t("styles.otherSites")} · ${t(`styles.cats.${kind}`)}`;
+  };
+  const styleItems = (app: AppStyle): MenuItem[] =>
+    CATEGORIES.flatMap<MenuItem>((cat) => {
+      const shown = kindOf(app) === cat;
+      const own = appKinds[app.bundle_id]?.category === cat;
+      const styles =
+        (own || shown) && !STYLES[cat].some((s) => s.endsWith("just_my_words"))
+          ? [...STYLES[cat], "other_just_my_words" as const]
+          : STYLES[cat];
+      return [
+        { kind: "group", key: cat, label: t(`styles.cats.${cat}`) },
+        ...styles.map<MenuItem>((style) => ({
+          key: `${cat}-${style}`,
+          label: t(`styles.names.${style}`),
+          spoken: `${t(`styles.cats.${cat}`)}: ${t(`styles.names.${style}`)}`,
+          checked: shown && style === app.style,
+          onPick: () =>
+            save(
+              apps.map((a) =>
+                a.bundle_id === app.bundle_id ? { ...a, style } : a,
+              ),
+            ),
+        })),
+      ];
+    });
+
   const addItems: MenuItem[] = [
     ...(running ?? [])
       .filter((app) => !apps.some((a) => a.bundle_id === app.bundle_id))
@@ -255,7 +395,7 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
   return (
     <div className="card k-perapp">
       <div className="k-perapp-head">
-        <span className="h">{t("styles.perApp")}</span>
+        <h2 className="h">{t("styles.perApp")}</h2>
         {canAdd && (
           <div ref={addRef} className="k-select-wrap">
             <button
@@ -282,32 +422,21 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
       {apps.length === 0 ? (
         <p className="k-perapp-empty">{t("styles.noApps")}</p>
       ) : (
-        apps.map((app, i) => (
-          <div
-            key={app.bundle_id}
-            className="k-perapp-row"
-            style={{
-              boxShadow: `inset 0 1px 0 ${i === 0 ? "transparent" : "var(--line)"}`,
-            }}
-          >
-            <AppIcon bundleId={app.bundle_id} name={app.name} size={22} />
-            <span className="k-perapp-name">{app.name}</span>
+        apps.map((app) => (
+          <div key={app.bundle_id} className="k-perapp-row">
+            <AppIcon bundleId={app.bundle_id} name={app.name} size={28} />
+            <span className="k-perapp-text">
+              <span className="k-perapp-name">
+                <bdi>{app.name}</bdi>
+              </span>
+              <span className="k-perapp-kind">{kindLabel(app)}</span>
+            </span>
             <BoardSelect
               value={t(`styles.names.${app.style}`)}
               label={app.name}
               align="end"
               items={[
-                ...STYLES[categoryOf(app.style)].map<MenuItem>((style) => ({
-                  key: style,
-                  label: t(`styles.names.${style}`),
-                  checked: style === app.style,
-                  onPick: () =>
-                    save(
-                      apps.map((a) =>
-                        a.bundle_id === app.bundle_id ? { ...a, style } : a,
-                      ),
-                    ),
-                })),
+                ...styleItems(app),
                 { kind: "sep", key: "sep" },
                 {
                   key: "remove",
@@ -329,7 +458,13 @@ type ModelsState =
   | { kind: "idle" }
   | { kind: "loading" }
   | { kind: "ok"; models: string[]; key: string }
-  | { kind: "error" };
+  | { kind: "error"; badKey: boolean };
+
+/** Whether a provider turned the key down, from its answer's status. */
+const refusedKey = (error: string) =>
+  /request failed \(40[13]\b/i.test(error) ||
+  // Some providers answer a bad key with "400 Bad Request" and say why.
+  /request failed \(400\b.*api.?key/is.test(error);
 
 /** Asks a provider for its models whenever `key` changes. */
 const useModels = (providerId: string | null, key: string) => {
@@ -349,10 +484,10 @@ const useModels = (providerId: string | null, key: string) => {
         setState(
           r.status === "ok"
             ? { kind: "ok", models: r.data, key }
-            : { kind: "error" },
+            : { kind: "error", badKey: refusedKey(r.error) },
         );
       })
-      .catch(() => live && setState({ kind: "error" }));
+      .catch(() => live && setState({ kind: "error", badKey: false }));
     return () => {
       live = false;
     };
@@ -426,7 +561,7 @@ export const EngineCard: React.FC = () => {
 
   return (
     <div className="card k-engine">
-      <span className="h">{t("styles.engine")}</span>
+      <h2 className="h">{t("styles.engine")}</h2>
       <div
         role="radiogroup"
         aria-label={t("styles.engine")}
@@ -441,12 +576,7 @@ export const EngineCard: React.FC = () => {
               role="radio"
               aria-checked={on}
               aria-disabled={e.disabled || undefined}
-              className="erow"
-              style={{
-                boxShadow: on
-                  ? "0 0 0 1.5px var(--ink)"
-                  : "0 0 0 1px var(--line)",
-              }}
+              className="k-erow"
               onClick={() => !e.disabled && pick(e.id)}
             >
               <span className="k-erow-text">
@@ -455,6 +585,7 @@ export const EngineCard: React.FC = () => {
                 </span>
                 <span className="k-erow-detail">{e.detail}</span>
               </span>
+              <span className="k-radio" aria-hidden="true" />
             </button>
           );
         })}
@@ -590,7 +721,8 @@ const CloudFields: React.FC<{
   const { t } = useTranslation();
   const [draft, setDraft] = useState(apiKey);
   useEffect(() => setDraft(apiKey), [apiKey, providerId]);
-  const { state } = useModels(apiKey.trim() ? providerId : null, apiKey);
+  const hasKey = apiKey.trim() !== "";
+  const { state, retry } = useModels(hasKey ? providerId : null, apiKey);
   const label = providers.find((p) => p.id === providerId)?.label ?? providerId;
   const commit = () => {
     if (draft !== apiKey) onKey(draft.trim());
@@ -633,7 +765,19 @@ const CloudFields: React.FC<{
           onKeyDown={(e) => e.key === "Enter" && commit()}
         />
       </label>
-      {apiKey.trim() !== "" && (
+      {!hasKey ? (
+        <span className="k-note k-span2 k-warn" role="status">
+          {t("styles.addKey")}
+        </span>
+      ) : state.kind === "error" ? (
+        <span className="k-note k-span2 k-warn" role="status">
+          {t(state.badKey ? "styles.badKey" : "styles.noModels")}
+          <button type="button" className="act" onClick={retry}>
+            <ActionGlyph name="retry" />
+            {t("styles.retry")}
+          </button>
+        </span>
+      ) : (
         <div className="k-span2">
           <ModelSelect state={state} model={model} onModel={onModel} />
         </div>

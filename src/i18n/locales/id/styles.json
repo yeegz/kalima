@@ -2,8 +2,8 @@
   "styles": {
     "tidy": "Rapikan kata-kata saya",
     "cats": {
-      "personal": "Pesan pribadi",
-      "work": "Pesan kerja",
+      "personal": "Pribadi",
+      "work": "Kerja",
       "email": "Email",
       "ai": "AI dan kode",
       "other": "Lainnya"
@@ -29,24 +29,25 @@
       "personal_formal": "Hai, besok kamu bisa makan siang? Jam 12 saja kalau kamu bisa.",
       "personal_casual": "Hai besok kamu bisa makan siang? Jam 12 saja kalau kamu bisa",
       "personal_very_casual": "hai besok kamu bisa makan siang? jam 12 saja kalau kamu bisa",
-      "work_formal": "Halo tim, build sudah siap ditinjau. Bisakah kalian melihatnya sebelum jam 3?",
+      "work_formal": "Hai tim, build sudah siap ditinjau. Bisakah kalian mengeceknya sebelum jam 3?",
       "work_casual": "Hai tim, build siap ditinjau. Bisa cek sebelum jam 3?",
-      "work_just_my_words": "hai tim build siap ditinjau bisa cek sebelum jam 3",
-      "email_formal": "Halo Sara,\n\nSaya sudah melihat drafnya. Bisakah peluncurannya dipindah ke Kamis?\n\nTerima kasih,\nYousof",
-      "email_friendly": "Hai Sara!\n\nSudah lihat drafnya. Peluncurannya dipindah ke Kamis, bisa?\n\nYousof",
-      "email_short": "Sara, peluncuran pindah ke Kamis? Y",
-      "ai_prompt": "Cari tahu kenapa tes login gagal di `auth.ts` dan perbaiki.\n- Saya curiga tokennya kedaluwarsa terlalu cepat",
+      "work_just_my_words": "Hai tim, jadi build siap ditinjau. Bisa tolong cek sebelum jam 3?",
+      "email_formal": "Halo Sara,\n\nSaya sudah melihat drafnya. Bisakah peluncurannya dipindah ke Kamis?\n\nMakasih,\nAlex",
+      "email_friendly": "Halo Sara,\n\nAku sudah lihat drafnya, terus kayaknya peluncurannya dipindah ke Kamis, bisa?\n\nMakasih,\nAlex",
+      "email_short": "Sara, saya sudah lihat drafnya. Bisa peluncurannya dipindah ke Kamis?",
+      "ai_prompt": "Bisa cek kenapa tes login gagal di `auth.ts`? Kayaknya tokennya kedaluwarsa terlalu cepat.",
       "ai_clean": "Bisa cek kenapa tes login gagal di `auth.ts`? Kayaknya tokennya kedaluwarsa terlalu cepat.",
-      "ai_just_my_words": "eh bisa cek kenapa tes login gagal di auth titik ts kayaknya tokennya kedaluwarsa terlalu cepat",
+      "ai_just_my_words": "Bisa cek kenapa tes login gagal di auth titik ts? Kayaknya tokennya kedaluwarsa terlalu cepat.",
       "other_clean": "Untuk besok: telepon bank, pesan penerbangan ke Kairo, perpanjang domain.",
       "other_list": "Untuk besok:\n- Telepon bank\n- Pesan penerbangan ke Kairo\n- Perpanjang domain",
-      "other_just_my_words": "untuk besok telepon bank pesan penerbangan ke kairo perpanjang domain"
+      "other_just_my_words": "Oke, jadi untuk besok, telepon bank, pesan penerbangan ke Kairo, oh iya, perpanjang domain."
     },
-    "perApp": "Untuk tiap app",
+    "perApp": "App dengan gaya sendiri",
     "addApp": "Tambah app",
-    "noApps": "Belum ada app",
+    "noApps": "Beri app gayanya sendiri di sini. Gaya yang dipilih di bilah berlaku untuk satu dikte; pilih gaya yang sama dua kali di app itu dan gaya itu menetap.",
     "chooseApp": "Pilih app…",
     "removeApp": "Hapus",
+    "otherSites": "Situs web lain",
     "engine": "Siapa yang merapikan",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Nyalakan Apple Intelligence di Pengaturan Sistem untuk memakainya."
       },
       "local": {
-        "name": "Model di Mac ini",
+        "name": "Model di komputer ini",
         "detail": "Lewat Ollama atau LM Studio, di 127.0.0.1."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Penyedia",
     "apiKey": "Kunci Anda",
     "model": "Model",
-    "cloudNote": "Teks Anda (bukan audionya) dikirim ke penyedia ini. Setiap item di Beranda menunjukkan kapan itu terjadi.",
+    "cloudNote": "Teks Anda (bukan audionya) dikirim ke penyedia ini, beserta hingga 60 kata dari Kamus Anda. Setiap item di Beranda menunjukkan kapan itu terjadi.",
+    "addKey": "Tambahkan kunci Anda",
+    "badKey": "Kunci tidak diterima",
     "localApp": "App",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Buka {{app}}, lalu coba lagi.",
     "retry": "Coba lagi",
     "noModels": "Model tidak ditemukan",
-    "pickModel": "Pilih model"
+    "pickModel": "Pilih model",
+    "said": "Anda bilang",
+    "writes": "Kalima menulis",
+    "speech": {
+      "personal": "emm hai besok kamu bisa makan siang jam 11 eh bukan jam 12 saja kalau kamu bisa",
+      "work": "emm hai tim jadi build siap ditinjau bisa tolong cek sebelum jam 3",
+      "email": "halo Sara emm aku sudah lihat drafnya terus kayaknya peluncurannya dipindah ke Selasa eh maaf Kamis bisa makasih",
+      "ai": "emm bisa cek kenapa tes login gagal di auth titik ts kayaknya tokennya kedaluwarsa terlalu cepat",
+      "other": "oke jadi untuk besok emm telepon bank pesan penerbangan ke Kairo oh iya perpanjang domain"
+    },
+    "tone": "Nada tulisan",
+    "usedIn": "Dipakai di {{apps}}",
+    "off": "Perapian mati, jadi Kalima menulis kata-kata Anda apa adanya."
   }
 }

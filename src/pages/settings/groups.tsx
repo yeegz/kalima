@@ -14,6 +14,7 @@ import {
   type Theme,
   type TranscribeAcceleratorSetting,
 } from "@/bindings";
+import { useModelRouting } from "@/hooks/useModelRouting";
 import { useSettings } from "@/hooks/useSettings";
 import { getSupportedLanguage } from "@/i18n";
 import type { SettingsGroupId } from "@/components/shell/routes";
@@ -44,15 +45,16 @@ const SHORTCUT_ROWS = [
   ["paste_last", "last"],
   ["swap_said", "swap"],
   ["switch_language", "lang"],
+  ["record_session", "record"],
   ["translate", "tr"],
   ["cancel", "esc"],
 ] as const;
 
 // Board PIC (app_script.js): window pictures for Appearance and Where it sits.
 const THEME_PICS: PicDef[] = [
-  { bg: "linear-gradient(90deg,#F5F6F8 50%,#0B0C10 50%)", side: "transparent" },
-  { bg: "#F5F6F8", side: "#E3E5EA" },
-  { bg: "#0B0C10", side: "#17181D" },
+  { bg: "linear-gradient(90deg,#f7f6f5 50%,#0d0c0b 50%)", side: "transparent" },
+  { bg: "#f7f6f5", side: "#e6e5e4" },
+  { bg: "#0d0c0b", side: "#1a1918" },
 ];
 const BAR_PICS: PicDef[] = [
   { bg: "var(--sunk)", side: "transparent", pillTop: 33 },
@@ -60,11 +62,22 @@ const BAR_PICS: PicDef[] = [
   { bg: "var(--sunk)", side: "transparent", pillTop: 19 },
 ];
 
+/** The most the hold threshold does: the coordinator caps it here, so a quick
+ * "yes" still counts (`effective_discard_below`). */
+const MAX_HOLD_MS = 250;
+
 /** "Soft" is Handy's marimba pair; Click and Pop are their own sounds. */
 const SOUNDS: SoundTheme[] = ["marimba", "click", "pop"];
 
 const isLocal = (baseUrl: string | undefined) =>
   !!baseUrl && /\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(baseUrl);
+
+/** The bar's look when it was last on, for turning it back on. */
+const BAR_STYLE_KEY = "kalima.bar.style";
+const lastBarStyle = (fallback: "live" | "minimal") => {
+  const kept = localStorage.getItem(BAR_STYLE_KEY);
+  return kept === "live" || kept === "minimal" ? kept : fallback;
+};
 
 /** Opens the issue form with the macOS and Kalima versions filled in. */
 const reportProblem = async () => {
@@ -89,7 +102,7 @@ export const useSettingsGroups = (extra: {
   languages?: React.ReactNode;
   debug?: React.ReactNode;
 }): SettingsGroupDef[] => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const s = useSettings();
   const { getSetting, updateSetting, audioDevices, outputDevices } = s;
   const os = type();
@@ -99,6 +112,7 @@ export const useSettingsGroups = (extra: {
   const [accelerators, setAccelerators] = useState<Option<string>[]>([]);
   const [dataDir, setDataDir] = useState("");
   const [appVersion, setAppVersion] = useState("");
+  const [hasLid, setHasLid] = useState(false);
   const updater = useUpdaterStore();
 
   useEffect(() => {
@@ -126,6 +140,11 @@ export const useSettingsGroups = (extra: {
     getVersion()
       .then(setAppVersion)
       .catch(() => {});
+    if (isMac)
+      commands
+        .isLaptop()
+        .then((r) => setHasLid(r.status === "ok" && r.data))
+        .catch(() => {});
   }, [t, isMac]);
 
   const sw = (
@@ -159,6 +178,22 @@ export const useSettingsGroups = (extra: {
   const n = (id: string) => t(`kalimaSettings.rows.${id}.name`);
 
   // ---- Shortcuts -----------------------------------------------------------
+  // Translate runs on whichever model hears the recording. English needs no
+  // translating, so its model doesn't count.
+  const routing = useModelRouting();
+  const heardIn = routing.automatic
+    ? routing.languages
+    : [getSetting("selected_language") ?? "auto"];
+  const cantTranslate = (heardIn.length ? heardIn : ["auto"])
+    .filter((code) => !/^en\b/i.test(code))
+    .some((code) => {
+      const own = routing.assignments[code];
+      const id =
+        own && routing.phaseOf(own).phase === "ready"
+          ? own
+          : getSetting("selected_model");
+      return routing.byId.get(id ?? "")?.info.supports_translation === false;
+    });
   const bindings = getSetting("bindings") ?? {};
   const shortcuts: RowDef[] = SHORTCUT_ROWS.filter(
     ([binding]) => binding !== "cancel" || os !== "linux",
@@ -167,7 +202,12 @@ export const useSettingsGroups = (extra: {
     .map(([binding, id]) => ({
       id,
       name: n(id),
-      detail: id === "tr" ? undefined : d(id),
+      detail:
+        id !== "tr"
+          ? d(id)
+          : cantTranslate
+            ? t("kalimaSettings.rows.tr.needsModel")
+            : undefined,
       control: (
         <ShortcutKeys
           bindingId={binding}
@@ -175,7 +215,10 @@ export const useSettingsGroups = (extra: {
         />
       ),
     }));
-  const holdMs = getSetting("hold_threshold_ms") ?? 250;
+  const holdMs = Math.min(
+    getSetting("hold_threshold_ms") ?? MAX_HOLD_MS,
+    MAX_HOLD_MS,
+  );
   shortcuts.push({
     id: "holdThreshold",
     name: n("holdThreshold"),
@@ -185,7 +228,7 @@ export const useSettingsGroups = (extra: {
         label={n("holdThreshold")}
         value={holdMs}
         min={100}
-        max={600}
+        max={MAX_HOLD_MS}
         step={25}
         format={(v) => t("kalimaSettings.units.ms", { count: v })}
         onChange={(v) => updateSetting("hold_threshold_ms", v)}
@@ -217,7 +260,7 @@ export const useSettingsGroups = (extra: {
         />
       ),
     },
-    ...(isMac
+    ...(hasLid
       ? [
           {
             id: "lid",
@@ -227,7 +270,12 @@ export const useSettingsGroups = (extra: {
               <Select
                 label={n("lid")}
                 value={clamshellMic || "Default"}
-                options={micOptions}
+                // Without one of its own, it's the microphone chosen above.
+                options={micOptions.map((o) =>
+                  o.value === "Default"
+                    ? { ...o, label: t("kalimaSettings.mic.sameAsAbove") }
+                    : o,
+                )}
                 onChange={(v) => updateSetting("clamshell_microphone", v)}
               />
             ),
@@ -270,9 +318,14 @@ export const useSettingsGroups = (extra: {
         <Switch
           on={barOn}
           label={n("bar")}
-          onChange={(on) =>
-            updateSetting("overlay_style", on ? "minimal" : "none")
-          }
+          onChange={(on) => {
+            if (!on) localStorage.setItem(BAR_STYLE_KEY, overlayStyle);
+            updateSetting(
+              "overlay_style",
+              // Linux starts without the bar, so without live words too.
+              on ? lastBarStyle(os === "linux" ? "minimal" : "live") : "none",
+            );
+          }}
         />
       ),
     },
@@ -441,21 +494,33 @@ export const useSettingsGroups = (extra: {
     (p) => p.id === providerId,
   );
   const tidyOn = getSetting("post_process_enabled") ?? false;
-  const leaves =
-    !tidyOn ||
-    !provider ||
-    provider.id === "apple_intelligence" ||
-    isLocal(provider.base_url)
-      ? t("kalimaSettings.privacy.nothing")
-      : t("kalimaSettings.privacy.textTo", { provider: provider.label });
+  // Voice edit, session notes and a style picked in the bar use the provider
+  // even with tidy-up off. Without a model it's never asked.
+  const cloud =
+    provider &&
+    provider.id !== "apple_intelligence" &&
+    !isLocal(provider.base_url) &&
+    getSetting("post_process_models")?.[provider.id]?.trim()
+      ? provider
+      : undefined;
   const historyLimit = getSetting("history_limit") ?? 500;
   const HISTORY_LIMITS = [50, 200, 500, 2000, 10000];
   const privacy: RowDef[] = [
     {
       id: "leaves",
       name: n("leaves"),
-      detail: d("leaves"),
-      control: <Value>{leaves}</Value>,
+      detail: !cloud
+        ? d("leaves")
+        : tidyOn
+          ? t("kalimaSettings.privacy.sendsAll")
+          : t("kalimaSettings.privacy.sendsAsked"),
+      control: (
+        <Value>
+          {cloud
+            ? t("kalimaSettings.privacy.textTo", { provider: cloud.label })
+            : t("kalimaSettings.privacy.nothing")}
+        </Value>
+      ),
     },
     {
       id: "keepHistory",
@@ -505,7 +570,7 @@ export const useSettingsGroups = (extra: {
     {
       id: "countWords",
       name: t("home.privacy.countWords"),
-      detail: t("home.privacy.countWordsDetail"),
+      detail: d("stats"),
       control: (
         <Switch
           on={getSetting("count_words_for_home") ?? true}
@@ -542,7 +607,7 @@ export const useSettingsGroups = (extra: {
     const ms = Date.parse(iso);
     if (!Number.isFinite(ms)) return null;
     try {
-      return new Intl.DateTimeFormat(undefined, {
+      return new Intl.DateTimeFormat(i18n.language, {
         month: "short",
         day: "numeric",
         hour: "numeric",
@@ -565,23 +630,23 @@ export const useSettingsGroups = (extra: {
         })}`;
       case "downloading":
         return updater.downloadProgress !== null
-          ? t("footer.downloadingUpdate", {
+          ? t("footer.downloading", {
               progress: updater.downloadProgress,
             })
-          : t("footer.checkingUpdates");
+          : t("footer.preparing");
       case "installing":
-        return t("footer.installingUpdate");
+        return t("footer.installing");
       case "up-to-date":
-        return lastChecked
-          ? `${versionPrefix}${t("kalimaSettings.rows.updatesNow.detail")} (${lastChecked})`
-          : `${versionPrefix}${t("kalimaSettings.rows.updatesNow.detail")}`;
+        return `${versionPrefix}${d("updatesNow")}`;
       case "offline":
       case "error":
         return `${versionPrefix}${t("kalimaSettings.about.checkFailed")}`;
       default:
-        return lastChecked
-          ? `${versionPrefix}${t("kalimaSettings.rows.updatesNow.detail")} (${lastChecked})`
-          : `${versionPrefix}${d("updatesNow")}`;
+        return `${versionPrefix}${
+          lastChecked
+            ? t("kalimaSettings.about.lastChecked", { when: lastChecked })
+            : t("kalimaSettings.about.notChecked")
+        }`;
     }
   })();
 
@@ -603,10 +668,10 @@ export const useSettingsGroups = (extra: {
     detail: updateStatusDetail,
     control: (
       <ButtonAction
-        icon="retry"
+        icon={updater.availableUpdate ? "download" : "retry"}
         label={
           updater.availableUpdate
-            ? t("footer.updateAvailableShort")
+            ? t("kalimaSettings.about.install")
             : t("kalimaSettings.about.checkNow")
         }
         onClick={handleUpdateAction}
@@ -690,7 +755,6 @@ export const useSettingsGroups = (extra: {
       false,
       s.updateChecksLocked === true,
     ),
-    updateActionRow("updatesCheck"),
   ];
   if (!isMac) app[5] = { ...app[5], name: n("tray") };
 

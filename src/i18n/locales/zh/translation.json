@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ 快捷键被 Secure Input 阻止",
     "language": "语言",
     "autoLanguage": "自动",
-    "otherLanguages": "其他语言"
+    "otherLanguages": "其他语言",
+    "recordSession": "录音",
+    "meeting": "会议",
+    "lecture": "课堂",
+    "voiceNote": "笔记",
+    "stopSession": "停止并生成笔记"
   },
   "sidebar": {
     "general": "通用",
@@ -270,6 +275,8 @@
       "yesDetail": "加上标点，去掉语气词，按你所在的应用来写",
       "no": "只要我的原话",
       "noDetail": "完全按你说的原样",
+      "needsApple": "需要 Apple Intelligence，但这台 Mac 无法使用。之后可以在“风格”中选择其他服务。",
+      "needsService": "需要写作服务。之后可以在“风格”中选择。",
       "apple": "由 Apple Intelligence 在你的 Mac 上完成。"
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "开始使用 Kalima",
       "keepBar": "将听写条保留在屏幕上",
       "keepBarOn": "它会保持为一条可点击的小横线。",
-      "keepBarOff": "关闭：在你说话结束后 2 秒隐藏。"
+      "keepBarOff": "关闭：文字写入后立即隐藏。"
     },
     "sheets": {
       "done": "完成",
@@ -870,7 +877,7 @@
       "showMore": "显示更多",
       "showLess": "收起",
       "dropTitle": "拖放到此处进行转录",
-      "dropDescription": "它会出现在历史记录中。"
+      "dropDescription": "它会出现在主页中。"
     },
     "debug": {
       "title": "调试",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima 无法粘贴到当前应用。文本已在剪贴板中，可直接粘贴。",
     "pasteBlockedElevatedTitle": "无法粘贴到管理员应用，已复制。",
     "pasteBlockedElevated": "当前应用以管理员身份运行，Kalima 无法粘贴到其中。文本已在剪贴板中，可直接粘贴。",
-    "postProcessFailedTitle": "已粘贴，未经后处理",
-    "postProcessFailed": "后处理未完成，因此按原样粘贴转录内容。",
-    "filePostProcessFailedTitle": "已转录，未经后处理",
-    "filePostProcessFailed": "后处理未完成，因此按原样保存转录内容。",
+    "postProcessFailedTitle": "已粘贴，未经整理",
+    "postProcessFailed": "整理未完成，因此按你的原话粘贴。",
+    "filePostProcessFailedTitle": "已转录，未经整理",
+    "filePostProcessFailed": "整理未完成，因此按原样保存转录内容。",
+    "lastCopiedTitle": "已复制，可粘贴到任何地方。",
+    "oneLanguageTitle": "再添加一种语言才能切换。",
+    "nothingSelectedTitle": "请先选择文字",
+    "editFailedTitle": "无法编辑。你的文字没有改动。",
     "fileTranscriptionFailedTitle": "文件转录失败",
     "transcriptionFailedTitle": "转录失败",
     "settingNotSaved": "无法更改此设置",

@@ -3,6 +3,7 @@
     "cancel": "Zrušit",
     "change": "Změnit",
     "addShortcut": "Přidat zkratku",
+    "removeShortcut": "Odebrat",
     "pressKeys": "Stiskněte nové klávesy",
     "noResults": "Nic nenalezeno. Zkuste méně slov.",
     "open": "Otevřít",
@@ -35,7 +36,8 @@
         "detail": "Prochází vaše jazyky diktování."
       },
       "tr": {
-        "name": "Přeložit do angličtiny"
+        "name": "Přeložit do angličtiny",
+        "needsModel": "Potřebuje model, který umí překládat. Vyberte ho v části Modely."
       },
       "esc": {
         "name": "Zrušit",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Zobrazit lištu",
-        "detail": "Malá pilulka, která poslouchá."
+        "detail": "Malá lišta, která poslouchá."
       },
       "pos": {
         "name": "Kde je umístěna"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Zobrazit aplikaci a styl",
-        "detail": "Dva malé štítky vedle lišty."
+        "detail": "Nad lištou, když mluvíte."
       },
       "handle": {
         "name": "Nechat lištu na obrazovce",
-        "detail": "Vypnuto: schová se 2 sekundy po dokončení mluvení."
+        "detail": "Vypnuto: zmizí, jakmile se vloží vaše slova."
       },
       "sounds": {
         "name": "Zvuky startu a konce",
@@ -122,7 +124,7 @@
         "detail": "Když přepnete aplikaci, zatímco Kalima pracuje, text půjde stejně do první."
       },
       "leaves": {
-        "name": "Co opouští tento Mac",
+        "name": "Co opouští tento počítač",
         "detail": "Rozpoznání řeči i úpravy běží tady. Změní se to, jen když ve Stylech zvolíte cloudovou službu."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Počítat slova pro Domů",
-        "detail": "Jen součty, uložené v tomto Macu."
+        "detail": "Jen součty, uložené v tomto počítači."
       },
       "deleteAll": {
         "name": "Smazat vše",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Uvolnit paměť modelu",
-        "detail": "Mac dostane paměť zpět; další diktát potrvá o vteřinu déle."
+        "detail": "Počítač dostane paměť zpět; další diktát potrvá o vteřinu déle."
       },
       "data": {
         "name": "Složka s daty"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Nápověda",
-        "detail": "Otevře formulář s vyplněnými verzemi macOS a Kalimy."
+        "detail": "Otevře formulář s vyplněnými verzemi systému a Kalimy."
       },
       "siteIcons": {
         "name": "Ikony webů",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Hlasová úprava výběru",
         "detail": "Vyberte text, stiskněte zkratku a řekněte, jak jej upravit."
+      },
+      "record": {
+        "name": "Spustit nebo zastavit nahrávání",
+        "detail": "Schůzka, přednáška nebo poznámka, podle toho, co jste nahrávali naposledy."
       }
     },
     "mic": {
-      "system": "Jako Mac"
+      "system": "Jako systém",
+      "sameAsAbove": "Stejný jako výše"
     },
     "bar": {
       "bottom": "Dole",
@@ -236,7 +243,7 @@
       "click": "Klik",
       "pop": "Lupnutí",
       "custom": "Vlastní",
-      "sameAsMac": "Jako Mac"
+      "sameAsMac": "Jako systém"
     },
     "paste": {
       "paste": "Vložit",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Nic",
       "textTo": "Text do {{provider}}",
+      "sendsAll": "Dostává slova, která diktujete, text, který upravujete hlasem, a přepisy relací. Zvuk zůstává tady.",
+      "sendsAsked": "Dostává jen text, který upravujete hlasem, přepisy relací a diktáty, pro které vyberete styl. Zvuk zůstává tady.",
       "last_one": "Posledních {{formatted}}",
       "last_other": "Posledních {{formatted}}",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "Zkontrolovat",
       "available": "Kalima {{version}} je připravena k instalaci.",
+      "install": "Nainstalovat aktualizaci",
+      "lastChecked": "Naposledy zkontrolováno: {{when}}",
+      "notChecked": "Zatím nezkontrolováno",
       "checkFailed": "Aktualizace se nepodařilo zkontrolovat. Zkuste to později.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

@@ -934,6 +934,12 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     Ok(PasteOutcome::Blocked)
 }
 
+/// Whether the words stay on the clipboard after they go in. Typing them never
+/// touches the clipboard, so "Put my clipboard back" (hidden then) has no say.
+fn keeps_text_on_clipboard(handling: ClipboardHandling, method: PasteMethod) -> bool {
+    handling == ClipboardHandling::CopyToClipboard && method != PasteMethod::Direct
+}
+
 fn paste_as_configured(
     text: String,
     app_handle: AppHandle,
@@ -1036,8 +1042,7 @@ fn paste_as_configured(
         }
     }
 
-    // After pasting, optionally copy to clipboard based on settings
-    if settings.clipboard_handling == ClipboardHandling::CopyToClipboard {
+    if keeps_text_on_clipboard(settings.clipboard_handling, paste_method) {
         write_text_to_clipboard(&app_handle, &text)?;
     }
 
@@ -1048,6 +1053,17 @@ fn paste_as_configured(
 mod tests {
     use super::*;
     use std::cell::Cell;
+
+    #[test]
+    fn typing_the_words_leaves_the_clipboard_alone() {
+        use ClipboardHandling::{CopyToClipboard, DontModify};
+        assert!(!keeps_text_on_clipboard(
+            CopyToClipboard,
+            PasteMethod::Direct
+        ));
+        assert!(keeps_text_on_clipboard(CopyToClipboard, PasteMethod::CtrlV));
+        assert!(!keeps_text_on_clipboard(DontModify, PasteMethod::CtrlV));
+    }
 
     #[cfg(target_os = "linux")]
     const YDOTOOL_0_1_8_HELP: &str = r#"

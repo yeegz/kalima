@@ -125,10 +125,35 @@
   background: var(--select);
 }
 .sum-link:focus-visible,
+.sum-cover:focus-visible,
 .sum-switch:focus-visible {
   outline: none;
   border-radius: 10px;
   box-shadow: inset 0 0 0 2px var(--color-logo-primary);
+}
+/* A row with buttons of its own: the whole row still opens, from below them. */
+.sum-cover {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sum-cover ~ .sum-v,
+.sum-cover ~ .sum-ic,
+.sum-cover ~ .sum-k {
+  position: relative;
+  pointer-events: none;
+}
+.sum-cover ~ .sum-v .text-action {
+  pointer-events: auto;
+}
+.sum-switch[aria-disabled="true"] {
+  cursor: default;
+}
+.sum-switch[aria-disabled="true"] > .sw {
+  opacity: 0.45;
 }
 .sum-ic {
   display: grid;
@@ -255,10 +280,10 @@
   transition: translate var(--dur-spring-pop) var(--spring-pop);
 }
 [aria-checked="true"] > .sw {
-  background: var(--color-background-ui);
+  background: var(--on);
 }
 [aria-checked="true"] > .sw span {
-  background: var(--color-background);
+  background: var(--knob);
   translate: 16px 0;
 }
 [dir="rtl"] [aria-checked="true"] > .sw span {

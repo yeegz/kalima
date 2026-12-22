@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "गृह",
-      "sessions": "सत्रहरू",
+      "meetings": "बैठकहरू",
+      "lectures": "लेक्चरहरू",
+      "notes": "भ्वाइस नोट",
       "styles": "शैलीहरू",
       "dictionary": "शब्दकोश",
       "models": "मोडेलहरू"
@@ -30,10 +32,14 @@
       "downloading": "डाउनलोड हुँदै · {{pct}}%",
       "paused": "रोकिएको · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "तपाईंको Mac मा",
-      "doneAria": "{{name}} तपाईंको Mac मा छ",
+      "done": "तपाईंको कम्प्युटर मा",
+      "doneAria": "{{name}} तपाईंको कम्प्युटर मा छ",
       "pause": "{{name}} रोक्नुहोस्",
       "resume": "{{name}} जारी राख्नुहोस्"
+    },
+    "sections": {
+      "recordings": "रेकर्डिङहरू",
+      "customize": "अनुकूलन"
     }
   }
 }

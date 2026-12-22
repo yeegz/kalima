@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Dreceres blocades per l'entrada segura",
     "language": "Llengua",
     "autoLanguage": "Automàtica",
-    "otherLanguages": "Altres llengües"
+    "otherLanguages": "Altres llengües",
+    "recordSession": "Grava",
+    "meeting": "Reunió",
+    "lecture": "Classe",
+    "voiceNote": "Nota",
+    "stopSession": "Atura i escriu les notes"
   },
   "sidebar": {
     "general": "General",
@@ -270,6 +275,8 @@
       "yesDetail": "Amb puntuació, sense falques i escrit per a l’app on ets",
       "no": "Només les meves paraules",
       "noDetail": "Tal com les dius",
+      "needsApple": "Cal Apple Intelligence, que no està disponible en aquest Mac. Pots triar un altre servei més tard, a Estils.",
+      "needsService": "Cal un servei d'escriptura. En pots triar un més tard, a Estils.",
       "apple": "Ho fa Apple Intelligence, aquí al teu Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Comença a fer servir Kalima",
       "keepBar": "Mantén la barra a la pantalla",
       "keepBarOn": "Es queda com una petita línia on pots fer clic.",
-      "keepBarOff": "Desactivat: s'amaga 2 s després que parlis."
+      "keepBarOff": "Desactivat: marxa així que el text està escrit."
     },
     "sheets": {
       "done": "Fet",
@@ -870,7 +877,7 @@
       "showMore": "Mostra'n més",
       "showLess": "Mostra'n menys",
       "dropTitle": "Deixa anar per transcriure",
-      "dropDescription": "Apareixerà a l'historial."
+      "dropDescription": "Apareixerà a Inici."
     },
     "debug": {
       "title": "Depuració",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima no ha pogut enganxar a l'app activa. El text és al porta-retalls, a punt per enganxar.",
     "pasteBlockedElevatedTitle": "No es pot enganxar a apps d'administrador. S'ha copiat.",
     "pasteBlockedElevated": "L'app activa s'executa com a administrador, i Kalima no hi pot enganxar. El text és al porta-retalls, a punt per enganxar.",
-    "postProcessFailedTitle": "Enganxat sense postprocessament",
-    "postProcessFailed": "El postprocessament no ha acabat, així que la transcripció s'ha enganxat tal qual.",
-    "filePostProcessFailedTitle": "Transcrit sense postprocessament",
-    "filePostProcessFailed": "El postprocessament no ha acabat, així que la transcripció s'ha desat tal qual.",
+    "postProcessFailedTitle": "Enganxat sense endreçar",
+    "postProcessFailed": "L'endreça no ha acabat, així que les teves paraules s'han enganxat tal com les has dit.",
+    "filePostProcessFailedTitle": "Transcrit sense endreçar",
+    "filePostProcessFailed": "L'endreça no ha acabat, així que la transcripció s'ha desat tal qual.",
+    "lastCopiedTitle": "Copiat. Enganxa-ho on vulguis.",
+    "oneLanguageTitle": "Afegeix un altre idioma per canviar.",
+    "nothingSelectedTitle": "Primer selecciona text",
+    "editFailedTitle": "No s'ha pogut editar. El teu text no ha canviat.",
     "fileTranscriptionFailedTitle": "La transcripció del fitxer ha fallat",
     "transcriptionFailedTitle": "La transcripció ha fallat",
     "settingNotSaved": "No s’ha pogut canviar aquest ajust",

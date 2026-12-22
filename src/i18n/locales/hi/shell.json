@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "होम",
-      "sessions": "सत्र",
+      "meetings": "मीटिंग",
+      "lectures": "लेक्चर",
+      "notes": "वॉइस नोट",
       "styles": "शैलियाँ",
       "dictionary": "शब्दकोश",
       "models": "मॉडल"
@@ -30,10 +32,14 @@
       "downloading": "डाउनलोड हो रहा है · {{pct}}%",
       "paused": "रुका हुआ · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "आपके Mac पर",
-      "doneAria": "{{name}} आपके Mac पर है",
+      "done": "आपके कंप्यूटर पर",
+      "doneAria": "{{name}} आपके कंप्यूटर पर है",
       "pause": "{{name}} रोकें",
       "resume": "{{name}} जारी रखें"
+    },
+    "sections": {
+      "recordings": "रिकॉर्डिंग",
+      "customize": "कस्टमाइज़"
     }
   }
 }

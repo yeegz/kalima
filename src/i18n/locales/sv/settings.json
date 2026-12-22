@@ -3,6 +3,7 @@
     "cancel": "Avbryt",
     "change": "Ändra",
     "addShortcut": "Lägg till genväg",
+    "removeShortcut": "Ta bort",
     "pressKeys": "Tryck på de nya tangenterna",
     "noResults": "Inga träffar. Prova med färre ord.",
     "open": "Öppna",
@@ -35,7 +36,8 @@
         "detail": "Bläddrar mellan dina dikteringsspråk."
       },
       "tr": {
-        "name": "Översätt till engelska"
+        "name": "Översätt till engelska",
+        "needsModel": "Kräver en modell som kan översätta. Välj en i Modeller."
       },
       "esc": {
         "name": "Avbryt",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Visa fältet",
-        "detail": "Den lilla piller som lyssnar."
+        "detail": "Det lilla fältet som lyssnar."
       },
       "pos": {
         "name": "Var det sitter"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Visa appen och stilen",
-        "detail": "Två små brickor bredvid fältet."
+        "detail": "Ovanför fältet medan du pratar."
       },
       "handle": {
         "name": "Behåll fältet på skärmen",
-        "detail": "Av: det döljs 2 sekunder efter att du pratat klart."
+        "detail": "Av: det försvinner så snart dina ord är på plats."
       },
       "sounds": {
         "name": "Start- och stoppljud",
@@ -122,7 +124,7 @@
         "detail": "Om du byter app medan Kalima jobbar hamnar texten ändå i den första."
       },
       "leaves": {
-        "name": "Vad som lämnar den här Macen",
+        "name": "Vad som lämnar den här datorn",
         "detail": "Tal och putsning körs båda här. Det ändras bara om du väljer en molntjänst under Stilar."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Räkna ord för Hem",
-        "detail": "Bara summor, sparade på den här Macen."
+        "detail": "Bara summor, sparade på den här datorn."
       },
       "deleteAll": {
         "name": "Radera allt",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Frigör modellminne",
-        "detail": "Din Mac får tillbaka minne; nästa diktering tar en sekund längre."
+        "detail": "Din dator får tillbaka minne; nästa diktering tar en sekund längre."
       },
       "data": {
         "name": "Datamapp"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Hjälp",
-        "detail": "Öppnar ett formulär med dina macOS- och Kalima-versioner ifyllda."
+        "detail": "Öppnar ett formulär med dina system- och Kalima-versioner ifyllda."
       },
       "siteIcons": {
         "name": "Webbplatsikoner",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Röstredigera markering",
         "detail": "Markera text, tryck på genvägen och säg hur du vill ändra den."
+      },
+      "record": {
+        "name": "Starta eller stoppa en inspelning",
+        "detail": "Möte, föreläsning eller anteckning, beroende på vad du senast spelade in."
       }
     },
     "mic": {
-      "system": "Samma som Macen"
+      "system": "Samma som systemet",
+      "sameAsAbove": "Samma som ovan"
     },
     "bar": {
       "bottom": "Nederst",
@@ -236,7 +243,7 @@
       "click": "Klick",
       "pop": "Pop",
       "custom": "Ditt eget",
-      "sameAsMac": "Samma som Macen"
+      "sameAsMac": "Samma som systemet"
     },
     "paste": {
       "paste": "Klistra in",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Ingenting",
       "textTo": "Text till {{provider}}",
+      "sendsAll": "Den får orden du dikterar, text du redigerar med rösten och utskrifter av sessioner. Ljudet stannar här.",
+      "sendsAsked": "Den får bara text du redigerar med rösten, utskrifter av sessioner och dikteringar du väljer en stil för. Ljudet stannar här.",
       "last_one": "Senaste {{formatted}}",
       "last_other": "Senaste {{formatted}}",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "Sök nu",
       "available": "Kalima {{version}} är redo att installeras.",
+      "install": "Installera uppdatering",
+      "lastChecked": "Senast kontrollerat: {{when}}",
+      "notChecked": "Inte kontrollerat än",
       "checkFailed": "Kunde inte söka efter uppdateringar. Försök igen senare.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

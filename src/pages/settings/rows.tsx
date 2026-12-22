@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import { Tabs } from "@/components/shell/Tabs";
 import type { ActionGlyphName } from "@/components/shell/glyphs";
 import { useOsType } from "@/hooks/useOsType";
 import { useShortcutCapture } from "@/hooks/useShortcutCapture";
@@ -79,23 +80,17 @@ export function Segmented<V extends string | number>({
   onChange: (value: V) => void;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="set-seg">
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <button
-            key={String(o.value)}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            className={`segbtn${on ? " on" : ""}`}
-            onClick={() => onChange(o.value)}
-          >
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
+    <Tabs
+      kind="radio"
+      className="set-tabs"
+      label={label}
+      items={options.map((o) => ({ id: String(o.value), label: o.label }))}
+      value={String(value)}
+      onChange={(id) => {
+        const picked = options.find((o) => String(o.value) === id);
+        if (picked) onChange(picked.value);
+      }}
+    />
   );
 }
 
@@ -159,7 +154,12 @@ export const Slider: React.FC<{
   return (
     <span className={`set-slider${disabled ? " off" : ""}`}>
       <span className="track" style={{ width: 140, height: 4 }}>
-        <span style={{ width: `${pct}%` }} />
+        <span className="set-fill" style={{ width: `${pct}%` }} />
+        <span
+          className="set-knob"
+          style={{ insetInlineStart: `${pct}%` }}
+          aria-hidden="true"
+        />
         <input
           type="range"
           aria-label={label}
@@ -322,10 +322,14 @@ export const DeleteAction: React.FC<{
   );
 };
 
+/** The shortcuts Kalima can't do without (`can_be_empty` in Rust). */
+const NEEDED_SHORTCUTS = ["transcribe", "cancel"];
+
 /**
  * A shortcut: one keycap per key and "Change", or "+ Add shortcut" when it has
  * none. While recording: "Press the new keys" (keys appear as they are
- * pressed) and Cancel; Esc cancels, except on Cancel's own row.
+ * pressed), Remove for an optional one that has keys, and Cancel; Esc cancels,
+ * except on Cancel's own row.
  */
 export const ShortcutKeys: React.FC<{
   bindingId: string;
@@ -333,7 +337,7 @@ export const ShortcutKeys: React.FC<{
 }> = ({ bindingId, binding }) => {
   const { t } = useTranslation();
   const osType = useOsType();
-  const { capturing, partial, start, cancel } = useShortcutCapture(
+  const { capturing, partial, start, cancel, clear } = useShortcutCapture(
     bindingId,
     osType,
     { escapeCancels: bindingId !== "cancel" },
@@ -355,6 +359,12 @@ export const ShortcutKeys: React.FC<{
             t("kalimaSettings.pressKeys")
           )}
         </span>
+        {binding.trim() && !NEEDED_SHORTCUTS.includes(bindingId) && (
+          <button type="button" className="act quiet" onClick={clear}>
+            <ActionGlyph name="trash" />
+            {t("kalimaSettings.removeShortcut")}
+          </button>
+        )}
         <button type="button" className="act quiet" onClick={cancel}>
           <ActionGlyph name="close" />
           {t("kalimaSettings.cancel")}

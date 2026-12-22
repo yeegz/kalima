@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} j {{m}} mnt",
       "aria_one": "Minggu ini: {{words}} kata dalam {{time}}. Tampilkan lebih banyak.",
       "aria_other": "Minggu ini: {{words}} kata dalam {{time}}. Tampilkan lebih banyak.",
-      "talkTime": "dalam {{time}} berbicara"
+      "talkTime": "dalam {{time}} berbicara",
+      "quiet": "Minggu ini masih kosong",
+      "quietSub": "Minggu Anda tampil di sini",
+      "lastWeekLine": "Minggu lalu: {{value}}",
+      "more": "{{n}} kata lebih dari minggu lalu",
+      "more_one": "{{n}} kata lebih dari minggu lalu",
+      "more_other": "{{n}} kata lebih dari minggu lalu",
+      "quieter": "Lebih sepi dari minggu lalu"
     },
     "search": "Cari yang Anda ucapkan",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Filter",
       "app": "Aplikasi",
       "language": "Bahasa",
       "any": "Apa saja",
-      "mixed": "Keduanya sekaligus"
+      "mixed": "Keduanya sekaligus",
+      "style": "Gaya",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Bersihkan"
     },
     "transcribeFile": "Transkripsikan file",
     "transcribeFailed": "Tidak dapat membuka file tersebut.",
@@ -54,8 +65,6 @@
       "copy": "Salin",
       "copied": "Disalin",
       "copyFailed": "Tidak dapat menyalinnya.",
-      "pasteAgain": "Tempel lagi",
-      "pasteFailed": "Tidak dapat menempelkannya. Gunakan Salin saja.",
       "more": "Lainnya",
       "less": "Lebih sedikit",
       "youSaid": "Yang Anda ucapkan",
@@ -64,20 +73,25 @@
       "useMine": "Gunakan yang saya ucapkan",
       "useKalima": "Gunakan yang ditulis Kalima",
       "fixWord": "Perbaiki kata",
+      "keep": "Pertahankan",
+      "kept": "Dipertahankan",
+      "keepFailed": "Tidak dapat mengubahnya.",
       "processing": "Waktu pemrosesan",
       "style": "Gaya",
       "justMyWords": "Hanya kata-kata saya",
       "heardBy": "Didengar oleh {{model}}",
       "heardAndTidied": "Didengar oleh {{model}} · dirapikan oleh {{tidier}}",
-      "leftMac": "Yang keluar dari Mac Anda:",
-      "leftNothingTidied": "Tidak ada. Pengenalan ucapan dan perapian berjalan di Mac ini.",
-      "leftNothing": "Tidak ada. Pengenalan ucapan berjalan di Mac ini.",
+      "leftMac": "Yang keluar dari komputer Anda:",
+      "leftNothingTidied": "Tidak ada. Pengenalan ucapan dan perapian berjalan di komputer ini.",
+      "leftNothing": "Tidak ada. Pengenalan ucapan berjalan di komputer ini.",
       "leftCloud": "Teks (bukan audio) dikirim ke {{provider}} untuk dirapikan.",
       "delete": "Hapus",
       "deleteFailed": "Tidak dapat menghapusnya.",
       "unknownApp": "Sebuah aplikasi",
       "notWritten": "Belum ditulis · rekaman {{length}} disimpan",
       "notWrittenNoLength": "Belum ditulis · rekaman disimpan",
+      "noSpeech": "Tidak ada ucapan di rekaman ini",
+      "noSpeechReason": "Kalima tidak menemukan kata untuk ditulis. Model lain mungkin bisa mendengarnya.",
       "failReason": "{{model}} berhenti sebelum selesai. Rekaman Anda tetap disimpan.",
       "failReasonNoModel": "Model berhenti sebelum selesai. Rekaman Anda tetap disimpan.",
       "fileNotWritten": "Belum ditulis. Audio file tetap disimpan.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Disempurnakan",
       "aiEnhancedBy": "Disempurnakan oleh {{provider}}",
       "aiOriginalKept": "Asli dipertahankan",
-      "aiOriginalUsed": "Asli digunakan"
+      "aiOriginalUsed": "Asli digunakan",
+      "tidiedAs": "Dirapikan: {{style}}"
     },
     "first": {
       "title": "Ucapkan kata pertama Anda",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Hitung kata untuk Beranda",
-      "countWordsDetail": "Hanya total, disimpan di Mac ini.",
       "deleteName": "Hapus semua",
       "deleteDetail": "Riwayat, rekaman, dan hitungan kata.",
       "deleteLink": "Hapus semua riwayat",
@@ -133,12 +147,37 @@
     "retry": "Coba lagi",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Pelajari perbaikan",
       "heard": "Kalima mendengar",
       "written": "Tulis sebagai",
       "save": "Tambahkan ke Kamus",
       "saved": "Perbaikan ditambahkan ke Kamus",
+      "known": "Itu sudah ada di Kamus.",
       "failed": "Tidak dapat menambahkan perbaikan tersebut ke Kamus."
+    },
+    "latest": "Dikte terakhir",
+    "attention": "{{n}} dikte belum ditulis",
+    "attention_one": "{{n}} dikte belum ditulis",
+    "attention_other": "{{n}} dikte belum ditulis",
+    "dayTotal": "{{n}} kata",
+    "dayTotal_one": "{{n}} kata",
+    "dayTotal_other": "{{n}} kata",
+    "select": {
+      "start": "Pilih",
+      "done": "Selesai",
+      "count": "{{n}} dipilih",
+      "count_one": "{{n}} dipilih",
+      "count_other": "{{n}} dipilih",
+      "hint": "Pilih beberapa dikte",
+      "copy": "Salin semua",
+      "confirm": "Hapus {{n}} dikte beserta rekamannya?",
+      "confirm_one": "Hapus {{n}} dikte beserta rekamannya?",
+      "confirm_other": "Hapus {{n}} dikte beserta rekamannya?"
+    },
+    "strip": {
+      "mic": "Kalima tidak bisa mendengar Anda.",
+      "micAction": "Izinkan mikrofon",
+      "access": "Kalima tidak bisa menempel ke aplikasi Anda.",
+      "accessAction": "Izinkan Aksesibilitas"
     }
   }
 }

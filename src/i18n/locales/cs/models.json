@@ -16,7 +16,7 @@
     "gradeNote": "Vynikající: méně než 5 chybných slov ze 100. Velmi dobré: pod 10. Dobré: pod 20. Uspokojivé: pod 30. Slabé: 30 nebo více. Hodnoceno na testovacích nahrávkách Google FLEURS.",
     "state": {
       "inUse": "Používá se",
-      "onMac": "Na tomto Macu",
+      "onMac": "Na tomto počítači",
       "paused": "Pozastaveno · {{pct}} %",
       "downloading": "Stahuje se {{pct}} %",
       "needsDownload": "Vyžaduje stažení · {{size}}"
@@ -56,7 +56,12 @@
       "download": "Stáhnout · {{size}}",
       "useAll": "Použít pro všechny moje jazyky",
       "remove": "Odstranit",
-      "removeAsk": "Odstranit {{name}} z tohoto Macu? Uvolní se {{size}}. Můžete jej kdykoli znovu stáhnout.",
+      "removeAsk": "Odstranit {{name}} z tohoto počítače? Uvolní se {{size}}.",
+      "removeOnly": "Je to váš jediný model: dokud nestáhnete jiný, nebude možné diktovat.",
+      "removeMoved": "Používá se pro: {{languages}}. Nahradí ho jiný z vašich modelů.",
+      "removeLost": "Používá se pro: {{languages}}. Žádný z vašich ostatních modelů ho nenahradí.",
+      "removeAgain": "Můžete jej kdykoli znovu stáhnout.",
+      "removeCustom": "Je to váš vlastní soubor, takže ho Kalima nemůže znovu stáhnout.",
       "removeConfirm": "Odstranit",
       "cancel": "Zrušit",
       "yourLanguages": "Vaše jazyky",
@@ -74,17 +79,18 @@
       "settings": "Nastavení jazyka"
     },
     "facts": {
-      "onMac": "Na tomto Macu",
+      "onMac": "Na tomto počítači",
       "speed": "Rychlost",
-      "notMeasured": "Na tomto Macu zatím nezměřeno",
+      "notMeasured": "Na tomto počítači zatím nezměřeno",
       "speedLine": "{{s}} s na 10 s řeči",
-      "measured": "Změřeno na tomto MacBooku Pro (M1 Pro), medián 5 běhů",
+      "measured": "Na MacBooku Pro s M1 Pro",
       "size": "Stažení",
       "languages": "Jazyky",
       "languageCount_one": "{{count}} jazyk",
       "languageCount_other": "{{count}} jazyků",
       "licence": "Licence",
-      "ownLicence": "Vlastní licence"
+      "ownLicence": "Vlastní licence",
+      "about": "O tomto modelu"
     },
     "errors": {
       "assignFailed": "Nepodařilo se změnit model",
@@ -101,14 +107,15 @@
       "ready_one": "{{languages}} je připraven",
       "ready_other": "{{languages}} jsou připraveny",
       "readySub": "Diktování pomocí {{model}}",
-      "onMac": "{{model}} je na vašem Macu",
+      "onMac": "{{model}} je na vašem počítači",
+      "skipped": "Beze změny: {{languages}}. {{model}} to neumí.",
       "pickIt": "Vyberte jej v Modelech pro použití",
       "download": "Stáhnout"
     },
     "best": {
       "cohere-transcribe-arabic-07-2026": "Angličtina a arabština, i v jedné větě",
       "Qwen3-ASR-1_7B": "Nejpřesnější angličtina a dalších 30 jazyků",
-      "Qwen3-ASR-0_6B": "Čínština a kantonština na menším Macu",
+      "Qwen3-ASR-0_6B": "Čínština a kantonština na menším počítači",
       "parakeet-unified-en-0_6b": "Pouze angličtina, velmi rychlý, slova se objevují během mluvení",
       "parakeet-ultra": "Evropské jazyky, rychlý",
       "whisper-large-v3": "100 jazyků, když váš jazyk nic jiného nepokrývá",

@@ -185,7 +185,7 @@ fn read_requests(requests: mpsc::Sender<Incoming>) -> ! {
     }
 }
 
-fn exit_now(code: i32) -> ! {
+pub(super) fn exit_now(code: i32) -> ! {
     let _ = io::stderr().flush();
     // SAFETY: `_exit` only ends the process; nothing runs afterwards.
     unsafe { libc::_exit(code) }
@@ -459,7 +459,7 @@ fn init_logger() {
 /// Aimed at Handy by name, e.g. the README's `pkill -USR2 -n handy`, one
 /// can reach this worker instead, and its default action would kill it.
 #[cfg(unix)]
-fn ignore_app_signals() {
+pub(super) fn ignore_app_signals() {
     // SAFETY: setting a signal's disposition to SIG_IGN has no preconditions.
     unsafe {
         libc::signal(libc::SIGUSR1, libc::SIG_IGN);
@@ -471,7 +471,7 @@ fn ignore_app_signals() {
 /// as Handy's, but not `handy`: `pkill`/`killall` match names case-sensitively,
 /// so `pkill -USR2 -n handy` keeps reaching the app, never this newer process.
 #[cfg(target_os = "linux")]
-fn set_process_name() {
+pub(super) fn set_process_name() {
     // SAFETY: PR_SET_NAME copies a NUL-terminated name of up to 16 bytes.
     unsafe {
         libc::prctl(libc::PR_SET_NAME, c"Handy-worker".as_ptr());
@@ -479,7 +479,7 @@ fn set_process_name() {
 }
 
 #[cfg(unix)]
-fn take_stdout_for_protocol() -> io::Result<File> {
+pub(super) fn take_stdout_for_protocol() -> io::Result<File> {
     use std::os::fd::FromRawFd;
     // SAFETY: plain fd duplication; the new fd is owned by the returned File.
     unsafe {
@@ -495,7 +495,7 @@ fn take_stdout_for_protocol() -> io::Result<File> {
 }
 
 #[cfg(windows)]
-fn take_stdout_for_protocol() -> io::Result<File> {
+pub(super) fn take_stdout_for_protocol() -> io::Result<File> {
     use std::os::windows::io::FromRawHandle;
     // Native code writes through the CRT's fd 1, so redirect that one. The
     // protocol uses the OS handle behind a CRT duplicate of the original.

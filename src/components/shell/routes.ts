@@ -1,16 +1,30 @@
+import type { SessionKind } from "@/bindings";
 import type { NavGlyphName } from "./glyphs";
 
 /** The pages in the sidebar (main-window board, NAV). */
 export const MAIN_PAGES = [
   "home",
-  "sessions",
+  "meetings",
+  "lectures",
+  "notes",
   "styles",
   "dictionary",
   "models",
 ] as const;
 export type MainPage = (typeof MAIN_PAGES)[number];
 
-/** Settings groups, in the board's order (app_script.js G). */
+/** The pages that start a new cluster: what you dictated, what you recorded,
+    then how Kalima hears and writes it. */
+export const PAGE_BREAKS: readonly MainPage[] = ["meetings", "styles"];
+
+/** Where each kind of recording lives. */
+export const KIND_PAGE: Record<SessionKind, MainPage> = {
+  meeting: "meetings",
+  lecture: "lectures",
+  note: "notes",
+};
+
+/** Settings groups: how you talk, what you see and get, and the app itself. */
 export const SETTINGS_GROUPS = [
   "shortcuts",
   "languages",
@@ -23,6 +37,7 @@ export const SETTINGS_GROUPS = [
   "advanced",
   "about",
 ] as const;
+export const GROUP_BREAKS: readonly string[] = ["bar", "privacy"];
 export type SettingsGroupId = (typeof SETTINGS_GROUPS)[number] | "debug";
 
 export type Route =
@@ -31,7 +46,9 @@ export type Route =
 
 export const PAGE_GLYPH: Record<MainPage, NavGlyphName> = {
   home: "home",
-  sessions: "sessions",
+  meetings: "meetings",
+  lectures: "lectures",
+  notes: "notes",
   styles: "styles",
   dictionary: "dict",
   models: "models",

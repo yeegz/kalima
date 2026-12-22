@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Meine Worte aufräumen",
     "cats": {
-      "personal": "Private Nachrichten",
-      "work": "Arbeitsnachrichten",
+      "personal": "Privat",
+      "work": "Arbeit",
       "email": "E-Mail",
       "ai": "KI und Code",
-      "other": "Alles andere"
+      "other": "Sonstiges"
     },
     "names": {
       "personal_formal": "Förmlich",
@@ -29,24 +29,25 @@
       "personal_formal": "Hey, hast du morgen Zeit zum Mittagessen? Sagen wir 12 Uhr, wenn dir das passt.",
       "personal_casual": "Hey hast du morgen Zeit zum Mittagessen? Sagen wir 12 Uhr, wenn dir das passt",
       "personal_very_casual": "hey hast du morgen zeit zum mittagessen? sagen wir 12 uhr, wenn dir das passt",
-      "work_formal": "Hallo Team, der Build ist bereit zur Prüfung. Könntet ihr vor 15 Uhr einen Blick darauf werfen?",
+      "work_formal": "Hey Team, der Build ist bereit zur Prüfung. Könntet ihr vor 15 Uhr einen Blick darauf werfen?",
       "work_casual": "Hey Team, Build ist bereit zur Prüfung. Schaut ihr vor 15 Uhr drauf?",
-      "work_just_my_words": "hey team build ist bereit zur prüfung schaut ihr vor 15 uhr drauf",
-      "email_formal": "Hallo Sara,\n\nich habe mir den Entwurf angesehen. Könnten wir den Start auf Donnerstag verschieben?\n\nDanke,\nYousof",
-      "email_friendly": "Hallo Sara!\n\nHab mir den Entwurf angeschaut. Können wir den Start auf Donnerstag verschieben?\n\nYousof",
-      "email_short": "Sara, können wir den Start auf Donnerstag verschieben? Y",
-      "ai_prompt": "Finde heraus, warum der Login-Test in `auth.ts` fehlschlägt, und behebe es.\n- Ich vermute, das Token läuft zu früh ab",
+      "work_just_my_words": "Hey Team, also der Build ist bereit zur Prüfung. Schaut ihr mal vor 15 Uhr drauf?",
+      "email_formal": "Hallo Sara,\n\nIch habe mir den Entwurf angesehen. Könnten wir den Start auf Donnerstag verschieben?\n\nDanke,\nAlex",
+      "email_friendly": "Hallo Sara,\n\nIch hab mir den Entwurf angeschaut und dachte, können wir den Start auf Donnerstag verschieben?\n\nDanke,\nAlex",
+      "email_short": "Sara, ich habe mir den Entwurf angeschaut. Können wir den Start auf Donnerstag verschieben?",
+      "ai_prompt": "Kannst du schauen, warum der Login-Test in `auth.ts` fehlschlägt? Ich glaube, das Token läuft zu früh ab.",
       "ai_clean": "Kannst du schauen, warum der Login-Test in `auth.ts` fehlschlägt? Ich glaube, das Token läuft zu früh ab.",
-      "ai_just_my_words": "äh kannst du schauen warum der Login-Test in auth punkt ts fehlschlägt ich glaube das Token läuft zu früh ab",
+      "ai_just_my_words": "Kannst du schauen, warum der Login-Test in auth Punkt ts fehlschlägt? Ich glaube, das Token läuft zu früh ab.",
       "other_clean": "Für morgen: die Bank anrufen, den Flug nach Kairo buchen, die Domain verlängern.",
       "other_list": "Für morgen:\n- Die Bank anrufen\n- Den Flug nach Kairo buchen\n- Die Domain verlängern",
-      "other_just_my_words": "für morgen die bank anrufen den flug nach kairo buchen die domain verlängern"
+      "other_just_my_words": "Okay, also für morgen, die Bank anrufen, den Flug nach Kairo buchen und, ach ja, die Domain verlängern."
     },
-    "perApp": "Für jede App",
+    "perApp": "Apps mit eigenem Stil",
     "addApp": "App hinzufügen",
-    "noApps": "Noch keine Apps",
+    "noApps": "Gib einer App hier ihren eigenen Stil. Ein Stil aus der Leiste gilt für ein Diktat; wähle ihn in der App zweimal, dann bleibt er.",
     "chooseApp": "App auswählen…",
     "removeApp": "Entfernen",
+    "otherSites": "Andere Websites",
     "engine": "Wer räumt auf",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Schalte Apple Intelligence in den Systemeinstellungen ein, um es zu nutzen."
       },
       "local": {
-        "name": "Ein Modell auf diesem Mac",
+        "name": "Ein Modell auf diesem Computer",
         "detail": "Über Ollama oder LM Studio, unter 127.0.0.1."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Anbieter",
     "apiKey": "Dein Schlüssel",
     "model": "Modell",
-    "cloudNote": "Dein Text (nie die Aufnahme) wird an diesen Anbieter gesendet. Jeder Eintrag in Start zeigt, wann das passiert ist.",
+    "cloudNote": "Dein Text (nie die Aufnahme) wird an diesen Anbieter gesendet, mit bis zu 60 Wörtern aus deinem Wörterbuch. Jeder Eintrag in Start zeigt, wann das passiert ist.",
+    "addKey": "Füge deinen Schlüssel hinzu",
+    "badKey": "Schlüssel nicht akzeptiert",
     "localApp": "App",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Öffne {{app}} und versuche es erneut.",
     "retry": "Erneut versuchen",
     "noModels": "Keine Modelle gefunden",
-    "pickModel": "Modell wählen"
+    "pickModel": "Modell wählen",
+    "said": "Du hast gesagt",
+    "writes": "Kalima schreibt",
+    "speech": {
+      "personal": "ähm hey hast du morgen zeit zum mittagessen sagen wir 11 nein warte 12 uhr wenn dir das passt",
+      "work": "ähm hey team also der build ist bereit zur prüfung schaut ihr mal vor 15 uhr drauf",
+      "email": "hallo Sara ähm also ich hab mir den entwurf angeschaut und ich dachte können wir den start auf dienstag nein sorry donnerstag verschieben danke",
+      "ai": "ähm kannst du schauen warum der login-test in auth punkt ts fehlschlägt ich glaube das token läuft zu früh ab",
+      "other": "okay also für morgen ähm die bank anrufen den flug nach Kairo buchen und ach ja die domain verlängern"
+    },
+    "tone": "Wie es klingt",
+    "usedIn": "Verwendet in {{apps}}",
+    "off": "Aufräumen ist aus, also schreibt Kalima deine Worte so, wie du sie gesagt hast."
   }
 }

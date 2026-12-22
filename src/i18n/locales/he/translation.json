@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ קיצורי המקשים חסומים על ידי Secure Input",
     "language": "שפה",
     "autoLanguage": "אוטומטי",
-    "otherLanguages": "שפות אחרות"
+    "otherLanguages": "שפות אחרות",
+    "recordSession": "הקלטה",
+    "meeting": "פגישה",
+    "lecture": "הרצאה",
+    "voiceNote": "הערה",
+    "stopSession": "עצירה וכתיבת הערות"
   },
   "sidebar": {
     "general": "כללי",
@@ -270,6 +275,8 @@
       "yesDetail": "עם פיסוק, בלי מילות מילוי, ומותאם לאפליקציה שבה אתם נמצאים",
       "no": "רק המילים שלי",
       "noDetail": "בדיוק כמו שאתם אומרים אותן",
+      "needsApple": "דורש Apple Intelligence, שאינו זמין ב-Mac הזה. אפשר לבחור שירות אחר מאוחר יותר, ב״סגנונות״.",
+      "needsService": "דורש שירות כתיבה. אפשר לבחור אחד מאוחר יותר, ב״סגנונות״.",
       "apple": "Apple Intelligence עושה את זה, כאן ב-Mac שלכם."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "להתחיל להשתמש ב-Kalima",
       "keepBar": "השארת הסרגל על המסך",
       "keepBarOn": "נשאר כקו קטן שאפשר ללחוץ עליו.",
-      "keepBarOff": "כבוי: מוסתר 2 שנ׳ אחרי שמסיימים לדבר."
+      "keepBarOff": "כבוי: הוא נעלם ברגע שהמילים שלכם נכתבו."
     },
     "sheets": {
       "done": "סיום",
@@ -870,7 +877,7 @@
       "showMore": "הצג עוד",
       "showLess": "הצג פחות",
       "dropTitle": "שחררו כדי לתמלל",
-      "dropDescription": "הוא יופיע בהיסטוריה."
+      "dropDescription": "הוא יופיע בדף הבית."
     },
     "debug": {
       "title": "ניפוי שגיאות",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima לא הצליח להדביק באפליקציה הפעילה. הטקסט נמצא בלוח, מוכן להדבקה.",
     "pasteBlockedElevatedTitle": "לא ניתן להדביק באפליקציות מנהל. הטקסט הועתק.",
     "pasteBlockedElevated": "האפליקציה הפעילה רצה כמנהל, ולכן Kalima לא יכול להדביק בה. הטקסט נמצא בלוח, מוכן להדבקה.",
-    "postProcessFailedTitle": "הודבק ללא עיבוד משלים",
-    "postProcessFailed": "העיבוד המשלים לא הסתיים, ולכן התמלול הודבק כפי שהוא.",
-    "filePostProcessFailedTitle": "תומלל ללא עיבוד משלים",
-    "filePostProcessFailed": "העיבוד המשלים לא הסתיים, ולכן התמלול נשמר כפי שהוא.",
+    "postProcessFailedTitle": "הודבק ללא סידור",
+    "postProcessFailed": "הסידור לא הסתיים, ולכן המילים שלכם הודבקו כמו שאמרתם אותן.",
+    "filePostProcessFailedTitle": "תומלל ללא סידור",
+    "filePostProcessFailed": "הסידור לא הסתיים, ולכן התמלול נשמר כפי שהוא.",
+    "lastCopiedTitle": "הועתק. אפשר להדביק בכל מקום.",
+    "oneLanguageTitle": "הוסיפו עוד שפה כדי להחליף.",
+    "nothingSelectedTitle": "קודם סמנו טקסט",
+    "editFailedTitle": "העריכה לא הצליחה. הטקסט שלכם לא השתנה.",
     "fileTranscriptionFailedTitle": "תמלול הקובץ נכשל",
     "transcriptionFailedTitle": "התמלול נכשל",
     "settingNotSaved": "לא ניתן היה לשנות את ההגדרה",

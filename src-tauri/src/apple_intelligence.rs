@@ -35,6 +35,39 @@ extern "C" {
         max_tokens: i32,
         guided: i32,
     ) -> *mut AppleLLMResponse;
+    fn write_session_notes_apple(
+        system_prompt: *const c_char,
+        transcript: *const c_char,
+        kind: i32,
+        timeout_seconds: i32,
+    ) -> *mut AppleLLMResponse;
+}
+
+/// Which notes to ask for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotesAsked {
+    Talk = 0,
+    Lecture = 1,
+    /// Only what has to be done, and dates.
+    Plans = 2,
+}
+
+/// Notes for part of a session as JSON, in the shape `sessions::notes` reads.
+pub fn session_notes(system: &str, transcript: &str, asked: NotesAsked) -> Result<String, String> {
+    // Seen: 9 to 16 s for a piece on an M1 Pro. The answer's length is capped,
+    // so longer means the computer is busy: giving up early only throws away
+    // what is already written.
+    const TIMEOUT_SECONDS: i32 = 150;
+    let system = CString::new(system).map_err(|e| e.to_string())?;
+    let transcript = CString::new(transcript).map_err(|e| e.to_string())?;
+    read_response(unsafe {
+        write_session_notes_apple(
+            system.as_ptr(),
+            transcript.as_ptr(),
+            asked as i32,
+            TIMEOUT_SECONDS,
+        )
+    })
 }
 
 /// Process text with Apple Intelligence using separate system prompt and user content
@@ -66,6 +99,11 @@ pub fn process_text(
         )
     };
 
+    read_response(response_ptr)
+}
+
+/// The text or the error of an answer from Swift, which is freed.
+fn read_response(response_ptr: *mut AppleLLMResponse) -> Result<String, String> {
     if response_ptr.is_null() {
         return Err("Null response from Apple LLM".to_string());
     }

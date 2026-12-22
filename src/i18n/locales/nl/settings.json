@@ -3,6 +3,7 @@
     "cancel": "Annuleer",
     "change": "Wijzig",
     "addShortcut": "Voeg sneltoets toe",
+    "removeShortcut": "Verwijderen",
     "pressKeys": "Druk op de nieuwe toetsen",
     "noResults": "Niets gevonden. Probeer minder woorden.",
     "open": "Open",
@@ -35,7 +36,8 @@
         "detail": "Loopt door je dictaattalen."
       },
       "tr": {
-        "name": "Vertaal naar het Engels"
+        "name": "Vertaal naar het Engels",
+        "needsModel": "Heeft een model nodig dat kan vertalen. Kies er een bij Modellen."
       },
       "esc": {
         "name": "Annuleer",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Toon de balk",
-        "detail": "Het kleine pilletje dat luistert."
+        "detail": "Het kleine balkje dat luistert."
       },
       "pos": {
         "name": "Waar hij staat"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Toon de app en stijl",
-        "detail": "Twee kleine labels naast de balk."
+        "detail": "Boven de balk terwijl je praat."
       },
       "handle": {
         "name": "Houd de balk in beeld",
-        "detail": "Uit: hij verdwijnt 2 seconden nadat je klaar bent met praten."
+        "detail": "Uit: hij verdwijnt zodra je tekst er staat."
       },
       "sounds": {
         "name": "Start- en stopgeluiden",
@@ -122,7 +124,7 @@
         "detail": "Als je van app wisselt terwijl Kalima bezig is, gaat de tekst toch naar de eerste."
       },
       "leaves": {
-        "name": "Wat deze Mac verlaat",
+        "name": "Wat deze computer verlaat",
         "detail": "Spraak en opschoning draaien allebei hier. Dit verandert alleen als je bij Stijlen een cloudaanbieder kiest."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Tel woorden voor Home",
-        "detail": "Alleen totalen, bewaard op deze Mac."
+        "detail": "Alleen totalen, bewaard op deze computer."
       },
       "deleteAll": {
         "name": "Verwijder alles",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Maak modelgeheugen vrij",
-        "detail": "Je Mac krijgt geheugen terug; het volgende dictaat duurt een seconde langer."
+        "detail": "Je computer krijgt geheugen terug; het volgende dictaat duurt een seconde langer."
       },
       "data": {
         "name": "Gegevensmap"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Help",
-        "detail": "Opent een formulier met je macOS- en Kalima-versies al ingevuld."
+        "detail": "Opent een formulier met je systeem- en Kalima-versies al ingevuld."
       },
       "siteIcons": {
         "name": "Website-iconen",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Selectie bewerken met spraak",
         "detail": "Selecteer tekst, druk op deze sneltoets en zeg hoe je het wilt aanpassen."
+      },
+      "record": {
+        "name": "Opname starten of stoppen",
+        "detail": "Vergadering, college of notitie, wat je het laatst hebt opgenomen."
       }
     },
     "mic": {
-      "system": "Zoals de Mac"
+      "system": "Zoals het systeem",
+      "sameAsAbove": "Zoals hierboven"
     },
     "bar": {
       "bottom": "Onderaan",
@@ -236,7 +243,7 @@
       "click": "Klik",
       "pop": "Pop",
       "custom": "Eigen geluid",
-      "sameAsMac": "Zoals de Mac"
+      "sameAsMac": "Zoals het systeem"
     },
     "paste": {
       "paste": "Plak",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Niets",
       "textTo": "Tekst naar {{provider}}",
+      "sendsAll": "Die krijgt de woorden die je dicteert, tekst die je met je stem bewerkt en transcripties van sessies. Audio blijft hier.",
+      "sendsAsked": "Die krijgt alleen tekst die je met je stem bewerkt, transcripties van sessies en dictaten waarvoor je een stijl kiest. Audio blijft hier.",
       "last_one": "Laatste {{formatted}}",
       "last_other": "Laatste {{formatted}}",
       "retention": {
@@ -290,9 +299,12 @@
       "version": "Kalima {{version}}",
       "checkNow": "Nu controleren",
       "available": "Kalima {{version}} is klaar om te installeren.",
+      "install": "Update installeren",
+      "lastChecked": "Laatst gecontroleerd: {{when}}",
+      "notChecked": "Nog niet gecontroleerd",
       "checkFailed": "Kon niet controleren op updates. Probeer het later opnieuw.",
       "mit": "MIT",
-      "handy": "Handy by CJ Pais",
+      "handy": "Handy van CJ Pais",
       "viewSource": "Bekijk broncode",
       "report": "Meld een probleem"
     }

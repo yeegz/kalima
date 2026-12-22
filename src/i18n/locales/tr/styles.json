@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Sözlerimi toparla",
     "cats": {
-      "personal": "Kişisel mesajlar",
-      "work": "İş mesajları",
+      "personal": "Kişisel",
+      "work": "İş",
       "email": "E-posta",
-      "ai": "Yapay zekâ ve kod",
-      "other": "Diğer her şey"
+      "ai": "YZ ve kod",
+      "other": "Diğer"
     },
     "names": {
       "personal_formal": "Resmi",
@@ -29,24 +29,25 @@
       "personal_formal": "Selam, yarın öğle yemeğine müsait misin? Sana uyarsa 12'de buluşalım.",
       "personal_casual": "Selam yarın öğle yemeğine müsait misin? Sana uyarsa 12'de buluşalım",
       "personal_very_casual": "selam yarın öğle yemeğine müsait misin? sana uyarsa 12'de buluşalım",
-      "work_formal": "Merhaba ekip, derleme incelemeye hazır. Saat 15'ten önce bir göz atabilir misiniz?",
+      "work_formal": "Selam ekip, derleme incelemeye hazır. 3'ten önce bir göz atabilir misiniz?",
       "work_casual": "Selam ekip, derleme incelemeye hazır. 3'ten önce bakar mısınız?",
-      "work_just_my_words": "selam ekip derleme incelemeye hazır 3'ten önce bakar mısınız",
-      "email_formal": "Merhaba Sara,\n\nTaslağa baktım. Lansmanı perşembeye alabilir miyiz?\n\nTeşekkürler,\nYousof",
-      "email_friendly": "Selam Sara!\n\nTaslağa baktım. Lansmanı perşembeye alalım mı?\n\nYousof",
-      "email_short": "Sara, lansmanı perşembeye alalım mı? Y",
-      "ai_prompt": "`auth.ts`'de giriş testinin neden başarısız olduğunu bul ve düzelt.\n- Token'ın çok erken dolduğundan şüpheleniyorum",
+      "work_just_my_words": "Selam ekip, yani derleme incelemeye hazır. 3'ten önce şöyle bir bakar mısınız?",
+      "email_formal": "Selam Sara,\n\nTaslağa baktım. Lansmanı perşembeye alabilir miyiz?\n\nTeşekkürler,\nAlex",
+      "email_friendly": "Selam Sara,\n\nTaslağa baktım da diyorum ki, lansmanı perşembeye alalım mı?\n\nTeşekkürler,\nAlex",
+      "email_short": "Sara, taslağa baktım. Lansmanı perşembeye alalım mı?",
+      "ai_prompt": "`auth.ts`'de giriş testinin neden başarısız olduğuna bakabilir misin? Bence token çok erken doluyor.",
       "ai_clean": "`auth.ts`'de giriş testinin neden başarısız olduğuna bakabilir misin? Bence token çok erken doluyor.",
-      "ai_just_my_words": "ıı auth nokta ts'de giriş testi neden başarısız bakabilir misin bence token çok erken doluyor",
+      "ai_just_my_words": "auth nokta ts'de giriş testinin neden başarısız olduğuna bakabilir misin? Bence token çok erken doluyor.",
       "other_clean": "Yarın için: bankayı aramak, Kahire uçuşunu ayırtmak, alan adını yenilemek.",
       "other_list": "Yarın için:\n- Bankayı aramak\n- Kahire uçuşunu ayırtmak\n- Alan adını yenilemek",
-      "other_just_my_words": "yarın için bankayı aramak kahire uçuşunu ayırtmak alan adını yenilemek"
+      "other_just_my_words": "Tamam, yarın için: bankayı aramak, Kahire uçuşunu ayırtmak, ha bir de alan adını yenilemek."
     },
-    "perApp": "Her uygulama için",
+    "perApp": "Kendi stili olan uygulamalar",
     "addApp": "Uygulama ekle",
-    "noApps": "Henüz uygulama yok",
+    "noApps": "Bir uygulamaya burada kendi stilini verin. Çubuktan seçilen stil bir dikte için geçerlidir; o uygulamada aynısını iki kez seçerseniz kalıcı olur.",
     "chooseApp": "Uygulama seç…",
     "removeApp": "Kaldır",
+    "otherSites": "Diğer web siteleri",
     "engine": "Kim toparlıyor",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Kullanmak için Sistem Ayarları'nda Apple Intelligence'ı açın."
       },
       "local": {
-        "name": "Bu Mac'teki bir model",
+        "name": "Bu bilgisayardaki bir model",
         "detail": "Ollama veya LM Studio ile, 127.0.0.1 üzerinde."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Sağlayıcı",
     "apiKey": "Anahtarınız",
     "model": "Model",
-    "cloudNote": "Metniniz (asla ses değil) bu sağlayıcıya gönderilir. Ana Sayfa'daki her öğe bunun ne zaman olduğunu gösterir.",
+    "cloudNote": "Metniniz (asla ses değil), Sözlüğünüzden en fazla 60 kelimeyle birlikte bu sağlayıcıya gönderilir. Ana Sayfa'daki her öğe bunun ne zaman olduğunu gösterir.",
+    "addKey": "Anahtarınızı ekleyin",
+    "badKey": "Anahtar kabul edilmedi",
     "localApp": "Uygulama",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "{{app}} uygulamasını açıp yeniden deneyin.",
     "retry": "Yeniden dene",
     "noModels": "Model bulunamadı",
-    "pickModel": "Bir model seçin"
+    "pickModel": "Bir model seçin",
+    "said": "Söylediğiniz",
+    "writes": "Kalima'nın yazdığı",
+    "speech": {
+      "personal": "ıı selam yarın öğle yemeğine müsait misin sana uyarsa 11'de yok dur 12'de buluşalım",
+      "work": "ıı selam ekip yani derleme incelemeye hazır 3'ten önce şöyle bir bakar mısınız",
+      "email": "selam Sara ıı şimdi taslağa baktım da diyorum ki lansmanı salıya yok pardon perşembeye alalım mı teşekkürler",
+      "ai": "ıı auth nokta ts'de giriş testinin neden başarısız olduğuna bakabilir misin bence token çok erken doluyor",
+      "other": "tamam yarın için ıı bankayı aramak Kahire uçuşunu ayırtmak ha bir de alan adını yenilemek"
+    },
+    "tone": "Nasıl duyuluyor",
+    "usedIn": "Kullanıldığı yerler: {{apps}}",
+    "off": "Toparlama kapalı, Kalima sözlerinizi söylediğiniz gibi yazar."
   }
 }

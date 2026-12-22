@@ -61,12 +61,12 @@
   align-items: center;
   gap: 9px;
   width: 100%;
-  height: 32px;
+  height: 34px;
   padding: 0 10px;
   box-sizing: border-box;
   border: 0;
   background: transparent;
-  border-radius: 8px;
+  border-radius: 9px;
   color: var(--ink2);
   font:
     500 13px -apple-system,
@@ -81,13 +81,61 @@
     scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .navbtn:hover {
-  /* Rows never tint on hover (05 §8.5): only the ink lifts. */
+  background: var(--color-wash);
   color: var(--ink);
 }
 .kalima-app .navbtn[aria-current="page"] {
   background: var(--select);
   color: var(--ink);
   font-weight: 600;
+}
+.kalima-app .navbtn[aria-current="page"] .gi {
+  color: var(--accent);
+}
+/* Quiet section headers in the main sidebar so clusters read at a glance. */
+.kalima-app .side-section {
+  margin: 12px 10px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink3);
+}
+/* A new cluster starts with room, or a subtle hairline in Settings. */
+.kalima-app .navbtn.apart {
+  margin-top: 14px;
+}
+.kalima-app .navbtn.apart-line {
+  margin-top: 10px;
+  position: relative;
+}
+.kalima-app .navbtn.apart-line::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline: 8px;
+  height: 1px;
+  background: var(--line);
+}
+.kalima-app .side-foot {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.kalima-app .navbtn .side-key {
+  opacity: 0;
+  transition: opacity var(--dur-out) var(--ease-out-soft);
+}
+.kalima-app .navbtn:hover .side-key,
+.kalima-app .navbtn:focus-visible .side-key {
+  opacity: 1;
+}
+.kalima-app .navbtn-live {
+  margin-inline-start: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
 }
 .kalima-app .navbtn:active {
   scale: 0.97;
@@ -107,8 +155,9 @@
   box-shadow: 0 0 0 3px var(--accentRing);
 }
 .kalima-app .gi {
-  width: 16px;
-  height: 16px;
+  --navCut: var(--side);
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
   fill: none;
   stroke: currentColor;
@@ -177,6 +226,27 @@
   color: var(--ink3);
   flex-shrink: 0;
 }
+.kalima-app .sfield-clear {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink3);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.kalima-app .sfield-clear:hover {
+  color: var(--ink);
+  background: var(--select);
+}
+.kalima-app .sfield-clear .ai {
+  width: 11px;
+  height: 11px;
+}
 
 /* Page area. */
 .kalima-app .main {
@@ -234,7 +304,7 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--accent);
   transform: translateX(calc((var(--p, 0) - 1) * 100%));
   transition:
     transform var(--dur-pop) var(--ease-out-soft),
@@ -377,10 +447,17 @@
   .kalima-app .sidebar-brand {
     padding: 2px 6px 4px;
   }
-  .kalima-app :is(.side-drag, .side-fill, .main-drag) {
+  .kalima-app :is(.side-drag, .side-fill, .main-drag, .side-section) {
     display: none;
   }
+  .kalima-app .side-foot {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    display: contents;
+  }
   .kalima-app .side .navbtn {
+    margin-top: 0;
     flex: 1 0 auto;
     width: auto;
     min-height: 44px;

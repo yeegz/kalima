@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} tim {{m}} min",
       "aria_one": "Den här veckan: {{words}} ord på {{time}}. Visa mer.",
       "aria_other": "Den här veckan: {{words}} ord på {{time}}. Visa mer.",
-      "talkTime": "under {{time}} tal"
+      "talkTime": "under {{time}} tal",
+      "quiet": "Inget än den här veckan",
+      "quietSub": "Din vecka visas här",
+      "lastWeekLine": "Förra veckan: {{value}}",
+      "more": "{{n}} ord mer än förra veckan",
+      "more_one": "{{n}} ord mer än förra veckan",
+      "more_other": "{{n}} ord mer än förra veckan",
+      "quieter": "Lugnare än förra veckan"
     },
     "search": "Sök i det du sa",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Filtrera",
       "app": "App",
       "language": "Språk",
       "any": "Alla",
-      "mixed": "Båda i samma"
+      "mixed": "Båda i samma",
+      "style": "Stil",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Rensa"
     },
     "transcribeFile": "Transkribera en fil",
     "transcribeFailed": "Det gick inte att öppna filen.",
@@ -54,8 +65,6 @@
       "copy": "Kopiera",
       "copied": "Kopierad",
       "copyFailed": "Det gick inte att kopiera.",
-      "pasteAgain": "Klistra in igen",
-      "pasteFailed": "Det gick inte att klistra in. Använd Kopiera i stället.",
       "more": "Mer",
       "less": "Mindre",
       "youSaid": "Du sa",
@@ -64,20 +73,25 @@
       "useMine": "Använd det jag sa",
       "useKalima": "Använd det Kalima skrev",
       "fixWord": "Rätta ett ord",
+      "keep": "Behåll",
+      "kept": "Behålls",
+      "keepFailed": "Det gick inte att ändra.",
       "processing": "Bearbetningstid",
       "style": "Stil",
       "justMyWords": "Bara mina ord",
       "heardBy": "Uppfattat av {{model}}",
       "heardAndTidied": "Uppfattat av {{model}} · uppstädat av {{tidier}}",
-      "leftMac": "Det som lämnade din Mac:",
-      "leftNothingTidied": "Ingenting. Både tal och uppstädning kördes på den här Macen.",
-      "leftNothing": "Ingenting. Tal kördes på den här Macen.",
+      "leftMac": "Det som lämnade din dator:",
+      "leftNothingTidied": "Ingenting. Både tal och uppstädning kördes på den här datorn.",
+      "leftNothing": "Ingenting. Tal kördes på den här datorn.",
       "leftCloud": "Texten (inte ljudet) skickades till {{provider}} för uppstädning.",
       "delete": "Radera",
       "deleteFailed": "Det gick inte att radera.",
       "unknownApp": "En app",
       "notWritten": "Inte nedskrivet än · inspelning på {{length}} sparad",
       "notWrittenNoLength": "Inte nedskrivet än · inspelning sparad",
+      "noSpeech": "Inget tal i den här inspelningen",
+      "noSpeechReason": "Kalima hittade inga ord att skriva. En annan modell kanske hör några.",
       "failReason": "{{model}} stoppade innan den blev klar. Din inspelning är sparad.",
       "failReasonNoModel": "Modellen stoppade innan den blev klar. Din inspelning är sparad.",
       "fileNotWritten": "Inte nedskrivet än. Filens ljud är sparat.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Förbättrad",
       "aiEnhancedBy": "Förbättrad av {{provider}}",
       "aiOriginalKept": "Original behållet",
-      "aiOriginalUsed": "Original använt"
+      "aiOriginalUsed": "Original använt",
+      "tidiedAs": "Uppstädat: {{style}}"
     },
     "first": {
       "title": "Säg dina första ord",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Räkna ord för Hem",
-      "countWordsDetail": "Bara summor, sparade på den här Macen.",
       "deleteName": "Radera allt",
       "deleteDetail": "Historik, inspelningar och ordräkningar.",
       "deleteLink": "Radera all historik",
@@ -133,12 +147,37 @@
     "retry": "Försök igen",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Lär in en rättelse",
       "heard": "Kalima hörde",
       "written": "Skriv det som",
       "save": "Lägg till i Ordlista",
       "saved": "Rättelse tillagd i Ordlista",
+      "known": "Det finns redan i Ordlista.",
       "failed": "Det gick inte att lägga till rättelsen i Ordlista."
+    },
+    "latest": "Senaste dikteringen",
+    "attention": "{{n}} dikteringar inte nedskrivna än",
+    "attention_one": "{{n}} diktering inte nedskriven än",
+    "attention_other": "{{n}} dikteringar inte nedskrivna än",
+    "dayTotal": "{{n}} ord",
+    "dayTotal_one": "{{n}} ord",
+    "dayTotal_other": "{{n}} ord",
+    "select": {
+      "start": "Markera",
+      "done": "Klar",
+      "count": "{{n}} markerade",
+      "count_one": "{{n}} markerad",
+      "count_other": "{{n}} markerade",
+      "hint": "Välj några dikteringar",
+      "copy": "Kopiera alla",
+      "confirm": "Radera {{n}} dikteringar och deras inspelningar?",
+      "confirm_one": "Radera {{n}} diktering och dess inspelning?",
+      "confirm_other": "Radera {{n}} dikteringar och deras inspelningar?"
+    },
+    "strip": {
+      "mic": "Kalima hör dig inte.",
+      "micAction": "Tillåt mikrofonen",
+      "access": "Kalima kan inte klistra in i dina appar.",
+      "accessAction": "Tillåt Hjälpmedel"
     }
   }
 }

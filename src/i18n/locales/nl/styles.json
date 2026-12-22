@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Mijn woorden opschonen",
     "cats": {
-      "personal": "Persoonlijke berichten",
-      "work": "Werkberichten",
+      "personal": "Privé",
+      "work": "Werk",
       "email": "E-mail",
       "ai": "AI en code",
-      "other": "Al het andere"
+      "other": "Overig"
     },
     "names": {
       "personal_formal": "Formeel",
@@ -29,24 +29,25 @@
       "personal_formal": "Hé, heb je morgen tijd om te lunchen? Zullen we 12 uur doen als dat je uitkomt.",
       "personal_casual": "Hé heb je morgen tijd om te lunchen? Zullen we 12 uur doen als dat je uitkomt",
       "personal_very_casual": "hé heb je morgen tijd om te lunchen? zullen we 12 uur doen als dat je uitkomt",
-      "work_formal": "Hallo team, de build is klaar voor review. Kunnen jullie er voor 15.00 uur naar kijken?",
+      "work_formal": "Hé team, de build is klaar voor review. Kunnen jullie er voor 3 uur naar kijken?",
       "work_casual": "Hé team, build is klaar voor review. Kijken jullie voor 3 uur?",
-      "work_just_my_words": "hé team build is klaar voor review kijken jullie voor 3 uur",
-      "email_formal": "Hallo Sara,\n\nIk heb het concept bekeken. Kunnen we de lancering naar donderdag verplaatsen?\n\nBedankt,\nYousof",
-      "email_friendly": "Hoi Sara!\n\nConcept bekeken. Kunnen we de lancering naar donderdag zetten?\n\nYousof",
-      "email_short": "Sara, lancering naar donderdag? Y",
-      "ai_prompt": "Zoek uit waarom de inlogtest faalt in `auth.ts` en los het op.\n- Ik vermoed dat het token te vroeg verloopt",
+      "work_just_my_words": "Hé team, dus de build is klaar voor review. Kijken jullie even voor 3 uur?",
+      "email_formal": "Hoi Sara,\n\nIk heb het concept bekeken. Kunnen we de lancering naar donderdag verplaatsen?\n\nBedankt,\nAlex",
+      "email_friendly": "Hoi Sara,\n\nIk heb het concept bekeken en ik dacht, kunnen we de lancering naar donderdag zetten?\n\nBedankt,\nAlex",
+      "email_short": "Sara, ik heb het concept bekeken. Kunnen we de lancering naar donderdag zetten?",
+      "ai_prompt": "Kun je kijken waarom de inlogtest faalt in `auth.ts`? Ik denk dat het token te vroeg verloopt.",
       "ai_clean": "Kun je kijken waarom de inlogtest faalt in `auth.ts`? Ik denk dat het token te vroeg verloopt.",
-      "ai_just_my_words": "eh kun je kijken waarom de inlogtest faalt in auth punt ts ik denk dat het token te vroeg verloopt",
+      "ai_just_my_words": "Kun je kijken waarom de inlogtest faalt in auth punt ts? Ik denk dat het token te vroeg verloopt.",
       "other_clean": "Voor morgen: de bank bellen, de vlucht naar Caïro boeken, het domein verlengen.",
       "other_list": "Voor morgen:\n- De bank bellen\n- De vlucht naar Caïro boeken\n- Het domein verlengen",
-      "other_just_my_words": "voor morgen de bank bellen de vlucht naar caïro boeken het domein verlengen"
+      "other_just_my_words": "Oké, dus voor morgen, de bank bellen, de vlucht naar Caïro boeken en, o ja, het domein verlengen."
     },
-    "perApp": "Per app",
+    "perApp": "Apps met een eigen stijl",
     "addApp": "App toevoegen",
-    "noApps": "Nog geen apps",
+    "noApps": "Geef een app hier een eigen stijl. Een stijl uit de balk geldt voor één dictaat; kies dezelfde twee keer in die app en hij blijft.",
     "chooseApp": "Kies een app…",
     "removeApp": "Verwijderen",
+    "otherSites": "Andere websites",
     "engine": "Wie schoont het op",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Zet Apple Intelligence aan in Systeeminstellingen om het te gebruiken."
       },
       "local": {
-        "name": "Een model op deze Mac",
+        "name": "Een model op deze computer",
         "detail": "Via Ollama of LM Studio, op 127.0.0.1."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Aanbieder",
     "apiKey": "Je sleutel",
     "model": "Model",
-    "cloudNote": "Je tekst (nooit de audio) wordt naar deze aanbieder gestuurd. Elk item in Start laat zien wanneer dat gebeurde.",
+    "cloudNote": "Je tekst (nooit de audio) wordt naar deze aanbieder gestuurd, met maximaal 60 woorden uit je Woordenboek. Elk item in Start laat zien wanneer dat gebeurde.",
+    "addKey": "Voeg je sleutel toe",
+    "badKey": "Sleutel niet geaccepteerd",
     "localApp": "App",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Open {{app}} en probeer het opnieuw.",
     "retry": "Opnieuw proberen",
     "noModels": "Geen modellen gevonden",
-    "pickModel": "Kies een model"
+    "pickModel": "Kies een model",
+    "said": "Jij zei",
+    "writes": "Kalima schrijft",
+    "speech": {
+      "personal": "uhm hé heb je morgen tijd om te lunchen zullen we 11 nee wacht 12 uur doen als dat je uitkomt",
+      "work": "uhm hé team dus de build is klaar voor review kijken jullie even voor 3 uur",
+      "email": "hoi Sara uhm dus ik heb het concept bekeken en ik dacht kunnen we de lancering naar dinsdag nee sorry donderdag zetten bedankt",
+      "ai": "uhm kun je kijken waarom de inlogtest faalt in auth punt ts ik denk dat het token te vroeg verloopt",
+      "other": "oké dus voor morgen uhm de bank bellen de vlucht naar Caïro boeken en o ja het domein verlengen"
+    },
+    "tone": "Hoe het klinkt",
+    "usedIn": "Gebruikt in {{apps}}",
+    "off": "Opschonen staat uit, dus Kalima schrijft je woorden zoals je ze zei."
   }
 }

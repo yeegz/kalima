@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} h {{m}} min",
       "aria_one": "Aquesta setmana: {{words}} paraula en {{time}}. Mostra'n més.",
       "aria_other": "Aquesta setmana: {{words}} paraules en {{time}}. Mostra'n més.",
-      "talkTime": "en {{time}} parlant"
+      "talkTime": "en {{time}} parlant",
+      "quiet": "Encara res aquesta setmana",
+      "quietSub": "Aquí veuràs la teva setmana",
+      "lastWeekLine": "La setmana passada: {{value}}",
+      "more": "{{n}} paraules més que la setmana passada",
+      "more_one": "{{n}} paraula més que la setmana passada",
+      "more_other": "{{n}} paraules més que la setmana passada",
+      "quieter": "Més tranquil·la que la setmana passada"
     },
     "search": "Cerca el que has dit",
     "searchKey": "⌘F",
     "filters": {
+      "open": "Filtra",
       "app": "Aplicació",
       "language": "Idioma",
       "any": "Qualsevol",
-      "mixed": "Tots dos alhora"
+      "mixed": "Tots dos alhora",
+      "style": "Estil",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Esborra"
     },
     "transcribeFile": "Transcriu un fitxer",
     "transcribeFailed": "No s'ha pogut obrir aquest fitxer.",
@@ -54,8 +65,6 @@
       "copy": "Copia",
       "copied": "Copiat",
       "copyFailed": "No s'ha pogut copiar.",
-      "pasteAgain": "Torna a enganxar",
-      "pasteFailed": "No s'ha pogut enganxar. Fes servir Copia.",
       "more": "Més",
       "less": "Menys",
       "youSaid": "Has dit",
@@ -64,20 +73,25 @@
       "useMine": "Fes servir el que he dit",
       "useKalima": "Fes servir el que ha escrit Kalima",
       "fixWord": "Corregeix una paraula",
+      "keep": "Conserva",
+      "kept": "Conservat",
+      "keepFailed": "No s'ha pogut canviar.",
       "processing": "Temps de procés",
       "style": "Estil",
       "justMyWords": "Només les meves paraules",
       "heardBy": "Sentit per {{model}}",
       "heardAndTidied": "Sentit per {{model}} · polit per {{tidier}}",
-      "leftMac": "Què ha sortit del Mac:",
-      "leftNothingTidied": "Res. Tant la veu com el polit s'han fet en aquest Mac.",
-      "leftNothing": "Res. La veu s'ha processat en aquest Mac.",
+      "leftMac": "Què ha sortit de l'ordinador:",
+      "leftNothingTidied": "Res. Tant la veu com el polit s'han fet en aquest ordinador.",
+      "leftNothing": "Res. La veu s'ha processat en aquest ordinador.",
       "leftCloud": "El text (no l'àudio) s'ha enviat a {{provider}} per polir-lo.",
       "delete": "Suprimeix",
       "deleteFailed": "No s'ha pogut suprimir.",
       "unknownApp": "Una aplicació",
       "notWritten": "Encara no s'ha escrit · gravació de {{length}} desada",
       "notWrittenNoLength": "Encara no s'ha escrit · gravació desada",
+      "noSpeech": "No hi ha veu en aquesta gravació",
+      "noSpeechReason": "Kalima no ha trobat paraules per escriure. Potser un altre model en sent.",
       "failReason": "{{model}} s'ha aturat abans d'acabar. La teva gravació s'ha desat.",
       "failReasonNoModel": "El model s'ha aturat abans d'acabar. La teva gravació s'ha desat.",
       "fileNotWritten": "Encara no s'ha escrit. L'àudio del fitxer s'ha desat.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "Millorat",
       "aiEnhancedBy": "Millorat per {{provider}}",
       "aiOriginalKept": "Original conservat",
-      "aiOriginalUsed": "Original usat"
+      "aiOriginalUsed": "Original usat",
+      "tidiedAs": "Endreçat: {{style}}"
     },
     "first": {
       "title": "Digues les teves primeres paraules",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "Compta les paraules per a Inici",
-      "countWordsDetail": "Només totals, desats en aquest Mac.",
       "deleteName": "Suprimeix-ho tot",
       "deleteDetail": "Historial, gravacions i recomptes de paraules.",
       "deleteLink": "Suprimeix tot l'historial",
@@ -133,12 +147,37 @@
     "retry": "Torna-ho a provar",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "Aprèn una correcció",
       "heard": "Kalima ha sentit",
       "written": "Escriu-ho com a",
       "save": "Afegeix al Diccionari",
       "saved": "Correcció afegida al Diccionari",
+      "known": "Això ja és al Diccionari.",
       "failed": "No s'ha pogut afegir aquesta correcció al Diccionari."
+    },
+    "latest": "Últim dictat",
+    "attention": "{{n}} dictats encara sense escriure",
+    "attention_one": "{{n}} dictat encara sense escriure",
+    "attention_other": "{{n}} dictats encara sense escriure",
+    "dayTotal": "{{n}} paraules",
+    "dayTotal_one": "{{n}} paraula",
+    "dayTotal_other": "{{n}} paraules",
+    "select": {
+      "start": "Selecciona",
+      "done": "Fet",
+      "count": "{{n}} seleccionats",
+      "count_one": "{{n}} seleccionat",
+      "count_other": "{{n}} seleccionats",
+      "hint": "Tria alguns dictats",
+      "copy": "Copia-ho tot",
+      "confirm": "Vols suprimir {{n}} dictats i les seves gravacions?",
+      "confirm_one": "Vols suprimir {{n}} dictat i la seva gravació?",
+      "confirm_other": "Vols suprimir {{n}} dictats i les seves gravacions?"
+    },
+    "strip": {
+      "mic": "Kalima no et sent.",
+      "micAction": "Permet el micròfon",
+      "access": "Kalima no pot enganxar a les teves aplicacions.",
+      "accessAction": "Permet Accessibilitat"
     }
   }
 }

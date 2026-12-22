@@ -33,7 +33,7 @@ interface FinishProps {
   ready: boolean;
   /** Models picked for one language only, by name. */
   extraModels?: string[];
-  /** The model is still on its way (downloading, checking or paused). */
+  /** The model is on its way: downloading or checking, not paused. */
   pending?: boolean;
   download: React.ReactNode;
   onEdit: (sheet: "languages" | "model") => void;
@@ -65,11 +65,13 @@ export const Finish: React.FC<FinishProps> = ({
   const keepBar = settings.getSetting("overlay_keep_on_screen") ?? false;
   const setKeepBar = (on: boolean) =>
     settings.updateSetting("overlay_keep_on_screen", on);
+  // The bar starts off on Linux: nothing to keep on screen.
+  const hasBar = settings.getSetting("overlay_style") !== "none";
   const mac = os === "macos";
 
   // "Tidy up my words", asked here instead of on a page of its own. Turning
   // it on uses the Mac's own model when it has one: nothing to set up.
-  const [appleReady, setAppleReady] = useState(false);
+  const [appleReady, setAppleReady] = useState<boolean | null>(null);
   useEffect(() => {
     commands
       .checkAppleIntelligenceAvailable()
@@ -77,15 +79,20 @@ export const Finish: React.FC<FinishProps> = ({
       .catch(() => setAppleReady(false));
   }, []);
   const tidyOn = tidy ?? settings.getSetting("post_process_enabled") ?? false;
+  const providerId = settings.getSetting("post_process_provider_id") ?? "";
+  const ownService =
+    providerId !== APPLE &&
+    !!settings.getSetting("post_process_models")?.[providerId]?.trim();
+  const cantTidy = !preview && appleReady === false && !ownService;
   const setTidy = (on: boolean) => {
+    if (on && cantTidy) return;
     set({ tidy: on });
     if (preview) return;
     settings.updateSetting("post_process_enabled", on);
     const offered = (settings.getSetting("post_process_providers") ?? []).some(
       (p) => p.id === APPLE,
     );
-    const onApple = settings.getSetting("post_process_provider_id") === APPLE;
-    if (on && appleReady && offered && !onApple) {
+    if (on && appleReady && offered && providerId !== APPLE) {
       settings.setPostProcessProvider(APPLE).catch(console.error);
     }
   };
@@ -181,11 +188,17 @@ export const Finish: React.FC<FinishProps> = ({
                 </span>
               </span>
             </button>
-            <button
-              type="button"
-              className="sum-row sum-link"
-              onClick={() => onEdit("model")}
-            >
+            {/* The button lies under the row's words, so Pause, Resume and
+                Retry stay buttons of their own. */}
+            <div className="sum-row sum-link">
+              <button
+                type="button"
+                className="sum-cover"
+                aria-label={t("onboarding.done.panel.changeModel", {
+                  model: model?.name ?? "",
+                })}
+                onClick={() => onEdit("model")}
+              />
               <span className="sum-ic">
                 <Glyph d={G.wave} size={15} />
               </span>
@@ -209,7 +222,7 @@ export const Finish: React.FC<FinishProps> = ({
                   <Glyph d={G.chevronEnd} size={13} className="flip-rtl" />
                 </span>
               </span>
-            </button>
+            </div>
             <div className="sum-row">
               <span className="sum-ic">
                 <Glyph d={G.keyboard} size={15} />
@@ -270,6 +283,7 @@ export const Finish: React.FC<FinishProps> = ({
               role="switch"
               tabIndex={0}
               aria-checked={tidyOn}
+              aria-disabled={(cantTidy && !tidyOn) || undefined}
               onClick={() => setTidy(!tidyOn)}
               onKeyDown={(e) => {
                 if (e.key === " " || e.key === "Enter") {
@@ -284,43 +298,51 @@ export const Finish: React.FC<FinishProps> = ({
               <span className="sum-k">
                 {t("styles.tidy")}
                 <span className="sum-sub">
-                  {tidyOn
-                    ? t("onboarding.tidy.yesDetail")
-                    : t("onboarding.tidy.noDetail")}
+                  {cantTidy
+                    ? t(
+                        mac
+                          ? "onboarding.tidy.needsApple"
+                          : "onboarding.tidy.needsService",
+                      )
+                    : tidyOn
+                      ? t("onboarding.tidy.yesDetail")
+                      : t("onboarding.tidy.noDetail")}
                 </span>
               </span>
               <span className="sw" aria-hidden="true">
                 <span />
               </span>
             </div>
-            <div
-              className="sum-row sum-switch"
-              role="switch"
-              tabIndex={0}
-              aria-checked={keepBar}
-              onClick={() => setKeepBar(!keepBar)}
-              onKeyDown={(e) => {
-                if (e.key === " " || e.key === "Enter") {
-                  e.preventDefault();
-                  setKeepBar(!keepBar);
-                }
-              }}
-            >
-              <span className="sum-ic">
-                <Glyph d={G.bar} size={15} />
-              </span>
-              <span className="sum-k">
-                {t("onboarding.finish.keepBar")}
-                <span className="sum-sub">
-                  {keepBar
-                    ? t("onboarding.finish.keepBarOn")
-                    : t("onboarding.finish.keepBarOff")}
+            {hasBar && (
+              <div
+                className="sum-row sum-switch"
+                role="switch"
+                tabIndex={0}
+                aria-checked={keepBar}
+                onClick={() => setKeepBar(!keepBar)}
+                onKeyDown={(e) => {
+                  if (e.key === " " || e.key === "Enter") {
+                    e.preventDefault();
+                    setKeepBar(!keepBar);
+                  }
+                }}
+              >
+                <span className="sum-ic">
+                  <Glyph d={G.bar} size={15} />
                 </span>
-              </span>
-              <span className="sw" aria-hidden="true">
-                <span />
-              </span>
-            </div>
+                <span className="sum-k">
+                  {t("onboarding.finish.keepBar")}
+                  <span className="sum-sub">
+                    {keepBar
+                      ? t("onboarding.finish.keepBarOn")
+                      : t("onboarding.finish.keepBarOff")}
+                  </span>
+                </span>
+                <span className="sw" aria-hidden="true">
+                  <span />
+                </span>
+              </div>
+            )}
             <div
               className="sum-row sum-switch"
               role="switch"

@@ -47,33 +47,6 @@
   color: var(--ink);
 }
 
-/* Segmented control. */
-.kalima-app .lang-seg {
-  display: flex;
-  flex: none;
-  max-width: 60%;
-  overflow-x: auto;
-  padding: 2px;
-  border-radius: 9px;
-  background: var(--sunk);
-}
-.kalima-app .lang-seg .segbtn {
-  height: 26px;
-  padding: 0 11px;
-  white-space: nowrap;
-  color: var(--ink2);
-  transition:
-    background-color var(--dur-out) var(--ease-out-soft),
-    box-shadow var(--dur-micro) var(--ease-out-soft);
-}
-.kalima-app .lang-seg .segbtn[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.12),
-    0 0 0 0.5px var(--ring);
-}
-
 /* How you speak. */
 .kalima-app .lang-select {
   max-width: 240px;
@@ -194,6 +167,7 @@
   background: none;
 }
 .kalima-app .lang-sheet-search {
+  flex: none;
   margin: 0 20px 10px;
   height: 34px;
 }
@@ -269,9 +243,6 @@
 @media (prefers-reduced-motion: reduce) {
   .kalima-app .lang-chev,
   .kalima-app .speak-chip,
-  .kalima-app .lang-seg .segbtn {
-    transition: none;
-  }
   .kalima-app .speak-chip:active {
     scale: none;
   }
@@ -290,9 +261,6 @@
     flex-wrap: wrap;
   }
   .kalima-app .lang-set-value,
-  .kalima-app .lang-seg {
-    max-width: 100%;
-  }
   .kalima-app .lang-sheet .lrow {
     flex-wrap: wrap;
     row-gap: 3px;

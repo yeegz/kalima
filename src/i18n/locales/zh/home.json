@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} 小时 {{m}} 分钟",
       "aria_one": "本周：{{time}}内说了 {{words}} 个字词。查看更多。",
       "aria_other": "本周：{{time}}内说了 {{words}} 个字词。查看更多。",
-      "talkTime": "累计说话 {{time}}"
+      "talkTime": "累计说话 {{time}}",
+      "quiet": "本周还没有内容",
+      "quietSub": "你这一周的情况会显示在这里",
+      "lastWeekLine": "上周：{{value}}",
+      "more": "比上周多 {{n}} 个字词",
+      "more_one": "比上周多 {{n}} 个字词",
+      "more_other": "比上周多 {{n}} 个字词",
+      "quieter": "比上周少一些"
     },
     "search": "搜索你说过的内容",
     "searchKey": "⌘F",
     "filters": {
+      "open": "筛选",
       "app": "应用",
       "language": "语言",
       "any": "全部",
-      "mixed": "双语混说"
+      "mixed": "双语混说",
+      "style": "风格",
+      "chip": "{{label}}：{{value}}",
+      "clear": "清除"
     },
     "transcribeFile": "转录音频文件",
     "transcribeFailed": "无法打开该文件。",
@@ -54,8 +65,6 @@
       "copy": "复制",
       "copied": "已复制",
       "copyFailed": "无法复制。",
-      "pasteAgain": "再次粘贴",
-      "pasteFailed": "无法粘贴，请改用“复制”。",
       "more": "更多",
       "less": "收起",
       "youSaid": "你说的内容",
@@ -64,20 +73,25 @@
       "useMine": "使用我说的内容",
       "useKalima": "使用 Kalima 写的内容",
       "fixWord": "纠正词语",
+      "keep": "保留",
+      "kept": "已保留",
+      "keepFailed": "无法更改。",
       "processing": "处理耗时",
       "style": "风格",
       "justMyWords": "仅保留原话",
       "heardBy": "由 {{model}} 识别",
       "heardAndTidied": "由 {{model}} 识别 · {{tidier}} 润色",
-      "leftMac": "离开你 Mac 的数据：",
-      "leftNothingTidied": "无。语音识别与文字润色均在这台 Mac 上完成。",
-      "leftNothing": "无。语音识别在这台 Mac 上完成。",
+      "leftMac": "离开你电脑的数据：",
+      "leftNothingTidied": "无。语音识别与文字润色均在这台电脑上完成。",
+      "leftNothing": "无。语音识别在这台电脑上完成。",
       "leftCloud": "仅文本（不含音频）已发送至 {{provider}} 进行润色。",
       "delete": "删除",
       "deleteFailed": "无法删除。",
       "unknownApp": "某应用",
       "notWritten": "尚未转成文字 · 已保留 {{length}} 录音",
       "notWrittenNoLength": "尚未转成文字 · 已保留录音",
+      "noSpeech": "这段录音里没有人声",
+      "noSpeechReason": "Kalima 没有找到可写的内容。换个模型也许能听到。",
       "failReason": "{{model}} 在完成前停止了。你的录音已保留。",
       "failReasonNoModel": "模型在完成前停止了。你的录音已保留。",
       "fileNotWritten": "尚未转成文字。文件的音频已保留。",
@@ -99,7 +113,8 @@
       "aiEnhanced": "已优化",
       "aiEnhancedBy": "由 {{provider}} 优化",
       "aiOriginalKept": "保留原文",
-      "aiOriginalUsed": "使用原文"
+      "aiOriginalUsed": "使用原文",
+      "tidiedAs": "已按“{{style}}”整理"
     },
     "first": {
       "title": "说出你的第一句话",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "为主页统计字数",
-      "countWordsDetail": "只保存总数，且只保存在这台 Mac 上。",
       "deleteName": "全部删除",
       "deleteDetail": "历史记录、录音和字数统计。",
       "deleteLink": "删除所有历史记录",
@@ -133,12 +147,37 @@
     "retry": "重试",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "记住这次纠正",
       "heard": "Kalima 听到",
       "written": "写成",
       "save": "添加到词典",
       "saved": "已将纠正添加到词典",
+      "known": "词典里已经有了。",
       "failed": "无法将该纠正添加到词典。"
+    },
+    "latest": "上一次听写",
+    "attention": "{{n}} 条听写尚未转成文字",
+    "attention_one": "{{n}} 条听写尚未转成文字",
+    "attention_other": "{{n}} 条听写尚未转成文字",
+    "dayTotal": "{{n}} 个字词",
+    "dayTotal_one": "{{n}} 个字词",
+    "dayTotal_other": "{{n}} 个字词",
+    "select": {
+      "start": "选择",
+      "done": "完成",
+      "count": "已选 {{n}} 条",
+      "count_one": "已选 {{n}} 条",
+      "count_other": "已选 {{n}} 条",
+      "hint": "选择几条听写",
+      "copy": "全部复制",
+      "confirm": "删除 {{n}} 条听写及其录音？",
+      "confirm_one": "删除 {{n}} 条听写及其录音？",
+      "confirm_other": "删除 {{n}} 条听写及其录音？"
+    },
+    "strip": {
+      "mic": "Kalima 听不到你的声音。",
+      "micAction": "允许使用麦克风",
+      "access": "Kalima 无法粘贴到你的应用中。",
+      "accessAction": "允许辅助功能"
     }
   }
 }

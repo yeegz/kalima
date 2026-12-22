@@ -1,4 +1,6 @@
-use crate::managers::model::{ModelInfo, ModelManager, RetiredModel, LANGUAGE_DETECTOR_ID};
+use crate::managers::model::{
+    ModelInfo, ModelManager, RetiredModel, LANGUAGE_DETECTOR_ID, SPEAKER_MODEL_ID,
+};
 use crate::managers::transcription::{ModelStateEvent, TranscriptionManager};
 use crate::notices::{self, NoticeSource};
 use crate::settings::{get_settings, write_settings, ModelUnloadTimeout};
@@ -37,6 +39,30 @@ pub async fn rescan_local_models(
         .map_err(|e| e.to_string())
 }
 
+/// Selects a model on disk when none is selected, and tells the windows.
+/// Setup can close before its download ends, so no window may be there to.
+pub fn select_model_if_none(app: &AppHandle, model_manager: &ModelManager) {
+    let before = get_settings(app).selected_model;
+    if let Err(e) = model_manager.auto_select_model_if_needed() {
+        error!("Couldn't select a downloaded model: {e}");
+        return;
+    }
+    let selected = get_settings(app).selected_model;
+    if selected == before {
+        return;
+    }
+    crate::tray::update_tray_menu(app);
+    let _ = app.emit(
+        "model-state-changed",
+        ModelStateEvent {
+            event_type: "selection_changed".to_string(),
+            model_name: model_manager.get_model_info(&selected).map(|m| m.name),
+            model_id: Some(selected).filter(|id| !id.is_empty()),
+            error: None,
+        },
+    );
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn download_model(
@@ -57,6 +83,8 @@ pub async fn download_model(
             "model-download-failed",
             serde_json::json!({ "model_id": &model_id, "error": error }),
         );
+    } else {
+        select_model_if_none(&app_handle, &model_manager);
     }
 
     result
@@ -87,6 +115,34 @@ pub async fn download_language_detector(
         let _ = app_handle.emit(
             "model-download-failed",
             serde_json::json!({ "model_id": LANGUAGE_DETECTOR_ID, "error": error }),
+        );
+    }
+    result
+}
+
+/// Whether the model that tells voices apart is on disk.
+#[tauri::command]
+#[specta::specta]
+pub fn is_speaker_model_downloaded(model_manager: State<'_, Arc<ModelManager>>) -> bool {
+    model_manager.speaker_model_path().is_some()
+}
+
+/// Download it, reported like the language detector under `SPEAKER_MODEL_ID`.
+#[tauri::command]
+#[specta::specta]
+pub async fn download_speaker_model(
+    app_handle: AppHandle,
+    model_manager: State<'_, Arc<ModelManager>>,
+) -> Result<(), String> {
+    let result = model_manager
+        .download_speaker_model()
+        .await
+        .map_err(|e| e.to_string());
+    if let Err(ref error) = result {
+        error!("Speaker model download failed: {}", error);
+        let _ = app_handle.emit(
+            "model-download-failed",
+            serde_json::json!({ "model_id": SPEAKER_MODEL_ID, "error": error }),
         );
     }
     result

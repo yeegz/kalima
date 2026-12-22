@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Giữ mic luôn mở",
       "kinds": {
         "meeting": "Cuộc họp",
         "lecture": "Bài giảng",
         "note": "Ghi chú"
       },
       "kindLines": {
-        "meeting": "Ai nói gì, các quyết định và việc cần làm.",
-        "lecture": "Ý chính, thuật ngữ và những gì cần ôn.",
-        "note": "Suy nghĩ của bạn, gọn thành từng ý."
+        "meeting": "Quyết định, việc cần làm và điều còn bỏ ngỏ.",
+        "lecture": "Ý chính, thuật ngữ và thẻ để ôn tập.",
+        "note": "Cứ nói ra suy nghĩ. Kalima sắp xếp lại cho bạn."
       },
       "systemAudio": "Ghi cả âm thanh cuộc gọi",
-      "button": "Bắt đầu",
-      "failed": "Phiên chưa bắt đầu được"
+      "failed": "Phiên chưa bắt đầu được",
+      "go": {
+        "meeting": "Bắt đầu họp",
+        "lecture": "Bắt đầu bài giảng",
+        "note": "Bắt đầu ghi chú"
+      },
+      "starting": "Đang mở micrô",
+      "import": "Dùng bản ghi có sẵn",
+      "importing": "Đang đọc tệp",
+      "importFailed": "Không dùng được bản ghi đó",
+      "voices": "Phân biệt giọng nói",
+      "voicesGet": "Phân biệt giọng nói (tải về {{size}})",
+      "voicesGetting": "Đang tải mô hình phân biệt giọng, {{percent}}%",
+      "goFile": "Viết ghi chú",
+      "record": "Ghi âm",
+      "keepSound": "Giữ lại âm thanh"
     },
     "live": {
       "recording": "Đang nghe",
@@ -24,28 +37,37 @@
       "pause": "Tạm dừng",
       "resume": "Tiếp tục",
       "stop": "Dừng và viết ghi chú",
-      "waiting": "Chữ hiện ở đây khi mọi người nói, khoảng 15 giây một lần.",
+      "waiting": "Những từ đầu tiên hiện sau khoảng 15 giây.",
       "you": "Bạn",
       "others": "Người khác",
-      "open": "Mở"
+      "open": "Toàn văn",
+      "notePlaceholder": "Ghi chú cho lúc này",
+      "mark": "Đánh dấu lúc này",
+      "markWord": "Đánh dấu",
+      "marked": "Đã đánh dấu",
+      "failed": "Không thực hiện được",
+      "voices": "Đang tìm xem ai nói gì",
+      "reading": "Đang chép lại bản ghi"
     },
     "find": {
-      "placeholder": "Tìm hoặc hỏi về các phiên",
+      "placeholder": "Tìm hoặc hỏi",
+      "followUp": "Hỏi điều khác",
       "ask": "Hỏi",
-      "asking": "Đang đọc các phiên của bạn",
-      "noModel": "Hãy đặt mô hình chỉnh lại trong Kiểu để nhận câu trả lời viết sẵn. Đây là nơi nó xuất hiện:",
+      "asking": "Đang đọc",
+      "askingLong": "Vẫn đang đọc. Phiên dài cần chút thời gian.",
+      "clear": "Xóa",
+      "hide": "Ẩn",
+      "show": "Xem trả lời",
+      "noModel": "Đây là những dòng gần nhất. Chọn mô hình chỉnh lại trong Kiểu để nhận câu trả lời viết sẵn.",
+      "noAnswer": "Câu hỏi đó không có câu trả lời.",
       "nothing": "Không có gì trong các phiên khớp với điều đó.",
+      "nothingHere": "Không có gì khớp. Nhấn Return để hỏi.",
       "answeredBy": "Trả lời bởi {{name}}",
-      "onDevice": "trên máy tính này",
-      "inTitle": "Tiêu đề",
-      "inNotes": "Ghi chú",
-      "inTranscript": "Bản ghi",
-      "results_one": "{{count}} kết quả",
-      "results_other": "{{count}} kết quả"
+      "answeredHere": "Trả lời bởi {{name}} trên máy tính này",
+      "inNotes": "Ghi chú"
     },
     "list": {
-      "emptyTitle": "Chưa có phiên nào",
-      "emptyLine": "Bắt đầu một phiên cho cuộc họp hoặc buổi học tới. Ghi chú tự viết khi bạn dừng.",
+      "emptyLine": "Ghi chú của bạn sẽ ở đây sau phiên đầu tiên.",
       "tasks_one": "{{count}} việc",
       "tasks_other": "{{count}} việc",
       "minutes": "{{count}} phút",
@@ -53,26 +75,20 @@
       "writing": "Đang viết ghi chú"
     },
     "view": {
-      "back": "Phiên",
-      "summary": "Tóm tắt",
       "keyPoints": "Điểm chính",
       "mainIdeas": "Ý chính",
       "actions": "Việc cần làm",
       "homework": "Cần làm",
+      "dates": "Ngày giờ",
       "decisions": "Quyết định",
       "questions": "Câu hỏi còn mở",
       "review": "Cần ôn",
       "terms": "Thuật ngữ",
-      "timeline": "Dòng thời gian",
-      "transcript": "Bản ghi",
-      "askThis": "Hỏi về phiên này",
-      "askPlaceholder": "Đã quyết định gì về buổi ra mắt?",
       "notesBy": "Ghi chú bởi {{name}}",
-      "notesSimple": "Ghi chú đơn giản tạo trên máy tính này",
-      "copy": "Sao chép dạng Markdown",
+      "notesSimple": "Chọn từ bản ghi. Chọn mô hình chỉnh lại trong Kiểu để có ghi chú được viết hoàn chỉnh.",
+      "copy": "Sao chép ghi chú",
       "copied": "Đã sao chép ghi chú và bản ghi",
       "rewrite": "Viết lại ghi chú",
-      "rewriting": "Đang viết",
       "delete": "Xóa",
       "deleteConfirm": "Xóa phiên này? Ghi chú và bản ghi sẽ mất vĩnh viễn.",
       "deleteYes": "Xóa phiên",
@@ -80,8 +96,75 @@
       "rename": "Đổi tên",
       "jump": "Đến {{time}} trong bản ghi",
       "noWords": "Không nghe thấy gì trong phiên này.",
-      "noNotes": "Chưa có ghi chú.",
-      "systemAudioWarning": "Chỉ ghi âm mic của bạn."
+      "tabs": {
+        "notes": "Ghi chú",
+        "transcript": "Bản ghi",
+        "revise": "Ôn tập"
+      },
+      "timeline": "Chương",
+      "askThis": {
+        "meeting": "Tìm hoặc hỏi về cuộc họp này",
+        "lecture": "Tìm hoặc hỏi về bài giảng này",
+        "note": "Tìm hoặc hỏi về ghi chú này"
+      },
+      "marks": "Ghi chú của bạn",
+      "marked": "Bạn đã đánh dấu",
+      "notesByHere": "Ghi chú bởi {{name}} trên máy tính này",
+      "rewriteFailed": "Chưa viết được ghi chú",
+      "deleteFailed": "Chưa xóa được phiên",
+      "tickFailed": "Chưa lưu được dấu tích",
+      "gone": "Phiên này đã bị xóa.",
+      "ready": "Ghi chú của bạn đã xong",
+      "open": "Mở",
+      "copyFailed": "Chưa sao chép được ghi chú",
+      "renameFailed": "Chưa lưu được tên mới",
+      "deleteSound": "Xóa âm thanh"
+    },
+    "revise": {
+      "show": "Hiện đáp án",
+      "again": "Xem lại",
+      "knew": "Đã thuộc",
+      "left_one": "Còn {{count}}",
+      "left_other": "Còn {{count}}",
+      "all_one": "Bạn đã thuộc",
+      "all_other": "Đã thuộc cả {{count}} thẻ",
+      "some": "Thuộc ngay lần đầu {{knew}}/{{total}} thẻ",
+      "missed": "Ôn các thẻ còn lại",
+      "restart": "Bắt đầu lại",
+      "every": "Tất cả thẻ"
+    },
+    "trouble": {
+      "no_model": "Kalima cần mô hình giọng nói trước. Tải một cái trong trang Mô hình.",
+      "no_microphone": "Kalima không nghe thấy micrô. Hãy kiểm tra xem micrô đã cắm và được cho phép trong cài đặt quyền riêng tư của hệ thống chưa.",
+      "no_call_sound": "Chỉ ghi micrô của bạn. Không mở được âm thanh cuộc gọi.",
+      "busy": "Một phiên khác vẫn đang chạy.",
+      "empty_file": "Không có gì để nghe trong đó.",
+      "bad_file": "Kalima không đọc được loại tệp này.",
+      "disk": "Một phần của phiên này không lưu được. Ổ đĩa có thể đã đầy.",
+      "part_failed": "Một phần chưa được chép lời. Âm thanh vẫn được giữ, hãy viết lại ghi chú để thử lại.",
+      "no_notes": "Mô hình chỉnh lại không trả lời. Hãy viết lại ghi chú để thử lần nữa."
+    },
+    "voices": {
+      "title": "Ai đã nói",
+      "unnamed": "Người nói {{number}}",
+      "name": "Đặt tên cho giọng này"
+    },
+    "manage": {
+      "all": "Tất cả",
+      "folder": "Chuyển vào thư mục",
+      "noFolder": "Không có thư mục",
+      "newFolder": "Thư mục mới",
+      "deleteMany": "Xóa các mục đã chọn? Ghi chú và bản chép lời sẽ mất vĩnh viễn.",
+      "look": "Chế độ xem",
+      "cards": "Thẻ",
+      "list": "Danh sách"
+    },
+    "details": {
+      "date": "Ngày",
+      "length": "Thời lượng",
+      "folder": "Thư mục",
+      "language": "Ngôn ngữ",
+      "sound": "Âm thanh"
     }
   }
 }

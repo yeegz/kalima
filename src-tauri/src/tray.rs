@@ -20,6 +20,7 @@
 //! a hidden tray relies on tray-icon recreating it from the last applied
 //! icon/menu/tooltip, so those must only ever be set through the applier.
 
+use crate::managers::history::HistoryManager;
 use crate::managers::model::{ModelInfo, ModelManager};
 use crate::notices::{self, NoticeCode};
 use crate::settings;
@@ -59,9 +60,12 @@ struct MenuInputs {
     /// The notice to show as a menu line.
     notice: Option<NoticeCode>,
     locale: String,
-    update_checks_enabled: bool,
+    /// There is a dictation for "Paste the last dictation" to paste.
+    has_dictation: bool,
     /// The language submenu, when the selected model has languages to pick.
     language: Option<LanguageMenu>,
+    /// A meeting, lecture or voice note is being recorded.
+    session: bool,
 }
 
 /// What the language submenu shows: `(code, name)` entries, with codes as
@@ -454,8 +458,11 @@ fn compute_desired(
             secure_input,
             notice: notice.map(|notice| notice.code),
             locale: settings.app_language,
-            update_checks_enabled: settings.update_checks_enabled,
+            has_dictation: app
+                .try_state::<Arc<HistoryManager>>()
+                .is_some_and(|history| history.has_completed_entry()),
             language,
+            session: crate::sessions::recording(),
         },
     }
 }
@@ -741,11 +748,16 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         app,
         "check_updates",
         &strings.check_updates,
-        inputs.update_checks_enabled,
+        true,
         None::<&str>,
     )?;
-    let paste_last_i =
-        MenuItem::with_id(app, "paste_last", &strings.paste_last, true, None::<&str>)?;
+    let paste_last_i = MenuItem::with_id(
+        app,
+        "paste_last",
+        &strings.paste_last,
+        inputs.has_dictation,
+        None::<&str>,
+    )?;
     let quit_i = MenuItem::with_id(app, "quit", &strings.quit, true, quit_accelerator)?;
     let separator = || PredefinedMenuItem::separator(app);
 
@@ -781,15 +793,36 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         if let Some(language) = &inputs.language {
             menu.insert(&language_submenu(app, &strings, language)?, 1)?;
         }
+        // Kalima's recordings, first: the one thing here that starts something.
+        if inputs.session {
+            let stop_i = MenuItem::with_id(
+                app,
+                "session_stop",
+                &strings.stop_session,
+                true,
+                None::<&str>,
+            )?;
+            menu.insert(&stop_i, 0)?;
+        } else {
+            let record = Submenu::new(app, &strings.record_session, true)?;
+            for (kind, name) in [
+                ("meeting", &strings.meeting),
+                ("lecture", &strings.lecture),
+                ("note", &strings.voice_note),
+            ] {
+                let id = ["session_start:", kind].concat();
+                record.append(&MenuItem::with_id(app, id, name, true, None::<&str>)?)?;
+            }
+            menu.insert(&record, 0)?;
+        }
         menu
     };
 
     // When update checks are forced off (e.g. HANDY_DISABLE_UPDATER, set by
     // the Nix package), the item is dropped from the menu rather than shown
     // disabled — it can never do anything in that case, and a disabled item
-    // still shifts every entry below it by one position. A manually-disabled
-    // toggle in Debug Settings keeps the old greyed-out behavior via the
-    // enabled flag.
+    // still shifts every entry below it by one position. Turning automatic
+    // checks off leaves it working: this is a check the person asked for.
     if settings::update_checks_forced_disabled() {
         menu.remove(&check_updates_i)?;
     }
@@ -1032,8 +1065,9 @@ mod tests {
             secure_input: false,
             notice: None,
             locale: "en".to_string(),
-            update_checks_enabled: true,
+            has_dictation: true,
             language: None,
+            session: false,
         }
     }
 
@@ -1080,6 +1114,15 @@ mod tests {
                 get_icon_path(theme, TrayIconState::Recording, false)
             );
         }
+    }
+
+    #[test]
+    fn the_first_dictation_rebuilds_the_menu() {
+        let none_yet = MenuInputs {
+            has_dictation: false,
+            ..inputs(false)
+        };
+        assert_ne!(none_yet, inputs(false));
     }
 
     #[test]

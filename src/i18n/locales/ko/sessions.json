@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "마이크 계속 켜 두기",
       "kinds": {
         "meeting": "회의",
         "lecture": "강의",
         "note": "메모"
       },
       "kindLines": {
-        "meeting": "누가 무엇을 말했는지, 결정과 할 일.",
-        "lecture": "핵심 아이디어, 용어, 복습할 내용.",
-        "note": "생각을 요점으로 깔끔하게 정리해요."
+        "meeting": "결정한 것, 할 일, 아직 남은 질문.",
+        "lecture": "핵심 아이디어, 용어, 복습 카드.",
+        "note": "떠오르는 대로 말하면 정리해서 돌려줘요."
       },
       "systemAudio": "통화 소리도 녹음",
-      "button": "시작",
-      "failed": "세션이 시작되지 않았어요"
+      "failed": "세션이 시작되지 않았어요",
+      "go": {
+        "meeting": "회의 시작",
+        "lecture": "강의 시작",
+        "note": "메모 시작"
+      },
+      "starting": "마이크 여는 중",
+      "import": "녹음 파일 사용",
+      "importing": "파일 읽는 중",
+      "importFailed": "이 녹음은 사용할 수 없어요",
+      "voices": "목소리 구분하기",
+      "voicesGet": "목소리 구분하기({{size}} 다운로드)",
+      "voicesGetting": "목소리 모델 받는 중, {{percent}}%",
+      "goFile": "노트 쓰기",
+      "record": "녹음",
+      "keepSound": "소리 보관"
     },
     "live": {
       "recording": "듣는 중",
@@ -24,28 +37,37 @@
       "pause": "일시정지",
       "resume": "계속",
       "stop": "중지하고 노트 쓰기",
-      "waiting": "말하는 대로 약 15초마다 여기에 글이 나타나요.",
+      "waiting": "첫 글은 약 15초 뒤에 나타나요.",
       "you": "나",
       "others": "상대",
-      "open": "열기"
+      "open": "전체 텍스트",
+      "notePlaceholder": "이 순간에 대한 메모",
+      "mark": "이 순간 표시",
+      "markWord": "표시",
+      "marked": "표시됨",
+      "failed": "제대로 되지 않았어요",
+      "voices": "누가 무슨 말을 했는지 확인하는 중",
+      "reading": "녹음을 글로 옮기는 중"
     },
     "find": {
-      "placeholder": "세션 검색 또는 질문",
+      "placeholder": "검색하거나 질문하기",
+      "followUp": "다른 질문 하기",
       "ask": "질문",
-      "asking": "세션을 읽는 중",
-      "noModel": "글로 된 답을 받으려면 스타일에서 다듬기 모델을 설정하세요. 찾은 곳은 여기예요.",
+      "asking": "읽는 중",
+      "askingLong": "아직 읽는 중이에요. 긴 세션은 시간이 걸려요.",
+      "clear": "지우기",
+      "hide": "숨기기",
+      "show": "답변 보기",
+      "noModel": "가장 가까운 부분이에요. 글로 된 답을 받으려면 스타일에서 다듬기 모델을 고르세요.",
+      "noAnswer": "이 질문에 대한 답이 없었어요.",
       "nothing": "세션에 일치하는 내용이 없어요.",
+      "nothingHere": "일치하는 내용이 없어요. Return을 누르면 질문할 수 있어요.",
       "answeredBy": "{{name}}의 답변",
-      "onDevice": "이 컴퓨터에서",
-      "inTitle": "제목",
-      "inNotes": "노트",
-      "inTranscript": "녹취록",
-      "results_one": "{{count}}개 일치",
-      "results_other": "{{count}}개 일치"
+      "answeredHere": "이 컴퓨터에서 {{name}}의 답변",
+      "inNotes": "노트"
     },
     "list": {
-      "emptyTitle": "아직 세션이 없어요",
-      "emptyLine": "다음 회의나 수업을 위해 시작해 보세요. 중지하면 노트가 저절로 써져요.",
+      "emptyLine": "첫 세션이 끝나면 노트가 여기에 모여요.",
       "tasks_one": "할 일 {{count}}개",
       "tasks_other": "할 일 {{count}}개",
       "minutes": "{{count}}분",
@@ -53,26 +75,20 @@
       "writing": "노트 쓰는 중"
     },
     "view": {
-      "back": "세션",
-      "summary": "요약",
       "keyPoints": "핵심 포인트",
       "mainIdeas": "주요 아이디어",
       "actions": "실행 항목",
       "homework": "할 일",
+      "dates": "일정",
       "decisions": "결정 사항",
       "questions": "남은 질문",
       "review": "복습할 내용",
       "terms": "용어",
-      "timeline": "타임라인",
-      "transcript": "녹취록",
-      "askThis": "이 세션에 대해 질문",
-      "askPlaceholder": "출시에 대해 무엇이 결정됐나요?",
       "notesBy": "작성: {{name}}",
-      "notesSimple": "이 컴퓨터에서 만든 간단한 노트",
-      "copy": "Markdown으로 복사",
+      "notesSimple": "녹취록에서 고른 내용이에요. 글로 정리된 노트를 받으려면 스타일에서 다듬기 모델을 고르세요.",
+      "copy": "노트 복사",
       "copied": "노트와 녹취록을 복사했어요",
       "rewrite": "노트 다시 쓰기",
-      "rewriting": "쓰는 중",
       "delete": "삭제",
       "deleteConfirm": "이 세션을 삭제할까요? 노트와 녹취록이 영구히 사라져요.",
       "deleteYes": "세션 삭제",
@@ -80,8 +96,75 @@
       "rename": "이름 변경",
       "jump": "녹취록의 {{time}}(으)로 이동",
       "noWords": "이 세션에서는 아무것도 들리지 않았어요.",
-      "noNotes": "아직 노트가 없어요.",
-      "systemAudioWarning": "마이크만 녹음됐어요."
+      "tabs": {
+        "notes": "노트",
+        "transcript": "녹취록",
+        "revise": "복습"
+      },
+      "timeline": "챕터",
+      "askThis": {
+        "meeting": "이 회의에서 검색 또는 질문",
+        "lecture": "이 강의에서 검색 또는 질문",
+        "note": "이 메모에서 검색 또는 질문"
+      },
+      "marks": "내 메모",
+      "marked": "내가 표시한 곳",
+      "notesByHere": "작성: 이 컴퓨터의 {{name}}",
+      "rewriteFailed": "노트를 쓰지 못했어요",
+      "deleteFailed": "세션을 삭제하지 못했어요",
+      "tickFailed": "체크를 저장하지 못했어요",
+      "gone": "삭제된 세션이에요.",
+      "ready": "노트가 준비됐어요",
+      "open": "열기",
+      "copyFailed": "노트를 복사하지 못했어요",
+      "renameFailed": "새 이름을 저장하지 못했어요",
+      "deleteSound": "소리 삭제"
+    },
+    "revise": {
+      "show": "답 보기",
+      "again": "다시",
+      "knew": "알아요",
+      "left_one": "{{count}}장 남음",
+      "left_other": "{{count}}장 남음",
+      "all_one": "맞혔어요",
+      "all_other": "{{count}}장 모두 맞혔어요",
+      "some": "{{total}}장 중 {{knew}}장을 한 번에 맞혔어요",
+      "missed": "나머지 복습",
+      "restart": "처음부터 다시",
+      "every": "모든 카드"
+    },
+    "trouble": {
+      "no_model": "먼저 음성 모델이 필요해요. 모델 페이지에서 받으세요.",
+      "no_microphone": "마이크 소리가 들리지 않아요. 연결되어 있는지, 시스템 개인정보 보호 설정에서 허용했는지 확인하세요.",
+      "no_call_sound": "마이크만 녹음돼요. 통화 소리를 열지 못했어요.",
+      "busy": "다른 세션이 아직 진행 중이에요.",
+      "empty_file": "들을 수 있는 소리가 없어요.",
+      "bad_file": "Kalima가 읽을 수 없는 파일 형식이에요.",
+      "disk": "이 세션의 일부를 저장하지 못했어요. 디스크가 가득 찼을 수 있어요.",
+      "part_failed": "일부를 받아쓰지 못했어요. 소리는 남아 있으니 노트를 다시 쓰면 재시도해요.",
+      "no_notes": "다듬기 모델이 응답하지 않았어요. 노트를 다시 쓰면 한 번 더 시도해요."
+    },
+    "voices": {
+      "title": "말한 사람",
+      "unnamed": "화자 {{number}}",
+      "name": "이 목소리에 이름 붙이기"
+    },
+    "manage": {
+      "all": "전체",
+      "folder": "폴더로 이동",
+      "noFolder": "폴더 없음",
+      "newFolder": "새 폴더",
+      "deleteMany": "선택한 항목을 삭제할까요? 노트와 텍스트가 영구히 삭제됩니다.",
+      "look": "보기",
+      "cards": "카드",
+      "list": "목록"
+    },
+    "details": {
+      "date": "날짜",
+      "length": "길이",
+      "folder": "폴더",
+      "language": "언어",
+      "sound": "소리"
     }
   }
 }

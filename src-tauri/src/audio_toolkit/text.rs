@@ -320,6 +320,30 @@ fn gated_filler_words_for_language(lang: &str) -> &'static [&'static str] {
     }
 }
 
+/// Every built-in filler word, for the list the user sees and edits. The
+/// built-in rules take some of them out in their own language only.
+pub fn default_filler_words() -> Vec<&'static str> {
+    ["en", "de", "fr"]
+        .into_iter()
+        .flat_map(gated_filler_words_for_language)
+        .chain(UNIVERSAL_FILLER_WORDS)
+        .copied()
+        .collect()
+}
+
+/// Whether a filler word on the user's list is a real word in what was said:
+/// "um" is "a" in Portuguese and "at" or "around" in German.
+fn is_real_word_here(word: &str, text: &str, language: &OutputLanguageEvidence) -> bool {
+    if word.to_lowercase() != "um" {
+        return false;
+    }
+    let detected = match language.language() {
+        Some(known) => Some(known.to_string()),
+        None => super::detect_output_language(text, &[]),
+    };
+    detected.is_some_and(|lang| matches!(lang.split(['-', '_']).next(), Some("pt" | "de")))
+}
+
 static MULTI_SPACE_PATTERN: Lazy<Regex> = Lazy::new(|| Regex::new(r"\s{2,}").unwrap());
 
 /// Collapses repeated words (3+ repetitions) to a single instance.
@@ -410,7 +434,7 @@ fn remove_filler_matches(text: &str, pattern: &Regex) -> String {
 /// of language evidence, while [`gated_filler_words_for_language`] tokens are
 /// only removed when the output language is known. A custom list is an
 /// explicit user override and replaces both tiers without requiring language
-/// evidence. `Some(empty vec)` disables removal, preserving the legacy
+/// evidence, except where one of its words is a real one. `Some(empty vec)` disables removal, preserving the legacy
 /// power-user setting. The master toggle takes precedence over both built-in
 /// and custom lists.
 ///
@@ -437,6 +461,7 @@ pub fn remove_filler_words(
     let patterns: Vec<Regex> = match custom_filler_words {
         Some(words) => words
             .iter()
+            .filter(|word| !is_real_word_here(word, text, language))
             .filter_map(|word| Regex::new(&format!(r"(?i)\b{}\b[,.]?", regex::escape(word))).ok())
             .collect(),
         None => UNIVERSAL_FILLER_WORDS
@@ -672,6 +697,51 @@ mod tests {
         let text = "okay so I think right this works";
         let result = filter_transcription_output(text, "en", &custom);
         assert_eq!(result, "so I think this works");
+    }
+
+    #[test]
+    fn the_list_people_edit_is_the_one_in_use() {
+        let shown = default_filler_words();
+        for lang in ["en", "de", "fr", "ar"] {
+            for word in UNIVERSAL_FILLER_WORDS
+                .iter()
+                .chain(gated_filler_words_for_language(lang))
+            {
+                assert!(shown.contains(word), "{word}");
+            }
+        }
+        // Adding one word keeps all the others.
+        let mut words: Vec<String> = shown.iter().map(|w| w.to_string()).collect();
+        words.push("basically".to_string());
+        let custom = Some(words);
+        assert_eq!(
+            filter_transcription_output("um so uhm basically ah it works hm fine", "en", &custom),
+            "so it works fine"
+        );
+    }
+
+    #[test]
+    fn a_saved_list_leaves_real_words_alone() {
+        let custom = Some(vec!["um".to_string(), "hmm".to_string()]);
+        assert_eq!(
+            filter_transcription_output("hmm um gato bonito", "pt-BR", &custom),
+            "um gato bonito"
+        );
+        assert_eq!(
+            filter_transcription_output("wir treffen uns um acht", "de", &custom),
+            "wir treffen uns um acht"
+        );
+        let unknown = remove_filler_words(
+            "eu vi um carro na rua ontem de manhã quando fui ao mercado",
+            &OutputLanguageEvidence::Unknown,
+            &custom,
+            true,
+        );
+        assert!(unknown.contains("um carro"), "{unknown}");
+        assert_eq!(
+            filter_transcription_output("um I think so", "en", &custom),
+            "I think so"
+        );
     }
 
     #[test]

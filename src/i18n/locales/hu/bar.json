@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Tartsd nyomva a(z) {{keys}} billentyűt diktáláshoz"
+      "label": "Beszédhez tartsd nyomva: {{keys}}, vagy kattints",
+      "stop": "Kattints a leállításhoz"
     },
     "style": {
       "switch": "Stílus váltása"
@@ -27,6 +28,7 @@
     "kept": "Megjegyezve: {{place}}",
     "context": {
       "subject": "Tárgysor"
-    }
+    },
+    "slow": "Kicsit tovább tart"
   }
 }

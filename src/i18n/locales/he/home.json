@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} שע׳ {{m}} דק׳",
       "aria_one": "השבוע: מילה {{words}} ב-{{time}}. הצג עוד.",
       "aria_other": "השבוע: {{words}} מילים ב-{{time}}. הצג עוד.",
-      "talkTime": "ב-{{time}} של דיבור"
+      "talkTime": "ב-{{time}} של דיבור",
+      "quiet": "עדיין אין כלום השבוע",
+      "quietSub": "השבוע שלכם יופיע כאן",
+      "lastWeekLine": "שבוע שעבר: {{value}}",
+      "more": "{{n}} מילים יותר מבשבוע שעבר",
+      "more_one": "מילה אחת יותר מבשבוע שעבר",
+      "more_other": "{{n}} מילים יותר מבשבוע שעבר",
+      "quieter": "שקט יותר משבוע שעבר"
     },
     "search": "חיפוש במה שאמרתם",
     "searchKey": "⌘F",
     "filters": {
+      "open": "סינון",
       "app": "אפליקציה",
       "language": "שפה",
       "any": "הכול",
-      "mixed": "שתיהן יחד"
+      "mixed": "שתיהן יחד",
+      "style": "סגנון",
+      "chip": "{{label}}: {{value}}",
+      "clear": "ניקוי"
     },
     "transcribeFile": "תמלול קובץ",
     "transcribeFailed": "לא ניתן לפתוח את הקובץ.",
@@ -54,8 +65,6 @@
       "copy": "העתקה",
       "copied": "הועתק",
       "copyFailed": "לא ניתן להעתיק.",
-      "pasteAgain": "הדבקה שוב",
-      "pasteFailed": "לא ניתן להדביק. השתמשו בהעתקה במקום זאת.",
       "more": "עוד",
       "less": "פחות",
       "youSaid": "אמרתם",
@@ -64,20 +73,25 @@
       "useMine": "שימוש במה שאמרתי",
       "useKalima": "שימוש במה ש-Kalima כתב",
       "fixWord": "תיקון מילה",
+      "keep": "לשמור",
+      "kept": "נשמר",
+      "keepFailed": "לא ניתן לשנות את זה.",
       "processing": "זמן עיבוד",
       "style": "סגנון",
       "justMyWords": "רק המילים שלי",
       "heardBy": "נשמע על ידי {{model}}",
       "heardAndTidied": "נשמע על ידי {{model}} · סודר על ידי {{tidier}}",
-      "leftMac": "מה יצא מה-Mac שלך:",
-      "leftNothingTidied": "שום דבר. הדיבור והסידור רצו על ה-Mac הזה.",
-      "leftNothing": "שום דבר. הדיבור רץ על ה-Mac הזה.",
+      "leftMac": "מה יצא מהמחשב שלך:",
+      "leftNothingTidied": "שום דבר. הדיבור והסידור רצו על המחשב הזה.",
+      "leftNothing": "שום דבר. הדיבור רץ על המחשב הזה.",
       "leftCloud": "הטקסט (לא השמע) נשלח אל {{provider}} לסידור.",
       "delete": "מחיקה",
       "deleteFailed": "לא ניתן למחוק.",
       "unknownApp": "אפליקציה",
       "notWritten": "עדיין לא נכתב · הקלטה באורך {{length}} נשמרה",
       "notWrittenNoLength": "עדיין לא נכתב · ההקלטה נשמרה",
+      "noSpeech": "אין דיבור בהקלטה הזו",
+      "noSpeechReason": "Kalima לא מצא מילים לכתוב. ייתכן שמודל אחר ישמע משהו.",
       "failReason": "{{model}} נעצר לפני שסיים. ההקלטה שלך שמורה.",
       "failReasonNoModel": "המודל נעצר לפני שסיים. ההקלטה שלך שמורה.",
       "fileNotWritten": "עדיין לא נכתב. השמע של הקובץ שמור.",
@@ -99,7 +113,8 @@
       "aiEnhanced": "שופר",
       "aiEnhancedBy": "שופר על ידי {{provider}}",
       "aiOriginalKept": "המקור נשמר",
-      "aiOriginalUsed": "נעשה שימוש במקור"
+      "aiOriginalUsed": "נעשה שימוש במקור",
+      "tidiedAs": "סודר בסגנון {{style}}"
     },
     "first": {
       "title": "אמרו את המילים הראשונות",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "ספירת מילים לדף הבית",
-      "countWordsDetail": "סכומים בלבד, נשמרים ב-Mac הזה.",
       "deleteName": "מחיקת הכול",
       "deleteDetail": "היסטוריה, הקלטות וספירות מילים.",
       "deleteLink": "מחיקת כל ההיסטוריה",
@@ -133,12 +147,37 @@
     "retry": "ניסיון חוזר",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "לימוד תיקון",
       "heard": "Kalima שמע",
       "written": "כתוב כך",
       "save": "הוספה למילון",
       "saved": "התיקון נוסף למילון",
+      "known": "זה כבר נמצא במילון.",
       "failed": "לא ניתן להוסיף את התיקון הזה למילון."
+    },
+    "latest": "ההכתבה האחרונה",
+    "attention": "{{n}} הכתבות עדיין לא נכתבו",
+    "attention_one": "הכתבה אחת עדיין לא נכתבה",
+    "attention_other": "{{n}} הכתבות עדיין לא נכתבו",
+    "dayTotal": "{{n}} מילים",
+    "dayTotal_one": "מילה אחת",
+    "dayTotal_other": "{{n}} מילים",
+    "select": {
+      "start": "בחירה",
+      "done": "סיום",
+      "count": "נבחרו {{n}}",
+      "count_one": "נבחרה {{n}}",
+      "count_other": "נבחרו {{n}}",
+      "hint": "בחרו כמה הכתבות",
+      "copy": "העתקת הכול",
+      "confirm": "למחוק {{n}} הכתבות ואת ההקלטות שלהן?",
+      "confirm_one": "למחוק הכתבה אחת ואת ההקלטה שלה?",
+      "confirm_other": "למחוק {{n}} הכתבות ואת ההקלטות שלהן?"
+    },
+    "strip": {
+      "mic": "Kalima לא שומע אתכם.",
+      "micAction": "לאפשר מיקרופון",
+      "access": "Kalima לא יכול להדביק באפליקציות שלכם.",
+      "accessAction": "לאפשר נגישות"
     }
   }
 }

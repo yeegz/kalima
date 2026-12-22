@@ -11,8 +11,9 @@
     "save": "Bewaren",
     "cancel": "Annuleren",
     "delete": "Verwijderen",
+    "deleteWord": "Dit woord verwijderen?",
+    "deleteSnippet": "Dit tekstblok verwijderen?",
     "fillers": "Stopwoorden weghalen",
-    "fillerExamples": "Bijvoorbeeld {{words}}",
     "useDefaultFillers": "Standaardwaarden gebruiken",
     "editList": "Lijst wijzigen",
     "done": "Klaar",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "Stijlen mogen dit gebruiken voor spelling en ondertekening",
       "saveFailed": "Je gegevens konden niet worden opgeslagen",
+      "deleteDetail": "Dit gegeven verwijderen?",
       "kinds": {
         "name": "Naam",
         "email": "E-mail",

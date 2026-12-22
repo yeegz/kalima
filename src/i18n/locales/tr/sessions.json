@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Mikrofonu açık tut",
       "kinds": {
         "meeting": "Toplantı",
         "lecture": "Ders",
         "note": "Not"
       },
       "kindLines": {
-        "meeting": "Kim ne dedi, kararlar ve görevler.",
-        "lecture": "Ana fikirler, terimler ve tekrar edilecekler.",
-        "note": "Düşünceleriniz, maddeler halinde toparlanmış."
+        "meeting": "Kararlar, görevler ve açık kalanlar.",
+        "lecture": "Ana fikirler, terimler ve tekrar kartları.",
+        "note": "Sesli düşünün. Size düzenli hâliyle döner."
       },
       "systemAudio": "Aramanın sesini de kaydet",
-      "button": "Başlat",
-      "failed": "Oturum başlamadı"
+      "failed": "Oturum başlamadı",
+      "go": {
+        "meeting": "Toplantıyı başlat",
+        "lecture": "Dersi başlat",
+        "note": "Notu başlat"
+      },
+      "starting": "Mikrofon açılıyor",
+      "import": "Bir kayıt kullan",
+      "importing": "Dosya okunuyor",
+      "importFailed": "Bu kayıt kullanılamıyor",
+      "voices": "Sesleri ayırt et",
+      "voicesGet": "Sesleri ayırt et ({{size}} indirme)",
+      "voicesGetting": "Ses modeli indiriliyor, %{{percent}}",
+      "goFile": "Notları yaz",
+      "record": "Kaydet",
+      "keepSound": "Sesi sakla"
     },
     "live": {
       "recording": "Dinliyor",
@@ -24,28 +37,37 @@
       "pause": "Duraklat",
       "resume": "Sürdür",
       "stop": "Durdur ve notları yaz",
-      "waiting": "Kelimeler konuşuldukça burada belirir, yaklaşık her 15 saniyede.",
+      "waiting": "İlk kelimeler yaklaşık 15 saniye içinde görünür.",
       "you": "Siz",
       "others": "Diğerleri",
-      "open": "Aç"
+      "open": "Tüm metin",
+      "notePlaceholder": "Bu an için not",
+      "mark": "Bu anı işaretle",
+      "markWord": "İşaretle",
+      "marked": "İşaretlendi",
+      "failed": "Bu olmadı",
+      "voices": "Kimin ne dediği belirleniyor",
+      "reading": "Kayıt yazıya dökülüyor"
     },
     "find": {
-      "placeholder": "Oturumlarınızda arayın veya sorun",
+      "placeholder": "Ara veya sor",
+      "followUp": "Başka bir şey sorun",
       "ask": "Sor",
-      "asking": "Oturumlarınızı okuyor",
-      "noModel": "Yazılı yanıt almak için Stiller'de bir toparlama modeli ayarlayın. Şurada geçiyor:",
+      "asking": "Okuyor",
+      "askingLong": "Hâlâ okuyor. Uzun oturumlar biraz zaman alır.",
+      "clear": "Temizle",
+      "hide": "Gizle",
+      "show": "Yanıtı göster",
+      "noModel": "En yakın satırlar bunlar. Yazılı yanıt almak için Stiller'de bir toparlama modeli seçin.",
+      "noAnswer": "Buna bir yanıt bulunamadı.",
       "nothing": "Oturumlarınızda bununla eşleşen bir şey yok.",
+      "nothingHere": "Burada eşleşen bir şey yok. Bunun yerine sormak için Enter'a basın.",
       "answeredBy": "Yanıtlayan: {{name}}",
-      "onDevice": "bu bilgisayarda",
-      "inTitle": "Başlık",
-      "inNotes": "Notlar",
-      "inTranscript": "Döküm",
-      "results_one": "{{count}} eşleşme",
-      "results_other": "{{count}} eşleşme"
+      "answeredHere": "Bu bilgisayarda yanıtlayan: {{name}}",
+      "inNotes": "Notlar"
     },
     "list": {
-      "emptyTitle": "Henüz oturum yok",
-      "emptyLine": "Sonraki toplantınız veya dersiniz için bir tane başlatın. Durdurunca notlar kendiliğinden yazılır.",
+      "emptyLine": "İlk oturumdan sonra notlarınız burada olacak.",
       "tasks_one": "{{count}} görev",
       "tasks_other": "{{count}} görev",
       "minutes": "{{count}} dk",
@@ -53,26 +75,20 @@
       "writing": "Notlar yazılıyor"
     },
     "view": {
-      "back": "Oturumlar",
-      "summary": "Özet",
       "keyPoints": "Ana noktalar",
       "mainIdeas": "Ana fikirler",
       "actions": "Yapılacaklar",
       "homework": "Yapılacak",
+      "dates": "Tarihler",
       "decisions": "Kararlar",
       "questions": "Açık sorular",
       "review": "Tekrar için",
       "terms": "Terimler",
-      "timeline": "Zaman çizelgesi",
-      "transcript": "Döküm",
-      "askThis": "Bu oturumu sor",
-      "askPlaceholder": "Lansman hakkında ne kararlaştırıldı?",
       "notesBy": "Notları yazan: {{name}}",
-      "notesSimple": "Bu bilgisayarda yapılan basit notlar",
-      "copy": "Markdown olarak kopyala",
+      "notesSimple": "Dökümden seçildi. Yazılı notlar için Stiller'de bir toparlama modeli seçin.",
+      "copy": "Notları kopyala",
       "copied": "Notlar ve döküm kopyalandı",
       "rewrite": "Notları yeniden yaz",
-      "rewriting": "Yazıyor",
       "delete": "Sil",
       "deleteConfirm": "Bu oturum silinsin mi? Notları ve dökümü kalıcı olarak gider.",
       "deleteYes": "Oturumu sil",
@@ -80,8 +96,75 @@
       "rename": "Yeniden adlandır",
       "jump": "Dökümde {{time}} konumuna git",
       "noWords": "Bu oturumda hiçbir şey duyulmadı.",
-      "noNotes": "Henüz not yok.",
-      "systemAudioWarning": "Yalnızca mikrofonunuz kaydedildi."
+      "tabs": {
+        "notes": "Notlar",
+        "transcript": "Döküm",
+        "revise": "Tekrar"
+      },
+      "timeline": "Bölümler",
+      "askThis": {
+        "meeting": "Bu toplantıda arayın veya sorun",
+        "lecture": "Bu derste arayın veya sorun",
+        "note": "Bu notta arayın veya sorun"
+      },
+      "marks": "Notlarınız",
+      "marked": "Bunu işaretlediniz",
+      "notesByHere": "Notları bu bilgisayarda yazan: {{name}}",
+      "rewriteFailed": "Notlar yazılamadı",
+      "deleteFailed": "Oturum silinemedi",
+      "tickFailed": "İşaret kaydedilemedi",
+      "gone": "Bu oturum silindi.",
+      "ready": "Notlarınız hazır",
+      "open": "Aç",
+      "copyFailed": "Notlar kopyalanamadı",
+      "renameFailed": "Yeni ad kaydedilemedi",
+      "deleteSound": "Sesi sil"
+    },
+    "revise": {
+      "show": "Yanıtı göster",
+      "again": "Yine sor",
+      "knew": "Bildim",
+      "left_one": "{{count}} kaldı",
+      "left_other": "{{count}} kaldı",
+      "all_one": "Bildiniz",
+      "all_other": "{{count}} kartın hepsini bildiniz",
+      "some": "İlk seferde bildikleriniz: {{knew}}/{{total}}",
+      "missed": "Kalanların üzerinden geç",
+      "restart": "Baştan başla",
+      "every": "Tüm kartlar"
+    },
+    "trouble": {
+      "no_model": "Kalima'ya önce bir konuşma modeli gerekiyor. Modeller'den bir tane indirin.",
+      "no_microphone": "Kalima mikrofon duyamıyor. Takılı olduğundan ve sisteminizin gizlilik ayarlarında izin verildiğinden emin olun.",
+      "no_call_sound": "Yalnızca mikrofonunuz kaydediliyor. Aramanın sesi açılamadı.",
+      "busy": "Başka bir oturum hâlâ sürüyor.",
+      "empty_file": "İçinde duyulacak bir şey yok.",
+      "bad_file": "Kalima bu tür dosyaları okuyamıyor.",
+      "disk": "Bu oturumun bir kısmı kaydedilemedi. Diskiniz dolu olabilir.",
+      "part_failed": "Bunun bir kısmı yazıya dökülmedi. Sesi saklandı, yeniden denemek için notları yeniden yazın.",
+      "no_notes": "Toparlama modeliniz yanıt vermedi. Tekrar denemek için notları yeniden yazın."
+    },
+    "voices": {
+      "title": "Kimler konuştu",
+      "unnamed": "Konuşmacı {{number}}",
+      "name": "Bu sese ad ver"
+    },
+    "manage": {
+      "all": "Tümü",
+      "folder": "Klasöre taşı",
+      "noFolder": "Klasör yok",
+      "newFolder": "Yeni klasör",
+      "deleteMany": "Seçilenler silinsin mi? Notları ve metinleri kalıcı olarak silinir.",
+      "look": "Görünüm",
+      "cards": "Kartlar",
+      "list": "Liste"
+    },
+    "details": {
+      "date": "Tarih",
+      "length": "Süre",
+      "folder": "Klasör",
+      "language": "Dil",
+      "sound": "Ses"
     }
   }
 }

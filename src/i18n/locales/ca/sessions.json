@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "Deixa el micro obert",
       "kinds": {
         "meeting": "Reunió",
         "lecture": "Classe",
         "note": "Nota"
       },
       "kindLines": {
-        "meeting": "Qui va dir què, decisions i tasques.",
-        "lecture": "Idees principals, termes i què repassar.",
-        "note": "Els teus pensaments, endreçats en punts."
+        "meeting": "Decisions, tasques i què queda obert.",
+        "lecture": "Idees principals, termes i targetes per repassar.",
+        "note": "Pensa en veu alta. T'ho torna en ordre."
       },
       "systemAudio": "Grava també el so de la trucada",
-      "button": "Comença",
-      "failed": "La sessió no ha començat"
+      "failed": "La sessió no ha començat",
+      "go": {
+        "meeting": "Comença la reunió",
+        "lecture": "Comença la classe",
+        "note": "Comença la nota"
+      },
+      "starting": "Obrint el micro",
+      "import": "Fes servir una gravació",
+      "importing": "Llegint el fitxer",
+      "importFailed": "Aquesta gravació no es pot fer servir",
+      "voices": "Distingeix les veus",
+      "voicesGet": "Distingeix les veus (baixada de {{size}})",
+      "voicesGetting": "S'està baixant el model de veus, {{percent}}%",
+      "goFile": "Escriu les notes",
+      "record": "Grava",
+      "keepSound": "Conserva el so"
     },
     "live": {
       "recording": "Escoltant",
@@ -24,28 +37,37 @@
       "pause": "Pausa",
       "resume": "Reprèn",
       "stop": "Atura i escriu les notes",
-      "waiting": "Les paraules apareixen aquí mentre es parla, cada 15 segons aproximadament.",
+      "waiting": "Les primeres paraules surten al cap d'uns 15 segons.",
       "you": "Tu",
       "others": "Altres",
-      "open": "Obre"
+      "open": "Text complet",
+      "notePlaceholder": "Nota per a aquest moment",
+      "mark": "Marca aquest moment",
+      "markWord": "Marca",
+      "marked": "Marcat",
+      "failed": "No ha funcionat",
+      "voices": "Esbrinant qui ha dit què",
+      "reading": "Transcrivint la gravació"
     },
     "find": {
-      "placeholder": "Cerca o pregunta sobre les teves sessions",
+      "placeholder": "Cerca o pregunta",
+      "followUp": "Pregunta una altra cosa",
       "ask": "Pregunta",
-      "asking": "Llegint les teves sessions",
-      "noModel": "Configura un model d'endreça a Estils per obtenir respostes escrites. Aquí és on surt:",
+      "asking": "Llegint",
+      "askingLong": "Encara llegint. Les sessions llargues triguen una mica.",
+      "clear": "Esborra",
+      "hide": "Amaga",
+      "show": "Mostra la resposta",
+      "noModel": "Aquestes línies són les que més s'hi acosten. Tria un model d'endreça a Estils per obtenir respostes escrites.",
+      "noAnswer": "No hi ha hagut resposta.",
       "nothing": "Res de les teves sessions coincideix.",
+      "nothingHere": "Aquí no hi coincideix res. Prem Retorn per preguntar.",
       "answeredBy": "Resposta de {{name}}",
-      "onDevice": "en aquest ordinador",
-      "inTitle": "Títol",
-      "inNotes": "Notes",
-      "inTranscript": "Transcripció",
-      "results_one": "{{count}} coincidència",
-      "results_other": "{{count}} coincidències"
+      "answeredHere": "Resposta de {{name}} en aquest ordinador",
+      "inNotes": "Notes"
     },
     "list": {
-      "emptyTitle": "Encara no hi ha sessions",
-      "emptyLine": "Comença'n una per a la propera reunió o classe. Les notes s'escriuen soles en aturar.",
+      "emptyLine": "Les teves notes seran aquí després de la primera sessió.",
       "tasks_one": "{{count}} tasca",
       "tasks_other": "{{count}} tasques",
       "minutes": "{{count}} min",
@@ -53,26 +75,20 @@
       "writing": "Escrivint notes"
     },
     "view": {
-      "back": "Sessions",
-      "summary": "Resum",
       "keyPoints": "Punts clau",
       "mainIdeas": "Idees principals",
       "actions": "Accions",
       "homework": "Per fer",
+      "dates": "Dates",
       "decisions": "Decisions",
       "questions": "Preguntes obertes",
       "review": "Per repassar",
       "terms": "Termes",
-      "timeline": "Cronologia",
-      "transcript": "Transcripció",
-      "askThis": "Pregunta sobre aquesta sessió",
-      "askPlaceholder": "Què es va decidir sobre el llançament?",
       "notesBy": "Notes de {{name}}",
-      "notesSimple": "Notes senzilles fetes en aquest ordinador",
-      "copy": "Copia com a Markdown",
+      "notesSimple": "Tretes de la transcripció. Tria un model d'endreça a Estils per tenir notes redactades.",
+      "copy": "Copia les notes",
       "copied": "S'han copiat les notes i la transcripció",
       "rewrite": "Torna a escriure les notes",
-      "rewriting": "Escrivint",
       "delete": "Elimina",
       "deleteConfirm": "Eliminar aquesta sessió? Les notes i la transcripció se'n van per sempre.",
       "deleteYes": "Elimina la sessió",
@@ -80,8 +96,75 @@
       "rename": "Canvia el nom",
       "jump": "Ves a {{time}} a la transcripció",
       "noWords": "No s'ha sentit res en aquesta sessió.",
-      "noNotes": "Encara no hi ha notes.",
-      "systemAudioWarning": "Només s'ha gravat el micròfon."
+      "tabs": {
+        "notes": "Notes",
+        "transcript": "Transcripció",
+        "revise": "Repàs"
+      },
+      "timeline": "Capítols",
+      "askThis": {
+        "meeting": "Cerca o pregunta sobre aquesta reunió",
+        "lecture": "Cerca o pregunta sobre aquesta classe",
+        "note": "Cerca o pregunta sobre aquesta nota"
+      },
+      "marks": "Les teves notes",
+      "marked": "Marcat per tu",
+      "notesByHere": "Notes de {{name}} en aquest ordinador",
+      "rewriteFailed": "No s'han escrit les notes",
+      "deleteFailed": "No s'ha eliminat la sessió",
+      "tickFailed": "No s'ha desat la marca",
+      "gone": "Aquesta sessió s'ha eliminat.",
+      "ready": "Les teves notes estan a punt",
+      "open": "Obre",
+      "copyFailed": "No s'han copiat les notes",
+      "renameFailed": "No s'ha desat el nom nou",
+      "deleteSound": "Suprimeix el so"
+    },
+    "revise": {
+      "show": "Mostra la resposta",
+      "again": "Un altre cop",
+      "knew": "La sabia",
+      "left_one": "En queda {{count}}",
+      "left_other": "En queden {{count}}",
+      "all_one": "La sabies",
+      "all_other": "Les sabies totes {{count}}",
+      "some": "En sabies {{knew}} de {{total}} a la primera",
+      "missed": "Repassa la resta",
+      "restart": "Torna a començar",
+      "every": "Totes les targetes"
+    },
+    "trouble": {
+      "no_model": "Kalima necessita abans un model de veu. Aconsegueix-ne un a Models.",
+      "no_microphone": "Kalima no sent cap micròfon. Comprova que estigui connectat i permès a la configuració de privadesa del sistema.",
+      "no_call_sound": "Només es grava el teu micròfon. No s'ha pogut accedir al so de la trucada.",
+      "busy": "Encara hi ha una altra sessió en marxa.",
+      "empty_file": "No s'hi sent res.",
+      "bad_file": "Kalima no pot llegir aquest tipus de fitxer.",
+      "disk": "Una part d'aquesta sessió no s'ha pogut desar. Potser tens el disc ple.",
+      "part_failed": "Una part no s'ha transcrit. El so s'ha desat: torna a escriure les notes per tornar-ho a provar.",
+      "no_notes": "El model d'endreça no ha respost. Torna a escriure les notes per provar-ho de nou."
+    },
+    "voices": {
+      "title": "Qui ha parlat",
+      "unnamed": "Veu {{number}}",
+      "name": "Posa nom a aquesta veu"
+    },
+    "manage": {
+      "all": "Tot",
+      "folder": "Mou a una carpeta",
+      "noFolder": "Sense carpeta",
+      "newFolder": "Carpeta nova",
+      "deleteMany": "Vols suprimir-les? Les notes i transcripcions es perdran per sempre.",
+      "look": "Vista",
+      "cards": "Targetes",
+      "list": "Llista"
+    },
+    "details": {
+      "date": "Data",
+      "length": "Durada",
+      "folder": "Carpeta",
+      "language": "Idioma",
+      "sound": "So"
     }
   }
 }

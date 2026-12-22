@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Przytrzymaj {{keys}}, aby dyktować"
+      "label": "Przytrzymaj {{keys}} lub kliknij, aby mówić",
+      "stop": "Kliknij, aby zatrzymać"
     },
     "style": {
       "switch": "Zmień styl"
@@ -27,6 +28,7 @@
     "kept": "Zapamiętano dla {{place}}",
     "context": {
       "subject": "Wiersz tematu"
-    }
+    },
+    "slow": "Trwa trochę dłużej"
   }
 }

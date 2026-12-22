@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Raccourcis bloqués par Secure Input",
     "language": "Langue",
     "autoLanguage": "Automatique",
-    "otherLanguages": "Autres langues"
+    "otherLanguages": "Autres langues",
+    "recordSession": "Enregistrer",
+    "meeting": "Réunion",
+    "lecture": "Cours",
+    "voiceNote": "Note",
+    "stopSession": "Arrêter et rédiger les notes"
   },
   "sidebar": {
     "general": "Général",
@@ -270,6 +275,8 @@
       "yesDetail": "Ponctuation ajoutée, mots de remplissage retirés, adapté à l’app ouverte",
       "no": "Juste mes mots",
       "noDetail": "Exactement comme vous les dites",
+      "needsApple": "Nécessite Apple Intelligence, qui n'est pas disponible sur ce Mac. Vous pourrez choisir un autre service plus tard, dans Styles.",
+      "needsService": "Nécessite un service d'écriture. Vous pourrez en choisir un plus tard, dans Styles.",
       "apple": "Apple Intelligence s’en charge, ici sur votre Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Commencer avec Kalima",
       "keepBar": "Garder la barre à l’écran",
       "keepBarOn": "Elle reste sous forme d’une petite ligne cliquable.",
-      "keepBarOff": "Désactivé : elle disparaît 2 s après votre dictée."
+      "keepBarOff": "Désactivé : elle disparaît dès que votre texte est inséré."
     },
     "sheets": {
       "done": "OK",
@@ -870,7 +877,7 @@
       "showMore": "Afficher plus",
       "showLess": "Afficher moins",
       "dropTitle": "Déposez pour transcrire",
-      "dropDescription": "Il apparaîtra dans l'historique."
+      "dropDescription": "Il apparaîtra dans Accueil."
     },
     "debug": {
       "title": "Débogage",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima n'a pas pu coller dans l'app active. Le texte est dans le presse-papiers, prêt à être collé.",
     "pasteBlockedElevatedTitle": "Impossible de coller dans les apps admin. C'est copié.",
     "pasteBlockedElevated": "L'app active tourne en administrateur, Kalima ne peut donc pas y coller. Le texte est dans le presse-papiers, prêt à être collé.",
-    "postProcessFailedTitle": "Collé sans post-traitement",
-    "postProcessFailed": "Le post-traitement n'a pas abouti, la transcription a donc été collée telle quelle.",
-    "filePostProcessFailedTitle": "Transcrit sans post-traitement",
-    "filePostProcessFailed": "Le post-traitement n'a pas abouti, la transcription a donc été enregistrée telle quelle.",
+    "postProcessFailedTitle": "Collé sans mise au propre",
+    "postProcessFailed": "La mise au propre n'a pas abouti, vos mots ont donc été collés tels que vous les avez dits.",
+    "filePostProcessFailedTitle": "Transcrit sans mise au propre",
+    "filePostProcessFailed": "La mise au propre n'a pas abouti, la transcription a donc été enregistrée telle quelle.",
+    "lastCopiedTitle": "Copié. Collez-le où vous voulez.",
+    "oneLanguageTitle": "Ajoutez une langue pour changer.",
+    "nothingSelectedTitle": "Sélectionnez d'abord du texte",
+    "editFailedTitle": "Modification impossible. Votre texte est inchangé.",
     "fileTranscriptionFailedTitle": "Échec de la transcription du fichier",
     "transcriptionFailedTitle": "Échec de la transcription",
     "settingNotSaved": "Impossible de modifier ce réglage",

@@ -1170,22 +1170,7 @@ impl Worker {
     /// Start a worker process. A `cpu_only` worker never registers a GPU
     /// backend.
     fn spawn(cpu_only: bool) -> io::Result<Self> {
-        // Under `cargo test` the current exe is the test harness; tests point
-        // this at the built app instead.
-        #[cfg(test)]
-        let exe = PathBuf::from(
-            std::env::var_os("HANDY_TRANSCRIBE_WORKER_EXE")
-                .expect("set HANDY_TRANSCRIBE_WORKER_EXE"),
-        );
-        #[cfg(not(test))]
-        let exe = worker_exe()?;
-        let mut command = ProcessCommand::new(exe);
-        #[cfg(target_os = "linux")]
-        if let Some(arg0) = std::env::args_os().next() {
-            // Keep `ps` showing Handy's own path rather than /proc/self/exe.
-            use std::os::unix::process::CommandExt;
-            command.arg0(arg0);
-        }
+        let mut command = this_program()?;
         command.arg(WORKER_FLAG);
         if cpu_only {
             command.arg(CPU_ONLY_FLAG);
@@ -1195,12 +1180,6 @@ impl Worker {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            command.creation_flags(CREATE_NO_WINDOW);
-        }
         let mut child = command.spawn()?;
         let pid = child.id();
         let stdin = child.stdin.take().expect("stdin is piped");
@@ -1447,6 +1426,33 @@ fn worker_exe() -> io::Result<PathBuf> {
     return Ok(PathBuf::from("/proc/self/exe"));
     #[cfg(not(target_os = "linux"))]
     std::env::current_exe()
+}
+
+/// This executable, ready to be started again as a worker, with no window.
+pub(super) fn this_program() -> io::Result<ProcessCommand> {
+    // Under `cargo test` the current exe is the test harness; tests point
+    // this at the built app instead.
+    #[cfg(test)]
+    let exe = PathBuf::from(
+        std::env::var_os("HANDY_TRANSCRIBE_WORKER_EXE").expect("set HANDY_TRANSCRIBE_WORKER_EXE"),
+    );
+    #[cfg(not(test))]
+    let exe = worker_exe()?;
+    #[allow(unused_mut)]
+    let mut command = ProcessCommand::new(exe);
+    #[cfg(target_os = "linux")]
+    if let Some(arg0) = std::env::args_os().next() {
+        // Keep `ps` showing Handy's own path rather than /proc/self/exe.
+        use std::os::unix::process::CommandExt;
+        command.arg0(arg0);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    Ok(command)
 }
 
 fn encode_request(request: &Request, pcm: Option<&[f32]>) -> Result<Vec<u8>, Failure> {

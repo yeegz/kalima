@@ -16,7 +16,7 @@
     "gradeNote": "Excellent: fewer than 5 wrong words in 100. Very good: under 10. Good: under 20. Fair: under 30. Poor: 30 or more. Scored on Google's FLEURS test recordings.",
     "state": {
       "inUse": "In use",
-      "onMac": "On this Mac",
+      "onMac": "On this computer",
       "paused": "Paused · {{pct}}%",
       "downloading": "Downloading {{pct}}%",
       "needsDownload": "Needs download · {{size}}"
@@ -56,7 +56,12 @@
       "download": "Download · {{size}}",
       "useAll": "Use for all my languages",
       "remove": "Remove",
-      "removeAsk": "Remove {{name}} from this Mac? It frees {{size}}. You can download it again.",
+      "removeAsk": "Remove {{name}} from this computer? It frees {{size}}.",
+      "removeOnly": "It's your only model, so you can't dictate until you download another.",
+      "removeMoved": "In use for {{languages}}; another model you have takes over.",
+      "removeLost": "In use for {{languages}}; no other model you have can take over.",
+      "removeAgain": "You can download it again.",
+      "removeCustom": "It's your own file, so Kalima can't download it again.",
       "removeConfirm": "Remove",
       "cancel": "Cancel",
       "yourLanguages": "Your languages",
@@ -74,17 +79,18 @@
       "settings": "Language settings"
     },
     "facts": {
-      "onMac": "On this Mac",
+      "onMac": "On this computer",
       "speed": "Speed",
-      "notMeasured": "Not measured on this Mac yet",
+      "notMeasured": "Not measured on this computer yet",
       "speedLine": "{{s}} s for 10 s of speech",
-      "measured": "Measured on this MacBook Pro (M1 Pro), median of 5 runs",
+      "measured": "On a MacBook Pro with M1 Pro",
       "size": "Download",
       "languages": "Languages",
       "languageCount_one": "{{count}} language",
       "languageCount_other": "{{count}} languages",
       "licence": "Licence",
-      "ownLicence": "Own licence"
+      "ownLicence": "Own licence",
+      "about": "About this model"
     },
     "errors": {
       "assignFailed": "Couldn't change the model",
@@ -101,14 +107,15 @@
       "ready_one": "{{languages}} is ready",
       "ready_other": "{{languages}} are ready",
       "readySub": "Dictating with {{model}}",
-      "onMac": "{{model}} is on your Mac",
+      "onMac": "{{model}} is on your computer",
+      "skipped": "{{model}} doesn't know {{languages}}, so nothing changed there.",
       "pickIt": "Pick it in Models to use it",
       "download": "Download"
     },
     "best": {
       "cohere-transcribe-arabic-07-2026": "English and Arabic, even in one sentence",
       "Qwen3-ASR-1_7B": "The most accurate English, and 30 languages",
-      "Qwen3-ASR-0_6B": "Chinese and Cantonese on a small Mac",
+      "Qwen3-ASR-0_6B": "Chinese and Cantonese on a small computer",
       "parakeet-unified-en-0_6b": "English only, very fast, words appear as you talk",
       "parakeet-ultra": "European languages, fast",
       "whisper-large-v3": "100 languages, when nothing else covers yours",

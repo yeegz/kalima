@@ -16,8 +16,9 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager};
 use tauri_specta::Event;
 
-use crate::actions::process_transcription_output;
+use crate::actions::process_take_output;
 use crate::audio_toolkit::{decode_audio_file, read_wav_samples, save_wav_file};
+use crate::kalima_styles::{Take, TakeApp};
 use crate::managers::history::{HistoryEntry, HistoryManager};
 use crate::managers::transcription::{
     panic_payload_message, ChunkControl, Transcription, TranscriptionManager,
@@ -322,7 +323,13 @@ impl TranscriptionJobManager {
         else {
             return Ok(JobEnd::Cancelled);
         };
-        if text.is_empty() {
+        if text.trim().is_empty() {
+            // The row says so; trying again would only find the same.
+            if !cancelled.load(Ordering::Acquire) && hm.mark_no_speech(entry.id)? {
+                return Ok(JobEnd::Finished {
+                    post_process_failed: false,
+                });
+            }
             return Err(anyhow!("Recording contains no speech"));
         }
         if cancelled.load(Ordering::Acquire) {
@@ -330,10 +337,11 @@ impl TranscriptionJobManager {
         }
 
         let heard_by = crate::home::details::current_model(&self.app);
-        let processed = tauri::async_runtime::block_on(process_transcription_output(
+        let processed = tauri::async_runtime::block_on(process_take_output(
             &self.app,
             &text,
             entry.post_process_requested,
+            take_of(&entry),
         ));
         // Post-processing can take a while; a cancel during it still wins.
         if cancelled.load(Ordering::Acquire) {
@@ -362,6 +370,30 @@ impl TranscriptionJobManager {
 enum JobEnd {
     Finished { post_process_failed: bool },
     Cancelled,
+}
+
+/// The app or website the entry was dictated into, so writing it again uses
+/// that place's style. What was on screen then is gone.
+fn take_of(entry: &HistoryEntry) -> Option<Take> {
+    let id = entry.app_id.as_deref()?;
+    let name = entry.app_name.clone().unwrap_or_default();
+    let app = match id.strip_prefix(crate::kalima_styles::site_key("").as_str()) {
+        // The browser it was in isn't kept, only the site.
+        Some(site) => TakeApp {
+            bundle_id: String::new(),
+            name,
+            site: Some(site.to_string()),
+        },
+        None => TakeApp {
+            bundle_id: id.to_string(),
+            name,
+            site: None,
+        },
+    };
+    Some(Take {
+        app: Some(app),
+        ..Default::default()
+    })
 }
 
 /// Best-effort cleanup; the caller is already reporting the failure.
@@ -411,5 +443,33 @@ impl ChunkControl for Control<'_> {
         }
         self.manager
             .emit(self.entry_id, TranscriptionJobStatus::Running { percent });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entry(app_id: Option<&str>, app_name: &str) -> HistoryEntry {
+        HistoryEntry {
+            app_id: app_id.map(str::to_string),
+            app_name: Some(app_name.to_string()),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_retry_goes_to_the_app_or_site_it_was_dictated_into() {
+        let mail = take_of(&entry(Some("com.apple.mail"), "Mail")).unwrap();
+        let app = mail.app.unwrap();
+        assert_eq!(app.bundle_id, "com.apple.mail");
+        assert_eq!(app.site, None);
+
+        let gmail = take_of(&entry(Some("site:mail.google.com"), "Gmail")).unwrap();
+        let app = gmail.app.unwrap();
+        assert_eq!(app.site.as_deref(), Some("mail.google.com"));
+        assert_eq!(app.bundle_id, "");
+
+        assert!(take_of(&entry(None, "Mail")).is_none());
     }
 }

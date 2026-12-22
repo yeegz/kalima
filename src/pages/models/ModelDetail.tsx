@@ -5,7 +5,7 @@ import { useNavigate } from "@/components/shell/navigation";
 import { RatingWord } from "@/components/shared/RatingMeter";
 import type { useModelRouting } from "@/hooks/useModelRouting";
 import { languageList, languageName } from "@/lib/constants/languages";
-import { errorOn } from "@/lib/models/kalimaModels";
+import { covers, errorOn } from "@/lib/models/kalimaModels";
 import { alsoGreatAt } from "@/lib/models/catalog";
 import {
   formatDecimal,
@@ -48,6 +48,27 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
   const canRemove =
     (model.info.is_downloaded || model.info.partial_size > 0) && state !== "dl";
 
+  // What removing it changes: only for one that's in use now.
+  const others = routing.listed.filter(
+    (m) => m.info.is_downloaded && m.id !== model.id,
+  );
+  const lost = usedFor.filter((code) => !others.some((m) => covers(m, code)));
+  const moved = usedFor.filter((code) => !lost.includes(code));
+  const removeLines = [
+    t("models.detail.removeAsk", { name: model.name, size }),
+    ...(model.info.is_downloaded && !others.length
+      ? [t("models.detail.removeOnly")]
+      : [
+          moved.length &&
+            t("models.detail.removeMoved", { languages: names(moved) }),
+          lost.length &&
+            t("models.detail.removeLost", { languages: names(lost) }),
+        ]),
+    model.info.is_custom
+      ? t("models.detail.removeCustom")
+      : t("models.detail.removeAgain"),
+  ].filter(Boolean);
+
   const best = model.catalog
     ? t(`models.best.${bestKey(model.catalog.id)}`, {
         defaultValue: getTranslatedModelDescription(model.info, t),
@@ -64,11 +85,6 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
   return (
     <div className="card scroll detail model-detail" data-step={model.id}>
       <header className="model-detail-heading">
-        <div className="model-detail-icon">
-          <svg className="ai" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M3 6v4m3-6v8m4-8v8m3-6v4" />
-          </svg>
-        </div>
         <div>
           <h2>{model.name}</h2>
           <span className="sub">
@@ -223,7 +239,7 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
       )}
 
       <div className="dsec">
-        <span className="lbl">{t("models.facts.onMac")}</span>
+        <span className="lbl">{t("models.facts.about")}</span>
         <div className="kv">
           <span>{t("models.facts.speed")}</span>
           <span className="model-speed">
@@ -233,11 +249,13 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
               : t("models.facts.speedLine", {
                   s: formatDecimal(model.macSeconds, 2, ui),
                 })}
+            {model.macSeconds != null && (
+              <span className="model-speed-note">
+                {t("models.facts.measured")}
+              </span>
+            )}
           </span>
         </div>
-        {model.macSeconds != null && (
-          <span className="model-speed-note">{t("models.facts.measured")}</span>
-        )}
         <div className="kv">
           <span>{t("models.facts.size")}</span>
           <span>{size}</span>
@@ -272,9 +290,7 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
           role="group"
           aria-label={t("models.detail.remove")}
         >
-          <span>
-            {t("models.detail.removeAsk", { name: model.name, size })}
-          </span>
+          <span>{removeLines.join(" ")}</span>
           <button
             ref={confirmRef}
             className="btn danger sm"

@@ -11,8 +11,9 @@
     "save": "保存",
     "cancel": "キャンセル",
     "delete": "削除",
+    "deleteWord": "この単語を削除しますか？",
+    "deleteSnippet": "この定型文を削除しますか？",
     "fillers": "つなぎ言葉を消す",
-    "fillerExamples": "例: {{words}}",
     "useDefaultFillers": "初期値を使う",
     "editList": "リストを編集",
     "done": "完了",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "スタイルが正しい表記や署名に使えるようにする",
       "saveFailed": "情報を保存できませんでした",
+      "deleteDetail": "この情報を削除しますか？",
       "kinds": {
         "name": "名前",
         "email": "メール",

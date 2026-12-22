@@ -11,6 +11,8 @@ export interface EntryLike {
   transcription_text: string;
   post_processed_text: string | null;
   raw_transcription_text?: string | null;
+  /** What the rewrite was asked; a voice edit is told by it. */
+  post_process_prompt?: string | null;
   language: string | null;
   app_id: string | null;
   app_name: string | null;
@@ -20,6 +22,8 @@ export interface EntryLike {
   style_name?: string | null;
   /** Its share of the day's word count, when counting was on. */
   word_count?: number | null;
+  /** The model ran and found nothing said. */
+  no_speech?: boolean;
 }
 
 /** What Home shows and pastes for an entry. */
@@ -33,6 +37,18 @@ export const writtenText = (entry: EntryLike) =>
 
 export const shownText = (entry: EntryLike) =>
   entry.use_said ? saidText(entry) : writtenText(entry);
+
+/**
+ * A voice edit: what was said is an instruction, so it never stands in for
+ * the text (`HistoryEntry::is_voice_edit`).
+ */
+export const isVoiceEdit = (entry: EntryLike) =>
+  entry.post_process_prompt?.startsWith("Voice edit: ") ?? false;
+
+/** Home's "Last dictation": the newest entry (they come newest first) that
+ * isn't a transcribed file. */
+export const lastDictation = <T extends EntryLike>(entries: T[]) =>
+  entries.find((e) => e.source_name == null);
 
 /** Local `YYYY-MM-DD` of a unix timestamp (seconds). */
 export const dayKey = (timestamp: number) => {
@@ -327,11 +343,15 @@ export const dayWords = (entries: EntryLike[]) =>
     0,
   );
 
-/** Takes with a recording but no text, not being written right now. */
+/** Takes with a recording but no text, not being written right now. One with
+ * no speech in it has nothing to write. */
 export const unwritten = <T extends EntryLike>(
   entries: T[],
   busy: (id: number) => boolean,
-) => entries.filter((e) => !busy(e.id) && shownText(e).trim() === "");
+) =>
+  entries.filter(
+    (e) => !busy(e.id) && !e.no_speech && shownText(e).trim() === "",
+  );
 
 /* ---------- the week line ---------- */
 

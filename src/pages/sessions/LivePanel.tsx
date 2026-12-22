@@ -1,160 +1,241 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type Session } from "@/bindings";
+import { notify } from "@/stores/noticeStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
-import type { Levels } from "./useLiveSession";
-import { clock } from "./sessionFormat";
-
-/** How loud a side is, 0 to 1, on a curve that suits speech. */
-const loudness = (rms: number) => Math.min(1, Math.sqrt(rms) * 2.6);
+import { VoiceRibbon } from "./VoiceRibbon";
+import { markNow, stopLive, useSessionStore } from "./sessionStore";
+import { clock, sessionTitle, speakerOf, troubleText } from "./sessionFormat";
 
 /**
- * The session running: its clock, both sides' levels, the newest words, and
- * Pause / Stop. The card's light follows the voices in the room.
+ * The session being recorded: its clock, the voices in the room, the newest
+ * words, a note for this moment, and Pause and Stop.
  */
 export const LivePanel: React.FC<{
   session: Session;
-  clockMs: number;
-  levels: Levels;
+  /** From the Sessions page: opens the session. Its own page has no such
+      button and shows the whole transcript below. */
   onOpen?: () => void;
-}> = ({ session, clockMs, levels, onOpen }) => {
+}> = ({ session, onOpen }) => {
   const { t } = useTranslation();
+  const clockMs = useSessionStore((s) => s.clockMs);
   const [busy, setBusy] = useState(false);
   const tailRef = useRef<HTMLDivElement>(null);
-  const capturing =
-    session.status === "recording" || session.status === "paused";
-  const meeting = session.kind === "meeting";
-  const lvl = capturing
-    ? Math.max(loudness(levels.me), loudness(levels.others))
-    : 0;
+  // Two lanes only when both sides are recorded.
+  const sides = session.system_audio;
+  const paused = session.status === "paused";
   const segments = session.segments ?? [];
-  const tail = segments.slice(-6);
 
   useEffect(() => {
     const el = tailRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [segments.length]);
 
-  const state =
-    session.status === "paused"
-      ? t("sessions.live.paused")
-      : session.status === "transcribing"
-        ? t("sessions.live.transcribing")
-        : session.status === "summarising"
-          ? t("sessions.live.summarising")
-          : t("sessions.live.recording");
-
-  const act = async (run: () => Promise<unknown>) => {
+  const act = async (
+    run: () => Promise<{ status: string; error?: unknown }>,
+  ) => {
     setBusy(true);
-    await run();
+    const res = await run();
     setBusy(false);
+    if (res.status === "error")
+      notify({
+        title: t("sessions.live.failed"),
+        detail: troubleText(t, String(res.error)),
+        level: "error",
+      });
+  };
+
+  const stop = async () => {
+    const res = await stopLive();
+    if (res.status === "ok") onOpen?.();
+    return res;
   };
 
   return (
     <section
       className="card k-live"
+      data-kind={session.kind}
       data-state={session.status}
-      style={{ "--lvl": lvl.toFixed(3) } as React.CSSProperties}
     >
       <div className="k-live-head">
         <div className="k-live-what">
-          <span className="k-live-state">{state}</span>
-          <span className="k-live-title" dir="auto">
-            {session.title}
+          {/* Its own page has the title already. */}
+          {onOpen && (
+            <span className="k-live-title">
+              <bdi>{sessionTitle(t, session)}</bdi>
+            </span>
+          )}
+          <span
+            className={onOpen ? "k-live-state" : "k-live-title"}
+            key={session.status}
+          >
+            {paused ? t("sessions.live.paused") : t("sessions.live.recording")}
           </span>
         </div>
-        <span className="k-live-clock">{clock(clockMs)}</span>
+        <span className="k-live-clock" role="timer">
+          {clock(clockMs)}
+        </span>
       </div>
 
-      {capturing && (
-        <div className="k-live-meters">
-          <Meter label={t("sessions.live.you")} level={loudness(levels.me)} />
-          {meeting && session.system_audio && (
-            <Meter
-              label={t("sessions.live.others")}
-              level={loudness(levels.others)}
-            />
-          )}
+      <div className="k-live-room">
+        {sides && (
+          <div className="k-live-sides">
+            <span className="k-spk-me">{t("sessions.live.you")}</span>
+            <span className="k-spk-others">{t("sessions.live.others")}</span>
+          </div>
+        )}
+        <VoiceRibbon split={sides} state={paused ? "paused" : "live"} />
+      </div>
+
+      {session.warning && (
+        <p className="k-live-warn" role="status">
+          {troubleText(t, session.warning)}
+        </p>
+      )}
+
+      {onOpen && (
+        <div className="k-live-tail" ref={tailRef} aria-live="polite">
+          {segments.length === 0
+            ? !paused && (
+                <p className="k-live-wait">{t("sessions.live.waiting")}</p>
+              )
+            : segments.slice(-6).map((seg, i, shown) => {
+                const who = speakerOf(t, session, seg);
+                const before = speakerOf(t, session, shown[i - 1]);
+                return (
+                  <p
+                    key={`${seg.start_ms}-${seg.speaker}`}
+                    className="k-live-line"
+                    dir="auto"
+                  >
+                    {who && who.name !== before?.name && (
+                      <span className={`k-spk ${who.tone}`}>{who.name}</span>
+                    )}
+                    {seg.text}
+                  </p>
+                );
+              })}
         </div>
       )}
 
-      {session.warning && (
-        <p className="k-live-warn">{t("sessions.view.systemAudioWarning")}</p>
-      )}
-
-      <div className="k-live-tail" ref={tailRef} aria-live="polite">
-        {tail.length === 0 ? (
-          <p className="sub">{t("sessions.live.waiting")}</p>
-        ) : (
-          tail.map((seg) => (
-            <p
-              key={`${seg.start_ms}-${seg.speaker}`}
-              className="k-live-line"
-              dir="auto"
-            >
-              {meeting && (
-                <span className={`k-spk k-spk-${seg.speaker}`}>
-                  {seg.speaker === "me"
-                    ? t("sessions.live.you")
-                    : t("sessions.live.others")}
-                </span>
-              )}
-              {seg.text}
-            </p>
-          ))
-        )}
-      </div>
-
       <div className="k-live-acts">
+        <MarkField />
         {onOpen && (
           <button type="button" className="btn secondary" onClick={onOpen}>
             {t("sessions.live.open")}
           </button>
         )}
-        {capturing && (
-          <>
-            <button
-              type="button"
-              className="btn secondary"
-              disabled={busy}
-              onClick={() =>
-                act(() => commands.pauseSession(session.status !== "paused"))
-              }
-            >
-              <ActionGlyph
-                name={session.status === "paused" ? "play" : "pause"}
-              />
-              {session.status === "paused"
-                ? t("sessions.live.resume")
-                : t("sessions.live.pause")}
-            </button>
-            <button
-              type="button"
-              className="btn primary"
-              disabled={busy}
-              onClick={() => act(() => commands.stopSession())}
-            >
-              <ActionGlyph name="stop" />
-              {t("sessions.live.stop")}
-            </button>
-          </>
-        )}
+        <button
+          type="button"
+          className="btn secondary"
+          disabled={busy}
+          onClick={() => act(() => commands.pauseSession(!paused))}
+        >
+          <ActionGlyph name={paused ? "play" : "pause"} />
+          {paused ? t("sessions.live.resume") : t("sessions.live.pause")}
+        </button>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={busy}
+          onClick={() => act(stop)}
+        >
+          <ActionGlyph name="stop" className="ai k-solid" />
+          {t("sessions.live.stop")}
+        </button>
       </div>
     </section>
   );
 };
 
-const Meter: React.FC<{ label: string; level: number }> = ({
-  label,
-  level,
-}) => (
-  <div className="k-meter">
-    <span className="k-meter-label">{label}</span>
-    <span className="k-meter-track" aria-hidden="true">
-      <span
-        className="k-meter-fill"
-        style={{ transform: `scaleX(${Math.max(0.02, level)})` }}
+/**
+ * A note for this very moment. Return with nothing typed marks the moment on
+ * its own; the notes are told to cover it either way.
+ */
+const MarkField: React.FC = () => {
+  const { t } = useTranslation();
+  const text = useSessionStore((s) => s.draft);
+  const setText = (draft: string) => useSessionStore.setState({ draft });
+  const [marks, setMarks] = useState(0);
+  const [said, setSaid] = useState(false);
+  useEffect(() => {
+    if (!marks) return;
+    setSaid(true);
+    const timer = setTimeout(() => setSaid(false), 1600);
+    return () => clearTimeout(timer);
+  }, [marks]);
+  const mark = async () => {
+    const res = await markNow();
+    if (res.status === "ok") setMarks((n) => n + 1);
+    else
+      notify({
+        title: t("sessions.live.failed"),
+        detail: troubleText(t, res.error),
+        level: "error",
+      });
+  };
+  return (
+    <form
+      className="k-mark"
+      onSubmit={(e) => {
+        e.preventDefault();
+        mark();
+      }}
+    >
+      <input
+        className="field"
+        dir={text ? "auto" : undefined}
+        value={text}
+        placeholder={t("sessions.live.notePlaceholder")}
+        aria-label={t("sessions.live.notePlaceholder")}
+        onChange={(e) => setText(e.target.value)}
       />
-    </span>
-  </div>
-);
+      <button
+        type="submit"
+        className="k-mark-go"
+        data-said={said || undefined}
+        aria-label={t("sessions.live.mark")}
+        title={t("sessions.live.mark")}
+      >
+        <span className="k-dia" key={marks} />
+        <span className="k-mark-word" key={said ? "said" : "ask"} role="status">
+          {said ? t("sessions.live.marked") : t("sessions.live.markWord")}
+        </span>
+      </button>
+    </form>
+  );
+};
+
+/** Where each step starts on the line, and how much of it is its own. */
+const STEPS: Record<string, [number, number]> = {
+  transcribing: [0.06, 0.5],
+  voices: [0.56, 0.08],
+  summarising: [0.64, 0.36],
+};
+
+/** Between Stop and the finished notes: what is happening, and how far. */
+export const WritingUp: React.FC<{ session: Session }> = ({ session }) => {
+  const { t } = useTranslation();
+  const done = useSessionStore((s) => s.progress[session.id] ?? 0);
+  const [from, share] = STEPS[session.status] ?? [0, 0];
+  // A recording brought in has all its words still to come.
+  const step =
+    session.status === "transcribing" && session.id.endsWith("-file")
+      ? "reading"
+      : session.status;
+  return (
+    <section className="card k-writing" data-kind={session.kind} role="status">
+      <span className="k-writing-line" key={step}>
+        {t(`sessions.live.${step}`)}
+      </span>
+      <span className="k-writing-track" aria-hidden="true">
+        <span
+          style={{
+            // Slid in, not stretched: its round end stays round.
+            translate: `calc(${from + done * share - 1} * 100% * var(--k-dir, 1))`,
+          }}
+        />
+      </span>
+    </section>
+  );
+};

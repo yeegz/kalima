@@ -3,18 +3,18 @@
    .recbox .track .card) come from shell/board.css. */
 
 :root {
-  --swOff: #d5d7dd;
+  --swOff: #d8d7d6;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --swOff: #3a3b42;
+    --swOff: #3c3b3a;
   }
 }
 :root[data-theme="light"] {
-  --swOff: #d5d7dd;
+  --swOff: #d8d7d6;
 }
 :root[data-theme="dark"] {
-  --swOff: #3a3b42;
+  --swOff: #3c3b3a;
 }
 
 .kalima-app .set-page {
@@ -22,7 +22,7 @@
   flex-direction: column;
   gap: 22px;
   width: 100%;
-  max-width: 680px;
+  max-width: 860px;
 }
 
 .kalima-app .set-group {
@@ -47,8 +47,10 @@
 
 .kalima-app .set-row {
   display: flex;
+  /* A wide control drops below its name before it squeezes it. */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   min-height: 54px;
   padding: 8px 0;
   box-shadow: inset 0 1px 0 var(--line);
@@ -61,7 +63,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex-grow: 1;
+  flex: 1 1 200px;
   min-width: 0;
 }
 .kalima-app .set-row-name {
@@ -80,29 +82,17 @@
   opacity: 0.45;
 }
 
-.kalima-app .set-seg {
-  display: flex;
+.kalima-app .set-tabs.k-tabs {
   flex-shrink: 0;
-  padding: 2px;
+  height: 30px;
   border-radius: 9px;
-  background: var(--sunk);
 }
-.kalima-app .set-seg .segbtn {
-  height: 26px;
-  padding: 0 11px;
-  color: var(--ink2);
-  background: transparent;
-  transition:
-    background-color var(--dur-out) var(--ease-out-soft),
-    box-shadow var(--dur-micro) var(--ease-out-soft),
-    color var(--dur-out) var(--ease-out-soft);
+.kalima-app .set-tabs .segthumb {
+  border-radius: 7px;
 }
-.kalima-app .set-seg .segbtn.on {
-  color: var(--ink);
-  background: var(--surface);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.12),
-    0 0 0 0.5px var(--ring);
+.kalima-app .set-tabs .segbtn {
+  padding: 0 12px;
+  font-size: 12px;
 }
 
 .kalima-app .set-select {
@@ -139,7 +129,32 @@
 }
 .kalima-app .set-slider .track {
   position: relative;
+  flex: none;
   overflow: visible;
+}
+.kalima-app .set-slider .track > .set-fill {
+  inset-inline-end: auto;
+  transform: none;
+  transition: none;
+}
+.kalima-app .set-slider .track > .set-knob {
+  inset: auto;
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0;
+  margin-inline-start: -7px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 0 0 0.5px rgba(0, 0, 0, 0.16);
+  transform: none;
+  transition: scale var(--dur-release) var(--ease-out-soft);
+}
+.kalima-app .set-slider .track:active > .set-knob {
+  scale: 1.15;
 }
 .kalima-app .set-slider input[type="range"] {
   position: absolute;
@@ -223,7 +238,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kalima-app .set-seg .segbtn,
   .kalima-app .sw span {
     transition-duration: var(--dur-instant);
   }

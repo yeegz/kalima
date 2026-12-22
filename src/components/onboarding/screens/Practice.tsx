@@ -114,8 +114,11 @@ export const Practice: React.FC<PracticeProps> = ({
   }, [refreshAudioDevices]);
   const chosen = getSetting("selected_microphone");
   const usesDefault = !chosen || chosen.toLowerCase() === "default";
+  // "Default" is an entry of its own; the device behind it is flagged too.
+  const systemMic = t("kalimaSettings.mic.system");
   const micName = usesDefault
-    ? (audioDevices.find((d) => d.is_default)?.name ?? "")
+    ? (audioDevices.find((d) => d.is_default && d.index !== "default")?.name ??
+      systemMic)
     : chosen;
   const isAirPods = /airpods/i.test(micName);
   const pickMic = (name: string) =>
@@ -429,12 +432,18 @@ export const Practice: React.FC<PracticeProps> = ({
                     key={d.index}
                     type="button"
                     role="radio"
-                    aria-checked={d.name === micName}
+                    aria-checked={
+                      d.index === "default"
+                        ? usesDefault
+                        : !usesDefault && d.name === chosen
+                    }
                     className="list-choice"
                     onMouseDown={(ev) => ev.preventDefault()}
-                    onClick={() => pickMic(d.is_default ? "default" : d.name)}
+                    onClick={() =>
+                      pickMic(d.index === "default" ? "default" : d.name)
+                    }
                   >
-                    <span>{d.name}</span>
+                    <span>{d.index === "default" ? systemMic : d.name}</span>
                     <span className="practice-check">
                       <Glyph d={G.check} size={15} />
                     </span>

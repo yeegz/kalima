@@ -11,8 +11,9 @@
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
+    "deleteWord": "Delete this word?",
+    "deleteSnippet": "Delete this snippet?",
     "fillers": "Remove filler words",
-    "fillerExamples": "For example {{words}}",
     "useDefaultFillers": "Use defaults",
     "editList": "Edit list",
     "done": "Done",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "Styles may use this to spell it right and sign off",
       "saveFailed": "Couldn’t save your details",
+      "deleteDetail": "Delete this detail?",
       "kinds": {
         "name": "Name",
         "email": "Email",

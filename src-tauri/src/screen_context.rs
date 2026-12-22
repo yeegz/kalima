@@ -445,24 +445,43 @@ pub fn section_for_style(
         };
         return prompt_section(None, Some(&screen));
     }
-    prompt_section(app, screen)
+    let section = prompt_section(app, screen)?;
+    if style_id != "kalima_email_short" {
+        return Some(section);
+    }
+    // "Short" has no sign-off, so no name to sign with.
+    Some(
+        section
+            .lines()
+            .filter(|l| !l.starts_with("- Sign the email as:"))
+            .collect::<Vec<_>>()
+            .join("\n"),
+    )
 }
 
-/// The first name of the person signed in to this computer, for an email's
-/// sign-off. Read once.
-/// A name to sign with that wins over the account's (Dictionary › Me).
-static WRITER_OVERRIDE: std::sync::RwLock<Option<String>> = std::sync::RwLock::new(None);
+/// Who signs emails (`personal_info::sign_off` decides).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Writer {
+    /// The person signed in to this computer.
+    Account,
+    Named(String),
+    Nobody,
+}
 
-/// Sets or clears the sign-off name from Me.
-pub fn set_writer_override(name: Option<String>) {
-    if let Ok(mut w) = WRITER_OVERRIDE.write() {
-        *w = name;
+static WRITER: std::sync::RwLock<Writer> = std::sync::RwLock::new(Writer::Account);
+
+pub fn set_writer(writer: Writer) {
+    if let Ok(mut w) = WRITER.write() {
+        *w = writer;
     }
 }
 
+/// The first name an email signs with. The account's is read once.
 pub fn writer_name() -> Option<String> {
-    if let Some(name) = WRITER_OVERRIDE.read().ok().and_then(|w| w.clone()) {
-        return Some(name);
+    match WRITER.read().map(|w| w.clone()) {
+        Ok(Writer::Named(name)) => return Some(name),
+        Ok(Writer::Nobody) => return None,
+        Ok(Writer::Account) | Err(_) => {}
     }
     static NAME: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
     NAME.get_or_init(|| {

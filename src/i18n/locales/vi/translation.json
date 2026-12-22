@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Phím tắt bị Secure Input chặn",
     "language": "Ngôn ngữ",
     "autoLanguage": "Tự động",
-    "otherLanguages": "Ngôn ngữ khác"
+    "otherLanguages": "Ngôn ngữ khác",
+    "recordSession": "Ghi âm",
+    "meeting": "Cuộc họp",
+    "lecture": "Bài giảng",
+    "voiceNote": "Ghi chú",
+    "stopSession": "Dừng và viết ghi chú"
   },
   "sidebar": {
     "general": "Chung",
@@ -270,6 +275,8 @@
       "yesDetail": "Thêm dấu câu, bỏ từ đệm, viết hợp với ứng dụng bạn đang dùng",
       "no": "Chỉ lời tôi nói",
       "noDetail": "Đúng y như bạn nói",
+      "needsApple": "Cần Apple Intelligence, hiện không dùng được trên máy Mac này. Bạn có thể chọn dịch vụ khác sau, trong Kiểu.",
+      "needsService": "Cần một dịch vụ viết. Bạn có thể chọn sau, trong Kiểu.",
       "apple": "Apple Intelligence xử lý việc này ngay trên máy Mac của bạn."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Bắt đầu dùng Kalima",
       "keepBar": "Giữ thanh trên màn hình",
       "keepBarOn": "Thanh sẽ hiển thị như một vạch nhỏ để bạn nhấp vào.",
-      "keepBarOff": "Tắt: thanh sẽ ẩn sau khi bạn nói 2 giây."
+      "keepBarOff": "Tắt: thanh ẩn ngay khi chữ đã được chèn."
     },
     "sheets": {
       "done": "Xong",
@@ -870,7 +877,7 @@
       "showMore": "Xem thêm",
       "showLess": "Thu gọn",
       "dropTitle": "Thả để chép lời",
-      "dropDescription": "Nó sẽ xuất hiện trong Lịch sử."
+      "dropDescription": "Nó sẽ xuất hiện ở Trang chủ."
     },
     "debug": {
       "title": "Gỡ lỗi",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima không dán được vào ứng dụng đang mở. Văn bản đã ở trong bộ nhớ tạm, sẵn sàng để dán.",
     "pasteBlockedElevatedTitle": "Không thể dán vào ứng dụng quản trị. Đã sao chép.",
     "pasteBlockedElevated": "Ứng dụng đang mở chạy với quyền quản trị nên Kalima không dán vào được. Văn bản đã ở trong bộ nhớ tạm, sẵn sàng để dán.",
-    "postProcessFailedTitle": "Đã dán không qua xử lý sau",
-    "postProcessFailed": "Xử lý sau chưa hoàn tất nên bản chép lời được dán nguyên trạng.",
-    "filePostProcessFailedTitle": "Đã chép lời không qua xử lý sau",
-    "filePostProcessFailed": "Xử lý sau chưa hoàn tất nên bản chép lời được lưu nguyên trạng.",
+    "postProcessFailedTitle": "Đã dán mà chưa chỉnh lại",
+    "postProcessFailed": "Việc chỉnh lại chưa hoàn tất nên lời bạn nói được dán nguyên trạng.",
+    "filePostProcessFailedTitle": "Đã chép lời mà chưa chỉnh lại",
+    "filePostProcessFailed": "Việc chỉnh lại chưa hoàn tất nên bản chép lời được lưu nguyên trạng.",
+    "lastCopiedTitle": "Đã sao chép. Dán vào đâu cũng được.",
+    "oneLanguageTitle": "Thêm ngôn ngữ khác để chuyển.",
+    "nothingSelectedTitle": "Hãy chọn văn bản trước",
+    "editFailedTitle": "Không sửa được. Văn bản của bạn vẫn giữ nguyên.",
     "fileTranscriptionFailedTitle": "Phiên âm tệp thất bại",
     "transcriptionFailedTitle": "Phiên âm thất bại",
     "settingNotSaved": "Không thể đổi cài đặt này",

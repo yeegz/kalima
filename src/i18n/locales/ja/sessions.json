@@ -1,20 +1,33 @@
 {
   "sessions": {
     "start": {
-      "title": "マイクを開いたままにする",
       "kinds": {
         "meeting": "会議",
         "lecture": "講義",
         "note": "メモ"
       },
       "kindLines": {
-        "meeting": "誰が何を言ったか、決定事項とタスク。",
-        "lecture": "要点、用語、復習すること。",
-        "note": "あなたの考えを、箇条書きに整えます。"
+        "meeting": "決まったこと、やること、まだ決まっていないこと。",
+        "lecture": "要点、用語、復習カード。",
+        "note": "思いつくまま話せば、整理されて返ってきます。"
       },
       "systemAudio": "通話の音声も録音する",
-      "button": "開始",
-      "failed": "セッションを開始できませんでした"
+      "failed": "セッションを開始できませんでした",
+      "go": {
+        "meeting": "会議を開始",
+        "lecture": "講義を開始",
+        "note": "メモを開始"
+      },
+      "starting": "マイクを準備中",
+      "import": "録音ファイルを使う",
+      "importing": "ファイルを読み込み中",
+      "importFailed": "この録音は使えません",
+      "voices": "声を聞き分ける",
+      "voicesGet": "声を聞き分ける（{{size}} のダウンロード）",
+      "voicesGetting": "声のモデルを入手中、{{percent}}%",
+      "goFile": "ノートを作る",
+      "record": "録音",
+      "keepSound": "音声を残す"
     },
     "live": {
       "recording": "聞いています",
@@ -24,28 +37,37 @@
       "pause": "一時停止",
       "resume": "再開",
       "stop": "停止してノートを作成",
-      "waiting": "話すと約15秒ごとに、ここに言葉が表示されます。",
+      "waiting": "最初の言葉は約15秒で表示されます。",
       "you": "あなた",
       "others": "相手",
-      "open": "開く"
+      "open": "全文",
+      "notePlaceholder": "この瞬間のメモ",
+      "mark": "この瞬間に印をつける",
+      "markWord": "印をつける",
+      "marked": "つけました",
+      "failed": "うまくいきませんでした",
+      "voices": "だれが何を言ったか確認中",
+      "reading": "録音を文字にしています"
     },
     "find": {
-      "placeholder": "セッションを検索、または質問",
+      "placeholder": "検索または質問",
+      "followUp": "ほかのことを質問",
       "ask": "質問",
-      "asking": "セッションを読んでいます",
-      "noModel": "文章での回答を得るには、スタイルで整え用のモデルを設定してください。見つかった箇所はこちらです。",
+      "asking": "読んでいます",
+      "askingLong": "まだ読んでいます。長いセッションは時間がかかります。",
+      "clear": "クリア",
+      "hide": "隠す",
+      "show": "回答を表示",
+      "noModel": "近い箇所はこちらです。文章で回答を得るには、「スタイル」で整え用のモデルを選んでください。",
+      "noAnswer": "この質問への回答はありませんでした。",
       "nothing": "セッションに一致するものはありません。",
+      "nothingHere": "一致するものはありません。Returnを押すと質問できます。",
       "answeredBy": "{{name}}による回答",
-      "onDevice": "このコンピュータ上",
-      "inTitle": "タイトル",
-      "inNotes": "ノート",
-      "inTranscript": "文字起こし",
-      "results_one": "{{count}}件の一致",
-      "results_other": "{{count}}件の一致"
+      "answeredHere": "このコンピュータの{{name}}による回答",
+      "inNotes": "ノート"
     },
     "list": {
-      "emptyTitle": "セッションはまだありません",
-      "emptyLine": "次の会議や授業用に開始しましょう。停止するとノートが自動で作成されます。",
+      "emptyLine": "最初のセッションが終わると、ノートがここに並びます。",
       "tasks_one": "{{count}}件のタスク",
       "tasks_other": "{{count}}件のタスク",
       "minutes": "{{count}}分",
@@ -53,26 +75,20 @@
       "writing": "ノート作成中"
     },
     "view": {
-      "back": "セッション",
-      "summary": "要約",
       "keyPoints": "要点",
       "mainIdeas": "主なアイデア",
       "actions": "アクション項目",
       "homework": "やること",
+      "dates": "日程",
       "decisions": "決定事項",
       "questions": "未解決の質問",
       "review": "復習すること",
       "terms": "用語",
-      "timeline": "タイムライン",
-      "transcript": "文字起こし",
-      "askThis": "このセッションについて質問",
-      "askPlaceholder": "ローンチについて何が決まりましたか？",
       "notesBy": "作成: {{name}}",
-      "notesSimple": "このコンピュータで作成した簡易ノート",
-      "copy": "Markdownとしてコピー",
+      "notesSimple": "文字起こしからの抜粋です。文章のノートにするには、「スタイル」で整え用のモデルを選んでください。",
+      "copy": "ノートをコピー",
       "copied": "ノートと文字起こしをコピーしました",
       "rewrite": "ノートを作り直す",
-      "rewriting": "作成中",
       "delete": "削除",
       "deleteConfirm": "このセッションを削除しますか？ノートと文字起こしは完全に消えます。",
       "deleteYes": "セッションを削除",
@@ -80,8 +96,75 @@
       "rename": "名前を変更",
       "jump": "文字起こしの{{time}}へ移動",
       "noWords": "このセッションでは何も聞こえませんでした。",
-      "noNotes": "ノートはまだありません。",
-      "systemAudioWarning": "マイクのみ録音されました。"
+      "tabs": {
+        "notes": "ノート",
+        "transcript": "文字起こし",
+        "revise": "復習"
+      },
+      "timeline": "チャプター",
+      "askThis": {
+        "meeting": "この会議を検索、または質問",
+        "lecture": "この講義を検索、または質問",
+        "note": "このメモを検索、または質問"
+      },
+      "marks": "あなたのメモ",
+      "marked": "あなたがつけた印",
+      "notesByHere": "作成: このコンピュータの{{name}}",
+      "rewriteFailed": "ノートを作成できませんでした",
+      "deleteFailed": "セッションを削除できませんでした",
+      "tickFailed": "チェックを保存できませんでした",
+      "gone": "このセッションは削除されました。",
+      "ready": "ノートができました",
+      "open": "開く",
+      "copyFailed": "ノートをコピーできませんでした",
+      "renameFailed": "新しい名前を保存できませんでした",
+      "deleteSound": "音声を削除"
+    },
+    "revise": {
+      "show": "答えを表示",
+      "again": "もう一度",
+      "knew": "覚えた",
+      "left_one": "残り{{count}}枚",
+      "left_other": "残り{{count}}枚",
+      "all_one": "正解でした",
+      "all_other": "{{count}}枚すべて正解でした",
+      "some": "{{total}}枚中{{knew}}枚が一度で正解",
+      "missed": "残りを復習",
+      "restart": "最初から",
+      "every": "すべてのカード"
+    },
+    "trouble": {
+      "no_model": "先に音声モデルが必要です。「モデル」で入手してください。",
+      "no_microphone": "マイクの音が聞こえません。接続と、システムのプライバシー設定での許可を確認してください。",
+      "no_call_sound": "マイクだけを録音しています。通話の音声を取り込めませんでした。",
+      "busy": "別のセッションがまだ進行中です。",
+      "empty_file": "聞き取れる音声がありません。",
+      "bad_file": "この種類のファイルは読み込めません。",
+      "disk": "セッションの一部を保存できませんでした。ディスクがいっぱいかもしれません。",
+      "part_failed": "一部が文字起こしされていません。音声は残っているので、ノートを作り直すと再試行できます。",
+      "no_notes": "整え用のモデルから応答がありませんでした。ノートを作り直すと、もう一度試せます。"
+    },
+    "voices": {
+      "title": "話した人",
+      "unnamed": "話者 {{number}}",
+      "name": "この声に名前を付ける"
+    },
+    "manage": {
+      "all": "すべて",
+      "folder": "フォルダに移動",
+      "noFolder": "フォルダなし",
+      "newFolder": "新規フォルダ",
+      "deleteMany": "選択した項目を削除しますか？メモと文字起こしは元に戻せません。",
+      "look": "表示",
+      "cards": "カード",
+      "list": "リスト"
+    },
+    "details": {
+      "date": "日付",
+      "length": "長さ",
+      "folder": "フォルダ",
+      "language": "言語",
+      "sound": "音声"
     }
   }
 }

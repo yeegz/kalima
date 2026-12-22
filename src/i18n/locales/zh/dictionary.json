@@ -11,7 +11,10 @@
     "save": "保存",
     "cancel": "取消",
     "delete": "删除",
+    "deleteWord": "删除这个词语？",
+    "deleteSnippet": "删除这条短语？",
     "fillers": "去掉口头语",
+    "useDefaultFillers": "使用默认值",
     "editList": "编辑列表",
     "done": "完成",
     "fillersEmpty": "列表为空",
@@ -28,8 +31,6 @@
     "importNothing": "{{file}} 中没有新内容",
     "importFailed": "无法读取 {{file}}",
     "import": "导入",
-    "fillerExamples": "例如 {{words}}",
-    "useDefaultFillers": "使用默认值",
     "me": {
       "tab": "我",
       "add": "添加信息",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "允许风格用它来正确拼写和署名",
       "saveFailed": "无法保存你的信息",
+      "deleteDetail": "删除这条信息？",
       "kinds": {
         "name": "姓名",
         "email": "邮箱",

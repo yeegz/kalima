@@ -555,6 +555,9 @@ fn local_caps(probe: &CapabilityProbe) -> LocalCaps {
 /// progress, completion and cancellation, like a model's.
 pub const LANGUAGE_DETECTOR_ID: &str = "language-detector";
 
+/// The same, for the model that tells voices apart.
+pub const SPEAKER_MODEL_ID: &str = "speaker-model";
+
 /// Where one file's download progress is reported: under `model_id`, its bytes
 /// counted from `offset`, out of `total` (default: `offset` + the file's own
 /// size). Lets two files (the language detector, then a model) fill one bar.
@@ -1530,7 +1533,7 @@ impl ModelManager {
         Ok(deleted)
     }
 
-    fn auto_select_model_if_needed(&self) -> Result<()> {
+    pub fn auto_select_model_if_needed(&self) -> Result<()> {
         let mut settings = get_settings(&self.app_handle);
 
         // A model cannot remain selected after its files disappear. Catalog
@@ -1566,14 +1569,9 @@ impl ModelManager {
             return Ok(());
         }
 
-        // If no model is selected, pick the first downloaded one using the same
-        // ranked order the UI receives.
         if settings.selected_model.is_empty() {
-            if let Some(available_model) = self
-                .get_available_models()
-                .into_iter()
-                .find(|model| model.is_downloaded)
-            {
+            let models = self.get_available_models();
+            if let Some(available_model) = Self::model_to_select(&settings, &models) {
                 info!(
                     "Auto-selecting model: {} ({})",
                     available_model.id, available_model.name
@@ -1589,6 +1587,26 @@ impl ModelManager {
         }
 
         Ok(())
+    }
+
+    /// The model to use when none is selected: the one picked for the first
+    /// language that has its own on disk, or the first on disk in `models`
+    /// (the ranked order the UI receives).
+    fn model_to_select<'a>(
+        settings: &crate::settings::AppSettings,
+        models: &'a [ModelInfo],
+    ) -> Option<&'a ModelInfo> {
+        let on_disk = |id: &String| models.iter().find(|m| m.is_downloaded && m.id == *id);
+        settings
+            .spoken_languages
+            .iter()
+            .filter_map(|language| {
+                settings
+                    .language_models
+                    .get(&crate::language_routing::language_key(language))
+            })
+            .find_map(on_disk)
+            .or_else(|| models.iter().find(|m| m.is_downloaded))
     }
 
     /// Discover custom Whisper-family models in the models directory: legacy
@@ -1648,12 +1666,14 @@ impl ModelManager {
                 continue;
             };
 
-            // Skip predefined model files, and the language detector (a mirror
-            // download lands here), which isn't a transcription model.
+            // Skip predefined model files, and the helpers (a mirror download
+            // lands here), which aren't transcription models.
+            let helpers = [
+                crate::catalog::LANGUAGE_DETECTOR.as_ref(),
+                crate::catalog::SPEAKER_MODEL.as_ref(),
+            ];
             if predefined_filenames.contains(&filename)
-                || crate::catalog::LANGUAGE_DETECTOR
-                    .as_ref()
-                    .is_some_and(|detector| detector.filename == filename)
+                || helpers.iter().flatten().any(|h| h.filename == filename)
             {
                 continue;
             }
@@ -2005,7 +2025,7 @@ impl ModelManager {
     fn missing_detector_for(
         &self,
         model: &ModelInfo,
-    ) -> Option<&'static crate::catalog::LanguageDetectorFile> {
+    ) -> Option<&'static crate::catalog::HelperFile> {
         let languages = crate::language_detection::policy::ModelLanguages {
             languages: &model.supported_languages,
             detects: model.supports_language_detection,
@@ -2022,19 +2042,28 @@ impl ModelManager {
     /// Download the language detector on its own, tracked and cancelled under
     /// [`LANGUAGE_DETECTOR_ID`] like a model.
     pub async fn download_language_detector(&self) -> Result<()> {
-        let Some((generation, cancel_token)) = claim_flag(&self.cancel_flags, LANGUAGE_DETECTOR_ID)
-        else {
-            info!("The language detector is already downloading");
+        self.download_helper(LANGUAGE_DETECTOR_ID).await
+    }
+
+    /// The model that tells voices apart, the same way.
+    pub async fn download_speaker_model(&self) -> Result<()> {
+        self.download_helper(SPEAKER_MODEL_ID).await
+    }
+
+    async fn download_helper(&self, id: &str) -> Result<()> {
+        let Some((generation, cancel_token)) = claim_flag(&self.cancel_flags, id) else {
+            info!("{id} is already downloading");
             return Ok(());
         };
-        let fetched = self
-            .fetch_language_detector(ProgressTarget::own(LANGUAGE_DETECTOR_ID), &cancel_token)
-            .await;
-        release_flag(&self.cancel_flags, LANGUAGE_DETECTOR_ID, generation);
+        let progress = ProgressTarget::own(id);
+        let fetched = if id == SPEAKER_MODEL_ID {
+            self.fetch_speaker_model(progress, &cancel_token).await
+        } else {
+            self.fetch_language_detector(progress, &cancel_token).await
+        };
+        release_flag(&self.cancel_flags, id, generation);
         if fetched? {
-            let _ = self
-                .app_handle
-                .emit("model-download-complete", LANGUAGE_DETECTOR_ID);
+            let _ = self.app_handle.emit("model-download-complete", id);
         }
         Ok(())
     }
@@ -2062,7 +2091,29 @@ impl ModelManager {
             repo_id: &detector.repo_id,
             revision: &detector.revision,
             filename: &detector.filename,
-            mirrors: crate::catalog::language_detector_mirrors(),
+            mirrors: detector.mirrors(),
+            progress,
+        };
+        self.fetch_hf_file(&transfer, cancel_token).await
+    }
+
+    async fn fetch_speaker_model(
+        &self,
+        progress: ProgressTarget,
+        cancel_token: &CancellationToken,
+    ) -> Result<bool> {
+        let model = crate::catalog::SPEAKER_MODEL
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("The catalog names no speaker model"))?;
+        if self.speaker_model_path().is_some() {
+            return Ok(true);
+        }
+        let transfer = FileTransfer {
+            label: "the speaker model",
+            repo_id: &model.repo_id,
+            revision: &model.revision,
+            filename: &model.filename,
+            mirrors: model.mirrors(),
             progress,
         };
         self.fetch_hf_file(&transfer, cancel_token).await
@@ -2661,9 +2712,17 @@ impl ModelManager {
     /// The spoken-language detector's file, when it is fully on disk: in the
     /// HF cache, or in the models dir (mirror fallback / manual drop-in).
     pub fn language_detector_path(&self) -> Option<PathBuf> {
-        let detector = crate::catalog::LANGUAGE_DETECTOR.as_ref()?;
-        hf_cached_path(&detector.repo_id, &detector.revision, &detector.filename).or_else(|| {
-            let local = self.models_dir.join(&detector.filename);
+        self.helper_path(crate::catalog::LANGUAGE_DETECTOR.as_ref()?)
+    }
+
+    /// The same, for the model that tells voices apart.
+    pub fn speaker_model_path(&self) -> Option<PathBuf> {
+        self.helper_path(crate::catalog::SPEAKER_MODEL.as_ref()?)
+    }
+
+    fn helper_path(&self, file: &crate::catalog::HelperFile) -> Option<PathBuf> {
+        hf_cached_path(&file.repo_id, &file.revision, &file.filename).or_else(|| {
+            let local = self.models_dir.join(&file.filename);
             local.is_file().then_some(local)
         })
     }
@@ -2829,6 +2888,30 @@ mod tests {
             ModelSource::HuggingFace { repo_id, revision } => (repo_id, revision),
             _ => panic!("catalog descriptors are HF-sourced"),
         }
+    }
+
+    #[test]
+    fn test_model_to_select_prefers_the_language_pick_on_disk() {
+        let mut models: Vec<ModelInfo> = crate::catalog::CATALOG
+            .iter()
+            .take(3)
+            .map(|d| d.to_model_info(&DiskStatus::default()))
+            .collect();
+        let ids: Vec<String> = models.iter().map(|m| m.id.clone()).collect();
+        let mut settings = crate::settings::get_default_settings();
+        settings.spoken_languages = vec!["en".into(), "ja".into()];
+        settings.language_models = [("en".to_string(), ids[2].clone())].into_iter().collect();
+        let pick = |settings: &crate::settings::AppSettings, models: &[ModelInfo]| {
+            ModelManager::model_to_select(settings, models).map(|m| m.id.clone())
+        };
+
+        // Nothing on disk yet: nothing to select.
+        assert_eq!(pick(&settings, &models), None);
+        // The pick is still downloading: another model on disk works meanwhile.
+        models[1].is_downloaded = true;
+        assert_eq!(pick(&settings, &models), Some(ids[1].clone()));
+        models[2].is_downloaded = true;
+        assert_eq!(pick(&settings, &models), Some(ids[2].clone()));
     }
 
     #[test]
@@ -3229,10 +3312,13 @@ mod tests {
     }
 
     #[test]
-    fn a_mirrored_language_detector_is_not_a_custom_model() {
+    fn a_mirrored_helper_is_not_a_custom_model() {
         let temp_dir = TempDir::new().unwrap();
         let detector = crate::catalog::LANGUAGE_DETECTOR.as_ref().unwrap();
-        fs::write(temp_dir.path().join(&detector.filename), b"gguf").unwrap();
+        let voices = crate::catalog::SPEAKER_MODEL.as_ref().unwrap();
+        for helper in [detector, voices] {
+            fs::write(temp_dir.path().join(&helper.filename), b"gguf").unwrap();
+        }
 
         let mut models = HashMap::new();
         ModelManager::discover_custom_transcribe_models(temp_dir.path(), &mut models).unwrap();

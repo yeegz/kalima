@@ -3,6 +3,7 @@
     "cancel": "İptal",
     "change": "Değiştir",
     "addShortcut": "Kısayol ekle",
+    "removeShortcut": "Kaldır",
     "pressKeys": "Yeni tuşlara basın",
     "noResults": "Eşleşen bir şey yok. Daha az sözcük deneyin.",
     "open": "Aç",
@@ -35,7 +36,8 @@
         "detail": "Dikte dilleriniz arasında geçiş yapar."
       },
       "tr": {
-        "name": "İngilizceye çevir"
+        "name": "İngilizceye çevir",
+        "needsModel": "Çeviri yapabilen bir model gerekir. Modeller’den birini seç."
       },
       "esc": {
         "name": "İptal",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Çubuğu göster",
-        "detail": "Dinleyen küçük hap."
+        "detail": "Dinleyen küçük çubuk."
       },
       "pos": {
         "name": "Nerede durur"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Uygulamayı ve stili göster",
-        "detail": "Çubuğun yanında iki küçük etiket."
+        "detail": "Siz konuşurken çubuğun üstünde."
       },
       "handle": {
         "name": "Çubuğu ekranda tut",
-        "detail": "Kapalı: konuşmayı bitirdikten 2 saniye sonra gizlenir."
+        "detail": "Kapalı: sözleriniz yerleşir yerleşmez kaybolur."
       },
       "sounds": {
         "name": "Başlama ve bitiş sesleri",
@@ -122,7 +124,7 @@
         "detail": "Kalima çalışırken uygulama değiştirirseniz metin yine ilkine gider."
       },
       "leaves": {
-        "name": "Bu Mac'ten ne çıkar",
+        "name": "Bu bilgisayardan ne çıkar",
         "detail": "Konuşma tanıma ve düzeltme ikisi de burada çalışır. Bu, yalnızca Stiller'de bir bulut sağlayıcı seçerseniz değişir."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Ana Sayfa için sözcükleri say",
-        "detail": "Yalnızca toplamlar, bu Mac'te tutulur."
+        "detail": "Yalnızca toplamlar, bu bilgisayarda tutulur."
       },
       "deleteAll": {
         "name": "Her şeyi sil",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Model belleğini boşalt",
-        "detail": "Mac'iniz belleği geri alır; sonraki dikte bir saniye daha uzun sürer."
+        "detail": "Bilgisayarınız belleği geri alır; sonraki dikte bir saniye daha uzun sürer."
       },
       "data": {
         "name": "Veri klasörü"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Yardım",
-        "detail": "macOS ve Kalima sürümlerinizin doldurulduğu bir form açar."
+        "detail": "Sistem ve Kalima sürümlerinizin doldurulduğu bir form açar."
       },
       "siteIcons": {
         "name": "Web sitesi simgeleri",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Seçimi sesle düzenle",
         "detail": "Herhangi bir uygulamada metni seçin, kısayola basın ve nasıl değiştirileceğini söyleyin."
+      },
+      "record": {
+        "name": "Kaydı başlat veya durdur",
+        "detail": "Toplantı, ders veya not; en son hangisini kaydettiysen."
       }
     },
     "mic": {
-      "system": "Mac ile aynı"
+      "system": "Sistem ile aynı",
+      "sameAsAbove": "Yukarıdaki ile aynı"
     },
     "bar": {
       "bottom": "Altta",
@@ -236,7 +243,7 @@
       "click": "Tık",
       "pop": "Pop",
       "custom": "Kendi sesiniz",
-      "sameAsMac": "Mac ile aynı"
+      "sameAsMac": "Sistem ile aynı"
     },
     "paste": {
       "paste": "Yapıştır",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Hiçbir şey",
       "textTo": "{{provider}} sağlayıcısına metin",
+      "sendsAll": "Dikte ettiğiniz sözleri, sesle düzenlediğiniz metni ve oturum dökümlerini alır. Ses burada kalır.",
+      "sendsAsked": "Yalnızca sesle düzenlediğiniz metni, oturum dökümlerini ve stil seçtiğiniz dikteleri alır. Ses burada kalır.",
       "last_one": "Son {{formatted}}",
       "last_other": "Son {{formatted}}",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "Şimdi denetle",
       "available": "Kalima {{version}} yüklenmeye hazır.",
+      "install": "Güncellemeyi yükle",
+      "lastChecked": "Son denetim: {{when}}",
+      "notChecked": "Henüz denetlenmedi",
       "checkFailed": "Güncellemeler denetlenemedi. Daha sonra tekrar deneyin.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

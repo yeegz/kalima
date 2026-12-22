@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Snygga till mina ord",
     "cats": {
-      "personal": "Privata meddelanden",
-      "work": "Jobbmeddelanden",
+      "personal": "Privat",
+      "work": "Jobb",
       "email": "E-post",
       "ai": "AI och kod",
-      "other": "Allt annat"
+      "other": "Övrigt"
     },
     "names": {
       "personal_formal": "Formell",
@@ -29,24 +29,25 @@
       "personal_formal": "Hej, är du ledig för lunch i morgon? Vi säger 12 om det passar dig.",
       "personal_casual": "Hej är du ledig för lunch i morgon? Vi säger 12 om det passar dig",
       "personal_very_casual": "hej är du ledig för lunch i morgon? vi säger 12 om det passar dig",
-      "work_formal": "Hej allihop, bygget är klart för granskning. Kan ni titta på det före 15?",
+      "work_formal": "Hej gänget, bygget är klart för granskning. Kan ni titta på det före 3?",
       "work_casual": "Hej gänget, bygget är klart för granskning. Kan ni kolla före 3?",
-      "work_just_my_words": "hej gänget bygget är klart för granskning kan ni kolla före 3",
-      "email_formal": "Hej Sara,\n\nJag har läst utkastet. Kan vi flytta lanseringen till torsdag?\n\nTack,\nYousof",
-      "email_friendly": "Hej Sara!\n\nKollade utkastet. Kan vi flytta lanseringen till torsdag?\n\nYousof",
-      "email_short": "Sara, kan vi flytta lanseringen till torsdag? Y",
-      "ai_prompt": "Ta reda på varför inloggningstestet misslyckas i `auth.ts` och fixa det.\n- Jag misstänker att token går ut för tidigt",
+      "work_just_my_words": "Hej gänget, så bygget är klart för granskning. Kan ni typ kolla före 3?",
+      "email_formal": "Hej Sara,\n\nJag har tittat på utkastet. Kan vi flytta lanseringen till torsdag?\n\nTack,\nAlex",
+      "email_friendly": "Hej Sara,\n\nJag kollade utkastet och tänkte, kan vi flytta lanseringen till torsdag?\n\nTack,\nAlex",
+      "email_short": "Sara, jag kollade utkastet. Kan vi flytta lanseringen till torsdag?",
+      "ai_prompt": "Kan du kolla varför inloggningstestet misslyckas i `auth.ts`? Jag tror att token går ut för tidigt.",
       "ai_clean": "Kan du kolla varför inloggningstestet misslyckas i `auth.ts`? Jag tror att token går ut för tidigt.",
-      "ai_just_my_words": "öh kan du kolla varför inloggningstestet misslyckas i auth punkt ts jag tror att token går ut för tidigt",
+      "ai_just_my_words": "Kan du kolla varför inloggningstestet misslyckas i auth punkt ts? Jag tror att token går ut för tidigt.",
       "other_clean": "I morgon: ringa banken, boka flyget till Kairo, förnya domänen.",
       "other_list": "I morgon:\n- Ringa banken\n- Boka flyget till Kairo\n- Förnya domänen",
-      "other_just_my_words": "i morgon ringa banken boka flyget till kairo förnya domänen"
+      "other_just_my_words": "Okej, så i morgon: ringa banken, boka flyget till Kairo och, just det, förnya domänen."
     },
-    "perApp": "För varje app",
+    "perApp": "Appar med egen stil",
     "addApp": "Lägg till en app",
-    "noApps": "Inga appar än",
+    "noApps": "Ge en app en egen stil här. En stil som väljs i fältet gäller för en diktering; välj samma två gånger i appen så blir den kvar.",
     "chooseApp": "Välj en app…",
     "removeApp": "Ta bort",
+    "otherSites": "Andra webbplatser",
     "engine": "Vem snyggar till",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Slå på Apple Intelligence i Systeminställningar för att använda det."
       },
       "local": {
-        "name": "En modell på den här Macen",
+        "name": "En modell på den här datorn",
         "detail": "Via Ollama eller LM Studio, på 127.0.0.1."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Tjänst",
     "apiKey": "Din nyckel",
     "model": "Modell",
-    "cloudNote": "Din text (aldrig ljudet) skickas till den här tjänsten. Varje post i Hem visar när det hände.",
+    "cloudNote": "Din text (aldrig ljudet) skickas till den här tjänsten, med upp till 60 ord från din Ordlista. Varje post i Hem visar när det hände.",
+    "addKey": "Lägg till din nyckel",
+    "badKey": "Nyckeln godkändes inte",
     "localApp": "App",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Öppna {{app}} och försök igen.",
     "retry": "Försök igen",
     "noModels": "Inga modeller hittades",
-    "pickModel": "Välj en modell"
+    "pickModel": "Välj en modell",
+    "said": "Du sa",
+    "writes": "Kalima skriver",
+    "speech": {
+      "personal": "öh hej är du ledig för lunch i morgon vi säger 11 nej vänta 12 om det passar dig",
+      "work": "öh hej gänget så bygget är klart för granskning kan ni typ kolla före 3",
+      "email": "hej Sara öh så jag kollade utkastet och jag tänkte kan vi flytta lanseringen till tisdag nej förlåt torsdag tack",
+      "ai": "öh kan du kolla varför inloggningstestet misslyckas i auth punkt ts jag tror att token går ut för tidigt",
+      "other": "okej så i morgon öh ringa banken boka flyget till Kairo och just det förnya domänen"
+    },
+    "tone": "Så låter det",
+    "usedIn": "Används i {{apps}}",
+    "off": "Uppstädningen är av, så Kalima skriver orden som du sa dem."
   }
 }

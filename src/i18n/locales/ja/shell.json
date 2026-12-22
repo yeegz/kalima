@@ -8,7 +8,9 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "ホーム",
-      "sessions": "セッション",
+      "meetings": "会議",
+      "lectures": "講義",
+      "notes": "音声メモ",
       "styles": "スタイル",
       "dictionary": "辞書",
       "models": "モデル"
@@ -30,10 +32,14 @@
       "downloading": "ダウンロード中 · {{pct}}%",
       "paused": "一時停止中 · {{pct}}%",
       "more": " · +{{count}}",
-      "done": "このMacにあります",
-      "doneAria": "{{name}} はこのMacにあります",
+      "done": "このコンピューターにあります",
+      "doneAria": "{{name}} はこのコンピューターにあります",
       "pause": "{{name}} を一時停止",
       "resume": "{{name}} を再開"
+    },
+    "sections": {
+      "recordings": "録音",
+      "customize": "カスタマイズ"
     }
   }
 }

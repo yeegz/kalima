@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Atajos bloqueados por Secure Input",
     "language": "Idioma",
     "autoLanguage": "Automático",
-    "otherLanguages": "Otros idiomas"
+    "otherLanguages": "Otros idiomas",
+    "recordSession": "Grabar",
+    "meeting": "Reunión",
+    "lecture": "Clase",
+    "voiceNote": "Nota",
+    "stopSession": "Detener y escribir notas"
   },
   "sidebar": {
     "general": "General",
@@ -270,6 +275,8 @@
       "yesDetail": "Con puntuación, sin muletillas y escrito para la app en la que estás",
       "no": "Solo mis palabras",
       "noDetail": "Tal cual las dices",
+      "needsApple": "Necesita Apple Intelligence, que no está disponible en este Mac. Puedes elegir otro servicio más tarde, en Estilos.",
+      "needsService": "Necesita un servicio de escritura. Puedes elegir uno más tarde, en Estilos.",
       "apple": "Lo hace Apple Intelligence, aquí en tu Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Empezar a usar Kalima",
       "keepBar": "Mantener la barra en pantalla",
       "keepBarOn": "Se queda como una línea pequeña que puedes pulsar.",
-      "keepBarOff": "Desactivado: se oculta 2 s después de hablar."
+      "keepBarOff": "Desactivado: se va en cuanto tu texto está escrito."
     },
     "sheets": {
       "done": "Listo",
@@ -870,7 +877,7 @@
       "showMore": "Mostrar más",
       "showLess": "Mostrar menos",
       "dropTitle": "Suelta para transcribir",
-      "dropDescription": "Aparecerá en el historial."
+      "dropDescription": "Aparecerá en Inicio."
     },
     "debug": {
       "title": "Depuración",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima no pudo pegar en la app activa. El texto está en el portapapeles, listo para pegar.",
     "pasteBlockedElevatedTitle": "No se puede pegar en apps de administrador. Está copiado.",
     "pasteBlockedElevated": "La app activa se ejecuta como administrador, así que Kalima no puede pegar en ella. El texto está en el portapapeles, listo para pegar.",
-    "postProcessFailedTitle": "Pegado sin post proceso",
-    "postProcessFailed": "El post proceso no terminó, así que la transcripción se pegó tal cual.",
-    "filePostProcessFailedTitle": "Transcrito sin post proceso",
-    "filePostProcessFailed": "El post proceso no terminó, así que la transcripción se guardó tal cual.",
+    "postProcessFailedTitle": "Pegado sin ordenar",
+    "postProcessFailed": "El orden no terminó, así que tus palabras se pegaron tal como las dijiste.",
+    "filePostProcessFailedTitle": "Transcrito sin ordenar",
+    "filePostProcessFailed": "El orden no terminó, así que la transcripción se guardó tal cual.",
+    "lastCopiedTitle": "Copiado. Pégalo donde quieras.",
+    "oneLanguageTitle": "Añade otro idioma para cambiar.",
+    "nothingSelectedTitle": "Primero selecciona texto",
+    "editFailedTitle": "No se pudo editar. Tu texto no ha cambiado.",
     "fileTranscriptionFailedTitle": "Error al transcribir el archivo",
     "transcriptionFailedTitle": "Error de transcripción",
     "settingNotSaved": "No se pudo cambiar este ajuste",

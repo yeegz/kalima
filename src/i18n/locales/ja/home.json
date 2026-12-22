@@ -29,15 +29,26 @@
       "hoursMinutes": "{{h}} 時間 {{m}} 分",
       "aria_one": "今週: {{time}} で {{words}} 語。詳細を表示。",
       "aria_other": "今週: {{time}} で {{words}} 語。詳細を表示。",
-      "talkTime": "{{time}}の音声入力で"
+      "talkTime": "{{time}}の音声入力で",
+      "quiet": "今週はまだありません",
+      "quietSub": "1週間の記録がここに表示されます",
+      "lastWeekLine": "先週: {{value}}",
+      "more": "先週より {{n}} 語多め",
+      "more_one": "先週より {{n}} 語多め",
+      "more_other": "先週より {{n}} 語多め",
+      "quieter": "先週より控えめ"
     },
     "search": "話した内容を検索",
     "searchKey": "⌘F",
     "filters": {
+      "open": "絞り込み",
       "app": "アプリ",
       "language": "言語",
       "any": "すべて",
-      "mixed": "混在"
+      "mixed": "混在",
+      "style": "スタイル",
+      "chip": "{{label}}: {{value}}",
+      "clear": "クリア"
     },
     "transcribeFile": "ファイルを文字起こし",
     "transcribeFailed": "そのファイルを開けませんでした。",
@@ -54,8 +65,6 @@
       "copy": "コピー",
       "copied": "コピーしました",
       "copyFailed": "コピーできませんでした。",
-      "pasteAgain": "もう一度ペースト",
-      "pasteFailed": "ペーストできませんでした。代わりにコピーをお使いください。",
       "more": "詳細",
       "less": "閉じる",
       "youSaid": "話した内容",
@@ -64,20 +73,25 @@
       "useMine": "そのまま使う",
       "useKalima": "Kalima の整形文を使う",
       "fixWord": "単語を修正",
+      "keep": "残す",
+      "kept": "保管済み",
+      "keepFailed": "変更できませんでした。",
       "processing": "処理時間",
       "style": "スタイル",
       "justMyWords": "話したそのまま",
       "heardBy": "{{model}} で認識",
       "heardAndTidied": "{{model}} で認識 · {{tidier}} で整形",
-      "leftMac": "Mac から送信された内容:",
-      "leftNothingTidied": "なし。音声認識も整形もこの Mac 内で実行されました。",
-      "leftNothing": "なし。音声認識はこの Mac 内で実行されました。",
+      "leftMac": "コンピューターから送信された内容:",
+      "leftNothingTidied": "なし。音声認識も整形もこのコンピューター内で実行されました。",
+      "leftNothing": "なし。音声認識はこのコンピューター内で実行されました。",
       "leftCloud": "テキストのみ（音声は除く）が整形のため {{provider}} に送信されました。",
       "delete": "削除",
       "deleteFailed": "削除できませんでした。",
       "unknownApp": "アプリ",
       "notWritten": "未入力 · {{length}} の録音を保持",
       "notWrittenNoLength": "未入力 · 録音を保持",
+      "noSpeech": "この録音に音声はありません",
+      "noSpeechReason": "Kalima は書き起こす言葉を見つけられませんでした。別のモデルなら聞き取れるかもしれません。",
       "failReason": "{{model}} が完了前に停止しました。録音は保持されています。",
       "failReasonNoModel": "モデルが完了前に停止しました。録音は保持されています。",
       "fileNotWritten": "未入力。ファイルの音声は保持されています。",
@@ -99,7 +113,8 @@
       "aiEnhanced": "整形済み",
       "aiEnhancedBy": "{{provider}} で整形",
       "aiOriginalKept": "原文を維持",
-      "aiOriginalUsed": "原文を使用"
+      "aiOriginalUsed": "原文を使用",
+      "tidiedAs": "「{{style}}」で整形"
     },
     "first": {
       "title": "最初のひと言を話してみましょう",
@@ -114,7 +129,6 @@
     },
     "privacy": {
       "countWords": "ホーム用の単語数を記録",
-      "countWordsDetail": "合計数のみをこの Mac に保存します。",
       "deleteName": "すべて削除",
       "deleteDetail": "履歴、録音データ、単語数。",
       "deleteLink": "すべての履歴を削除",
@@ -133,12 +147,37 @@
     "retry": "やり直す",
     "searchKeyWindows": "Ctrl+F",
     "correction": {
-      "action": "修正を学習する",
       "heard": "Kalima が聞いた言葉",
       "written": "正しい表記",
       "save": "辞書に追加",
       "saved": "修正を辞書に追加しました",
+      "known": "すでに辞書にあります。",
       "failed": "修正を辞書に追加できませんでした。"
+    },
+    "latest": "直前の音声入力",
+    "attention": "未入力の音声入力が {{n}} 件",
+    "attention_one": "未入力の音声入力が {{n}} 件",
+    "attention_other": "未入力の音声入力が {{n}} 件",
+    "dayTotal": "{{n}} 語",
+    "dayTotal_one": "{{n}} 語",
+    "dayTotal_other": "{{n}} 語",
+    "select": {
+      "start": "選択",
+      "done": "完了",
+      "count": "{{n}} 件を選択中",
+      "count_one": "{{n}} 件を選択中",
+      "count_other": "{{n}} 件を選択中",
+      "hint": "音声入力を選んでください",
+      "copy": "すべてコピー",
+      "confirm": "{{n}} 件の音声入力と録音データを削除しますか？",
+      "confirm_one": "{{n}} 件の音声入力と録音データを削除しますか？",
+      "confirm_other": "{{n}} 件の音声入力と録音データを削除しますか？"
+    },
+    "strip": {
+      "mic": "Kalima に声が届いていません。",
+      "micAction": "マイクを許可",
+      "access": "Kalima がアプリにペーストできません。",
+      "accessAction": "アクセシビリティを許可"
     }
   }
 }

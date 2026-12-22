@@ -3,6 +3,7 @@
     "cancel": "Mégse",
     "change": "Módosítás",
     "addShortcut": "Billentyűparancs hozzáadása",
+    "removeShortcut": "Eltávolítás",
     "pressKeys": "Nyomd meg az új billentyűket",
     "noResults": "Nincs találat. Próbálj kevesebb szót.",
     "open": "Megnyitás",
@@ -35,7 +36,8 @@
         "detail": "Végigléptet a diktálási nyelveiden."
       },
       "tr": {
-        "name": "Fordítás angolra"
+        "name": "Fordítás angolra",
+        "needsModel": "Fordítani tudó modell kell hozzá. Válassz egyet a Modellek között."
       },
       "esc": {
         "name": "Mégse",
@@ -71,7 +73,7 @@
       },
       "bar": {
         "name": "Sáv megjelenítése",
-        "detail": "A kis pirula, amely figyel."
+        "detail": "A kis sáv, amely figyel."
       },
       "pos": {
         "name": "Hol legyen"
@@ -82,11 +84,11 @@
       },
       "chips": {
         "name": "Az app és a stílus mutatása",
-        "detail": "Két kis címke a sáv mellett."
+        "detail": "A sáv felett, amíg beszélsz."
       },
       "handle": {
         "name": "Sáv a képernyőn tartása",
-        "detail": "Kikapcsolva: 2 másodperccel a beszéd vége után eltűnik."
+        "detail": "Kikapcsolva: eltűnik, amint a szavaid a helyükre kerülnek."
       },
       "sounds": {
         "name": "Indító és leállító hangok",
@@ -122,7 +124,7 @@
         "detail": "Ha váltasz appot, amíg a Kalima dolgozik, a szöveg akkor is az elsőbe kerül."
       },
       "leaves": {
-        "name": "Mi hagyja el ezt a Mac-et",
+        "name": "Mi hagyja el ezt a számítógépet",
         "detail": "A beszédfelismerés és a javítás is itt fut. Ez csak akkor változik, ha a Stílusoknál felhőszolgáltatót választasz."
       },
       "keepHistory": {
@@ -135,7 +137,7 @@
       },
       "stats": {
         "name": "Szavak számolása a Kezdőlaphoz",
-        "detail": "Csak az összesítések, ezen a Mac-en tárolva."
+        "detail": "Csak az összesítések, ezen a számítógépen tárolva."
       },
       "deleteAll": {
         "name": "Minden törlése",
@@ -183,7 +185,7 @@
       },
       "unload": {
         "name": "Modellmemória felszabadítása",
-        "detail": "A Mac visszakapja a memóriát; a következő diktálás egy másodperccel tovább tart."
+        "detail": "A számítógép visszakapja a memóriát; a következő diktálás egy másodperccel tovább tart."
       },
       "data": {
         "name": "Adatmappa"
@@ -212,7 +214,7 @@
       },
       "help": {
         "name": "Súgó",
-        "detail": "Megnyit egy űrlapot a macOS és a Kalima verziójával kitöltve."
+        "detail": "Megnyit egy űrlapot a rendszer és a Kalima verziójával kitöltve."
       },
       "siteIcons": {
         "name": "Webhelyikonok",
@@ -221,10 +223,15 @@
       "voiceEdit": {
         "name": "Kijelölés szerkesztése hanggal",
         "detail": "Jelölj ki szöveget, nyomd meg a billentyűparancsot, és mondd el a változtatást."
+      },
+      "record": {
+        "name": "Felvétel indítása vagy leállítása",
+        "detail": "Megbeszélés, előadás vagy jegyzet, attól függően, mit vettél fel legutóbb."
       }
     },
     "mic": {
-      "system": "Mint a Mac"
+      "system": "Mint a rendszer",
+      "sameAsAbove": "Mint fent"
     },
     "bar": {
       "bottom": "Alul",
@@ -236,7 +243,7 @@
       "click": "Kattintás",
       "pop": "Pukkanás",
       "custom": "Saját",
-      "sameAsMac": "Mint a Mac"
+      "sameAsMac": "Mint a rendszer"
     },
     "paste": {
       "paste": "Beillesztés",
@@ -246,6 +253,8 @@
     "privacy": {
       "nothing": "Semmi",
       "textTo": "Szöveg ide: {{provider}}",
+      "sendsAll": "Megkapja a diktált szavaidat, a hanggal szerkesztett szöveget és a munkamenetek átiratait. A hang itt marad.",
+      "sendsAsked": "Csak a hanggal szerkesztett szöveget, a munkamenetek átiratait és azokat a diktálásokat kapja meg, amelyekhez stílust választasz. A hang itt marad.",
       "last_one": "Utolsó {{formatted}}",
       "last_other": "Utolsó {{formatted}}",
       "retention": {
@@ -290,6 +299,9 @@
       "version": "Kalima {{version}}",
       "checkNow": "Keresés most",
       "available": "A Kalima {{version}} telepítésre kész.",
+      "install": "Frissítés telepítése",
+      "lastChecked": "Utolsó ellenőrzés: {{when}}",
+      "notChecked": "Még nincs ellenőrizve",
       "checkFailed": "A frissítések keresése nem sikerült. Próbáld újra később.",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",

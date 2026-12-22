@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Podržte {{keys}} pro diktování"
+      "label": "Podržte {{keys}} nebo klikněte a mluvte",
+      "stop": "Kliknutím zastavíte"
     },
     "style": {
       "switch": "Přepnout styl"
@@ -27,6 +28,7 @@
     "kept": "Uloženo pro {{place}}",
     "context": {
       "subject": "Řádek předmětu"
-    }
+    },
+    "slow": "Trvá to trochu déle"
   }
 }

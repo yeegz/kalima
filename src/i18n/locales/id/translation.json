@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Pintasan diblokir oleh Secure Input",
     "language": "Bahasa",
     "autoLanguage": "Otomatis",
-    "otherLanguages": "Bahasa Lain"
+    "otherLanguages": "Bahasa Lain",
+    "recordSession": "Rekam",
+    "meeting": "Rapat",
+    "lecture": "Kuliah",
+    "voiceNote": "Catatan",
+    "stopSession": "Berhenti dan tulis catatan"
   },
   "sidebar": {
     "general": "Umum",
@@ -270,6 +275,8 @@
       "yesDetail": "Tanda baca ditambahkan, kata pengisi dihapus, ditulis sesuai aplikasi yang Anda pakai",
       "no": "Kata-kata saya saja",
       "noDetail": "Persis seperti yang Anda ucapkan",
+      "needsApple": "Perlu Apple Intelligence, yang tidak tersedia di Mac ini. Anda bisa memilih layanan lain nanti, di Gaya.",
+      "needsService": "Perlu layanan penulisan. Anda bisa memilihnya nanti, di Gaya.",
       "apple": "Apple Intelligence yang mengerjakannya, langsung di Mac Anda."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Mulai gunakan Kalima",
       "keepBar": "Tampilkan bilah di layar",
       "keepBarOn": "Tetap tampil sebagai garis kecil yang bisa diklik.",
-      "keepBarOff": "Nonaktif: sembunyi 2 dtk setelah Anda bicara."
+      "keepBarOff": "Mati: bilah hilang begitu kata-kata Anda masuk."
     },
     "sheets": {
       "done": "Selesai",
@@ -870,7 +877,7 @@
       "showMore": "Tampilkan lebih banyak",
       "showLess": "Tampilkan lebih sedikit",
       "dropTitle": "Lepaskan untuk mentranskripsi",
-      "dropDescription": "Akan muncul di Riwayat."
+      "dropDescription": "Akan muncul di Beranda."
     },
     "debug": {
       "title": "Debug",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima tidak bisa menempel ke aplikasi aktif. Teksnya ada di papan klip, siap ditempel.",
     "pasteBlockedElevatedTitle": "Tidak bisa menempel ke aplikasi admin. Sudah disalin.",
     "pasteBlockedElevated": "Aplikasi aktif berjalan sebagai administrator, jadi Kalima tidak bisa menempel ke sana. Teksnya ada di papan klip, siap ditempel.",
-    "postProcessFailedTitle": "Ditempel Tanpa Pascaproses",
-    "postProcessFailed": "Pascaproses tidak selesai, jadi transkrip ditempelkan apa adanya.",
-    "filePostProcessFailedTitle": "Ditranskripsi Tanpa Pascaproses",
-    "filePostProcessFailed": "Pascaproses tidak selesai, jadi transkrip disimpan apa adanya.",
+    "postProcessFailedTitle": "Ditempel Tanpa Perapian",
+    "postProcessFailed": "Perapian tidak selesai, jadi kata-kata Anda ditempelkan apa adanya.",
+    "filePostProcessFailedTitle": "Ditranskripsi Tanpa Perapian",
+    "filePostProcessFailed": "Perapian tidak selesai, jadi transkrip disimpan apa adanya.",
+    "lastCopiedTitle": "Disalin. Tempel di mana saja.",
+    "oneLanguageTitle": "Tambah bahasa lain untuk beralih.",
+    "nothingSelectedTitle": "Pilih teks dahulu",
+    "editFailedTitle": "Tidak bisa diedit. Teks Anda tidak berubah.",
     "fileTranscriptionFailedTitle": "Transkripsi File Gagal",
     "transcriptionFailedTitle": "Transkripsi Gagal",
     "settingNotSaved": "Pengaturan ini tidak dapat diubah",

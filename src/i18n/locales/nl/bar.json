@@ -1,7 +1,8 @@
 {
   "overlay": {
     "rest": {
-      "label": "Houd {{keys}} ingedrukt om te dicteren"
+      "label": "Houd {{keys}} ingedrukt of klik om te praten",
+      "stop": "Klik om te stoppen"
     },
     "style": {
       "switch": "Stijl wisselen"
@@ -27,6 +28,7 @@
     "kept": "Bewaard voor {{place}}",
     "context": {
       "subject": "Onderwerpregel"
-    }
+    },
+    "slow": "Duurt iets langer"
   }
 }

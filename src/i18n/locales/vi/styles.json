@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "Chỉnh lại lời tôi nói",
     "cats": {
-      "personal": "Tin nhắn cá nhân",
-      "work": "Tin nhắn công việc",
+      "personal": "Cá nhân",
+      "work": "Công việc",
       "email": "Email",
       "ai": "AI và mã",
-      "other": "Mọi thứ khác"
+      "other": "Khác"
     },
     "names": {
       "personal_formal": "Trang trọng",
@@ -29,24 +29,25 @@
       "personal_formal": "Này, mai bạn rảnh ăn trưa không? Hẹn 12 giờ nếu bạn tiện.",
       "personal_casual": "Này mai bạn rảnh ăn trưa không? Hẹn 12 giờ nếu bạn tiện",
       "personal_very_casual": "này mai bạn rảnh ăn trưa không? hẹn 12 giờ nếu bạn tiện",
-      "work_formal": "Chào cả nhóm, bản build đã sẵn sàng để xem xét. Mọi người có thể xem qua trước 3 giờ không?",
+      "work_formal": "Hi cả nhóm, bản build đã xong. Mọi người có thể xem giúp trước 3 giờ không?",
       "work_casual": "Hi cả nhóm, build xong rồi. Xem giúp trước 3 giờ nhé?",
-      "work_just_my_words": "hi cả nhóm build xong rồi xem giúp trước 3 giờ nhé",
-      "email_formal": "Chào Sara,\n\nTôi đã xem bản nháp. Chúng ta có thể dời buổi ra mắt sang thứ Năm không?\n\nCảm ơn,\nYousof",
-      "email_friendly": "Chào Sara!\n\nĐã xem bản nháp. Mình dời ra mắt sang thứ Năm nhé?\n\nYousof",
-      "email_short": "Sara, dời ra mắt sang thứ Năm nhé? Y",
-      "ai_prompt": "Tìm nguyên nhân bài kiểm tra đăng nhập lỗi trong `auth.ts` và sửa nó.\n- Mình nghi token hết hạn quá sớm",
+      "work_just_my_words": "Hi cả nhóm, build xong rồi đó. Mọi người xem giúp trước 3 giờ nhé?",
+      "email_formal": "Chào Sara,\n\nMình đã xem bản nháp. Chúng ta có thể dời ra mắt sang thứ Năm không?\n\nCảm ơn,\nAlex",
+      "email_friendly": "Chào Sara,\n\nMình đã xem bản nháp rồi, hay là mình dời ra mắt sang thứ Năm nhé?\n\nCảm ơn,\nAlex",
+      "email_short": "Sara, mình đã xem bản nháp. Mình dời ra mắt sang thứ Năm nhé?",
+      "ai_prompt": "Bạn xem giúp sao bài kiểm tra đăng nhập lỗi trong `auth.ts` nhé? Mình nghĩ token hết hạn quá sớm.",
       "ai_clean": "Bạn xem giúp sao bài kiểm tra đăng nhập lỗi trong `auth.ts` nhé? Mình nghĩ token hết hạn quá sớm.",
-      "ai_just_my_words": "ờ bạn xem giúp sao bài kiểm tra đăng nhập lỗi trong auth chấm ts mình nghĩ token hết hạn quá sớm",
+      "ai_just_my_words": "Bạn xem giúp sao bài kiểm tra đăng nhập lỗi trong auth chấm ts nhé? Mình nghĩ token hết hạn quá sớm.",
       "other_clean": "Cho ngày mai: gọi ngân hàng, đặt vé bay đi Cairo, gia hạn tên miền.",
       "other_list": "Cho ngày mai:\n- Gọi ngân hàng\n- Đặt vé bay đi Cairo\n- Gia hạn tên miền",
-      "other_just_my_words": "cho ngày mai gọi ngân hàng đặt vé bay đi cairo gia hạn tên miền"
+      "other_just_my_words": "Ok, cho ngày mai, gọi ngân hàng, đặt vé bay đi Cairo, à với cả gia hạn tên miền."
     },
-    "perApp": "Cho từng ứng dụng",
+    "perApp": "Ứng dụng có kiểu riêng",
     "addApp": "Thêm ứng dụng",
-    "noApps": "Chưa có ứng dụng nào",
+    "noApps": "Đặt kiểu riêng cho ứng dụng ở đây. Kiểu chọn từ thanh chỉ dùng cho một lần đọc; chọn cùng kiểu đó hai lần trong ứng dụng ấy thì nó sẽ được giữ lại.",
     "chooseApp": "Chọn ứng dụng…",
     "removeApp": "Bỏ",
+    "otherSites": "Các trang web khác",
     "engine": "Ai chỉnh văn bản",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "Bật Apple Intelligence trong Cài đặt hệ thống để dùng."
       },
       "local": {
-        "name": "Một mô hình trên máy Mac này",
+        "name": "Một mô hình trên máy tính này",
         "detail": "Qua Ollama hoặc LM Studio, tại 127.0.0.1."
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "Nhà cung cấp",
     "apiKey": "Khóa của bạn",
     "model": "Mô hình",
-    "cloudNote": "Văn bản của bạn (không bao giờ là âm thanh) được gửi tới nhà cung cấp này. Mỗi mục trong Trang chủ cho biết lúc nào việc đó xảy ra.",
+    "cloudNote": "Văn bản của bạn (không bao giờ là âm thanh) được gửi tới nhà cung cấp này, kèm tối đa 60 từ trong Từ điển của bạn. Mỗi mục trong Trang chủ cho biết lúc nào việc đó xảy ra.",
+    "addKey": "Thêm khóa của bạn",
+    "badKey": "Khóa không được chấp nhận",
     "localApp": "Ứng dụng",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "Mở {{app}} rồi thử lại.",
     "retry": "Thử lại",
     "noModels": "Không tìm thấy mô hình",
-    "pickModel": "Chọn mô hình"
+    "pickModel": "Chọn mô hình",
+    "said": "Bạn nói",
+    "writes": "Kalima viết",
+    "speech": {
+      "personal": "ờ này mai bạn rảnh ăn trưa không hẹn 11 giờ à không 12 giờ nếu bạn tiện",
+      "work": "ờ hi cả nhóm build xong rồi đó mọi người xem giúp trước 3 giờ nhé",
+      "email": "chào Sara ờ mình đã xem bản nháp rồi hay là mình dời ra mắt sang thứ Ba à xin lỗi thứ Năm nhé cảm ơn",
+      "ai": "ờ bạn xem giúp sao bài kiểm tra đăng nhập lỗi trong auth chấm ts nhé mình nghĩ token hết hạn quá sớm",
+      "other": "ok cho ngày mai ờ gọi ngân hàng đặt vé bay đi Cairo à với cả gia hạn tên miền"
+    },
+    "tone": "Giọng văn",
+    "usedIn": "Dùng trong {{apps}}",
+    "off": "Chỉnh lại đang tắt, nên Kalima viết đúng như lời bạn nói."
   }
 }

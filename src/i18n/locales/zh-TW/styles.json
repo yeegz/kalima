@@ -2,11 +2,11 @@
   "styles": {
     "tidy": "整理我的話",
     "cats": {
-      "personal": "私人訊息",
-      "work": "工作訊息",
+      "personal": "個人",
+      "work": "工作",
       "email": "郵件",
       "ai": "AI 與程式碼",
-      "other": "其他一切"
+      "other": "其他"
     },
     "names": {
       "personal_formal": "正式",
@@ -29,24 +29,25 @@
       "personal_formal": "嘿，明天中午有空一起吃飯嗎？方便的話就 12 點。",
       "personal_casual": "嘿明天中午有空一起吃飯嗎？方便的話就 12 點",
       "personal_very_casual": "嘿明天中午有空一起吃飯嗎？方便的話就 12 點",
-      "work_formal": "大家好，建置已可供審查。請在 3 點前看一下，好嗎？",
+      "work_formal": "嗨，建置好了，可以審查了。你們能在 3 點前看一下嗎？",
       "work_casual": "嗨，建置好了，可以審查。3 點前看一下？",
-      "work_just_my_words": "嗨 建置好了 可以審查 3 點前看一下",
-      "email_formal": "Sara 你好：\n\n我看過草稿了。我們能把發布改到週四嗎？\n\n謝謝，\nYousof",
-      "email_friendly": "Sara 你好！\n\n草稿看了。發布改到週四可以嗎？\n\nYousof",
-      "email_short": "Sara，發布改到週四？Y",
-      "ai_prompt": "找出 `auth.ts` 中登入測試失敗的原因並修正。\n- 我懷疑權杖太早過期",
+      "work_just_my_words": "嗨，那建置好了，可以審查了。你們 3 點前能看一下嗎？",
+      "email_formal": "Sara 你好，\n\n草稿我看過了。我們能把發布改到週四嗎？\n\n謝謝\n小林",
+      "email_friendly": "Sara 你好，\n\n草稿我看了，我覺得發布改到週四可以嗎？\n\n謝謝\n小林",
+      "email_short": "Sara，草稿我看了。發布改到週四可以嗎？",
+      "ai_prompt": "你可以看看為什麼 `auth.ts` 裡的登入測試失敗了嗎？我覺得權杖太早過期了。",
       "ai_clean": "你可以看看為什麼 `auth.ts` 裡的登入測試失敗了嗎？我覺得權杖太早過期了。",
-      "ai_just_my_words": "呃你可以看看為什麼 auth 點 ts 裡的登入測試失敗了嗎我覺得權杖太早過期了",
+      "ai_just_my_words": "你可以看看為什麼 auth 點 ts 裡的登入測試失敗了嗎？我覺得權杖太早過期了。",
       "other_clean": "明天：打電話給銀行，訂去開羅的航班，續約網域。",
       "other_list": "明天：\n- 打電話給銀行\n- 訂去開羅的航班\n- 續約網域",
-      "other_just_my_words": "明天 打電話給銀行 訂去開羅的航班 續約網域"
+      "other_just_my_words": "好，那明天，打電話給銀行，訂去開羅的航班，對了，還要續約網域。"
     },
-    "perApp": "依 App",
+    "perApp": "有專屬風格的 App",
     "addApp": "加入 App",
-    "noApps": "還沒有 App",
+    "noApps": "在這裡為 App 設定專屬風格。在聽寫列上選的風格只用於這一次聽寫；在同一個 App 中選兩次同樣的風格，它就會保留。",
     "chooseApp": "選擇 App…",
     "removeApp": "移除",
+    "otherSites": "其他網站",
     "engine": "由誰整理",
     "engines": {
       "apple": {
@@ -55,7 +56,7 @@
         "unavailable": "在系統設定中開啟 Apple Intelligence 即可使用。"
       },
       "local": {
-        "name": "這台 Mac 上的模型",
+        "name": "這台電腦上的模型",
         "detail": "透過 Ollama 或 LM Studio，位址 127.0.0.1。"
       },
       "cloud": {
@@ -66,7 +67,9 @@
     "provider": "服務商",
     "apiKey": "你的金鑰",
     "model": "模型",
-    "cloudNote": "你的文字（絕不包括音訊）會傳送給這個服務商。首頁的每一項都會顯示傳送時間。",
+    "cloudNote": "你的文字（絕不包括音訊）會連同詞典中最多 60 個詞語一起傳送給這個服務商。首頁的每一項都會顯示傳送時間。",
+    "addKey": "加入你的金鑰",
+    "badKey": "金鑰未被接受",
     "localApp": "App",
     "ollama": "Ollama",
     "lmStudio": "LM Studio",
@@ -74,6 +77,18 @@
     "noServer": "請開啟 {{app}}，然後再試一次。",
     "retry": "再試一次",
     "noModels": "找不到模型",
-    "pickModel": "選擇模型"
+    "pickModel": "選擇模型",
+    "said": "你說的",
+    "writes": "Kalima 寫的",
+    "speech": {
+      "personal": "呃 嘿 明天中午有空一起吃飯嗎 方便的話就 11 點 不對 12 點",
+      "work": "呃 嗨 那建置好了 可以審查了 你們 3 點前能看一下嗎",
+      "email": "Sara 你好 呃 草稿我看了 我覺得發布改到週二 不對 抱歉 週四可以嗎 謝謝",
+      "ai": "呃 你可以看看為什麼 auth 點 ts 裡的登入測試失敗了嗎 我覺得權杖太早過期了",
+      "other": "好 那明天 呃 打電話給銀行 訂去開羅的航班 對了 還要續約網域"
+    },
+    "tone": "語氣",
+    "usedIn": "用於 {{apps}}",
+    "off": "整理已關閉，Kalima 會照你的原話寫。"
   }
 }

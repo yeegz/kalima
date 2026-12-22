@@ -8,7 +8,12 @@
     "secureInputWarning": "⚠ Tastenkürzel durch Secure Input blockiert",
     "language": "Sprache",
     "autoLanguage": "Automatisch",
-    "otherLanguages": "Weitere Sprachen"
+    "otherLanguages": "Weitere Sprachen",
+    "recordSession": "Aufnehmen",
+    "meeting": "Meeting",
+    "lecture": "Vorlesung",
+    "voiceNote": "Notiz",
+    "stopSession": "Stoppen und Notizen schreiben"
   },
   "sidebar": {
     "general": "Allgemein",
@@ -270,6 +275,8 @@
       "yesDetail": "Satzzeichen rein, Füllwörter raus, passend zur App, in der du bist",
       "no": "Nur meine Worte",
       "noDetail": "Genau so, wie du sie sagst",
+      "needsApple": "Braucht Apple Intelligence, das auf diesem Mac nicht verfügbar ist. Du kannst später unter Stile einen anderen Dienst wählen.",
+      "needsService": "Braucht einen Schreibdienst. Du kannst später unter Stile einen wählen.",
       "apple": "Apple Intelligence erledigt das, direkt auf deinem Mac."
     },
     "guide": {
@@ -299,7 +306,7 @@
       "startUsing": "Kalima starten",
       "keepBar": "Leiste auf dem Bildschirm lassen",
       "keepBarOn": "Bleibt als schmale Linie sichtbar, die du anklicken kannst.",
-      "keepBarOff": "Aus: Sie blendet 2 s nach dem Sprechen aus."
+      "keepBarOff": "Aus: Sie verschwindet, sobald dein Text da ist."
     },
     "sheets": {
       "done": "Fertig",
@@ -870,7 +877,7 @@
       "showMore": "Mehr anzeigen",
       "showLess": "Weniger anzeigen",
       "dropTitle": "Zum Transkribieren ablegen",
-      "dropDescription": "Es erscheint im Verlauf."
+      "dropDescription": "Es erscheint unter Start."
     },
     "debug": {
       "title": "Debug",
@@ -1121,10 +1128,14 @@
     "pasteFailed": "Kalima konnte nicht in die aktive App einfügen. Der Text liegt in der Zwischenablage und kann eingefügt werden.",
     "pasteBlockedElevatedTitle": "Einfügen in Admin-Apps nicht möglich. Text ist kopiert.",
     "pasteBlockedElevated": "Die aktive App läuft als Administrator, daher kann Kalima nicht einfügen. Der Text liegt in der Zwischenablage und kann eingefügt werden.",
-    "postProcessFailedTitle": "Ohne Nachbearbeitung eingefügt",
-    "postProcessFailed": "Die Nachbearbeitung wurde nicht abgeschlossen, daher wurde das Transkript unverändert eingefügt.",
-    "filePostProcessFailedTitle": "Ohne Nachbearbeitung transkribiert",
-    "filePostProcessFailed": "Die Nachbearbeitung wurde nicht abgeschlossen, daher wurde das Transkript unverändert gespeichert.",
+    "postProcessFailedTitle": "Ohne Aufräumen eingefügt",
+    "postProcessFailed": "Das Aufräumen wurde nicht fertig, daher wurden deine Worte so eingefügt, wie du sie gesagt hast.",
+    "filePostProcessFailedTitle": "Ohne Aufräumen transkribiert",
+    "filePostProcessFailed": "Das Aufräumen wurde nicht fertig, daher wurde das Transkript unverändert gespeichert.",
+    "lastCopiedTitle": "Kopiert. Füge es überall ein.",
+    "oneLanguageTitle": "Füge zum Wechseln eine Sprache hinzu.",
+    "nothingSelectedTitle": "Markiere zuerst Text",
+    "editFailedTitle": "Bearbeiten nicht möglich. Dein Text ist unverändert.",
     "fileTranscriptionFailedTitle": "Dateitranskription fehlgeschlagen",
     "transcriptionFailedTitle": "Transkription fehlgeschlagen",
     "settingNotSaved": "Die Einstellung konnte nicht geändert werden",

@@ -11,7 +11,10 @@
     "save": "儲存",
     "cancel": "取消",
     "delete": "刪除",
+    "deleteWord": "刪除這個詞語？",
+    "deleteSnippet": "刪除這則片語？",
     "fillers": "去掉口頭禪",
+    "useDefaultFillers": "使用預設值",
     "editList": "編輯清單",
     "done": "完成",
     "fillersEmpty": "清單是空的",
@@ -28,8 +31,6 @@
     "importNothing": "{{file}} 中沒有新內容",
     "importFailed": "無法讀取 {{file}}",
     "import": "匯入",
-    "fillerExamples": "例如 {{words}}",
-    "useDefaultFillers": "使用預設值",
     "me": {
       "tab": "我",
       "add": "新增資訊",
@@ -47,6 +48,7 @@
       "cuesPlaceholder": "my LinkedIn, my LinkedIn link",
       "contextLabel": "允許風格用它來正確拼寫和署名",
       "saveFailed": "無法儲存你的資訊",
+      "deleteDetail": "刪除這則資訊？",
       "kinds": {
         "name": "姓名",
         "email": "電子郵件",

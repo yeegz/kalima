@@ -6,8 +6,7 @@ import React, {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { convertFileSrc } from "@tauri-apps/api/core";
-import { readFile } from "@tauri-apps/plugin-fs";
+import { soundUrl } from "@/lib/utils/soundUrl";
 import { commands } from "@/bindings";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { AudioPlayerGroup } from "@/components/ui/AudioPlayer";
@@ -35,6 +34,7 @@ import {
   groupByDay,
   isFiltering,
   languageChoices,
+  lastDictation,
   matches,
   shownText,
   styleChoices,
@@ -75,6 +75,7 @@ export const HomePage: React.FC<{
   const [openId, setOpenId] = useState<number | null>(null);
   const [detailsId, setDetailsId] = useState<number | null>(null);
   const [selecting, setSelecting] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [picked, setPicked] = useState<Set<number>>(() => new Set());
   const anchor = useRef<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -98,6 +99,9 @@ export const HomePage: React.FC<{
     entries.length === 0 &&
     reads.length === 0;
   const filtering = isFiltering(filters);
+  // The chips stay put away until asked for, or while one of them is on.
+  const filtersOpen =
+    showFilters || isFiltering({ ...filters, query: NO_FILTERS.query });
 
   // Search and filters look at all of history, not just the first page.
   useEffect(() => {
@@ -159,11 +163,7 @@ export const HomePage: React.FC<{
       try {
         const r = await commands.getAudioFilePath(fileName);
         if (r.status !== "ok") return null;
-        if (os === "linux") {
-          const data = await readFile(r.data);
-          return URL.createObjectURL(new Blob([data], { type: "audio/wav" }));
-        }
-        return convertFileSrc(r.data, "asset");
+        return await soundUrl(r.data, os);
       } catch (error) {
         console.error("Failed to get the recording:", error);
         return null;
@@ -207,9 +207,9 @@ export const HomePage: React.FC<{
     });
   }, [apps, languages, styles, loading]);
 
-  // The newest take sits above search; the list starts after it. While
+  // The newest take (never a file) sits above search, not in the list. While
   // searching it steps aside so the results are the whole story.
-  const latest = !filtering ? entries[0] : undefined;
+  const latest = !filtering ? lastDictation(entries) : undefined;
   const listed = useMemo(
     () =>
       entries.filter((e) => e.id !== latest?.id && matches(e, filters, spoken)),
@@ -251,7 +251,10 @@ export const HomePage: React.FC<{
   };
 
   /* ---------- bulk select ---------- */
-  const order = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  const order = useMemo(() => {
+    const rows = groups.flatMap((g) => g.items);
+    return latest ? [latest, ...rows] : rows;
+  }, [groups, latest]);
   const select = (id: number, range: boolean) => {
     setSelecting(true);
     setOpenId(null);
@@ -285,6 +288,12 @@ export const HomePage: React.FC<{
   useEffect(() => {
     if (!selecting) setConfirmBulk(false);
   }, [selecting]);
+  // A pick the new results hide would still be copied or deleted.
+  useEffect(() => {
+    setPicked(new Set());
+    setConfirmBulk(false);
+    anchor.current = null;
+  }, [filters]);
   // Picks that have since been deleted leave the count.
   const chosen = entries.filter((e) => picked.has(e.id));
   const copyChosen = async () => {
@@ -344,9 +353,9 @@ export const HomePage: React.FC<{
       open={openId === e.id}
       details={detailsId === e.id}
       line={line}
-      selecting={selecting && !isLatest}
+      selecting={selecting}
       selected={picked.has(e.id)}
-      onSelect={(range) => !isLatest && select(e.id, range)}
+      onSelect={(range) => select(e.id, range)}
       onToggle={() => {
         setOpenId((cur) => (cur === e.id ? null : e.id));
         setDetailsId(null);
@@ -440,82 +449,108 @@ export const HomePage: React.FC<{
                     )}
                   </span>
                 </label>
-                {transcribeButton}
-                <div className="home-filters">
-                  <FilterChip
-                    menu="app"
-                    label={t("home.filters.app")}
-                    value={filters.app}
-                    open={menu === "app"}
-                    onToggle={() => toggleMenu("app")}
-                    onPick={pick("app")}
-                    choices={[
-                      { id: "all", name: t("home.filters.any") },
-                      ...apps.map((a) => ({
-                        id: a.id,
-                        name: a.name,
-                        icon: (
-                          <AppIcon
-                            appId={a.id}
-                            name=""
-                            size={18}
-                            className="home-menu-icon"
-                          />
-                        ),
-                      })),
-                    ]}
-                  />
-                  <FilterChip
-                    menu="lang"
-                    label={t("home.filters.language")}
-                    value={filters.language}
-                    open={menu === "lang"}
-                    onToggle={() => toggleMenu("lang")}
-                    onPick={pick("language")}
-                    choices={[
-                      { id: "all", name: t("home.filters.any") },
-                      ...languages.map((code) => ({
-                        id: code,
-                        name: f.language(code),
-                      })),
-                    ]}
-                  />
-                  {styles.length > 0 && (
-                    <FilterChip
-                      menu="style"
-                      label={t("home.filters.style")}
-                      value={filters.style}
-                      open={menu === "style"}
-                      onToggle={() => toggleMenu("style")}
-                      onPick={pick("style")}
-                      choices={[
-                        { id: "all", name: t("home.filters.any") },
-                        ...styles.map((id) => ({ id, name: styleName(id) })),
-                      ]}
-                    />
-                  )}
-                  {filtering && (
-                    <button
-                      type="button"
-                      className="act quiet"
-                      onClick={() => setFilters(NO_FILTERS)}
-                    >
-                      {t("home.filters.clear")}
-                    </button>
-                  )}
-                  <span className="home-filters-fill" />
+                <div className="home-acts">
                   <button
                     type="button"
                     className="act quiet"
-                    aria-pressed={selecting}
-                    onClick={() =>
-                      selecting ? endSelect() : setSelecting(true)
-                    }
+                    aria-expanded={filtersOpen}
+                    onClick={() => {
+                      setMenu(null);
+                      // Closing the row takes its picks with it: nothing
+                      // filters the list out of sight.
+                      if (filtersOpen)
+                        setFilters((cur) => ({
+                          ...NO_FILTERS,
+                          query: cur.query,
+                        }));
+                      setShowFilters(!filtersOpen);
+                    }}
                   >
-                    <ActionGlyph name={selecting ? "close" : "check"} />
-                    {selecting ? t("home.select.done") : t("home.select.start")}
+                    <ActionGlyph name="filter" />
+                    {t("home.filters.open")}
                   </button>
+                  {(selecting || order.length > 0) && (
+                    <button
+                      type="button"
+                      className="act quiet"
+                      aria-pressed={selecting}
+                      onClick={() =>
+                        selecting ? endSelect() : setSelecting(true)
+                      }
+                    >
+                      <ActionGlyph name={selecting ? "close" : "check"} />
+                      {selecting
+                        ? t("home.select.done")
+                        : t("home.select.start")}
+                    </button>
+                  )}
+                  {transcribeButton}
                 </div>
+                {filtersOpen && (
+                  <div className="home-filters">
+                    <FilterChip
+                      menu="app"
+                      label={t("home.filters.app")}
+                      value={filters.app}
+                      open={menu === "app"}
+                      onToggle={() => toggleMenu("app")}
+                      onPick={pick("app")}
+                      choices={[
+                        { id: "all", name: t("home.filters.any") },
+                        ...apps.map((a) => ({
+                          id: a.id,
+                          name: a.name,
+                          icon: (
+                            <AppIcon
+                              appId={a.id}
+                              name=""
+                              size={18}
+                              className="home-menu-icon"
+                            />
+                          ),
+                        })),
+                      ]}
+                    />
+                    <FilterChip
+                      menu="lang"
+                      label={t("home.filters.language")}
+                      value={filters.language}
+                      open={menu === "lang"}
+                      onToggle={() => toggleMenu("lang")}
+                      onPick={pick("language")}
+                      choices={[
+                        { id: "all", name: t("home.filters.any") },
+                        ...languages.map((code) => ({
+                          id: code,
+                          name: f.language(code),
+                        })),
+                      ]}
+                    />
+                    {styles.length > 0 && (
+                      <FilterChip
+                        menu="style"
+                        label={t("home.filters.style")}
+                        value={filters.style}
+                        open={menu === "style"}
+                        onToggle={() => toggleMenu("style")}
+                        onPick={pick("style")}
+                        choices={[
+                          { id: "all", name: t("home.filters.any") },
+                          ...styles.map((id) => ({ id, name: styleName(id) })),
+                        ]}
+                      />
+                    )}
+                    {filtering && (
+                      <button
+                        type="button"
+                        className="act quiet"
+                        onClick={() => setFilters(NO_FILTERS)}
+                      >
+                        {t("home.filters.clear")}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
 
               {readRows.length > 0 && groups[0]?.key !== today && (

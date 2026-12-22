@@ -16,7 +16,7 @@
     "gradeNote": "極佳：每 100 個詞錯誤少於 5 個。很好：少於 10 個。良好：少於 20 個。普通：少於 30 個。較差：30 個或以上。以 Google 的 FLEURS 測試錄音評分。",
     "state": {
       "inUse": "使用中",
-      "onMac": "在這部 Mac 上",
+      "onMac": "在這台電腦上",
       "paused": "已暫停 · {{pct}}%",
       "downloading": "正在下載 {{pct}}%",
       "needsDownload": "需要下載 · {{size}}"
@@ -56,7 +56,12 @@
       "download": "下載 · {{size}}",
       "useAll": "用於我的所有語言",
       "remove": "移除",
-      "removeAsk": "要從這部 Mac 移除 {{name}} 嗎？這會釋出 {{size}} 空間，之後可隨時重新下載。",
+      "removeAsk": "要從這台電腦移除 {{name}} 嗎？這會釋出 {{size}} 空間。",
+      "removeOnly": "這是你唯一的模型，下載其他模型之前將無法聽寫。",
+      "removeMoved": "正用於{{languages}}；你已有的另一個模型會接替它。",
+      "removeLost": "正用於{{languages}}；你已有的其他模型都無法接替它。",
+      "removeAgain": "之後可隨時重新下載。",
+      "removeCustom": "這是你自己的檔案，Kalima 無法重新下載。",
       "removeConfirm": "移除",
       "cancel": "取消",
       "yourLanguages": "你的語言",
@@ -74,17 +79,18 @@
       "settings": "語言設定"
     },
     "facts": {
-      "onMac": "在這部 Mac 上",
+      "onMac": "在這台電腦上",
       "speed": "速度",
-      "notMeasured": "尚未在這部 Mac 上測量",
+      "notMeasured": "尚未在這台電腦上測量",
       "speedLine": "10 秒語音耗時 {{s}} 秒",
-      "measured": "在此 MacBook Pro (M1 Pro) 上測量，取 5 次執行的中位數",
+      "measured": "在搭載 M1 Pro 的 MacBook Pro 上測得",
       "size": "下載大小",
       "languages": "語言",
       "languageCount_one": "{{count}} 種語言",
       "languageCount_other": "{{count}} 種語言",
       "licence": "授權條款",
-      "ownLicence": "自有授權條款"
+      "ownLicence": "自有授權條款",
+      "about": "關於此模型"
     },
     "errors": {
       "assignFailed": "無法變更模型",
@@ -101,14 +107,15 @@
       "ready_one": "{{languages}}已就緒",
       "ready_other": "{{languages}}已就緒",
       "readySub": "正使用 {{model}} 聽寫",
-      "onMac": "{{model}} 已在你的 Mac 上",
+      "onMac": "{{model}} 已在你的電腦上",
+      "skipped": "{{model}} 不支援{{languages}}，因此這部分沒有更改。",
       "pickIt": "在「模型」中選擇即可使用",
       "download": "下載"
     },
     "best": {
       "cohere-transcribe-arabic-07-2026": "英文與阿拉伯文，同一句話混說也行",
       "Qwen3-ASR-1_7B": "最準確的英文，並支援 30 種語言",
-      "Qwen3-ASR-0_6B": "適合小記憶體 Mac 的中文與粵語模型",
+      "Qwen3-ASR-0_6B": "適合小記憶體電腦的中文與粵語模型",
       "parakeet-unified-en-0_6b": "僅支援英文，極快，邊說邊出字",
       "parakeet-ultra": "歐洲語言，速度快",
       "whisper-large-v3": "支援 100 種語言，適合其他模型未涵蓋的語言",

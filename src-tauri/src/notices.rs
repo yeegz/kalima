@@ -51,6 +51,14 @@ pub enum NoticeCode {
     PostProcessFailed,
     FileTranscriptionFailed,
     FilePostProcessFailed,
+    /// Kalima copied the last dictation instead of putting it into an app.
+    LastCopied,
+    /// "Switch language" with fewer than two languages.
+    OneLanguage,
+    /// Voice edit with no text selected.
+    NothingSelected,
+    /// Voice edit couldn't rewrite the selected text, which stays as it was.
+    EditFailed,
 }
 
 impl NoticeCode {
@@ -65,8 +73,13 @@ impl NoticeCode {
             | Self::RecordingFailed
             | Self::ModelLoadFailed
             | Self::NoModelSelected
-            | Self::FileTranscriptionFailed => NoticeLevel::Error,
-            Self::PostProcessFailed | Self::FilePostProcessFailed => NoticeLevel::Warning,
+            | Self::FileTranscriptionFailed
+            | Self::NothingSelected
+            | Self::EditFailed => NoticeLevel::Error,
+            Self::PostProcessFailed
+            | Self::FilePostProcessFailed
+            | Self::LastCopied
+            | Self::OneLanguage => NoticeLevel::Warning,
         }
     }
 
@@ -85,6 +98,10 @@ impl NoticeCode {
             Self::PostProcessFailed => &strings.post_process_failed_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
             Self::FilePostProcessFailed => &strings.file_post_process_failed_title,
+            Self::LastCopied => &strings.last_copied_title,
+            Self::OneLanguage => &strings.one_language_title,
+            Self::NothingSelected => &strings.nothing_selected_title,
+            Self::EditFailed => &strings.edit_failed_title,
         }
     }
 }

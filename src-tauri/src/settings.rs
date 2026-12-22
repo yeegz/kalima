@@ -978,27 +978,16 @@ fn default_post_process_models() -> HashMap<String, String> {
     map
 }
 
-/// The pill's style order: Email, Message, Notes, Prompt first (⌘1–⌘4,
-/// after "Just my words" on ⌘0), then any other prompts. The overlay mirrors it.
-pub fn writing_style_order(prompts: &[LLMPrompt]) -> Vec<String> {
-    const FIRST: [&str; 4] = [
-        "kalima_style_email",
-        "kalima_style_message",
-        "kalima_style_notes",
-        "kalima_style_prompt",
-    ];
-    let mut ids: Vec<String> = FIRST
+/// The prompts the user wrote or changed: everything but the ones Kalima
+/// ships, whose styles go by their names on the Styles page.
+pub fn own_prompts(prompts: &[LLMPrompt]) -> Vec<String> {
+    let shipped = default_post_process_prompts();
+    prompts
         .iter()
-        .filter(|id| prompts.iter().any(|p| p.id == **id))
-        .map(|id| id.to_string())
-        .collect();
-    ids.extend(
-        prompts
-            .iter()
-            .filter(|p| !FIRST.contains(&p.id.as_str()))
-            .map(|p| p.id.clone()),
-    );
-    ids
+        .filter(|p| !p.id.starts_with("kalima_style_"))
+        .filter(|p| !shipped.iter().any(|s| s.id == p.id && s.prompt == p.prompt))
+        .map(|p| p.id.clone())
+        .collect()
 }
 
 /// The pill's styles (⌘1–⌘4). Each is a Kalima style's prompt, so the pill
@@ -1184,7 +1173,7 @@ const SWAP_SAID_OLD_DEFAULT: &str = "ctrl+option+z";
 /// Kalima's extra shortcuts: id, name, description, default keys. Translate
 /// starts with no keys ("+ Add shortcut"). The names are fallbacks; the
 /// window shows translated ones.
-fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'static str); 6] {
+fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'static str); 7] {
     #[cfg(target_os = "macos")]
     let keys = [
         "fn+space",
@@ -1225,6 +1214,12 @@ fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'st
             "Switch language",
             "Cycle through your dictation languages.",
             keys[3],
+        ),
+        (
+            crate::kalima_shortcuts::RECORD_SESSION_BINDING,
+            "Start or stop a recording",
+            "A meeting, lecture or voice note, whichever you last made.",
+            "",
         ),
         (
             crate::kalima_shortcuts::TRANSLATE_BINDING,
@@ -1455,6 +1450,9 @@ pub fn load_or_create_app_settings(app: &AppHandle) -> AppSettings {
     settings
 }
 
+/// `--languages`: used instead of the saved ones, and never saved.
+pub static LANGUAGES_FOR_THIS_RUN: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+
 pub fn get_settings(app: &AppHandle) -> AppSettings {
     let store = app
         .store(crate::portable::store_path(SETTINGS_STORE_PATH))
@@ -1500,6 +1498,10 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
         store.set("settings", serde_json::to_value(&settings).unwrap());
     }
 
+    if let Some(languages) = LANGUAGES_FOR_THIS_RUN.get() {
+        settings.selected_language = "auto".to_string();
+        settings.spoken_languages = languages.clone();
+    }
     settings
 }
 
@@ -1917,33 +1919,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn writing_style_order_puts_kalima_styles_on_cmd_1_to_3() {
-        let prompt = |id: &str| LLMPrompt {
-            id: id.into(),
-            name: id.into(),
-            prompt: String::new(),
-        };
-        let prompts = vec![
-            prompt("default_improve_transcriptions"),
-            prompt("kalima_style_notes"),
-            prompt("kalima_style_email"),
-            prompt("kalima_style_message"),
-            prompt("mine"),
-        ];
+    fn own_prompts_are_the_ones_the_user_wrote_or_changed() {
+        let mut prompts = default_post_process_prompts();
+        assert!(own_prompts(&prompts).is_empty());
+        prompts[0].prompt = "Make it rhyme: ${output}".into();
+        prompts.push(LLMPrompt {
+            id: "mine".into(),
+            name: "Mine".into(),
+            prompt: "Fix ${output}".into(),
+        });
         assert_eq!(
-            writing_style_order(&prompts),
-            [
-                "kalima_style_email",
-                "kalima_style_message",
-                "kalima_style_notes",
-                "default_improve_transcriptions",
-                "mine",
-            ]
-        );
-        // A removed Kalima style leaves no gap.
-        assert_eq!(
-            writing_style_order(&prompts[..2]),
-            ["kalima_style_notes", "default_improve_transcriptions"]
+            own_prompts(&prompts),
+            ["default_improve_transcriptions", "mine"]
         );
     }
 
