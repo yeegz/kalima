@@ -9,10 +9,10 @@ use transcribe_cpp::StreamOptions;
 
 use super::by_ear::ByEar;
 use super::chunked::{ChunkSetup, ChunkedDecode, PendingSetup};
-use super::policy::LiveDecode;
+use super::policy::{live_decode, LiveDecode, ModelTraits};
 use super::{
-    emit_stream_text, join_chunks, lock_perf, PreviewScript, RunOutcome, RunSetup,
-    StreamFinalizeReply, StreamPerf, TranscriptionManager,
+    emit_stream_text, join_chunks, lock_perf, run_setup, LanguageDecision, LanguageSource,
+    PreviewScript, RunOutcome, RunSetup, StreamFinalizeReply, StreamPerf, TranscriptionManager,
 };
 use crate::audio_toolkit::chunking::ChunkLength;
 use crate::audio_toolkit::OutputLanguageEvidence;
@@ -29,6 +29,8 @@ enum LiveDecoder<'a> {
     Stream(StreamSession<'a>, Box<RunSetup>),
     /// Its setup is resolved by its first chunk.
     Chunked(Box<ChunkedDecode<'a>>),
+    /// The same, once the take's language is known.
+    Known(Box<ChunkedDecode<'a>>),
     /// Pieces the model names the language of.
     ByEar(Box<ByEar<'a>>),
 }
@@ -75,10 +77,41 @@ impl<'a> LiveSession<'a> {
                     })),
                     model_id,
                     backend,
+                    ChunkLength::LONG,
                 )))
             }
         };
         Some(Self { decoder })
+    }
+
+    /// A take whose language was heard early, on the model for it. `None`
+    /// when that model takes a recording whole.
+    pub(super) fn known(
+        tm: &'a TranscriptionManager,
+        model_id: &str,
+        language: String,
+    ) -> Option<Self> {
+        let info = tm.engine.loaded()?;
+        let settings = get_settings(&tm.app_handle);
+        let mode = live_decode(ModelTraits::of(&info), settings.long_form_chunking);
+        if mode != LiveDecode::Chunked || tm.get_current_model().as_deref() != Some(model_id) {
+            return None;
+        }
+        let language = LanguageDecision {
+            language: Some(language),
+            source: LanguageSource::Detected,
+        };
+        let setup = run_setup(&info, &settings, model_id, language);
+        Some(Self {
+            decoder: LiveDecoder::Known(Box::new(ChunkedDecode::new(
+                tm,
+                tm.engine.cancel_mark(),
+                ChunkSetup::Ready(Box::new(setup)),
+                model_id,
+                settings.vad_backend,
+                ChunkLength::TALKING,
+            ))),
+        })
     }
 
     /// A take in one of several languages, heard piece by piece.
@@ -92,7 +125,7 @@ impl<'a> LiveSession<'a> {
         match &mut self.decoder {
             LiveDecoder::ByEar(pieces) => pieces.feed(pcm),
             LiveDecoder::Stream(stream, _) => stream.feed(pcm),
-            LiveDecoder::Chunked(chunks) => chunks.push(pcm),
+            LiveDecoder::Chunked(chunks) | LiveDecoder::Known(chunks) => chunks.push(pcm),
         }
     }
 
@@ -111,6 +144,9 @@ impl<'a> LiveSession<'a> {
                     }))
             }
             LiveDecoder::Chunked(chunks) => finish_chunks(*chunks, recorded_samples),
+            // Nothing decoded yet: a short take has a quicker way.
+            LiveDecoder::Known(chunks) if chunks.decoded() == 0 => Ok(None),
+            LiveDecoder::Known(chunks) => finish_chunks(*chunks, recorded_samples),
             LiveDecoder::ByEar(pieces) => pieces.finish_live(recorded_samples),
         }
     }

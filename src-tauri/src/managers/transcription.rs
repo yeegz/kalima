@@ -242,6 +242,69 @@ impl Drop for StreamWorkerGuard {
     }
 }
 
+/// How much is heard before a take's language is looked for while the person
+/// still talks, and how much more before it is looked for again.
+const EARLY_LANGUAGE_SAMPLES: usize = 5 * 16_000;
+const EARLY_LANGUAGE_AGAIN: usize = 2 * 16_000;
+/// Nothing is decoded live before this, so changing models loses no work.
+const EARLY_LANGUAGE_DECODING: usize = 9 * 16_000;
+const EARLY_LANGUAGE_GIVE_UP: usize = 20 * 16_000;
+
+/// Finds out a take's language while the person still talks, so its model is
+/// loaded by the time they stop. Without it the take ran on the last take's
+/// model, which was then unloaded for the right one while they waited.
+struct EarlyLanguage<'a> {
+    tm: &'a TranscriptionManager,
+    heard: Vec<f32>,
+    look_at: usize,
+    give_up: usize,
+}
+
+enum Listened {
+    NotYet,
+    /// There is no telling early.
+    GivenUp,
+    /// The language, the model for it, and all the audio so far.
+    Found(String, String, Vec<f32>),
+}
+
+impl<'a> EarlyLanguage<'a> {
+    fn new(tm: &'a TranscriptionManager, decoding: bool) -> Self {
+        Self {
+            tm,
+            heard: Vec::new(),
+            look_at: EARLY_LANGUAGE_SAMPLES,
+            give_up: match decoding {
+                true => EARLY_LANGUAGE_DECODING,
+                false => EARLY_LANGUAGE_GIVE_UP,
+            },
+        }
+    }
+
+    fn hear(&mut self, pcm: &[f32]) -> Listened {
+        self.heard.extend_from_slice(pcm);
+        if self.heard.len() < self.look_at {
+            return Listened::NotYet;
+        }
+        self.look_at += EARLY_LANGUAGE_AGAIN;
+        let route = self.tm.route_by_language(&self.heard);
+        match route {
+            Some((
+                LanguageDecision {
+                    language: Some(language),
+                    source: LanguageSource::Detected,
+                },
+                model,
+            )) => {
+                info!("Heard {language} early, for {model}");
+                Listened::Found(language, model, std::mem::take(&mut self.heard))
+            }
+            _ if self.look_at > self.give_up => Listened::GivenUp,
+            _ => Listened::NotYet,
+        }
+    }
+}
+
 /// Takes up to this long (16 kHz samples) decode on a guessed language while
 /// detection runs; see [`TranscriptionManager::speculation`].
 const SPECULATE_MAX_SAMPLES: usize = 20 * 16_000;
@@ -798,17 +861,22 @@ impl TranscriptionManager {
         let Some(info) = self.engine.loaded() else {
             return;
         };
+        if self.is_streaming() || self.active_stream_worker.load(Ordering::Acquire) != 0 {
+            return;
+        }
+        self.run_warm_up(&info, model_id);
+    }
+
+    fn run_warm_up(&self, info: &LoadedInfo, model_id: &str) {
         if !info.on_gpu
             || info.capabilities.supports_streaming
             || self.get_current_model().as_deref() != Some(model_id)
-            || self.is_streaming()
-            || self.active_stream_worker.load(Ordering::Acquire) != 0
         {
             return;
         }
         let settings = get_settings(&self.app_handle);
         let setup = run_setup(
-            &info,
+            info,
             &settings,
             model_id,
             LanguageDecision {
@@ -1125,19 +1193,21 @@ impl TranscriptionManager {
         );
         // More than one model could be right, and only this one is loaded: it
         // listens for the language as it goes, or nothing runs live.
-        let session = if self.decodes_by_ear() {
+        let routing = self.needs_model_routing();
+        let mut session = if self.decodes_by_ear() {
             Some(LiveSession::by_ear(self))
-        } else if self.needs_model_routing() {
+        } else if routing {
             None
         } else {
             LiveSession::begin(self, mode, &info, &model_id)
         };
-        let Some(mut session) = session else {
+        let mut early = routing.then(|| EarlyLanguage::new(self, session.is_some()));
+        if session.is_none() && early.is_none() {
             // Nothing to decode live: the recording is transcribed in batch.
             self.router.clear();
             drain_until_finalize(rx);
             return;
-        };
+        }
         self.touch_activity();
 
         while let Ok(cmd) = rx.recv() {
@@ -1148,10 +1218,48 @@ impl TranscriptionManager {
                         continue;
                     }
                     self.touch_activity();
-                    session.feed(pcm);
+                    match early.as_mut().map(|early| early.hear(&pcm)) {
+                        Some(Listened::Found(language, model, heard)) => {
+                            early = None;
+                            if self.get_current_model().as_ref() != Some(&model) {
+                                session = None;
+                                if let Err(e) = self.switch_model_for_run(&model) {
+                                    warn!("Couldn't switch to {model} early: {e}");
+                                }
+                                if let Some(info) = self.engine.loaded() {
+                                    self.run_warm_up(&info, &model);
+                                }
+                            }
+                            if let Some(session) = &mut session {
+                                session.feed(pcm);
+                            } else {
+                                session = if self.decodes_by_ear() {
+                                    Some(LiveSession::by_ear(self))
+                                } else {
+                                    LiveSession::known(self, &model, language)
+                                };
+                                if let Some(session) = &mut session {
+                                    session.feed(heard);
+                                }
+                            }
+                        }
+                        heard => {
+                            if matches!(heard, Some(Listened::GivenUp)) {
+                                early = None;
+                            }
+                            if let Some(session) = &mut session {
+                                session.feed(pcm);
+                            }
+                        }
+                    }
+                    if session.is_none() && early.is_none() {
+                        self.router.clear();
+                        drain_until_finalize(rx);
+                        return;
+                    }
                 }
                 StreamCmd::Finalize { reply, samples } => {
-                    let result = session.finish(samples);
+                    let result = session.map_or(Ok(None), |session| session.finish(samples));
                     // Before the reply: without a result, what comes next
                     // looks at whether anything still decodes live.
                     drop(worker);
@@ -1306,6 +1414,30 @@ impl TranscriptionManager {
             if live && self.decodes_by_ear() {
                 if let Some(outcome) = self.finalize_live(samples.len())? {
                     return self.finish(started, samples.len(), outcome);
+                }
+            }
+            // Decoded while they talked, in the language heard early.
+            let known = match live && self.needs_model_routing() {
+                true => self.finalize_live(samples.len())?,
+                false => None,
+            };
+            if let Some(outcome) = known {
+                let route = self.route_by_language(&samples);
+                match route {
+                    Some((decision, model))
+                        if self.get_current_model().as_ref() == Some(&model)
+                            && decision.language == outcome.setup.language.language =>
+                    {
+                        if let Some(retry) = self.other_script_model(&decision, &outcome.text) {
+                            return self.rerun_in_script(started, samples, retry);
+                        }
+                        return self.complete(started, samples, Some(outcome), None);
+                    }
+                    Some((decision, model)) => {
+                        self.switch_model_for_run(&model)?;
+                        return self.complete(started, samples, None, Some(decision));
+                    }
+                    None => return self.complete(started, samples, Some(outcome), None),
                 }
             }
             // The first take after a pause: its model may still be loading.
@@ -2487,29 +2619,56 @@ impl TranscriptionManager {
         text: &str,
         audio: &[f32],
     ) -> Option<String> {
-        let candidates = unspoken_candidates(
-            detected,
-            text,
-            &settings.spoken_languages,
-            &info.capabilities.languages,
-            audio.len() < SHORT_TAKE_SAMPLES,
-        );
+        let short = audio.len() < SHORT_TAKE_SAMPLES;
+        let mut speech = None;
+        let wordless = text.trim().is_empty();
+        let candidates = if short && wordless {
+            // Speech, and not a word: the model can give up on a phrase it
+            // writes well once it is told the language.
+            let heard = speech.insert(self.detection_speech(settings, audio));
+            if heard.len() < WORDLESS_SPEECH_SAMPLES {
+                return None;
+            }
+            let key = crate::language_routing::language_key;
+            let known = &info.capabilities.languages;
+            let spoken = settings.spoken_languages.iter().map(|l| key(l));
+            spoken
+                .filter(|l| known.is_empty() || known.iter().any(|m| key(m) == *l))
+                .collect()
+        } else {
+            unspoken_candidates(
+                detected,
+                text,
+                &settings.spoken_languages,
+                &info.capabilities.languages,
+                short,
+            )
+        };
         if candidates.len() < 2 {
             return candidates.into_iter().next();
         }
         // More than one fits: the detector picks between them.
         let (languages, allowed): (Vec<String>, Vec<String>) =
             detectable_languages(&candidates).into_iter().unzip();
-        let path = self.model_manager.language_detector_path()?;
-        let speech = self.detection_speech(settings, audio);
         let picked = self
-            .language_detector
-            .identify(&path, &speech, &allowed)
-            .inspect_err(|e| debug!("Couldn't pick a spoken language: {e:#}"))
-            .ok()?;
-        let label = &picked.candidates.first()?.0;
-        let at = allowed.iter().position(|a| a == label)?;
-        languages.get(at).cloned()
+            .model_manager
+            .language_detector_path()
+            .and_then(|path| {
+                let speech = speech.unwrap_or_else(|| self.detection_speech(settings, audio));
+                self.language_detector
+                    .identify(&path, &speech, &allowed)
+                    .inspect_err(|e| debug!("Couldn't pick a spoken language: {e:#}"))
+                    .ok()
+            });
+        let picked = picked
+            .filter(|picked| !is_unsure(picked))
+            .and_then(|picked| {
+                let label = &picked.candidates.first()?.0;
+                let at = allowed.iter().position(|a| a == label)?;
+                languages.get(at).cloned()
+            });
+        // No words and no telling the language: nothing it is.
+        picked.or_else(|| candidates.into_iter().next().filter(|_| !wordless))
     }
 
     /// One batch run of a transcription that began at `mark`, so a cancel
@@ -2844,6 +3003,9 @@ fn detectable_languages(languages: &[String]) -> Vec<(String, String)> {
 /// Shorter takes than this carry too few words for a model to name their
 /// language reliably among a hundred.
 const SHORT_TAKE_SAMPLES: usize = 16_000 * 5;
+
+/// Less speech than this can honestly come out as no words.
+const WORDLESS_SPEECH_SAMPLES: usize = 16_000 / 2;
 /// Longer takes than this are decoded in pieces, the first of which says the
 /// language.
 const WHOLE_BY_EAR_SAMPLES: usize = 16_000 * 30;
@@ -2952,8 +3114,10 @@ fn without_loops(text: &str) -> String {
 }
 
 /// The languages to run again in when the model reported `detected`, which
-/// the person doesn't speak: theirs that are written in the script the words
-/// came out in, else (on a short take) any of theirs. Empty when the
+/// the person doesn't speak: the one of theirs its words look like, or (on a
+/// short take) all of theirs, those written in the script the words came out
+/// in first. The script alone can't settle it: a short Russian phrase heard
+/// as Portuguese comes out translated, in Latin letters. Empty when the
 /// language is theirs, or they may really have spoken it: a long take in a
 /// Latin-script language they didn't list is left alone.
 fn unspoken_candidates(
@@ -2984,16 +3148,11 @@ fn unspoken_candidates(
         .filter(|l| model_languages.is_empty() || model_languages.iter().any(|m| key(m) == *l))
         .collect();
     let script = script_of_text(text).unwrap_or_else(|| script_of_language(&detected));
-    let same: Vec<String> = theirs
-        .iter()
-        .filter(|l| script_of_language(l) == script)
-        .cloned()
-        .collect();
-    if same.is_empty() {
-        theirs
-    } else {
-        same
-    }
+    let (mut likely, others): (Vec<String>, Vec<String>) = theirs
+        .into_iter()
+        .partition(|l| script_of_language(l) == script);
+    likely.extend(others);
+    likely
 }
 
 /// When the model reported a language the person doesn't speak, the spoken
@@ -3866,8 +4025,11 @@ mod tests {
         let pick = |heard: &str, text: &str, short: bool| {
             unspoken_candidates(Some(heard), text, &spoken, &[], short)
         };
-        // "Yes, exactly." heard as Dutch: Latin letters, so English.
-        assert_eq!(pick("nl", "Yes, exactly.", true), languages(&["en"]));
+        // "Yes, exactly." heard as Dutch: Latin letters, so English first.
+        assert_eq!(pick("nl", "Yes, exactly.", true)[0], "en");
+        // Russian heard as Portuguese comes out in Latin letters too: the
+        // detector must still be able to say Russian.
+        assert!(pick("pt", "Sultão Marrocos.", true).contains(&"ru".to_string()));
         // "شكرا" heard as Hindi: no script fits, any of theirs may.
         assert_eq!(pick("hi", "शुक्रं", true), spoken);
         // A long French take is French, listed or not.

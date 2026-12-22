@@ -63,6 +63,7 @@ impl<'a> ChunkedDecode<'a> {
         setup: ChunkSetup,
         model_id: &str,
         backend: VadBackend,
+        length: ChunkLength,
     ) -> Self {
         // The VAD is only loaded if the audio turns out long enough to cut.
         let app_handle = tm.app_handle.clone();
@@ -73,7 +74,7 @@ impl<'a> ChunkedDecode<'a> {
             model_id: model_id.to_string(),
             chunker: Chunker::new(
                 Box::new(move || create_detector(backend, &app_handle)),
-                ChunkLength::LONG,
+                length,
             ),
             transcripts: Vec::new(),
             failure: None,
@@ -89,7 +90,7 @@ impl<'a> ChunkedDecode<'a> {
         model_id: &str,
         backend: VadBackend,
     ) -> Result<(Vec<Transcript>, RunSetup), EngineError> {
-        let mut decode = Self::new(tm, mark, setup, model_id, backend);
+        let mut decode = Self::new(tm, mark, setup, model_id, backend, ChunkLength::LONG);
         decode.push(audio);
         decode.finish()
     }
