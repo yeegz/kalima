@@ -20,6 +20,6 @@ The goal: make Kalima as polished as Wispr Flow, then better. Covers meetings, o
 | 14-how-to-build-kalima.md                    | Keep, wrap or replace the Handy core; system diagram; quality budgets; every request mapped to its status |
 | 15-styles-and-pill-competitors.md            | How rivals choose and show styles, and the pill's states; a predictable style order and a one-slot pill   |
 | 16-dashboard-home-and-brand.md               | Rival dashboards and stats, dark patterns to avoid, Home order, brand voice, ten ideas no rival has       |
-| frames/                                      | Captured frames used as evidence in 06, 07 and the deck                                                   |
+| frames/                                      | Kalima's own frames. Pictures of other apps aren't kept here                                              |
 
 Showcase deck: "Kalima: beyond Wispr Flow" (a private Claude artifact, 18 slides).
