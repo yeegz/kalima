@@ -1157,7 +1157,7 @@ mod tests {
                 OVERLAY_HEIGHT,
                 OverlayPosition::Bottom,
             ),
-            (3570, 1944, 540, 156)
+            (3555, 1926, 570, 192)
         );
         assert_eq!(
             windows_overlay_bounds(
@@ -1169,7 +1169,7 @@ mod tests {
                 OVERLAY_HEIGHT,
                 OverlayPosition::Top,
             ),
-            (3570, 6, 540, 156)
+            (3555, 6, 570, 192)
         );
     }
 
@@ -1186,7 +1186,7 @@ mod tests {
                 OVERLAY_STREAM_HEIGHT,
                 OverlayPosition::Bottom,
             ),
-            (-1530, 945, 500, 245)
+            (-1543, 930, 525, 275)
         );
     }
 
@@ -1205,10 +1205,10 @@ mod tests {
             OVERLAY_STREAM_HEIGHT,
             OverlayPosition::Bottom,
         );
-        // 400x196 logical at 1.25 DPI x 1.1 text, still centered horizontally.
-        assert_eq!((x, y, width, height), (-1555, 920, 550, 270));
-        // Bottom edge unchanged from the 1.0 case above (945 + 245).
-        assert_eq!(y + height, 1190);
+        // 420x220 logical at 1.25 DPI x 1.1 text, still centered horizontally.
+        assert_eq!((x, y, width, height), (-1569, 902, 578, 303));
+        // Bottom edge unchanged from the 1.0 case above (930 + 275).
+        assert_eq!(y + height, 1205);
 
         let (_, top_y, _, _) = windows_overlay_bounds(
             monitor_position,
