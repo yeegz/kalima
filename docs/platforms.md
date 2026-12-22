@@ -1,14 +1,14 @@
 # What works where
 
-Kalima 0.2.0, December 2026. The same list for programs is in [`platforms.json`](platforms.json).
+Kalima 0.2.1, December 2026. The same list for programs is in [`platforms.json`](platforms.json).
 
-Kalima is built and used on an Apple silicon Mac. Windows and Linux are built and tested by GitHub's machines, and **nobody has yet sat down with 0.2.0 on a real Windows or Linux computer**. If you do, [tell us how it went](https://github.com/yeegz/kalima/issues).
+Kalima is built and used on an Apple silicon Mac. Windows and Linux are built and tested by GitHub's machines, and **nobody has yet sat down with 0.2.1 on a real Windows or Linux computer**. If you do, [tell us how it went](https://github.com/yeegz/kalima/issues).
 
 - **Used**: run on a real computer.
 - **Tested**: its automated tests pass on that system. The tests cover the logic, not the microphone or the screen.
 - **Built**: it compiles and packages. Nothing more is known.
 - **Partly**: works with the limits written below.
-- **No**: doesn't work there in 0.2.0.
+- **No**: doesn't work there in 0.2.1.
 
 |                                        | Mac, Apple silicon | Mac, Intel | Windows, x64 | Windows, ARM | Linux, x64 | Linux, ARM |
 | :------------------------------------- | :----------------- | :--------- | :----------- | :----------- | :--------- | :--------- |
@@ -19,8 +19,8 @@ Kalima is built and used on an Apple silicon Mac. Windows and Linux are built an
 | **Telling voices apart** ²             | Used               | Built      | Built        | Built        | Built      | Built      |
 | **Tidying with Apple Intelligence**    | Used               | No         | No           | No           | No         | No         |
 | **Tidying with Ollama or LM Studio**   | Used               | Built      | Built        | Built        | Built      | Built      |
-| **Change it by talking**               | Tested             | Built      | No ³         | No ³         | Partly ⁴   | Partly ⁴   |
-| **Paste where I started**              | Used               | Built      | Partly ⁵     | Partly ⁵     | Partly ⁴   | Partly ⁴   |
+| **Change it by talking**               | Tested             | Built      | Built ³      | Built ³      | Partly ⁴   | Partly ⁴   |
+| **Paste where I started**              | Used               | Built      | Built ⁵      | Built ⁵      | Partly ⁴   | Partly ⁴   |
 | **Reading the screen for context**     | Used               | Built      | Partly ⁶     | Partly ⁶     | Partly ⁶   | Partly ⁶   |
 | **Bar sizes and your own colours**     | Used               | Built      | Tested       | Built        | Tested     | Built      |
 | **Updates itself**                     | Used               | Built      | Built        | Built        | AppImage   | AppImage   |
@@ -29,9 +29,9 @@ Kalima is built and used on an Apple silicon Mac. Windows and Linux are built an
 
 1. Needs macOS 14.2 or later. A long live meeting hasn't been recorded by hand yet.
 2. In recordings of up to two hours. Longer ones keep every word, without saying who spoke.
-3. Kalima can't read the selected text on Windows in 0.2.0, so it says nothing is selected. The fix is written and waits for a test on a real Windows computer.
+3. New on Windows in 0.2.1. It reads the selected text through UI Automation, and hasn't been tried on a real Windows computer yet.
 4. Needs X11. Wayland doesn't tell apps which window is in front. Kalima never raises a window on Linux: when you've moved on, an edit is copied for you to paste.
-5. It can return to the wrong window if you switch while Kalima works. The fix is written and waits for the same test.
+5. Since 0.2.1 it remembers the window you started in. It hasn't been tried on a real Windows computer yet. In a browser with several windows, it returns to the browser, not always to the same window.
 6. The window's title only, not what's in the field. Password managers are skipped.
 7. Windows may warn you the first time. See [troubleshooting](troubleshooting.md).
 8. The updates Kalima downloads are signed on every system. The Linux packages themselves aren't.
@@ -40,7 +40,8 @@ Kalima is built and used on an Apple silicon Mac. Windows and Linux are built an
 
 Tried on an M1 Pro Mac with 16 GB, 22 December 2026:
 
-- **An hour of speech, as a file, in the 0.2.0 app.** It was a computer voice reading made-up sentences, which is easier than people talking. All 60 spoken minute markers came back at the right time, and 99% of the words matched. The words took about six minutes and telling the voices apart took one more. The notes are the slow part: Apple Intelligence reads an hour in small pieces, which takes well over ten minutes.
+- **An hour of speech, as a file, in the 0.2.0 app.** It was a computer voice reading made-up sentences, which is easier than people talking. All 60 spoken minute markers came back at the right time, and 99% of the words matched. The words took about six minutes and telling the voices apart took one more.
+- **Notes for a 33-minute talk, with Apple Intelligence, in the 0.2.1 code.** They are now read while the recording goes on, and were ready 41 seconds after it ended. For a file there is nothing to read ahead of, so notes take longer: a file of about four minutes had its notes under two minutes after its words. An hour hasn't been timed again.
 - **Four hours of made-up sound, through the code that cuts a recording into parts.** Nothing was lost or moved, and live recording never held more than 14 seconds in memory. What's recorded is saved to disk as it goes, so a crash should cost at most the last half minute.
 
 Hours of live recording from a real microphone, on battery, with headphones coming and going, is still to be tried.

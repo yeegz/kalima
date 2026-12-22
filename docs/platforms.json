@@ -1,7 +1,7 @@
 {
-  "version_target": "0.2.0",
-  "generated_at": "2026-12-22",
-  "commit_baseline": "08762047",
+  "version_target": "0.2.1",
+  "generated_at": "2026-12-23",
+  "commit_baseline": "47428138",
   "targets": [
     "macos-aarch64",
     "macos-x86_64",
@@ -97,21 +97,21 @@
       "feature": "Native Voice Editing shortcut (edit_selection) with destination verification & undo",
       "macos-aarch64": "automated_test_verified",
       "macos-x86_64": "ci_compiled_only",
-      "windows-x86_64": "unsupported",
-      "windows-aarch64": "unsupported",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "ci_compiled_only",
       "linux-x86_64": "partially_supported",
       "linux-aarch64": "partially_supported",
-      "note": "0.2.0 can't read selected text on Windows, so the shortcut says nothing is selected. Reading it through UI Automation is written and not released. On Linux it needs X11."
+      "note": "Windows reads the selected text through UI Automation since 0.2.1. It hasn't been tried on a real Windows computer. On Linux it needs X11."
     },
     {
       "feature": "Destination tracking & Paste where I started (AX on macOS, HWND on Windows, X11 xprop on Linux)",
       "macos-aarch64": "native_runtime_verified",
       "macos-x86_64": "ci_compiled_only",
-      "windows-x86_64": "partially_supported",
-      "windows-aarch64": "partially_supported",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "ci_compiled_only",
       "linux-x86_64": "partially_supported",
       "linux-aarch64": "partially_supported",
-      "note": "On Windows, 0.2.0 can return to the last window it saw in front instead of the first one. The fix is written and not released. On Linux, Kalima never raises a window."
+      "note": "Windows remembers the window a take started in since 0.2.1. It hasn't been tried on a real Windows computer. On Linux, Kalima never raises a window."
     },
     {
       "feature": "Privacy-preserving screen context & secure-field filtering (AXSecureTextField / ES_PASSWORD / password manager blocklist)",
@@ -217,7 +217,7 @@
       "affected_platforms": ["windows-x86_64", "windows-aarch64"],
       "root_cause": "capture_selected_text returned nothing on Windows.",
       "resolution": "Reads the focused field through UI Automation and never reads password fields. Needs a run on a real Windows computer.",
-      "status": "fixed_unreleased_untested_on_windows"
+      "status": "released_untested_on_windows"
     },
     {
       "id": "ISS-007",
@@ -226,7 +226,7 @@
       "affected_platforms": ["windows-x86_64", "windows-aarch64"],
       "root_cause": "Every check of the app in front replaced the remembered window.",
       "resolution": "The window is now remembered once, as the take starts.",
-      "status": "fixed_unreleased_untested_on_windows"
+      "status": "released_untested_on_windows"
     },
     {
       "id": "ISS-008",
@@ -235,7 +235,7 @@
       "affected_platforms": ["windows-x86_64", "windows-aarch64"],
       "root_cause": "The Windows clock counts time asleep.",
       "resolution": "A gap of more than a minute counts as a pause.",
-      "status": "fixed_unreleased_untested_on_windows"
+      "status": "released_untested_on_windows"
     }
   ]
 }
