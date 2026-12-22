@@ -77,7 +77,7 @@ Record from the app, the menu bar or a shortcut, or bring in an audio file you a
 - **Your languages.** More than 100 to speak, and you can switch mid-sentence. Each part is written in the language you said it in. The app itself comes in 29.
 - **Your words.** Names and terms go in the Dictionary and come out spelled your way.
 - **Your details, by voice.** Say “my LinkedIn” and the link is typed. Email, phone and address too, each with its own switch.
-- **Change it by talking.** Select some text and say “make it shorter”.
+- **Change it by talking.** Select some text and say “make it shorter”. On Mac and Linux for now.
 - **The best model for your language.** Every speech model is [graded for each language](docs/models.md), so you can see which one to pick.
 
 ## Make it yours

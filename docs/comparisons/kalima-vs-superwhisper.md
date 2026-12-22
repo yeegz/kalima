@@ -6,7 +6,7 @@
 ## Quick Verdict
 
 - **Choose Kalima** if you want **Parakeet, Cohere, Moonshine, Whisper, unlimited contextual writing styles, and local Apple Intelligence rewriting completely free and open-source (MIT)** without hitting a 2-mode or Pro paywall.
-- **Choose Superwhisper** if you want **iOS/Android companion apps**, a built-in **macOS Meetings recording workflow**, or enterprise **SOC 2 Type II / HIPAA** assurances and are happy paying \$8.49/month (\$84.99/year) or \$249.99 lifetime.
+- **Choose Superwhisper** if you want **iOS/Android companion apps**, or enterprise **SOC 2 Type II / HIPAA** assurances and are happy paying \$8.49/month (\$84.99/year) or \$249.99 lifetime.
 
 ---
 
@@ -27,8 +27,7 @@
 ## Where Superwhisper Is Currently Ahead
 
 1. **Mobile apps:** Native iOS keyboard and Android floating bubble covered by one Pro license.
-2. **Dedicated Meetings workflow:** Built-in system audio + microphone meeting transcription on macOS.
-3. **Enterprise certifications:** SOC 2 Type II and HIPAA compliance positioning for commercial buyers.
+2. **Enterprise certifications:** SOC 2 Type II and HIPAA compliance positioning for commercial buyers.
 
 ## Where Kalima Eliminates Superwhisper's Paywalls
 
