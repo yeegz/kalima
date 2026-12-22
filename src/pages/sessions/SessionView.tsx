@@ -119,7 +119,9 @@ export const SessionView: React.FC<{
   const writing = !capturing && session.status !== "done";
   const cards = countStudy(session);
   const tabs: Tab[] = [
-    ...(session.notes && segments.length ? (["notes"] as const) : []),
+    ...((session.notes && segments.length) || writing
+      ? (["notes"] as const)
+      : []),
     ...(segments.length ? (["transcript"] as const) : []),
     ...(session.notes && cards > 1 && session.kind === "lecture"
       ? (["revise"] as const)

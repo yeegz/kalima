@@ -1466,6 +1466,7 @@ async fn post_process_transcription_detailed(
                     return PostProcessOutcome::Done(transcription.trim().to_string());
                 }
 
+                let _first = apple_intelligence::GoesFirst::now();
                 let _permit = match APPLE_INTELLIGENCE_LIMIT.acquire().await {
                     Ok(permit) => permit,
                     Err(_) => {
@@ -1768,6 +1769,7 @@ Rules:\n\
             if !apple_intelligence::check_apple_intelligence_availability() {
                 return Err("Apple Intelligence is not available on this device".into());
             }
+            let _first = apple_intelligence::GoesFirst::now();
             let _permit = APPLE_INTELLIGENCE_LIMIT
                 .acquire()
                 .await

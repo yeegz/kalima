@@ -14,6 +14,9 @@
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
 use tauri::AppHandle;
 
 use super::{load, Segment, Session, SessionKind, Speaker};
@@ -209,56 +212,51 @@ struct Piece {
     range: std::ops::Range<usize>,
 }
 
-/// The transcript in pieces of at most `words` words each, with the moments
-/// the person marked under the piece they fall in.
-fn pieces(session: &Session, words: usize) -> Vec<Piece> {
+/// The transcript from line `start` on in pieces of at most `words` words
+/// each, with the moments the person marked under the piece they fall in.
+fn pieces(session: &Session, start: usize, words: usize) -> Vec<Piece> {
+    let segments = &session.segments;
     let mut ranges: Vec<std::ops::Range<usize>> = Vec::new();
-    let (mut from, mut count) = (0, 0);
-    let lines: Vec<String> = session
-        .segments
-        .iter()
-        .map(|seg| line(session, seg))
-        .collect();
-    for (i, l) in lines.iter().enumerate() {
-        let n = word_cost(l);
-        if count + n > words && i > from {
+    let (mut from, mut count) = (start, 0);
+    for i in start..segments.len() {
+        let n = word_cost(&line(session, &segments[i]));
+        // Two people starting at the same moment stay together: a piece is
+        // known by when it starts.
+        let moment = i > from && segments[i].start_ms > segments[i - 1].start_ms;
+        if count + n > words && moment {
             ranges.push(from..i);
             (from, count) = (i, 0);
         }
         count += n;
     }
-    if from < lines.len() {
-        ranges.push(from..lines.len());
+    if from < segments.len() {
+        ranges.push(from..segments.len());
     }
-    let last = ranges.len().saturating_sub(1);
-    ranges
-        .into_iter()
-        .enumerate()
-        .map(|(n, range)| {
-            let starts = if n == 0 {
-                0
-            } else {
-                session.segments[range.start].start_ms
-            };
-            let ends = if n == last {
-                u64::MAX
-            } else {
-                session.segments[range.end].start_ms
-            };
-            let marks: Vec<String> = session
-                .marks
-                .iter()
-                .filter(|m| m.at_ms.is_some_and(|at| (starts..ends).contains(&at)))
-                .map(|m| ["[", &clock(m.at_ms.unwrap_or(0)), "] ", &m.text].concat())
-                .collect();
-            let mut text = lines[range.clone()].join("\n");
-            text.push('\n');
-            if !marks.is_empty() {
-                text.push_str(&["Marked by the listener:\n", &marks.join("\n"), "\n"].concat());
-            }
-            Piece { text, range }
-        })
-        .collect()
+    ranges.into_iter().map(|r| piece(session, r)).collect()
+}
+
+fn piece(session: &Session, range: std::ops::Range<usize>) -> Piece {
+    let segments = &session.segments;
+    let starts = if range.start == 0 {
+        0
+    } else {
+        segments[range.start].start_ms
+    };
+    let ends = segments.get(range.end).map_or(u64::MAX, |s| s.start_ms);
+    let marks: Vec<String> = session
+        .marks
+        .iter()
+        .filter(|m| m.at_ms.is_some_and(|at| (starts..ends).contains(&at)))
+        .map(|m| ["[", &clock(m.at_ms.unwrap_or(0)), "] ", &m.text].concat())
+        .collect();
+    let mut text: String = segments[range.clone()]
+        .iter()
+        .flat_map(|seg| [line(session, seg), "\n".into()])
+        .collect();
+    if !marks.is_empty() {
+        text.push_str(&["Marked by the listener:\n", &marks.join("\n"), "\n"].concat());
+    }
+    Piece { text, range }
 }
 
 /// About how many words of a model's budget a line takes. Languages written
@@ -341,6 +339,7 @@ async fn ask_model(settings: &AppSettings, system: &str, user: &str) -> Result<S
     let raw = if provider.id == APPLE_INTELLIGENCE_PROVIDER_ID {
         #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
         {
+            let _first = crate::apple_intelligence::GoesFirst::now();
             let _permit = crate::actions::APPLE_INTELLIGENCE_LIMIT
                 .acquire()
                 .await
@@ -545,8 +544,13 @@ fn points(raw: Vec<RawPoint>, duration_ms: u64, cap: usize) -> Vec<Point> {
 }
 
 fn parse_notes(answer: &str, duration_ms: u64) -> Option<SessionNotes> {
+    lists(answer, duration_ms).filter(|n| !n.overview.is_empty() || !n.key_points.is_empty())
+}
+
+/// Whatever lists an answer has.
+fn lists(answer: &str, duration_ms: u64) -> Option<SessionNotes> {
     let raw = read_loosely(json_object(answer)?)?;
-    let notes = SessionNotes {
+    Some(SessionNotes {
         title: raw
             .title
             .map(|t| t.trim().trim_matches('"').to_string())
@@ -597,8 +601,7 @@ fn parse_notes(answer: &str, duration_ms: u64) -> Option<SessionNotes> {
             .collect(),
         made_by: String::new(),
         on_device: false,
-    };
-    (!notes.overview.is_empty() || !notes.key_points.is_empty()).then_some(notes)
+    })
 }
 
 const NOTES_SHAPE: &str = "Answer with one JSON object only, no prose and no code fences, in this shape:\n\
@@ -688,30 +691,115 @@ fn notes_prompt(kind: SessionKind, typed: bool) -> String {
     .concat()
 }
 
-/// The notes for a finished session. `progress` hears how much of it has
-/// been read, from 0 to 1.
+/// What has been read of a session so far. Kept beside its audio while it is
+/// recorded and written up, so nothing is read twice, a crash included.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+pub struct Reading {
+    reads: Vec<Read>,
+    /// The first pieces, already drawn together a batch at a time.
+    drawn: Vec<Drawn>,
+}
+
+/// One piece of the transcript, read.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+struct Read {
+    /// Where the next piece starts; this one starts where the last ended.
+    until_ms: u64,
+    /// Whether the model read it, or the simple reader had to.
+    by_model: bool,
+    /// Whether its lines said who was talking.
+    named: bool,
+    notes: SessionNotes,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+struct Drawn {
+    /// How many pieces have been drawn together up to here.
+    upto: usize,
+    notes: SessionNotes,
+}
+
+impl Reading {
+    fn until_ms(&self) -> u64 {
+        self.reads.last().map_or(0, |r| r.until_ms)
+    }
+
+    fn drawn_upto(&self) -> usize {
+        self.drawn.last().map_or(0, |d| d.upto)
+    }
+
+    /// Lets go of what the model couldn't read last, to ask it again.
+    pub fn retry_the_last(&mut self) {
+        let read = self.reads.iter().rposition(|r| r.by_model);
+        self.keep(read.map_or(0, |i| i + 1));
+    }
+
+    /// Words were added at `at_ms`: the piece they are in is read again, and
+    /// so is what came after it.
+    pub fn changed_at(&mut self, at_ms: u64) {
+        let before = self.reads.iter().take_while(|r| r.until_ms <= at_ms);
+        self.keep(before.count());
+    }
+
+    fn keep(&mut self, reads: usize) {
+        self.reads.truncate(reads);
+        self.drawn.retain(|d| d.upto <= self.reads.len());
+    }
+
+    /// Offline, or out of quota: the last three pieces got no answer.
+    fn unanswered(&self) -> bool {
+        self.reads.len() >= 3 && self.reads.iter().rev().take(3).all(|r| !r.by_model)
+    }
+}
+
+/// The model that writes one session's notes.
+struct Model<'a> {
+    settings: &'a AppSettings,
+    kind: SessionKind,
+    /// The on-device model is asked for tasks and dates on their own.
+    plans: Option<String>,
+}
+
+impl<'a> Model<'a> {
+    fn new(settings: &'a AppSettings, session: &Session, writer: &Writer) -> Self {
+        let language = spoken_in(session);
+        let plans = || in_language(&plans_prompt(session.kind), language.as_deref());
+        Self {
+            settings,
+            kind: session.kind,
+            plans: writer.typed.then(plans),
+        }
+    }
+
+    async fn ask(&self, system: String, user: String) -> Result<String, String> {
+        match &self.plans {
+            Some(plans) => typed_notes(system, plans.clone(), user, self.kind).await,
+            None => ask_model(self.settings, &system, &user).await,
+        }
+    }
+}
+
+/// The notes for a finished session, from what was read of it already on.
+/// `heard` is told after each piece, with how far it is, from 0 to 1.
 pub async fn write(
     settings: &AppSettings,
     session: &Session,
-    progress: impl Fn(f32),
+    reading: &mut Reading,
+    heard: impl Fn(&Reading, f32),
 ) -> SessionNotes {
     let Some(writer) = writer(settings) else {
         return simple(session);
     };
-    let (typed, kind) = (writer.typed, session.kind);
-    let language = spoken_in(session);
-    let plans = in_language(&plans_prompt(kind), language.as_deref());
-    let ask = |system: String, user: String| {
-        let plans = plans.clone();
-        async move {
-            if typed {
-                typed_notes(system, plans, user, kind).await
-            } else {
-                ask_model(settings, &system, &user).await
-            }
-        }
-    };
-    let mut notes = write_with(session, writer.piece_words, typed, ask, progress).await;
+    let model = Model::new(settings, session, &writer);
+    let mut notes = write_with(
+        session,
+        writer.piece_words,
+        model.plans.as_deref(),
+        |system, user| model.ask(system, user),
+        reading,
+        heard,
+    )
+    .await;
     if notes.on_device {
         // The simple reader wrote all of it; the model gave nothing usable.
         return notes;
@@ -719,6 +807,70 @@ pub async fn write(
     notes.made_by = writer.name;
     notes.on_device = writer.on_device;
     notes
+}
+
+/// Whether notes can be written while the session is still recorded: only by
+/// the model built into the Mac. A cloud model hears nothing before the end,
+/// and one in Ollama would fight the speech model for the graphics chip.
+pub fn reads_along(settings: &AppSettings) -> bool {
+    writer(settings).is_some_and(|w| w.typed)
+}
+
+/// What reading along came to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Along {
+    Read,
+    NothingYet,
+    /// The model doesn't answer.
+    NoAnswer,
+}
+
+/// Reads the next piece of a session still being recorded, or draws some of
+/// what was read together.
+pub async fn read_along(settings: &AppSettings, session: &Session, reading: &mut Reading) -> Along {
+    let Some(writer) = writer(settings).filter(|w| w.typed) else {
+        return Along::NothingYet;
+    };
+    let model = Model::new(settings, session, &writer);
+    let ask = |system, user| model.ask(system, user);
+    let plans = model.plans.as_deref();
+    if read_one(session, writer.piece_words, plans, &ask, reading, false).await {
+        if reading.unanswered() {
+            reading.retry_the_last();
+            return Along::NoAnswer;
+        }
+        return Along::Read;
+    }
+    match draw_one(session, writer.piece_words, plans, &ask, reading).await {
+        true => Along::Read,
+        false => Along::NothingYet,
+    }
+}
+
+/// What a reader can have before the notes are finished: the parts that are
+/// only added to. The summary and the main points wait for the whole of it.
+pub fn so_far(session: &Session, reading: &Reading) -> Option<SessionNotes> {
+    let parts: Vec<SessionNotes> = reading
+        .reads
+        .iter()
+        .filter(|r| r.by_model)
+        .map(|r| SessionNotes {
+            key_points: Vec::new(),
+            cards: Vec::new(),
+            chapters: Vec::new(),
+            ..r.notes.clone()
+        })
+        .collect();
+    let mut notes = merge(&parts);
+    checked(&mut notes, session);
+    let notes = SessionNotes {
+        action_items: notes.action_items,
+        decisions: notes.decisions,
+        dates: notes.dates,
+        terms: notes.terms.into_iter().take(TERMS).collect(),
+        ..Default::default()
+    };
+    (notes != SessionNotes::default()).then_some(notes)
 }
 
 /// What the on-device model is told when it only looks for tasks and dates.
@@ -763,6 +915,9 @@ async fn typed_notes(
     kind: SessionKind,
 ) -> Result<String, String> {
     use crate::apple_intelligence::NotesAsked;
+    if system == plans {
+        return on_device(plans, user, NotesAsked::Plans).await;
+    }
     let condensing = system.starts_with(CONDENSE_START);
     let asked = match kind {
         SessionKind::Lecture => NotesAsked::Lecture,
@@ -792,22 +947,35 @@ async fn on_device(
     user: String,
     asked: crate::apple_intelligence::NotesAsked,
 ) -> Result<String, String> {
-    // A dictation's tidy-up waits for at most one request.
-    let _permit = crate::actions::APPLE_INTELLIGENCE_LIMIT
-        .acquire()
+    use crate::apple_intelligence::{GoesFirst, STEPPED_ASIDE};
+    // A dictation's tidy-up never waits for notes.
+    loop {
+        while GoesFirst::anyone() {
+            tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+        }
+        let permit = crate::actions::APPLE_INTELLIGENCE_LIMIT
+            .acquire()
+            .await
+            .map_err(|_| "Apple Intelligence is busy".to_string())?;
+        let (system, user) = (system.clone(), user.clone());
+        let answer = tokio::task::spawn_blocking(move || {
+            crate::apple_intelligence::session_notes(&system, &user, asked)
+        })
         .await
-        .map_err(|_| "Apple Intelligence is busy".to_string())?;
-    tokio::task::spawn_blocking(move || {
-        crate::apple_intelligence::session_notes(&system, &user, asked)
-    })
-    .await
-    .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+        drop(permit);
+        match answer {
+            Err(e) if e == STEPPED_ASIDE => {}
+            answer => return answer,
+        }
+    }
 }
 
 /// The most of each list a reader wants, however long the session was.
 const KEY_POINTS: usize = 10;
 const CHAPTERS: usize = 10;
 const QUESTIONS: usize = 8;
+const TERMS: usize = 24;
 
 /// One request for notes.
 async fn ask_for_notes<F, Fut>(
@@ -862,7 +1030,7 @@ where
     let mut part = session.clone();
     part.segments = session.segments[piece.range.clone()].to_vec();
     let mut halves = Vec::new();
-    for half in pieces(&part, piece_words / 2 + 1) {
+    for half in pieces(&part, 0, piece_words / 2 + 1) {
         let mut notes = ask_for_notes(ask, system, user(&half.text), session.duration_ms).await?;
         settle_times(&mut notes, &part, &half);
         halves.push(notes);
@@ -906,14 +1074,196 @@ fn settle_times(notes: &mut SessionNotes, session: &Session, piece: &Piece) {
     notes.chapters.iter_mut().for_each(|c| settle(&mut c.at_ms));
 }
 
-/// Notes from `ask`, piece by piece, then drawn together. A piece the model
-/// can't do is read simply, so one bad answer never costs the whole session.
+/// A line can still come in this long after one said later: two microphones
+/// are cut at different moments.
+const SETTLED_MS: u64 = 40_000;
+
+/// Reads the next piece, or returns false when there is none. While the
+/// session is `over`, that is every piece; before, only the ones nothing can
+/// be added to. A piece the model can't do is read simply, so one bad answer
+/// never costs the whole session.
+async fn read_one<F, Fut>(
+    session: &Session,
+    piece_words: usize,
+    plans: Option<&str>,
+    ask: &F,
+    reading: &mut Reading,
+    over: bool,
+) -> bool
+where
+    F: Fn(String, String) -> Fut,
+    Fut: std::future::Future<Output = Result<String, String>>,
+{
+    let segments = &session.segments;
+    let from = reading.until_ms();
+    let Some(start) = segments.iter().position(|s| s.start_ms >= from) else {
+        return false;
+    };
+    let ahead = pieces(session, start, piece_words);
+    let Some(piece) = ahead.first() else {
+        return false;
+    };
+    let until_ms = segments
+        .get(piece.range.end)
+        .map_or(u64::MAX, |s| s.start_ms);
+    let newest = segments.iter().map(|s| s.end_ms).max().unwrap_or(0);
+    if !over && until_ms.saturating_add(SETTLED_MS) > newest {
+        return false;
+    }
+    let answer = if reading.unanswered() {
+        None
+    } else {
+        let language = spoken_in(session);
+        let prompt = notes_prompt(session.kind, plans.is_some());
+        let system = in_language(&prompt, language.as_deref());
+        piece_notes(session, piece, piece_words, ask, &system).await
+    };
+    reading.reads.push(Read {
+        until_ms,
+        by_model: answer.is_some(),
+        named: segments[piece.range.clone()]
+            .iter()
+            .any(|s| s.voice.is_some()),
+        notes: answer.unwrap_or_else(|| {
+            let mut part = session.clone();
+            part.segments = segments[piece.range.clone()].to_vec();
+            simple(&part)
+        }),
+    });
+    true
+}
+
+/// How many words of notes go into one request to draw them together. That
+/// takes about as long for seven pieces as for two, so as many as fit in the
+/// on-device model's memory, which holds fewer words of other alphabets.
+fn draw_words(piece_words: usize, typed: bool, text: &str) -> usize {
+    let latin = |c: &char| (*c as u32) < 0x250;
+    let letters = || text.chars().filter(|c| c.is_alphabetic());
+    match typed {
+        true if letters().filter(latin).count() * 10 >= letters().count() * 7 => 900,
+        true => 350,
+        false => piece_words,
+    }
+}
+
+/// Draws the oldest pieces together once there are enough for one request,
+/// so little of that is left for the end.
+async fn draw_one<F, Fut>(
+    session: &Session,
+    piece_words: usize,
+    plans: Option<&str>,
+    ask: &F,
+    reading: &mut Reading,
+) -> bool
+where
+    F: Fn(String, String) -> Fut,
+    Fut: std::future::Future<Output = Result<String, String>>,
+{
+    let waiting: Vec<SessionNotes> = reading.reads[reading.drawn_upto()..]
+        .iter()
+        .map(|r| r.notes.clone())
+        .collect();
+    let outlines: String = waiting.iter().map(outline).collect();
+    let words = draw_words(piece_words, plans.is_some(), &outlines);
+    let mut batches = in_batches(waiting, words);
+    if batches.len() < 2 {
+        return false;
+    }
+    let batch = batches.remove(0);
+    let upto = reading.drawn_upto() + batch.len();
+    let language = spoken_in(session);
+    let notes = condense(batch, session.duration_ms, language.as_deref(), ask).await;
+    reading.drawn.push(Drawn { upto, notes });
+    true
+}
+
+/// `parts` in order, as many to a batch as `words` allows, but never one
+/// alone unless it is the last.
+fn in_batches(parts: Vec<SessionNotes>, words: usize) -> Vec<Vec<SessionNotes>> {
+    let mut batches: Vec<Vec<SessionNotes>> = Vec::new();
+    let mut used = 0;
+    for part in parts {
+        let cost = word_cost(&outline(&part));
+        match batches.last_mut() {
+            Some(batch) if used + cost <= words || batch.len() < 2 => {
+                used += cost;
+                batch.push(part);
+            }
+            _ => {
+                used = cost;
+                batches.push(vec![part]);
+            }
+        }
+    }
+    batches
+}
+
+/// One batch of notes as one set.
+async fn condense<F, Fut>(
+    batch: Vec<SessionNotes>,
+    duration_ms: u64,
+    language: Option<&str>,
+    ask: &F,
+) -> SessionNotes
+where
+    F: Fn(String, String) -> Fut,
+    Fut: std::future::Future<Output = Result<String, String>>,
+{
+    let system = in_language(CONDENSE_PROMPT, language);
+    let user = batch.iter().map(outline).collect::<Vec<_>>().join("\n");
+    let user = ["<notes>\n", &user, "</notes>"].concat();
+    ask_for_notes(ask, &system, user, duration_ms)
+        .await
+        .unwrap_or_else(|| thinned(&merge(&batch), batch.len()))
+}
+
+/// The voices were told apart after these pieces were read: who took on each
+/// task is asked again, now that the lines say who is talking.
+async fn name_the_owners<F, Fut>(session: &Session, plans: &str, ask: &F, reading: &mut Reading)
+where
+    F: Fn(String, String) -> Fut,
+    Fut: std::future::Future<Output = Result<String, String>>,
+{
+    let mut from = 0;
+    for read in &mut reading.reads {
+        let within = from..read.until_ms;
+        from = read.until_ms;
+        let at = |s: &&Segment| within.contains(&s.start_ms);
+        if read.named || !read.by_model || read.notes.action_items.is_empty() {
+            continue;
+        }
+        let Some(start) = session.segments.iter().position(|s| at(&s)) else {
+            continue;
+        };
+        let range = start..start + session.segments[start..].iter().take_while(at).count();
+        if session.segments[range.clone()]
+            .iter()
+            .all(|s| s.voice.is_none())
+        {
+            continue;
+        }
+        let piece = piece(session, range);
+        let user = ["<transcript>\n", &piece.text, "</transcript>"].concat();
+        let answer = ask(plans.to_string(), user).await;
+        let answer = answer.inspect_err(|e| log::warn!("Session notes: owners: {e}"));
+        let found = answer.ok().and_then(|a| lists(&a, session.duration_ms));
+        if let Some(mut found) = found.filter(|n| !n.action_items.is_empty()) {
+            settle_times(&mut found, session, &piece);
+            read.notes.action_items = found.action_items;
+        }
+        read.named = true;
+    }
+}
+
+/// Notes from `ask`, piece by piece, then drawn together, going on from what
+/// has been read already.
 async fn write_with<F, Fut>(
     session: &Session,
     piece_words: usize,
-    typed: bool,
+    plans: Option<&str>,
     ask: F,
-    progress: impl Fn(f32),
+    reading: &mut Reading,
+    heard: impl Fn(&Reading, f32),
 ) -> SessionNotes
 where
     F: Fn(String, String) -> Fut,
@@ -922,45 +1272,50 @@ where
     if session.segments.is_empty() {
         return simple(session);
     }
-    let language = spoken_in(session);
-    let language = language.as_deref();
-    let system = in_language(&notes_prompt(session.kind, typed), language);
-    let mut parts: Vec<SessionNotes> = Vec::new();
-    let mut by_model = 0;
-    let mut missed_in_a_row = 0;
-    let all = pieces(session, piece_words);
-    let count = all.len();
-    for (n, piece) in all.into_iter().enumerate() {
-        progress(n as f32 / count as f32);
-        // Offline, or out of quota: don't wait for every piece to fail.
-        let answer = if missed_in_a_row < 3 {
-            piece_notes(session, &piece, piece_words, &ask, &system).await
-        } else {
-            None
-        };
-        match answer {
-            Some(notes) => {
-                by_model += 1;
-                missed_in_a_row = 0;
-                parts.push(notes);
-            }
-            None => {
-                missed_in_a_row += 1;
-                let mut part = session.clone();
-                part.segments = session.segments[piece.range].to_vec();
-                parts.push(simple(&part));
-            }
-        }
+    reading.retry_the_last();
+    let end = session.segments.last().map_or(1, |s| s.end_ms.max(1));
+    let far = |r: &Reading| (r.until_ms().min(end) as f32 / end as f32) * 0.9;
+    heard(reading, far(reading));
+    if let Some(plans) = plans.filter(|_| session.kind != SessionKind::Lecture) {
+        name_the_owners(session, plans, &ask, reading).await;
     }
-    if by_model == 0 {
+    while read_one(session, piece_words, plans, &ask, reading, true).await {
+        heard(reading, far(reading));
+    }
+    if reading.reads.iter().all(|r| !r.by_model) {
         return simple(session);
     }
-    if parts.len() > 1 {
-        parts = vec![draw_together(parts, piece_words, session.duration_ms, language, &ask).await];
-    }
-    let mut notes = parts.remove(0);
+    let mut parts: Vec<SessionNotes> = reading.reads.iter().map(|r| r.notes.clone()).collect();
+    let mut notes = if parts.len() > 1 {
+        let language = spoken_in(session);
+        let done = reading.drawn.iter().map(|d| d.notes.clone());
+        let next = done.chain(parts[reading.drawn_upto()..].iter().cloned());
+        let outlines: String = parts.iter().map(outline).collect();
+        let words = draw_words(piece_words, plans.is_some(), &outlines);
+        let short = draw_together(
+            next.collect(),
+            words,
+            session.duration_ms,
+            language.as_deref(),
+            &ask,
+        );
+        // Checked before the best are picked: a point that goes because it is
+        // also a task leaves its place to another.
+        let mut all = merge(&parts);
+        checked(&mut all, session);
+        let points = all.key_points.clone();
+        let mut notes = whole(all, short.await);
+        checked(&mut notes, session);
+        if notes.key_points.len() < KEY_POINTS / 2 && points.len() > notes.key_points.len() {
+            notes.key_points = spread(points, KEY_POINTS);
+        }
+        notes
+    } else {
+        let mut notes = parts.remove(0);
+        checked(&mut notes, session);
+        notes
+    };
     notes.on_device = false;
-    checked(&mut notes, session);
     notes
 }
 
@@ -995,6 +1350,75 @@ struct Said {
     words: Vec<String>,
 }
 
+/// Every sentence of a session, and which ones a word is in: three hours are
+/// looked through thousands of times.
+struct Heard {
+    said: Vec<Said>,
+    words: HashMap<String, Vec<usize>>,
+    found: RefCell<HashMap<String, Rc<Vec<usize>>>>,
+}
+
+impl std::ops::Deref for Heard {
+    type Target = [Said];
+
+    fn deref(&self) -> &[Said] {
+        &self.said
+    }
+}
+
+impl Heard {
+    fn new(said: Vec<Said>) -> Self {
+        let mut words: HashMap<String, Vec<usize>> = HashMap::new();
+        for (i, one) in said.iter().enumerate() {
+            for word in &one.words {
+                words.entry(word.clone()).or_default().push(i);
+            }
+        }
+        Self {
+            said,
+            words,
+            found: RefCell::default(),
+        }
+    }
+
+    /// The sentences with this word, or one like it, in order.
+    fn with(&self, word: &str) -> Rc<Vec<usize>> {
+        if let Some(found) = self.found.borrow().get(word) {
+            return found.clone();
+        }
+        let like = self.words.iter().filter(|(w, _)| alike(w, word));
+        let mut found: Vec<usize> = like.flat_map(|(_, at)| at.iter().copied()).collect();
+        found.sort_unstable();
+        found.dedup();
+        let found = Rc::new(found);
+        self.found
+            .borrow_mut()
+            .insert(word.to_string(), found.clone());
+        found
+    }
+
+    fn holds(&self, word: &str) -> bool {
+        !self.with(word).is_empty()
+    }
+
+    /// How many of `words` each sentence has, for those with any.
+    fn shared(&self, words: &[String]) -> HashMap<usize, usize> {
+        let mut shared = HashMap::new();
+        for word in words {
+            for i in self.with(word).iter() {
+                *shared.entry(*i).or_default() += 1;
+            }
+        }
+        shared
+    }
+
+    /// The first sentence with the most of `words`, and how many.
+    fn nearest(&self, words: &[String]) -> Option<(usize, usize)> {
+        let shared = self.shared(words).into_iter();
+        shared.max_by_key(|(i, n)| (*n, std::cmp::Reverse(*i)))
+    }
+}
+
 /// The same word, give or take its ending: "rate" and "rates", "suspend" and
 /// "suspending".
 fn alike(a: &str, b: &str) -> bool {
@@ -1016,23 +1440,30 @@ fn has(words: &[String], word: &str) -> bool {
 /// turned round or answered that nobody answered, each thing once and in the
 /// right list, tasks with whoever took them on, dates as they were said.
 fn checked(notes: &mut SessionNotes, session: &Session) {
-    let said: Vec<Said> = sentences(session)
-        .into_iter()
-        .map(|(text, at_ms)| Said {
-            words: meaning(&text),
-            text,
-            at_ms,
-        })
+    let said = Heard::new(
+        sentences(session)
+            .into_iter()
+            .map(|(text, at_ms)| Said {
+                words: meaning(&text),
+                text,
+                at_ms,
+            })
+            .collect(),
+    );
+    let open: Vec<Asked> = notes
+        .questions
+        .iter()
+        .map(|q| (source(&q.text, &said), meaning(&q.text)))
         .collect();
     notes
         .key_points
-        .retain(|p| !invents_answer(&p.text, &notes.questions, &said));
+        .retain(|p| !invents_answer(&p.text, &open, &said));
     notes
         .cards
-        .retain(|c| !invents_answer(&c.back, &notes.questions, &said) && was_said(&c.back, &said));
+        .retain(|c| !invents_answer(&c.back, &open, &said) && was_said(&c.back, &said));
     notes.terms.retain(|t| {
         let whole = [&t.term, " ", &t.meaning].concat();
-        !invents_answer(&whole, &notes.questions, &said) && was_said(&t.meaning, &said)
+        !invents_answer(&whole, &open, &said) && was_said(&t.meaning, &said)
     });
     for p in &mut notes.key_points {
         mend(&mut p.text, &said);
@@ -1160,11 +1591,7 @@ fn checked(notes: &mut SessionNotes, session: &Session) {
     notes
         .cards
         .retain(|c| !guessed(&[&c.front, " ", &c.back].concat()));
-    let sure = |q: &String| {
-        meaning(q)
-            .iter()
-            .all(|w| said.iter().any(|s| has(&s.words, w)))
-    };
+    let sure = |q: &String| meaning(q).iter().all(|w| said.holds(w));
     if notes.suggested_questions.iter().any(sure) {
         notes.suggested_questions.retain(sure);
     }
@@ -1191,41 +1618,40 @@ fn checked(notes: &mut SessionNotes, session: &Session) {
 
 /// The sentence `text` comes from: the one with the most of its words, the
 /// first of equals, when that is most of them.
-fn source(text: &str, said: &[Said]) -> Option<usize> {
+fn source(text: &str, said: &Heard) -> Option<usize> {
     source_of(text, said, 6)
 }
 
 /// As [`source`], sharing at least so many words in ten.
-fn source_of(text: &str, said: &[Said], in_ten: usize) -> Option<usize> {
+fn source_of(text: &str, said: &Heard, in_ten: usize) -> Option<usize> {
     let words = meaning(text);
-    let shared = |i: usize| words.iter().filter(|w| has(&said[i].words, w)).count();
-    let best = (0..said.len()).max_by_key(|i| (shared(*i), std::cmp::Reverse(*i)))?;
-    (shared(best) > 0 && shared(best) * 10 >= words.len() * in_ten).then_some(best)
+    let (best, shared) = said.nearest(&words)?;
+    (shared * 10 >= words.len() * in_ten).then_some(best)
 }
+
+/// An open question: the sentence it was asked in, and its words.
+type Asked = (Option<usize>, Vec<String>);
 
 /// Whether `text` settles a question that was left open. It does when it
 /// comes from the very sentence that leaves it ("how huge pages change the
 /// hit rate, we will come back to"), or answers it with a word nobody said.
-fn invents_answer(text: &str, open: &[Point], said: &[Said]) -> bool {
+fn invents_answer(text: &str, open: &[Asked], said: &Heard) -> bool {
     let words = meaning(text);
     let from = source(text, said);
-    open.iter().any(|q| {
-        if from.is_some() && from == source(&q.text, said) {
+    open.iter().any(|(at, asked)| {
+        if from.is_some() && from == *at {
             return true;
         }
-        let asked = meaning(&q.text);
         let shared = asked.iter().filter(|w| has(&words, w)).count();
         asked.len() >= 3
             && shared * 10 >= asked.len() * 7
-            && words
-                .iter()
-                .any(|w| !has(&asked, w) && !said.iter().any(|s| has(&s.words, w)))
+            && words.iter().any(|w| !has(asked, w) && !said.holds(w))
     })
 }
 
 /// Whether nearly every word of a card's answer or a term's meaning was
 /// said: a small model fills in what it knows, or guesses.
-fn was_said(text: &str, said: &[Said]) -> bool {
+fn was_said(text: &str, said: &Heard) -> bool {
     let mut words = meaning(text);
     // Little words of the languages STOP_WORDS doesn't know would hide a
     // guess behind "por" and "la".
@@ -1233,10 +1659,7 @@ fn was_said(text: &str, said: &[Said]) -> bool {
     if words.iter().any(|w| !little(w)) {
         words.retain(|w| !little(w));
     }
-    let unsaid = words
-        .iter()
-        .filter(|w| !said.iter().any(|s| has(&s.words, w)))
-        .count();
+    let unsaid = words.iter().filter(|w| !said.holds(w)).count();
     unsaid * 4 <= words.len()
 }
 
@@ -1252,7 +1675,7 @@ fn start_large(text: &mut String) {
 }
 
 /// The words said where `text` comes from.
-fn said_near(said: &[Said], text: &str) -> Vec<String> {
+fn said_near(said: &Heard, text: &str) -> Vec<String> {
     source_of(text, said, 3).map_or_else(Vec::new, |i| said[i].words.clone())
 }
 
@@ -1264,7 +1687,7 @@ fn names(text: &str, who: &str) -> bool {
 
 /// Whether a task's numbers, and nearly all its words, are from one place:
 /// the sentence it comes from and its neighbours.
-fn in_its_words(text: &str, said: &[Said]) -> bool {
+fn in_its_words(text: &str, said: &Heard) -> bool {
     let Some(from) = source_of(text, said, 4) else {
         return true;
     };
@@ -1277,16 +1700,17 @@ fn in_its_words(text: &str, said: &[Said]) -> bool {
 }
 
 /// Each date as the sentence it was said in, in order; one nobody said goes.
-fn as_said(dates: &[Point], said: &[Said]) -> Vec<Point> {
+fn as_said(dates: &[Point], said: &Heard) -> Vec<Point> {
     let mut found: Vec<usize> = Vec::new();
     for date in dates {
         let words = meaning(&date.text);
-        let shared = |s: &Said| words.iter().filter(|w| has(&s.words, w)).count();
-        let near = |s: &Said| date.at_ms.map_or(0, |at| at.abs_diff(s.at_ms));
-        let best =
-            (0..said.len()).max_by_key(|i| (shared(&said[*i]), std::cmp::Reverse(near(&said[*i]))));
-        let enough = |n: usize| n > 0 && n * 10 >= words.len() * 6;
-        found.extend(best.filter(|i| enough(shared(&said[*i]))));
+        let near = |i: usize| date.at_ms.map_or(0, |at| at.abs_diff(said[i].at_ms));
+        let shared = said.shared(&words).into_iter();
+        let best = shared.max_by_key(|(i, n)| (*n, std::cmp::Reverse(near(*i)), *i));
+        found.extend(
+            best.filter(|(_, n)| n * 10 >= words.len() * 6)
+                .map(|(i, _)| i),
+        );
     }
     found.sort_unstable();
     found.dedup();
@@ -1359,17 +1783,12 @@ fn in_order(text: &str, said: &str) -> (usize, usize) {
 /// is mostly one from the transcript, with the rest from somewhere else in
 /// it, becomes that one; one with its words in another order and a number in
 /// it does too, with the sentence before when it leans on that.
-fn mend(text: &mut String, said: &[Said]) {
+fn mend(text: &mut String, said: &Heard) {
     let words = meaning(text);
     let holds = |i: usize, w: &String| said.get(i).is_some_and(|s| has(&s.words, w));
-    let Some(best) = (0..said.len()).max_by_key(|i| {
-        let count = words.iter().filter(|w| holds(*i, w)).count();
-        // The first of equals.
-        (count, std::cmp::Reverse(*i))
-    }) else {
+    let Some((best, count)) = said.nearest(&words) else {
         return;
     };
-    let count = words.iter().filter(|w| holds(best, w)).count();
     if count * 10 < words.len() * 4 {
         return;
     }
@@ -1377,7 +1796,7 @@ fn mend(text: &mut String, said: &[Said]) {
     let sewn = words
         .iter()
         .filter(|w| !holds(best, w) && !around(w))
-        .filter(|w| said.iter().any(|s| has(&s.words, w)))
+        .filter(|w| said.holds(w))
         .count();
     let real = &said[best].text;
     // Less of one sentence takes more from elsewhere to be a seam, not a
@@ -1468,12 +1887,10 @@ fn one_of_each(terms: Vec<Term>) -> Vec<Term> {
     out
 }
 
-/// One set of notes from several. What must not be lost (tasks, decisions,
-/// terms) is kept and only de-duplicated; what a long session has too much
-/// of (points, chapters, the overview) goes back to the model to condense.
+/// The short version of several sets of notes.
 async fn draw_together<F, Fut>(
-    parts: Vec<SessionNotes>,
-    piece_words: usize,
+    mut parts: Vec<SessionNotes>,
+    words: usize,
     duration_ms: u64,
     language: Option<&str>,
     ask: &F,
@@ -1482,49 +1899,32 @@ where
     F: Fn(String, String) -> Fut,
     Fut: std::future::Future<Output = Result<String, String>>,
 {
-    let mut all = merge(&parts);
-    let mut parts = parts;
-    let system = in_language(CONDENSE_PROMPT, language);
     // Each round fits several parts into one request until one is left.
     for _ in 0..4 {
         if parts.len() <= 1 {
             break;
         }
-        let mut batches: Vec<Vec<SessionNotes>> = Vec::new();
-        let mut used = 0;
-        for part in parts {
-            let cost = word_cost(&outline(&part));
-            match batches.last_mut() {
-                Some(batch) if used + cost <= piece_words || batch.len() < 2 => {
-                    used += cost;
-                    batch.push(part);
-                }
-                _ => {
-                    used = cost;
-                    batches.push(vec![part]);
-                }
-            }
-        }
         let mut next = Vec::new();
-        for batch in batches {
-            if batch.len() == 1 {
-                next.extend(batch);
-                continue;
-            }
-            let user = batch.iter().map(outline).collect::<Vec<_>>().join("\n");
-            let user = ["<notes>\n", &user, "</notes>"].concat();
-            next.push(match ask_for_notes(ask, &system, user, duration_ms).await {
-                Some(notes) => notes,
-                None => thinned(&merge(&batch), batch.len()),
+        for mut batch in in_batches(parts, words) {
+            next.push(if batch.len() == 1 {
+                batch.remove(0)
+            } else {
+                condense(batch, duration_ms, language, ask).await
             });
         }
         parts = next;
     }
-    let short = if parts.len() == 1 {
+    if parts.len() == 1 {
         parts.remove(0)
     } else {
         thinned(&merge(&parts), parts.len())
-    };
+    }
+}
+
+/// The notes of a session read in pieces. What must not be lost (tasks,
+/// decisions, terms) is kept and only de-duplicated; what a long session has
+/// too much of (points, chapters, the overview) comes from the short version.
+fn whole(mut all: SessionNotes, short: SessionNotes) -> SessionNotes {
     all.title = short.title.or(all.title);
     all.overview = short.overview;
     let point = |p: &Point| p.at_ms;
@@ -1537,7 +1937,7 @@ where
         all.suggested_questions = short.suggested_questions;
     }
     all.suggested_questions.truncate(3);
-    all.terms.truncate(24);
+    all.terms.truncate(TERMS);
     all.cards = spread(all.cards, 16);
     all
 }
@@ -2508,7 +2908,12 @@ mod tests {
                 part.language = name.split('-').nth(1).map(str::to_string);
             }
             let started = std::time::Instant::now();
-            let notes = tauri::async_runtime::block_on(super::write(&settings, &talk, |_| {}));
+            let notes = tauri::async_runtime::block_on(super::write(
+                &settings,
+                &talk,
+                &mut Reading::default(),
+                |_, _| {},
+            ));
             println!(
                 "{name}: {:.1} s by {}",
                 started.elapsed().as_secs_f32(),
@@ -2523,6 +2928,105 @@ mod tests {
                 serde_json::to_string_pretty(&talk).unwrap(),
             )
             .unwrap();
+        }
+    }
+
+    /// What is left to do when a long recording ends, with the real model.
+    #[test]
+    #[ignore = "needs Apple Intelligence and KALIMA_LONG, a long talk"]
+    fn how_long_after_a_long_recording() {
+        let file = std::env::var("KALIMA_LONG").expect("KALIMA_LONG");
+        let text = std::fs::read_to_string(&file).unwrap();
+        let mut settings = crate::settings::get_default_settings();
+        settings.post_process_enabled = true;
+        settings.post_process_provider_id = "apple_intelligence".to_string();
+        let mut at = 0;
+        let mut said = Vec::new();
+        for line in text.lines().filter(|l| !l.trim().is_empty()) {
+            said.push((at, Speaker::Me, line));
+            at += line.split_whitespace().count() as u64 * 400;
+        }
+        let mut talk = session(SessionKind::Meeting, &said);
+        talk.duration_ms = at;
+        for part in &mut talk.segments {
+            part.language = Some("en".to_string());
+        }
+        let mut reading = Reading::default();
+        let started = std::time::Instant::now();
+        let mut next =
+            || tauri::async_runtime::block_on(read_along(&settings, &talk, &mut reading));
+        while next() == Along::Read {}
+        let during = started.elapsed().as_secs_f32();
+        println!(
+            "{:.0} min of talk: {} pieces and {} batches in {during:.0} s while it is recorded",
+            at as f32 / 60_000.0,
+            reading.reads.len(),
+            reading.drawn.len()
+        );
+        let failed = reading.reads.iter().filter(|r| !r.by_model).count();
+        println!("{failed} pieces the model could not read");
+        let ended = std::time::Instant::now();
+        let notes =
+            tauri::async_runtime::block_on(super::write(&settings, &talk, &mut reading, |_, _| {}));
+        println!("{:.0} s after it ends", ended.elapsed().as_secs_f32());
+        let read = serde_json::to_string_pretty(&reading).unwrap();
+        std::fs::write([&file, ".read.json"].concat(), read).unwrap();
+        println!("{}", serde_json::to_string_pretty(&notes).unwrap());
+    }
+
+    /// How long the on-device model takes, alone and two at a time, to read
+    /// and to draw together. KALIMA_TALKS is a folder with a long `long.txt`.
+    #[test]
+    #[ignore = "needs Apple Intelligence and KALIMA_TALKS"]
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    fn how_long_the_model_takes() {
+        use crate::apple_intelligence::{session_notes, NotesAsked};
+        let folder = std::env::var("KALIMA_TALKS").expect("KALIMA_TALKS");
+        let text = std::fs::read_to_string([&folder, "/long.txt"].concat()).unwrap();
+        let words: Vec<&str> = text.split_whitespace().collect();
+        let part = |n: usize, long: usize| {
+            let from = (n * long).min(words.len());
+            words[from..(from + long).min(words.len())]
+                .chunks(50)
+                .enumerate()
+                .map(|(i, w)| [&line_start(i as u64 * 20_000), &w.join(" ")[..], "\n"].concat())
+                .collect::<String>()
+        };
+        fn line_start(ms: u64) -> String {
+            ["[", &clock(ms), "] "].concat()
+        }
+        let system = notes_prompt(SessionKind::Lecture, true);
+        let plans = plans_prompt(SessionKind::Lecture);
+        let ask = |system: &str, user: &str, asked: NotesAsked| {
+            let started = std::time::Instant::now();
+            let answer = session_notes(system, user, asked);
+            let size = answer.as_ref().map_or(0, |a| a.len());
+            println!("  {:.1} s, {size} letters", started.elapsed().as_secs_f32());
+            answer
+        };
+        println!("notes, 250 words, one after another");
+        let mut read = Vec::new();
+        let started = std::time::Instant::now();
+        for n in 0..3 {
+            let answer = ask(&system, &part(n, 250), NotesAsked::Lecture).unwrap();
+            read.push(parse_notes(&answer, 3_600_000).unwrap());
+        }
+        println!("= {:.1} s", started.elapsed().as_secs_f32());
+        println!("tasks and dates, 250 words");
+        let _ = ask(&plans, &part(0, 250), NotesAsked::Plans);
+        println!("notes, 250 words, two at a time");
+        let started = std::time::Instant::now();
+        std::thread::scope(|s| {
+            for n in 3..5 {
+                let (system, user) = (&system, part(n, 250));
+                s.spawn(move || ask(system, &user, NotesAsked::Lecture).is_ok());
+            }
+        });
+        println!("= {:.1} s", started.elapsed().as_secs_f32());
+        for many in [2, 7] {
+            let user: String = read.iter().cycle().take(many).map(outline).collect();
+            println!("drawing {many} together, {} words", word_cost(&user));
+            let _ = ask(CONDENSE_PROMPT, &user, NotesAsked::Lecture);
         }
     }
 
@@ -2547,6 +3051,7 @@ mod tests {
                 })
                 .collect(),
             notes: None,
+            so_far: None,
             marks: Vec::new(),
             warning: None,
             named: false,
@@ -2712,12 +3217,13 @@ mod tests {
         tauri::async_runtime::block_on(write_with(
             s,
             piece_words,
-            false,
+            None,
             |system, user| {
                 let answer = ask(&system, &user);
                 async move { answer }
             },
-            |_| {},
+            &mut Reading::default(),
+            |_, _| {},
         ))
     }
 
@@ -2756,20 +3262,300 @@ mod tests {
     #[test]
     fn a_three_hour_lecture_becomes_readable_notes() {
         let s = long_session(180);
-        assert!(pieces(&s, 1_100).len() > 15);
+        assert!(pieces(&s, 0, 1_100).len() > 15);
         let notes = written(&s, 1_100, good_model);
         assert!(!notes.on_device);
         assert!((1..=KEY_POINTS).contains(&notes.key_points.len()));
         assert!((1..=CHAPTERS).contains(&notes.chapters.len()));
         assert!(word_cost(&notes.overview) < 120);
         // Every piece's task survives.
-        assert_eq!(notes.action_items.len(), pieces(&s, 1_100).len());
+        assert_eq!(notes.action_items.len(), pieces(&s, 0, 1_100).len());
         assert!(notes.cards.len() <= 16);
         let times: Vec<_> = notes.key_points.iter().map(|p| p.at_ms).collect();
         assert!(
             times.windows(2).all(|w| w[0] <= w[1]),
             "in order: {times:?}"
         );
+    }
+
+    /// Reads `s` as it is recorded, a line at a time, as the app does.
+    fn read_live<F>(s: &Session, words: usize, reading: &mut Reading, ask: &F)
+    where
+        F: Fn(&str, &str) -> Result<String, String>,
+    {
+        let ask = |system: String, user: String| {
+            let answer = ask(&system, &user);
+            async move { answer }
+        };
+        let mut live = s.clone();
+        live.segments.clear();
+        for seg in &s.segments {
+            live.segments.push(seg.clone());
+            tauri::async_runtime::block_on(async {
+                while read_one(&live, words, None, &ask, reading, false).await
+                    || draw_one(&live, words, None, &ask, reading).await
+                {}
+            });
+        }
+    }
+
+    fn finish<F>(s: &Session, words: usize, reading: &mut Reading, ask: F) -> SessionNotes
+    where
+        F: Fn(&str, &str) -> Result<String, String>,
+    {
+        tauri::async_runtime::block_on(write_with(
+            s,
+            words,
+            None,
+            |system, user| {
+                let answer = ask(&system, &user);
+                async move { answer }
+            },
+            reading,
+            |_, _| {},
+        ))
+    }
+
+    #[test]
+    fn an_hour_read_while_it_was_recorded_is_nearly_done_when_it_ends() {
+        let s = long_session(60);
+        let asked = std::cell::RefCell::new(Vec::new());
+        let ask = |system: &str, user: &str| {
+            asked.borrow_mut().push(user.to_string());
+            good_model(system, user)
+        };
+        let after = written(&s, 250, ask);
+        let all = asked.take();
+        let mut reading = Reading::default();
+        read_live(&s, 250, &mut reading, &ask);
+        let live = asked.take();
+        // A crash in between loses nothing.
+        let kept = serde_json::to_vec(&reading).unwrap();
+        let mut reading: Reading = serde_json::from_slice(&kept).unwrap();
+        let notes = finish(&s, 250, &mut reading, ask);
+        let left = asked.take();
+        assert!(live.len() > 20, "{}", live.len());
+        assert!(left.len() <= 6, "{} of {} left", left.len(), all.len());
+        // The same pieces, each read once, and the same things found.
+        let pieces = |asked: &[String]| -> Vec<String> {
+            let reads = asked.iter().filter(|u| u.starts_with("<transcript>"));
+            reads.cloned().collect()
+        };
+        assert_eq!([pieces(&live), pieces(&left)].concat(), pieces(&all));
+        assert_eq!(notes.action_items, after.action_items);
+        assert_eq!(notes.terms, after.terms);
+        assert!((1..=KEY_POINTS).contains(&notes.key_points.len()));
+    }
+
+    #[test]
+    fn points_that_are_also_tasks_leave_room_for_others() {
+        let s = long_session(180);
+        // The short version has only the tasks again.
+        let notes = written(&s, 1_100, |system, user| {
+            let answer = good_model(system, user)?;
+            Ok(if system.starts_with(CONDENSE_START) {
+                let at = |n: u64| ["Read the chapter for ", &clock(n * 3_600_000)].concat();
+                let point = |n| {
+                    [
+                        "{\"text\":\"",
+                        &at(n),
+                        "\",\"at\":\"",
+                        &clock(n * 3_600_000),
+                        "\"}",
+                    ]
+                    .concat()
+                };
+                let points = [0, 1, 2].map(point).join(",");
+                [
+                    "{\"title\":\"T\",\"overview\":\"O.\",\"key_points\":[",
+                    &points,
+                    "]}",
+                ]
+                .concat()
+            } else {
+                answer
+            })
+        });
+        assert!(
+            notes.key_points.len() >= KEY_POINTS / 2,
+            "{:?}",
+            notes.key_points
+        );
+    }
+
+    #[test]
+    fn words_found_after_a_crash_are_read_too() {
+        let s = long_session(60);
+        let mut gap = s.clone();
+        let late = gap.segments.remove(s.segments.len() / 3);
+        let mut reading = Reading::default();
+        read_live(&gap, 250, &mut reading, &good_model);
+        let all = reading.reads.len();
+        reading.changed_at(late.start_ms);
+        assert!(!reading.reads.is_empty() && reading.reads.len() < all);
+        assert!(reading.until_ms() <= late.start_ms);
+        assert!(reading.drawn_upto() <= reading.reads.len());
+        let asked = std::cell::RefCell::new(String::new());
+        finish(&s, 250, &mut reading, |system, user| {
+            asked.borrow_mut().push_str(user);
+            good_model(system, user)
+        });
+        assert!(asked.into_inner().contains(&line(&s, &late)));
+    }
+
+    #[test]
+    fn a_long_lecture_is_checked_in_no_time() {
+        // A lecture with everything a model may find, in words of its own.
+        let mut s = long_session(90);
+        s.kind = SessionKind::Lecture;
+        let word = |n: usize| ["w", &(n * 7919 % 9973).to_string(), "x"].concat();
+        for (i, seg) in s.segments.iter_mut().enumerate() {
+            seg.text = (0..5)
+                .map(|n| {
+                    (0..14)
+                        .map(|w| word(i * 70 + n * 14 + w))
+                        .collect::<Vec<_>>()
+                })
+                .map(|w| w.join(" ") + ". ")
+                .collect();
+        }
+        let text = |i: usize, from: usize| {
+            let seg = &s.segments[i % s.segments.len()].text;
+            let words: Vec<&str> = seg.split_whitespace().skip(from).take(9).collect();
+            words.join(" ")
+        };
+        let at = |i: usize| Point {
+            text: text(i, i % 40),
+            at_ms: Some(s.segments[i % s.segments.len()].start_ms),
+            ..Default::default()
+        };
+        let reads = (0..55).map(|n| Read {
+            until_ms: (n as u64 + 1) * 98_000,
+            by_model: true,
+            named: true,
+            notes: SessionNotes {
+                overview: text(n, 3),
+                key_points: (0..6).map(|i| at(n * 6 + i)).collect(),
+                questions: vec![at(n * 3 + 1)],
+                action_items: vec![at(n * 5 + 2)],
+                terms: (0..3)
+                    .map(|i| Term {
+                        term: word(n * 3 + i),
+                        meaning: text(n * 3 + i, 5),
+                    })
+                    .collect(),
+                ..Default::default()
+            },
+        });
+        let reading = Reading {
+            reads: reads.collect(),
+            ..Default::default()
+        };
+        let started = std::time::Instant::now();
+        so_far(&s, &reading);
+        let early = started.elapsed();
+        let mut all = merge(
+            &reading
+                .reads
+                .iter()
+                .map(|r| r.notes.clone())
+                .collect::<Vec<_>>(),
+        );
+        let started = std::time::Instant::now();
+        checked(&mut all, &s);
+        println!(
+            "shown early in {early:?}, checked in {:?}",
+            started.elapsed()
+        );
+        // Unoptimised, about a second each; looking every sentence through
+        // for every point took thirteen.
+        assert!(early.as_secs() < 20, "{early:?}");
+        assert!(started.elapsed().as_secs() < 30, "{:?}", started.elapsed());
+    }
+
+    #[test]
+    fn a_piece_waits_for_the_other_microphone() {
+        let mut s = long_session(10);
+        let ends = s.segments.last().unwrap().end_ms;
+        let ask = |system: String, user: String| async move { good_model(&system, &user) };
+        let mut reading = Reading::default();
+        tauri::async_runtime::block_on(async {
+            while read_one(&s, 250, None, &ask, &mut reading, false).await {}
+        });
+        let read = reading.until_ms();
+        assert!(read > 0 && read + SETTLED_MS <= ends, "{read}");
+        // Two people talking over each other are never cut apart.
+        for seg in &mut s.segments {
+            seg.start_ms = seg.start_ms / 60_000 * 60_000;
+        }
+        for piece in pieces(&s, 0, 30) {
+            let next = s.segments.get(piece.range.end);
+            assert!(next.is_none_or(|n| n.start_ms > s.segments[piece.range.end - 1].start_ms));
+        }
+    }
+
+    #[test]
+    fn a_model_that_goes_away_while_recording_is_asked_again_at_the_end() {
+        let s = long_session(60);
+        let mut reading = Reading::default();
+        let ask = |_: String, _: String| async { Err::<String, _>("no answer".to_string()) };
+        tauri::async_runtime::block_on(async {
+            for _ in 0..3 {
+                assert!(read_one(&s, 250, None, &ask, &mut reading, false).await);
+            }
+        });
+        assert!(reading.unanswered());
+        let notes = finish(&s, 250, &mut reading, good_model);
+        assert_eq!(
+            notes.action_items,
+            written(&s, 250, good_model).action_items
+        );
+    }
+
+    #[test]
+    fn tasks_find_their_owners_once_the_voices_are_known() {
+        let mut s = long_session(20);
+        s.kind = SessionKind::Meeting;
+        let mut reading = Reading::default();
+        read_live(&s, 250, &mut reading, &good_model);
+        let before = reading.reads.len();
+        for (i, seg) in s.segments.iter_mut().enumerate() {
+            seg.voice = Some(i as u8 % 2 + 1);
+        }
+        let ask = |system: String, user: String| async move {
+            assert_eq!(system, "plans");
+            assert!(user.contains("] Speaker 1: ") && user.contains("] Speaker 2: "));
+            Ok(
+                "{\"action_items\":[{\"text\":\"Read the chapter\",\"owner\":\"Speaker 2\"}]}"
+                    .to_string(),
+            )
+        };
+        tauri::async_runtime::block_on(name_the_owners(&s, "plans", &ask, &mut reading));
+        assert_eq!(reading.reads.len(), before);
+        for read in &reading.reads {
+            assert!(read.named);
+            assert_eq!(
+                read.notes.action_items[0].owner.as_deref(),
+                Some("Speaker 2")
+            );
+            assert!(!read.notes.key_points.is_empty(), "the rest stays");
+        }
+    }
+
+    #[test]
+    fn what_shows_early_is_only_what_stays() {
+        let s = long_session(20);
+        assert_eq!(so_far(&s, &Reading::default()), None);
+        let mut reading = Reading::default();
+        read_live(&s, 250, &mut reading, &good_model);
+        let early = so_far(&s, &reading).expect("something by now");
+        assert!(early.overview.is_empty() && early.key_points.is_empty());
+        let done = finish(&s, 250, &mut reading, good_model);
+        assert!(!early.action_items.is_empty());
+        assert!(early
+            .action_items
+            .iter()
+            .all(|a| done.action_items.contains(a)));
     }
 
     #[test]
@@ -2784,7 +3570,7 @@ mod tests {
         });
         assert!(!notes.on_device, "still the model's notes");
         assert_eq!(notes.title.as_deref(), Some("T"));
-        assert!(notes.action_items.len() >= pieces(&s, 1_100).len() - 1);
+        assert!(notes.action_items.len() >= pieces(&s, 0, 1_100).len() - 1);
     }
 
     #[test]
@@ -2828,7 +3614,7 @@ mod tests {
             at_ms: Some(30 * 60_000),
             ..Default::default()
         }];
-        let all = pieces(&s, 1_100);
+        let all = pieces(&s, 0, 1_100);
         let with: Vec<&Piece> = all.iter().filter(|p| p.text.contains("exam!")).collect();
         assert_eq!(with.len(), 1);
         assert!(with[0].text.contains("[30:00] exam!"));
@@ -3337,7 +4123,7 @@ mod tests {
     #[test]
     fn times_land_on_a_real_line_of_their_piece() {
         let s = long_session(120);
-        let piece = pieces(&s, 1_100)
+        let piece = pieces(&s, 0, 1_100)
             .into_iter()
             .find(|p| s.segments[p.range.start].start_ms > 3_600_000)
             .expect("a piece after the first hour");

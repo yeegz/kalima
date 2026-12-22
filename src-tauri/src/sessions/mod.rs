@@ -109,6 +109,9 @@ pub struct Session {
     pub segments: Vec<Segment>,
     #[serde(default)]
     pub notes: Option<notes::SessionNotes>,
+    /// What there is of the notes before they are finished.
+    #[serde(default)]
+    pub so_far: Option<notes::SessionNotes>,
     /// Moments the person marked while it ran, with a word on why (or none).
     #[serde(default)]
     pub marks: Vec<notes::Point>,
@@ -366,8 +369,8 @@ pub fn recover(app: &AppHandle) {
             s.status = SessionStatus::Transcribing;
             finish_cut_short(s);
         });
-        transcribe_all(app, &session.id, &waiting_audio(app, &session.id));
-        write_up(app, &session.id);
+        transcribe_left_over(app, &session.id);
+        write_up(app, &session.id, None);
     }
 }
 
@@ -465,6 +468,7 @@ pub fn start_session(
         system_audio: system_audio && kind == SessionKind::Meeting,
         segments: Vec::new(),
         notes: None,
+        so_far: None,
         marks: Vec::new(),
         warning: None,
         named: false,
@@ -523,10 +527,11 @@ pub fn start_session(
         std::thread::Builder::new()
             .name("session-words".into())
             .spawn(move || {
+                let reader = Reader::start(&app, &id);
                 for path in chunks_rx {
                     transcribe_chunk(&app, &id, &path);
                 }
-                write_up(&app, &id);
+                write_up(&app, &id, reader);
             })
     };
     if let Err(e) = words {
@@ -804,8 +809,8 @@ pub async fn summarise_session(app: AppHandle, id: String) -> Result<Session, St
                 s.status = SessionStatus::Transcribing;
                 s.warning = None;
             });
-            transcribe_all(&app, &id, &waiting_audio(&app, &id));
-            write_up(&app, &id);
+            transcribe_left_over(&app, &id);
+            write_up(&app, &id, None);
         })
     };
     worker.await.map_err(|e| e.to_string())?;
@@ -869,6 +874,7 @@ pub fn import_session(
         system_audio: false,
         segments: Vec::new(),
         notes: None,
+        so_far: None,
         marks: Vec::new(),
         warning: None,
         named: false,
@@ -901,8 +907,9 @@ pub fn import_session(
     std::thread::Builder::new()
         .name("session-words".into())
         .spawn(move || {
+            let reader = Reader::start(&app, &id);
             transcribe_all(&app, &id, &waiting);
-            write_up(&app, &id);
+            write_up(&app, &id, reader);
         })
         .map_err(|e| e.to_string())?;
     Ok(session)
@@ -1651,8 +1658,131 @@ fn progress(app: &AppHandle, id: &str, done: f32) {
     );
 }
 
+/// What the notes have read of a session, beside its audio.
+fn reading_file(app: &AppHandle, id: &str) -> Option<PathBuf> {
+    Some(audio_folder(app, id).ok()?.join("read.json"))
+}
+
+fn load_reading(app: &AppHandle, id: &str) -> notes::Reading {
+    reading_file(app, id)
+        .and_then(|path| serde_json::from_slice(&std::fs::read(path).ok()?).ok())
+        .unwrap_or_default()
+}
+
+/// Kept so a crash costs one piece at most, and shown as far as it goes.
+fn save_reading(app: &AppHandle, id: &str, reading: &notes::Reading) {
+    let Some(path) = reading_file(app, id) else {
+        return;
+    };
+    let Ok(session) = load(app, id) else { return };
+    if let Some(folder) = path.parent() {
+        let _ = std::fs::create_dir_all(folder);
+    }
+    let partial = path.with_extension("part");
+    let saved = serde_json::to_vec(reading)
+        .map_err(|e| e.to_string())
+        .and_then(|json| std::fs::write(&partial, json).map_err(|e| e.to_string()))
+        .and_then(|()| std::fs::rename(&partial, &path).map_err(|e| e.to_string()));
+    if let Err(e) = saved {
+        debug!("Session {id}: what was read isn't kept: {e}");
+    }
+    // The page shows the live words until it is over.
+    if matches!(
+        session.status,
+        SessionStatus::Recording | SessionStatus::Paused
+    ) {
+        return;
+    }
+    let so_far = notes::so_far(&session, reading);
+    if so_far != session.so_far {
+        update(app, id, |s| s.so_far = so_far);
+    }
+}
+
+/// Reads a session for its notes while it is still being recorded or
+/// transcribed, so little is left to do once it is over.
+struct Reader {
+    over: Arc<AtomicBool>,
+    thread: Option<std::thread::JoinHandle<()>>,
+}
+
+/// How long to leave a model alone that gives no answers.
+const NO_ANSWER_REST: Duration = Duration::from_secs(120);
+
+impl Reader {
+    fn start(app: &AppHandle, id: &str) -> Option<Self> {
+        if !notes::reads_along(&crate::settings::get_settings(app)) {
+            return None;
+        }
+        let over = Arc::new(AtomicBool::new(false));
+        let (app, id, stop) = (app.clone(), id.to_string(), over.clone());
+        let thread = std::thread::Builder::new()
+            .name("session-notes".into())
+            .spawn(move || {
+                let mut reading = load_reading(&app, &id);
+                let mut rest = Duration::ZERO;
+                while !stop.load(Ordering::SeqCst) {
+                    if rest > Duration::ZERO {
+                        std::thread::sleep(Duration::from_secs(1));
+                        rest = rest.saturating_sub(Duration::from_secs(1));
+                        continue;
+                    }
+                    // Deleted, or thrown away.
+                    let Ok(session) = load(&app, &id) else { return };
+                    let settings = crate::settings::get_settings(&app);
+                    let next = notes::read_along(&settings, &session, &mut reading);
+                    match tauri::async_runtime::block_on(next) {
+                        notes::Along::Read => save_reading(&app, &id, &reading),
+                        notes::Along::NothingYet => rest = Duration::from_secs(1),
+                        notes::Along::NoAnswer => {
+                            save_reading(&app, &id, &reading);
+                            rest = NO_ANSWER_REST;
+                        }
+                    }
+                }
+            })
+            .ok()?;
+        Some(Self {
+            over,
+            thread: Some(thread),
+        })
+    }
+
+    /// Lets it finish the piece it is on: that one is needed anyway.
+    fn finish(mut self) {
+        self.over.store(true, Ordering::SeqCst);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+impl Drop for Reader {
+    fn drop(&mut self) {
+        self.over.store(true, Ordering::SeqCst);
+    }
+}
+
+/// Transcribes what a crash or a failure left behind. Notes read before that
+/// didn't have these words, so they are read again from there.
+fn transcribe_left_over(app: &AppHandle, id: &str) {
+    let starts = |s: Session| -> Vec<(u64, Speaker)> {
+        let segments = s.segments.iter();
+        segments.map(|s| (s.start_ms, s.speaker)).collect()
+    };
+    let before = load(app, id).map(starts).unwrap_or_default();
+    transcribe_all(app, id, &waiting_audio(app, id));
+    let after = load(app, id).map(starts).unwrap_or_default();
+    let new = after.iter().filter(|s| !before.contains(s));
+    if let Some(at_ms) = new.map(|s| s.0).min() {
+        let mut reading = load_reading(app, id);
+        reading.changed_at(at_ms);
+        save_reading(app, id, &reading);
+    }
+}
+
 /// Every word is in: who said them, the notes, and the session is done.
-fn write_up(app: &AppHandle, id: &str) {
+fn write_up(app: &AppHandle, id: &str, reader: Option<Reader>) {
     if load(app, id).is_ok_and(|s| s.tell_voices) {
         update(app, id, |s| s.status = SessionStatus::Voices);
         tell_voices_apart(app, id);
@@ -1663,15 +1793,29 @@ fn write_up(app: &AppHandle, id: &str) {
         keep_the_sound(app, id);
     }
     let Some(session) = update(app, id, |s| s.status = SessionStatus::Summarising) else {
+        if let Some(reader) = reader {
+            reader.finish();
+        }
         return;
     };
+    if let Some(reader) = reader {
+        reader.finish();
+    }
     let settings = crate::settings::get_settings(app);
-    let mut written = tauri::async_runtime::block_on(notes::write(&settings, &session, |done| {
-        progress(app, id, done)
-    }));
+    let mut reading = load_reading(app, id);
+    let heard = |reading: &notes::Reading, done: f32| {
+        save_reading(app, id, reading);
+        progress(app, id, done);
+    };
+    let writing = notes::write(&settings, &session, &mut reading, heard);
+    let mut written = tauri::async_runtime::block_on(writing);
+    if let Some(path) = reading_file(app, id) {
+        let _ = std::fs::remove_file(path);
+    }
     let unanswered =
         written.made_by.is_empty() && !session.segments.is_empty() && notes::has_writer(&settings);
     update(app, id, |s| {
+        s.so_far = None;
         if unanswered {
             s.warning.get_or_insert(trouble::NO_NOTES.to_string());
             // Notes a model wrote before are better than none from it now.

@@ -1,5 +1,6 @@
 use std::ffi::{CStr, CString};
 use std::os::raw::{c_char, c_int};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 // Define the response structure from Swift
 #[repr(C)]
@@ -41,6 +42,36 @@ extern "C" {
         kind: i32,
         timeout_seconds: i32,
     ) -> *mut AppleLLMResponse;
+    fn stop_session_notes_apple();
+}
+
+/// What a request for notes ends with when it made way for a dictation.
+pub const STEPPED_ASIDE: &str = "Stepped aside for a dictation.";
+
+/// How many rewrites someone is waiting for.
+static WAITED_FOR: AtomicUsize = AtomicUsize::new(0);
+
+/// Someone is waiting for the model, which does one thing at a time: until
+/// this is dropped no notes are written, and any being written stop. They ask
+/// again afterwards.
+pub struct GoesFirst(());
+
+impl GoesFirst {
+    pub fn now() -> Self {
+        WAITED_FOR.fetch_add(1, Ordering::SeqCst);
+        unsafe { stop_session_notes_apple() }
+        Self(())
+    }
+
+    pub fn anyone() -> bool {
+        WAITED_FOR.load(Ordering::SeqCst) > 0
+    }
+}
+
+impl Drop for GoesFirst {
+    fn drop(&mut self) {
+        WAITED_FOR.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 /// Which notes to ask for.

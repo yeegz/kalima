@@ -1,13 +1,21 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { commands, type Chapter, type Point, type Session } from "@/bindings";
+import {
+  commands,
+  type Chapter,
+  type Point,
+  type Session,
+  type SessionNotes,
+} from "@/bindings";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import type { ActionGlyphName } from "@/components/shell/glyphs";
 import { prefersReducedMotion } from "@/lib/utils/motion";
 import { notify } from "@/stores/noticeStore";
+import { Bones } from "./Bones";
 import { Fold } from "./Fold";
 import { useReading } from "./Outline";
 import { clock, ownerName } from "./sessionFormat";
+import { useSessionStore } from "./sessionStore";
 import { topicAt, topicsOf } from "./topics";
 
 /** What each part of the notes is for, which decides how it is laid out. */
@@ -18,6 +26,14 @@ type Part = {
   count: number;
   body: React.ReactNode;
 };
+
+/** The parts nearly every recording of a kind ends up with. */
+const EXPECTED: Record<Session["kind"], string[]> = {
+  meeting: ["tasks", "points"],
+  lecture: ["points", "terms"],
+  note: ["points"],
+};
+const NO_NOTES: SessionNotes = { overview: "" };
 
 /** "Three stages: glycolysis…" leads with what it is about. */
 const Led: React.FC<{ text: string }> = ({ text }) => {
@@ -60,6 +76,9 @@ const byTopic = (
  * or look up sits in blocks: decisions, tasks, dates, open questions, terms.
  * The parts are listed beside the page, and a time opens that moment of the
  * transcript.
+ *
+ * Before the notes are finished it is the same page: what has been found is
+ * there already, and the rest keeps its place.
  */
 export const NotesTab: React.FC<{
   session: Session;
@@ -68,7 +87,9 @@ export const NotesTab: React.FC<{
 }> = ({ session, onJump, onAsk }) => {
   const { t, i18n } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
-  const notes = session.notes;
+  const coming = !session.notes && session.status !== "done";
+  const notes = session.notes ?? (coming ? (session.so_far ?? NO_NOTES) : null);
+  const beat = useSessionStore((s) => s.progress[session.id] ?? 0);
 
   const parts = useMemo((): Part[] => {
     if (!notes) return [];
@@ -87,6 +108,9 @@ export const NotesTab: React.FC<{
               >
                 {t("sessions.find.ask")}
               </button>
+            )}
+            {p.owner && (
+              <bdi className="k-point-owner">{ownerName(t, p.owner)}</bdi>
             )}
             <At ms={p.at_ms} onJump={onJump} />
           </li>
@@ -156,7 +180,12 @@ export const NotesTab: React.FC<{
         glyph: "check",
         title: t(lecture ? "sessions.view.homework" : "sessions.view.actions"),
         count: tasks.length,
-        body: <Tasks session={session} onJump={onJump} />,
+        // They can be ticked off once they are all there.
+        body: coming ? (
+          facts(tasks)
+        ) : (
+          <Tasks session={session} onJump={onJump} />
+        ),
       },
       dates: {
         key: "dates",
@@ -200,11 +229,15 @@ export const NotesTab: React.FC<{
           : "points tasks dates decisions questions terms marks";
     return order
       .split(" ")
-      .map((name) => all[name])
-      .filter((part) => part.count > 0);
-  }, [notes, session, t, onAsk, onJump]);
+      .filter(
+        (name) =>
+          all[name].count > 0 ||
+          (coming && EXPECTED[session.kind].includes(name)),
+      )
+      .map((name) => all[name]);
+  }, [notes, coming, session, t, onAsk, onJump]);
 
-  const listed = parts.length > 2;
+  const listed = parts.length > 2 && !coming;
   const reading = useReading(rootRef, listed, parts);
   if (!notes) return null;
   const asks = notes.suggested_questions ?? [];
@@ -241,13 +274,24 @@ export const NotesTab: React.FC<{
         </nav>
       )}
       <article className="k-doc">
-        <p className="k-lead" dir="auto">
-          {notes.overview}
-        </p>
+        {coming ? (
+          <Bones lines={[96, 100, 58]} beat={beat} className="k-bones-lead" />
+        ) : (
+          <p className="k-lead" dir="auto">
+            {notes.overview}
+          </p>
+        )}
         {parts.map((part, i) => (
           <section key={part.key} data-part={i} className="k-part-body">
             <Fold head={part.title} keep={`${session.id}/${part.key}`}>
-              {part.body}
+              {part.count > 0 ? (
+                part.body
+              ) : (
+                <>
+                  <span className="sr-only">{t("sessions.list.writing")}</span>
+                  <Bones lines={[88, 72, 94]} beat={beat} />
+                </>
+              )}
             </Fold>
           </section>
         ))}
@@ -272,13 +316,15 @@ export const NotesTab: React.FC<{
           </section>
         )}
 
-        <p className="k-notes-by">
-          {!notes.made_by
-            ? t("sessions.view.notesSimple")
-            : notes.on_device
-              ? t("sessions.view.notesByHere", { name: notes.made_by })
-              : t("sessions.view.notesBy", { name: notes.made_by })}
-        </p>
+        {!coming && (
+          <p className="k-notes-by">
+            {!notes.made_by
+              ? t("sessions.view.notesSimple")
+              : notes.on_device
+                ? t("sessions.view.notesByHere", { name: notes.made_by })
+                : t("sessions.view.notesBy", { name: notes.made_by })}
+          </p>
+        )}
       </article>
     </div>
   );

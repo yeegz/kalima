@@ -48,6 +48,9 @@ public func freeAppleLLMResponse(_ response: UnsafeMutablePointer<AppleLLMRespon
     response.deallocate()
 }
 
+@_cdecl("stop_session_notes_apple")
+public func stopSessionNotes() {}
+
 @_cdecl("write_session_notes_apple")
 public func writeSessionNotes(
     _ systemPrompt: UnsafePointer<CChar>,

@@ -2433,6 +2433,10 @@ export type Session = { id: string; kind: SessionKind; title: string;
  */
 started_at: number; duration_ms: number; status: SessionStatus; system_audio: boolean; segments?: Segment[]; notes?: SessionNotes | null; 
 /**
+ * What there is of the notes before they are finished.
+ */
+so_far?: SessionNotes | null; 
+/**
  * Moments the person marked while it ran, with a word on why (or none).
  */
 marks?: Point[]; 

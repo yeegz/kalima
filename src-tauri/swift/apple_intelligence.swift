@@ -361,6 +361,39 @@ private func languageName(of text: String) -> String {
     return Locale(identifier: "en").localizedString(forLanguageCode: code) ?? "English"
 }
 
+/// The notes being written now, so a dictation can have the model at once.
+private final class NotesRunning: @unchecked Sendable {
+    static let shared = NotesRunning()
+    private let lock = NSLock()
+    private var stops: [Int: () -> Void] = [:]
+    private var next = 0
+
+    func add(_ stop: @escaping () -> Void) -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        next += 1
+        stops[next] = stop
+        return next
+    }
+    func remove(_ one: Int) {
+        lock.lock()
+        stops[one] = nil
+        lock.unlock()
+    }
+    func end() {
+        lock.lock()
+        let all = Array(stops.values)
+        stops = [:]
+        lock.unlock()
+        all.forEach { $0() }
+    }
+}
+
+@_cdecl("stop_session_notes_apple")
+public func stopSessionNotes() {
+    NotesRunning.shared.end()
+}
+
 /// Notes for part of a session, as JSON. The typed answer can't be malformed
 /// or run on, which a small model asked for JSON in words often is. `kind` is
 /// 0 for a talk, 1 for a lecture and 2 for only the tasks and dates; 3 is a
@@ -386,10 +419,21 @@ public func writeSessionNotes(
     final class Box: @unchecked Sendable {
         private let lock = NSLock()
         private var value: Result<String, Error>?
+        private var aside = false
         func set(_ new: Result<String, Error>) {
             lock.lock()
             value = new
             lock.unlock()
+        }
+        func stepAside() {
+            lock.lock()
+            aside = value == nil
+            lock.unlock()
+        }
+        func steppedAside() -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            return aside
         }
         func get() -> Result<String, Error>? {
             lock.lock()
@@ -456,7 +500,24 @@ public func writeSessionNotes(
             }
         }
     }
-    if semaphore.wait(timeout: .now() + .seconds(Int(timeoutSeconds))) == .timedOut {
+    // A dictated request in its parts is itself what someone waits for.
+    var running: Int?
+    if kind != 3 {
+        running = NotesRunning.shared.add {
+            box.stepAside()
+            task.cancel()
+            semaphore.signal()
+        }
+    }
+    let waited = semaphore.wait(timeout: .now() + .seconds(Int(timeoutSeconds)))
+    if let running {
+        NotesRunning.shared.remove(running)
+    }
+    if box.steppedAside() {
+        responsePtr.pointee.error_message = duplicateCString("Stepped aside for a dictation.")
+        return responsePtr
+    }
+    if waited == .timedOut {
         task.cancel()
         responsePtr.pointee.error_message = duplicateCString("Apple Intelligence timed out.")
         return responsePtr

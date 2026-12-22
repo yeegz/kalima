@@ -340,6 +340,7 @@
 }
 .kalima-app .k-mark-go {
   position: absolute;
+  top: 3px;
   inset-inline-end: 3px;
   display: inline-flex;
   align-items: center;
@@ -1562,6 +1563,56 @@
   color: var(--ink2);
 }
 
+/* Words still to come keep their place. Light crosses them once each time
+   more of the recording has been read, and then they hold still. */
+.kalima-app .k-bones {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding-block: 8px;
+  animation: k-fade var(--dur-pop) var(--ease-out-soft) both;
+}
+.kalima-app .k-bones-lead {
+  gap: 16px;
+}
+.kalima-app .k-bone {
+  display: block;
+  position: relative;
+  height: 11px;
+  border-radius: 6px;
+  background: var(--sunk);
+  overflow: hidden;
+}
+.kalima-app .k-bones-lead .k-bone {
+  height: 13px;
+  border-radius: 7px;
+}
+.kalima-app .k-bone > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--kc) 24%, transparent),
+    transparent
+  );
+  translate: -100%;
+  animation: k-cross var(--dur-glow) var(--ease-layout)
+    calc(var(--i) * var(--dur-micro)) both;
+}
+/* The way the page is read. */
+.kalima-app .k-bone > span:dir(rtl) {
+  animation-direction: reverse;
+}
+@keyframes k-cross {
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100%;
+  }
+}
+
 /* A heading and what folds under it. Its mark hangs in the margin. */
 .kalima-app .k-fold-top {
   display: flex;
@@ -2151,7 +2202,8 @@
     animation: k-fade var(--dur-micro) var(--ease-out-soft) both;
     animation-delay: var(--dur-instant);
   }
-  .kalima-app :is(.k-thinking, .k-mark-go) .k-dia {
+  .kalima-app :is(.k-thinking, .k-mark-go) .k-dia,
+  .kalima-app .k-bone > span {
     animation: none;
   }
   .kalima-app .k-live-tail {

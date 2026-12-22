@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import type { ListedTask, SessionListItem } from "@/bindings";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { languageName } from "@/lib/constants/languages";
+import { Bones } from "./Bones";
 import { Tick, useTicks } from "./NotesTab";
 import { RenameField } from "./RenameField";
 import { SessionMenu } from "./SessionMenu";
 import type { Tab } from "./SessionView";
 import { knownOf } from "./revised";
+import { useSessionStore } from "./sessionStore";
 import {
   dayLabel,
   dayStart,
@@ -119,6 +121,7 @@ const Recording: React.FC<
   const title = sessionTitle(t, item);
   const on = !!picked?.has(item.id);
   const ready = item.status === "done";
+  const beat = useSessionStore((s) => s.progress[item.id] ?? 0);
   const left = item.tasks.filter((task) => !task.done).length;
 
   const length =
@@ -201,6 +204,11 @@ const Recording: React.FC<
             t("sessions.view.noWords")}
       </span>
     );
+  const bones = !ready &&
+    item.status !== "recording" &&
+    item.status !== "paused" && (
+      <Bones lines={card ? [94, 62] : [70]} beat={beat} />
+    );
   const menu = !picked && ready && (
     <SessionMenu
       id={item.id}
@@ -237,6 +245,7 @@ const Recording: React.FC<
         </div>
         {name}
         {about}
+        {bones}
         {ready && doing !== "delete" && (
           <CardFacts
             // Other notes come with other tasks.
@@ -259,6 +268,7 @@ const Recording: React.FC<
       <span className="k-ses-main">
         {name}
         {about}
+        {bones}
         <span className="k-ses-meta">{meta}</span>
       </span>
       <span className="k-ses-end">
