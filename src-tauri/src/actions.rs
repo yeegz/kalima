@@ -730,7 +730,7 @@ fn validate_post_processed_output(
         let looks_like_ref = t.chars().count() >= 4
             && (t.contains('.') || t.contains('/') || t.contains('_') || t.contains('@'));
         if looks_like_ref && !src_lower_all.contains(&t) && sys_lower.contains(&t) {
-            warn!("Post-processing output copied '{t}' from the screen context; falling back to original transcription.");
+            warn!("Post-processing output copied a file name or handle from the screen context; falling back to original transcription.");
             return None;
         }
     }
@@ -743,10 +743,10 @@ fn validate_post_processed_output(
             trimmed
         };
         let body = crate::context_words::without_echo(Some(on_screen), transcription, body);
-        if let Some(name) = crate::context_words::borrowed_name(on_screen, transcription, &body)
-            .filter(|n| !writer.contains(&n.to_lowercase()))
+        if crate::context_words::borrowed_name(on_screen, transcription, &body)
+            .is_some_and(|n| !writer.contains(&n.to_lowercase()))
         {
-            warn!("Post-processing output took the name '{name}' from the screen; falling back to original transcription.");
+            warn!("Post-processing output took a name from the screen; falling back to original transcription.");
             return None;
         }
     }
@@ -860,6 +860,42 @@ fn validate_post_processed_output(
             "ten",
             "eleven",
             "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+            "twenty",
+            "thirty",
+            "forty",
+            "fifty",
+            "sixty",
+            "seventy",
+            "eighty",
+            "ninety",
+            "hundred",
+            "thousand",
+            "million",
+            "dollar",
+            "dollars",
+            "euro",
+            "euros",
+            "pound",
+            "pounds",
+            "percent",
+            "point",
+            "half",
+            // "I was wondering if you could", "I was thinking maybe".
+            "wondering",
+            "thinking",
+            "think",
+            "guess",
+            "probably",
+            "should",
+            "could",
+            "would",
         ];
         let mut asked: Vec<&str> = src_content
             .iter()
@@ -869,8 +905,36 @@ fn validate_post_processed_output(
         asked.sort_unstable();
         asked.dedup();
         let lost = asked.iter().filter(|w| !matches_out(w)).count();
-        let limit = if asked.len() <= 12 { 3 } else { 2 };
-        let shorter = asked.len() <= 4 && lost == 1 && out_words.len() + 2 <= src_words.len();
+        // The list above is English: elsewhere, only when most of it is gone.
+        let english = src_words
+            .iter()
+            .filter(|w| {
+                matches!(
+                    w.as_str(),
+                    "the"
+                        | "and"
+                        | "to"
+                        | "of"
+                        | "is"
+                        | "it"
+                        | "you"
+                        | "we"
+                        | "that"
+                        | "this"
+                        | "for"
+                        | "my"
+                        | "what"
+                        | "with"
+                        | "have"
+                        | "are"
+                        | "your"
+                )
+            })
+            .count()
+            > 0;
+        let limit = if english && asked.len() <= 12 { 3 } else { 2 };
+        let shorter =
+            english && asked.len() <= 4 && lost == 1 && out_words.len() + 2 <= src_words.len();
         if shorter || (lost >= 2 && lost * limit > asked.len()) {
             warn!(
                 "Post-processing output dropped {lost}/{} words the speaker said; falling back to original transcription.",
@@ -3541,6 +3605,28 @@ mod tests {
         let sys = "You are an expert editor.";
         let refused =
             |src: &str, out: &str| validate_post_processed_output(src, sys, out).is_none();
+        // Numbers as figures, thinking aloud left out, another language's
+        // fillers gone: nothing they meant is missing.
+        for (src, out) in [
+            (
+                "the budget is fifteen thousand dollars",
+                "The budget is $15,000.",
+            ),
+            (
+                "so i was thinking that maybe we should probably move the meeting",
+                "Maybe we should move the meeting.",
+            ),
+            (
+                "i was wondering if you could send me the file",
+                "Could you send me the file?",
+            ),
+            (
+                "alors du coup euh je pense que on doit partir demain",
+                "Je pense qu'on doit partir demain.",
+            ),
+        ] {
+            assert!(!refused(src, out), "{src}");
+        }
         // Most of the sentence gone.
         assert!(refused(
             "i am not saying we should remove whisper i am saying parakeet is faster on english",

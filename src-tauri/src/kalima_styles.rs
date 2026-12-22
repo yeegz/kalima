@@ -1010,8 +1010,12 @@ pub fn screen_read(id: u64, screen: crate::screen_context::ScreenContext) -> boo
             let name = take.app.as_ref().map(|a| a.name.as_str()).unwrap_or("");
             let screen = screen.tidied(name, site.as_deref());
             log::debug!(
-                "Screen for take {id}: title {:?}, {} chars before the cursor",
-                screen.title,
+                "Screen for take {id}: title {}, {} chars before the cursor",
+                if screen.title.is_some() {
+                    "read"
+                } else {
+                    "none"
+                },
                 screen.draft.as_ref().map_or(0, |d| d.chars().count())
             );
             take.screen = Some(screen);

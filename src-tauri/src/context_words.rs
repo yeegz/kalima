@@ -90,8 +90,6 @@ fn sound(folded: &str) -> Vec<char> {
         ("oo", "u"),
         ("ee", "i"),
         ("ei", "i"),
-        ("ie", "i"),
-        ("y", "i"),
         ("q", "k"),
         ("z", "s"),
         ("ce", "se"),
@@ -111,44 +109,57 @@ fn sound(folded: &str) -> Vec<char> {
     out
 }
 
-fn is_vowel(c: char) -> bool {
-    matches!(c, 'a' | 'e' | 'i' | 'o' | 'u')
-}
+/// One name, written several ways in Latin letters.
+const SPELLINGS: &[&[&str]] = &[
+    &[
+        "yousof", "yousef", "youssef", "yousuf", "yusuf", "yusef", "youcef",
+    ],
+    &[
+        "mohammed", "mohamed", "mohammad", "mohamad", "muhammad", "muhammed", "muhamad",
+    ],
+    &["ahmed", "ahmad"],
+    &["omar", "umar"],
+    &["khaled", "khalid"],
+    &[
+        "hussein", "hussain", "husain", "husein", "hossein", "hossain",
+    ],
+    &["mustafa", "mostafa", "moustafa"],
+    &["ibrahim", "ebrahim"],
+    &["ismail", "ismael", "esmail"],
+    &["osman", "usman", "othman", "uthman"],
+    &["abdullah", "abdallah", "abdulla"],
+    &["abdulrahman", "abdelrahman", "abdurrahman"],
+    &["fatima", "fatimah", "fatma", "fatema"],
+    &["aisha", "ayesha", "aysha", "aicha"],
+    &["layla", "leila", "laila", "leyla"],
+    &["nour", "noor", "nur"],
+    &["mariam", "maryam", "meriem"],
+    &["zainab", "zeinab", "zaynab", "zeynep"],
+    &["suleiman", "sulaiman", "soliman", "suleyman"],
+    &["hisham", "hesham"],
+    &["hatem", "hatim"],
+    &["tarek", "tareq", "tariq", "tarik"],
+    &["bilal", "belal"],
+    &["sergei", "sergey"],
+    &["alexei", "alexey", "aleksei", "aleksey"],
+    &["dmitri", "dmitry", "dimitri"],
+    &["yevgeny", "evgeny", "evgeni"],
+];
 
 /// Two spellings of one name: "Yousef" and "Yousof", "Sara" and "Sarah",
-/// "Katherine" and "Catherine". Not "Maria" and "Marie", "Daniel" and
-/// "Danielle", "Hamid" and "Hamad", "Jane" and "June".
+/// "Katherine" and "Catherine". Not "Mary" and "Marie", "Karen" and "Karin",
+/// "Hamid" and "Hamad", "Colombia" and "Columbia".
 fn same_name(a: &str, b: &str) -> bool {
     let (a, b) = (fold(a), fold(b));
-    if a == b {
+    if a == b
+        || SPELLINGS
+            .iter()
+            .any(|s| s.contains(&a.as_str()) && s.contains(&b.as_str()))
+    {
         return true;
     }
-    let long = a.chars().count().min(b.chars().count()) >= 6;
     let (a, b) = (sound(&a), sound(&b));
-    if a == b {
-        return a.len() >= 3;
-    }
-    if a.len() != b.len() || a.len() < 4 || a[0] != b[0] || a[a.len() - 1] != b[b.len() - 1] {
-        return false;
-    }
-    let mut vowels = 0;
-    let mut changed = 0;
-    for (x, y) in a.iter().zip(&b) {
-        if is_vowel(*x) {
-            vowels += 1;
-        }
-        if x == y {
-            continue;
-        }
-        let pair = |p: char, q: char| (*x == p && *y == q) || (*x == q && *y == p);
-        let near = (a.len() > 4 && (pair('o', 'u') || pair('e', 'i')))
-            || (vowels > 1 && (pair('e', 'o') || (long && pair('a', 'e'))));
-        if !near {
-            return false;
-        }
-        changed += 1;
-    }
-    changed == 1 || (long && changed == 2)
+    a == b && a.len() >= 3
 }
 
 /// Names that don't sound the way they are spelled, and what is heard.
@@ -163,11 +174,10 @@ const HIDDEN: &[(&str, &[&str])] = &[
     ("Aoife", &["eefa", "efa", "ifa"]),
     ("Saoirse", &["sersha", "searsha", "sorsha", "seersha"]),
     ("Caoimhe", &["keeva", "kweeva", "queeva"]),
-    ("Eoin", &["owen"]),
     ("Sean", &["shawn", "shaun", "shon"]),
     ("Shaun", &["shawn", "sean"]),
     ("Shawn", &["shaun", "sean"]),
-    ("Stephen", &["steven", "stefan"]),
+    ("Stephen", &["steven"]),
     ("Steven", &["stephen"]),
     ("Geoff", &["jeff"]),
     ("Geoffrey", &["jeffrey"]),
@@ -175,16 +185,10 @@ const HIDDEN: &[(&str, &[&str])] = &[
     ("Joaquin", &["wakeen", "hwakin"]),
     ("Xavier", &["zavier", "savier", "havier"]),
     ("Jorge", &["horhe", "hor hey"]),
-    ("Nguyen", &["win", "nwin", "winn", "nuyen", "newin"]),
+    ("Nguyen", &["nwin", "nuyen", "newin"]),
     ("Xiao", &["shao", "shau"]),
     ("Zhang", &["jang"]),
     ("Björn", &["byorn", "beorn"]),
-    ("Leila", &["layla", "laila"]),
-    ("Layla", &["leila", "laila"]),
-    ("Laila", &["leila", "layla"]),
-    ("Yusuf", &["yousef", "youssef", "yousof"]),
-    ("Aisha", &["ayesha", "aysha"]),
-    ("Ayesha", &["aisha", "aysha"]),
 ];
 
 /// Capitalised only because a sentence, line or title starts with them.
@@ -201,6 +205,53 @@ const PLAIN: &[&str] = &[
     "before", "being", "best", "both", "draft", "every", "found", "see", "sorry", "sounds", "work",
     "works", "team", "meeting", "review", "report", "project",
 ];
+
+/// Words that are also names, or look like one: at the start of a sentence
+/// nothing says which. "Mark the exam" next to "Marc".
+const ORDINARY: &[&str] = &[
+    "mark", "bill", "rob", "art", "gene", "grant", "frank", "faith", "hope", "grace", "joy",
+    "rose", "ray", "sue", "pat", "chase", "wade", "dean", "dawn", "eve", "jack", "lance", "miles",
+    "nick", "rich", "skip", "drew", "pierce", "penny", "robin", "resume", "expose", "cafe", "lame",
+    "attache", "pate", "own", "reed", "read", "road", "bob", "cole", "carry", "mary", "jean",
+];
+
+/// Capitalised words that name a time and never stand in for a person.
+const DATES: &[&str] = &[
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+];
+
+/// Whether the text is German, where every noun has a capital and an umlaut
+/// makes another word: "Mutter" is not "Mütter".
+fn is_german(text: &str) -> bool {
+    const SURE: &[&str] = &[
+        "der", "das", "und", "ist", "nicht", "ich", "wir", "sie", "ein", "eine", "mit", "auf",
+        "für", "sind", "den", "dem", "zu", "wird", "haben", "müssen",
+    ];
+    tokens(text)
+        .iter()
+        .filter(|t| SURE.contains(&t.core.to_lowercase().as_str()))
+        .take(2)
+        .count()
+        == 2
+}
 
 /// Joined names that are two everyday words.
 const BRANDS: &[&str] = &[
@@ -225,6 +276,10 @@ const BRANDS: &[&str] = &[
     "soundcloud",
     "onedrive",
     "airdrop",
+    "macos",
+    "numpy",
+    "oauth",
+    "iphone",
 ];
 
 /// What a file's name ends in.
@@ -423,7 +478,6 @@ const SOUNDALIKES: &[(&str, &str, &[&str])] = &[
             "keys",
             "flush",
             "layer",
-            "server",
             "stale",
         ],
     ),
@@ -435,10 +489,7 @@ const SOUNDALIKES: &[(&str, &str, &[&str])] = &[
             "api",
             "endpoint",
             "endpoints",
-            "server",
             "router",
-            "login",
-            "signup",
             "handler",
         ],
     ),
@@ -450,10 +501,7 @@ const SOUNDALIKES: &[(&str, &str, &[&str])] = &[
             "api",
             "endpoint",
             "endpoints",
-            "server",
             "router",
-            "login",
-            "signup",
             "handler",
         ],
     ),
@@ -468,15 +516,14 @@ const SOUNDALIKES: &[(&str, &str, &[&str])] = &[
         "pole",
         "poll",
         &[
-            "put", "vote", "voted", "votes", "answer", "date", "results", "question", "create",
-            "close",
+            "vote", "voted", "votes", "answer", "results", "question", "create",
         ],
     ),
     (
         "sink",
         "sync",
         &[
-            "in", "worker", "data", "database", "device", "devices", "server", "tabs",
+            "worker", "data", "database", "device", "devices", "server", "tabs",
         ],
     ),
     (
@@ -487,7 +534,7 @@ const SOUNDALIKES: &[(&str, &str, &[&str])] = &[
     (
         "bites",
         "bytes",
-        &["buffer", "array", "read", "write", "size", "per", "of"],
+        &["buffer", "array", "read", "write", "size", "per"],
     ),
     (
         "cereal",
@@ -517,82 +564,72 @@ const SOUNDALIKES: &[(&str, &str, &[&str])] = &[
             "queries",
             "server",
             "database",
-            "table",
-            "run",
             "statement",
             "injection",
         ],
     ),
 ];
 
-/// Grammar slips that have one reading, whatever the text is about.
+/// Grammar slips that have one reading, whatever the text is about. Where
+/// both readings are English ("on your right", "their parking lot"), the words
+/// stay as they were heard.
 fn slips(words: &[Token]) -> Vec<(usize, usize, String)> {
     let low = |i: usize| {
         words
             .get(i)
-            .filter(|_| i == 0 || !words[i - 1].closed || words[i].first)
             .map(|w| w.core.to_lowercase().replace('’', "'"))
             .unwrap_or_default()
     };
     let mut out = Vec::new();
     for i in 0..words.len() {
+        // The words around it, in its own sentence.
         let next = if words[i].closed {
             String::new()
         } else {
             low(i + 1)
         };
+        let ends = words.get(i + 1).is_none_or(|w| w.closed) || i + 2 >= words.len();
+        let after = if ends { String::new() } else { low(i + 2) };
+        let before = if i == 0 || words[i].first || words[i - 1].closed {
+            String::new()
+        } else {
+            low(i - 1)
+        };
+        // An organisation: "ITS the department".
+        if words[i].core.chars().filter(|c| c.is_uppercase()).count() > 1 {
+            continue;
+        }
+        let someone = matches!(
+            before.as_str(),
+            "i" | "you" | "he" | "she" | "it" | "we" | "they" | "that" | "this" | "who"
+        );
         let fixed = match (low(i).as_str(), next.as_str()) {
-            ("could" | "should" | "would" | "must" | "might", "of")
-                if !words.get(i + 1).is_some_and(|w| w.closed) && low(i + 2) != "course" =>
-            {
+            ("could" | "should" | "would", "of") if !ends && after != "course" => {
                 out.push((i + 1, i + 1, "have".to_string()));
                 None
             }
-            ("your", "welcome" | "going" | "gonna" | "right" | "wrong" | "not")
-                // "your right hand", "your wrong answer".
-                if !matches!(next.as_str(), "right" | "wrong")
-                    || words[i + 1].closed
-                    || i + 2 >= words.len()
-                    || matches!(low(i + 2).as_str(), "about" | "that" | "to") =>
+            // "the might of the army", "is dat een must of niet".
+            ("must" | "might", "of") if !ends && someone && after != "course" => {
+                out.push((i + 1, i + 1, "have".to_string()));
+                None
+            }
+            ("your", "gonna" | "not") => Some("you're"),
+            ("your", "going") if after == "to" => Some("you're"),
+            ("your", "right" | "wrong")
+                if (before == "think" && ends) || (words[i].first && after == "about") =>
             {
                 Some("you're")
             }
-            ("its", "a" | "an" | "the" | "been" | "not" | "going" | "too" | "just" | "fine" | "okay" | "ok") => {
-                Some("it's")
-            }
-            ("there" | "their", _)
-                if words[i].first
-                    && next.len() >= 5
-                    && next.ends_with("ing")
-                    && !matches!(
-                        next.as_str(),
-                        "being" | "nothing" | "anything" | "something" | "everything" | "morning"
-                            | "evening" | "meeting" | "building" | "wedding" | "training" | "clothing"
-                            | "during" | "string" | "spring" | "marketing" | "engineering"
-                            | "accounting" | "housing" | "funding" | "timing" | "pricing" | "onboarding"
-                            | "opening" | "beginning" | "recording" | "painting" | "drawing" | "thinking"
-                            | "understanding" | "writing" | "reasoning" | "feeling" | "hearing"
-                            | "landing" | "booking" | "spelling" | "setting" | "shipping" | "branding"
-                    )
-                    // "their bringing up", "there running club": a verb has
-                    // something after it that isn't "is" or "was".
-                    && !matches!(low(i + 2).as_str(), "" | "is" | "was" | "are" | "were" | "has" | "of") =>
-            {
-                Some("they're")
-            }
-            ("they're", _)
-                if i > 0
-                    && !words[i - 1].closed
-                    && matches!(
-                        low(i - 1).as_str(),
-                        "with" | "of" | "from" | "bringing" | "taking" | "using" | "losing" | "bring"
-                    )
-                    && !next.is_empty()
-                    && !next.ends_with("ing")
-                    && !matches!(next.as_str(), "not" | "so" | "all" | "too" | "very") =>
-            {
-                Some("their")
-            }
+            ("its", "a" | "an" | "the" | "been" | "not" | "too") => Some("it's"),
+            ("its", "going") if after == "to" => Some("it's"),
+            ("its", "okay" | "ok") if ends => Some("it's"),
+            ("there", "going") if words[i].first && after == "to" => Some("they're"),
+            (
+                "there",
+                "bringing" | "coming" | "taking" | "getting" | "making" | "giving" | "sending"
+                | "asking" | "trying" | "telling" | "leaving",
+            ) if words[i].first && !ends => Some("they're"),
+            ("they're", "own") => Some("their"),
             _ => None,
         };
         if let Some(fixed) = fixed {
@@ -600,6 +637,62 @@ fn slips(words: &[Token]) -> Vec<(usize, usize, String)> {
         }
     }
     out
+}
+
+/// Two everyday words that are also a function's name: "set up", "log in".
+const PARTICLES: &[&str] = &[
+    "up", "in", "out", "on", "off", "down", "back", "to", "over", "away",
+];
+/// What someone calls a thing in code, said beside its name.
+const CODE_NOUNS: &[&str] = &[
+    "function",
+    "functions",
+    "method",
+    "variable",
+    "field",
+    "column",
+    "table",
+    "hook",
+    "class",
+    "file",
+    "test",
+    "constant",
+    "parameter",
+    "module",
+];
+
+/// Whether the words heard at `i..i + n` mean the joined name on screen.
+fn means_joined(words: &[Token], i: usize, n: usize, term: &Term, code: bool) -> bool {
+    let low = |w: &Token| w.core.to_lowercase();
+    let said = &words[i..i + n];
+    let capital = said
+        .iter()
+        .any(|w| !w.first && w.core.starts_with(char::is_uppercase));
+    if BRANDS.contains(&term.text.to_lowercase().as_str()) {
+        return true;
+    }
+    // "dot" and "slash" have been said by now; an underscore need not be.
+    if term.file && (term.text.contains(['.', '/']) || said.iter().any(|w| low(w) == "underscore"))
+    {
+        return true;
+    }
+    if n == 1 {
+        // "react" is not `ReAct`, "dos" is not "DoS".
+        return term.text.chars().count() >= 6 && ((code && term.code) || (capital && !term.code));
+    }
+    let called = words
+        .get(i + n)
+        .is_some_and(|w| !words[i + n - 1].closed && CODE_NOUNS.contains(&low(w).as_str()))
+        || (i > 0 && CODE_NOUNS.contains(&low(&words[i - 1]).as_str()));
+    // "I will set up a meeting" is not `set_up`.
+    // Nor "checks if it is module code" `isModule`.
+    if n == 2
+        && (PARTICLES.contains(&low(&said[1]).as_str())
+            || matches!(low(&said[0]).as_str(), "is" | "has" | "can" | "should"))
+    {
+        return code && called;
+    }
+    code || (!term.code && capital)
 }
 
 /// `text` in the case of the word it stands in for.
@@ -634,6 +727,7 @@ pub fn spell(said: &str, screen: Option<&ScreenContext>, code: bool) -> String {
                     .collect::<Vec<_>>()
             })
             .collect();
+        let german = is_german(said) || screen.draft.as_deref().is_some_and(is_german);
         let mut i = 0;
         while i < words.len() {
             let word = &words[i];
@@ -643,15 +737,7 @@ pub fn spell(said: &str, screen: Option<&ScreenContext>, code: bool) -> String {
                 .filter(|t| t.file || t.text.chars().skip(1).any(char::is_uppercase))
                 .filter_map(|t| {
                     let n = says(&words[i..], &spoken_parts(&t.text))?;
-                    let capital = words[i..i + n]
-                        .iter()
-                        .any(|w| !w.first && w.core.starts_with(char::is_uppercase));
-                    // "the user list" in a message is not `UserList`.
-                    let sure = t.file
-                        || n == 1
-                        || code
-                        || (!t.code && capital)
-                        || BRANDS.contains(&t.text.to_lowercase().as_str());
+                    let sure = means_joined(&words, i, n, t, code);
                     sure.then_some((n, t))
                 })
                 .max_by_key(|(n, _)| *n);
@@ -663,7 +749,7 @@ pub fn spell(said: &str, screen: Option<&ScreenContext>, code: bool) -> String {
                 i += n;
                 continue;
             }
-            if let Some(name) = spelled_name(word, &terms, &on_screen) {
+            if let Some(name) = spelled_name(word, &terms, &on_screen, german) {
                 swaps.push((i, i, name));
             } else if let Some(meant) = soundalike(&words, i, &on_screen) {
                 swaps.push((i, i, in_case_of(word.core, meant)));
@@ -709,28 +795,40 @@ fn spelled_name(
     word: &Token,
     terms: &[Term],
     on_screen: &std::collections::HashSet<String>,
+    german: bool,
 ) -> Option<String> {
     let (core, tail) = ["'s", "’s"]
         .iter()
         .find_map(|s| word.core.strip_suffix(s).map(|c| (c, *s)))
         .unwrap_or((word.core, ""));
     let low = core.to_lowercase();
-    if core.chars().count() < 3 || on_screen.contains(&low) || PLAIN.contains(&low.as_str()) {
+    // It must be a name here: "creo que sí" is not "creo Qué sí".
+    if core.chars().count() < 3
+        || !core.starts_with(char::is_uppercase)
+        || on_screen.contains(&low)
+        || PLAIN.contains(&low.as_str())
+        || DATES.contains(&low.as_str())
+        || (word.first && ORDINARY.contains(&low.as_str()))
+    {
         return None;
     }
-    let capital = core.starts_with(char::is_uppercase);
     let folded = fold(core);
     let mut found: Vec<&str> = terms
         .iter()
         .filter(|t| !t.file && !t.code)
         .filter(|t| {
-            // Only accents differ: the same word, capital or not.
-            if fold(&t.text) == folded {
-                return !t.text.is_ascii();
-            }
-            // Past that it must be a name here and there.
-            if !capital || (word.first && !t.named) {
+            // And a name there.
+            if word.first && !t.named {
                 return false;
+            }
+            let other = fold(&t.text);
+            let known = |n: &str| SPELLINGS.iter().any(|s| s.contains(&n));
+            if german && !(known(&folded) && known(&other)) {
+                return false;
+            }
+            // Only accents differ: theirs, when they have any.
+            if other == folded {
+                return !t.text.is_ascii();
             }
             let hidden = HIDDEN
                 .iter()
@@ -756,12 +854,25 @@ pub fn borrowed_name(screen_text: &str, said: &str, written: &str) -> Option<Str
     let names = terms(&screen);
     let said: Vec<String> = tokens(said).iter().map(|t| t.core.to_string()).collect();
     let bare = |w: &str| w.trim_end_matches("'s").trim_end_matches("’s").to_string();
-    tokens(written).iter().map(|t| bare(t.core)).find(|w| {
-        names.iter().any(|n| !n.code && n.text == *w)
-                && !said.iter().any(|s| same_name(&bare(s), w))
+    // "Maria", heard, and "Marie", written.
+    let like = |w: &str| {
+        let start: String = fold(w).chars().take(3).collect();
+        said.iter()
+            .any(|s| s.starts_with(char::is_uppercase) && fold(s).starts_with(&start))
+    };
+    tokens(written)
+        .iter()
+        .map(|t| (t.first, bare(t.core)))
+        .find(|(first, w)| {
+            names.iter().any(|n| {
+                // "Going well so far." and "Since Monday": a capital that
+                // only starts a sentence in both places is no name.
+                !n.code && n.text == *w && (n.named || !first || like(w))
+            }) && !said.iter().any(|s| same_name(&bare(s), w))
                 // "bright oaks" said, `BrightOaks` written.
                 && !fold(&said.concat()).contains(&fold(w))
-    })
+        })
+        .map(|(_, w)| w)
 }
 
 /// The word that was meant, when one that sounds like it was heard.
@@ -777,7 +888,13 @@ fn soundalike(
     let seen = on_screen.contains(&low)
         || on_screen.contains(stem)
         || on_screen.contains(&[stem, "s"].concat());
-    let near = words[at.saturating_sub(3)..(at + 4).min(words.len())]
+    // "ask Jason to return the file": a name stands apart from the word.
+    let reach = if matches!(heard.as_str(), "jason" | "cue" | "sequel") {
+        1
+    } else {
+        3
+    };
+    let near = words[at.saturating_sub(reach)..(at + reach + 1).min(words.len())]
         .iter()
         .any(|w| beside.contains(&w.core.to_lowercase().as_str()));
     (seen && near && !on_screen.contains(&heard)).then_some(meant)
@@ -794,6 +911,18 @@ pub fn without_echo(draft: Option<&str>, said: &str, written: &str) -> String {
     let field = tokens(draft);
     let field_low = low(draft);
     let said_low = low(said);
+    // "sounds um good" said it, too.
+    let spoken = |run: &[String]| {
+        (0..said_low.len()).any(|from| {
+            let mut left = run.iter().peekable();
+            for word in said_low[from..].iter().take(run.len() + 3) {
+                if left.peek() == Some(&word) {
+                    left.next();
+                }
+            }
+            left.peek().is_none()
+        })
+    };
     let mut rest = written;
     loop {
         let words = tokens(rest);
@@ -810,13 +939,19 @@ pub fn without_echo(draft: Option<&str>, said: &str, written: &str) -> String {
                 let end = (1..=same)
                     .rev()
                     .find(|n| i + n == field.len() || field[i + n].first)?;
-                (end >= 2 && !said_low.windows(end).any(|w| *w == rest_low[..end])).then_some(end)
+                (end >= 2 && !spoken(&rest_low[..end])).then_some(end)
             })
             .max();
         let Some(copied) = copied.filter(|n| *n < words.len()) else {
             return rest.to_string();
         };
-        rest = &rest[words[copied].start..];
+        // With the marks in front of it: "$50", "¿Cuándo", "⟦me:3⟧".
+        let start = rest[..words[copied].start]
+            .rfind(char::is_whitespace)
+            .map_or(0, |at| {
+                at + rest[at..].chars().next().map_or(1, char::len_utf8)
+            });
+        rest = &rest[start..];
     }
 }
 
@@ -851,6 +986,10 @@ fn carries_on(screen: &ScreenContext, first: &str) -> bool {
         return false;
     };
     let first = first.to_lowercase();
+    // "I gave the keys to" "Will".
+    if first == "will" {
+        return false;
+    }
     let last = tokens(draft)
         .last()
         .map(|t| t.core.to_lowercase())
@@ -902,12 +1041,12 @@ mod tests {
             ("Youssef", "Yousof"),
             ("Sara", "Sarah"),
             ("Mohammed", "Muhammad"),
+            ("Khaled", "Khalid"),
             ("Katherine", "Catherine"),
             ("Jose", "José"),
             ("Jon", "John"),
             ("Mark", "Marc"),
             ("Phillip", "Filip"),
-            ("Salem", "Salim"),
         ] {
             assert!(same_name(a, b) && same_name(b, a), "{a} / {b}");
         }
@@ -926,6 +1065,12 @@ mod tests {
             ("Paul", "Paula"),
             ("Amir", "Omar"),
             ("Lena", "Lina"),
+            ("July", "Julie"),
+            ("Mary", "Marie"),
+            ("Karen", "Karin"),
+            ("Kay", "Kai"),
+            ("Salem", "Salim"),
+            ("Colombia", "Columbia"),
         ] {
             assert!(!same_name(a, b) && !same_name(b, a), "{a} / {b}");
         }
@@ -942,7 +1087,10 @@ mod tests {
             spell("ask Yousef's team", "Lunch with Yousof?"),
             "ask Yousof's team"
         );
-        assert_eq!(spell("jose, call me", "So far: José, me."), "José, call me");
+        assert_eq!(
+            spell("then Jose called me", "So far: José, me."),
+            "then José called me"
+        );
         // Another person, or a word that only looks like a name.
         for (said, draft) in [
             ("Hassan will join us", "Hussein can't make it."),
@@ -951,6 +1099,22 @@ mod tests {
             ("Read the plan", "Road works on Main Street."),
             // Both are on screen: nothing to correct.
             ("ask Sara", "Sara and Sarah are here."),
+            ("See you in July", "I met Julie there."),
+            ("We leave in May", "I asked Mai about it."),
+            ("Give it to Mary", "I asked Marie about it."),
+            ("Tell Karen", "I met Karin today."),
+            ("Tell Owen", "Ask Eoin today."),
+            ("The team in Colombia", "I work at Columbia now."),
+            ("Mark the exam", "I met Marc today."),
+            ("Resume the job", "My Résumé is attached."),
+            // An accent makes another word.
+            ("creo que sí", "Vale. Qué tal mañana?"),
+            ("esta casa es grande", "Está bien."),
+            ("il y a des pommes", "Dès lundi, on commence."),
+            ("ich habe das schon gemacht", "Schön, dass du da bist."),
+            ("please resume the job", "My Résumé is attached."),
+            ("Wir müssen die Kosten senken", "Die Küsten sind lang."),
+            ("Das ist die Mutter", "Heute sind die Mütter da."),
         ] {
             assert_eq!(spell(said, draft), said);
         }
@@ -999,9 +1163,31 @@ mod tests {
             chat("push it to github", "The GitHub repo."),
             "push it to GitHub"
         );
+        for (said, draft) in [
+            ("the user list is long", "UserList is slow."),
+            ("I will set up a meeting", "Please call set_up first."),
+            ("I will follow up tomorrow", "See follow_up for more."),
+            ("what is the user id", "The user_id column."),
+            ("I react badly to nuts", "The ReAct paper."),
+            ("tengo dos perros", "A DoS attack."),
+        ] {
+            assert_eq!(chat(said, draft), said);
+        }
         assert_eq!(
-            chat("the user list is long", "UserList is slow."),
-            "the user list is long"
+            code("what is the user id", "The user_id column."),
+            "what is the user_id"
+        );
+        assert_eq!(
+            code("I will set up a meeting", "Please call set_up first."),
+            "I will set up a meeting"
+        );
+        assert_eq!(
+            code("it is module code", "Call isModule() first."),
+            "it is module code"
+        );
+        assert_eq!(
+            code("rename the set up function", "Please call set_up first."),
+            "rename the set_up function"
         );
     }
 
@@ -1025,6 +1211,13 @@ mod tests {
             ("take a break at noon", "The brake pads arrive."),
             ("the sails are torn", "Q3 sales review"),
             ("clear the cash", "Nothing about it"),
+            ("let that sink in", "Sync the data."),
+            ("disable root login", "The route is wrong."),
+            ("the root of the server", "The route is wrong."),
+            ("ask Jason to return the file", "The JSON is valid."),
+            ("a few bites of cake", "It read 12 bytes."),
+            ("stand close to the pole", "The poll is open."),
+            ("pay cash at the server", "Clear the cache."),
         ] {
             assert_eq!(spell(said, draft), said);
         }
@@ -1040,7 +1233,9 @@ mod tests {
                 "it's a good idea but its cost is high",
             ),
             ("there bringing laptops", "they're bringing laptops"),
-            ("come with they're keys", "come with their keys"),
+            ("on they're own", "on their own"),
+            ("it must of been late", "it must have been late"),
+            ("I think your right.", "I think you're right."),
             ("you're right", "you're right"),
         ] {
             assert_eq!(spell(said, None, false), meant);
@@ -1053,6 +1248,19 @@ mod tests {
             "there is a problem",
             "their building was sold",
             "its colour",
+            "The kitchen is on your right.",
+            "Here is your welcome pack.",
+            "your right to privacy matters",
+            "your going rate is too high",
+            "read its fine print",
+            "its going rate is ten dollars",
+            "Their parking lot was full.",
+            "Their existing contract ends in May.",
+            "Their swimming pool is open",
+            "Their testing team is small",
+            "the might of the Roman army",
+            "Is dat een must of niet?",
+            "ITS the department",
             "تعال بكرة",
             "",
         ] {
@@ -1084,10 +1292,21 @@ mod tests {
             ),
             None
         );
-        assert_eq!(
-            took("The plan is ready.", "we need a plan", "We need a plan."),
-            None
-        );
+        for (screen, said, out) in [
+            ("The plan is ready.", "we need a plan", "We need a plan."),
+            (
+                "Going well so far.",
+                "gonna head to the shop later",
+                "Going to head to the shop later.",
+            ),
+            (
+                "Since Monday it is broken.",
+                "cuz the client is late",
+                "Since the client is late.",
+            ),
+        ] {
+            assert_eq!(took(screen, said, out), None);
+        }
     }
 
     #[test]
@@ -1127,6 +1346,22 @@ mod tests {
             "The plan needs work."
         );
         assert_eq!(echo("Hi Omar.", "hi Omar", "Hi Omar."), "Hi Omar.");
+        assert_eq!(
+            echo(
+                "Sounds good.",
+                "sounds um good i will bring the slides",
+                "Sounds good. I will bring the slides."
+            ),
+            "Sounds good. I will bring the slides."
+        );
+        // What stands before the next word goes with it.
+        for (draft, said, rest) in [
+            ("Here you go.", "and call me", "⟦me:3⟧ and call me."),
+            ("Lunch was paid.", "fifty dollars", "$50 is what I paid."),
+            ("Hola Ana.", "cuando llegas", "¿Cuándo llegas?"),
+        ] {
+            assert_eq!(echo(draft, said, &[draft, " ", rest].concat()), rest);
+        }
     }
 
     #[test]
@@ -1145,6 +1380,7 @@ mod tests {
             ("We left.", "Because it closed."),
             ("See you tomorrow", "Thanks for the file."),
             ("I spoke to", "Omar about it."),
+            ("I gave the keys to", "Will yesterday."),
             ("Notes:", "The plan."),
             ("I think", "GitHub is down."),
         ] {
