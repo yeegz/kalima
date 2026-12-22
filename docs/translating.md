@@ -1,6 +1,6 @@
-# Contributing Translations to Handy
+# Translating Kalima
 
-Thank you for helping translate Handy! This guide explains how to add or improve translations.
+Thank you for helping translate Kalima! This guide explains how to add or improve translations.
 
 ## Quick Start
 
@@ -90,7 +90,7 @@ export const LANGUAGE_METADATA: Record<
 ### Step 5: Test Your Translation
 
 1. Run the app: `bun run tauri dev`
-2. Go to Settings → General → App Language
+2. Go to **Settings › Languages**
 3. Select your language
 4. Verify all text displays correctly
 
@@ -120,7 +120,7 @@ Found a typo or better translation?
 
 ### Don't:
 
-- Translate brand names (Handy, transcribe.cpp, ggml, OpenAI)
+- Translate brand names (Kalima, transcribe.cpp, ggml, OpenAI)
 - Change or remove `{{variables}}`
 - Modify JSON keys
 - Add extra spaces or formatting
@@ -151,14 +151,14 @@ Some languages have complex plural rules. For now, use a general form that works
 
 ## Currently Supported Languages
 
-See [language metadata](src/i18n/languages.ts) for the current language names and codes, and [locale folders](src/i18n/locales) for their translation files. The app discovers supported languages from these folders.
+See [language metadata](../src/i18n/languages.ts) for the current language names and codes, and [locale folders](../src/i18n/locales) for their translation files. The app discovers supported languages from these folders.
 
-[English](src/i18n/locales/en/translation.json) is the source language. Existing translations may still need corrections or updates.
+[English](../src/i18n/locales/en/translation.json) is the source language. Existing translations may still need corrections or updates.
 
 ## Requested Languages
 
-We welcome additional languages that are not yet in the [locale folders](src/i18n/locales), as well as [improvements to existing translations](#improving-existing-translations).
+We welcome additional languages that are not yet in the [locale folders](../src/i18n/locales), as well as [improvements to existing translations](#improving-existing-translations).
 
 ---
 
-Thank you for making Handy accessible to more people around the world!
+Thank you for making Kalima accessible to more people around the world!

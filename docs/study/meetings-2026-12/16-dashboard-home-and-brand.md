@@ -356,7 +356,7 @@ Vocabulary to lock (INFERRED from the current strings): dictation (one take), re
 1. "Speak in Arabic or English. Kalima writes it, on your Mac."
 2. "Say it once. In either language."
 3. "Your words, written on your Mac."
-   The current README line ("Offline, open-source AI dictation for macOS, Win & Linux", `docs/LAUNCH-KIT.md`) is accurate but reads like a listing. Keep it for directories; lead the site with a human line.
+   The current README line ("Offline, open-source AI dictation for macOS, Win & Linux", `docs/project/launch-kit.md`) is accurate but reads like a listing. Keep it for directories; lead the site with a human line.
 
 **Visual identity**
 
@@ -432,4 +432,4 @@ Other references
 - https://www.macstories.net/reviews/things-3-beauty-and-delight-in-a-task-manager/
 - https://arc.net/
 
-Repo files read: `src/pages/home/HomePage.tsx`, `WeekLine.tsx`, `FirstDay.tsx`, `homeModel.ts`, `src/i18n/locales/en/home.json`, `docs/study/01-design-system.md`, `docs/LAUNCH-KIT.md`, and the study files listed at the top.
+Repo files read: `src/pages/home/HomePage.tsx`, `WeekLine.tsx`, `FirstDay.tsx`, `homeModel.ts`, `src/i18n/locales/en/home.json`, `docs/study/01-design-system.md`, `docs/project/launch-kit.md`, and the study files listed at the top.

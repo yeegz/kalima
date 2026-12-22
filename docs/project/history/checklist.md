@@ -1,6 +1,6 @@
 # Kalima: everything designed, item by item
 
-Written 8 Dec 2026 from the design boards (`docs/design-drafts/`), `docs/KALIMA-BUILD-PLAN.md`, `docs/HANDOFF.md`, the owner's notes and `docs/study/`.
+Written 8 Dec 2026 from the design boards (`docs/design-drafts/`), `docs/project/history/build-plan.md`, `docs/project/handoff.md`, the owner's notes and `docs/study/`.
 
 > **Updated 8 Dec 2026 (v0.1.3 release)** on `kalima/rebrand`: added Left/Right modifier keycap labels (`Right ⌘` / `Left ⌘`), hold-only Right ⌘ tap guard, larger floating pill (`54×8` → `128×36`), browser tab style detection & cached site icons (Claude → Prompt, Gmail → Email), macOS on-device screen context engine + context chip, new onboarding Tidy & Guide steps (29 locales), tighter on-device style prompts, and Tidy up my words off by default. All 430 Rust tests, `tsc && vite build`, `eslint`, and all 6 Kalima check scripts pass.
 

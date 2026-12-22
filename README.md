@@ -1,152 +1,205 @@
-<p align="center">
-  <img src="docs/assets/brand/icon.png" alt="Kalima" width="96">
-</p>
+<div align="center">
 
-<h1 align="center">Kalima — كلمة</h1>
-<p align="center"><b>Your voice. Your words. Your rules.</b><br>Free, open-source, offline AI dictation and local meeting &amp; lecture notes for macOS, Windows, and Linux — without subscriptions or cloud dependence.</p>
-<p align="center">
-  <a href="https://yousofselim.com/kalima-site/">Website</a> ·
-  <a href="https://github.com/yeegz/kalima/releases/latest">Download Latest Release</a> ·
-  <a href="docs/comparisons/COMPETITIVE-MATRIX.md">Compare Alternatives</a> ·
-  <a href="docs/RELEASE-READINESS-MATRIX.md">Platform Matrix</a> ·
-  <a href="integrations/mcp/README.md">MCP Server</a> ·
-  <a href="integrations/raycast/README.md">Raycast</a> ·
-  <a href="README.ar.md">العربية</a>
-</p>
+<img src="docs/assets/brand/icon.png" alt="" width="88">
 
-<p align="center">
-  <img src="docs/assets/gifs/kalima-demo.gif" width="760" alt="Talking into an email, a message and a code editor. The bar listens, and the words land tidied in each one.">
-</p>
+<h1>Kalima</h1>
 
-## Why Kalima?
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/header-dark.webp">
+  <img src="docs/assets/readme/header-light.webp" alt="Say it. It’s written." width="760">
+</picture>
 
-Most voice-to-text apps force an unnecessary trade-off: polished commercial dictation tools (like Wispr Flow or Aqua Voice) require an internet connection and a monthly subscription, while simpler open-source tools leave out contextual writing styles, real multilingual support, voice editing, and developer integrations.
+Talk in any app and it’s typed, clean. Record a meeting, a lecture or a thought and it comes back as notes.<br>
+Free, open source, and all of it runs on your own computer.
 
-Kalima is a free, MIT-licensed, local-first alternative to **Wispr Flow**, **Spokenly**, **Superwhisper**, **Aqua Voice**, **VoiceInk**, and **Handy** — built on eight principles:
+<a href="https://github.com/yeegz/kalima/releases/latest"><img src="docs/assets/readme/download.png" alt="Download Kalima" height="52"></a>
 
-- **Private by design:** Local-first speech recognition (`transcribe.cpp` + Whisper, NVIDIA Parakeet, Cohere, Moonshine, Silero VAD) and optional on-device AI rewriting (Apple Intelligence on Apple Silicon, or local Ollama / LM Studio / llama.cpp via read-only loopback discovery). No Kalima cloud servers, no account, and no telemetry.
-- **Yours to change:** App colour, bar colour, bar size and what shows above the bar while you talk.
-- **Meetings, lectures, and voice notes on your machine:** Record a call, lecture, or thought — or import an existing audio file — from the sidebar, the menu bar, or a global shortcut. Get clean Notion-style note pages with foldable headings, tickable tasks, timestamps, speaker separation, interactive study/revision cards, Q&A with inline citations, folders, cards/list views, and optional **Keep the sound** playback from any transcript line.
-- **Multilingual by design:** 100+ spoken languages, **switching between them mid-dictation**, and **29 fully localized UI languages**, right-to-left ones included.
-- **Intelligent & transparent by design:** 15 built-in context-aware writing styles (Email, Messages, Notes, **Full prompt** for Claude Code / Cursor / ChatGPT), per-app & browser-tab style rules, **Dictionary › Me** (hand over your email, phone, address, or links by voice while keeping them strictly on-device), **Native Voice Editing** (`⌃⌥E` / `Ctrl+Alt+E`, strictly separated from ordinary dictation with destination verification and instant undo), and a **backend-driven AI enhancement indicator** on the floating pill and History rows so you always know whether text was enhanced, kept verbatim, or safely fell back to your original words.
-- **Resource-conscious architecture:** Isolated `--transcribe-worker` process that unloads cleanly on idle. Measured on an Apple M1 Pro via macOS `footprint` (complete process tree, zero shared-memory double counting): **47 MB** main process / **~203 MB** complete idle UI tree (including WebKit helpers) at `0.0%` CPU, and **497 MB** total when Cohere Q8 is loaded warm in Metal.
-- **Built for developers:** Headless JSON CLI (`--status`, `--history`, `--dictionary`, `--discover-local-llm`, secure stdin-based `--transform-stdin`), hardened **MCP server** (opt-in permissions, disabled by default for history/dictionary/mic, protocol `2025-03-26` / `2024-11-05`), and a 6-command **Raycast extension**.
-- **Open to everyone:** 100% free, MIT-licensed open-source software for **macOS, Windows, and Linux** — no weekly word limits and no paywalled local models.
+macOS · Windows · Linux
 
----
+[![Latest version](https://img.shields.io/github/v/release/yeegz/kalima?style=flat-square&label=version&labelColor=2b2927&color=ff6a1a)](https://github.com/yeegz/kalima/releases/latest)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-ff6a1a?style=flat-square&labelColor=2b2927)](LICENSE)
+[![Tests](https://img.shields.io/github/actions/workflow/status/yeegz/kalima/test.yml?branch=main&style=flat-square&label=tests&labelColor=2b2927)](https://github.com/yeegz/kalima/actions/workflows/test.yml)
+
+[Website](https://yousofselim.com/kalima-site/) · [Install](#install) · [Compare](#how-it-compares) · [Docs](docs/README.md) · [Discussions](https://github.com/yeegz/kalima/discussions) · [العربية](README.ar.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="docs/assets/readme/demo-still-dark.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/demo-still-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/demo-dark.webp">
+  <img src="docs/assets/readme/demo-light.webp" alt="Talking into an email, a message and a code editor. The bar listens, and the words land tidied in each one." width="800">
+</picture>
+
+</div>
+
+## How it works
+
+1. **Hold the key.** `fn` on a Mac, `Ctrl+Space` on Windows, `Ctrl+Alt+Space` on Linux. You can change it.
+2. **Talk.** Say it however it comes out, in any app.
+3. **Let go.** Your words land where the cursor is. If you want, the ums, repeats and changes of mind come out first.
+
+## An hour of talk, sorted
+
+Record from the app, the menu bar or a shortcut, or bring in an audio file you already have. Kalima tells the voices apart and writes the notes. Every point links to the moment it was said.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/meeting-dark.webp">
+  <img src="docs/assets/readme/meeting-light.webp" alt="A meeting in Kalima: who spoke, a short summary, then decisions and action items, each with the time it was said." width="100%">
+</picture>
+
+- **Meetings** open on decisions, action items, dates and open questions.
+- **Lectures** open on main ideas and terms, with questions to revise from.
+- **Voice notes** open on the key points.
+- **Ask about any of them** and the answer shows where it came from.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/styles-dark.webp">
+        <img src="docs/assets/readme/styles-light.webp" alt="Styles in Kalima: one spoken message written as formal, casual and very casual.">
+      </picture>
+      <h3>The right tone for each app</h3>
+      Casual in Messages, formal in Mail, a full prompt for AI apps. Choose once and Kalima remembers, or write a style of your own.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/revise-dark.webp">
+        <img src="docs/assets/readme/revise-light.webp" alt="Revising a lecture in Kalima: one question at a time, grouped by topic.">
+      </picture>
+      <h3>Revise from your lectures</h3>
+      Each lecture becomes questions grouped by topic. Go through them one at a time and see what’s left.
+    </td>
+  </tr>
+</table>
+
+## And the rest of the day
+
+- **Your languages.** More than 100 to speak, and you can switch mid-sentence. Each part is written in the language you said it in. The app itself comes in 29.
+- **Your words.** Names and terms go in the Dictionary and come out spelled your way.
+- **Your details, by voice.** Say “my LinkedIn” and the link is typed. Email, phone and address too, each with its own switch.
+- **Change it by talking.** Select some text and say “make it shorter”.
+- **The best model for your language.** Every speech model is [graded for each language](docs/models.md), so you can see which one to pick.
+
+## Make it yours
+
+Any colour for the app, any colour for the bar, three sizes, and your choice of what shows above it. [Try it on the website.](https://yousofselim.com/kalima-site/#look)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/colours-dark.webp">
+  <img src="docs/assets/readme/colours-light.webp" alt="The Kalima bar in black, white, orange, teal, blue and wine red." width="100%">
+</picture>
 
 ## Install
 
-Download the latest signed release from [GitHub Releases](https://github.com/yeegz/kalima/releases/latest):
+Get the file for your computer from the [latest release](https://github.com/yeegz/kalima/releases/latest).
 
-- **macOS (Apple Silicon & Intel):** Download the `.dmg` (`aarch64` for M1–M4, `x64` for Intel) and drag **Kalima** to Applications. Signed with an Apple Developer ID and notarized by Apple (`spctl` verified). Requires macOS 10.15+.
-- **Windows (x64 & ARM64):** Download the NSIS `-setup.exe` (standard or portable mode) or `.msi` installer. Vulkan GPU on x64, portable CPU on ARM64. Requires Windows 10 or 11.
-- **Linux (x86_64 & ARM64 — starting in `v0.1.7`):** Download `.AppImage` (supports in-app signed updates), `.deb` (Ubuntu 22.04+ / Debian 12+ / Pop!\_OS / Mint), or `.rpm` (Fedora / RHEL), plus Nix flake support. Externally managed packages (`.deb`, `.rpm`, Flatpak, Nix, Snap) defer cleanly to your package manager instead of self-overwriting.
+| Your computer            | The file to pick                                         |
+| :----------------------- | :------------------------------------------------------- |
+| **Mac**, M1 or newer     | `aarch64.dmg`                                            |
+| **Mac**, Intel           | `x64.dmg`                                                |
+| **Windows** 10 or 11     | `x64-setup.exe`, or `arm64-setup.exe` on an ARM computer |
+| **Ubuntu, Debian, Mint** | `amd64.deb`, or `arm64.deb` on ARM                       |
+| **Fedora, RHEL**         | `x86_64.rpm`, or `aarch64.rpm` on ARM                    |
+| **Any other Linux**      | `amd64.AppImage`, or `aarch64.AppImage` on ARM           |
 
-> **Package managers:** Verified Homebrew Cask (`packaging/homebrew/Casks/kalima.rb`), WinGet 1.6 (`packaging/winget/`), and `SHA256SUMS.txt` automation live in this repository; public upstream registry submissions are tracked separately in [docs/LAUNCH-KIT.md](docs/LAUNCH-KIT.md).
+Open Kalima and it helps you pick your languages, a speech model and a key.
 
-See [docs/RELEASE-READINESS-MATRIX.md](docs/RELEASE-READINESS-MATRIX.md) for honest per-platform verification status (distinguishing hardware-verified, CI-tested, and CI-compiled capabilities) and [docs/troubleshooting.md](docs/troubleshooting.md) for Windows SmartScreen, Wayland/X11, and macOS `fn` key tips.
+> [!NOTE]
+> The Mac app is signed and checked by Apple. The Windows installer isn’t signed yet, so Windows may warn you the first time. Choose **More info**, then **Run anyway**. More help is in [troubleshooting](docs/troubleshooting.md).
 
----
+## Private by default
 
-## Take a look
+Your voice is turned into text on your computer. There’s no account, no Kalima server and no tracking. Kalima goes online only to:
 
-| Meetings                                                                                                                                        | Lectures                                                                                                                                    |
-| :---------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
-| <img src="docs/assets/screens/meeting-light.png" alt="A meeting: who spoke, a summary, then decisions and tasks with the moment each was said"> | <img src="docs/assets/screens/lecture-light.png" alt="A lecture: a summary and main ideas, with terms, dates and questions in the outline"> |
+- download the speech models you choose
+- check for updates, if that’s on
+- fetch a website’s icon, if that’s on
+- clean up your text with an online AI, only if you add your own key. Apple Intelligence, Ollama and LM Studio do it without going online
 
-| Home                                                                                          | Models                                                                                             |
-| :-------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
-| <img src="docs/assets/screens/home-dark.png" alt="Home in dark mode with today's dictations"> | <img src="docs/assets/screens/models-dark.png" alt="Models in dark mode, rated for each language"> |
+It skips password fields. [Everything it stores and sends](docs/privacy.md)
 
-Pick the app's colour, the bar's colour and its size in **Settings**. Try it on [the website](https://yousofselim.com/kalima-site/#look).
+## How it compares
 
----
+|                   | Kalima                | Wispr Flow                                         | Superwhisper                                         | VoiceInk        |
+| :---------------- | :-------------------- | :------------------------------------------------- | :--------------------------------------------------- | :-------------- |
+| **Price**         | Free                  | Free up to a weekly limit, then $12 to $15 a month | Free with limits, then $8.49 a month or $249.99 once | $25 to $49 once |
+| **Open source**   | Yes, MIT              | No                                                 | No                                                   | Yes, GPL        |
+| **Works offline** | Yes                   | No                                                 | Yes                                                  | Yes             |
+| **Computers**     | macOS, Windows, Linux | macOS, Windows                                     | macOS, Windows                                       | macOS           |
+| **Phones**        | Not yet               | iOS, Android                                       | iOS, Android                                         | No              |
 
-## Developer Integrations (CLI, MCP & Raycast)
+Checked in December 2026. The [full comparison](docs/comparisons/README.md) covers more apps, and says where they’re ahead.
 
-### Headless CLI
+## For developers
+
+<details>
+<summary><b>Command line</b></summary>
+
+<br>
 
 ```bash
-# Inspect active speech model, languages, and AI tidy-up provider
-kalima --status --json
+kalima --status --json              # model, languages and clean-up in use
+kalima --history 10 --json          # your last ten dictations
+kalima --dictionary --json          # your Dictionary
+kalima --toggle-transcription       # start or stop, from a script or a window manager
+kalima --cancel
 
-# Probe local Ollama / LM Studio / llama.cpp endpoints (read-only loopback) & RAM-based model picks
-kalima --discover-local-llm --json
-
-# Export recent local dictations or personal dictionary
-kalima --history 10 --json
-kalima --dictionary --json
-
-# Transform text securely via stdin (sensitive text never appears in process args)
+# Rewrite text. It goes in through stdin, so it never shows in the process list.
 echo '{"instruction":"make shorter","selection":"I just wanted to check if you have time next week."}' \
   | kalima --transform-stdin --json
-
-# Control dictation from scripts, window managers, or GNOME/KDE shortcuts
-kalima --toggle-transcription
-kalima --toggle-post-process
-kalima --cancel
 ```
 
-### Hardened MCP Server (Claude Code, Cursor, Windsurf, Zed)
+</details>
 
-Zero external dependencies over local stdio ([setup & security model](integrations/mcp/README.md)):
+<details>
+<summary><b>MCP server</b> for Claude Code, Cursor, Windsurf and Zed</summary>
+
+<br>
 
 ```bash
 claude mcp add kalima -- bun /path/to/kalima/integrations/mcp/kalima-mcp.ts
 ```
 
-> **Privacy boundary:** Although Kalima's MCP server uses local stdio with no listening port, connected cloud AI clients may transmit tool responses to their cloud models. **History, dictionary, and microphone controls are disabled by default** (`KALIMA_MCP_ALLOW_HISTORY=1`, `KALIMA_MCP_ALLOW_DICTIONARY=1`, `KALIMA_MCP_ALLOW_MIC=1` + explicit `confirm_microphone: true` required).
+History, the Dictionary and the microphone are off until you allow each one. An online AI may send what it reads to its own servers. [Setup and permissions](integrations/mcp/README.md)
 
-### Raycast Extension
+</details>
 
-A 6-command Raycast extension lives in [`integrations/raycast/`](integrations/raycast/README.md): **Toggle Dictation**, **Toggle Dictation (Tidy Up)**, **Cancel Dictation**, **Search Dictation History**, **Kalima Status**, and **Transform Selected Text** (using secure `--transform-stdin`).
+<details>
+<summary><b>Raycast extension</b></summary>
 
----
+<br>
 
-## How Kalima Compares
+Start or cancel dictation, search your history and rewrite selected text. [How to add it](integrations/raycast/README.md)
 
-We maintain dated, honest, evidence-backed comparisons (explicitly acknowledging where competitors are ahead):
+</details>
 
-- [Full Competitive Matrix (Evidence-Backed)](docs/comparisons/COMPETITIVE-MATRIX.md)
-- [Cross-Platform Release-Readiness Matrix](docs/RELEASE-READINESS-MATRIX.md)
-- [Kalima vs. Wispr Flow](docs/comparisons/kalima-vs-wispr-flow.md) · [Handy](docs/comparisons/kalima-vs-handy.md) · [Spokenly](docs/comparisons/kalima-vs-spokenly.md) · [Superwhisper](docs/comparisons/kalima-vs-superwhisper.md) · [Aqua Voice](docs/comparisons/kalima-vs-aqua-voice.md) · [VoiceInk](docs/comparisons/kalima-vs-voiceink.md)
+<details>
+<summary><b>Build it yourself</b></summary>
 
----
+<br>
 
-## Privacy
-
-Audio is transcribed locally on your device and never uploaded to Kalima — there are no Kalima servers and no telemetry. Network requests occur only for:
-
-1. Model downloads from Hugging Face.
-2. Optional signed update checks against GitHub Releases (toggleable in Settings › App).
-3. Optional one-time, cookie-free website icon fetch in browser tabs (toggleable in Settings › Privacy › **Website icons**; private/local IPs blocked, redirects disabled).
-4. Optional external LLM provider if you explicitly configure your own API key.
-
-Screen context skips password fields (`AXSecureTextField` on macOS, `ES_PASSWORD` on Windows, password-manager window blocklist on Windows/Linux), is never saved to history, and is only passed to on-device models. See [docs/privacy.md](docs/privacy.md).
-
----
-
-## Models & Benchmarks
-
-Every curated speech model is rated per language using published FLEURS scores and our M1 Pro benchmarks across 102 languages. Live Apple Intelligence evaluation results (200-case multilingual & all-style corpus, 20-case voice-editing corpus, and complete process-tree `footprint` measurements) are documented in [docs/V017-BENCHMARKS.md](docs/V017-BENCHMARKS.md) and [docs/models.md](docs/models.md).
-
----
-
-## Building from Source
+You need [Rust](https://rustup.rs/), [Bun](https://bun.sh/) and the [build tools for your system](docs/building.md).
 
 ```bash
+git clone https://github.com/yeegz/kalima.git
+cd kalima
 bun install
 mkdir -p src-tauri/resources/models
 curl -L -o src-tauri/resources/models/silero-vad-v6.2-F32.gguf \
-  https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-gguf/silero-vad-v6.2-F32.gguf
+  https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-F32.gguf
 bun run tauri dev
 ```
 
-See [BUILD.md](BUILD.md) for macOS, Windows, and Linux toolchain details.
+</details>
 
-## Credits & License
+## Help out
 
-> Kalima began as a fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais, released under the MIT license. Thank you to CJ and the Handy contributors. Kalima is an independent project and is not affiliated with or endorsed by Handy.
+[Report a bug](https://github.com/yeegz/kalima/issues/new/choose), [suggest something](https://github.com/yeegz/kalima/discussions), [improve a translation](docs/translating.md) or [change the code](CONTRIBUTING.md). A star helps other people find Kalima.
 
-Built with [Tauri](https://tauri.app), [transcribe.cpp](https://github.com/handy-computer/transcribe-cpp), [ggml](https://github.com/ggml-org/ggml), [Whisper](https://github.com/openai/whisper), [Parakeet](https://huggingface.co/nvidia), and [Silero VAD](https://github.com/snakers4/silero-vad). Licensed under the **MIT License** ([LICENSE](LICENSE)).
+## Thanks
+
+Kalima is Arabic for “word”. It began as a fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais; thank you to CJ and everyone who built it. Kalima is a separate project and isn’t affiliated with Handy.
+
+It’s made with [Tauri](https://tauri.app), [transcribe.cpp](https://github.com/handy-computer/transcribe-cpp), [ggml](https://github.com/ggml-org/ggml), [Whisper](https://github.com/openai/whisper), [Parakeet](https://huggingface.co/nvidia) and [Silero VAD](https://github.com/snakers4/silero-vad).
+
+[MIT licence](LICENSE)

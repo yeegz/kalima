@@ -2,7 +2,7 @@
 
 > **Verification date:** December 2026
 > **Kalima baseline:** `v0.1.6` (published) / `v0.1.7` (in development on `main`)
-> **Methodology:** Every competitor claim below is verified against official product documentation, pricing pages, or public repositories. Hardware-verified macOS metrics, native CI test results (Ubuntu 24.04 & Windows), and CI-compiled-only targets are separated transparently in [docs/RELEASE-READINESS-MATRIX.md](../RELEASE-READINESS-MATRIX.md). We do not claim "fastest", "most accurate", or "best" without reproducible benchmarks.
+> **Methodology:** Every competitor claim below is verified against official product documentation, pricing pages, or public repositories. Hardware-verified macOS metrics, native CI test results (Ubuntu 24.04 & Windows), and CI-compiled-only targets are separated transparently in [docs/platforms.md](../platforms.md). We do not claim "fastest", "most accurate", or "best" without reproducible benchmarks.
 
 ---
 
@@ -33,13 +33,13 @@
 - **Notarized Apple Developer ID macOS builds** (`spctl -a -vv`: `accepted, source=Notarized Developer ID`).
 - **Complete process-tree physical memory (via macOS `footprint`, avoiding shared-memory double counting):** `47 MB` main process / **`~203 MB` complete idle UI tree** (main app + WebKit WebContent/GPU/Networking helpers at `0.0%` CPU); **`497 MB`** total when `--transcribe-worker` (`294 MB`) holds Cohere Arabic Q8 warm in Metal (unloads cleanly on idle).
 - **Automated tests:** `450` Rust tests passing on macOS, Ubuntu 24.04, and Windows (`cargo test --lib`), plus `6/6` MCP protocol & security tests (`integrations/mcp/kalima-mcp.test.ts`).
-- **Live Apple Intelligence evaluations:** 200-case multilingual & all-style corpus (`src-tauri/tests/fixtures/ai_eval_corpus.json`), 20-case voice-editing adversarial corpus (`src-tauri/tests/fixtures/transform_eval_corpus.json`), and 3× live Entry #47 Clear Prompt regression test. See [docs/V017-BENCHMARKS.md](../V017-BENCHMARKS.md).
+- **Live Apple Intelligence evaluations:** 200-case multilingual & all-style corpus (`src-tauri/tests/fixtures/ai_eval_corpus.json`), 20-case voice-editing adversarial corpus (`src-tauri/tests/fixtures/transform_eval_corpus.json`), and 3× live Entry #47 Clear Prompt regression test. See [docs/benchmarks/README.md](../benchmarks/README.md).
 
 ### CI-Tested & CI-Compiled (Pending Physical Windows & Linux Desktop QA)
 
 - **Windows x64 & ARM64 installers (`.exe` / `.msi`)** and `rust-tests-windows` built & tested in GitHub Actions.
 - **Linux x86_64 & ARM64 packages (`.AppImage`, `.deb`, `.rpm`, Nix)** and `rust-tests` + `mcp-tests` passing on `ubuntu-24.04`.
-- Full target-by-target status: [docs/RELEASE-READINESS-MATRIX.md](../RELEASE-READINESS-MATRIX.md).
+- Full target-by-target status: [docs/platforms.md](../platforms.md).
 
 ### Honest Remaining Gaps (Where Competitors Are Ahead Today)
 

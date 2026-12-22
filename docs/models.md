@@ -1,6 +1,6 @@
 # Speech models in Kalima
 
-Kalima runs local speech-to-text models through `transcribe.cpp` and `ggml`, with Metal on macOS and Vulkan / CPU on Windows.
+Kalima runs local speech-to-text models through `transcribe.cpp` and `ggml`, with Metal on macOS and Vulkan or CPU on Windows and Linux.
 
 ## How models are rated
 

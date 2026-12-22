@@ -1,7 +1,7 @@
 # Kalima v0.1.7 — Cross-Platform Release-Readiness Matrix
 
 > **Date:** December 2026 · **Baseline:** `v0.1.7` final audit
-> **Machine-readable ledger:** [`docs/RELEASE-READINESS-MATRIX.json`](./RELEASE-READINESS-MATRIX.json)
+> **Machine-readable ledger:** [`docs/platforms.json`](platforms.json)
 > **Policy:** Compilation is never misrepresented as runtime verification, and macOS benchmarks are never extrapolated to Windows or Linux.
 
 ## 1. Platform & Architecture Capability Matrix

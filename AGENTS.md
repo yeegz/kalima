@@ -1,11 +1,14 @@
 # Kalima — Agent & Contributor Notes
 
-Kalima (`com.yeegz.kalima`, binary `kalima`) is an open-source local speech-to-text desktop app for macOS and Windows, built with Tauri 2, Rust (`src-tauri`), React 18, TypeScript, Vite, Zustand, and i18next.
+Kalima (`com.yeegz.kalima`, binary `kalima`) is an open-source local speech-to-text desktop app for macOS, Windows and Linux, built with Tauri 2, Rust (`src-tauri`), React 18, TypeScript, Vite, Zustand, and i18next.
 
 ## Supported platforms
 
-- **Primary targets:** macOS (Apple silicon & Intel `.dmg`) and Windows (x64 & ARM64 NSIS `.exe` / `.msi`).
-- **Linux / Nix:** upstream Handy's Linux & Nix scaffolding (`nix/`, `flake.nix`) remains in the tree on a community-only basis and is not part of Kalima's release matrix.
+- **macOS:** Apple silicon and Intel `.dmg`, signed and notarised.
+- **Windows:** x64 and ARM64, NSIS `.exe` and `.msi`.
+- **Linux:** x86_64 and ARM64, `.AppImage`, `.deb` and `.rpm`, plus the Nix flake (`flake.nix`, `nix/`).
+
+What has been tested on each is in `docs/platforms.md`. The index of every guide is `docs/README.md`.
 
 ## Architecture boundaries
 

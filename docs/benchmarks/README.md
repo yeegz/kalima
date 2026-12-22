@@ -15,7 +15,7 @@ cd src-tauri
 cargo test --lib eval_live_200_case_corpus -- --ignored --nocapture
 ```
 
-Corpus: [`src-tauri/tests/fixtures/ai_eval_corpus.json`](../src-tauri/tests/fixtures/ai_eval_corpus.json) · Per-case JSON artifact: [`docs/benchmarks/ai-eval-200-results.json`](./benchmarks/ai-eval-200-results.json)
+Corpus: [`src-tauri/tests/fixtures/ai_eval_corpus.json`](../../src-tauri/tests/fixtures/ai_eval_corpus.json) · Per-case JSON artifact: [`docs/benchmarks/ai-eval-200-results.json`](ai-eval-200-results.json)
 
 | Metric                                                             | Measured Result (Apple M1 Pro)                                                                                                                                                            |
 | :----------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@ cd src-tauri
 cargo test --lib eval_live_transform_20_corpus -- --ignored --nocapture
 ```
 
-Corpus: [`src-tauri/tests/fixtures/transform_eval_corpus.json`](../src-tauri/tests/fixtures/transform_eval_corpus.json) · Per-case JSON artifact: [`docs/benchmarks/transform-eval-20-results.json`](./benchmarks/transform-eval-20-results.json)
+Corpus: [`src-tauri/tests/fixtures/transform_eval_corpus.json`](../../src-tauri/tests/fixtures/transform_eval_corpus.json) · Per-case JSON artifact: [`docs/benchmarks/transform-eval-20-results.json`](transform-eval-20-results.json)
 
 | Metric                                                                                                                       | Measured Result                                                                                                                                                                                                                                                                                                                                                           |
 | :--------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
