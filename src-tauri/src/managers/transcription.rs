@@ -296,12 +296,26 @@ impl<'a> EarlyLanguage<'a> {
                 },
                 model,
             )) => {
+                // A model that hears languages itself has the last word: to
+                // the detector, English in an Arabic accent is Arabic.
+                let elsewhere = self.tm.get_current_model().as_ref() != Some(&model);
+                if elsewhere && self.tm.decodes_by_ear() && !self.heard_too(&model) {
+                    return Listened::GivenUp;
+                }
                 info!("Heard {language} early, for {model}");
                 Listened::Found(language, model, std::mem::take(&mut self.heard))
             }
             _ if self.look_at > self.give_up => Listened::GivenUp,
             _ => Listened::NotYet,
         }
+    }
+
+    /// Whether the loaded model hears a language `model` is the one for.
+    fn heard_too(&self, model: &str) -> bool {
+        let by_model = Some(LanguageDecision::by_model());
+        self.tm
+            .decode_batch(self.heard.clone(), by_model)
+            .is_ok_and(|outcome| !outcome.mixed && self.tm.route_by_ear(&outcome).1 == model)
     }
 }
 
@@ -1218,13 +1232,35 @@ impl TranscriptionManager {
                         continue;
                     }
                     self.touch_activity();
-                    match early.as_mut().map(|early| early.hear(&pcm)) {
+                    let listened = early.as_mut().map(|early| early.hear(&pcm));
+                    // Cancelled while listening: load nothing for it.
+                    if cancelled.load(Ordering::Acquire) {
+                        continue;
+                    }
+                    match listened {
                         Some(Listened::Found(language, model, heard)) => {
                             early = None;
                             if self.get_current_model().as_ref() != Some(&model) {
+                                // A recording being written up has the model:
+                                // this take finds its own once it stops.
+                                let turn = Arc::clone(&self.run_turn);
+                                let Ok(turn) = turn.try_lock() else {
+                                    if let Some(session) = &mut session {
+                                        session.feed(pcm);
+                                        continue;
+                                    }
+                                    self.router.clear();
+                                    drain_until_finalize(rx);
+                                    return;
+                                };
                                 session = None;
                                 if let Err(e) = self.switch_model_for_run(&model) {
                                     warn!("Couldn't switch to {model} early: {e}");
+                                }
+                                drop(turn);
+                                if cancelled.load(Ordering::Acquire) {
+                                    self.maybe_unload_immediately("cancelled while switching");
+                                    return;
                                 }
                                 if let Some(info) = self.engine.loaded() {
                                     self.run_warm_up(&info, &model);
@@ -2660,15 +2696,20 @@ impl TranscriptionManager {
                     .inspect_err(|e| debug!("Couldn't pick a spoken language: {e:#}"))
                     .ok()
             });
-        let picked = picked
-            .filter(|picked| !is_unsure(picked))
-            .and_then(|picked| {
-                let label = &picked.candidates.first()?.0;
-                let at = allowed.iter().position(|a| a == label)?;
-                languages.get(at).cloned()
-            });
+        let picked = picked?;
         // No words and no telling the language: nothing it is.
-        picked.or_else(|| candidates.into_iter().next().filter(|_| !wordless))
+        if wordless && is_unsure(&picked) {
+            return None;
+        }
+        let named: Vec<(&str, f32)> = picked
+            .candidates
+            .iter()
+            .filter_map(|(label, p)| {
+                let at = allowed.iter().position(|a| a == label)?;
+                Some((languages.get(at)?.as_str(), *p))
+            })
+            .collect();
+        pick_misheard(&named, script_of_text(text)).map(str::to_string)
     }
 
     /// One batch run of a transcription that began at `mark`, so a cancel
@@ -3153,6 +3194,21 @@ fn unspoken_candidates(
         .partition(|l| script_of_language(l) == script);
     likely.extend(others);
     likely
+}
+
+/// The likeliest of `named` (language and likelihood, likeliest first), but
+/// one written in the script the words came out in unless another is a clear
+/// win: the detector takes a strong accent for a language.
+fn pick_misheard<'a>(named: &[(&'a str, f32)], script: Option<Script>) -> Option<&'a str> {
+    let (likeliest, most) = *named.first()?;
+    let fits = script.and_then(|script| {
+        let mut fitting = named.iter();
+        fitting.find(|(language, _)| script_of_language(language) == script)
+    });
+    match fits {
+        Some((language, p)) if most < SWITCH_RATIO * p => Some(language),
+        _ => Some(likeliest),
+    }
 }
 
 /// When the model reported a language the person doesn't speak, the spoken
@@ -4030,6 +4086,18 @@ mod tests {
         // Russian heard as Portuguese comes out in Latin letters too: the
         // detector must still be able to say Russian.
         assert!(pick("pt", "Sultão Marrocos.", true).contains(&"ru".to_string()));
+        // English unless something else clearly wins, and never by a guess.
+        let latin = Some(Script::Latin);
+        assert_eq!(
+            pick_misheard(&[("ar", 0.6), ("en", 0.4)], latin),
+            Some("en")
+        );
+        assert_eq!(
+            pick_misheard(&[("ru", 0.97), ("en", 0.01)], latin),
+            Some("ru")
+        );
+        assert_eq!(pick_misheard(&[("ar", 0.6), ("en", 0.4)], None), Some("ar"));
+        assert_eq!(pick_misheard(&[], latin), None);
         // "شكرا" heard as Hindi: no script fits, any of theirs may.
         assert_eq!(pick("hi", "शुक्रं", true), spoken);
         // A long French take is French, listed or not.

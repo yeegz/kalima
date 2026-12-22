@@ -1943,7 +1943,7 @@ fn whole(mut all: SessionNotes, short: SessionNotes) -> SessionNotes {
 }
 
 /// How [`CONDENSE_PROMPT`] begins.
-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[cfg(any(test, all(target_os = "macos", target_arch = "aarch64")))]
 const CONDENSE_START: &str = "You are given notes";
 const CONDENSE_PROMPT: &str = "You are given notes from consecutive parts of one session. Draw them together into one set of notes. Answer with one JSON object only, no prose and no code fences, in this shape:\n\
      {\"title\":\"\",\"overview\":\"\",\"key_points\":[{\"text\":\"\",\"at\":\"mm:ss\"}],\"questions\":[{\"text\":\"\",\"at\":\"mm:ss\"}],\"chapters\":[{\"title\":\"\",\"at\":\"mm:ss\"}],\"suggested_questions\":[\"\"]}\n\n\

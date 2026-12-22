@@ -50,6 +50,9 @@ pub(super) struct ChunkedDecode<'a> {
     setup: ChunkSetup,
     model_id: String,
     chunker: Chunker,
+    /// Pieces this short can be a pause and nothing else, and models write
+    /// something for it.
+    skips_silence: bool,
     transcripts: Vec<Transcript>,
     /// The first run that failed or was cancelled; nothing more is decoded
     /// after it.
@@ -76,6 +79,7 @@ impl<'a> ChunkedDecode<'a> {
                 Box::new(move || create_detector(backend, &app_handle)),
                 length,
             ),
+            skips_silence: length == ChunkLength::TALKING,
             transcripts: Vec::new(),
             failure: None,
         }
@@ -149,6 +153,9 @@ impl<'a> ChunkedDecode<'a> {
         for chunk in chunks {
             if self.failure.is_some() {
                 return;
+            }
+            if self.skips_silence && !self.tm.has_speech(&chunk) {
+                continue;
             }
             // The first chunk picks the language for every chunk.
             let run_options = self.setup.resolve(self.tm, &chunk).run_options.clone();
