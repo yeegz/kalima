@@ -10,12 +10,15 @@ import "./kalimaBar.css";
  * worked on:
  *   - written out: one crest runs along the row in reading order;
  *   - tidied up: the diamonds start scattered and a sweep sets them in line.
- * A rewrite that lands opens to orange from the middle and draws an ink
+ * A rewrite that lands opens to the app's colour from the middle and draws its
  * check; then it folds away at once.
  */
 export type KalimaBarPhase = "hidden" | "talk" | "work" | "done" | "peek";
 /** "ai": the words are being rewritten (the done fill and check). */
 export type KalimaBarTone = "plain" | "ai";
+
+/** The words are in: the bar holds its check this long before it folds. */
+export const BAR_DONE_MS = 700;
 
 const BARS = 10;
 const MID = (BARS - 1) / 2;
@@ -33,11 +36,9 @@ const STILL = [8, 12, 18, 25, 31, 28, 22, 16, 11, 8];
  * the token values.
  */
 const T = {
-  /** Folding into the handle after a take (--dur-quick). */
-  fold: 180,
-  /** Closing with nothing to paste is quicker than opening (Wispr: ~130 ms;
-   * --dur-step). */
-  dismiss: 130,
+  /** Folding away, after a take or with nothing to paste: as quick as the
+   * labels round it leave, and quicker than opening (--dur-out). */
+  fold: 150,
   /** Settling from talk to the work size (--dur-pop). */
   work: 220,
   /** A reduced-motion fade (--dur-micro). */
@@ -46,8 +47,7 @@ const T = {
   cap: 8000,
 };
 const readTimings = () => {
-  T.fold = motionMs("--dur-quick", 180);
-  T.dismiss = motionMs("--dur-step", 130);
+  T.fold = motionMs("--dur-out", 150);
   T.work = motionMs("--dur-pop", 220);
   T.fade = motionMs("--dur-micro", 120);
   T.cap = motionMs("--cap-wait", 8000);
@@ -109,7 +109,7 @@ type Frame = {
   scale: number;
   rest: boolean;
   shadow: number;
-  /** The orange fill of a finished rewrite, 0–1. */
+  /** The coloured fill of a finished rewrite, 0–1. */
   fill: number;
   /** How much of the check is drawn, 0–1, and how visible it is. */
   check: number;
@@ -160,13 +160,15 @@ const frame = (
   let check = 0;
   let checkO = 0;
   if (phase === "talk" || phase === "peek") {
+    // From wherever the capsule is: a take can start while the last one is
+    // still being written, or folding away.
     k = reduced ? 1 : pillSpring(tp);
-    w = HANDLE.w + (TALK.w - HANDLE.w) * k;
-    h = HANDLE.h + (TALK.h - HANDLE.h) * k;
+    w = start.w + (TALK.w - start.w) * k;
+    h = start.h + (TALK.h - start.h) * k;
   } else if (phase === "unpeek") {
-    k = reduced ? 0 : 1 - outCubic(tp / 200);
-    w = HANDLE.w + (TALK.w - HANDLE.w) * k;
-    h = HANDLE.h + (TALK.h - HANDLE.h) * k;
+    k = reduced ? 0 : 1 - smoothstep(tp / T.fold);
+    w = HANDLE.w + (start.w - HANDLE.w) * k;
+    h = HANDLE.h + (start.h - HANDLE.h) * k;
   } else if (phase === "work") {
     // Smoothly settle from wherever the capsule was (a short take may not be full).
     const e = reduced ? 1 : inOutCubic(tp / Math.max(T.work, 260));
@@ -174,7 +176,7 @@ const frame = (
     w = start.w + (WORK.w - start.w) * e;
     h = start.h + (WORK.h - start.h) * e;
   } else if (phase === "done") {
-    const e = reduced ? 1 : outCubic(tp / 160);
+    const e = reduced ? 1 : inOutCubic(tp / Math.max(T.work, 260));
     k = 1;
     w = start.w + (WORK.w - start.w) * e;
     h = start.h + (WORK.h - start.h) * e;
@@ -187,8 +189,7 @@ const frame = (
     check = progress * progress * (3 - 2 * progress);
     checkO = reduced ? fadeIn : clamp((tp - 40) / 80);
   } else if (phase === "fold" || phase === "dismiss") {
-    const dur = phase === "fold" ? T.fold : T.dismiss;
-    const e = reduced ? 1 : outCubic(tp / dur);
+    const e = reduced ? 1 : smoothstep(tp / T.fold);
     w = start.w + (HANDLE.w - start.w) * e;
     h = start.h + (HANDLE.h - start.h) * e;
     k = 1 - e;
@@ -263,21 +264,19 @@ const frame = (
     lifts.push(lift);
   }
   // Going away: the capsule shrinks and fades as one move.
-  const gone = (dur: number) => {
-    const p = reduced ? clamp(tp / T.fade) : clamp((tp - 40) / (dur - 40));
+  const gone = () => {
+    const p = reduced ? clamp(tp / T.fade) : clamp((tp - 30) / (T.fold - 30));
     return stay ? 1 : 1 - p * p * (3 - 2 * p);
   };
   return {
     vis:
       phase === "talk"
         ? clamp(tp / (reduced ? T.fade : 90))
-        : phase === "dismiss"
-          ? gone(T.dismiss)
-          : phase === "fold"
-            ? gone(T.fold)
-            : phase === "rest" && !stay
-              ? 0
-              : 1,
+        : phase === "dismiss" || phase === "fold"
+          ? gone()
+          : phase === "rest" && !stay
+            ? 0
+            : 1,
     w,
     h,
     scale,
@@ -298,10 +297,12 @@ const frame = (
 
 export const KalimaBar: React.FC<{
   phase: KalimaBarPhase;
-  /** "ai" while the words are rewritten: a rewrite that lands fills with orange. */
+  /** "ai" while the words are rewritten: a rewrite that lands fills with colour. */
   tone?: KalimaBarTone;
   /** A demo under reduced motion: hold one still picture per phase. */
   still?: boolean;
+  /** Stop where it is: the last frame stays and nothing runs. */
+  held?: boolean;
   /** Reduced motion with a live voice: shapes cut and opacity fades, but the
    * bars keep following the level (11 §5.5). */
   reduced?: boolean;
@@ -318,6 +319,7 @@ export const KalimaBar: React.FC<{
   phase,
   tone = "plain",
   still = false,
+  held = false,
   reduced = false,
   level = voiceLevel,
   className = "",
@@ -344,6 +346,8 @@ export const KalimaBar: React.FC<{
   readyRef.current = ready;
   const quietRef = useRef(quiet);
   quietRef.current = quiet;
+  const heldRef = useRef(held);
+  heldRef.current = held;
   /** What the marks are at now, eased towards each frame's goal. */
   const lifts = useRef<number[]>(Array(BARS).fill(0));
   const turn = useRef(0);
@@ -450,6 +454,8 @@ export const KalimaBar: React.FC<{
         speeds.current[i] = Math.min(0, speeds.current[i]);
       }
     }
+    /** The phase `previous` hands over to; "rest" after a fold has its own. */
+    const previousPhase = inner;
     let t0 = performance.now();
     let last = t0;
     let readyAt = readyRef.current ? 0 : Infinity;
@@ -469,8 +475,8 @@ export const KalimaBar: React.FC<{
       let tp = now - t0;
       if (
         (inner === "fold" && tp >= (reduced ? T.fade : T.fold)) ||
-        (inner === "dismiss" && tp >= (reduced ? T.fade : T.dismiss)) ||
-        (inner === "unpeek" && tp >= (reduced ? T.fade : 200))
+        (inner === "dismiss" && tp >= (reduced ? T.fade : T.fold)) ||
+        (inner === "unpeek" && tp >= (reduced ? T.fade : T.fold))
       ) {
         if ((inner === "dismiss" || inner === "fold") && !stay) {
           paint(
@@ -494,7 +500,7 @@ export const KalimaBar: React.FC<{
         // Held peak of the voice: up at once, down over SPEAKING_HOLD_MS.
         speaking = Math.max(lv, speaking * Math.exp(-dt / SPEAKING_HOLD_MS));
       }
-      const f = frame(
+      const f: Frame = frame(
         inner,
         tp,
         heardAt,
@@ -517,6 +523,27 @@ export const KalimaBar: React.FC<{
         ((inner === "talk" && quietRef.current ? 1 : 0) - dim.current) *
         (1 - Math.exp(-dt / 120));
       f.barO = f.barO.map((o) => o * (1 - 0.6 * dim.current));
+      // Every state starts from what is on the screen, so one that cuts into
+      // another never blinks or jumps.
+      if (previous && previousPhase === inner) {
+        const seen = previous.vis;
+        const goingAway =
+          inner === "fold" || inner === "dismiss" || inner === "unpeek";
+        const into = clamp(tp / (reduced ? T.fade : 90));
+        f.vis = goingAway ? f.vis * seen : seen + (1 - seen) * into;
+        f.shadow = previous.shadow + (f.shadow - previous.shadow) * into;
+        f.barO = f.barO.map(
+          (o, i) => previous.barO[i] + (o - previous.barO[i]) * into,
+        );
+        if (inner === "talk" || inner === "work") {
+          // A new take over a finished one: its fill and check fade off.
+          f.scale = previous.scale + (f.scale - previous.scale) * into;
+          f.fill = previous.fill;
+          f.fillO = (previous.fillO ?? 1) * (1 - into);
+          f.check = previous.check;
+          f.checkO = previous.checkO * (1 - into);
+        }
+      }
       // Fold only what was actually painted. A plain paste has no check.
       if (inner === "fold" && previous) {
         const fade = 1 - clamp(tp / (reduced ? T.fade : T.fold));
@@ -558,7 +585,7 @@ export const KalimaBar: React.FC<{
       paint(f, hs);
       // A take ends when it fades; done holds its last frame until the phase
       // changes; talk and work run until it does.
-      if (inner === "rest") return;
+      if (inner === "rest" || heldRef.current) return;
       if (inner === "done" && tp > 420) return;
       // Work ends its motion: at once under reduced motion (still dots), else
       // once the capped crest has faded and the bars have settled.

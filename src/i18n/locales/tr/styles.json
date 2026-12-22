@@ -2,28 +2,28 @@
   "styles": {
     "tidy": "Sözlerimi toparla",
     "cats": {
-      "personal": "Kişisel",
-      "work": "İş",
+      "personal": "Mesajlar",
+      "work": "İş sohbeti",
       "email": "E-posta",
-      "ai": "YZ ve kod",
-      "other": "Diğer"
+      "ai": "YZ uygulamaları",
+      "other": "Diğer her şey"
     },
     "names": {
       "personal_formal": "Resmi",
       "personal_casual": "Rahat",
       "personal_very_casual": "Çok rahat",
-      "work_formal": "Resmi",
+      "work_formal": "Profesyonel",
       "work_casual": "Rahat",
-      "work_just_my_words": "Sadece benim sözlerim",
+      "work_just_my_words": "Kelimesi kelimesine",
       "email_formal": "Resmi",
       "email_friendly": "Samimi",
       "email_short": "Kısa",
-      "ai_prompt": "Net istem",
+      "ai_prompt": "Ayrıntılı istem",
       "ai_clean": "Düzgün",
-      "ai_just_my_words": "Sadece benim sözlerim",
+      "ai_just_my_words": "Kelimesi kelimesine",
       "other_clean": "Düzgün",
-      "other_list": "Liste olarak",
-      "other_just_my_words": "Sadece benim sözlerim"
+      "other_list": "Liste",
+      "other_just_my_words": "Kelimesi kelimesine"
     },
     "samples": {
       "personal_formal": "Selam, yarın öğle yemeğine müsait misin? Sana uyarsa 12'de buluşalım.",
@@ -35,20 +35,19 @@
       "email_formal": "Selam Sara,\n\nTaslağa baktım. Lansmanı perşembeye alabilir miyiz?\n\nTeşekkürler,\nAlex",
       "email_friendly": "Selam Sara,\n\nTaslağa baktım da diyorum ki, lansmanı perşembeye alalım mı?\n\nTeşekkürler,\nAlex",
       "email_short": "Sara, taslağa baktım. Lansmanı perşembeye alalım mı?",
-      "ai_prompt": "`auth.ts`'de giriş testinin neden başarısız olduğuna bakabilir misin? Bence token çok erken doluyor.",
-      "ai_clean": "`auth.ts`'de giriş testinin neden başarısız olduğuna bakabilir misin? Bence token çok erken doluyor.",
-      "ai_just_my_words": "auth nokta ts'de giriş testinin neden başarısız olduğuna bakabilir misin? Bence token çok erken doluyor.",
+      "ai_prompt": "Giriş sayfasını düzelt: kullanıcıların oturumu yaklaşık bir dakika sonra kapanıyor ve telefonlarda düğme ekrandan taşıyor.\n\n- Oturumun neden bu kadar çabuk kapandığını bul. Sebep token olabilir, değiştirmeden önce bunu doğrula.\n- Giriş düğmesi telefonlarda tamamen görünsün.\n- Kayıt sayfasını değiştirme.\n\nOturumun bir dakikadan uzun açık kaldığını ve düğmenin tamamının telefonda göründüğünü kontrol et.",
+      "ai_clean": "Giriş sayfası bir dakika sonra insanları oturumdan atıyor, telefonlarda da düğme ekrandan taşıyor. Belki token yüzündendir, emin değilim. Kayıt sayfasına dokunma.",
+      "ai_just_my_words": "Yani giriş sayfası işte bir dakika sonra falan insanları oturumdan atıp duruyor, telefonlarda da düğme ekrandan taşıyor. Belki token yüzündendir, emin değilim. Bir de kayıt sayfasına dokunma.",
       "other_clean": "Yarın için: bankayı aramak, Kahire uçuşunu ayırtmak, alan adını yenilemek.",
       "other_list": "Yarın için:\n- Bankayı aramak\n- Kahire uçuşunu ayırtmak\n- Alan adını yenilemek",
       "other_just_my_words": "Tamam, yarın için: bankayı aramak, Kahire uçuşunu ayırtmak, ha bir de alan adını yenilemek."
     },
-    "perApp": "Kendi stili olan uygulamalar",
+    "perApp": "Kendi seçimi olan uygulamalar",
     "addApp": "Uygulama ekle",
-    "noApps": "Bir uygulamaya burada kendi stilini verin. Çubuktan seçilen stil bir dikte için geçerlidir; o uygulamada aynısını iki kez seçerseniz kalıcı olur.",
     "chooseApp": "Uygulama seç…",
     "removeApp": "Kaldır",
     "otherSites": "Diğer web siteleri",
-    "engine": "Kim toparlıyor",
+    "engine": "Yazan",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Yeniden dene",
     "noModels": "Model bulunamadı",
     "pickModel": "Bir model seçin",
-    "said": "Söylediğiniz",
+    "said": "Siz dersiniz",
     "writes": "Kalima'nın yazdığı",
     "speech": {
       "personal": "ıı selam yarın öğle yemeğine müsait misin sana uyarsa 11'de yok dur 12'de buluşalım",
       "work": "ıı selam ekip yani derleme incelemeye hazır 3'ten önce şöyle bir bakar mısınız",
       "email": "selam Sara ıı şimdi taslağa baktım da diyorum ki lansmanı salıya yok pardon perşembeye alalım mı teşekkürler",
-      "ai": "ıı auth nokta ts'de giriş testinin neden başarısız olduğuna bakabilir misin bence token çok erken doluyor",
+      "ai": "ıı yani giriş sayfası işte bir dakika sonra falan insanları oturumdan atıp duruyor telefonlarda da düğme ekrandan taşıyor belki token yüzündendir emin değilim bir de kayıt sayfasına dokunma",
       "other": "tamam yarın için ıı bankayı aramak Kahire uçuşunu ayırtmak ha bir de alan adını yenilemek"
     },
-    "tone": "Nasıl duyuluyor",
+    "tone": "Kalima nasıl yazar",
     "usedIn": "Kullanıldığı yerler: {{apps}}",
-    "off": "Toparlama kapalı, Kalima sözlerinizi söylediğiniz gibi yazar."
+    "off": "Bu kapalı, Kalima tam olarak söylediğinizi yazar.",
+    "asSaid": "Söylediğiniz gibi",
+    "about": {
+      "formal": "Tam cümleler ve noktalama",
+      "casual": "Rahat, sonda nokta yok",
+      "very_casual": "Tamamı küçük harf",
+      "words": "Yalnızca noktalama eklenir",
+      "email_formal": "Selamlama, mesaj ve kapanış",
+      "email_friendly": "Düzenli ve daha sıcak",
+      "email_short": "Doğrudan konuya girer",
+      "prompt": "Açık talimatlara dönüştürülür",
+      "clean": "“ııı” gibi sesler olmadan cümleleriniz",
+      "list": "Her madde ayrı satırda"
+    },
+    "follow": "{{place}} ile aynı",
+    "try": {
+      "own": "Kendi sözlerinizle deneyin",
+      "example": "Örneği göster",
+      "hint": "Gerçekten söyleyeceğiniz bir şeyi yazın ya da söyleyin",
+      "go": "Yaz",
+      "writing": "Yazılıyor",
+      "kept": "Yeniden yazım yeterince iyi olmadı, sözleriniz olduğu gibi bırakıldı."
+    },
+    "own": {
+      "title": "Kendi stilleriniz",
+      "new": "Yeni stil",
+      "start": "Başlangıç noktası",
+      "name": "Ad",
+      "rules": "Kalima sözlerinizle ne yapsın?",
+      "hint": "Örneğin: yöneticim için kısa bir durum notuna çevir, tarih en başta olsun.",
+      "use": "Konuşurken çubuktan seçin.",
+      "save": "Stili kaydet",
+      "removeSure": "Kalıcı olarak kaldır",
+      "starters": {
+        "bug": {
+          "name": "Hata bildirimi",
+          "rules": "Bunu bir hata bildirimine çevir: tek satırlık özet, hatayı oluşturma adımları, ne beklediğim ve onun yerine ne olduğu. Bahsetmediğim bölümleri yazma."
+        },
+        "study": {
+          "name": "Ders notu",
+          "rules": "Bunu ders notuna çevir: sade başlıklar altında kısa maddeler; andığım her terim ve sayı yer alsın."
+        },
+        "reply": {
+          "name": "Kibar yanıt",
+          "rules": "Bunu en fazla dört cümlelik kibar ve samimi bir yanıta çevir. Tüm tarihleri, adları ve sayıları koru."
+        },
+        "post": {
+          "name": "Sosyal medya gönderisi",
+          "rules": "Bunu güçlü bir ilk satırı ve kısa paragrafları olan kısa bir gönderiye çevir. Ben söylemedikçe etiket ya da emoji koyma."
+        },
+        "research": {
+          "name": "Araştırma sorusu",
+          "rules": "Bunu tek ve net bir araştırma sorusuna çevir, sonra yalnızca söylediklerimden yola çıkarak neyin karşılaştırılacağını ve iyi bir yanıtta neler olması gerektiğini sırala."
+        }
+      }
+    }
   }
 }

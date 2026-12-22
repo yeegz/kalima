@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Meine Worte aufräumen",
+    "tidy": "Aufräumen, was ich sage",
     "cats": {
-      "personal": "Privat",
-      "work": "Arbeit",
+      "personal": "Nachrichten",
+      "work": "Arbeitschat",
       "email": "E-Mail",
-      "ai": "KI und Code",
-      "other": "Sonstiges"
+      "ai": "KI-Apps",
+      "other": "Alles andere"
     },
     "names": {
       "personal_formal": "Förmlich",
       "personal_casual": "Locker",
       "personal_very_casual": "Sehr locker",
-      "work_formal": "Förmlich",
+      "work_formal": "Professionell",
       "work_casual": "Locker",
-      "work_just_my_words": "Nur meine Worte",
+      "work_just_my_words": "Wort für Wort",
       "email_formal": "Förmlich",
       "email_friendly": "Freundlich",
       "email_short": "Kurz",
-      "ai_prompt": "Klarer Prompt",
+      "ai_prompt": "Ausführlicher Prompt",
       "ai_clean": "Sauber",
-      "ai_just_my_words": "Nur meine Worte",
+      "ai_just_my_words": "Wort für Wort",
       "other_clean": "Sauber",
-      "other_list": "Als Liste",
-      "other_just_my_words": "Nur meine Worte"
+      "other_list": "Liste",
+      "other_just_my_words": "Wort für Wort"
     },
     "samples": {
       "personal_formal": "Hey, hast du morgen Zeit zum Mittagessen? Sagen wir 12 Uhr, wenn dir das passt.",
@@ -35,20 +35,19 @@
       "email_formal": "Hallo Sara,\n\nIch habe mir den Entwurf angesehen. Könnten wir den Start auf Donnerstag verschieben?\n\nDanke,\nAlex",
       "email_friendly": "Hallo Sara,\n\nIch hab mir den Entwurf angeschaut und dachte, können wir den Start auf Donnerstag verschieben?\n\nDanke,\nAlex",
       "email_short": "Sara, ich habe mir den Entwurf angeschaut. Können wir den Start auf Donnerstag verschieben?",
-      "ai_prompt": "Kannst du schauen, warum der Login-Test in `auth.ts` fehlschlägt? Ich glaube, das Token läuft zu früh ab.",
-      "ai_clean": "Kannst du schauen, warum der Login-Test in `auth.ts` fehlschlägt? Ich glaube, das Token läuft zu früh ab.",
-      "ai_just_my_words": "Kannst du schauen, warum der Login-Test in auth Punkt ts fehlschlägt? Ich glaube, das Token läuft zu früh ab.",
+      "ai_prompt": "Repariere die Login-Seite: Man wird nach etwa einer Minute abgemeldet, und auf Handys ragt der Button aus dem Bildschirm.\n\n- Finde heraus, warum man so schnell abgemeldet wird. Vielleicht liegt es am Token, also prüfe das, bevor du es änderst.\n- Der Login-Button muss auf Handys vollständig sichtbar bleiben.\n- Ändere die Registrierungsseite nicht.\n\nPrüfe, dass man länger als eine Minute angemeldet bleibt und der Button auf einem Handy ganz zu sehen ist.",
+      "ai_clean": "Die Login-Seite wirft Leute nach einer Minute immer wieder raus, und auf Handys ragt der Button aus dem Bildschirm. Vielleicht ist es das Token, ich bin nicht sicher. Fass die Registrierungsseite nicht an.",
+      "ai_just_my_words": "Also die Login-Seite wirft Leute nach so einer Minute immer wieder raus, und auf Handys ragt der Button aus dem Bildschirm. Vielleicht ist es das Token, ich bin nicht sicher. Und fass die Registrierungsseite nicht an.",
       "other_clean": "Für morgen: die Bank anrufen, den Flug nach Kairo buchen, die Domain verlängern.",
       "other_list": "Für morgen:\n- Die Bank anrufen\n- Den Flug nach Kairo buchen\n- Die Domain verlängern",
       "other_just_my_words": "Okay, also für morgen, die Bank anrufen, den Flug nach Kairo buchen und, ach ja, die Domain verlängern."
     },
-    "perApp": "Apps mit eigenem Stil",
+    "perApp": "Apps mit eigener Auswahl",
     "addApp": "App hinzufügen",
-    "noApps": "Gib einer App hier ihren eigenen Stil. Ein Stil aus der Leiste gilt für ein Diktat; wähle ihn in der App zweimal, dann bleibt er.",
     "chooseApp": "App auswählen…",
     "removeApp": "Entfernen",
     "otherSites": "Andere Websites",
-    "engine": "Wer räumt auf",
+    "engine": "Geschrieben von",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Erneut versuchen",
     "noModels": "Keine Modelle gefunden",
     "pickModel": "Modell wählen",
-    "said": "Du hast gesagt",
+    "said": "Du sagst",
     "writes": "Kalima schreibt",
     "speech": {
       "personal": "ähm hey hast du morgen zeit zum mittagessen sagen wir 11 nein warte 12 uhr wenn dir das passt",
       "work": "ähm hey team also der build ist bereit zur prüfung schaut ihr mal vor 15 uhr drauf",
       "email": "hallo Sara ähm also ich hab mir den entwurf angeschaut und ich dachte können wir den start auf dienstag nein sorry donnerstag verschieben danke",
-      "ai": "ähm kannst du schauen warum der login-test in auth punkt ts fehlschlägt ich glaube das token läuft zu früh ab",
+      "ai": "ähm also die Login-Seite wirft Leute nach so einer Minute immer wieder raus und auf Handys ragt der Button aus dem Bildschirm vielleicht ist es das Token ich bin nicht sicher und fass die Registrierungsseite nicht an",
       "other": "okay also für morgen ähm die bank anrufen den flug nach Kairo buchen und ach ja die domain verlängern"
     },
-    "tone": "Wie es klingt",
+    "tone": "Wie Kalima es schreibt",
     "usedIn": "Verwendet in {{apps}}",
-    "off": "Aufräumen ist aus, also schreibt Kalima deine Worte so, wie du sie gesagt hast."
+    "off": "Das ist aus, also schreibt Kalima genau das, was du sagst.",
+    "asSaid": "So, wie du es sagst",
+    "about": {
+      "formal": "Ganze Sätze und Satzzeichen",
+      "casual": "Locker, ohne Punkt am Ende",
+      "very_casual": "Alles kleingeschrieben",
+      "words": "Nur Satzzeichen kommen dazu",
+      "email_formal": "Anrede, Nachricht und Gruß",
+      "email_friendly": "Gegliedert und wärmer",
+      "email_short": "Direkt auf den Punkt",
+      "prompt": "In klare Anweisungen verwandelt",
+      "clean": "Deine Sätze, ohne die Ähms",
+      "list": "Eine Zeile pro Punkt"
+    },
+    "follow": "Wie bei {{place}}",
+    "try": {
+      "own": "Mit eigenen Worten testen",
+      "example": "Beispiel anzeigen",
+      "hint": "Tippe oder diktiere etwas, das du wirklich sagen würdest",
+      "go": "Schreiben",
+      "writing": "Schreibt",
+      "kept": "Die neue Fassung war nicht gut genug, deshalb bleiben deine Worte."
+    },
+    "own": {
+      "title": "Deine eigenen Stile",
+      "new": "Neuer Stil",
+      "start": "Ausgangspunkt",
+      "name": "Name",
+      "rules": "Was soll Kalima mit deinen Worten machen?",
+      "hint": "Zum Beispiel: Mach daraus ein kurzes Update für meine Chefin oder meinen Chef, mit dem Datum zuerst.",
+      "use": "Wähle ihn in der Leiste, während du sprichst.",
+      "save": "Stil speichern",
+      "removeSure": "Endgültig entfernen",
+      "starters": {
+        "bug": {
+          "name": "Fehlerbericht",
+          "rules": "Mach daraus einen Fehlerbericht: eine Zusammenfassung in einer Zeile, die Schritte zum Nachstellen, was ich erwartet habe und was stattdessen passiert ist. Lass weg, was ich nicht erwähnt habe."
+        },
+        "study": {
+          "name": "Lernnotizen",
+          "rules": "Mach daraus Lernnotizen: kurze Stichpunkte unter einfachen Überschriften, mit allen Begriffen und Zahlen, die ich erwähnt habe."
+        },
+        "reply": {
+          "name": "Höfliche Antwort",
+          "rules": "Mach daraus eine höfliche, freundliche Antwort mit höchstens vier Sätzen. Behalte alle Daten, Namen und Zahlen bei."
+        },
+        "post": {
+          "name": "Social-Media-Post",
+          "rules": "Mach daraus einen kurzen Post mit starker erster Zeile und kurzen Absätzen. Keine Hashtags oder Emojis, außer ich sage sie."
+        },
+        "research": {
+          "name": "Forschungsfrage",
+          "rules": "Mach daraus eine klare Forschungsfrage und liste dann auf, was verglichen werden soll und was eine gute Antwort enthalten muss. Nutze nur, was ich gesagt habe."
+        }
+      }
+    }
   }
 }

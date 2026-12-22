@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Besluiten, taken en wat nog openstaat.",
-        "lecture": "Hoofdideeën, begrippen en kaartjes om mee te leren.",
+        "lecture": "Hoofdideeën, begrippen en vragen om mee te leren.",
         "note": "Denk hardop. Je krijgt het geordend terug."
       },
       "systemAudio": "Neem ook het geluid van het gesprek op",
@@ -58,7 +58,7 @@
       "clear": "Wis",
       "hide": "Verberg",
       "show": "Toon antwoord",
-      "noModel": "Deze regels komen het dichtst in de buurt. Kies een opschoonmodel bij Stijlen voor geschreven antwoorden.",
+      "noModel": "Deze regels komen het dichtst in de buurt. Kies bij Stijlen wie schrijft om geschreven antwoorden te krijgen.",
       "noAnswer": "Daar kwam geen antwoord op.",
       "nothing": "Niets in je sessies komt overeen.",
       "nothingHere": "Niets hier komt overeen. Druk op Enter om het te vragen.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} taken",
       "minutes": "{{count}} min",
       "underMinute": "Minder dan een minuut",
-      "writing": "Schrijft notities"
+      "writing": "Schrijft notities",
+      "toDo": "Nog te doen",
+      "clear": "Niets meer te doen",
+      "decided": "Besloten",
+      "more_one": "Nog {{count}} taak",
+      "more_other": "Nog {{count}} taken",
+      "open_one": "{{count}} open vraag",
+      "open_other": "{{count}} open vragen",
+      "revise_one": "{{count}} vraag herhalen",
+      "revise_other": "{{count}} vragen herhalen"
     },
     "view": {
       "keyPoints": "Kernpunten",
@@ -82,10 +91,10 @@
       "dates": "Datums",
       "decisions": "Besluiten",
       "questions": "Open vragen",
-      "review": "Te herhalen",
+      "review": "Gevraagd in het college",
       "terms": "Begrippen",
       "notesBy": "Notities door {{name}}",
-      "notesSimple": "Uit het transcript gehaald. Kies een opschoonmodel bij Stijlen voor geschreven notities.",
+      "notesSimple": "Uit het transcript gehaald. Kies bij Stijlen wie schrijft voor uitgeschreven notities.",
       "copy": "Kopieer notities",
       "copied": "Notities en transcript gekopieerd",
       "rewrite": "Schrijf notities opnieuw",
@@ -118,7 +127,13 @@
       "open": "Openen",
       "copyFailed": "De notities zijn niet gekopieerd",
       "renameFailed": "De nieuwe naam is niet bewaard",
-      "deleteSound": "Geluid verwijderen"
+      "deleteSound": "Geluid verwijderen",
+      "onPage": "Op deze pagina",
+      "askAbout": {
+        "meeting": "Vraag iets over deze vergadering",
+        "lecture": "Vraag iets over dit college",
+        "note": "Vraag iets over deze notitie"
+      }
     },
     "revise": {
       "show": "Toon antwoord",
@@ -131,7 +146,10 @@
       "some": "Je wist er {{knew}} van de {{total}} in één keer",
       "missed": "Neem de rest door",
       "restart": "Begin opnieuw",
-      "every": "Alle kaarten"
+      "every": "Alle vragen",
+      "questions": "Vragen",
+      "meaning": "Wat betekent “{{term}}”?",
+      "next": "Hierna: {{topic}}"
     },
     "trouble": {
       "no_model": "Kalima heeft eerst een spraakmodel nodig. Haal er een op bij Modellen.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima kan dit soort bestand niet lezen.",
       "disk": "Een deel van deze sessie kon niet worden bewaard. Misschien is je schijf vol.",
       "part_failed": "Een deel is niet getranscribeerd. Het geluid is bewaard, dus schrijf de notities opnieuw om het nog eens te proberen.",
-      "no_notes": "Je opschoonmodel gaf geen antwoord. Schrijf de notities opnieuw om het nog eens te proberen."
+      "no_notes": "Het schrijfmodel gaf geen antwoord. Schrijf de notities opnieuw om het nog eens te proberen."
     },
     "voices": {
       "title": "Wie er sprak",
@@ -165,6 +183,15 @@
       "folder": "Map",
       "language": "Taal",
       "sound": "Geluid"
+    },
+    "tips": {
+      "call": "Neemt ook op wat je computer afspeelt, zodat de mensen in het gesprek in je notities staan. Uit: alleen je microfoon.",
+      "voices": "Laat zien wie wat zei, tot 4 mensen. Je kunt ze daarna een naam geven.",
+      "keep": "Bewaart het geluid, zodat je het terug kunt luisteren. Uit: alleen de woorden blijven.",
+      "import": "Kies een audio- of videobestand dat je al hebt. Kalima schrijft de notities ervan.",
+      "select": "Kies er een paar en verplaats ze naar een map of verwijder ze.",
+      "mark": "Bewaart dit moment, zodat je het later makkelijk vindt. Typ er een notitie bij als je wilt.",
+      "share": "Geef deze persoon een naam. Het getal is hoeveel van het gesprek van hen was."
     }
   }
 }

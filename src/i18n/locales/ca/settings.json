@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Torna al que he dit",
-        "detail": "Substitueix el text polit per les teves paraules exactes."
+        "detail": "Canvia el text polit per les teves paraules exactes."
       },
       "lang": {
         "name": "Canvia d'idioma",
@@ -82,9 +82,14 @@
         "name": "Mostra les paraules mentre parlo",
         "detail": "Només amb models que poden emetre en directe, com Parakeet Unified."
       },
-      "chips": {
-        "name": "Mostra l'app i l'estil",
-        "detail": "Damunt de la barra mentre parles."
+      "colour": {
+        "name": "Color"
+      },
+      "barsize": {
+        "name": "Mida"
+      },
+      "above": {
+        "name": "Damunt de la barra mentre parles"
       },
       "handle": {
         "name": "Mantén la barra a la pantalla",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Què surt d'aquest ordinador",
-        "detail": "La veu i el polit s'executen aquí. Només canvia si tries un proveïdor al núvol a Estils."
+        "detail": "Aquí s'escolta i s'escriu. Només canvia si tries un proveïdor al núvol a Estils."
       },
       "keepHistory": {
         "name": "Desa l'historial",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "A baix",
       "top": "A dalt",
-      "near_text": "Prop del text"
+      "near_text": "Prop del text",
+      "small": "Petita",
+      "regular": "Normal",
+      "large": "Gran",
+      "play": "Mostra com es mou"
     },
     "sound": {
       "marimba": "Suau",
@@ -307,6 +316,25 @@
       "handy": "Handy de CJ Pais",
       "viewSource": "Mostra el codi font",
       "report": "Informa d'un problema"
+    },
+    "colours": {
+      "orange": "Taronja",
+      "gold": "Daurat",
+      "green": "Verd",
+      "teal": "Verd blavós",
+      "blue": "Blau",
+      "pink": "Rosa",
+      "ink": "Blanc i negre",
+      "black": "Negre",
+      "white": "Blanc",
+      "app": "Com l'app",
+      "own": "El teu"
+    },
+    "above": {
+      "both": "App i estil",
+      "app": "App",
+      "style": "Estil",
+      "none": "Res"
     }
   }
 }

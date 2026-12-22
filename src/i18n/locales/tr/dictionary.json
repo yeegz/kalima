@@ -41,7 +41,7 @@
       "sayHint": "“{{cue}}” de",
       "emptyTitle": "Henüz senin hakkında bir şey yok",
       "emptyLine": "E-postanı, bağlantılarını ve numaralarını ekle. Sesinle ver, Kalima yazsın.",
-      "privacy": "Bilgilerin bu bilgisayarda kalır. Buluttaki düzenleme modeline asla gitmez: Kalima onları sonra doldurur.",
+      "privacy": "Bilgileriniz bu bilgisayarda kalır. Buluttaki bir modele asla gitmez: Kalima onları sonradan yerine koyar.",
       "kindLabel": "Tür",
       "labelPlaceholder": "Ne dediğin, ör. LinkedIn",
       "cuesLabel": "Ne söylediğin (virgülle ayır)",

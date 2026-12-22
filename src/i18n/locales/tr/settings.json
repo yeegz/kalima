@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Söylediğime geri dön",
-        "detail": "Düzeltilmiş metni tam sözlerinizle değiştirir."
+        "detail": "Toparlanan metni tam sözlerinizle değiştirir."
       },
       "lang": {
         "name": "Dili değiştir",
@@ -82,9 +82,14 @@
         "name": "Konuşurken sözcükleri göster",
         "detail": "Yalnızca Parakeet Unified gibi akış yapabilen modellerle."
       },
-      "chips": {
-        "name": "Uygulamayı ve stili göster",
-        "detail": "Siz konuşurken çubuğun üstünde."
+      "colour": {
+        "name": "Renk"
+      },
+      "barsize": {
+        "name": "Boyut"
+      },
+      "above": {
+        "name": "Siz konuşurken çubuğun üstünde"
       },
       "handle": {
         "name": "Çubuğu ekranda tut",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Bu bilgisayardan ne çıkar",
-        "detail": "Konuşma tanıma ve düzeltme ikisi de burada çalışır. Bu, yalnızca Stiller'de bir bulut sağlayıcı seçerseniz değişir."
+        "detail": "Dinleme de yazma da burada çalışır. Bu yalnızca Stiller'de bir bulut sağlayıcı seçerseniz değişir."
       },
       "keepHistory": {
         "name": "Geçmişi tut",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Altta",
       "top": "Üstte",
-      "near_text": "Metnin yanında"
+      "near_text": "Metnin yanında",
+      "small": "Küçük",
+      "regular": "Normal",
+      "large": "Büyük",
+      "play": "Nasıl hareket ettiğini göster"
     },
     "sound": {
       "marimba": "Yumuşak",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "Kaynağı gör",
       "report": "Sorun bildir"
+    },
+    "colours": {
+      "orange": "Turuncu",
+      "gold": "Altın",
+      "green": "Yeşil",
+      "teal": "Turkuaz",
+      "blue": "Mavi",
+      "pink": "Pembe",
+      "ink": "Siyah beyaz",
+      "black": "Siyah",
+      "white": "Beyaz",
+      "app": "Uygulamayla aynı",
+      "own": "Kendi renginiz"
+    },
+    "above": {
+      "both": "Uygulama ve stil",
+      "app": "Uygulama",
+      "style": "Stil",
+      "none": "Hiçbiri"
     }
   }
 }

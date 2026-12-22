@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "整理我的话",
+    "tidy": "整理我说的话",
     "cats": {
-      "personal": "个人",
-      "work": "工作",
+      "personal": "聊天消息",
+      "work": "工作聊天",
       "email": "邮件",
-      "ai": "AI 与代码",
-      "other": "其他"
+      "ai": "AI 应用",
+      "other": "其他所有应用"
     },
     "names": {
       "personal_formal": "正式",
       "personal_casual": "随意",
       "personal_very_casual": "非常随意",
-      "work_formal": "正式",
+      "work_formal": "职业",
       "work_casual": "随意",
-      "work_just_my_words": "原话",
+      "work_just_my_words": "逐字原话",
       "email_formal": "正式",
       "email_friendly": "亲切",
       "email_short": "简短",
-      "ai_prompt": "清晰的提示词",
+      "ai_prompt": "完整提示词",
       "ai_clean": "整洁",
-      "ai_just_my_words": "原话",
+      "ai_just_my_words": "逐字原话",
       "other_clean": "整洁",
       "other_list": "列表",
-      "other_just_my_words": "原话"
+      "other_just_my_words": "逐字原话"
     },
     "samples": {
       "personal_formal": "嘿，明天中午有空一起吃饭吗？方便的话就 12 点。",
@@ -35,20 +35,19 @@
       "email_formal": "Sara 你好，\n\n草稿我看过了。我们能把发布改到周四吗？\n\n谢谢\n小林",
       "email_friendly": "Sara 你好，\n\n草稿我看了，我觉得发布改到周四可以吗？\n\n谢谢\n小林",
       "email_short": "Sara，草稿我看了。发布改到周四可以吗？",
-      "ai_prompt": "你能看看为什么 `auth.ts` 里的登录测试失败了吗？我觉得令牌过期太早了。",
-      "ai_clean": "你能看看为什么 `auth.ts` 里的登录测试失败了吗？我觉得令牌过期太早了。",
-      "ai_just_my_words": "你能看看为什么 auth 点 ts 里的登录测试失败了吗？我觉得令牌过期太早了。",
+      "ai_prompt": "修复登录页面：用户大约一分钟后就会被登出，而且在手机上按钮超出了屏幕。\n\n- 查明用户为什么这么快就被登出。原因可能是令牌，改动之前先确认。\n- 确保登录按钮在手机上完整可见。\n- 不要改动注册页面。\n\n检查登录状态能保持超过一分钟，并且整个按钮在手机上能完整显示。",
+      "ai_clean": "登录页面一分钟后就把人登出，手机上按钮还超出了屏幕。可能是令牌的问题，我不确定。别动注册页面。",
+      "ai_just_my_words": "就是登录页面老是过个一分钟左右就把人登出，然后手机上按钮还超出屏幕了。可能是令牌的问题，我不确定。还有别动注册页面。",
       "other_clean": "明天：给银行打电话，订去开罗的航班，续费域名。",
       "other_list": "明天：\n- 给银行打电话\n- 订去开罗的航班\n- 续费域名",
       "other_just_my_words": "好，那明天，给银行打电话，订去开罗的航班，对了，还要续费域名。"
     },
-    "perApp": "有专属风格的应用",
+    "perApp": "单独设置的应用",
     "addApp": "添加应用",
-    "noApps": "在这里为应用设置专属风格。在听写条上选的风格只用于这一次听写；在同一应用中选两次同样的风格，它就会保留。",
     "chooseApp": "选择应用…",
     "removeApp": "移除",
     "otherSites": "其他网站",
-    "engine": "由谁整理",
+    "engine": "撰写者",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "重试",
     "noModels": "未找到模型",
     "pickModel": "选择模型",
-    "said": "你说的",
+    "said": "你说",
     "writes": "Kalima 写的",
     "speech": {
       "personal": "呃 嘿 明天中午有空一起吃饭吗 方便的话就 11 点 不对 12 点",
       "work": "呃 嗨 那构建好了 可以评审了 你们 3 点前能看一下吗",
       "email": "Sara 你好 呃 草稿我看了 我觉得发布改到周二 不对 抱歉 周四可以吗 谢谢",
-      "ai": "呃 你能看看为什么 auth 点 ts 里的登录测试失败了吗 我觉得令牌过期太早了",
+      "ai": "呃 就是登录页面老是过个一分钟左右就把人登出 然后手机上按钮还超出屏幕了 可能是令牌的问题 我不确定 还有别动注册页面",
       "other": "好 那明天 呃 给银行打电话 订去开罗的航班 对了 还要续费域名"
     },
-    "tone": "语气",
+    "tone": "Kalima 怎么写",
     "usedIn": "用于 {{apps}}",
-    "off": "整理已关闭，Kalima 会照你的原话写。"
+    "off": "此功能已关闭，Kalima 会照你说的原样写。",
+    "asSaid": "照你说的写",
+    "about": {
+      "formal": "完整的句子和标点",
+      "casual": "轻松随意，句末不加句号",
+      "very_casual": "全部小写",
+      "words": "只添加标点",
+      "email_formal": "称呼、正文和落款",
+      "email_friendly": "版式清晰，语气更亲切",
+      "email_short": "开门见山",
+      "prompt": "改成清晰的指令",
+      "clean": "你的原句，去掉语气词",
+      "list": "每项一行"
+    },
+    "follow": "与“{{place}}”相同",
+    "try": {
+      "own": "用自己的话试试",
+      "example": "查看示例",
+      "hint": "输入或说一句你真的会说的话",
+      "go": "写写看",
+      "writing": "正在撰写",
+      "kept": "改写结果不够好，已保留你的原话。"
+    },
+    "own": {
+      "title": "你的自定义风格",
+      "new": "新建风格",
+      "start": "基于",
+      "name": "名称",
+      "rules": "Kalima 应该怎么处理你的话？",
+      "hint": "例如：改成给主管的简短进展汇报，日期放在开头。",
+      "use": "说话时在听写条上选择它。",
+      "save": "保存风格",
+      "removeSure": "彻底删除",
+      "starters": {
+        "bug": {
+          "name": "错误报告",
+          "rules": "改成错误报告：一行摘要、复现步骤、我期望的结果和实际发生的情况。我没提到的部分就省略。"
+        },
+        "study": {
+          "name": "学习笔记",
+          "rules": "改成学习笔记：在简明的小标题下列出简短要点，包含我提到的每个术语和数字。"
+        },
+        "reply": {
+          "name": "礼貌回复",
+          "rules": "改成礼貌友好的回复，不超过四句话。保留所有日期、姓名和数字。"
+        },
+        "post": {
+          "name": "社交帖子",
+          "rules": "改成一条简短的帖子，第一行要抓人，段落要短。除非我说了，否则不要加话题标签或表情符号。"
+        },
+        "research": {
+          "name": "研究问题",
+          "rules": "改成一个清晰的研究问题，然后列出要比较的内容，以及好的回答必须包含什么。只用我说过的内容。"
+        }
+      }
+    }
   }
 }

@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Tidy up my words",
+    "tidy": "Clean up what I say",
     "cats": {
-      "personal": "Personal",
-      "work": "Work",
+      "personal": "Messages",
+      "work": "Work chat",
       "email": "Email",
-      "ai": "AI and code",
-      "other": "Other"
+      "ai": "AI apps",
+      "other": "Everything else"
     },
     "names": {
       "personal_formal": "Formal",
       "personal_casual": "Casual",
       "personal_very_casual": "Very casual",
-      "work_formal": "Formal",
+      "work_formal": "Professional",
       "work_casual": "Casual",
-      "work_just_my_words": "Just my words",
+      "work_just_my_words": "Word for word",
       "email_formal": "Formal",
       "email_friendly": "Friendly",
       "email_short": "Short",
-      "ai_prompt": "Clear prompt",
+      "ai_prompt": "Full prompt",
       "ai_clean": "Clean",
-      "ai_just_my_words": "Just my words",
+      "ai_just_my_words": "Word for word",
       "other_clean": "Clean",
-      "other_list": "As a list",
-      "other_just_my_words": "Just my words"
+      "other_list": "List",
+      "other_just_my_words": "Word for word"
     },
     "samples": {
       "personal_formal": "Hey, are you free for lunch tomorrow? Let's do 12 if that works for you.",
@@ -35,20 +35,19 @@
       "email_formal": "Hi Sara,\n\nI looked at the draft. Could we move the launch to Thursday?\n\nThanks,\nAlex",
       "email_friendly": "Hi Sara,\n\nLooked at the draft, and I think we could move the launch to Thursday?\n\nThanks,\nAlex",
       "email_short": "Sara, I looked at the draft. Could we move the launch to Thursday?",
-      "ai_prompt": "Can you check why the login test fails in `auth.ts`? I think the token expires too early.",
-      "ai_clean": "Can you check why the login test fails in `auth.ts`? I think the token expires too early.",
-      "ai_just_my_words": "Can you check why the login test fails in auth dot ts? I think the token expires too early.",
+      "ai_prompt": "Fix the login page, where people are logged out after about a minute and the button runs off the screen on phones.\n\n- Find out why people are logged out so soon. The token may be the cause, so confirm that before changing it.\n- Keep the login button fully visible on phones.\n- Do not change the signup page.\n\nCheck that people stay logged in for longer than a minute and that the whole button shows on a phone.",
+      "ai_clean": "The login page keeps logging people out after a minute, and on phones the button goes off the screen. Maybe it's the token, I'm not sure. Don't touch the signup page.",
+      "ai_just_my_words": "So the login page keeps logging people out after like a minute, and on phones the button goes off the screen. Maybe it's the token, I'm not sure. And don't touch the signup page.",
       "other_clean": "For tomorrow: call the bank, book the flight to Cairo, renew the domain.",
       "other_list": "For tomorrow:\n- Call the bank\n- Book the flight to Cairo\n- Renew the domain",
       "other_just_my_words": "Okay, so for tomorrow, call the bank, book the flight to Cairo, and oh yeah, renew the domain."
     },
-    "perApp": "Apps with their own style",
+    "perApp": "Apps with their own choice",
     "addApp": "Add an app",
-    "noApps": "Give an app its own style here. A style picked in the bar lasts one dictation; pick the same one twice in that app and it stays.",
     "chooseApp": "Choose an app…",
     "removeApp": "Remove",
     "otherSites": "Other websites",
-    "engine": "Who tidies it up",
+    "engine": "Written by",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Try again",
     "noModels": "No models found",
     "pickModel": "Pick a model",
-    "said": "You said",
+    "said": "You say",
     "writes": "Kalima writes",
     "speech": {
       "personal": "um hey are you free for lunch tomorrow let's do 11 no wait 12 if that works for you",
       "work": "um hey team so the build is ready for review can you like take a look before 3",
       "email": "hi Sara um so I looked at the draft and I think could we move the launch to Tuesday no sorry Thursday thanks",
-      "ai": "um can you check why the login test fails in auth dot ts I think the token expires too early",
+      "ai": "um so the login page keeps logging people out after like a minute and on phones the button goes off the screen maybe it's the token I'm not sure and don't touch the signup page",
       "other": "okay so for tomorrow um call the bank book the flight to Cairo and oh yeah renew the domain"
     },
-    "tone": "How it sounds",
+    "tone": "How Kalima writes it",
     "usedIn": "Used in {{apps}}",
-    "off": "Tidy-up is off, so Kalima writes your words as you said them."
+    "off": "This is off, so Kalima writes exactly what you say.",
+    "asSaid": "As you say it",
+    "about": {
+      "formal": "Full sentences and punctuation",
+      "casual": "Relaxed, no full stop at the end",
+      "very_casual": "All lowercase",
+      "words": "Only punctuation is added",
+      "email_formal": "Greeting, message and sign-off",
+      "email_friendly": "Laid out, and warmer",
+      "email_short": "Straight to the point",
+      "prompt": "Turned into clear instructions",
+      "clean": "Your sentences, without the ums",
+      "list": "One line for each thing"
+    },
+    "follow": "Same as {{place}}",
+    "try": {
+      "own": "Try your own words",
+      "example": "Show the example",
+      "hint": "Type or dictate something you'd really say",
+      "go": "Write it",
+      "writing": "Writing",
+      "kept": "The rewrite wasn't good enough, so your words were kept."
+    },
+    "own": {
+      "title": "Your own styles",
+      "new": "New style",
+      "start": "Start from",
+      "name": "Name",
+      "rules": "What should Kalima do with your words?",
+      "hint": "For example: turn it into a short update for my manager, with the date first.",
+      "use": "Pick it on the bar while you talk.",
+      "save": "Save style",
+      "removeSure": "Remove for good",
+      "starters": {
+        "bug": {
+          "name": "Bug report",
+          "rules": "Turn it into a bug report: a one-line summary, the steps to make it happen, what I expected and what happened instead. Leave out any part I didn't mention."
+        },
+        "study": {
+          "name": "Study notes",
+          "rules": "Turn it into study notes: short bullet points grouped under plain headings, with every term and number I mentioned."
+        },
+        "reply": {
+          "name": "Polite reply",
+          "rules": "Turn it into a polite, friendly reply of no more than four sentences. Keep every date, name and number."
+        },
+        "post": {
+          "name": "Social post",
+          "rules": "Turn it into a short post with a strong first line and short paragraphs. No hashtags or emoji unless I say them."
+        },
+        "research": {
+          "name": "Research question",
+          "rules": "Turn it into one clear research question, then list what to compare and what a good answer must include, using only what I said."
+        }
+      }
+    }
   }
 }

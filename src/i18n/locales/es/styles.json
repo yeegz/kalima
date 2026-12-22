@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Ordenar mis palabras",
+    "tidy": "Pulir lo que digo",
     "cats": {
-      "personal": "Personal",
-      "work": "Trabajo",
+      "personal": "Mensajes",
+      "work": "Chat de trabajo",
       "email": "Correo",
-      "ai": "IA y código",
-      "other": "Otros"
+      "ai": "Apps de IA",
+      "other": "Todo lo demás"
     },
     "names": {
       "personal_formal": "Formal",
       "personal_casual": "Informal",
       "personal_very_casual": "Muy informal",
-      "work_formal": "Formal",
+      "work_formal": "Profesional",
       "work_casual": "Informal",
-      "work_just_my_words": "Solo mis palabras",
+      "work_just_my_words": "Palabra por palabra",
       "email_formal": "Formal",
       "email_friendly": "Cercano",
       "email_short": "Breve",
-      "ai_prompt": "Petición clara",
+      "ai_prompt": "Prompt completo",
       "ai_clean": "Limpio",
-      "ai_just_my_words": "Solo mis palabras",
+      "ai_just_my_words": "Palabra por palabra",
       "other_clean": "Limpio",
       "other_list": "En lista",
-      "other_just_my_words": "Solo mis palabras"
+      "other_just_my_words": "Palabra por palabra"
     },
     "samples": {
       "personal_formal": "Oye, ¿estás libre para comer mañana? Quedamos a las 12 si te viene bien.",
@@ -35,20 +35,19 @@
       "email_formal": "Hola, Sara,\n\nHe revisado el borrador. ¿Podríamos pasar el lanzamiento al jueves?\n\nGracias,\nAlex",
       "email_friendly": "Hola, Sara,\n\nVi el borrador y he pensado, ¿pasamos el lanzamiento al jueves?\n\nGracias,\nAlex",
       "email_short": "Sara, vi el borrador. ¿Pasamos el lanzamiento al jueves?",
-      "ai_prompt": "¿Puedes mirar por qué falla el test de inicio de sesión en `auth.ts`? Creo que el token caduca demasiado pronto.",
-      "ai_clean": "¿Puedes mirar por qué falla el test de inicio de sesión en `auth.ts`? Creo que el token caduca demasiado pronto.",
-      "ai_just_my_words": "¿Puedes mirar por qué falla el test de inicio de sesión en auth punto ts? Creo que el token caduca demasiado pronto.",
+      "ai_prompt": "Arregla la página de inicio de sesión: a la gente se le cierra la sesión al cabo de un minuto y en el móvil el botón se sale de la pantalla.\n\n- Averigua por qué se cierra la sesión tan pronto. Puede que la causa sea el token, así que confírmalo antes de cambiarlo.\n- Que el botón de inicio de sesión se vea entero en el móvil.\n- No cambies la página de registro.\n\nComprueba que la sesión dure más de un minuto y que el botón se vea entero en un móvil.",
+      "ai_clean": "La página de inicio de sesión sigue echando a la gente después de un minuto, y en el móvil el botón se sale de la pantalla. A lo mejor es el token, no estoy seguro. No toques la página de registro.",
+      "ai_just_my_words": "Pues la página de inicio de sesión sigue echando a la gente después de como un minuto, y en el móvil el botón se sale de la pantalla. A lo mejor es el token, no estoy seguro. Y no toques la página de registro.",
       "other_clean": "Para mañana: llamar al banco, reservar el vuelo a El Cairo, renovar el dominio.",
       "other_list": "Para mañana:\n- Llamar al banco\n- Reservar el vuelo a El Cairo\n- Renovar el dominio",
       "other_just_my_words": "Vale, pues para mañana, llamar al banco, reservar el vuelo a El Cairo y, ah, sí, renovar el dominio."
     },
     "perApp": "Apps con su propio estilo",
     "addApp": "Añadir una app",
-    "noApps": "Dale aquí a una app su propio estilo. Un estilo elegido en la barra dura un dictado; elige el mismo dos veces en esa app y se queda.",
     "chooseApp": "Elegir una app…",
     "removeApp": "Quitar",
     "otherSites": "Otros sitios web",
-    "engine": "Quién lo ordena",
+    "engine": "Escrito por",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Reintentar",
     "noModels": "No se encontraron modelos",
     "pickModel": "Elige un modelo",
-    "said": "Lo que dijiste",
+    "said": "Tú dices",
     "writes": "Lo que escribe Kalima",
     "speech": {
       "personal": "eh oye estás libre para comer mañana quedamos a las 11 no espera a las 12 si te viene bien",
       "work": "eh hola equipo pues la build está lista para revisión la miráis en plan antes de las 3",
       "email": "hola Sara eh pues vi el borrador y he pensado pasamos el lanzamiento al martes no perdón al jueves gracias",
-      "ai": "eh puedes mirar por qué falla el test de inicio de sesión en auth punto ts creo que el token caduca demasiado pronto",
+      "ai": "eh pues la página de inicio de sesión sigue echando a la gente después de como un minuto y en el móvil el botón se sale de la pantalla a lo mejor es el token no estoy seguro y no toques la página de registro",
       "other": "vale pues para mañana eh llamar al banco reservar el vuelo a El Cairo y ah sí renovar el dominio"
     },
-    "tone": "Cómo suena",
+    "tone": "Cómo lo escribe Kalima",
     "usedIn": "Se usa en {{apps}}",
-    "off": "El orden está desactivado, así que Kalima escribe tus palabras tal como las dijiste."
+    "off": "Está desactivado, así que Kalima escribe exactamente lo que dices.",
+    "asSaid": "Tal como lo dices",
+    "about": {
+      "formal": "Frases completas y puntuación",
+      "casual": "Relajado, sin punto final",
+      "very_casual": "Todo en minúsculas",
+      "words": "Solo se añade la puntuación",
+      "email_formal": "Saludo, mensaje y despedida",
+      "email_friendly": "Bien ordenado y más cálido",
+      "email_short": "Directo al grano",
+      "prompt": "Convertido en instrucciones claras",
+      "clean": "Tus frases, sin muletillas",
+      "list": "Una línea para cada cosa"
+    },
+    "follow": "Igual que en {{place}}",
+    "try": {
+      "own": "Prueba con tus palabras",
+      "example": "Ver el ejemplo",
+      "hint": "Escribe o dicta algo que dirías de verdad",
+      "go": "Escribirlo",
+      "writing": "Escribiendo",
+      "kept": "La nueva versión no quedó bien, así que se conservaron tus palabras."
+    },
+    "own": {
+      "title": "Tus propios estilos",
+      "new": "Nuevo estilo",
+      "start": "Partir de",
+      "name": "Nombre",
+      "rules": "¿Qué debe hacer Kalima con tus palabras?",
+      "hint": "Por ejemplo: conviértelo en un resumen breve para mi jefe, con la fecha primero.",
+      "use": "Elígelo en la barra mientras hablas.",
+      "save": "Guardar estilo",
+      "removeSure": "Eliminar para siempre",
+      "starters": {
+        "bug": {
+          "name": "Informe de error",
+          "rules": "Conviértelo en un informe de error: un resumen de una línea, los pasos para reproducirlo, lo que esperaba y lo que pasó. Omite las partes que no haya mencionado."
+        },
+        "study": {
+          "name": "Apuntes",
+          "rules": "Conviértelo en apuntes: puntos breves agrupados bajo títulos sencillos, con todos los términos y números que he mencionado."
+        },
+        "reply": {
+          "name": "Respuesta cortés",
+          "rules": "Conviértelo en una respuesta cortés y amable de cuatro frases como máximo. Conserva todas las fechas, nombres y números."
+        },
+        "post": {
+          "name": "Publicación",
+          "rules": "Conviértelo en una publicación corta con una primera frase potente y párrafos breves. Sin hashtags ni emojis, salvo que los diga."
+        },
+        "research": {
+          "name": "Pregunta de investigación",
+          "rules": "Conviértelo en una pregunta de investigación clara y después enumera qué comparar y qué debe incluir una buena respuesta, usando solo lo que he dicho."
+        }
+      }
+    }
   }
 }

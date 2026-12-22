@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Trocar para o que eu disse",
-        "detail": "Substitui o texto ajustado pelas suas palavras exatas."
+        "detail": "Troca o texto arrumado pelas suas palavras exatas."
       },
       "lang": {
         "name": "Trocar de idioma",
@@ -82,9 +82,14 @@
         "name": "Mostrar palavras enquanto falo",
         "detail": "Só com modelos que fazem streaming, como o Parakeet Unified."
       },
-      "chips": {
-        "name": "Mostrar o app e o estilo",
-        "detail": "Acima da barra enquanto você fala."
+      "colour": {
+        "name": "Cor"
+      },
+      "barsize": {
+        "name": "Tamanho"
+      },
+      "above": {
+        "name": "Acima da barra enquanto você fala"
       },
       "handle": {
         "name": "Manter a barra na tela",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "O que sai deste computador",
-        "detail": "Fala e ajuste rodam aqui. Isso só muda se você escolher um provedor na nuvem em Estilos."
+        "detail": "Ouvir e escrever acontecem aqui. Isso só muda se você escolher um provedor na nuvem em Estilos."
       },
       "keepHistory": {
         "name": "Guardar histórico",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Embaixo",
       "top": "No alto",
-      "near_text": "Perto do texto"
+      "near_text": "Perto do texto",
+      "small": "Pequena",
+      "regular": "Normal",
+      "large": "Grande",
+      "play": "Ver como ela se move"
     },
     "sound": {
       "marimba": "Suave",
@@ -307,6 +316,25 @@
       "handy": "Handy de CJ Pais",
       "viewSource": "Ver código-fonte",
       "report": "Relatar um problema"
+    },
+    "colours": {
+      "orange": "Laranja",
+      "gold": "Dourado",
+      "green": "Verde",
+      "teal": "Verde-azulado",
+      "blue": "Azul",
+      "pink": "Rosa",
+      "ink": "Preto e branco",
+      "black": "Preto",
+      "white": "Branco",
+      "app": "Igual ao app",
+      "own": "A sua"
+    },
+    "above": {
+      "both": "App e estilo",
+      "app": "App",
+      "style": "Estilo",
+      "none": "Nada"
     }
   }
 }

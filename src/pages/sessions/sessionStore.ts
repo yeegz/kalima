@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { listen } from "@tauri-apps/api/event";
 import { commands, type Session } from "@/bindings";
+import { keepKnown } from "./revised";
 
 export type Levels = { me: number; others: number };
 /** A fifth of a second of the running session, or a moment marked in it. */
@@ -113,11 +114,13 @@ export const followSessions = () => {
 };
 
 /** Drops what was kept of a deleted session. */
-export const forgetSession = (id: string) =>
+export const forgetSession = (id: string) => {
+  keepKnown(id, new Set());
   useSessionStore.setState((state) => {
     const { [id]: _gone, ...latest } = state.latest;
     return { latest, version: state.version + 1 };
   });
+};
 
 /** Steps between Stop and the finished notes. */
 const WRITING = new Set(["transcribing", "voices", "summarising"]);

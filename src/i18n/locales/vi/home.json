@@ -39,6 +39,7 @@
       "quieter": "Ít hơn tuần trước"
     },
     "search": "Tìm những gì bạn đã nói",
+    "searchWord": "Tìm kiếm",
     "searchKey": "⌘F",
     "filters": {
       "open": "Lọc",
@@ -78,13 +79,13 @@
       "keepFailed": "Không thể thay đổi.",
       "processing": "Thời gian xử lý",
       "style": "Kiểu",
-      "justMyWords": "Chỉ dùng lời của tôi",
+      "justMyWords": "Đúng từng chữ",
       "heardBy": "Nghe bởi {{model}}",
-      "heardAndTidied": "Nghe bởi {{model}} · trau chuốt bởi {{tidier}}",
+      "heardAndTidied": "Nghe bởi {{model}} · viết bởi {{tidier}}",
       "leftMac": "Dữ liệu rời khỏi máy tính của bạn:",
-      "leftNothingTidied": "Không có gì. Nhận dạng giọng nói và trau chuốt đều chạy trên máy tính này.",
+      "leftNothingTidied": "Không có gì. Mọi việc đều chạy trên máy tính này.",
       "leftNothing": "Không có gì. Nhận dạng giọng nói chạy trên máy tính này.",
-      "leftCloud": "Chỉ văn bản (không phải âm thanh) được gửi tới {{provider}} để trau chuốt.",
+      "leftCloud": "Văn bản (không phải âm thanh) đã được gửi tới {{provider}} để làm gọn.",
       "delete": "Xóa",
       "deleteFailed": "Không thể xóa.",
       "unknownApp": "Một ứng dụng",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Xóa bản chép lời này và bản ghi âm của nó?",
       "cancel": "Hủy",
       "audioUnavailable": "Bản ghi này không khả dụng.",
-      "leftCloudFailed": "Kalima đã thử gửi văn bản tới {{provider}} để trau chuốt.",
-      "aiEnhanced": "Đã cải thiện",
-      "aiEnhancedBy": "Cải thiện bởi {{provider}}",
+      "leftCloudFailed": "Kalima đã thử gửi văn bản tới {{provider}} để làm gọn.",
+      "aiEnhanced": "Đã làm gọn",
+      "aiEnhancedBy": "Làm gọn bởi {{provider}}",
       "aiOriginalKept": "Giữ nguyên bản gốc",
       "aiOriginalUsed": "Dùng bản gốc",
-      "tidiedAs": "Đã chỉnh kiểu {{style}}"
+      "tidiedAs": "Viết theo kiểu {{style}}"
     },
     "first": {
       "title": "Nói những từ đầu tiên của bạn",

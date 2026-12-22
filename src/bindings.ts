@@ -307,6 +307,19 @@ async fetchPostProcessModels(providerId: string) : Promise<Result<string[], stri
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Runs `text` through a style exactly as a dictation would be, without
+ * pasting or keeping it. `instructions` tries a style of the person's own
+ * that isn't saved yet.
+ */
+async tryStyle(styleId: string, instructions: string | null, text: string) : Promise<Result<Tried, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("try_style", { styleId, instructions, text }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async addPostProcessPrompt(name: string, prompt: string) : Promise<Result<LLMPrompt, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("add_post_process_prompt", { name, prompt }) };
@@ -1834,6 +1847,22 @@ overlay_keep_on_screen?: boolean;
  */
 overlay_show_chips?: boolean; 
 /**
+ * Bar: which of the two chips show, while they do.
+ */
+bar_shows?: BarShows; 
+/**
+ * Bar: its colour: "black", "white", "app" (the app's own) or a hex colour.
+ */
+bar_color?: string; 
+/**
+ * Bar: how big it is drawn.
+ */
+bar_size?: BarSize; 
+/**
+ * App: the colour of buttons, links and a finished rewrite, as a hex colour.
+ */
+accent_color?: string; 
+/**
  * Pasting: the text goes to the app that was in front when you started.
  */
 paste_where_started?: boolean; 
@@ -1889,7 +1918,12 @@ bundle_id: string;
 /**
  * Its name as the Mac shows it.
  */
-name: string; style: KalimaStyle }
+name: string; style: KalimaStyle; 
+/**
+ * One of the user's own styles, by its id. `style` is what the app goes
+ * back to when that one is deleted.
+ */
+own?: string | null }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AutoUnavailableReason = 
@@ -2101,6 +2135,10 @@ export type KeyboardImplementation = "tauri" | "handy_keys" |
  */
 "none"
 export type LLMPrompt = { id: string; name: string; prompt: string }
+/**
+ * A task as the list shows it, with its place in the notes to tick it by.
+ */
+export type ListedTask = { index: number; text: string; owner: string | null; done: boolean }
 /**
  * When Handy's spoken-language detector picks the language for Auto.
  */
@@ -2426,7 +2464,27 @@ export type SessionKind = "meeting" | "lecture" | "note"
 /**
  * One row of the Sessions list.
  */
-export type SessionListItem = { id: string; kind: SessionKind; title: string; started_at: number; duration_ms: number; status: SessionStatus; overview: string | null; action_count: number; languages: string[]; folder: string }
+export type SessionListItem = { id: string; kind: SessionKind; title: string; started_at: number; duration_ms: number; status: SessionStatus; overview: string | null; languages: string[]; folder: string; 
+/**
+ * What a card says it was about: the first sentence of the summary.
+ */
+takeaway: string | null; 
+/**
+ * The first thing that was settled.
+ */
+decided: string | null; 
+/**
+ * The first day or time named, in its sentence.
+ */
+due: string | null; tasks: ListedTask[]; 
+/**
+ * Questions nobody answered.
+ */
+open_questions: number; 
+/**
+ * Questions and terms to revise from.
+ */
+to_revise: number }
 export type SessionNotes = { title?: string | null; overview: string; key_points?: Point[]; action_items?: Point[]; decisions?: Point[]; 
 /**
  * Deadlines, exams, meetings: each the sentence it was said in.
@@ -2536,6 +2594,14 @@ export type Term = { term: string; meaning: string }
 /**
  * Main window text size (Settings › App › Text size).
  */
+/**
+ * Which chips sit above the bar while you talk (Settings › Bar).
+ */
+export type BarShows = "both" | "app" | "style"
+/**
+ * How big the bar is drawn (Settings › Bar › Size).
+ */
+export type BarSize = "small" | "regular" | "large"
 export type TextSize = "default" | "large" | "larger"
 /**
  * UI appearance mode. `System` follows the OS `prefers-color-scheme`; `Light`
@@ -2588,6 +2654,10 @@ export type TranscriptionOutcome =
  * An earlier question and its answer, so "and who does that?" makes sense.
  */
 export type Turn = { question: string; answer: string }
+/**
+ * What a style makes of some words, for the Styles page.
+ */
+export type Tried = { text: string; stage: EnhancementStage }
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 /**
  * Detects whether Kalima should self-update in-app (`"self_update"`) or defer

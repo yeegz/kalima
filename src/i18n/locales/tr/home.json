@@ -39,6 +39,7 @@
       "quieter": "Geçen haftadan daha sessiz"
     },
     "search": "Söylediklerinizi arayın",
+    "searchWord": "Ara",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtrele",
@@ -78,13 +79,13 @@
       "keepFailed": "Bu değiştirilemedi.",
       "processing": "İşleme süresi",
       "style": "Stil",
-      "justMyWords": "Yalnızca kendi sözcüklerim",
+      "justMyWords": "Kelimesi kelimesine",
       "heardBy": "{{model}} tarafından duyuldu",
-      "heardAndTidied": "{{model}} tarafından duyuldu · {{tidier}} ile düzenlendi",
+      "heardAndTidied": "Duyan: {{model}} · Yazan: {{tidier}}",
       "leftMac": "Bilgisayarınızdan dışarı çıkan:",
-      "leftNothingTidied": "Hiçbir şey. Konuşma tanıma ve düzenleme bu bilgisayarda çalıştı.",
+      "leftNothingTidied": "Hiçbir şey. Her şey bu bilgisayarda çalıştı.",
       "leftNothing": "Hiçbir şey. Konuşma tanıma bu bilgisayarda çalıştı.",
-      "leftCloud": "Düzenleme için {{provider}} sağlayıcısına yalnızca metin (ses değil) gönderildi.",
+      "leftCloud": "Toparlanması için metin (ses değil) {{provider}} sağlayıcısına gönderildi.",
       "delete": "Sil",
       "deleteFailed": "Silinemedi.",
       "unknownApp": "Bir uygulama",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Bu döküm ve kaydı silinsin mi?",
       "cancel": "Vazgeç",
       "audioUnavailable": "Bu kayıt kullanılamıyor.",
-      "leftCloudFailed": "Kalima düzenleme için metni {{provider}} sağlayıcısına göndermeyi denedi.",
-      "aiEnhanced": "İyileştirildi",
-      "aiEnhancedBy": "{{provider}} ile iyileştirildi",
+      "leftCloudFailed": "Kalima, toparlanması için metni {{provider}} sağlayıcısına göndermeyi denedi.",
+      "aiEnhanced": "Toparlandı",
+      "aiEnhancedBy": "{{provider}} toparladı",
       "aiOriginalKept": "Orijinal korundu",
       "aiOriginalUsed": "Orijinal kullanıldı",
-      "tidiedAs": "Düzenlendi: {{style}}"
+      "tidiedAs": "{{style}} stiliyle yazıldı"
     },
     "first": {
       "title": "İlk sözcüklerinizi söyleyin",

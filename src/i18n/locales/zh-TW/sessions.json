@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "決定、任務和尚未解決的問題。",
-        "lecture": "重點、術語和複習卡片。",
+        "lecture": "重點、術語和複習題。",
         "note": "想到什麼就說，回來時已條理分明。"
       },
       "systemAudio": "同時錄製通話聲音",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} 項待辦",
       "minutes": "{{count}} 分鐘",
       "underMinute": "不到一分鐘",
-      "writing": "正在撰寫筆記"
+      "writing": "正在撰寫筆記",
+      "toDo": "還要做",
+      "clear": "沒有待辦事項了",
+      "decided": "已決定",
+      "more_one": "還有 {{count}} 項待辦",
+      "more_other": "還有 {{count}} 項待辦",
+      "open_one": "{{count}} 個待解決的問題",
+      "open_other": "{{count}} 個待解決的問題",
+      "revise_one": "複習 {{count}} 個問題",
+      "revise_other": "複習 {{count}} 個問題"
     },
     "view": {
       "keyPoints": "重點",
@@ -82,7 +91,7 @@
       "dates": "日期",
       "decisions": "決定",
       "questions": "待解決的問題",
-      "review": "需複習",
+      "review": "課堂上問過的問題",
       "terms": "術語",
       "notesBy": "筆記由 {{name}} 產生",
       "notesSimple": "摘自逐字稿。在「風格」中選擇整理模型，即可獲得撰寫好的筆記。",
@@ -118,7 +127,13 @@
       "open": "開啟",
       "copyFailed": "筆記未能複製",
       "renameFailed": "新名稱未能儲存",
-      "deleteSound": "刪除聲音"
+      "deleteSound": "刪除聲音",
+      "onPage": "本頁內容",
+      "askAbout": {
+        "meeting": "詢問這場會議",
+        "lecture": "詢問這堂課",
+        "note": "詢問這則筆記"
+      }
     },
     "revise": {
       "show": "顯示答案",
@@ -131,7 +146,10 @@
       "some": "第一次就答對 {{knew}}/{{total}}",
       "missed": "複習其餘的",
       "restart": "重新開始",
-      "every": "所有卡片"
+      "every": "所有問題",
+      "questions": "問題",
+      "meaning": "「{{term}}」是什麼意思？",
+      "next": "下一個：{{topic}}"
     },
     "trouble": {
       "no_model": "Kalima 需要先有語音模型。請在「模型」中下載一個。",
@@ -165,6 +183,15 @@
       "folder": "檔案夾",
       "language": "語言",
       "sound": "聲音"
+    },
+    "tips": {
+      "call": "同時錄下電腦播放的聲音，讓通話中的人也出現在筆記裡。關閉：只錄你的麥克風。",
+      "voices": "顯示誰說了什麼，最多 4 人。之後可以為他們命名。",
+      "keep": "保存聲音，方便你重聽。關閉：只保留文字。",
+      "import": "選擇你已有的音訊或影片檔案，Kalima 會據此寫出筆記。",
+      "select": "選擇多個，然後移到資料夾或刪除。",
+      "mark": "記下這一刻，方便之後尋找。也可以附上一則備註。",
+      "share": "為這個人命名。數字是此人說話所占的比例。"
     }
   }
 }

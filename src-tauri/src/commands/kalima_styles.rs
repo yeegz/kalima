@@ -39,6 +39,7 @@ pub fn set_app_styles(app: AppHandle, apps: Vec<AppStyle>) -> Result<(), String>
             bundle_id,
             name: entry.name.trim().to_string(),
             style: entry.style,
+            own: entry.own,
         });
     }
     let mut settings = get_settings(&app);

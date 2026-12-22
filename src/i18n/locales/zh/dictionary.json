@@ -41,7 +41,7 @@
       "sayHint": "说“{{cue}}”",
       "emptyTitle": "还没有你的信息",
       "emptyLine": "添加你的邮箱、链接和号码。用语音给出，Kalima 就会写入。",
-      "privacy": "你的信息只留在这台电脑上，从不发送给云端润色模型：Kalima 会在之后填入。",
+      "privacy": "你的信息只保存在这台电脑上，绝不会发给云端模型：Kalima 会在之后填入。",
       "kindLabel": "类型",
       "labelPlaceholder": "你对它的称呼，例如 LinkedIn",
       "cuesLabel": "你说的话（用逗号分隔）",

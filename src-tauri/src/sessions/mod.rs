@@ -138,13 +138,38 @@ pub struct SessionListItem {
     pub duration_ms: u64,
     pub status: SessionStatus,
     pub overview: Option<String>,
-    pub action_count: u32,
     pub languages: Vec<String>,
     pub folder: String,
+    /// What a card says it was about: the first sentence of the summary.
+    pub takeaway: Option<String>,
+    /// The first thing that was settled.
+    pub decided: Option<String>,
+    /// The first day or time named, in its sentence.
+    pub due: Option<String>,
+    pub tasks: Vec<ListedTask>,
+    /// Questions nobody answered.
+    pub open_questions: u32,
+    /// Questions and terms to revise from.
+    pub to_revise: u32,
+}
+
+/// A task as the list shows it, with its place in the notes to tick it by.
+#[derive(Serialize, Type, Clone, Debug)]
+pub struct ListedTask {
+    pub index: u32,
+    pub text: String,
+    pub owner: Option<String>,
+    pub done: bool,
 }
 
 impl Session {
     fn list_item(&self) -> SessionListItem {
+        let notes = self.notes.as_ref();
+        let first = |points: fn(&notes::SessionNotes) -> &Vec<notes::Point>| {
+            notes
+                .and_then(|n| points(n).first())
+                .map(|p| p.text.clone())
+        };
         SessionListItem {
             id: self.id.clone(),
             kind: self.kind,
@@ -152,13 +177,30 @@ impl Session {
             started_at: self.started_at,
             duration_ms: self.duration_ms,
             status: self.status,
-            overview: self.notes.as_ref().map(|n| n.overview.clone()),
-            action_count: self
-                .notes
-                .as_ref()
-                .map_or(0, |n| n.action_items.len() as u32),
+            overview: notes.map(|n| n.overview.clone()),
             languages: self.languages(),
             folder: self.folder.clone(),
+            takeaway: notes.and_then(|n| {
+                crate::prompt_style::sentences(&n.overview)
+                    .first()
+                    .map(|s| s.trim().to_string())
+            }),
+            decided: first(|n| &n.decisions),
+            due: first(|n| &n.dates),
+            tasks: notes.map_or_else(Vec::new, |n| {
+                n.action_items
+                    .iter()
+                    .enumerate()
+                    .map(|(i, p)| ListedTask {
+                        index: i as u32,
+                        text: p.text.clone(),
+                        owner: p.owner.clone(),
+                        done: p.done,
+                    })
+                    .collect()
+            }),
+            open_questions: notes.map_or(0, |n| n.questions.len() as u32),
+            to_revise: notes.map_or(0, |n| (n.cards.len() + n.terms.len()) as u32),
         }
     }
 

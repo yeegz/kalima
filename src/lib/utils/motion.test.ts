@@ -101,4 +101,33 @@ for (const file of cssFiles(join(ROOT, "src"))) {
   assert.ok(!/scale:\s*0\.94/.test(text), `${file} presses to 0.94`);
 }
 
+// The overlay's window cuts off a shadow that reaches its edge, which shows as
+// a square behind the pill: every shadow stays in the room the stage keeps.
+const overlay = readFileSync(
+  join(ROOT, "src/overlay/RecordingOverlay.css"),
+  "utf8",
+);
+const bar = readFileSync(
+  join(ROOT, "src/components/shared/kalimaBar.css"),
+  "utf8",
+);
+const room = (name: string) => {
+  const m = overlay.match(new RegExp(`--kp-${name}:\\s*(\\d+)px`));
+  assert.ok(m, `--kp-${name} is set`);
+  return Number(m![1]);
+};
+let shadows = 0;
+for (const css of [overlay, bar]) {
+  for (const [, y, blur] of css.matchAll(
+    /^\s+(?:box-shadow:\s*)?0 (-?\d+)(?:px)? (?:calc\()?(\d+)px(?! rgba?\([^)]*\) inset)/gm,
+  )) {
+    shadows += 1;
+    assert.ok(
+      Number(y) + Number(blur) < room("below") && Number(blur) < room("side"),
+      `a shadow of ${y}px and ${blur}px leaves the overlay's window`,
+    );
+  }
+}
+assert.ok(shadows >= 6, `only ${shadows} overlay shadows were found`);
+
 console.log("motion: all checks passed");

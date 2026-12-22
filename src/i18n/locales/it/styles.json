@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Sistema le mie parole",
+    "tidy": "Sistema quello che dico",
     "cats": {
-      "personal": "Personale",
-      "work": "Lavoro",
+      "personal": "Messaggi",
+      "work": "Chat di lavoro",
       "email": "Email",
-      "ai": "IA e codice",
-      "other": "Altro"
+      "ai": "App di IA",
+      "other": "Tutto il resto"
     },
     "names": {
       "personal_formal": "Formale",
       "personal_casual": "Informale",
       "personal_very_casual": "Molto informale",
-      "work_formal": "Formale",
+      "work_formal": "Professionale",
       "work_casual": "Informale",
-      "work_just_my_words": "Solo le mie parole",
+      "work_just_my_words": "Parola per parola",
       "email_formal": "Formale",
       "email_friendly": "Cordiale",
       "email_short": "Breve",
-      "ai_prompt": "Prompt chiaro",
+      "ai_prompt": "Prompt completo",
       "ai_clean": "Pulito",
-      "ai_just_my_words": "Solo le mie parole",
+      "ai_just_my_words": "Parola per parola",
       "other_clean": "Pulito",
-      "other_list": "Come elenco",
-      "other_just_my_words": "Solo le mie parole"
+      "other_list": "Elenco",
+      "other_just_my_words": "Parola per parola"
     },
     "samples": {
       "personal_formal": "Ehi, sei libero per pranzo domani? Facciamo alle 12 se ti va bene.",
@@ -35,20 +35,19 @@
       "email_formal": "Ciao Sara,\n\nHo visto la bozza. Potremmo spostare il lancio a giovedì?\n\nGrazie,\nAlex",
       "email_friendly": "Ciao Sara,\n\nVista la bozza, pensavo, spostiamo il lancio a giovedì?\n\nGrazie,\nAlex",
       "email_short": "Sara, ho visto la bozza. Spostiamo il lancio a giovedì?",
-      "ai_prompt": "Puoi vedere perché il test di login fallisce in `auth.ts`? Credo che il token scada troppo presto.",
-      "ai_clean": "Puoi vedere perché il test di login fallisce in `auth.ts`? Credo che il token scada troppo presto.",
-      "ai_just_my_words": "Puoi vedere perché il test di login fallisce in auth punto ts? Credo che il token scada troppo presto.",
+      "ai_prompt": "Correggi la pagina di accesso: le persone vengono disconnesse dopo circa un minuto e sul telefono il pulsante esce dallo schermo.\n\n- Scopri perché le persone vengono disconnesse così presto. La causa potrebbe essere il token, quindi verificalo prima di modificarlo.\n- Il pulsante di accesso deve restare tutto visibile sul telefono.\n- Non modificare la pagina di registrazione.\n\nControlla che le persone restino connesse per più di un minuto e che il pulsante si veda per intero su un telefono.",
+      "ai_clean": "La pagina di accesso continua a disconnettere le persone dopo un minuto, e sul telefono il pulsante esce dallo schermo. Forse è il token, non sono sicuro. Non toccare la pagina di registrazione.",
+      "ai_just_my_words": "Allora la pagina di accesso continua a disconnettere le persone dopo tipo un minuto, e sul telefono il pulsante esce dallo schermo. Forse è il token, non sono sicuro. E non toccare la pagina di registrazione.",
       "other_clean": "Per domani: chiamare la banca, prenotare il volo per Il Cairo, rinnovare il dominio.",
       "other_list": "Per domani:\n- Chiamare la banca\n- Prenotare il volo per Il Cairo\n- Rinnovare il dominio",
       "other_just_my_words": "Ok, allora per domani, chiamare la banca, prenotare il volo per Il Cairo e, ah sì, rinnovare il dominio."
     },
-    "perApp": "App con uno stile proprio",
+    "perApp": "App con una scelta propria",
     "addApp": "Aggiungi un'app",
-    "noApps": "Dai qui a un'app il suo stile. Uno stile scelto nella barra vale per una dettatura; scegli lo stesso due volte in quell'app e resta.",
     "chooseApp": "Scegli un'app…",
     "removeApp": "Rimuovi",
     "otherSites": "Altri siti web",
-    "engine": "Chi lo sistema",
+    "engine": "Scritto da",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Riprova",
     "noModels": "Nessun modello trovato",
     "pickModel": "Scegli un modello",
-    "said": "Hai detto",
+    "said": "Tu dici",
     "writes": "Kalima scrive",
     "speech": {
       "personal": "ehm ehi sei libero per pranzo domani facciamo alle 11 no aspetta alle 12 se ti va bene",
       "work": "ehm ciao team allora la build è pronta per la revisione ci date tipo un'occhiata prima delle 15",
       "email": "ciao Sara ehm allora vista la bozza pensavo spostiamo il lancio a martedì no scusa giovedì grazie",
-      "ai": "ehm puoi vedere perché il test di login fallisce in auth punto ts credo che il token scada troppo presto",
+      "ai": "ehm allora la pagina di accesso continua a disconnettere le persone dopo tipo un minuto e sul telefono il pulsante esce dallo schermo forse è il token non sono sicuro e non toccare la pagina di registrazione",
       "other": "ok allora per domani ehm chiamare la banca prenotare il volo per Il Cairo e ah sì rinnovare il dominio"
     },
-    "tone": "Che tono ha",
+    "tone": "Come lo scrive Kalima",
     "usedIn": "Usato in {{apps}}",
-    "off": "Il riordino è disattivato, quindi Kalima scrive le tue parole come le hai dette."
+    "off": "È disattivato, quindi Kalima scrive esattamente quello che dici.",
+    "asSaid": "Come lo dici",
+    "about": {
+      "formal": "Frasi complete e punteggiatura",
+      "casual": "Rilassato, senza punto finale",
+      "very_casual": "Tutto minuscolo",
+      "words": "Si aggiunge solo la punteggiatura",
+      "email_formal": "Saluto, messaggio e firma",
+      "email_friendly": "Impaginato e più caloroso",
+      "email_short": "Dritto al punto",
+      "prompt": "Trasformato in istruzioni chiare",
+      "clean": "Le tue frasi, senza intercalari",
+      "list": "Una riga per ogni cosa"
+    },
+    "follow": "Come per {{place}}",
+    "try": {
+      "own": "Prova con parole tue",
+      "example": "Mostra l'esempio",
+      "hint": "Scrivi o detta qualcosa che diresti davvero",
+      "go": "Scrivilo",
+      "writing": "Scrivo",
+      "kept": "La riscrittura non era abbastanza buona, quindi sono rimaste le tue parole."
+    },
+    "own": {
+      "title": "I tuoi stili",
+      "new": "Nuovo stile",
+      "start": "Parti da",
+      "name": "Nome",
+      "rules": "Cosa deve fare Kalima con le tue parole?",
+      "hint": "Per esempio: trasformalo in un breve aggiornamento per il mio responsabile, con la data per prima.",
+      "use": "Sceglilo nella barra mentre parli.",
+      "save": "Salva stile",
+      "removeSure": "Rimuovi per sempre",
+      "starters": {
+        "bug": {
+          "name": "Segnalazione di bug",
+          "rules": "Trasformalo in una segnalazione di bug: un riassunto di una riga, i passaggi per riprodurlo, cosa mi aspettavo e cosa è successo. Tralascia le parti che non ho menzionato."
+        },
+        "study": {
+          "name": "Appunti di studio",
+          "rules": "Trasformalo in appunti di studio: punti brevi raggruppati sotto titoli semplici, con tutti i termini e i numeri che ho menzionato."
+        },
+        "reply": {
+          "name": "Risposta cortese",
+          "rules": "Trasformalo in una risposta cortese e amichevole di massimo quattro frasi. Mantieni tutte le date, i nomi e i numeri."
+        },
+        "post": {
+          "name": "Post social",
+          "rules": "Trasformalo in un breve post con una prima riga d'effetto e paragrafi brevi. Niente hashtag né emoji, a meno che non li dica."
+        },
+        "research": {
+          "name": "Domanda di ricerca",
+          "rules": "Trasformalo in una domanda di ricerca chiara, poi elenca cosa confrontare e cosa deve contenere una buona risposta, usando solo quello che ho detto."
+        }
+      }
+    }
   }
 }

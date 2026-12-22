@@ -39,6 +39,7 @@
       "quieter": "比上周少一些"
     },
     "search": "搜索你说过的内容",
+    "searchWord": "搜索",
     "searchKey": "⌘F",
     "filters": {
       "open": "筛选",
@@ -78,13 +79,13 @@
       "keepFailed": "无法更改。",
       "processing": "处理耗时",
       "style": "风格",
-      "justMyWords": "仅保留原话",
+      "justMyWords": "逐字原话",
       "heardBy": "由 {{model}} 识别",
-      "heardAndTidied": "由 {{model}} 识别 · {{tidier}} 润色",
+      "heardAndTidied": "识别：{{model}} · 撰写：{{tidier}}",
       "leftMac": "离开你电脑的数据：",
-      "leftNothingTidied": "无。语音识别与文字润色均在这台电脑上完成。",
+      "leftNothingTidied": "没有。全部在这台电脑上完成。",
       "leftNothing": "无。语音识别在这台电脑上完成。",
-      "leftCloud": "仅文本（不含音频）已发送至 {{provider}} 进行润色。",
+      "leftCloud": "文本（不含音频）已发送至 {{provider}} 进行整理。",
       "delete": "删除",
       "deleteFailed": "无法删除。",
       "unknownApp": "某应用",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "删除这条转录记录及其录音？",
       "cancel": "取消",
       "audioUnavailable": "该录音不可用。",
-      "leftCloudFailed": "Kalima 尝试将文本发送至 {{provider}} 进行润色。",
-      "aiEnhanced": "已优化",
-      "aiEnhancedBy": "由 {{provider}} 优化",
+      "leftCloudFailed": "Kalima 尝试将文本发送至 {{provider}} 进行整理。",
+      "aiEnhanced": "已整理",
+      "aiEnhancedBy": "由 {{provider}} 整理",
       "aiOriginalKept": "保留原文",
       "aiOriginalUsed": "使用原文",
-      "tidiedAs": "已按“{{style}}”整理"
+      "tidiedAs": "按“{{style}}”撰写"
     },
     "first": {
       "title": "说出你的第一句话",

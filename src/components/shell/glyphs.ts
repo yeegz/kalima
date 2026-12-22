@@ -131,6 +131,11 @@ export const ACTION_GLYPHS = {
   book: "M3 3.7 A1.2 1.2 0 0 1 4.2 2.5 H13 V11.4 H4.2 A1.2 1.2 0 0 0 3 12.6 A1.1 1.1 0 0 0 4.2 13.5 H13 M8 5 V9 M6 7 H10",
   wave: "M2.5 8 H3.5 M5.5 5.2 V10.8 M8 2.8 V13.2 M10.5 5.2 V10.8 M12.5 8 H13.5",
   pause: "M5.6 3.6 V12.4 M10.4 3.6 V12.4",
+  // What a session records: the computer's own sound, and who said what.
+  speaker:
+    "M2.5 6 H5 L8.5 3 V13 L5 10 H2.5 Z M10.8 5.7 A3.3 3.3 0 0 1 10.8 10.3 M12.6 3.9 A6 6 0 0 1 12.6 12.1",
+  voices:
+    "M3.4 2.6 H9 A1 1 0 0 1 10 3.6 V6.6 A1 1 0 0 1 9 7.6 H6 L3.8 9.4 V7.6 H3.4 A1 1 0 0 1 2.4 6.6 V3.6 A1 1 0 0 1 3.4 2.6 Z M12.2 6.4 H12.6 A1 1 0 0 1 13.6 7.4 V10.6 A1 1 0 0 1 12.6 11.6 H12.2 V13.4 L10 11.6 H7.4 A1 1 0 0 1 6.4 10.6 V10",
   // Sessions: a meeting (people), a lecture (a mortarboard), a stop square.
   people:
     "M6 3.2 A2 2 0 1 1 5.99 3.2 Z M2.5 13 A3.5 3.5 0 0 1 9.5 13 M11 4 A1.6 1.6 0 1 1 10.99 4 Z M10.6 9.3 A3 3 0 0 1 13.6 12.4",
@@ -139,7 +144,9 @@ export const ACTION_GLYPHS = {
     "M3.8 3.6 H12.2 A1.2 1.2 0 0 1 13.4 4.8 V12.2 A1.2 1.2 0 0 1 12.2 13.4 H3.8 A1.2 1.2 0 0 1 2.6 12.2 V4.8 A1.2 1.2 0 0 1 3.8 3.6 Z M2.6 6.9 H13.4 M5.6 2.2 V4.6 M10.4 2.2 V4.6",
   grid: "M2.8 2.8 H6.8 V6.8 H2.8 Z M9.2 2.8 H13.2 V6.8 H9.2 Z M2.8 9.2 H6.8 V13.2 H2.8 Z M9.2 9.2 H13.2 V13.2 H9.2 Z",
   more: "M3.6 8 H3.7 M8 8 H8.1 M12.4 8 H12.5",
-  record: "M8 4 A4 4 0 1 1 7.99 4 Z",
+  // The nuqta, not a red dot: a recording starts with Kalima's own mark.
+  record:
+    "M7.3 3.6 A1 1 0 0 1 8.7 3.6 L12.4 7.3 A1 1 0 0 1 12.4 8.7 L8.7 12.4 A1 1 0 0 1 7.3 12.4 L3.6 8.7 A1 1 0 0 1 3.6 7.3 Z",
   voice:
     "M3.9 2.8 H12.1 A1.5 1.5 0 0 1 13.6 4.3 V9.5 A1.5 1.5 0 0 1 12.1 11 H8 L4.9 13.6 V11 H3.9 A1.5 1.5 0 0 1 2.4 9.5 V4.3 A1.5 1.5 0 0 1 3.9 2.8 Z M5.6 6 V7.8 M8 5 V8.8 M10.4 6 V7.8",
   stop: "M4.5 4.5 H11.5 V11.5 H4.5 Z",

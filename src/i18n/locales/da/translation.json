@@ -270,10 +270,10 @@
       "micHintAirPods": "AirPods kan være et øjeblik om at forbinde. Prøv den indbyggede mikrofon, hvis bjælken står stille."
     },
     "tidy": {
-      "title": "Skal dine ord ryddes op?",
+      "title": "Skal der ryddes op i det, du siger?",
       "yes": "Ryd op",
       "yesDetail": "Tegnsætning på, fyldord væk, skrevet til den app, du er i",
-      "no": "Kun mine ord",
+      "no": "Ord for ord",
       "noDetail": "Præcis som du siger dem",
       "needsApple": "Kræver Apple Intelligence, som ikke er tilgængelig på denne Mac. Du kan vælge en anden tjeneste senere under Stilarter.",
       "needsService": "Kræver en skrivetjeneste. Du kan vælge en senere under Stilarter.",
@@ -1130,8 +1130,8 @@
     "pasteBlockedElevated": "Den aktive app kører som administrator, så Kalima kan ikke indsætte i den. Teksten ligger i udklipsholderen, klar til at indsætte.",
     "postProcessFailedTitle": "Indsat uden oprydning",
     "postProcessFailed": "Oprydningen blev ikke færdig, så dine ord blev indsat, som du sagde dem.",
-    "filePostProcessFailedTitle": "Transskriberet uden oprydning",
-    "filePostProcessFailed": "Oprydningen blev ikke færdig, så transskriptionen blev gemt, som den er.",
+    "filePostProcessFailedTitle": "Transskriberet ord for ord",
+    "filePostProcessFailed": "Oprydningen blev ikke færdig, så udskriften blev gemt, som det blev sagt.",
     "lastCopiedTitle": "Kopieret. Indsæt det hvor som helst.",
     "oneLanguageTitle": "Tilføj et sprog mere for at skifte.",
     "nothingSelectedTitle": "Markér først noget tekst",
@@ -1168,7 +1168,7 @@
     "loadingModel": "Indlæser model...",
     "style": {
       "label": "Skrivestil",
-      "justMyWords": "Kun mine ord",
+      "justMyWords": "Ord for ord",
       "tidy": "Ryd op",
       "email": "E-mail",
       "message": "Besked",

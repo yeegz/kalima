@@ -41,7 +41,7 @@
       "sayHint": "Sig “{{cue}}”",
       "emptyTitle": "Intet om dig endnu",
       "emptyLine": "Tilføj din e-mail, links og numre. Giv en videre med stemmen, og Kalima skriver den.",
-      "privacy": "Dine oplysninger bliver på denne computer. De sendes aldrig til en oprydningsmodel i skyen: Kalima udfylder dem bagefter.",
+      "privacy": "Dine oplysninger bliver på denne computer. De sendes aldrig til en model i skyen: Kalima udfylder dem bagefter.",
       "kindLabel": "Type",
       "labelPlaceholder": "Hvad du kalder det, fx LinkedIn",
       "cuesLabel": "Hvad du siger (komma mellem hver)",

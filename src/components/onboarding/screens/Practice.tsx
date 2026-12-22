@@ -11,7 +11,11 @@ import type { CatalogModel } from "@/lib/models/catalog";
 import i18n from "@/i18n";
 import mailIcon from "../assets/mail.png";
 import { TextLink } from "../../ui/TextLink";
-import { KalimaBar, type KalimaBarPhase } from "../../shared/KalimaBar";
+import {
+  BAR_DONE_MS,
+  KalimaBar,
+  type KalimaBarPhase,
+} from "../../shared/KalimaBar";
 import { G, Glyph } from "../icons";
 import {
   OnboardingShell,
@@ -166,6 +170,15 @@ export const Practice: React.FC<PracticeProps> = ({
     };
   }, [field]);
 
+  // The bar draws its check as the words land, as it does everywhere else.
+  const [landed, setLanded] = useState(false);
+  useEffect(() => {
+    if (!take) return;
+    setLanded(true);
+    const id = setTimeout(() => setLanded(false), BAR_DONE_MS);
+    return () => clearTimeout(id);
+  }, [take]);
+
   const differs = !!take && take.said.trim() !== take.wrote.trim();
   const showVersion = (said: boolean) => {
     setShowSaid(said);
@@ -315,7 +328,13 @@ export const Practice: React.FC<PracticeProps> = ({
   }
 
   const phase: KalimaBarPhase =
-    e.phase === "listening" ? "talk" : e.phase === "typing" ? "work" : "hidden";
+    e.phase === "listening"
+      ? "talk"
+      : landed
+        ? "done"
+        : e.phase === "typing"
+          ? "work"
+          : "hidden";
   const label =
     e.phase === "listening"
       ? t("onboarding.practice.release")

@@ -1,7 +1,7 @@
 {
   "name": "kalima-app",
   "private": true,
-  "version": "0.1.11",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,7 @@
     "format:backend": "cd src-tauri && cargo fmt",
     "test:keyboard": "bun src/lib/utils/keyboard.test.ts",
     "test:plurals": "bun src/i18n/plurals.test.ts",
+    "test:look": "bun src/lib/utils/look.test.ts",
     "test:motion": "bun src/lib/utils/motion.test.ts",
     "test:playwright": "playwright test",
     "test:playwright:ui": "playwright test --ui",

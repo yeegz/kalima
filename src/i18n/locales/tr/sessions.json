@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Kararlar, görevler ve açık kalanlar.",
-        "lecture": "Ana fikirler, terimler ve tekrar kartları.",
+        "lecture": "Ana fikirler, terimler ve tekrar soruları.",
         "note": "Sesli düşünün. Size düzenli hâliyle döner."
       },
       "systemAudio": "Aramanın sesini de kaydet",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} görev",
       "minutes": "{{count}} dk",
       "underMinute": "Bir dakikadan az",
-      "writing": "Notlar yazılıyor"
+      "writing": "Notlar yazılıyor",
+      "toDo": "Yapılacaklar",
+      "clear": "Yapılacak bir şey kalmadı",
+      "decided": "Karara bağlananlar",
+      "more_one": "{{count}} görev daha",
+      "more_other": "{{count}} görev daha",
+      "open_one": "{{count}} açık soru",
+      "open_other": "{{count}} açık soru",
+      "revise_one": "{{count}} soruyu tekrar et",
+      "revise_other": "{{count}} soruyu tekrar et"
     },
     "view": {
       "keyPoints": "Ana noktalar",
@@ -82,7 +91,7 @@
       "dates": "Tarihler",
       "decisions": "Kararlar",
       "questions": "Açık sorular",
-      "review": "Tekrar için",
+      "review": "Derste soruldu",
       "terms": "Terimler",
       "notesBy": "Notları yazan: {{name}}",
       "notesSimple": "Dökümden seçildi. Yazılı notlar için Stiller'de bir toparlama modeli seçin.",
@@ -118,7 +127,13 @@
       "open": "Aç",
       "copyFailed": "Notlar kopyalanamadı",
       "renameFailed": "Yeni ad kaydedilemedi",
-      "deleteSound": "Sesi sil"
+      "deleteSound": "Sesi sil",
+      "onPage": "Bu sayfada",
+      "askAbout": {
+        "meeting": "Bu toplantı hakkında sorun",
+        "lecture": "Bu ders hakkında sorun",
+        "note": "Bu not hakkında sorun"
+      }
     },
     "revise": {
       "show": "Yanıtı göster",
@@ -131,7 +146,10 @@
       "some": "İlk seferde bildikleriniz: {{knew}}/{{total}}",
       "missed": "Kalanların üzerinden geç",
       "restart": "Baştan başla",
-      "every": "Tüm kartlar"
+      "every": "Tüm sorular",
+      "questions": "Sorular",
+      "meaning": "“{{term}}” ne demek?",
+      "next": "Sırada: {{topic}}"
     },
     "trouble": {
       "no_model": "Kalima'ya önce bir konuşma modeli gerekiyor. Modeller'den bir tane indirin.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima bu tür dosyaları okuyamıyor.",
       "disk": "Bu oturumun bir kısmı kaydedilemedi. Diskiniz dolu olabilir.",
       "part_failed": "Bunun bir kısmı yazıya dökülmedi. Sesi saklandı, yeniden denemek için notları yeniden yazın.",
-      "no_notes": "Toparlama modeliniz yanıt vermedi. Tekrar denemek için notları yeniden yazın."
+      "no_notes": "Toparlama modeli yanıt vermedi. Tekrar denemek için notları yeniden yazın."
     },
     "voices": {
       "title": "Kimler konuştu",
@@ -165,6 +183,15 @@
       "folder": "Klasör",
       "language": "Dil",
       "sound": "Ses"
+    },
+    "tips": {
+      "call": "Bilgisayarınızın çaldığı sesi de kaydeder, böylece aramadakiler de notlarınızda olur. Kapalı: yalnızca mikrofonunuz.",
+      "voices": "Kimin ne söylediğini gösterir, en fazla 4 kişi. Sonradan ad verebilirsiniz.",
+      "keep": "Sesi saklar, böylece yeniden dinleyebilirsiniz. Kapalı: yalnızca sözler kalır.",
+      "import": "Elinizdeki bir ses veya video dosyasını seçin. Kalima notları ondan yazar.",
+      "select": "Birkaçını seçin, sonra bir klasöre taşıyın veya silin.",
+      "mark": "Bu anı saklar, sonra kolayca bulursunuz. İsterseniz yanına bir not yazın.",
+      "share": "Bu kişiye ad verin. Sayı, konuşmadaki payını gösterir."
     }
   }
 }

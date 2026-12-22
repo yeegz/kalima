@@ -270,10 +270,10 @@
       "micHintAirPods": "AirPods brauchen manchmal einen Moment zum Verbinden. Probiere das integrierte Mikrofon, wenn sich der Balken nicht bewegt."
     },
     "tidy": {
-      "title": "Deine Worte aufräumen?",
+      "title": "Aufräumen, was du sagst?",
       "yes": "Aufräumen",
       "yesDetail": "Satzzeichen rein, Füllwörter raus, passend zur App, in der du bist",
-      "no": "Nur meine Worte",
+      "no": "Wort für Wort",
       "noDetail": "Genau so, wie du sie sagst",
       "needsApple": "Braucht Apple Intelligence, das auf diesem Mac nicht verfügbar ist. Du kannst später unter Stile einen anderen Dienst wählen.",
       "needsService": "Braucht einen Schreibdienst. Du kannst später unter Stile einen wählen.",
@@ -1130,8 +1130,8 @@
     "pasteBlockedElevated": "Die aktive App läuft als Administrator, daher kann Kalima nicht einfügen. Der Text liegt in der Zwischenablage und kann eingefügt werden.",
     "postProcessFailedTitle": "Ohne Aufräumen eingefügt",
     "postProcessFailed": "Das Aufräumen wurde nicht fertig, daher wurden deine Worte so eingefügt, wie du sie gesagt hast.",
-    "filePostProcessFailedTitle": "Ohne Aufräumen transkribiert",
-    "filePostProcessFailed": "Das Aufräumen wurde nicht fertig, daher wurde das Transkript unverändert gespeichert.",
+    "filePostProcessFailedTitle": "Wort für Wort transkribiert",
+    "filePostProcessFailed": "Das Aufräumen wurde nicht fertig, daher wurde das Transkript wie gesagt gespeichert.",
     "lastCopiedTitle": "Kopiert. Füge es überall ein.",
     "oneLanguageTitle": "Füge zum Wechseln eine Sprache hinzu.",
     "nothingSelectedTitle": "Markiere zuerst Text",
@@ -1168,7 +1168,7 @@
     "loadingModel": "Modell wird geladen...",
     "style": {
       "label": "Schreibstil",
-      "justMyWords": "Nur meine Worte",
+      "justMyWords": "Wort für Wort",
       "tidy": "Aufräumen",
       "email": "E-Mail",
       "message": "Nachricht",

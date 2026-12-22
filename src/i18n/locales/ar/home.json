@@ -39,6 +39,7 @@
       "quieter": "أهدأ من الأسبوع الماضي"
     },
     "search": "ابحث عمّا قلته",
+    "searchWord": "بحث",
     "searchKey": "⌘F",
     "filters": {
       "open": "تصفية",
@@ -78,13 +79,13 @@
       "keepFailed": "تعذّر تغيير ذلك.",
       "processing": "وقت المعالجة",
       "style": "الأسلوب",
-      "justMyWords": "كلماتي فقط",
+      "justMyWords": "كلمة بكلمة",
       "heardBy": "سمعه {{model}}",
-      "heardAndTidied": "سمعه {{model}} · ونقّحه {{tidier}}",
+      "heardAndTidied": "سمعه {{model}} · وكتبه {{tidier}}",
       "leftMac": "ما غادر جهازك:",
-      "leftNothingTidied": "لا شيء. تم تحويل الكلام وتنقيحه على هذا الجهاز.",
+      "leftNothingTidied": "لا شيء. تم كل ذلك على هذا الكمبيوتر.",
       "leftNothing": "لا شيء. تم تحويل الكلام على هذا الجهاز.",
-      "leftCloud": "أُرسل النص (لا الصوت) إلى {{provider}} للتنقيح.",
+      "leftCloud": "أُرسل النص (لا الصوت) إلى {{provider}} لترتيبه.",
       "delete": "حذف",
       "deleteFailed": "تعذّر الحذف.",
       "unknownApp": "تطبيق",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "هل تريد حذف هذا التفريغ وتسجيله؟",
       "cancel": "إلغاء",
       "audioUnavailable": "هذا التسجيل غير متاح.",
-      "leftCloudFailed": "حاول Kalima إرسال النص إلى {{provider}} للتنقيح.",
-      "aiEnhanced": "محسّن",
-      "aiEnhancedBy": "محسّن بواسطة {{provider}}",
+      "leftCloudFailed": "حاول Kalima إرسال النص إلى {{provider}} لترتيبه.",
+      "aiEnhanced": "تم الترتيب",
+      "aiEnhancedBy": "رتّبه {{provider}}",
       "aiOriginalKept": "الأصلي محفوظ",
       "aiOriginalUsed": "استُخدم الأصلي",
-      "tidiedAs": "رُتّب بأسلوب «{{style}}»"
+      "tidiedAs": "كُتب بأسلوب «{{style}}»"
     },
     "first": {
       "title": "قل كلماتك الأولى",

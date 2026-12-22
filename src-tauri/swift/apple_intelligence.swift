@@ -1,6 +1,7 @@
 import Dispatch
 import Foundation
 import FoundationModels
+import NaturalLanguage
 
 @available(macOS 26.0, *)
 @Generable
@@ -116,7 +117,7 @@ public func processTextWithSystemPrompt(
             // three characters a token, room for an email's frame).
             let cap = tokenLimit > 0
                 ? tokenLimit
-                : min(1200, max(120, swiftUserContent.count / 2 + 160))
+                : min(1800, max(120, swiftUserContent.count / 2 + 160))
             let options = GenerationOptions(
                 sampling: .greedy,
                 maximumResponseTokens: cap
@@ -307,9 +308,63 @@ private struct PlanNotes: Sendable, Encodable {
     let questions: [NotePoint]
 }
 
+// MARK: - Full prompt
+
+@available(macOS 26.0, *)
+@Generable
+enum PromptPointKind: String, Encodable {
+    case problem, request, fact, guess, limit
+}
+
+@available(macOS 26.0, *)
+@Generable
+struct PromptPoint: Encodable {
+    @Guide(description: "problem: something that goes wrong now. request: something they want done or included. fact: a detail to know. guess: a cause or idea they are unsure of. limit: something they do not want, or that must not change")
+    let kind: PromptPointKind
+    @Guide(description: "That one thing as a complete, precise, well-written sentence, meaning exactly what they said. A request starts with a verb")
+    let text: String
+}
+
+/// The points come first: a goal written first swallows the details.
+@available(macOS 26.0, *)
+@Generable
+struct PromptParts: Encodable {
+    @Guide(description: "Everything they said, one thing each, in order, with every number, name and condition. Leave out filler, repeats and anything they took back")
+    let points: [PromptPoint]
+    @Guide(description: "The main thing they want, as one instruction to an AI assistant that starts with a verb, at most 20 words. It starts with a plain verb for the work itself, such as Fix, Find, Improve, Build, Write or Plan, never Verify or Confirm")
+    let goal: String
+}
+
+/// The notes' shape in words, for an answer that isn't typed.
+private func notesShape(_ kind: Int32) -> String {
+    let point = "{\"text\":\"\",\"at\":\"mm:ss\"}"
+    let start = "\n\nAnswer with one JSON object only, no prose and no code fences, in this shape:\n"
+    if kind == 2 {
+        return start
+            + "{\"action_items\":[{\"text\":\"\",\"owner\":\"\",\"at\":\"mm:ss\"}],\"dates\":[\(point)],\"questions\":[\(point)]}\n"
+            + "At most 6 action_items, 5 dates and 3 questions."
+    }
+    let own = kind == 1
+        ? "\"terms\":[{\"term\":\"\",\"meaning\":\"\"}],\"cards\":[{\"front\":\"\",\"back\":\"\",\"at\":\"mm:ss\"}]"
+        : "\"decisions\":[\(point)]"
+    return start
+        + "{\"title\":\"\",\"overview\":\"\",\"key_points\":[\(point)],\(own),\"chapters\":[{\"title\":\"\",\"at\":\"mm:ss\"}],\"suggested_questions\":[\"\"]}\n"
+        + "At most 5 key_points, 4 chapters, 2 suggested_questions"
+        + (kind == 1 ? ", 4 terms and 3 cards." : " and 4 decisions.")
+}
+
+/// The English name of the language most of `text` is in.
+private func languageName(of text: String) -> String {
+    let recognizer = NLLanguageRecognizer()
+    recognizer.processString(text)
+    let code = recognizer.dominantLanguage?.rawValue ?? "en"
+    return Locale(identifier: "en").localizedString(forLanguageCode: code) ?? "English"
+}
+
 /// Notes for part of a session, as JSON. The typed answer can't be malformed
 /// or run on, which a small model asked for JSON in words often is. `kind` is
-/// 0 for a talk, 1 for a lecture and 2 for only the tasks and dates.
+/// 0 for a talk, 1 for a lecture and 2 for only the tasks and dates; 3 is a
+/// dictated request in its parts, whose instructions say LANG for its language.
 @_cdecl("write_session_notes_apple")
 public func writeSessionNotes(
     _ systemPrompt: UnsafePointer<CChar>,
@@ -349,11 +404,19 @@ public func writeSessionNotes(
         do {
             let session = LanguageModelSession(
                 model: SystemLanguageModel(guardrails: .permissiveContentTransformations),
-                instructions: instructions
+                instructions: kind == 3
+                    ? instructions.replacingOccurrences(of: "LANG", with: languageName(of: content))
+                    : instructions
             )
             let options = GenerationOptions(sampling: .greedy, maximumResponseTokens: 1400)
             let json: Data
-            if kind == 2 {
+            if kind == 3 {
+                json = try JSONEncoder().encode(
+                    try await session.respond(
+                        to: "<transcript>\n\(content)\n</transcript>",
+                        generating: PromptParts.self, options: options
+                    ).content)
+            } else if kind == 2 {
                 json = try JSONEncoder().encode(
                     try await session.respond(
                         to: content, generating: PlanNotes.self, options: options
@@ -371,7 +434,26 @@ public func writeSessionNotes(
             }
             box.set(.success(String(decoding: json, as: UTF8.self)))
         } catch {
-            box.set(.failure(error))
+            // A typed answer runs the strict guardrails whatever the model
+            // was made with, and they turn away a lecture on vaccines. The
+            // permissive ones, meant for study notes, need a plain answer.
+            guard kind != 3, !Task.isCancelled else {
+                box.set(.failure(error))
+                return
+            }
+            do {
+                let session = LanguageModelSession(
+                    model: SystemLanguageModel(guardrails: .permissiveContentTransformations),
+                    instructions: instructions + notesShape(kind)
+                )
+                let answer = try await session.respond(
+                    to: content,
+                    options: GenerationOptions(sampling: .greedy, maximumResponseTokens: 1400)
+                ).content
+                box.set(answer.contains("{") ? .success(answer) : .failure(error))
+            } catch {
+                box.set(.failure(error))
+            }
         }
     }
     if semaphore.wait(timeout: .now() + .seconds(Int(timeoutSeconds))) == .timedOut {

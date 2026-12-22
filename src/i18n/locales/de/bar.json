@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "Transkribiert",
-      "refiningPrompt": "Prompt wird geformt",
+      "refiningPrompt": "Dein Prompt wird geschrieben",
       "polishing": "Wird aufgeräumt",
       "editing": "Text wird bearbeitet",
       "completed": "Aufgeräumt",
@@ -19,7 +19,7 @@
       "originalUsed": "Wie gesagt eingefügt",
       "email": "E-Mail wird geschrieben",
       "subject": "Betreff wird geschrieben",
-      "message": "Nachricht wird geglättet",
+      "message": "Deine Nachricht wird geschrieben",
       "notes": "Notizen werden erstellt",
       "emailReady": "E-Mail fertig",
       "subjectReady": "Betreff fertig"

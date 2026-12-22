@@ -270,10 +270,10 @@
       "micHintAirPods": "Os AirPods podem levar um instante para conectar. Tente o microfone integrado se a barra continuar parada."
     },
     "tidy": {
-      "title": "Arrumar suas palavras?",
+      "title": "Arrumar o que você diz?",
       "yes": "Arrumar",
       "yesDetail": "Pontuação no lugar, sem vícios de linguagem, escrito para o app em que você está",
-      "no": "Só as minhas palavras",
+      "no": "Palavra por palavra",
       "noDetail": "Exatamente como você diz",
       "needsApple": "Precisa da Apple Intelligence, que não está disponível neste Mac. Você pode escolher outro serviço depois, em Estilos.",
       "needsService": "Precisa de um serviço de escrita. Você pode escolher um depois, em Estilos.",
@@ -1130,8 +1130,8 @@
     "pasteBlockedElevated": "A app ativa está a correr como administrador, por isso o Kalima não consegue colar nela. O texto está na área de transferência, pronto a colar.",
     "postProcessFailedTitle": "Colado sem arrumação",
     "postProcessFailed": "A arrumação não terminou, então suas palavras foram coladas como você disse.",
-    "filePostProcessFailedTitle": "Transcrito sem arrumação",
-    "filePostProcessFailed": "A arrumação não terminou, então a transcrição foi salva como está.",
+    "filePostProcessFailedTitle": "Transcrito palavra por palavra",
+    "filePostProcessFailed": "A arrumação não terminou, então a transcrição foi salva como foi dita.",
     "lastCopiedTitle": "Copiado. Cole onde quiser.",
     "oneLanguageTitle": "Adicione outro idioma para trocar.",
     "nothingSelectedTitle": "Selecione um texto primeiro",
@@ -1168,7 +1168,7 @@
     "loadingModel": "Carregando modelo...",
     "style": {
       "label": "Estilo de escrita",
-      "justMyWords": "Só as minhas palavras",
+      "justMyWords": "Palavra por palavra",
       "tidy": "Arrumar",
       "email": "E-mail",
       "message": "Mensagem",

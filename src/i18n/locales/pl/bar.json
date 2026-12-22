@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "Transkrypcja",
-      "refiningPrompt": "Kształtuję prompt",
+      "refiningPrompt": "Piszę prompt",
       "polishing": "Porządkuję",
       "editing": "Edytuję tekst",
       "completed": "Uporządkowane",
@@ -19,7 +19,7 @@
       "originalUsed": "Wklejono tak, jak powiedziano",
       "email": "Piszę e-mail",
       "subject": "Piszę temat",
-      "message": "Szlifuję wiadomość",
+      "message": "Piszę wiadomość",
       "notes": "Robię notatki",
       "emailReady": "E-mail gotowy",
       "subjectReady": "Temat gotowy"

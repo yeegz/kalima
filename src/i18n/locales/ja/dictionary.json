@@ -41,7 +41,7 @@
       "sayHint": "「{{cue}}」と言う",
       "emptyTitle": "まだ情報がありません",
       "emptyLine": "メール、リンク、電話番号を追加してください。声で伝えるとKalimaが入力します。",
-      "privacy": "情報はこのコンピューターに残ります。クラウドの整形モデルには送られず、Kalimaが後から入れます。",
+      "privacy": "あなたの情報はこのコンピューターから出ません。クラウドのモデルには送られず、あとで Kalima が入力します。",
       "kindLabel": "種類",
       "labelPlaceholder": "呼び名（例：LinkedIn）",
       "cuesLabel": "話す言葉（カンマ区切り）",

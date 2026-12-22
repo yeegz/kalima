@@ -1619,8 +1619,8 @@ pub fn set_writing_style(app: AppHandle, id: Option<String>) -> Result<(), Strin
             return Err(format!("Prompt with id '{}' not found", id));
         }
     }
-    // The pick shapes the take in progress; at its end, a pick made there
-    // before too is kept for the app (`kalima_styles::keep_if_picked_again`).
+    // The pick shapes the take in progress; at its end it is kept for the app
+    // or website (`kalima_styles::remember_pick`).
     crate::kalima_styles::pill_picked(id.clone());
     settings.writing_style = id;
     settings::write_settings(&app, settings);

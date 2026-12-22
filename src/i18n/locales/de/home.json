@@ -39,6 +39,7 @@
       "quieter": "Ruhiger als letzte Woche"
     },
     "search": "Gesagtes durchsuchen",
+    "searchWord": "Suchen",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtern",
@@ -78,13 +79,13 @@
       "keepFailed": "Das konnte nicht geändert werden.",
       "processing": "Verarbeitungszeit",
       "style": "Stil",
-      "justMyWords": "Nur meine Wörter",
+      "justMyWords": "Wort für Wort",
       "heardBy": "Gehört von {{model}}",
-      "heardAndTidied": "Gehört von {{model}} · überarbeitet von {{tidier}}",
+      "heardAndTidied": "Gehört von {{model}} · geschrieben von {{tidier}}",
       "leftMac": "Was deinen Computer verlassen hat:",
-      "leftNothingTidied": "Nichts. Spracherkennung und Überarbeitung liefen komplett auf diesem Computer.",
+      "leftNothingTidied": "Nichts. Alles lief auf diesem Computer.",
       "leftNothing": "Nichts. Die Spracherkennung lief komplett auf diesem Computer.",
-      "leftCloud": "Der Text (nicht das Audio) ging zur Überarbeitung an {{provider}}.",
+      "leftCloud": "Der Text (nicht das Audio) ging zum Aufräumen an {{provider}}.",
       "delete": "Löschen",
       "deleteFailed": "Konnte nicht gelöscht werden.",
       "unknownApp": "Eine App",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Diese Transkription und ihre Aufnahme löschen?",
       "cancel": "Abbrechen",
       "audioUnavailable": "Diese Aufnahme ist nicht verfügbar.",
-      "leftCloudFailed": "Kalima hat versucht, den Text zur Überarbeitung an {{provider}} zu senden.",
-      "aiEnhanced": "Verbessert",
-      "aiEnhancedBy": "Verbessert mit {{provider}}",
+      "leftCloudFailed": "Kalima hat versucht, den Text zum Aufräumen an {{provider}} zu senden.",
+      "aiEnhanced": "Aufgeräumt",
+      "aiEnhancedBy": "Aufgeräumt von {{provider}}",
       "aiOriginalKept": "Original beibehalten",
       "aiOriginalUsed": "Original verwendet",
-      "tidiedAs": "Aufgeräumt: {{style}}"
+      "tidiedAs": "Geschrieben als {{style}}"
     },
     "first": {
       "title": "Sag deine ersten Worte",

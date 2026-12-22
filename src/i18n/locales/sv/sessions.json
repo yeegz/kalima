@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Beslut, uppgifter och det som fortfarande är öppet.",
-        "lecture": "Huvudidéer, begrepp och kort att repetera med.",
+        "lecture": "Huvudidéer, begrepp och frågor att plugga på.",
         "note": "Tänk högt. Du får tillbaka det i ordning."
       },
       "systemAudio": "Spela även in samtalets ljud",
@@ -58,7 +58,7 @@
       "clear": "Rensa",
       "hide": "Dölj",
       "show": "Visa svaret",
-      "noModel": "De här raderna ligger närmast. Välj en städmodell under Stilar för att få skrivna svar.",
+      "noModel": "De här raderna ligger närmast. Välj vem som skriver under Stilar för att få skrivna svar.",
       "noAnswer": "Det fanns inget svar på det.",
       "nothing": "Inget i dina sessioner matchar.",
       "nothingHere": "Inget här matchar. Tryck på Retur för att fråga i stället.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} uppgifter",
       "minutes": "{{count}} min",
       "underMinute": "Under en minut",
-      "writing": "Skriver anteckningar"
+      "writing": "Skriver anteckningar",
+      "toDo": "Kvar att göra",
+      "clear": "Inget kvar att göra",
+      "decided": "Beslutat",
+      "more_one": "{{count}} uppgift till",
+      "more_other": "{{count}} uppgifter till",
+      "open_one": "{{count}} öppen fråga",
+      "open_other": "{{count}} öppna frågor",
+      "revise_one": "Plugga på {{count}} fråga",
+      "revise_other": "Plugga på {{count}} frågor"
     },
     "view": {
       "keyPoints": "Nyckelpunkter",
@@ -82,10 +91,10 @@
       "dates": "Datum",
       "decisions": "Beslut",
       "questions": "Öppna frågor",
-      "review": "Att repetera",
+      "review": "Frågor från föreläsningen",
       "terms": "Begrepp",
       "notesBy": "Anteckningar av {{name}}",
-      "notesSimple": "Plockat ur utskriften. Välj en städmodell under Stilar för skrivna anteckningar.",
+      "notesSimple": "Plockat ur utskriften. Välj vem som skriver under Stilar för skrivna anteckningar.",
       "copy": "Kopiera anteckningar",
       "copied": "Anteckningar och utskrift kopierade",
       "rewrite": "Skriv anteckningarna igen",
@@ -118,7 +127,13 @@
       "open": "Öppna",
       "copyFailed": "Anteckningarna kopierades inte",
       "renameFailed": "Det nya namnet sparades inte",
-      "deleteSound": "Radera ljudet"
+      "deleteSound": "Radera ljudet",
+      "onPage": "På den här sidan",
+      "askAbout": {
+        "meeting": "Fråga om mötet",
+        "lecture": "Fråga om föreläsningen",
+        "note": "Fråga om anteckningen"
+      }
     },
     "revise": {
       "show": "Visa svaret",
@@ -131,7 +146,10 @@
       "some": "Du kunde {{knew}} av {{total}} på första försöket",
       "missed": "Gå igenom resten",
       "restart": "Börja om",
-      "every": "Alla kort"
+      "every": "Alla frågor",
+      "questions": "Frågor",
+      "meaning": "Vad betyder ”{{term}}”?",
+      "next": "Nästa: {{topic}}"
     },
     "trouble": {
       "no_model": "Kalima behöver en talmodell först. Hämta en under Modeller.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima kan inte läsa den här typen av fil.",
       "disk": "En del av sessionen kunde inte sparas. Disken kan vara full.",
       "part_failed": "En del av det här transkriberades inte. Ljudet finns kvar, så skriv anteckningarna igen för att försöka på nytt.",
-      "no_notes": "Din städmodell svarade inte. Skriv anteckningarna igen för att försöka på nytt."
+      "no_notes": "Skrivmodellen svarade inte. Skriv anteckningarna igen för att försöka på nytt."
     },
     "voices": {
       "title": "Vilka som pratade",
@@ -165,6 +183,15 @@
       "folder": "Mapp",
       "language": "Språk",
       "sound": "Ljud"
+    },
+    "tips": {
+      "call": "Spelar också in det som datorn spelar upp, så att personerna i samtalet kommer med i anteckningarna. Av: bara din mikrofon.",
+      "voices": "Visar vem som sa vad, för upp till 4 personer. Du kan namnge dem efteråt.",
+      "keep": "Sparar ljudet så att du kan lyssna igen. Av: bara orden sparas.",
+      "import": "Välj en ljud- eller videofil som du redan har. Kalima skriver anteckningarna från den.",
+      "select": "Välj flera och flytta dem till en mapp eller ta bort dem.",
+      "mark": "Sparar det här ögonblicket så att det är lätt att hitta senare. Skriv en anteckning till om du vill.",
+      "share": "Ge personen ett namn. Siffran är personens andel av pratet."
     }
   }
 }

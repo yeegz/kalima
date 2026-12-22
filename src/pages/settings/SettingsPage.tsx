@@ -100,6 +100,7 @@ export const SettingsPage: React.FC<{
       <div className="page-inner">
         <div className="set-page">
           <h1 className="pagetitle">{t(`shell.groups.${current.id}`)}</h1>
+          {current.lead}
           {current.custom ?? card(current.rows)}
           {current.note && <p className="set-note">{current.note}</p>}
         </div>

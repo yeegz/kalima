@@ -39,6 +39,7 @@
       "quieter": "Quieter than last week"
     },
     "search": "Search what you said",
+    "searchWord": "Search",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filter",
@@ -78,13 +79,13 @@
       "keepFailed": "Couldn’t change that.",
       "processing": "Processing time",
       "style": "Style",
-      "justMyWords": "Just my words",
+      "justMyWords": "Word for word",
       "heardBy": "Heard by {{model}}",
-      "heardAndTidied": "Heard by {{model}} · tidied by {{tidier}}",
+      "heardAndTidied": "Heard by {{model}} · written by {{tidier}}",
       "leftMac": "What left your computer:",
-      "leftNothingTidied": "Nothing. Speech and tidy-up both ran on this computer.",
+      "leftNothingTidied": "Nothing. It all ran on this computer.",
       "leftNothing": "Nothing. Speech ran on this computer.",
-      "leftCloud": "The text (not the audio) went to {{provider}} for tidy-up.",
+      "leftCloud": "The text (not the audio) went to {{provider}} to be cleaned up.",
       "delete": "Delete",
       "deleteFailed": "Couldn't delete it.",
       "unknownApp": "An app",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Delete this transcription and its recording?",
       "cancel": "Cancel",
       "audioUnavailable": "This recording is unavailable.",
-      "leftCloudFailed": "Kalima tried to send the text to {{provider}} for tidy-up.",
-      "aiEnhanced": "Tidied",
-      "aiEnhancedBy": "Tidied by {{provider}}",
+      "leftCloudFailed": "Kalima tried to send the text to {{provider}} to be cleaned up.",
+      "aiEnhanced": "Cleaned up",
+      "aiEnhancedBy": "Cleaned up by {{provider}}",
       "aiOriginalKept": "Nothing to fix",
       "aiOriginalUsed": "Pasted as said",
-      "tidiedAs": "Tidied as {{style}}"
+      "tidiedAs": "Written as {{style}}"
     },
     "first": {
       "title": "Say your first words",

@@ -41,7 +41,7 @@
       "sayHint": "Dites « {{cue}} »",
       "emptyTitle": "Rien sur vous pour l’instant",
       "emptyLine": "Ajoutez votre e-mail, vos liens et numéros. Donnez-en un à voix haute et Kalima l’écrit.",
-      "privacy": "Vos infos restent sur cet ordinateur. Elles ne vont jamais à un modèle de reformulation dans le cloud : Kalima les remplit ensuite.",
+      "privacy": "Vos infos restent sur cet ordinateur. Elles ne vont jamais à un modèle dans le cloud : Kalima les ajoute ensuite.",
       "kindLabel": "Type",
       "labelPlaceholder": "Son nom, par exemple LinkedIn",
       "cuesLabel": "Ce que vous dites (séparé par des virgules)",

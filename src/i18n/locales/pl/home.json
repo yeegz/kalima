@@ -39,6 +39,7 @@
       "quieter": "Spokojniej niż w zeszłym tygodniu"
     },
     "search": "Szukaj w tym, co powiedziałeś",
+    "searchWord": "Szukaj",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtruj",
@@ -78,13 +79,13 @@
       "keepFailed": "Nie udało się tego zmienić.",
       "processing": "Czas przetwarzania",
       "style": "Styl",
-      "justMyWords": "Tylko moje słowa",
+      "justMyWords": "Słowo w słowo",
       "heardBy": "Rozpoznano przez {{model}}",
-      "heardAndTidied": "Rozpoznano przez {{model}} · uporządkowano przez {{tidier}}",
+      "heardAndTidied": "Rozpoznane przez {{model}} · napisane przez {{tidier}}",
       "leftMac": "Co opuściło Twój komputer:",
-      "leftNothingTidied": "Nic. Zarówno rozpoznawanie mowy, jak i porządkowanie działały na tym komputerze.",
+      "leftNothingTidied": "Nic. Wszystko działało na tym komputerze.",
       "leftNothing": "Nic. Rozpoznawanie mowy działało na tym komputerze.",
-      "leftCloud": "Tekst (bez dźwięku) został wysłany do {{provider}} w celu uporządkowania.",
+      "leftCloud": "Tekst (bez dźwięku) został wysłany do {{provider}} do uporządkowania.",
       "delete": "Usuń",
       "deleteFailed": "Nie udało się usunąć.",
       "unknownApp": "Aplikacja",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Usunąć tę transkrypcję wraz z nagraniem?",
       "cancel": "Anuluj",
       "audioUnavailable": "To nagranie jest niedostępne.",
-      "leftCloudFailed": "Kalima próbowało wysłać tekst do {{provider}} w celu uporządkowania.",
-      "aiEnhanced": "Ulepszono",
-      "aiEnhancedBy": "Ulepszone przez {{provider}}",
+      "leftCloudFailed": "Kalima próbowało wysłać tekst do {{provider}} do uporządkowania.",
+      "aiEnhanced": "Uporządkowane",
+      "aiEnhancedBy": "Uporządkowane przez {{provider}}",
       "aiOriginalKept": "Zachowano oryginał",
       "aiOriginalUsed": "Użyto oryginału",
-      "tidiedAs": "Uporządkowano: {{style}}"
+      "tidiedAs": "Zapisane w stylu: {{style}}"
     },
     "first": {
       "title": "Powiedz swoje pierwsze słowa",

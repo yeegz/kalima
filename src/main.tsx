@@ -8,6 +8,13 @@ import {
   getStoredTheme,
   syncThemeFromSettings,
 } from "./lib/utils/theme";
+import {
+  applyLook,
+  applyStoredLook,
+  lookOf,
+  syncLookFromSettings,
+} from "./lib/utils/look";
+import { useSettingsStore } from "./stores/settingsStore";
 
 installCompatShims();
 
@@ -18,6 +25,16 @@ document.documentElement.dataset.platform = platform();
 // the wrong palette, then reconcile with the persisted setting once it loads.
 applyTheme(getStoredTheme());
 syncThemeFromSettings();
+applyStoredLook();
+syncLookFromSettings();
+// A choice in Settings shows at once: the theme and the colours are on the
+// page's root, out of React's reach.
+useSettingsStore.subscribe(({ settings }, { settings: before }) => {
+  if (!settings || settings === before) return;
+  if (settings.theme !== before?.theme) applyTheme(settings.theme ?? "system");
+  const look = lookOf(settings);
+  if (JSON.stringify(look) !== JSON.stringify(lookOf(before))) applyLook(look);
+});
 
 // Initialize i18n
 import "./i18n";

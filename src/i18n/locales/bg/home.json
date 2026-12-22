@@ -39,6 +39,7 @@
       "quieter": "По-тихо от миналата седмица"
     },
     "search": "Търсене в казаното от вас",
+    "searchWord": "Търсене",
     "searchKey": "⌘F",
     "filters": {
       "open": "Филтър",
@@ -78,11 +79,11 @@
       "keepFailed": "Не можа да се промени.",
       "processing": "Време за обработка",
       "style": "Стил",
-      "justMyWords": "Само моите думи",
+      "justMyWords": "Дума по дума",
       "heardBy": "Чуто от {{model}}",
-      "heardAndTidied": "Чуто от {{model}} · подредено от {{tidier}}",
+      "heardAndTidied": "Чуто от {{model}} · написано от {{tidier}}",
       "leftMac": "Какво напусна вашия компютър:",
-      "leftNothingTidied": "Нищо. Говорът и подреждането бяха изпълнени на този компютър.",
+      "leftNothingTidied": "Нищо. Всичко беше изпълнено на този компютър.",
       "leftNothing": "Нищо. Разпознаването на говора се изпълни на този компютър.",
       "leftCloud": "Текстът (не звукът) беше изпратен към {{provider}} за подреждане.",
       "delete": "Изтрий",
@@ -110,11 +111,11 @@
       "cancel": "Отказ",
       "audioUnavailable": "Този запис не е наличен.",
       "leftCloudFailed": "Kalima опита да изпрати текста към {{provider}} за подреждане.",
-      "aiEnhanced": "Подобрено",
-      "aiEnhancedBy": "Подобрено от {{provider}}",
+      "aiEnhanced": "Подредено",
+      "aiEnhancedBy": "Подредено от {{provider}}",
       "aiOriginalKept": "Запазен оригинал",
       "aiOriginalUsed": "Използван оригинал",
-      "tidiedAs": "Подредено: {{style}}"
+      "tidiedAs": "Написано в стил {{style}}"
     },
     "first": {
       "title": "Кажете първите си думи",

@@ -39,6 +39,7 @@
       "quieter": "Csendesebb, mint a múlt hét"
     },
     "search": "Keresés abban, amit mondott",
+    "searchWord": "Keresés",
     "searchKey": "⌘F",
     "filters": {
       "open": "Szűrés",
@@ -78,13 +79,13 @@
       "keepFailed": "Ezt nem sikerült módosítani.",
       "processing": "Feldolgozási idő",
       "style": "Stílus",
-      "justMyWords": "Csak a saját szavaim",
+      "justMyWords": "Szóról szóra",
       "heardBy": "Hallotta: {{model}}",
-      "heardAndTidied": "Hallotta: {{model}} · rendszerezte: {{tidier}}",
+      "heardAndTidied": "Hallotta: {{model}} · írta: {{tidier}}",
       "leftMac": "Mi hagyta el a számítógépedet:",
-      "leftNothingTidied": "Semmi. A beszédfelismerés és a szövegrendezés is ezen a számítógépen futott.",
+      "leftNothingTidied": "Semmi. Minden ezen a számítógépen futott.",
       "leftNothing": "Semmi. A beszédfelismerés ezen a számítógépen futott.",
-      "leftCloud": "A szöveg (nem a hang) el lett küldve a(z) {{provider}} szolgáltatónak rendezésre.",
+      "leftCloud": "A szöveget (a hangot nem) elküldtük rendbetételre ide: {{provider}}.",
       "delete": "Törlés",
       "deleteFailed": "Nem sikerült törölni.",
       "unknownApp": "Egy alkalmazás",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Törli ezt az átírást és a felvételét?",
       "cancel": "Mégse",
       "audioUnavailable": "Ez a felvétel nem érhető el.",
-      "leftCloudFailed": "A Kalima megpróbálta elküldeni a szöveget a(z) {{provider}} szolgáltatónak rendezésre.",
-      "aiEnhanced": "Javítva",
-      "aiEnhancedBy": "Javította: {{provider}}",
+      "leftCloudFailed": "A Kalima megpróbálta elküldeni a szöveget rendbetételre ide: {{provider}}.",
+      "aiEnhanced": "Rendbe téve",
+      "aiEnhancedBy": "Rendbe tette: {{provider}}",
       "aiOriginalKept": "Eredeti megtartva",
       "aiOriginalUsed": "Eredeti használva",
-      "tidiedAs": "Rendezve: {{style}}"
+      "tidiedAs": "Stílus: {{style}}"
     },
     "first": {
       "title": "Mondja ki az első szavait",

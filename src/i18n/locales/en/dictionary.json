@@ -41,7 +41,7 @@
       "sayHint": "Say “{{cue}}”",
       "emptyTitle": "Nothing about you yet",
       "emptyLine": "Add your email, links and numbers. Hand one over by voice and Kalima writes it.",
-      "privacy": "Your details stay on this computer. They never go to a cloud tidy-up model: Kalima fills them in afterwards.",
+      "privacy": "Your details stay on this computer. They never go to a cloud model: Kalima fills them in afterwards.",
       "kindLabel": "Kind",
       "labelPlaceholder": "What you call it, like LinkedIn",
       "cuesLabel": "What you say (a comma between each)",

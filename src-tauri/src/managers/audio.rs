@@ -826,7 +826,6 @@ impl AudioRecordingManager {
         }
     }
 
-    /// Lends the detector to a recording.
     /// Lends the detector to a new recording. Called only while idle.
     fn lend_vad(&self) -> Result<CaptureVad, anyhow::Error> {
         {
@@ -1020,6 +1019,18 @@ impl AudioRecordingManager {
         Ok(())
     }
 
+    /// Lets the microphone go after a take, in on-demand mode: at once, or
+    /// after a pause when that is the setting. Call with `state` locked.
+    fn release_microphone(&self) {
+        if matches!(*self.mode.lock().unwrap(), MicrophoneMode::OnDemand) {
+            if get_settings(&self.app_handle).lazy_stream_close {
+                self.schedule_lazy_close();
+            } else {
+                self.stop_microphone_stream();
+            }
+        }
+    }
+
     pub fn stop_microphone_stream(&self) {
         let mut open_flag = self.is_open.lock().unwrap();
         if !*open_flag {
@@ -1103,7 +1114,9 @@ impl AudioRecordingManager {
 
         match (cur_mode, &new_mode) {
             (MicrophoneMode::AlwaysOn, MicrophoneMode::OnDemand) => {
-                if matches!(*self.state.lock().unwrap(), RecordingState::Idle) {
+                // Held while it closes, so no take starts on it meanwhile.
+                let state = self.state.lock().unwrap();
+                if matches!(*state, RecordingState::Idle) {
                     self.close_generation.fetch_add(1, Ordering::SeqCst);
                     self.stop_microphone_stream();
                 }
@@ -1395,15 +1408,12 @@ impl AudioRecordingManager {
                 };
 
                 *self.is_recording.lock().unwrap() = false;
-                self.set_state(&mut self.state.lock().unwrap(), RecordingState::Idle);
-
-                // In on-demand mode, close the mic (lazily if the setting is enabled)
-                if matches!(*self.mode.lock().unwrap(), MicrophoneMode::OnDemand) {
-                    if get_settings(&self.app_handle).lazy_stream_close {
-                        self.schedule_lazy_close();
-                    } else {
-                        self.stop_microphone_stream();
-                    }
+                {
+                    // Held until the microphone is closed: a take started in
+                    // between would record on a microphone about to close.
+                    let mut state = self.state.lock().unwrap();
+                    self.set_state(&mut state, RecordingState::Idle);
+                    self.release_microphone();
                 }
 
                 if self.was_cancelled_since(cancel_generation) {
@@ -1442,8 +1452,10 @@ impl AudioRecordingManager {
 
         match *state {
             RecordingState::Recording { .. } => {
+                // `state` stays locked to the end, so a take started right
+                // after waits for its own microphone instead of losing it to
+                // this one's close.
                 self.set_state(&mut state, RecordingState::Idle);
-                drop(state);
 
                 if let Some(microphone) = self.recorder.lock().unwrap().as_ref() {
                     let _ = self.collect_recording(microphone); // Discard the result
@@ -1451,14 +1463,7 @@ impl AudioRecordingManager {
 
                 *self.is_recording.lock().unwrap() = false;
 
-                // In on-demand mode, close the mic (lazily if the setting is enabled)
-                if matches!(*self.mode.lock().unwrap(), MicrophoneMode::OnDemand) {
-                    if get_settings(&self.app_handle).lazy_stream_close {
-                        self.schedule_lazy_close();
-                    } else {
-                        self.stop_microphone_stream();
-                    }
-                }
+                self.release_microphone();
             }
             RecordingState::Stopping => {
                 debug!("Cancellation requested while recording is stopping");

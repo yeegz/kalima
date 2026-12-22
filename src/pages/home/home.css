@@ -165,8 +165,8 @@
   position: sticky;
   top: 0;
   z-index: 3;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0 -24px;
   padding: 16px 24px 14px;
@@ -193,11 +193,13 @@
   max-height: min(50vh, 320px);
   overflow-y: auto;
 }
+/* The buttons drop to a row of their own before the hint is cut off. */
 .kalima-app .home-search {
+  flex: 1 1 190px;
   height: 32px;
 }
 .kalima-app .home-filters {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   display: flex;
   align-items: center;
   flex-wrap: wrap;

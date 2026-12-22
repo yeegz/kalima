@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "ट्रान्सक्राइब हुँदैछ",
-      "refiningPrompt": "प्रम्प्टलाई आकार दिँदै",
+      "refiningPrompt": "तपाईंको प्रम्प्ट लेख्दै",
       "polishing": "मिलाउँदै",
       "editing": "पाठ सम्पादन गर्दै",
       "completed": "मिलाइयो",
@@ -19,7 +19,7 @@
       "originalUsed": "भनेजस्तै टाँसियो",
       "email": "इमेल लेख्दै",
       "subject": "विषय लेख्दै",
-      "message": "सन्देश परिष्कृत गर्दै",
+      "message": "तपाईंको सन्देश लेख्दै",
       "notes": "टिपोट बनाउँदै",
       "emailReady": "इमेल तयार",
       "subjectReady": "विषय तयार"

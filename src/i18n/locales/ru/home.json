@@ -39,6 +39,7 @@
       "quieter": "Тише, чем на прошлой неделе"
     },
     "search": "Поиск по сказанному",
+    "searchWord": "Поиск",
     "searchKey": "⌘F",
     "filters": {
       "open": "Фильтр",
@@ -78,13 +79,13 @@
       "keepFailed": "Не удалось это изменить.",
       "processing": "Время обработки",
       "style": "Стиль",
-      "justMyWords": "Только мои слова",
+      "justMyWords": "Слово в слово",
       "heardBy": "Распознано: {{model}}",
-      "heardAndTidied": "Распознано: {{model}} · обработано: {{tidier}}",
+      "heardAndTidied": "Распознано: {{model}} · написано: {{tidier}}",
       "leftMac": "Что покинуло ваш компьютер:",
-      "leftNothingTidied": "Ничего. И распознавание речи, и обработка текста выполнялись на этом компьютере.",
+      "leftNothingTidied": "Ничего. Всё выполнялось на этом компьютере.",
       "leftNothing": "Ничего. Распознавание речи выполнялось на этом компьютере.",
-      "leftCloud": "Только текст (без аудио) отправлялся в {{provider}} для обработки.",
+      "leftCloud": "Текст (не аудио) отправлен в {{provider}}, чтобы привести его в порядок.",
       "delete": "Удалить",
       "deleteFailed": "Не удалось удалить.",
       "unknownApp": "Приложение",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Удалить эту расшифровку и её аудиозапись?",
       "cancel": "Отмена",
       "audioUnavailable": "Эта запись недоступна.",
-      "leftCloudFailed": "Kalima пыталась отправить текст в {{provider}} для обработки.",
-      "aiEnhanced": "Улучшено",
-      "aiEnhancedBy": "Улучшено с {{provider}}",
+      "leftCloudFailed": "Kalima пыталась отправить текст в {{provider}}, чтобы привести его в порядок.",
+      "aiEnhanced": "Приведено в порядок",
+      "aiEnhancedBy": "Приведено в порядок: {{provider}}",
       "aiOriginalKept": "Оригинал сохранён",
       "aiOriginalUsed": "Использован оригинал",
-      "tidiedAs": "Обработано: {{style}}"
+      "tidiedAs": "Стиль: {{style}}"
     },
     "first": {
       "title": "Произнесите первые слова",

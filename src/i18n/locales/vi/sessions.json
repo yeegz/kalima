@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Quyết định, việc cần làm và điều còn bỏ ngỏ.",
-        "lecture": "Ý chính, thuật ngữ và thẻ để ôn tập.",
+        "lecture": "Ý chính, thuật ngữ và câu hỏi để ôn tập.",
         "note": "Cứ nói ra suy nghĩ. Kalima sắp xếp lại cho bạn."
       },
       "systemAudio": "Ghi cả âm thanh cuộc gọi",
@@ -58,7 +58,7 @@
       "clear": "Xóa",
       "hide": "Ẩn",
       "show": "Xem trả lời",
-      "noModel": "Đây là những dòng gần nhất. Chọn mô hình chỉnh lại trong Kiểu để nhận câu trả lời viết sẵn.",
+      "noModel": "Đây là những dòng gần nhất. Chọn người viết trong Kiểu để nhận câu trả lời viết sẵn.",
       "noAnswer": "Câu hỏi đó không có câu trả lời.",
       "nothing": "Không có gì trong các phiên khớp với điều đó.",
       "nothingHere": "Không có gì khớp. Nhấn Return để hỏi.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} việc",
       "minutes": "{{count}} phút",
       "underMinute": "Dưới một phút",
-      "writing": "Đang viết ghi chú"
+      "writing": "Đang viết ghi chú",
+      "toDo": "Còn phải làm",
+      "clear": "Không còn việc gì",
+      "decided": "Đã quyết định",
+      "more_other": "{{count}} việc nữa",
+      "open_other": "{{count}} câu hỏi còn mở",
+      "revise_other": "Ôn {{count}} câu hỏi",
+      "more_one": "{{count}} việc nữa",
+      "open_one": "{{count}} câu hỏi còn mở",
+      "revise_one": "Ôn {{count}} câu hỏi"
     },
     "view": {
       "keyPoints": "Điểm chính",
@@ -82,10 +91,10 @@
       "dates": "Ngày giờ",
       "decisions": "Quyết định",
       "questions": "Câu hỏi còn mở",
-      "review": "Cần ôn",
+      "review": "Được hỏi trong bài giảng",
       "terms": "Thuật ngữ",
       "notesBy": "Ghi chú bởi {{name}}",
-      "notesSimple": "Chọn từ bản ghi. Chọn mô hình chỉnh lại trong Kiểu để có ghi chú được viết hoàn chỉnh.",
+      "notesSimple": "Trích từ bản chép lời. Chọn người viết trong Kiểu để có ghi chú viết sẵn.",
       "copy": "Sao chép ghi chú",
       "copied": "Đã sao chép ghi chú và bản ghi",
       "rewrite": "Viết lại ghi chú",
@@ -118,7 +127,13 @@
       "open": "Mở",
       "copyFailed": "Chưa sao chép được ghi chú",
       "renameFailed": "Chưa lưu được tên mới",
-      "deleteSound": "Xóa âm thanh"
+      "deleteSound": "Xóa âm thanh",
+      "onPage": "Trong trang này",
+      "askAbout": {
+        "meeting": "Hỏi về cuộc họp này",
+        "lecture": "Hỏi về bài giảng này",
+        "note": "Hỏi về ghi chú này"
+      }
     },
     "revise": {
       "show": "Hiện đáp án",
@@ -131,7 +146,10 @@
       "some": "Thuộc ngay lần đầu {{knew}}/{{total}} thẻ",
       "missed": "Ôn các thẻ còn lại",
       "restart": "Bắt đầu lại",
-      "every": "Tất cả thẻ"
+      "every": "Tất cả câu hỏi",
+      "questions": "Câu hỏi",
+      "meaning": "“{{term}}” nghĩa là gì?",
+      "next": "Tiếp theo: {{topic}}"
     },
     "trouble": {
       "no_model": "Kalima cần mô hình giọng nói trước. Tải một cái trong trang Mô hình.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima không đọc được loại tệp này.",
       "disk": "Một phần của phiên này không lưu được. Ổ đĩa có thể đã đầy.",
       "part_failed": "Một phần chưa được chép lời. Âm thanh vẫn được giữ, hãy viết lại ghi chú để thử lại.",
-      "no_notes": "Mô hình chỉnh lại không trả lời. Hãy viết lại ghi chú để thử lần nữa."
+      "no_notes": "Mô hình viết không trả lời. Hãy viết lại ghi chú để thử lần nữa."
     },
     "voices": {
       "title": "Ai đã nói",
@@ -165,6 +183,15 @@
       "folder": "Thư mục",
       "language": "Ngôn ngữ",
       "sound": "Âm thanh"
+    },
+    "tips": {
+      "call": "Ghi cả âm thanh máy tính phát ra, để người trong cuộc gọi cũng có trong ghi chú. Tắt: chỉ micrô của bạn.",
+      "voices": "Cho biết ai nói gì, tối đa 4 người. Bạn có thể đặt tên cho họ sau.",
+      "keep": "Lưu âm thanh để bạn nghe lại. Tắt: chỉ giữ lại phần chữ.",
+      "import": "Chọn tệp âm thanh hoặc video bạn đã có. Kalima viết ghi chú từ tệp đó.",
+      "select": "Chọn nhiều mục, rồi chuyển vào thư mục hoặc xóa.",
+      "mark": "Giữ lại khoảnh khắc này để sau dễ tìm. Bạn có thể ghi chú kèm nếu muốn.",
+      "share": "Đặt tên cho người này. Con số là phần họ đã nói."
     }
   }
 }

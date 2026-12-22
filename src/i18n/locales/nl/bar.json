@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "Transcriberen",
-      "refiningPrompt": "Prompt vormgeven",
+      "refiningPrompt": "Je prompt schrijven",
       "polishing": "Opschonen",
       "editing": "Tekst bewerken",
       "completed": "Opgeschoond",
@@ -19,7 +19,7 @@
       "originalUsed": "Geplakt zoals gezegd",
       "email": "E-mail schrijven",
       "subject": "Onderwerp schrijven",
-      "message": "Bericht oppoetsen",
+      "message": "Je bericht schrijven",
       "notes": "Notities maken",
       "emailReady": "E-mail klaar",
       "subjectReady": "Onderwerp klaar"

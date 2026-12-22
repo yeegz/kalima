@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "Přepisování",
-      "refiningPrompt": "Ladím prompt",
+      "refiningPrompt": "Píšu váš prompt",
       "polishing": "Uklízím text",
       "editing": "Upravuji text",
       "completed": "Uklizeno",
@@ -19,7 +19,7 @@
       "originalUsed": "Vloženo, jak jste řekli",
       "email": "Píšu e-mail",
       "subject": "Píšu předmět",
-      "message": "Uhlazuji zprávu",
+      "message": "Píšu vaši zprávu",
       "notes": "Dělám poznámky",
       "emailReady": "E-mail je hotový",
       "subjectReady": "Předmět je hotový"

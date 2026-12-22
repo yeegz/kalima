@@ -39,6 +39,7 @@
       "quieter": "Plus calme que la semaine dernière"
     },
     "search": "Rechercher ce que vous avez dit",
+    "searchWord": "Rechercher",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtrer",
@@ -78,13 +79,13 @@
       "keepFailed": "Impossible de modifier cela.",
       "processing": "Temps de traitement",
       "style": "Style",
-      "justMyWords": "Juste mes mots",
+      "justMyWords": "Mot pour mot",
       "heardBy": "Écouté par {{model}}",
-      "heardAndTidied": "Écouté par {{model}} · mis en forme par {{tidier}}",
+      "heardAndTidied": "Écouté par {{model}} · rédigé par {{tidier}}",
       "leftMac": "Ce qui a quitté votre ordinateur :",
-      "leftNothingTidied": "Rien. La transcription et la mise en forme ont eu lieu sur cet ordinateur.",
+      "leftNothingTidied": "Rien. Tout s'est passé sur cet ordinateur.",
       "leftNothing": "Rien. La transcription a eu lieu sur cet ordinateur.",
-      "leftCloud": "Le texte (pas l’audio) a été envoyé à {{provider}} pour la mise en forme.",
+      "leftCloud": "Le texte (pas l'audio) a été envoyé à {{provider}} pour être mis au propre.",
       "delete": "Supprimer",
       "deleteFailed": "Impossible de le supprimer.",
       "unknownApp": "Une app",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Supprimer cette transcription et son enregistrement ?",
       "cancel": "Annuler",
       "audioUnavailable": "Cet enregistrement n’est pas disponible.",
-      "leftCloudFailed": "Kalima a tenté d’envoyer le texte à {{provider}} pour la mise en forme.",
-      "aiEnhanced": "Amélioré",
-      "aiEnhancedBy": "Amélioré par {{provider}}",
+      "leftCloudFailed": "Kalima a tenté d'envoyer le texte à {{provider}} pour le mettre au propre.",
+      "aiEnhanced": "Mis au propre",
+      "aiEnhancedBy": "Mis au propre par {{provider}}",
       "aiOriginalKept": "Original conservé",
       "aiOriginalUsed": "Original utilisé",
-      "tidiedAs": "Mis au propre : {{style}}"
+      "tidiedAs": "Écrit en style {{style}}"
     },
     "first": {
       "title": "Dites vos premiers mots",

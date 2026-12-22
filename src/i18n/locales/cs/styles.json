@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Uklidit moje slova",
+    "tidy": "Uklízet, co říkám",
     "cats": {
-      "personal": "Osobní",
-      "work": "Práce",
+      "personal": "Zprávy",
+      "work": "Pracovní chat",
       "email": "E-mail",
-      "ai": "AI a kód",
-      "other": "Ostatní"
+      "ai": "Aplikace s AI",
+      "other": "Všechno ostatní"
     },
     "names": {
       "personal_formal": "Formální",
       "personal_casual": "Neformální",
       "personal_very_casual": "Hodně neformální",
-      "work_formal": "Formální",
+      "work_formal": "Profesionální",
       "work_casual": "Neformální",
-      "work_just_my_words": "Jen moje slova",
+      "work_just_my_words": "Slovo od slova",
       "email_formal": "Formální",
       "email_friendly": "Přátelský",
       "email_short": "Stručný",
-      "ai_prompt": "Jasné zadání",
+      "ai_prompt": "Úplný prompt",
       "ai_clean": "Čistý",
-      "ai_just_my_words": "Jen moje slova",
+      "ai_just_my_words": "Slovo od slova",
       "other_clean": "Čistý",
-      "other_list": "Jako seznam",
-      "other_just_my_words": "Jen moje slova"
+      "other_list": "Seznam",
+      "other_just_my_words": "Slovo od slova"
     },
     "samples": {
       "personal_formal": "Ahoj, máš zítra čas na oběd? Dáme to ve 12, jestli ti to vyhovuje.",
@@ -35,20 +35,19 @@
       "email_formal": "Ahoj Saro,\n\nProšel jsem návrh. Mohli bychom posunout spuštění na čtvrtek?\n\nDíky,\nAlex",
       "email_friendly": "Ahoj Saro,\n\nKoukal jsem na návrh a říkal jsem si, posuneme spuštění na čtvrtek?\n\nDíky,\nAlex",
       "email_short": "Saro, koukal jsem na návrh. Posuneme spuštění na čtvrtek?",
-      "ai_prompt": "Můžeš zjistit, proč padá test přihlášení v `auth.ts`? Myslím, že token vyprší moc brzy.",
-      "ai_clean": "Můžeš zjistit, proč padá test přihlášení v `auth.ts`? Myslím, že token vyprší moc brzy.",
-      "ai_just_my_words": "Můžeš zjistit, proč padá test přihlášení v auth tečka ts? Myslím, že token vyprší moc brzy.",
+      "ai_prompt": "Oprav přihlašovací stránku, kde jsou lidé asi po minutě odhlášeni a tlačítko na telefonech přesahuje mimo obrazovku.\n\n- Zjisti, proč jsou lidé tak brzy odhlášeni. Příčinou může být token, takže to ověř, než ho změníš.\n- Zajisti, aby bylo přihlašovací tlačítko na telefonech celé vidět.\n- Neměň registrační stránku.\n\nZkontroluj, že lidé zůstávají přihlášení déle než minutu a že je na telefonu vidět celé tlačítko.",
+      "ai_clean": "Přihlašovací stránka lidi po minutě odhlašuje a na telefonech tlačítko leze mimo obrazovku. Možná je to tokenem, nevím jistě. Na registrační stránku nesahej.",
+      "ai_just_my_words": "Takže přihlašovací stránka lidi po jako minutě odhlašuje a na telefonech tlačítko leze mimo obrazovku. Možná je to tokenem, nevím jistě. A na registrační stránku nesahej.",
       "other_clean": "Na zítra: zavolat do banky, zarezervovat let do Káhiry, prodloužit doménu.",
       "other_list": "Na zítra:\n- Zavolat do banky\n- Zarezervovat let do Káhiry\n- Prodloužit doménu",
       "other_just_my_words": "Dobře, takže na zítra: zavolat do banky, zarezervovat let do Káhiry a jo, vlastně, prodloužit doménu."
     },
-    "perApp": "Aplikace s vlastním stylem",
+    "perApp": "Aplikace s vlastní volbou",
     "addApp": "Přidat aplikaci",
-    "noApps": "Dejte tu aplikaci vlastní styl. Styl vybraný na liště platí pro jeden diktát; vyberte v té aplikaci dvakrát stejný a zůstane.",
     "chooseApp": "Vybrat aplikaci…",
     "removeApp": "Odebrat",
     "otherSites": "Ostatní weby",
-    "engine": "Kdo text uklidí",
+    "engine": "Píše",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Zkusit znovu",
     "noModels": "Žádné modely nenalezeny",
     "pickModel": "Vyberte model",
-    "said": "Řekli jste",
+    "said": "Řeknete",
     "writes": "Kalima píše",
     "speech": {
       "personal": "ehm ahoj máš zítra čas na oběd dáme to v 11 ne počkej ve 12 jestli ti to vyhovuje",
       "work": "ehm ahoj týme takže build je připravený ke kontrole mrknete na to jako do 3",
       "email": "ahoj Saro ehm takže koukal jsem na návrh a říkal jsem si posuneme spuštění na úterý ne pardon na čtvrtek díky",
-      "ai": "ehm můžeš zjistit proč padá test přihlášení v auth tečka ts myslím že token vyprší moc brzy",
+      "ai": "ehm takže přihlašovací stránka lidi po jako minutě odhlašuje a na telefonech tlačítko leze mimo obrazovku možná je to tokenem nevím jistě a na registrační stránku nesahej",
       "other": "dobře takže na zítra ehm zavolat do banky zarezervovat let do Káhiry a jo vlastně prodloužit doménu"
     },
-    "tone": "Jak to zní",
+    "tone": "Jak to Kalima napíše",
     "usedIn": "Používá se v: {{apps}}",
-    "off": "Uklízení je vypnuté, takže Kalima píše vaše slova tak, jak jste je řekli."
+    "off": "Tohle je vypnuté, takže Kalima píše přesně to, co říkáte.",
+    "asSaid": "Jak to řeknete",
+    "about": {
+      "formal": "Celé věty a interpunkce",
+      "casual": "Uvolněně, bez tečky na konci",
+      "very_casual": "Jen malá písmena",
+      "words": "Doplní se jen interpunkce",
+      "email_formal": "Pozdrav, zpráva a podpis",
+      "email_friendly": "Přehledně a vřeleji",
+      "email_short": "Rovnou k věci",
+      "prompt": "Převedeno na jasné pokyny",
+      "clean": "Vaše věty bez ehm",
+      "list": "Každá věc na vlastním řádku"
+    },
+    "follow": "Stejně jako {{place}}",
+    "try": {
+      "own": "Zkuste vlastní slova",
+      "example": "Zobrazit příklad",
+      "hint": "Napište nebo nadiktujte něco, co byste opravdu řekli",
+      "go": "Napsat",
+      "writing": "Píšu",
+      "kept": "Přepsaná verze nebyla dost dobrá, takže zůstala vaše slova."
+    },
+    "own": {
+      "title": "Vaše vlastní styly",
+      "new": "Nový styl",
+      "start": "Vyjít z",
+      "name": "Název",
+      "rules": "Co má Kalima udělat s vašimi slovy?",
+      "hint": "Například: udělej z toho krátkou zprávu o stavu pro šéfa, s datem na začátku.",
+      "use": "Vyberte ho na liště, zatímco mluvíte.",
+      "save": "Uložit styl",
+      "removeSure": "Odebrat natrvalo",
+      "starters": {
+        "bug": {
+          "name": "Hlášení chyby",
+          "rules": "Udělej z toho hlášení chyby: shrnutí na jeden řádek, kroky, které chybu vyvolají, co jsem čekal a co se místo toho stalo. Části, které jsem nezmínil, vynech."
+        },
+        "study": {
+          "name": "Studijní poznámky",
+          "rules": "Udělej z toho studijní poznámky: krátké odrážky seskupené pod jednoduchými nadpisy, se všemi pojmy a čísly, které jsem zmínil."
+        },
+        "reply": {
+          "name": "Zdvořilá odpověď",
+          "rules": "Udělej z toho zdvořilou, přátelskou odpověď o nejvýše čtyřech větách. Zachovej všechna data, jména a čísla."
+        },
+        "post": {
+          "name": "Příspěvek na sociální sítě",
+          "rules": "Udělej z toho krátký příspěvek se silnou první větou a krátkými odstavci. Žádné hashtagy ani emoji, pokud je neřeknu."
+        },
+        "research": {
+          "name": "Výzkumná otázka",
+          "rules": "Udělej z toho jednu jasnou výzkumnou otázku a potom vypiš, co porovnat a co musí obsahovat dobrá odpověď, jen podle toho, co jsem řekl."
+        }
+      }
+    }
   }
 }

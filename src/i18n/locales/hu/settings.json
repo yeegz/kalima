@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Vissza ahhoz, amit mondtam",
-        "detail": "A csiszolt szöveget a pontos szavaidra cseréli."
+        "detail": "A rendbe tett szöveget a pontos szavaidra cseréli."
       },
       "lang": {
         "name": "Nyelvváltás",
@@ -82,9 +82,14 @@
         "name": "Szavak mutatása beszéd közben",
         "detail": "Csak olyan modellekkel, amelyek tudnak streamelni, mint a Parakeet Unified."
       },
-      "chips": {
-        "name": "Az app és a stílus mutatása",
-        "detail": "A sáv felett, amíg beszélsz."
+      "colour": {
+        "name": "Szín"
+      },
+      "barsize": {
+        "name": "Méret"
+      },
+      "above": {
+        "name": "A sáv felett, amíg beszélsz"
       },
       "handle": {
         "name": "Sáv a képernyőn tartása",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Mi hagyja el ezt a számítógépet",
-        "detail": "A beszédfelismerés és a javítás is itt fut. Ez csak akkor változik, ha a Stílusoknál felhőszolgáltatót választasz."
+        "detail": "A hallgatás és az írás is itt fut. Ez csak akkor változik, ha a Stílusoknál felhőszolgáltatót választasz."
       },
       "keepHistory": {
         "name": "Előzmények megtartása",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Alul",
       "top": "Felül",
-      "near_text": "A szöveg közelében"
+      "near_text": "A szöveg közelében",
+      "small": "Kicsi",
+      "regular": "Normál",
+      "large": "Nagy",
+      "play": "Mozgás megtekintése"
     },
     "sound": {
       "marimba": "Lágy",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "Forráskód megtekintése",
       "report": "Hiba jelentése"
+    },
+    "colours": {
+      "orange": "Narancs",
+      "gold": "Arany",
+      "green": "Zöld",
+      "teal": "Kékeszöld",
+      "blue": "Kék",
+      "pink": "Rózsaszín",
+      "ink": "Fekete-fehér",
+      "black": "Fekete",
+      "white": "Fehér",
+      "app": "Mint az app",
+      "own": "Saját"
+    },
+    "above": {
+      "both": "App és stílus",
+      "app": "App",
+      "style": "Stílus",
+      "none": "Semmi"
     }
   }
 }

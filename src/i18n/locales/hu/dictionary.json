@@ -41,7 +41,7 @@
       "sayHint": "Mondd: „{{cue}}”",
       "emptyTitle": "Még semmi rólad",
       "emptyLine": "Add meg az e-mailedet, linkjeidet és számaidat. Add át hanggal, és a Kalima beírja.",
-      "privacy": "Az adataid ezen a gépen maradnak. Soha nem jutnak el felhőalapú szerkesztő modellhez: a Kalima utána tölti ki őket.",
+      "privacy": "Az adataid ezen a számítógépen maradnak. Soha nem jutnak el felhőalapú modellhez: a Kalima utólag tölti ki őket.",
       "kindLabel": "Típus",
       "labelPlaceholder": "Hogy hívod, pl. LinkedIn",
       "cuesLabel": "Mit mondasz (vesszővel elválasztva)",

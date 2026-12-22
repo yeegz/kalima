@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "換成我說的原話",
-        "detail": "把潤飾後的文字換成你說的原話。"
+        "detail": "把整理後的文字換回你的原話。"
       },
       "lang": {
         "name": "切換語言",
@@ -82,9 +82,14 @@
         "name": "邊說邊顯示文字",
         "detail": "僅適用於支援串流的模型，例如 Parakeet Unified。"
       },
-      "chips": {
-        "name": "顯示 App 和風格",
-        "detail": "說話時顯示在聽寫列上方。"
+      "colour": {
+        "name": "顏色"
+      },
+      "barsize": {
+        "name": "大小"
+      },
+      "above": {
+        "name": "說話時顯示在聽寫列上方"
       },
       "handle": {
         "name": "讓聽寫列一直顯示",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "哪些內容會離開這台電腦",
-        "detail": "語音辨識和潤飾都在本機執行。只有在「風格」中選擇雲端服務時才會改變。"
+        "detail": "聽寫和撰寫都在本機執行。只有在「風格」中選擇雲端服務商時才會改變。"
       },
       "keepHistory": {
         "name": "保留歷史記錄",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "底部",
       "top": "頂部",
-      "near_text": "靠近文字"
+      "near_text": "靠近文字",
+      "small": "小",
+      "regular": "標準",
+      "large": "大",
+      "play": "看看它怎麼動"
     },
     "sound": {
       "marimba": "輕柔",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "查看原始碼",
       "report": "回報問題"
+    },
+    "colours": {
+      "orange": "橘色",
+      "gold": "金色",
+      "green": "綠色",
+      "teal": "青色",
+      "blue": "藍色",
+      "pink": "粉紅色",
+      "ink": "黑白",
+      "black": "黑色",
+      "white": "白色",
+      "app": "與 App 相同",
+      "own": "自選顏色"
+    },
+    "above": {
+      "both": "App 和風格",
+      "app": "App",
+      "style": "風格",
+      "none": "不顯示"
     }
   }
 }

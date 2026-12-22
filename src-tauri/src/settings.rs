@@ -623,6 +623,18 @@ pub struct AppSettings {
     /// Bar: the destination app and style chips beside the pill.
     #[serde(default = "default_true")]
     pub overlay_show_chips: bool,
+    /// Bar: which of the two chips show, while they do.
+    #[serde(default)]
+    pub bar_shows: BarShows,
+    /// Bar: its colour: "black", "white", "app" (the app's own) or a hex colour.
+    #[serde(default = "default_bar_color")]
+    pub bar_color: String,
+    /// Bar: how big it is drawn.
+    #[serde(default)]
+    pub bar_size: BarSize,
+    /// App: the colour of buttons, links and a finished rewrite, as a hex colour.
+    #[serde(default = "default_accent_color")]
+    pub accent_color: String,
     /// Pasting: the text goes to the app that was in front when you started.
     #[serde(default = "default_true")]
     pub paste_where_started: bool,
@@ -668,6 +680,35 @@ pub enum TextSize {
     Default,
     Large,
     Larger,
+}
+
+/// Which chips sit above the bar while you talk (Settings › Bar).
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum BarShows {
+    #[default]
+    Both,
+    App,
+    Style,
+}
+
+/// How big the bar is drawn (Settings › Bar › Size).
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum BarSize {
+    Small,
+    #[default]
+    Regular,
+    Large,
+}
+
+fn default_bar_color() -> String {
+    "black".to_string()
+}
+
+/// Kalima's orange (`DEFAULT_ACCENT` in src/lib/utils/look.ts).
+fn default_accent_color() -> String {
+    "#ff6a1a".to_string()
 }
 
 fn default_model() -> String {
@@ -1010,7 +1051,7 @@ fn kalima_style_prompts() -> Vec<LLMPrompt> {
 }
 
 /// The pill's Prompt: dictation written up as a clear request to an AI, the
-/// way a senior engineer would put it (the AI kind's "Clear prompt").
+/// way a senior engineer would put it (the AI kind's "Full prompt").
 fn prompt_style() -> LLMPrompt {
     LLMPrompt {
         id: "kalima_style_prompt".to_string(),
@@ -1386,6 +1427,10 @@ pub fn get_default_settings() -> AppSettings {
         count_words_for_home: true,
         overlay_keep_on_screen: false,
         overlay_show_chips: true,
+        bar_shows: BarShows::default(),
+        bar_color: default_bar_color(),
+        bar_size: BarSize::default(),
+        accent_color: default_accent_color(),
         paste_where_started: true,
         text_size: TextSize::Default,
         app_language_follows_main: true,

@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Endreça les meves paraules",
+    "tidy": "Poleix el que dic",
     "cats": {
-      "personal": "Personal",
-      "work": "Feina",
+      "personal": "Missatges",
+      "work": "Xat de la feina",
       "email": "Correu",
-      "ai": "IA i codi",
-      "other": "Altres"
+      "ai": "Apps d'IA",
+      "other": "Tota la resta"
     },
     "names": {
       "personal_formal": "Formal",
       "personal_casual": "Informal",
       "personal_very_casual": "Molt informal",
-      "work_formal": "Formal",
+      "work_formal": "Professional",
       "work_casual": "Informal",
-      "work_just_my_words": "Només les meves paraules",
+      "work_just_my_words": "Paraula per paraula",
       "email_formal": "Formal",
       "email_friendly": "Proper",
       "email_short": "Breu",
-      "ai_prompt": "Petició clara",
+      "ai_prompt": "Prompt complet",
       "ai_clean": "Net",
-      "ai_just_my_words": "Només les meves paraules",
+      "ai_just_my_words": "Paraula per paraula",
       "other_clean": "Net",
       "other_list": "En llista",
-      "other_just_my_words": "Només les meves paraules"
+      "other_just_my_words": "Paraula per paraula"
     },
     "samples": {
       "personal_formal": "Ei, estàs lliure per dinar demà? Quedem a les 12 si et va bé.",
@@ -35,20 +35,19 @@
       "email_formal": "Hola, Sara,\n\nHe revisat l'esborrany. Podríem passar el llançament a dijous?\n\nGràcies,\nAlex",
       "email_friendly": "Hola, Sara,\n\nHe vist l'esborrany i he pensat, passem el llançament a dijous?\n\nGràcies,\nAlex",
       "email_short": "Sara, he vist l'esborrany. Passem el llançament a dijous?",
-      "ai_prompt": "Pots mirar per què falla la prova d'inici de sessió a `auth.ts`? Crec que el token caduca massa aviat.",
-      "ai_clean": "Pots mirar per què falla la prova d'inici de sessió a `auth.ts`? Crec que el token caduca massa aviat.",
-      "ai_just_my_words": "Pots mirar per què falla la prova d'inici de sessió a auth punt ts? Crec que el token caduca massa aviat.",
+      "ai_prompt": "Arregla la pàgina d'inici de sessió: a la gent se li tanca la sessió al cap d'un minut i al mòbil el botó surt de la pantalla.\n\n- Esbrina per què es tanca la sessió tan aviat. Pot ser que la causa sigui el token, així que confirma-ho abans de canviar-lo.\n- Mantén el botó d'inici de sessió visible del tot al mòbil.\n- No canviïs la pàgina de registre.\n\nComprova que la sessió duri més d'un minut i que el botó es vegi sencer en un mòbil.",
+      "ai_clean": "La pàgina d'inici de sessió no para de fer fora la gent després d'un minut, i al mòbil el botó surt de la pantalla. Potser és el token, no n'estic segur. No toquis la pàgina de registre.",
+      "ai_just_my_words": "Doncs la pàgina d'inici de sessió no para de fer fora la gent en plan després d'un minut, i al mòbil el botó surt de la pantalla. Potser és el token, no n'estic segur. I no toquis la pàgina de registre.",
       "other_clean": "Per a demà: trucar al banc, reservar el vol al Caire, renovar el domini.",
       "other_list": "Per a demà:\n- Trucar al banc\n- Reservar el vol al Caire\n- Renovar el domini",
       "other_just_my_words": "D'acord, doncs per a demà, trucar al banc, reservar el vol al Caire i, ah, sí, renovar el domini."
     },
-    "perApp": "Apps amb estil propi",
+    "perApp": "Apps amb tria pròpia",
     "addApp": "Afegeix una app",
-    "noApps": "Dona aquí a una app el seu propi estil. Un estil triat a la barra dura un sol dictat; tria'l dues vegades en aquella app i s'hi queda.",
     "chooseApp": "Tria una app…",
     "removeApp": "Treu",
     "otherSites": "Altres llocs web",
-    "engine": "Qui ho endreça",
+    "engine": "Escrit per",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Torna-ho a provar",
     "noModels": "No s'han trobat models",
     "pickModel": "Tria un model",
-    "said": "Has dit",
+    "said": "Tu dius",
     "writes": "Kalima escriu",
     "speech": {
       "personal": "ehm ei estàs lliure per dinar demà quedem a les 11 no espera a les 12 si et va bé",
       "work": "ehm ei equip doncs la build està a punt per revisar a veure hi mireu abans de les 3",
       "email": "hola Sara ehm doncs he vist l'esborrany i he pensat passem el llançament a dimarts no perdona dijous gràcies",
-      "ai": "ehm pots mirar per què falla la prova d'inici de sessió a auth punt ts crec que el token caduca massa aviat",
+      "ai": "ehm doncs la pàgina d'inici de sessió no para de fer fora la gent en plan després d'un minut i al mòbil el botó surt de la pantalla potser és el token no n'estic segur i no toquis la pàgina de registre",
       "other": "d'acord doncs per a demà ehm trucar al banc reservar el vol al Caire i ah sí renovar el domini"
     },
-    "tone": "Com sona",
+    "tone": "Com ho escriu Kalima",
     "usedIn": "Es fa servir a {{apps}}",
-    "off": "L'endreça està desactivada, així que Kalima escriu les teves paraules tal com les has dit."
+    "off": "Està desactivat, així que Kalima escriu exactament el que dius.",
+    "asSaid": "Tal com ho dius",
+    "about": {
+      "formal": "Frases completes i puntuació",
+      "casual": "Relaxat, sense punt final",
+      "very_casual": "Tot en minúscules",
+      "words": "Només s'hi afegeix la puntuació",
+      "email_formal": "Salutació, missatge i comiat",
+      "email_friendly": "Ben distribuït i més càlid",
+      "email_short": "Directe al gra",
+      "prompt": "Convertit en instruccions clares",
+      "clean": "Les teves frases, sense falques",
+      "list": "Una línia per a cada cosa"
+    },
+    "follow": "Igual que a {{place}}",
+    "try": {
+      "own": "Prova-ho amb les teves paraules",
+      "example": "Mostra l'exemple",
+      "hint": "Escriu o dicta alguna cosa que diries de veritat",
+      "go": "Escriu-ho",
+      "writing": "Escrivint",
+      "kept": "La reescriptura no era prou bona, així que s'han conservat les teves paraules."
+    },
+    "own": {
+      "title": "Els teus estils",
+      "new": "Estil nou",
+      "start": "Comença a partir de",
+      "name": "Nom",
+      "rules": "Què ha de fer Kalima amb les teves paraules?",
+      "hint": "Per exemple: converteix-ho en un resum breu per al meu cap, amb la data primer.",
+      "use": "Tria'l a la barra mentre parles.",
+      "save": "Desa l'estil",
+      "removeSure": "Elimina per sempre",
+      "starters": {
+        "bug": {
+          "name": "Informe d'error",
+          "rules": "Converteix-ho en un informe d'error: un resum d'una línia, els passos per reproduir-lo, què esperava i què ha passat. Deixa fora les parts que no hagi esmentat."
+        },
+        "study": {
+          "name": "Apunts",
+          "rules": "Converteix-ho en apunts: punts breus agrupats sota títols senzills, amb tots els termes i xifres que he esmentat."
+        },
+        "reply": {
+          "name": "Resposta cortesa",
+          "rules": "Converteix-ho en una resposta cortesa i amable de quatre frases com a màxim. Conserva totes les dates, noms i xifres."
+        },
+        "post": {
+          "name": "Publicació",
+          "rules": "Converteix-ho en una publicació curta amb una primera línia potent i paràgrafs curts. Sense etiquetes ni emojis, tret que els digui."
+        },
+        "research": {
+          "name": "Pregunta de recerca",
+          "rules": "Converteix-ho en una pregunta de recerca clara i després llista què cal comparar i què ha d'incloure una bona resposta, fent servir només el que he dit."
+        }
+      }
+    }
   }
 }

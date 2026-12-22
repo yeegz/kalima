@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Zu meinen Worten wechseln",
-        "detail": "Ersetzt den bereinigten Text durch deine genauen Worte."
+        "detail": "Ersetzt den aufgeräumten Text durch deine genauen Worte."
       },
       "lang": {
         "name": "Sprache wechseln",
@@ -82,9 +82,14 @@
         "name": "Wörter beim Sprechen anzeigen",
         "detail": "Nur mit Modellen, die streamen können, wie Parakeet Unified."
       },
-      "chips": {
-        "name": "App und Stil anzeigen",
-        "detail": "Über der Leiste, während du sprichst."
+      "colour": {
+        "name": "Farbe"
+      },
+      "barsize": {
+        "name": "Größe"
+      },
+      "above": {
+        "name": "Über der Leiste, während du sprichst"
       },
       "handle": {
         "name": "Leiste auf dem Bildschirm lassen",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Was diesen Computer verlässt",
-        "detail": "Sprache und Bereinigung laufen beide hier. Das ändert sich nur, wenn du unter Stile einen Cloud-Anbieter wählst."
+        "detail": "Zuhören und Schreiben laufen beide hier. Das ändert sich nur, wenn du unter Stile einen Cloud-Anbieter wählst."
       },
       "keepHistory": {
         "name": "Verlauf behalten",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Unten",
       "top": "Oben",
-      "near_text": "Nahe am Text"
+      "near_text": "Nahe am Text",
+      "small": "Klein",
+      "regular": "Normal",
+      "large": "Groß",
+      "play": "Bewegung zeigen"
     },
     "sound": {
       "marimba": "Sanft",
@@ -307,6 +316,25 @@
       "handy": "Handy von CJ Pais",
       "viewSource": "Quellcode ansehen",
       "report": "Problem melden"
+    },
+    "colours": {
+      "orange": "Orange",
+      "gold": "Gold",
+      "green": "Grün",
+      "teal": "Blaugrün",
+      "blue": "Blau",
+      "pink": "Pink",
+      "ink": "Schwarz-Weiß",
+      "black": "Schwarz",
+      "white": "Weiß",
+      "app": "Wie die App",
+      "own": "Eigene Farbe"
+    },
+    "above": {
+      "both": "App und Stil",
+      "app": "App",
+      "style": "Stil",
+      "none": "Nichts"
     }
   }
 }

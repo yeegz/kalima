@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Ryd op i mine ord",
+    "tidy": "Ryd op i det, jeg siger",
     "cats": {
-      "personal": "Privat",
-      "work": "Arbejde",
+      "personal": "Beskeder",
+      "work": "Arbejdschat",
       "email": "E-mail",
-      "ai": "AI og kode",
-      "other": "Andet"
+      "ai": "AI-apps",
+      "other": "Alt andet"
     },
     "names": {
       "personal_formal": "Formel",
       "personal_casual": "Afslappet",
       "personal_very_casual": "Meget afslappet",
-      "work_formal": "Formel",
+      "work_formal": "Professionel",
       "work_casual": "Afslappet",
-      "work_just_my_words": "Kun mine ord",
+      "work_just_my_words": "Ord for ord",
       "email_formal": "Formel",
       "email_friendly": "Venlig",
       "email_short": "Kort",
-      "ai_prompt": "Klar prompt",
+      "ai_prompt": "Fuld prompt",
       "ai_clean": "Ren",
-      "ai_just_my_words": "Kun mine ord",
+      "ai_just_my_words": "Ord for ord",
       "other_clean": "Ren",
-      "other_list": "Som liste",
-      "other_just_my_words": "Kun mine ord"
+      "other_list": "Liste",
+      "other_just_my_words": "Ord for ord"
     },
     "samples": {
       "personal_formal": "Hej, har du tid til frokost i morgen? Lad os sige kl. 12, hvis det passer dig.",
@@ -35,20 +35,19 @@
       "email_formal": "Hej Sara,\n\nJeg har kigget på udkastet. Kan vi rykke lanceringen til torsdag?\n\nMange tak,\nAlex",
       "email_friendly": "Hej Sara,\n\nHar kigget på udkastet, og jeg tænkte, kan vi rykke lanceringen til torsdag?\n\nMange tak,\nAlex",
       "email_short": "Sara, jeg har kigget på udkastet. Kan vi rykke lanceringen til torsdag?",
-      "ai_prompt": "Kan du tjekke, hvorfor login-testen fejler i `auth.ts`? Jeg tror, tokenet udløber for tidligt.",
-      "ai_clean": "Kan du tjekke, hvorfor login-testen fejler i `auth.ts`? Jeg tror, tokenet udløber for tidligt.",
-      "ai_just_my_words": "Kan du tjekke, hvorfor login-testen fejler i auth punktum ts? Jeg tror, tokenet udløber for tidligt.",
+      "ai_prompt": "Ret loginsiden, hvor folk bliver logget ud efter cirka et minut, og knappen ryger ud over skærmen på telefoner.\n\n- Find ud af, hvorfor folk bliver logget ud så hurtigt. Det kan skyldes tokenet, så bekræft det, før du ændrer det.\n- Sørg for, at loginknappen kan ses helt på telefoner.\n- Lav ikke om på tilmeldingssiden.\n\nTjek, at folk forbliver logget ind i mere end et minut, og at hele knappen kan ses på en telefon.",
+      "ai_clean": "Loginsiden logger folk ud efter et minut, og på telefonen ryger knappen ud over skærmen. Måske er det tokenet, jeg er ikke sikker. Rør ikke tilmeldingssiden.",
+      "ai_just_my_words": "Altså loginsiden logger folk ud efter sådan et minut, og på telefonen ryger knappen ud over skærmen. Måske er det tokenet, jeg er ikke sikker. Og rør ikke tilmeldingssiden.",
       "other_clean": "Til i morgen: ringe til banken, booke flyet til Kairo, forny domænet.",
       "other_list": "Til i morgen:\n- Ringe til banken\n- Booke flyet til Kairo\n- Forny domænet",
       "other_just_my_words": "Okay, så til i morgen: ringe til banken, booke flyet til Kairo og, nå ja, forny domænet."
     },
-    "perApp": "Apps med egen stil",
+    "perApp": "Apps med eget valg",
     "addApp": "Tilføj en app",
-    "noApps": "Giv en app sin egen stil her. En stil valgt i bjælken gælder for ét diktat; vælg den samme to gange i appen, så bliver den.",
     "chooseApp": "Vælg en app…",
     "removeApp": "Fjern",
     "otherSites": "Andre websteder",
-    "engine": "Hvem rydder op",
+    "engine": "Skrevet af",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Prøv igen",
     "noModels": "Ingen modeller fundet",
     "pickModel": "Vælg en model",
-    "said": "Du sagde",
+    "said": "Du siger",
     "writes": "Kalima skriver",
     "speech": {
       "personal": "øh hej har du tid til frokost i morgen lad os sige kl 11 nej vent 12 hvis det passer dig",
       "work": "øh hej team altså buildet er klar til gennemsyn kigger I lige inden 3",
       "email": "hej Sara øh altså jeg har kigget på udkastet og jeg tænkte kan vi rykke lanceringen til tirsdag nej undskyld torsdag mange tak",
-      "ai": "øh kan du tjekke hvorfor login-testen fejler i auth punktum ts jeg tror tokenet udløber for tidligt",
+      "ai": "øh altså loginsiden logger folk ud efter sådan et minut og på telefonen ryger knappen ud over skærmen måske er det tokenet jeg er ikke sikker og rør ikke tilmeldingssiden",
       "other": "okay så til i morgen øh ringe til banken booke flyet til Kairo og nå ja forny domænet"
     },
-    "tone": "Sådan lyder det",
+    "tone": "Sådan skriver Kalima det",
     "usedIn": "Bruges i {{apps}}",
-    "off": "Oprydning er slået fra, så Kalima skriver dine ord, som du sagde dem."
+    "off": "Det her er slået fra, så Kalima skriver præcis det, du siger.",
+    "asSaid": "Som du siger det",
+    "about": {
+      "formal": "Hele sætninger og tegnsætning",
+      "casual": "Afslappet, uden punktum til sidst",
+      "very_casual": "Kun små bogstaver",
+      "words": "Kun tegnsætning tilføjes",
+      "email_formal": "Hilsen, besked og afslutning",
+      "email_friendly": "Sat pænt op og varmere",
+      "email_short": "Lige til sagen",
+      "prompt": "Lavet om til klare instrukser",
+      "clean": "Dine sætninger uden øh",
+      "list": "En linje til hver ting"
+    },
+    "follow": "Samme som {{place}}",
+    "try": {
+      "own": "Prøv med dine egne ord",
+      "example": "Vis eksemplet",
+      "hint": "Skriv eller diktér noget, du rent faktisk ville sige",
+      "go": "Skriv det",
+      "writing": "Skriver",
+      "kept": "Omskrivningen var ikke god nok, så dine ord blev beholdt."
+    },
+    "own": {
+      "title": "Dine egne stilarter",
+      "new": "Ny stil",
+      "start": "Tag udgangspunkt i",
+      "name": "Navn",
+      "rules": "Hvad skal Kalima gøre med dine ord?",
+      "hint": "For eksempel: lav det om til en kort status til min chef med datoen først.",
+      "use": "Vælg den på bjælken, mens du taler.",
+      "save": "Gem stil",
+      "removeSure": "Fjern for altid",
+      "starters": {
+        "bug": {
+          "name": "Fejlrapport",
+          "rules": "Lav det om til en fejlrapport: et resumé på én linje, trinnene der får fejlen frem, hvad jeg forventede, og hvad der skete i stedet. Udelad de dele, jeg ikke nævnte."
+        },
+        "study": {
+          "name": "Studienoter",
+          "rules": "Lav det om til studienoter: korte punkter samlet under enkle overskrifter med alle de begreber og tal, jeg nævnte."
+        },
+        "reply": {
+          "name": "Høfligt svar",
+          "rules": "Lav det om til et høfligt og venligt svar på højst fire sætninger. Behold alle datoer, navne og tal."
+        },
+        "post": {
+          "name": "Opslag til sociale medier",
+          "rules": "Lav det om til et kort opslag med en stærk første linje og korte afsnit. Ingen hashtags eller emojier, medmindre jeg siger dem."
+        },
+        "research": {
+          "name": "Forskningsspørgsmål",
+          "rules": "Lav det om til ét klart forskningsspørgsmål, og skriv derefter, hvad der skal sammenlignes, og hvad et godt svar skal indeholde, kun ud fra det, jeg sagde."
+        }
+      }
+    }
   }
 }

@@ -19,12 +19,14 @@
   --light-color-logo-stroke: #151413;
   --light-color-background-ui: #ff6a1a;
   --light-color-on-ui: #1c0b02;
+  --light-accent-ring: rgba(194, 65, 12, 0.3);
 
   --dark-color-text: #f4f3f2;
   --dark-color-background: #0d0c0b;
   --dark-color-logo-primary: #ff7a2e;
   --dark-color-background-ui: #ff6a1a;
   --dark-color-on-ui: #1c0b02;
+  --dark-accent-ring: rgba(255, 122, 46, 0.4);
 
   /* Status colors. Each has a -wash tint below. */
   --light-color-warning: #d97706;

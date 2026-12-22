@@ -41,7 +41,7 @@
       "sayHint": "Ucapkan “{{cue}}”",
       "emptyTitle": "Belum ada info tentang Anda",
       "emptyLine": "Tambahkan email, tautan, dan nomor Anda. Berikan lewat suara dan Kalima menuliskannya.",
-      "privacy": "Info Anda tetap di komputer ini. Tidak pernah dikirim ke model perapian di cloud: Kalima mengisinya sesudahnya.",
+      "privacy": "Info Anda tetap di komputer ini. Tidak pernah dikirim ke model cloud: Kalima mengisinya sesudahnya.",
       "kindLabel": "Jenis",
       "labelPlaceholder": "Sebutannya, misalnya LinkedIn",
       "cuesLabel": "Yang Anda ucapkan (pisahkan dengan koma)",

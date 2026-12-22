@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Vrátit k tomu, co jsem řekl",
-        "detail": "Nahradí upravený text vašimi přesnými slovy."
+        "detail": "Vymění uklizený text za vaše přesná slova."
       },
       "lang": {
         "name": "Přepnout jazyk",
@@ -82,9 +82,14 @@
         "name": "Zobrazovat slova při mluvení",
         "detail": "Jen s modely, které umí streamovat, jako Parakeet Unified."
       },
-      "chips": {
-        "name": "Zobrazit aplikaci a styl",
-        "detail": "Nad lištou, když mluvíte."
+      "colour": {
+        "name": "Barva"
+      },
+      "barsize": {
+        "name": "Velikost"
+      },
+      "above": {
+        "name": "Nad lištou, když mluvíte"
       },
       "handle": {
         "name": "Nechat lištu na obrazovce",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Co opouští tento počítač",
-        "detail": "Rozpoznání řeči i úpravy běží tady. Změní se to, jen když ve Stylech zvolíte cloudovou službu."
+        "detail": "Poslouchání i psaní probíhá tady. Změní se to, jen když ve Stylech zvolíte cloudového poskytovatele."
       },
       "keepHistory": {
         "name": "Uchovávat historii",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Dole",
       "top": "Nahoře",
-      "near_text": "U textu"
+      "near_text": "U textu",
+      "small": "Malá",
+      "regular": "Běžná",
+      "large": "Velká",
+      "play": "Ukázat, jak se pohybuje"
     },
     "sound": {
       "marimba": "Jemný",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "Zobrazit zdrojový kód",
       "report": "Nahlásit problém"
+    },
+    "colours": {
+      "orange": "Oranžová",
+      "gold": "Zlatá",
+      "green": "Zelená",
+      "teal": "Modrozelená",
+      "blue": "Modrá",
+      "pink": "Růžová",
+      "ink": "Černobílá",
+      "black": "Černá",
+      "white": "Bílá",
+      "app": "Stejná jako aplikace",
+      "own": "Vlastní"
+    },
+    "above": {
+      "both": "Aplikace a styl",
+      "app": "Aplikace",
+      "style": "Styl",
+      "none": "Nic"
     }
   }
 }

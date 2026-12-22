@@ -41,7 +41,7 @@
       "sayHint": "Sag „{{cue}}“",
       "emptyTitle": "Noch nichts über dich",
       "emptyLine": "Füge E-Mail, Links und Nummern hinzu. Gib sie per Stimme weiter, und Kalima schreibt sie.",
-      "privacy": "Deine Angaben bleiben auf diesem Computer. Sie gehen nie an ein Überarbeitungsmodell in der Cloud: Kalima setzt sie danach ein.",
+      "privacy": "Deine Angaben bleiben auf diesem Computer. Sie gehen nie an ein Modell in der Cloud: Kalima setzt sie danach ein.",
       "kindLabel": "Art",
       "labelPlaceholder": "Wie du es nennst, z. B. LinkedIn",
       "cuesLabel": "Was du sagst (durch Kommas getrennt)",

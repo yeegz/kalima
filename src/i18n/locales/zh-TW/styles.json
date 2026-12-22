@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "整理我的話",
+    "tidy": "整理我說的話",
     "cats": {
-      "personal": "個人",
-      "work": "工作",
+      "personal": "聊天訊息",
+      "work": "工作聊天",
       "email": "郵件",
-      "ai": "AI 與程式碼",
-      "other": "其他"
+      "ai": "AI App",
+      "other": "其他所有地方"
     },
     "names": {
       "personal_formal": "正式",
       "personal_casual": "隨意",
       "personal_very_casual": "非常隨意",
-      "work_formal": "正式",
+      "work_formal": "專業",
       "work_casual": "隨意",
-      "work_just_my_words": "原話",
+      "work_just_my_words": "逐字照錄",
       "email_formal": "正式",
       "email_friendly": "親切",
       "email_short": "簡短",
-      "ai_prompt": "清楚的提示詞",
+      "ai_prompt": "完整提示詞",
       "ai_clean": "整潔",
-      "ai_just_my_words": "原話",
+      "ai_just_my_words": "逐字照錄",
       "other_clean": "整潔",
       "other_list": "清單",
-      "other_just_my_words": "原話"
+      "other_just_my_words": "逐字照錄"
     },
     "samples": {
       "personal_formal": "嘿，明天中午有空一起吃飯嗎？方便的話就 12 點。",
@@ -35,20 +35,19 @@
       "email_formal": "Sara 你好，\n\n草稿我看過了。我們能把發布改到週四嗎？\n\n謝謝\n小林",
       "email_friendly": "Sara 你好，\n\n草稿我看了，我覺得發布改到週四可以嗎？\n\n謝謝\n小林",
       "email_short": "Sara，草稿我看了。發布改到週四可以嗎？",
-      "ai_prompt": "你可以看看為什麼 `auth.ts` 裡的登入測試失敗了嗎？我覺得權杖太早過期了。",
-      "ai_clean": "你可以看看為什麼 `auth.ts` 裡的登入測試失敗了嗎？我覺得權杖太早過期了。",
-      "ai_just_my_words": "你可以看看為什麼 auth 點 ts 裡的登入測試失敗了嗎？我覺得權杖太早過期了。",
+      "ai_prompt": "修正登入頁面：使用者大約一分鐘後就會被登出，而且在手機上按鈕超出了螢幕。\n\n- 查出使用者為什麼這麼快就被登出。原因可能是權杖，修改之前先確認。\n- 確保登入按鈕在手機上完整顯示。\n- 不要更動註冊頁面。\n\n檢查登入狀態能維持超過一分鐘，而且整個按鈕在手機上都看得到。",
+      "ai_clean": "登入頁面一分鐘後就把人登出，手機上按鈕還超出了螢幕。可能是權杖的問題，我不確定。別動註冊頁面。",
+      "ai_just_my_words": "就是登入頁面一直過個一分鐘左右就把人登出，然後手機上按鈕還超出螢幕了。可能是權杖的問題，我不確定。還有別動註冊頁面。",
       "other_clean": "明天：打電話給銀行，訂去開羅的航班，續約網域。",
       "other_list": "明天：\n- 打電話給銀行\n- 訂去開羅的航班\n- 續約網域",
       "other_just_my_words": "好，那明天，打電話給銀行，訂去開羅的航班，對了，還要續約網域。"
     },
-    "perApp": "有專屬風格的 App",
+    "perApp": "個別設定的 App",
     "addApp": "加入 App",
-    "noApps": "在這裡為 App 設定專屬風格。在聽寫列上選的風格只用於這一次聽寫；在同一個 App 中選兩次同樣的風格，它就會保留。",
     "chooseApp": "選擇 App…",
     "removeApp": "移除",
     "otherSites": "其他網站",
-    "engine": "由誰整理",
+    "engine": "撰寫者",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "再試一次",
     "noModels": "找不到模型",
     "pickModel": "選擇模型",
-    "said": "你說的",
+    "said": "你說",
     "writes": "Kalima 寫的",
     "speech": {
       "personal": "呃 嘿 明天中午有空一起吃飯嗎 方便的話就 11 點 不對 12 點",
       "work": "呃 嗨 那建置好了 可以審查了 你們 3 點前能看一下嗎",
       "email": "Sara 你好 呃 草稿我看了 我覺得發布改到週二 不對 抱歉 週四可以嗎 謝謝",
-      "ai": "呃 你可以看看為什麼 auth 點 ts 裡的登入測試失敗了嗎 我覺得權杖太早過期了",
+      "ai": "呃 就是登入頁面一直過個一分鐘左右就把人登出 然後手機上按鈕還超出螢幕了 可能是權杖的問題 我不確定 還有別動註冊頁面",
       "other": "好 那明天 呃 打電話給銀行 訂去開羅的航班 對了 還要續約網域"
     },
-    "tone": "語氣",
+    "tone": "Kalima 怎麼寫",
     "usedIn": "用於 {{apps}}",
-    "off": "整理已關閉，Kalima 會照你的原話寫。"
+    "off": "此功能已關閉，Kalima 會照你說的原樣寫。",
+    "asSaid": "照你說的寫",
+    "about": {
+      "formal": "完整的句子和標點",
+      "casual": "輕鬆隨意，句末不加句號",
+      "very_casual": "全部小寫",
+      "words": "只加上標點",
+      "email_formal": "稱呼、內文和署名",
+      "email_friendly": "版面清楚，語氣更親切",
+      "email_short": "直接講重點",
+      "prompt": "改成清楚的指示",
+      "clean": "你的原句，去掉贅詞",
+      "list": "每項一行"
+    },
+    "follow": "與「{{place}}」相同",
+    "try": {
+      "own": "用自己的話試試",
+      "example": "顯示範例",
+      "hint": "輸入或說一句你真的會說的話",
+      "go": "寫寫看",
+      "writing": "撰寫中",
+      "kept": "改寫結果不夠好，已保留你的原話。"
+    },
+    "own": {
+      "title": "你的自訂風格",
+      "new": "新增風格",
+      "start": "以此為基礎",
+      "name": "名稱",
+      "rules": "Kalima 該怎麼處理你說的話？",
+      "hint": "例如：改成給主管的簡短進度回報，日期放在開頭。",
+      "use": "說話時在聽寫列上選擇它。",
+      "save": "儲存風格",
+      "removeSure": "永久移除",
+      "starters": {
+        "bug": {
+          "name": "錯誤回報",
+          "rules": "改成錯誤回報：一行摘要、重現步驟、我預期的結果和實際發生的情況。我沒提到的部分就省略。"
+        },
+        "study": {
+          "name": "讀書筆記",
+          "rules": "改成讀書筆記：在簡單的小標題下列出簡短重點，包含我提到的每個術語和數字。"
+        },
+        "reply": {
+          "name": "禮貌回覆",
+          "rules": "改成禮貌友善的回覆，不超過四句話。保留所有日期、姓名和數字。"
+        },
+        "post": {
+          "name": "社群貼文",
+          "rules": "改成一則簡短貼文，第一行要吸睛，段落要短。除非我有說，否則不要加主題標籤或表情符號。"
+        },
+        "research": {
+          "name": "研究問題",
+          "rules": "改成一個清楚的研究問題，接著列出要比較的項目，以及好答案必須包含什麼。只用我說過的內容。"
+        }
+      }
+    }
   }
 }

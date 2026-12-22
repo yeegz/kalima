@@ -39,6 +39,7 @@
       "quieter": "지난주보다 적음"
     },
     "search": "말한 내용 검색",
+    "searchWord": "검색",
     "searchKey": "⌘F",
     "filters": {
       "open": "필터",
@@ -78,13 +79,13 @@
       "keepFailed": "변경하지 못했습니다.",
       "processing": "처리 시간",
       "style": "스타일",
-      "justMyWords": "내 말 그대로",
+      "justMyWords": "말한 그대로",
       "heardBy": "{{model}}(으)로 인식",
-      "heardAndTidied": "{{model}}(으)로 인식 · {{tidier}}(으)로 정리",
+      "heardAndTidied": "인식: {{model}} · 작성: {{tidier}}",
       "leftMac": "컴퓨터 밖으로 전송된 항목:",
-      "leftNothingTidied": "없음. 음성 인식과 문장 정리가 모두 이 컴퓨터에서 실행되었습니다.",
+      "leftNothingTidied": "없음. 모두 이 컴퓨터에서 처리되었습니다.",
       "leftNothing": "없음. 음성 인식이 이 컴퓨터에서 실행되었습니다.",
-      "leftCloud": "정리를 위해 텍스트만(오디오 제외) {{provider}}(으)로 전송되었습니다.",
+      "leftCloud": "다듬기 위해 텍스트(오디오 제외)를 {{provider}}(으)로 보냈습니다.",
       "delete": "삭제",
       "deleteFailed": "삭제하지 못했습니다.",
       "unknownApp": "앱",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "이 파일 변환 기록과 녹음을 삭제할까요?",
       "cancel": "취소",
       "audioUnavailable": "이 녹음을 사용할 수 없습니다.",
-      "leftCloudFailed": "Kalima가 정리를 위해 텍스트를 {{provider}}(으)로 보내려고 했습니다.",
-      "aiEnhanced": "개선됨",
-      "aiEnhancedBy": "{{provider}}로 개선됨",
+      "leftCloudFailed": "Kalima가 다듬기 위해 텍스트를 {{provider}}(으)로 보내려고 했습니다.",
+      "aiEnhanced": "다듬음",
+      "aiEnhancedBy": "{{provider}}에서 다듬음",
       "aiOriginalKept": "원문 유지",
       "aiOriginalUsed": "원문 사용",
-      "tidiedAs": "‘{{style}}’ 스타일로 정리됨"
+      "tidiedAs": "‘{{style}}’ 스타일로 작성됨"
     },
     "first": {
       "title": "첫 마디를 말해 보세요",

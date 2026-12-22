@@ -41,7 +41,7 @@
       "sayHint": "Zeg ‘{{cue}}’",
       "emptyTitle": "Nog niets over jou",
       "emptyLine": "Voeg je e-mail, links en nummers toe. Geef er een door met je stem en Kalima schrijft het.",
-      "privacy": "Je gegevens blijven op deze computer. Ze gaan nooit naar een opschoonmodel in de cloud: Kalima vult ze achteraf in.",
+      "privacy": "Je gegevens blijven op deze computer. Ze gaan nooit naar een model in de cloud: Kalima vult ze achteraf in.",
       "kindLabel": "Soort",
       "labelPlaceholder": "Hoe je het noemt, bijv. LinkedIn",
       "cuesLabel": "Wat je zegt (komma ertussen)",

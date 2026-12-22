@@ -1,32 +1,58 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import type { Session } from "@/bindings";
+import { ActionGlyph } from "@/components/shell/Glyph";
 import { At } from "./NotesTab";
 import { Fold } from "./Fold";
+import { keepKnown, knownOf, mark } from "./revised";
+import { topicAt, topicsOf } from "./topics";
 
-type Study = { front: string; back: string; at: number | null };
+type Study = { front: string; back: string; at: number | null; topic: string };
 
-/** How far through the cards: kept while a card's moment is looked up. */
-export type Revision = { of: string; queue: number[]; missed: number[] };
+/** How far through the questions: kept while a moment is looked up. */
+export type Revision = {
+  of: string;
+  topic: string;
+  queue: number[];
+  missed: number[];
+};
 
-/** A lecture's cards, then its terms, as questions to test yourself with. */
-export const studyCards = (session: Session): Study[] => [
-  ...(session.notes?.cards ?? []).map((c) => ({
+export const countStudy = (session: Session): number =>
+  (session.notes?.cards?.length ?? 0) + (session.notes?.terms?.length ?? 0);
+
+/** A lecture's questions, then its terms, each with the topic it is from. */
+const studyCards = (t: TFunction, session: Session): Study[] => {
+  const topics = topicsOf(session.notes?.chapters);
+  const raw = session.notes?.cards ?? [];
+  const from = (at: number | null | undefined) =>
+    at != null && topics.length > 1
+      ? topics[topicAt(topics, at)].title
+      : t("sessions.revise.questions");
+  // A topic with a question or two of its own is a deck; one each is not.
+  const sorted = new Set(raw.map((c) => from(c.at_ms))).size * 2 <= raw.length;
+  const cards = raw.map((c) => ({
     front: c.front,
     back: c.back,
     at: c.at_ms ?? null,
-  })),
-  ...(session.notes?.terms ?? []).map((x) => ({
-    front: x.term,
-    back: x.meaning,
-    at: null,
-  })),
-];
+    topic: sorted ? from(c.at_ms) : t("sessions.revise.questions"),
+  }));
+  return [
+    ...cards.sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity)),
+    ...(session.notes?.terms ?? []).map((x) => ({
+      front: t("sessions.revise.meaning", { term: x.term }),
+      back: x.meaning,
+      at: null,
+      topic: t("sessions.view.terms"),
+    })),
+  ];
+};
 
 /**
- * One card at a time: think, turn it over, say whether you knew it. Cards you
- * didn't know come round again until you do. Space turns; the left and right
- * arrows answer.
+ * One question at a time, about everything or one topic: think, show the
+ * answer under it, say whether you knew it. Those you didn't come round
+ * again, and those you did are left out next time. Space shows the answer;
+ * the left and right arrows say how it went.
  */
 export const ReviseTab: React.FC<{
   session: Session;
@@ -34,34 +60,63 @@ export const ReviseTab: React.FC<{
   kept: Revision | null;
   onKeep: (revision: Revision) => void;
 }> = ({ session, onJump, kept, onKeep }) => {
-  const { t } = useTranslation();
-  const cards = useMemo(() => studyCards(session), [session]);
-  // Notes written again bring other cards: those start over.
-  const of = cards.map((c) => c.front).join("\n");
-  const { queue, missed }: Omit<Revision, "of"> =
-    kept?.of === of ? kept : { queue: cards.map((_, i) => i), missed: [] };
-  const [turned, setTurned] = useState(false);
-  const [dealt, setDealt] = useState(0);
+  const { t, i18n } = useTranslation();
+  const cards = useMemo(() => studyCards(t, session), [t, session]);
+  const topics = useMemo(
+    () => [...new Set(cards.map((c) => c.topic))],
+    [cards],
+  );
+  const [known, setKnown] = useState(() => {
+    const now = new Set(cards.map((c) => mark(c.front)));
+    // Notes written again bring other questions.
+    return new Set([...knownOf(session.id)].filter((k) => now.has(k)));
+  });
+  const [shown, setShown] = useState(false);
 
-  const start = (which: number[]) => {
-    onKeep({ of, queue: which, missed: [] });
-    setTurned(false);
-    setDealt((n) => n + 1);
+  const isKnown = (i: number) => known.has(mark(cards[i].front));
+  const within = (topic: string) =>
+    cards.flatMap((c, i) => (!topic || c.topic === topic ? [i] : []));
+  const toGo = (topic: string) => within(topic).filter((i) => !isKnown(i));
+
+  const of = cards.map((c) => c.front).join("\n");
+  const { topic, queue, missed }: Omit<Revision, "of"> =
+    kept?.of === of ? kept : { topic: "", queue: toGo(""), missed: [] };
+  const deck = within(topic);
+
+  const start = (next: string, which: number[]) => {
+    onKeep({ of, topic: next, queue: which, missed: [] });
+    setShown(false);
+  };
+  const remember = (next: Set<number>) => {
+    setKnown(next);
+    keepKnown(session.id, next);
+  };
+  const again = () => {
+    const next = new Set(known);
+    deck.forEach((i) => next.delete(mark(cards[i].front)));
+    remember(next);
+    start(topic, deck);
   };
 
   const answer = useCallback(
     (knew: boolean) => {
-      if (!turned || queue.length === 0) return;
+      if (!shown || queue.length === 0) return;
       const [now, ...rest] = queue;
       onKeep({
         of,
+        topic,
         queue: knew ? rest : [...rest, now],
         missed: knew || missed.includes(now) ? missed : [...missed, now],
       });
-      setTurned(false);
-      setDealt((n) => n + 1);
+      setKnown((before) => {
+        const next = new Set(before);
+        if (knew) next.add(mark(cards[now].front));
+        keepKnown(session.id, next);
+        return next;
+      });
+      setShown(false);
     },
-    [turned, queue, missed, of, onKeep],
+    [shown, queue, missed, of, topic, onKeep, cards, session.id],
   );
 
   useEffect(() => {
@@ -69,9 +124,9 @@ export const ReviseTab: React.FC<{
       const el = e.target as HTMLElement;
       if (el.closest("input, textarea, [contenteditable]")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === " " && !el.closest("button:not(.k-flip)")) {
+      if (e.key === " " && !el.closest("button:not([role=radio])")) {
         e.preventDefault();
-        setTurned((v) => !v);
+        setShown((v) => !v);
       } else if (e.key === "ArrowRight") answer(true);
       else if (e.key === "ArrowLeft") answer(false);
     };
@@ -79,120 +134,162 @@ export const ReviseTab: React.FC<{
     return () => window.removeEventListener("keydown", onKey);
   }, [answer]);
 
-  const every = (
-    <section className="k-every">
-      <h2 className="k-every-title">{t("sessions.revise.every")}</h2>
-      {cards.map((c, i) => (
-        <Fold key={`${of}/${i}`} head={c.front} level="h3" shut>
-          <p className="k-every-back" dir="auto">
-            {c.back} <At ms={c.at} onJump={onJump} />
-          </p>
-        </Fold>
-      ))}
-    </section>
-  );
+  const nextTopic = topics.find((x) => x !== topic && toGo(x).length > 0);
+  const card = cards[queue[0]];
 
-  if (queue.length === 0) {
-    return (
-      <div className="k-revise">
-        <div className="k-revised k-reveal" data-kind={session.kind}>
-          <p className="k-revised-big">
-            {missed.length === 0
-              ? t("sessions.revise.all", { count: cards.length })
-              : t("sessions.revise.some", {
-                  knew: cards.length - missed.length,
-                  total: cards.length,
-                })}
-          </p>
+  return (
+    <div className="k-revise">
+      {topics.length > 1 && (
+        <div
+          className="k-folders k-revise-topics"
+          role="radiogroup"
+          aria-label={t("sessions.view.timeline")}
+        >
+          {["", ...topics].map((name) => {
+            const left = toGo(name).length;
+            return (
+              <button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={name === topic}
+                className="k-folder"
+                onClick={() => name !== topic && start(name, toGo(name))}
+              >
+                <bdi>{name || t("sessions.manage.all")}</bdi>
+                {left > 0 ? (
+                  <span className="k-time">
+                    {left.toLocaleString(i18n.language)}
+                  </span>
+                ) : (
+                  <ActionGlyph name="check" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {card ? (
+        <section className="card k-quiz">
+          <div className="k-quiz-top">
+            <span dir="auto">{topics.length > 1 && card.topic}</span>
+            <span>{t("sessions.revise.left", { count: queue.length })}</span>
+          </div>
+          <h2 className="k-quiz-ask" dir="auto">
+            {card.front}
+          </h2>
+          <div className="k-quiz-answer" aria-live="polite">
+            {shown && (
+              <p key={queue[0]} dir="auto">
+                {card.back} <At ms={card.at} onJump={onJump} />
+              </p>
+            )}
+          </div>
           <div className="k-revise-acts">
-            {missed.length > 0 && (
+            {shown ? (
+              <>
+                <button
+                  type="button"
+                  className="btn secondary large"
+                  onClick={() => answer(false)}
+                >
+                  {t("sessions.revise.again")}
+                </button>
+                <button
+                  type="button"
+                  className="btn primary large"
+                  onClick={() => answer(true)}
+                >
+                  {t("sessions.revise.knew")}
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
                 className="btn primary large"
-                onClick={() => start(missed)}
+                onClick={() => setShown(true)}
+              >
+                {t("sessions.revise.show")}
+              </button>
+            )}
+          </div>
+        </section>
+      ) : (
+        <section className="card k-quiz">
+          <h2 className="k-quiz-ask">
+            {missed.length === 0
+              ? t("sessions.revise.all", { count: deck.length })
+              : t("sessions.revise.some", {
+                  knew: deck.length - missed.length,
+                  total: deck.length,
+                })}
+          </h2>
+          <div className="k-revise-acts">
+            {missed.length > 0 ? (
+              <button
+                type="button"
+                className="btn primary large"
+                onClick={() => start(topic, missed)}
               >
                 {t("sessions.revise.missed")}
               </button>
+            ) : (
+              nextTopic && (
+                <button
+                  type="button"
+                  className="btn primary large"
+                  onClick={() => start(nextTopic, toGo(nextTopic))}
+                >
+                  <bdi>{t("sessions.revise.next", { topic: nextTopic })}</bdi>
+                </button>
+              )
             )}
             <button
               type="button"
-              className={`btn large ${missed.length ? "secondary" : "primary"}`}
-              onClick={() => start(cards.map((_, i) => i))}
+              className="btn secondary large"
+              onClick={again}
             >
               {t("sessions.revise.restart")}
             </button>
           </div>
-        </div>
-        {every}
-      </div>
-    );
-  }
+        </section>
+      )}
 
-  const card = cards[queue[0]];
-  const known = cards.length - queue.length;
-  return (
-    <div className="k-revise">
-      <div className="k-revise-top">
-        <span className="k-revise-bar" aria-hidden="true">
-          <span
-            style={{
-              translate: `calc(${known / cards.length - 1} * 100% * var(--k-dir, 1))`,
-            }}
-            data-kind={session.kind}
-          />
-        </span>
-        <span className="k-time">
-          {t("sessions.revise.left", { count: queue.length })}
-        </span>
-      </div>
-      <button
-        key={dealt}
-        type="button"
-        className="k-flip"
-        data-turned={turned ? "1" : undefined}
-        data-kind={session.kind}
-        aria-label={turned ? card.back : card.front}
-        aria-live="polite"
-        onClick={() => setTurned((v) => !v)}
-      >
-        <span className="k-flip-in">
-          <span className="k-face k-face-front" dir="auto">
-            {card.front}
-          </span>
-          <span className="k-face k-face-back" dir="auto">
-            {card.back}
-          </span>
-        </span>
-      </button>
-      <div className="k-revise-acts" data-turned={turned ? "1" : undefined}>
-        {turned ? (
-          <>
-            <button
-              type="button"
-              className="btn secondary large"
-              onClick={() => answer(false)}
-            >
-              {t("sessions.revise.again")}
-            </button>
-            <button
-              type="button"
-              className="btn primary large"
-              onClick={() => answer(true)}
-            >
-              {t("sessions.revise.knew")}
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            className="btn primary large"
-            onClick={() => setTurned(true)}
-          >
-            {t("sessions.revise.show")}
-          </button>
-        )}
-      </div>
-      {every}
+      <section className="k-every">
+        <h2 className="k-every-title">{t("sessions.revise.every")}</h2>
+        {(topic ? [topic] : topics).map((name) => (
+          <div key={name} className="k-every-topic">
+            {topics.length > 1 && (
+              <h3 className="k-topic" dir="auto">
+                {name}
+              </h3>
+            )}
+            <div className="k-block">
+              {within(name).map((i) => (
+                <Fold
+                  key={`${of}/${i}`}
+                  head={cards[i].front}
+                  level="h3"
+                  shut
+                  aside={
+                    isKnown(i) && (
+                      <span className="k-known">
+                        <ActionGlyph name="check" />
+                        {t("sessions.revise.knew")}
+                      </span>
+                    )
+                  }
+                >
+                  <p className="k-every-back" dir="auto">
+                    {cards[i].back} <At ms={cards[i].at} onJump={onJump} />
+                  </p>
+                </Fold>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
     </div>
   );
 };

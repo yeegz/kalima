@@ -10,7 +10,7 @@ import { AskDock, type AskHandle } from "./AskDock";
 import { LivePanel, WritingUp } from "./LivePanel";
 import { NotesTab } from "./NotesTab";
 import { TranscriptTab, type Target } from "./TranscriptTab";
-import { ReviseTab, studyCards, type Revision } from "./ReviseTab";
+import { countStudy, ReviseTab, type Revision } from "./ReviseTab";
 import { VoiceNames } from "./Voices";
 import { Menu } from "./Menu";
 import { SoundBar, useSound, type Sound } from "./Sound";
@@ -29,7 +29,7 @@ import {
   troubleText,
 } from "./sessionFormat";
 
-type Tab = "notes" | "transcript" | "revise";
+export type Tab = "notes" | "transcript" | "revise";
 const TAB_GLYPH = {
   notes: "notes",
   transcript: "said",
@@ -45,17 +45,19 @@ const TAB_GLYPH = {
 export const SessionView: React.FC<{
   id: string;
   jumpTo: number | null;
+  /** The tab to open at, unless a moment is being gone to. */
+  openTab?: Tab;
   /** The page it was opened from. */
   from: SessionKind;
   onBack: () => void;
   onDeleted: () => void;
-}> = ({ id, jumpTo, from, onBack, onDeleted }) => {
+}> = ({ id, jumpTo, openTab = "notes", from, onBack, onDeleted }) => {
   const { t, i18n } = useTranslation();
   const [stored, setStored] = useState<Session | null>(null);
   const [gone, setGone] = useState(false);
   const latest = useSessionStore((s) => s.latest[id]);
   const session = latest ?? stored;
-  const [tab, setTab] = useState<Tab>(jumpTo != null ? "transcript" : "notes");
+  const [tab, setTab] = useState<Tab>(jumpTo != null ? "transcript" : openTab);
   const [target, setTarget] = useState<Target | null>(
     jumpTo != null ? { at: jumpTo } : null,
   );
@@ -115,7 +117,7 @@ export const SessionView: React.FC<{
   const segments = session.segments ?? [];
   const capturing = isCapturing(session);
   const writing = !capturing && session.status !== "done";
-  const cards = studyCards(session).length;
+  const cards = countStudy(session);
   const tabs: Tab[] = [
     ...(session.notes && segments.length ? (["notes"] as const) : []),
     ...(segments.length ? (["transcript"] as const) : []),
@@ -127,8 +129,10 @@ export const SessionView: React.FC<{
 
   const rewrite = async () => {
     const res = await commands.summariseSession(session.id);
-    if (res.status === "ok") setStored(res.data);
-    else
+    if (res.status === "ok") {
+      setStored(res.data);
+      setRevision(null);
+    } else
       notify({
         title: t("sessions.view.rewriteFailed"),
         detail: troubleText(t, res.error),
@@ -243,15 +247,17 @@ export const SessionView: React.FC<{
         )}
 
         <header className="k-sv-head">
-          <ActionGlyph
-            name={KIND_GLYPH[session.kind]}
-            className="ai k-sv-kind"
-          />
-          <EditableTitle
-            value={sessionTitle(t, session)}
-            label={t("sessions.view.rename")}
-            onSave={rename}
-          />
+          <div className="k-sv-name">
+            <ActionGlyph
+              name={KIND_GLYPH[session.kind]}
+              className="ai k-sv-kind"
+            />
+            <EditableTitle
+              value={sessionTitle(t, session)}
+              label={t("sessions.view.rename")}
+              onSave={rename}
+            />
+          </div>
           <Details session={session} running={capturing} sound={sound} />
         </header>
 
@@ -334,36 +340,33 @@ const Details: React.FC<{
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([code]) => languageName(code, i18n.language));
-  const row = (
+  const fact = (
     glyph: React.ComponentProps<typeof ActionGlyph>["name"],
     name: string,
     value: React.ReactNode,
+    wide = false,
   ) => (
-    <div className="k-detail">
-      <dt>
+    <div className="k-detail" data-wide={wide || undefined}>
+      <dt title={name}>
         <ActionGlyph name={glyph} />
-        {name}
+        <span className="sr-only">{name}</span>
       </dt>
       <dd>{value}</dd>
     </div>
   );
   return (
     <dl className="k-details">
-      {row(
+      {fact(
         "calendar",
         t("sessions.details.date"),
         fullDate(session.started_at, i18n.language),
       )}
       {!running &&
-        row("clock", t("sessions.details.length"), clock(session.duration_ms))}
-      {sound &&
-        row(
-          "wave",
-          t("sessions.details.sound"),
-          <SoundBar sound={sound} length={session.duration_ms} />,
-        )}
+        fact("clock", t("sessions.details.length"), clock(session.duration_ms))}
+      {languages.length > 0 &&
+        fact("globe2", t("sessions.details.language"), languages.join(", "))}
       {session.status === "done" &&
-        row(
+        fact(
           "folder",
           t("sessions.details.folder"),
           <Menu
@@ -390,13 +393,19 @@ const Details: React.FC<{
         )}
       {session.status === "done" &&
         (session.voice_names ?? []).length > 1 &&
-        row(
+        fact(
           "people",
           t("sessions.voices.title"),
           <VoiceNames session={session} />,
+          true,
         )}
-      {languages.length > 0 &&
-        row("globe2", t("sessions.details.language"), languages.join(", "))}
+      {sound &&
+        fact(
+          "wave",
+          t("sessions.details.sound"),
+          <SoundBar sound={sound} length={session.duration_ms} />,
+          true,
+        )}
     </dl>
   );
 };

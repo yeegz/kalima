@@ -208,6 +208,14 @@ const settingUpdaters: {
     commands.changeKalimaSetting("overlay_keep_on_screen", value as boolean),
   overlay_show_chips: (value) =>
     commands.changeKalimaSetting("overlay_show_chips", value as boolean),
+  bar_shows: (value) =>
+    commands.changeKalimaSetting("bar_shows", value as string),
+  bar_color: (value) =>
+    commands.changeKalimaSetting("bar_color", value as string),
+  bar_size: (value) =>
+    commands.changeKalimaSetting("bar_size", value as string),
+  accent_color: (value) =>
+    commands.changeKalimaSetting("accent_color", value as string),
   paste_where_started: (value) =>
     commands.changeKalimaSetting("paste_where_started", value as boolean),
   text_size: (value) =>

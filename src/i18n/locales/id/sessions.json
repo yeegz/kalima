@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Keputusan, tugas, dan yang masih terbuka.",
-        "lecture": "Gagasan utama, istilah, dan kartu untuk belajar.",
+        "lecture": "Gagasan utama, istilah, dan pertanyaan untuk dipelajari.",
         "note": "Ucapkan saja pikiranmu. Hasilnya kembali rapi."
       },
       "systemAudio": "Rekam juga suara panggilan",
@@ -58,7 +58,7 @@
       "clear": "Bersihkan",
       "hide": "Sembunyikan",
       "show": "Lihat jawaban",
-      "noModel": "Ini bagian yang paling mendekati. Pilih model perapian di Gaya untuk mendapat jawaban tertulis.",
+      "noModel": "Ini baris yang paling mendekati. Pilih penulisnya di Gaya untuk mendapat jawaban tertulis.",
       "noAnswer": "Tidak ada jawaban untuk itu.",
       "nothing": "Tidak ada yang cocok di sesimu.",
       "nothingHere": "Tidak ada yang cocok di sini. Tekan Return untuk bertanya.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} tugas",
       "minutes": "{{count}} mnt",
       "underMinute": "Kurang dari semenit",
-      "writing": "Menulis catatan"
+      "writing": "Menulis catatan",
+      "toDo": "Masih harus dikerjakan",
+      "clear": "Tidak ada lagi yang tersisa",
+      "decided": "Sudah diputuskan",
+      "more_other": "{{count}} tugas lagi",
+      "open_other": "{{count}} pertanyaan terbuka",
+      "revise_other": "Pelajari {{count}} pertanyaan",
+      "more_one": "{{count}} tugas lagi",
+      "open_one": "{{count}} pertanyaan terbuka",
+      "revise_one": "Pelajari {{count}} pertanyaan"
     },
     "view": {
       "keyPoints": "Poin penting",
@@ -82,10 +91,10 @@
       "dates": "Tanggal",
       "decisions": "Keputusan",
       "questions": "Pertanyaan terbuka",
-      "review": "Untuk diulang",
+      "review": "Ditanyakan di kuliah",
       "terms": "Istilah",
       "notesBy": "Catatan oleh {{name}}",
-      "notesSimple": "Diambil dari transkrip. Pilih model perapian di Gaya untuk catatan yang ditulis utuh.",
+      "notesSimple": "Diambil dari transkrip. Pilih penulisnya di Gaya untuk catatan tertulis.",
       "copy": "Salin catatan",
       "copied": "Catatan dan transkrip disalin",
       "rewrite": "Tulis ulang catatan",
@@ -118,7 +127,13 @@
       "open": "Buka",
       "copyFailed": "Catatan tidak tersalin",
       "renameFailed": "Nama baru tidak tersimpan",
-      "deleteSound": "Hapus suaranya"
+      "deleteSound": "Hapus suaranya",
+      "onPage": "Di halaman ini",
+      "askAbout": {
+        "meeting": "Tanya tentang rapat ini",
+        "lecture": "Tanya tentang kuliah ini",
+        "note": "Tanya tentang catatan ini"
+      }
     },
     "revise": {
       "show": "Lihat jawaban",
@@ -131,7 +146,10 @@
       "some": "Kamu tahu {{knew}} dari {{total}} sejak awal",
       "missed": "Pelajari sisanya",
       "restart": "Mulai lagi",
-      "every": "Semua kartu"
+      "every": "Semua pertanyaan",
+      "questions": "Pertanyaan",
+      "meaning": "Apa arti “{{term}}”?",
+      "next": "Berikutnya: {{topic}}"
     },
     "trouble": {
       "no_model": "Kalima perlu model ucapan dulu. Unduh di Model.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima tidak bisa membaca jenis file ini.",
       "disk": "Sebagian sesi ini tidak bisa disimpan. Disk mungkin penuh.",
       "part_failed": "Sebagian belum ditranskripsi. Suaranya tetap disimpan, jadi tulis ulang catatan untuk mencoba lagi.",
-      "no_notes": "Model perapian Anda tidak menjawab. Tulis ulang catatan untuk mencoba lagi."
+      "no_notes": "Model penulis tidak menjawab. Tulis ulang catatan untuk mencoba lagi."
     },
     "voices": {
       "title": "Siapa yang bicara",
@@ -165,6 +183,15 @@
       "folder": "Folder",
       "language": "Bahasa",
       "sound": "Suara"
+    },
+    "tips": {
+      "call": "Juga merekam suara yang diputar komputer Anda, sehingga orang di panggilan ikut masuk catatan. Mati: hanya mikrofon Anda.",
+      "voices": "Menunjukkan siapa mengatakan apa, hingga 4 orang. Anda bisa memberi nama setelahnya.",
+      "keep": "Menyimpan audio agar bisa didengar lagi. Mati: hanya kata-katanya yang disimpan.",
+      "import": "Pilih file audio atau video yang sudah Anda punya. Kalima menulis catatannya dari situ.",
+      "select": "Pilih beberapa, lalu pindahkan ke folder atau hapus.",
+      "mark": "Menyimpan momen ini agar mudah dicari nanti. Tambahkan catatan jika mau.",
+      "share": "Beri nama orang ini. Angkanya adalah porsi bicaranya."
     }
   }
 }

@@ -129,14 +129,6 @@
 .kalima-app .navbtn:focus-visible .side-key {
   opacity: 1;
 }
-.kalima-app .navbtn-live {
-  margin-inline-start: auto;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--accent);
-  flex-shrink: 0;
-}
 .kalima-app .navbtn:active {
   scale: 0.97;
 }

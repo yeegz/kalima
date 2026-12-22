@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Beschlüsse, Aufgaben und was noch offen ist.",
-        "lecture": "Kernideen, Begriffe und Karten zum Lernen.",
+        "lecture": "Kernideen, Begriffe und Fragen zum Lernen.",
         "note": "Denk laut. Du bekommst es geordnet zurück."
       },
       "systemAudio": "Auch den Ton des Anrufs aufnehmen",
@@ -58,7 +58,7 @@
       "clear": "Leeren",
       "hide": "Ausblenden",
       "show": "Antwort anzeigen",
-      "noModel": "Diese Zeilen passen am besten. Wähle unter Stile ein Aufräum-Modell für geschriebene Antworten.",
+      "noModel": "Diese Zeilen passen am besten. Wähle unter Stile, wer schreibt, um geschriebene Antworten zu bekommen.",
       "noAnswer": "Darauf gab es keine Antwort.",
       "nothing": "In deinen Sitzungen passt nichts dazu.",
       "nothingHere": "Hier passt nichts dazu. Drücke die Eingabetaste, um stattdessen zu fragen.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} Aufgaben",
       "minutes": "{{count}} Min.",
       "underMinute": "Unter einer Minute",
-      "writing": "Schreibt Notizen"
+      "writing": "Schreibt Notizen",
+      "toDo": "Noch zu tun",
+      "clear": "Nichts mehr zu tun",
+      "decided": "Beschlossen",
+      "more_one": "{{count}} weitere Aufgabe",
+      "more_other": "{{count}} weitere Aufgaben",
+      "open_one": "{{count}} offene Frage",
+      "open_other": "{{count}} offene Fragen",
+      "revise_one": "{{count}} Frage wiederholen",
+      "revise_other": "{{count}} Fragen wiederholen"
     },
     "view": {
       "keyPoints": "Kernpunkte",
@@ -82,10 +91,10 @@
       "dates": "Termine",
       "decisions": "Beschlüsse",
       "questions": "Offene Fragen",
-      "review": "Zum Wiederholen",
+      "review": "In der Vorlesung gefragt",
       "terms": "Begriffe",
       "notesBy": "Notizen von {{name}}",
-      "notesSimple": "Aus dem Transkript ausgewählt. Wähle unter Stile ein Aufräum-Modell für geschriebene Notizen.",
+      "notesSimple": "Aus dem Transkript ausgewählt. Wähle unter Stile, wer schreibt, um geschriebene Notizen zu bekommen.",
       "copy": "Notizen kopieren",
       "copied": "Notizen und Transkript kopiert",
       "rewrite": "Notizen neu schreiben",
@@ -118,7 +127,13 @@
       "open": "Öffnen",
       "copyFailed": "Die Notizen wurden nicht kopiert",
       "renameFailed": "Der neue Name wurde nicht gespeichert",
-      "deleteSound": "Ton löschen"
+      "deleteSound": "Ton löschen",
+      "onPage": "Auf dieser Seite",
+      "askAbout": {
+        "meeting": "Frag zu diesem Meeting",
+        "lecture": "Frag zu dieser Vorlesung",
+        "note": "Frag zu dieser Notiz"
+      }
     },
     "revise": {
       "show": "Antwort anzeigen",
@@ -131,7 +146,10 @@
       "some": "{{knew}} von {{total}} auf Anhieb gewusst",
       "missed": "Den Rest durchgehen",
       "restart": "Von vorn beginnen",
-      "every": "Alle Karten"
+      "every": "Alle Fragen",
+      "questions": "Fragen",
+      "meaning": "Was bedeutet „{{term}}“?",
+      "next": "Als Nächstes: {{topic}}"
     },
     "trouble": {
       "no_model": "Kalima braucht zuerst ein Sprachmodell. Hol dir eins unter Modelle.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima kann diese Art von Datei nicht lesen.",
       "disk": "Ein Teil dieser Sitzung konnte nicht gespeichert werden. Vielleicht ist dein Speicher voll.",
       "part_failed": "Ein Teil wurde nicht transkribiert. Der Ton ist gesichert. Schreib die Notizen neu, um es noch einmal zu versuchen.",
-      "no_notes": "Dein Aufräum-Modell hat nicht geantwortet. Schreib die Notizen neu, um es noch einmal zu versuchen."
+      "no_notes": "Das Schreibmodell hat nicht geantwortet. Schreib die Notizen neu, um es noch einmal zu versuchen."
     },
     "voices": {
       "title": "Wer gesprochen hat",
@@ -165,6 +183,15 @@
       "folder": "Ordner",
       "language": "Sprache",
       "sound": "Ton"
+    },
+    "tips": {
+      "call": "Nimmt auch auf, was dein Computer abspielt, damit die Leute im Anruf in deinen Notizen stehen. Aus: nur dein Mikrofon.",
+      "voices": "Zeigt, wer was gesagt hat, für bis zu 4 Personen. Namen kannst du danach vergeben.",
+      "keep": "Speichert den Ton, damit du ihn noch einmal hören kannst. Aus: nur die Worte bleiben.",
+      "import": "Wähle eine Audio- oder Videodatei, die du schon hast. Kalima schreibt die Notizen daraus.",
+      "select": "Wähle mehrere aus und verschiebe sie in einen Ordner oder lösche sie.",
+      "mark": "Hält diesen Moment fest, damit du ihn später leicht findest. Schreib eine Notiz dazu, wenn du magst.",
+      "share": "Gib dieser Person einen Namen. Die Zahl ist ihr Anteil am Gespräch."
     }
   }
 }

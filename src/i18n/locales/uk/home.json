@@ -39,6 +39,7 @@
       "quieter": "Тихіше, ніж минулого тижня"
     },
     "search": "Пошук сказаного",
+    "searchWord": "Пошук",
     "searchKey": "⌘F",
     "filters": {
       "open": "Фільтр",
@@ -78,13 +79,13 @@
       "keepFailed": "Не вдалося це змінити.",
       "processing": "Час обробки",
       "style": "Стиль",
-      "justMyWords": "Лише мої слова",
+      "justMyWords": "Слово в слово",
       "heardBy": "Розпізнано {{model}}",
-      "heardAndTidied": "Розпізнано {{model}} · впорядковано {{tidier}}",
+      "heardAndTidied": "Розпізнано: {{model}} · написано: {{tidier}}",
       "leftMac": "Що залишило ваш комп'ютер:",
-      "leftNothingTidied": "Нічого. Розпізнавання мовлення й обробка тексту відбулися на цьому комп'ютері.",
+      "leftNothingTidied": "Нічого. Усе відбулося на цьому комп’ютері.",
       "leftNothing": "Нічого. Розпізнавання мовлення відбулося на цьому комп'ютері.",
-      "leftCloud": "Лише текст (не аудіо) надіслано до {{provider}} для впорядкування.",
+      "leftCloud": "Текст (не аудіо) надіслано до {{provider}} для впорядкування.",
       "delete": "Видалити",
       "deleteFailed": "Не вдалося видалити.",
       "unknownApp": "Програма",
@@ -110,11 +111,11 @@
       "cancel": "Скасувати",
       "audioUnavailable": "Цей запис недоступний.",
       "leftCloudFailed": "Kalima намагалася надіслати текст до {{provider}} для впорядкування.",
-      "aiEnhanced": "Покращено",
-      "aiEnhancedBy": "Покращено за допомогою {{provider}}",
+      "aiEnhanced": "Упорядковано",
+      "aiEnhancedBy": "Упорядковано: {{provider}}",
       "aiOriginalKept": "Оригінал збережено",
       "aiOriginalUsed": "Використано оригінал",
-      "tidiedAs": "Упорядковано: {{style}}"
+      "tidiedAs": "Написано в стилі «{{style}}»"
     },
     "first": {
       "title": "Промовте свої перші слова",

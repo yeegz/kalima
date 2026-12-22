@@ -25,13 +25,33 @@ impl From<KalimaSettingValue> for serde_json::Value {
 }
 
 /// Settings this command may change.
-const KEYS: [&str; 5] = [
+const KEYS: [&str; 9] = [
     "overlay_keep_on_screen",
     "overlay_show_chips",
+    "bar_shows",
+    "bar_color",
+    "bar_size",
+    "accent_color",
     "paste_where_started",
     "text_size",
     "app_language_follows_main",
 ];
+
+/// A colour as the pages read it: `#rrggbb`.
+fn is_hex_colour(text: &str) -> bool {
+    text.strip_prefix('#')
+        .is_some_and(|hex| hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+/// The colours are free text in the store, so they are checked here.
+fn is_allowed(key: &str, value: &serde_json::Value) -> bool {
+    let text = value.as_str().unwrap_or_default();
+    match key {
+        "accent_color" => is_hex_colour(text),
+        "bar_color" => matches!(text, "black" | "white" | "app") || is_hex_colour(text),
+        _ => true,
+    }
+}
 
 /// Write `value` into `key` of `settings`, through serde so the field keeps
 /// its type. Fails for an unknown key or a value of the wrong type.
@@ -42,6 +62,9 @@ pub fn apply(
 ) -> Result<AppSettings, String> {
     if !KEYS.contains(&key) {
         return Err(format!("Unknown setting '{key}'"));
+    }
+    if !is_allowed(key, &value) {
+        return Err(format!("Invalid value for '{key}'"));
     }
     let mut json = serde_json::to_value(settings).map_err(|e| e.to_string())?;
     json[key] = value;
@@ -71,7 +94,7 @@ pub fn change_kalima_setting(
 #[cfg(test)]
 mod tests {
     use super::apply;
-    use crate::settings::{get_default_settings, TextSize};
+    use crate::settings::{get_default_settings, BarShows, BarSize, TextSize};
     use serde_json::json;
 
     #[test]
@@ -81,6 +104,40 @@ mod tests {
         assert_eq!(s.text_size, TextSize::Larger);
         let s = apply(&s, "overlay_keep_on_screen", json!(true)).unwrap();
         assert!(s.overlay_keep_on_screen);
+        let s = apply(&s, "bar_size", json!("large")).unwrap();
+        assert_eq!(s.bar_size, BarSize::Large);
+        let s = apply(&s, "bar_shows", json!("style")).unwrap();
+        assert_eq!(s.bar_shows, BarShows::Style);
+    }
+
+    #[test]
+    fn takes_only_real_colours() {
+        let s = get_default_settings();
+        for good in ["#17a65b", "#FFFFFF"] {
+            assert!(apply(&s, "accent_color", json!(good)).is_ok());
+            assert!(apply(&s, "bar_color", json!(good)).is_ok());
+        }
+        for word in ["black", "white", "app"] {
+            assert!(apply(&s, "bar_color", json!(word)).is_ok());
+            assert!(apply(&s, "accent_color", json!(word)).is_err());
+        }
+        for bad in ["", "#fff", "red", "#17a65g", "#17a65b;}"] {
+            assert!(apply(&s, "accent_color", json!(bad)).is_err(), "{bad}");
+            assert!(apply(&s, "bar_color", json!(bad)).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_store_from_before_the_colours_keeps_kalimas_own() {
+        let mut old = serde_json::to_value(get_default_settings()).unwrap();
+        for key in ["accent_color", "bar_color", "bar_size", "bar_shows"] {
+            old.as_object_mut().unwrap().remove(key);
+        }
+        let s: crate::settings::AppSettings = serde_json::from_value(old).unwrap();
+        assert_eq!(s.accent_color, "#ff6a1a");
+        assert_eq!(s.bar_color, "black");
+        assert_eq!(s.bar_size, BarSize::Regular);
+        assert_eq!(s.bar_shows, BarShows::Both);
     }
 
     #[test]

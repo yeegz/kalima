@@ -41,7 +41,7 @@
       "sayHint": "Säg ”{{cue}}”",
       "emptyTitle": "Inget om dig än",
       "emptyLine": "Lägg till e-post, länkar och nummer. Lämna över en med rösten så skriver Kalima den.",
-      "privacy": "Dina uppgifter stannar på den här datorn. De skickas aldrig till en putsmodell i molnet: Kalima fyller i dem efteråt.",
+      "privacy": "Dina uppgifter stannar på den här datorn. De skickas aldrig till en modell i molnet: Kalima fyller i dem efteråt.",
       "kindLabel": "Typ",
       "labelPlaceholder": "Vad du kallar det, t.ex. LinkedIn",
       "cuesLabel": "Vad du säger (komma mellan varje)",

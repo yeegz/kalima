@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "文字起こし中",
-      "refiningPrompt": "プロンプトを整えています",
+      "refiningPrompt": "プロンプトを書いています",
       "polishing": "整えています",
       "editing": "テキストを編集中",
       "completed": "整えました",
@@ -19,7 +19,7 @@
       "originalUsed": "話したとおりに貼り付けました",
       "email": "メールを作成中",
       "subject": "件名を作成中",
-      "message": "メッセージを整えています",
+      "message": "メッセージを書いています",
       "notes": "メモを作成中",
       "emailReady": "メール完成",
       "subjectReady": "件名完成"

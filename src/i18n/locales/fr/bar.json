@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "Transcription",
-      "refiningPrompt": "Mise en forme du prompt",
+      "refiningPrompt": "Rédaction de votre prompt",
       "polishing": "Mise au propre",
       "editing": "Modification du texte",
       "completed": "Mis au propre",
@@ -19,7 +19,7 @@
       "originalUsed": "Collé tel quel",
       "email": "Rédaction de l'e-mail",
       "subject": "Rédaction de l'objet",
-      "message": "Peaufinage du message",
+      "message": "Rédaction de votre message",
       "notes": "Prise de notes",
       "emailReady": "E-mail prêt",
       "subjectReady": "Objet prêt"

@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "Розпізнавання",
-      "refiningPrompt": "Формую промпт",
+      "refiningPrompt": "Пишу ваш промпт",
       "polishing": "Упорядковую",
       "editing": "Редагую текст",
       "completed": "Упорядковано",
@@ -19,7 +19,7 @@
       "originalUsed": "Вставлено як сказано",
       "email": "Пишу лист",
       "subject": "Пишу тему",
-      "message": "Шліфую повідомлення",
+      "message": "Пишу ваше повідомлення",
       "notes": "Роблю нотатки",
       "emailReady": "Лист готовий",
       "subjectReady": "Тема готова"

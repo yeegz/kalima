@@ -39,6 +39,7 @@
       "quieter": "Mere stille end sidste uge"
     },
     "search": "Søg i det, du har sagt",
+    "searchWord": "Søg",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtrer",
@@ -78,13 +79,13 @@
       "keepFailed": "Det kunne ikke ændres.",
       "processing": "Behandlingstid",
       "style": "Stil",
-      "justMyWords": "Bare mine ord",
+      "justMyWords": "Ord for ord",
       "heardBy": "Hørt af {{model}}",
-      "heardAndTidied": "Hørt af {{model}} · pudset af {{tidier}}",
+      "heardAndTidied": "Hørt af {{model}} · skrevet af {{tidier}}",
       "leftMac": "Hvad der forlod din computer:",
-      "leftNothingTidied": "Intet. Både tale og efterbehandling kørte på denne computer.",
+      "leftNothingTidied": "Intet. Det hele kørte på denne computer.",
       "leftNothing": "Intet. Talegenkendelse kørte på denne computer.",
-      "leftCloud": "Teksten (ikke lyden) blev sendt til {{provider}} til efterbehandling.",
+      "leftCloud": "Teksten (ikke lyden) blev sendt til {{provider}} for at blive ryddet op.",
       "delete": "Slet",
       "deleteFailed": "Kunne ikke slette den.",
       "unknownApp": "En app",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Vil du slette denne transskription og dens optagelse?",
       "cancel": "Annullér",
       "audioUnavailable": "Denne optagelse er utilgængelig.",
-      "leftCloudFailed": "Kalima forsøgte at sende teksten til {{provider}} til efterbehandling.",
-      "aiEnhanced": "Forbedret",
-      "aiEnhancedBy": "Forbedret af {{provider}}",
+      "leftCloudFailed": "Kalima forsøgte at sende teksten til {{provider}} for at få den ryddet op.",
+      "aiEnhanced": "Ryddet op",
+      "aiEnhancedBy": "Ryddet op af {{provider}}",
       "aiOriginalKept": "Original beholdt",
       "aiOriginalUsed": "Original brugt",
-      "tidiedAs": "Ryddet op: {{style}}"
+      "tidiedAs": "Skrevet som {{style}}"
     },
     "first": {
       "title": "Sig dine første ord",

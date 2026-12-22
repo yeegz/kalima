@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "Транскрибиране",
-      "refiningPrompt": "Оформям промпта",
+      "refiningPrompt": "Пиша вашия промпт",
       "polishing": "Подреждам",
       "editing": "Редактирам текста",
       "completed": "Подредено",
@@ -19,7 +19,7 @@
       "originalUsed": "Поставено както е казано",
       "email": "Пиша имейла",
       "subject": "Пиша тема",
-      "message": "Изглаждам съобщението",
+      "message": "Пиша вашето съобщение",
       "notes": "Правя бележки",
       "emailReady": "Имейлът е готов",
       "subjectReady": "Темата е готова"

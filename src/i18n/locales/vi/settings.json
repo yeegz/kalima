@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Đổi về đúng lời tôi nói",
-        "detail": "Thay văn bản đã chỉnh bằng chính xác lời bạn nói."
+        "detail": "Thay văn bản đã làm gọn bằng đúng lời bạn nói."
       },
       "lang": {
         "name": "Chuyển ngôn ngữ",
@@ -82,9 +82,14 @@
         "name": "Hiện chữ khi tôi nói",
         "detail": "Chỉ với các mô hình có thể phát trực tiếp, như Parakeet Unified."
       },
-      "chips": {
-        "name": "Hiện ứng dụng và kiểu",
-        "detail": "Phía trên thanh khi bạn nói."
+      "colour": {
+        "name": "Màu"
+      },
+      "barsize": {
+        "name": "Kích thước"
+      },
+      "above": {
+        "name": "Phía trên thanh khi bạn nói"
       },
       "handle": {
         "name": "Giữ thanh trên màn hình",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Những gì rời khỏi máy tính này",
-        "detail": "Nhận dạng giọng nói và chỉnh sửa đều chạy tại đây. Điều này chỉ thay đổi nếu bạn chọn nhà cung cấp đám mây trong Kiểu."
+        "detail": "Việc nghe và viết đều chạy tại đây. Điều này chỉ thay đổi nếu bạn chọn nhà cung cấp đám mây trong Kiểu."
       },
       "keepHistory": {
         "name": "Giữ lịch sử",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Dưới",
       "top": "Trên",
-      "near_text": "Gần văn bản"
+      "near_text": "Gần văn bản",
+      "small": "Nhỏ",
+      "regular": "Vừa",
+      "large": "Lớn",
+      "play": "Xem cách nó chuyển động"
     },
     "sound": {
       "marimba": "Nhẹ nhàng",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "Xem mã nguồn",
       "report": "Báo cáo sự cố"
+    },
+    "colours": {
+      "orange": "Cam",
+      "gold": "Vàng",
+      "green": "Xanh lá",
+      "teal": "Xanh ngọc",
+      "blue": "Xanh dương",
+      "pink": "Hồng",
+      "ink": "Đen trắng",
+      "black": "Đen",
+      "white": "Trắng",
+      "app": "Giống ứng dụng",
+      "own": "Màu của bạn"
+    },
+    "above": {
+      "both": "Ứng dụng và kiểu",
+      "app": "Ứng dụng",
+      "style": "Kiểu",
+      "none": "Không có gì"
     }
   }
 }

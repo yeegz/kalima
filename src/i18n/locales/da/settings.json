@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Skift til det, jeg sagde",
-        "detail": "Erstatter den rettede tekst med dine præcise ord."
+        "detail": "Skifter den oprydte tekst ud med dine præcise ord."
       },
       "lang": {
         "name": "Skift sprog",
@@ -82,9 +82,14 @@
         "name": "Vis ord, mens jeg taler",
         "detail": "Kun med modeller, der kan streame, som Parakeet Unified."
       },
-      "chips": {
-        "name": "Vis appen og stilen",
-        "detail": "Over bjælken, mens du taler."
+      "colour": {
+        "name": "Farve"
+      },
+      "barsize": {
+        "name": "Størrelse"
+      },
+      "above": {
+        "name": "Over bjælken, mens du taler"
       },
       "handle": {
         "name": "Behold bjælken på skærmen",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Hvad der forlader denne computer",
-        "detail": "Tale og rettelser kører begge her. Det ændres kun, hvis du vælger en cloududbyder under Stilarter."
+        "detail": "Både lytning og skrivning foregår her. Det ændres kun, hvis du vælger en cloududbyder under Stilarter."
       },
       "keepHistory": {
         "name": "Gem historik",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Nederst",
       "top": "Øverst",
-      "near_text": "Nær teksten"
+      "near_text": "Nær teksten",
+      "small": "Lille",
+      "regular": "Normal",
+      "large": "Stor",
+      "play": "Vis, hvordan den bevæger sig"
     },
     "sound": {
       "marimba": "Blød",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "Se kildekode",
       "report": "Rapportér et problem"
+    },
+    "colours": {
+      "orange": "Orange",
+      "gold": "Guld",
+      "green": "Grøn",
+      "teal": "Blågrøn",
+      "blue": "Blå",
+      "pink": "Pink",
+      "ink": "Sort og hvid",
+      "black": "Sort",
+      "white": "Hvid",
+      "app": "Samme som appen",
+      "own": "Din egen"
+    },
+    "above": {
+      "both": "App og stil",
+      "app": "App",
+      "style": "Stil",
+      "none": "Intet"
     }
   }
 }

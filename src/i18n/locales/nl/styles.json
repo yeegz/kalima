@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Mijn woorden opschonen",
+    "tidy": "Opschonen wat ik zeg",
     "cats": {
-      "personal": "Privé",
-      "work": "Werk",
+      "personal": "Berichten",
+      "work": "Werkchat",
       "email": "E-mail",
-      "ai": "AI en code",
-      "other": "Overig"
+      "ai": "AI-apps",
+      "other": "Al het andere"
     },
     "names": {
       "personal_formal": "Formeel",
       "personal_casual": "Los",
       "personal_very_casual": "Heel los",
-      "work_formal": "Formeel",
+      "work_formal": "Professioneel",
       "work_casual": "Los",
-      "work_just_my_words": "Alleen mijn woorden",
+      "work_just_my_words": "Woord voor woord",
       "email_formal": "Formeel",
       "email_friendly": "Vriendelijk",
       "email_short": "Kort",
-      "ai_prompt": "Duidelijke prompt",
+      "ai_prompt": "Volledige prompt",
       "ai_clean": "Netjes",
-      "ai_just_my_words": "Alleen mijn woorden",
+      "ai_just_my_words": "Woord voor woord",
       "other_clean": "Netjes",
-      "other_list": "Als lijst",
-      "other_just_my_words": "Alleen mijn woorden"
+      "other_list": "Lijst",
+      "other_just_my_words": "Woord voor woord"
     },
     "samples": {
       "personal_formal": "Hé, heb je morgen tijd om te lunchen? Zullen we 12 uur doen als dat je uitkomt.",
@@ -35,20 +35,19 @@
       "email_formal": "Hoi Sara,\n\nIk heb het concept bekeken. Kunnen we de lancering naar donderdag verplaatsen?\n\nBedankt,\nAlex",
       "email_friendly": "Hoi Sara,\n\nIk heb het concept bekeken en ik dacht, kunnen we de lancering naar donderdag zetten?\n\nBedankt,\nAlex",
       "email_short": "Sara, ik heb het concept bekeken. Kunnen we de lancering naar donderdag zetten?",
-      "ai_prompt": "Kun je kijken waarom de inlogtest faalt in `auth.ts`? Ik denk dat het token te vroeg verloopt.",
-      "ai_clean": "Kun je kijken waarom de inlogtest faalt in `auth.ts`? Ik denk dat het token te vroeg verloopt.",
-      "ai_just_my_words": "Kun je kijken waarom de inlogtest faalt in auth punt ts? Ik denk dat het token te vroeg verloopt.",
+      "ai_prompt": "Repareer de inlogpagina: mensen worden na ongeveer een minuut uitgelogd en op telefoons valt de knop buiten het scherm.\n\n- Zoek uit waarom mensen zo snel worden uitgelogd. Het token kan de oorzaak zijn, dus controleer dat voordat je het aanpast.\n- Houd de inlogknop op telefoons volledig zichtbaar.\n- Pas de registratiepagina niet aan.\n\nControleer of mensen langer dan een minuut ingelogd blijven en of de hele knop op een telefoon te zien is.",
+      "ai_clean": "De inlogpagina blijft mensen na een minuut uitloggen, en op telefoons valt de knop buiten het scherm. Misschien is het het token, ik weet het niet zeker. Blijf van de registratiepagina af.",
+      "ai_just_my_words": "Dus de inlogpagina blijft mensen na zeg maar een minuut uitloggen, en op telefoons valt de knop buiten het scherm. Misschien is het het token, ik weet het niet zeker. En blijf van de registratiepagina af.",
       "other_clean": "Voor morgen: de bank bellen, de vlucht naar Caïro boeken, het domein verlengen.",
       "other_list": "Voor morgen:\n- De bank bellen\n- De vlucht naar Caïro boeken\n- Het domein verlengen",
       "other_just_my_words": "Oké, dus voor morgen, de bank bellen, de vlucht naar Caïro boeken en, o ja, het domein verlengen."
     },
-    "perApp": "Apps met een eigen stijl",
+    "perApp": "Apps met een eigen keuze",
     "addApp": "App toevoegen",
-    "noApps": "Geef een app hier een eigen stijl. Een stijl uit de balk geldt voor één dictaat; kies dezelfde twee keer in die app en hij blijft.",
     "chooseApp": "Kies een app…",
     "removeApp": "Verwijderen",
     "otherSites": "Andere websites",
-    "engine": "Wie schoont het op",
+    "engine": "Geschreven door",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Opnieuw proberen",
     "noModels": "Geen modellen gevonden",
     "pickModel": "Kies een model",
-    "said": "Jij zei",
+    "said": "Jij zegt",
     "writes": "Kalima schrijft",
     "speech": {
       "personal": "uhm hé heb je morgen tijd om te lunchen zullen we 11 nee wacht 12 uur doen als dat je uitkomt",
       "work": "uhm hé team dus de build is klaar voor review kijken jullie even voor 3 uur",
       "email": "hoi Sara uhm dus ik heb het concept bekeken en ik dacht kunnen we de lancering naar dinsdag nee sorry donderdag zetten bedankt",
-      "ai": "uhm kun je kijken waarom de inlogtest faalt in auth punt ts ik denk dat het token te vroeg verloopt",
+      "ai": "uhm dus de inlogpagina blijft mensen na zeg maar een minuut uitloggen en op telefoons valt de knop buiten het scherm misschien is het het token ik weet het niet zeker en blijf van de registratiepagina af",
       "other": "oké dus voor morgen uhm de bank bellen de vlucht naar Caïro boeken en o ja het domein verlengen"
     },
-    "tone": "Hoe het klinkt",
+    "tone": "Hoe Kalima het schrijft",
     "usedIn": "Gebruikt in {{apps}}",
-    "off": "Opschonen staat uit, dus Kalima schrijft je woorden zoals je ze zei."
+    "off": "Dit staat uit, dus Kalima schrijft precies wat je zegt.",
+    "asSaid": "Zoals je het zegt",
+    "about": {
+      "formal": "Hele zinnen en leestekens",
+      "casual": "Ontspannen, zonder punt aan het eind",
+      "very_casual": "Alles in kleine letters",
+      "words": "Alleen leestekens worden toegevoegd",
+      "email_formal": "Aanhef, bericht en afsluiting",
+      "email_friendly": "Netjes ingedeeld en warmer",
+      "email_short": "Recht op het doel af",
+      "prompt": "Omgezet in duidelijke instructies",
+      "clean": "Je zinnen, zonder de uhms",
+      "list": "Eén regel per ding"
+    },
+    "follow": "Hetzelfde als {{place}}",
+    "try": {
+      "own": "Probeer je eigen woorden",
+      "example": "Toon het voorbeeld",
+      "hint": "Typ of dicteer iets dat je echt zou zeggen",
+      "go": "Schrijf het",
+      "writing": "Schrijven",
+      "kept": "De herschreven tekst was niet goed genoeg, dus je woorden zijn behouden."
+    },
+    "own": {
+      "title": "Je eigen stijlen",
+      "new": "Nieuwe stijl",
+      "start": "Begin met",
+      "name": "Naam",
+      "rules": "Wat moet Kalima met je woorden doen?",
+      "hint": "Bijvoorbeeld: maak er een korte update voor mijn leidinggevende van, met de datum eerst.",
+      "use": "Kies hem op de balk terwijl je praat.",
+      "save": "Stijl bewaren",
+      "removeSure": "Definitief verwijderen",
+      "starters": {
+        "bug": {
+          "name": "Bugmelding",
+          "rules": "Maak er een bugmelding van: een samenvatting van één regel, de stappen om het na te doen, wat ik verwachtte en wat er in plaats daarvan gebeurde. Laat weg wat ik niet heb genoemd."
+        },
+        "study": {
+          "name": "Studienotities",
+          "rules": "Maak er studienotities van: korte opsommingspunten onder eenvoudige kopjes, met alle begrippen en getallen die ik noemde."
+        },
+        "reply": {
+          "name": "Beleefd antwoord",
+          "rules": "Maak er een beleefd, vriendelijk antwoord van van hooguit vier zinnen. Behoud alle datums, namen en getallen."
+        },
+        "post": {
+          "name": "Social post",
+          "rules": "Maak er een korte post van met een sterke eerste regel en korte alinea's. Geen hashtags of emoji, tenzij ik ze zeg."
+        },
+        "research": {
+          "name": "Onderzoeksvraag",
+          "rules": "Maak er één duidelijke onderzoeksvraag van en noem daarna wat je moet vergelijken en wat een goed antwoord moet bevatten. Gebruik alleen wat ik zei."
+        }
+      }
+    }
   }
 }

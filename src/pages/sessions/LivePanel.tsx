@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { useTranslation } from "react-i18next";
 import { commands, type Session } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
@@ -190,18 +191,23 @@ const MarkField: React.FC = () => {
         aria-label={t("sessions.live.notePlaceholder")}
         onChange={(e) => setText(e.target.value)}
       />
-      <button
-        type="submit"
-        className="k-mark-go"
-        data-said={said || undefined}
-        aria-label={t("sessions.live.mark")}
-        title={t("sessions.live.mark")}
-      >
-        <span className="k-dia" key={marks} />
-        <span className="k-mark-word" key={said ? "said" : "ask"} role="status">
-          {said ? t("sessions.live.marked") : t("sessions.live.markWord")}
-        </span>
-      </button>
+      <Tooltip text={t("sessions.tips.mark")}>
+        <button
+          type="submit"
+          className="k-mark-go"
+          data-said={said || undefined}
+          aria-label={t("sessions.live.mark")}
+        >
+          <span className="k-dia" key={marks} />
+          <span
+            className="k-mark-word"
+            key={said ? "said" : "ask"}
+            role="status"
+          >
+            {said ? t("sessions.live.marked") : t("sessions.live.markWord")}
+          </span>
+        </button>
+      </Tooltip>
     </form>
   );
 };

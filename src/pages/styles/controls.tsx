@@ -22,7 +22,8 @@ export const BoardSwitch: React.FC<{
   label: string;
   onChange: (on: boolean) => void;
   disabled?: boolean;
-}> = ({ on, label, onChange, disabled }) => {
+  describedBy?: string;
+}> = ({ on, label, onChange, disabled, describedBy }) => {
   const flip = useFlip();
   return (
     <button
@@ -30,6 +31,7 @@ export const BoardSwitch: React.FC<{
       role="switch"
       aria-checked={on}
       aria-label={label}
+      aria-describedby={describedBy}
       disabled={disabled}
       className="sw k-sw"
       onClick={() => onChange(!on)}

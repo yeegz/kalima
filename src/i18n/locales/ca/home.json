@@ -39,6 +39,7 @@
       "quieter": "Més tranquil·la que la setmana passada"
     },
     "search": "Cerca el que has dit",
+    "searchWord": "Cerca",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtra",
@@ -78,11 +79,11 @@
       "keepFailed": "No s'ha pogut canviar.",
       "processing": "Temps de procés",
       "style": "Estil",
-      "justMyWords": "Només les meves paraules",
+      "justMyWords": "Paraula per paraula",
       "heardBy": "Sentit per {{model}}",
-      "heardAndTidied": "Sentit per {{model}} · polit per {{tidier}}",
+      "heardAndTidied": "Sentit per {{model}} · redactat per {{tidier}}",
       "leftMac": "Què ha sortit de l'ordinador:",
-      "leftNothingTidied": "Res. Tant la veu com el polit s'han fet en aquest ordinador.",
+      "leftNothingTidied": "Res. Tot s'ha fet en aquest ordinador.",
       "leftNothing": "Res. La veu s'ha processat en aquest ordinador.",
       "leftCloud": "El text (no l'àudio) s'ha enviat a {{provider}} per polir-lo.",
       "delete": "Suprimeix",
@@ -110,11 +111,11 @@
       "cancel": "Cancel·la",
       "audioUnavailable": "Aquesta gravació no està disponible.",
       "leftCloudFailed": "Kalima ha intentat enviar el text a {{provider}} per polir-lo.",
-      "aiEnhanced": "Millorat",
-      "aiEnhancedBy": "Millorat per {{provider}}",
+      "aiEnhanced": "Polit",
+      "aiEnhancedBy": "Polit per {{provider}}",
       "aiOriginalKept": "Original conservat",
       "aiOriginalUsed": "Original usat",
-      "tidiedAs": "Endreçat: {{style}}"
+      "tidiedAs": "Escrit com a {{style}}"
     },
     "first": {
       "title": "Digues les teves primeres paraules",

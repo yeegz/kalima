@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { commands, type Session } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
 import { SPEAKER_MODEL_SIZE, useSpeakerModel } from "@/hooks/useSpeakerModel";
-import { BoardSwitch } from "../styles/controls";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { Choice } from "./Choice";
 import { intlLocale, troubleText, voiceName } from "./sessionFormat";
 
 const VOICES_KEY = "kalima.sessions.voices";
@@ -27,20 +28,20 @@ export const VoicesSwitch: React.FC = () => {
   };
   if (model.downloaded === null) return null;
   return (
-    <label className="k-start-system">
-      <BoardSwitch
-        on={wanted && (model.downloaded || model.downloading)}
-        label={t("sessions.start.voices")}
-        onChange={change}
-      />
-      <span>
-        {model.downloading
+    <Choice
+      glyph="voices"
+      tip={t("sessions.tips.voices")}
+      label={t("sessions.start.voices")}
+      shown={
+        model.downloading
           ? t("sessions.start.voicesGetting", { percent: model.percent })
           : model.downloaded
             ? t("sessions.start.voices")
-            : t("sessions.start.voicesGet", { size: SPEAKER_MODEL_SIZE })}
-      </span>
-    </label>
+            : t("sessions.start.voicesGet", { size: SPEAKER_MODEL_SIZE })
+      }
+      on={wanted && (model.downloaded || model.downloading)}
+      onChange={change}
+    />
   );
 };
 
@@ -101,18 +102,21 @@ export const VoiceNames: React.FC<{ session: Session }> = ({ session }) => {
                 }}
               />
             ) : (
-              <button
-                type="button"
-                className="k-voice-name"
-                title={t("sessions.voices.name")}
-                onClick={() => {
-                  cancelled.current = false;
-                  setNaming(voice);
-                }}
-              >
-                <bdi>{voiceName(t, session, voice)}</bdi>
-                <span className="k-time">{percent.format(spoke[i] / all)}</span>
-              </button>
+              <Tooltip text={t("sessions.tips.share")}>
+                <button
+                  type="button"
+                  className="k-voice-name"
+                  onClick={() => {
+                    cancelled.current = false;
+                    setNaming(voice);
+                  }}
+                >
+                  <bdi>{voiceName(t, session, voice)}</bdi>
+                  <span className="k-time">
+                    {percent.format(spoke[i] / all)}
+                  </span>
+                </button>
+              </Tooltip>
             )}
           </li>
         );

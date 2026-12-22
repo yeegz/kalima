@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Chỉnh lại lời tôi nói",
+    "tidy": "Làm gọn lời tôi nói",
     "cats": {
-      "personal": "Cá nhân",
-      "work": "Công việc",
+      "personal": "Tin nhắn",
+      "work": "Chat công việc",
       "email": "Email",
-      "ai": "AI và mã",
-      "other": "Khác"
+      "ai": "Ứng dụng AI",
+      "other": "Mọi thứ khác"
     },
     "names": {
       "personal_formal": "Trang trọng",
       "personal_casual": "Thoải mái",
       "personal_very_casual": "Rất thoải mái",
-      "work_formal": "Trang trọng",
+      "work_formal": "Chuyên nghiệp",
       "work_casual": "Thoải mái",
-      "work_just_my_words": "Chỉ lời của tôi",
+      "work_just_my_words": "Đúng từng chữ",
       "email_formal": "Trang trọng",
       "email_friendly": "Thân thiện",
       "email_short": "Ngắn gọn",
-      "ai_prompt": "Prompt rõ ràng",
+      "ai_prompt": "Prompt đầy đủ",
       "ai_clean": "Gọn gàng",
-      "ai_just_my_words": "Chỉ lời của tôi",
+      "ai_just_my_words": "Đúng từng chữ",
       "other_clean": "Gọn gàng",
-      "other_list": "Dạng danh sách",
-      "other_just_my_words": "Chỉ lời của tôi"
+      "other_list": "Danh sách",
+      "other_just_my_words": "Đúng từng chữ"
     },
     "samples": {
       "personal_formal": "Này, mai bạn rảnh ăn trưa không? Hẹn 12 giờ nếu bạn tiện.",
@@ -35,20 +35,19 @@
       "email_formal": "Chào Sara,\n\nMình đã xem bản nháp. Chúng ta có thể dời ra mắt sang thứ Năm không?\n\nCảm ơn,\nAlex",
       "email_friendly": "Chào Sara,\n\nMình đã xem bản nháp rồi, hay là mình dời ra mắt sang thứ Năm nhé?\n\nCảm ơn,\nAlex",
       "email_short": "Sara, mình đã xem bản nháp. Mình dời ra mắt sang thứ Năm nhé?",
-      "ai_prompt": "Bạn xem giúp sao bài kiểm tra đăng nhập lỗi trong `auth.ts` nhé? Mình nghĩ token hết hạn quá sớm.",
-      "ai_clean": "Bạn xem giúp sao bài kiểm tra đăng nhập lỗi trong `auth.ts` nhé? Mình nghĩ token hết hạn quá sớm.",
-      "ai_just_my_words": "Bạn xem giúp sao bài kiểm tra đăng nhập lỗi trong auth chấm ts nhé? Mình nghĩ token hết hạn quá sớm.",
+      "ai_prompt": "Sửa trang đăng nhập: người dùng bị đăng xuất sau khoảng một phút và nút bị tràn ra ngoài màn hình trên điện thoại.\n\n- Tìm hiểu vì sao người dùng bị đăng xuất sớm như vậy. Nguyên nhân có thể là token, nên hãy xác nhận trước khi thay đổi.\n- Giữ nút đăng nhập hiển thị trọn vẹn trên điện thoại.\n- Không thay đổi trang đăng ký.\n\nKiểm tra rằng người dùng vẫn đăng nhập lâu hơn một phút và toàn bộ nút hiển thị trên điện thoại.",
+      "ai_clean": "Trang đăng nhập cứ đăng xuất người dùng sau một phút, và trên điện thoại thì nút bị tràn ra ngoài màn hình. Chắc là do token, mình không chắc. Đừng đụng vào trang đăng ký.",
+      "ai_just_my_words": "Nói chung trang đăng nhập cứ đăng xuất người dùng sau kiểu một phút, và trên điện thoại thì nút bị tràn ra ngoài màn hình. Chắc là do token, mình không chắc. Và đừng đụng vào trang đăng ký.",
       "other_clean": "Cho ngày mai: gọi ngân hàng, đặt vé bay đi Cairo, gia hạn tên miền.",
       "other_list": "Cho ngày mai:\n- Gọi ngân hàng\n- Đặt vé bay đi Cairo\n- Gia hạn tên miền",
       "other_just_my_words": "Ok, cho ngày mai, gọi ngân hàng, đặt vé bay đi Cairo, à với cả gia hạn tên miền."
     },
-    "perApp": "Ứng dụng có kiểu riêng",
+    "perApp": "Ứng dụng có lựa chọn riêng",
     "addApp": "Thêm ứng dụng",
-    "noApps": "Đặt kiểu riêng cho ứng dụng ở đây. Kiểu chọn từ thanh chỉ dùng cho một lần đọc; chọn cùng kiểu đó hai lần trong ứng dụng ấy thì nó sẽ được giữ lại.",
     "chooseApp": "Chọn ứng dụng…",
     "removeApp": "Bỏ",
     "otherSites": "Các trang web khác",
-    "engine": "Ai chỉnh văn bản",
+    "engine": "Viết bởi",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -84,11 +83,66 @@
       "personal": "ờ này mai bạn rảnh ăn trưa không hẹn 11 giờ à không 12 giờ nếu bạn tiện",
       "work": "ờ hi cả nhóm build xong rồi đó mọi người xem giúp trước 3 giờ nhé",
       "email": "chào Sara ờ mình đã xem bản nháp rồi hay là mình dời ra mắt sang thứ Ba à xin lỗi thứ Năm nhé cảm ơn",
-      "ai": "ờ bạn xem giúp sao bài kiểm tra đăng nhập lỗi trong auth chấm ts nhé mình nghĩ token hết hạn quá sớm",
+      "ai": "ờ nói chung trang đăng nhập cứ đăng xuất người dùng sau kiểu một phút và trên điện thoại thì nút bị tràn ra ngoài màn hình chắc là do token mình không chắc và đừng đụng vào trang đăng ký",
       "other": "ok cho ngày mai ờ gọi ngân hàng đặt vé bay đi Cairo à với cả gia hạn tên miền"
     },
-    "tone": "Giọng văn",
+    "tone": "Kalima viết thế nào",
     "usedIn": "Dùng trong {{apps}}",
-    "off": "Chỉnh lại đang tắt, nên Kalima viết đúng như lời bạn nói."
+    "off": "Mục này đang tắt, nên Kalima viết đúng những gì bạn nói.",
+    "asSaid": "Đúng như bạn nói",
+    "about": {
+      "formal": "Câu đầy đủ, có dấu câu",
+      "casual": "Thoải mái, không chấm câu ở cuối",
+      "very_casual": "Toàn bộ chữ thường",
+      "words": "Chỉ thêm dấu câu",
+      "email_formal": "Lời chào, nội dung và lời kết",
+      "email_friendly": "Trình bày gọn, ấm áp hơn",
+      "email_short": "Đi thẳng vào việc",
+      "prompt": "Chuyển thành chỉ dẫn rõ ràng",
+      "clean": "Câu của bạn, không còn “ờ”",
+      "list": "Mỗi ý một dòng"
+    },
+    "follow": "Giống {{place}}",
+    "try": {
+      "own": "Thử lời của bạn",
+      "example": "Xem ví dụ",
+      "hint": "Gõ hoặc đọc điều bạn thực sự sẽ nói",
+      "go": "Viết thử",
+      "writing": "Đang viết",
+      "kept": "Bản viết lại chưa đủ tốt nên lời của bạn được giữ nguyên."
+    },
+    "own": {
+      "title": "Kiểu của riêng bạn",
+      "new": "Kiểu mới",
+      "start": "Bắt đầu từ",
+      "name": "Tên",
+      "rules": "Kalima nên làm gì với lời của bạn?",
+      "hint": "Ví dụ: chuyển thành bản cập nhật ngắn cho quản lý, ghi ngày lên đầu.",
+      "use": "Chọn kiểu này trên thanh khi bạn đang nói.",
+      "save": "Lưu kiểu",
+      "removeSure": "Xóa vĩnh viễn",
+      "starters": {
+        "bug": {
+          "name": "Báo cáo lỗi",
+          "rules": "Chuyển thành báo cáo lỗi: tóm tắt một dòng, các bước gây ra lỗi, điều tôi mong đợi và điều đã xảy ra. Bỏ qua phần nào tôi không nhắc tới."
+        },
+        "study": {
+          "name": "Ghi chú học tập",
+          "rules": "Chuyển thành ghi chú học tập: các gạch đầu dòng ngắn, nhóm dưới những tiêu đề dễ hiểu, kèm mọi thuật ngữ và con số tôi đã nhắc."
+        },
+        "reply": {
+          "name": "Trả lời lịch sự",
+          "rules": "Chuyển thành câu trả lời lịch sự, thân thiện, không quá bốn câu. Giữ lại mọi ngày tháng, tên và con số."
+        },
+        "post": {
+          "name": "Bài đăng mạng xã hội",
+          "rules": "Chuyển thành bài đăng ngắn với dòng đầu thu hút và các đoạn ngắn. Không dùng hashtag hay emoji trừ khi tôi nói."
+        },
+        "research": {
+          "name": "Câu hỏi nghiên cứu",
+          "rules": "Chuyển thành một câu hỏi nghiên cứu rõ ràng, rồi liệt kê những gì cần so sánh và một câu trả lời tốt phải có, chỉ dùng những gì tôi đã nói."
+        }
+      }
+    }
   }
 }

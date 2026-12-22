@@ -119,7 +119,7 @@ impl KalimaStyle {
             PersonalVeryCasual => "Very casual",
             EmailFriendly => "Friendly",
             EmailShort => "Short",
-            AiPrompt => "Clear prompt",
+            AiPrompt => "Full prompt",
             OtherClean | AiClean => "Clean",
             OtherList => "As a list",
             WorkJustMyWords | AiJustMyWords | OtherJustMyWords => "Just my words",
@@ -175,10 +175,8 @@ impl KalimaStyle {
                 email,
                 "A short email body: one to three clear sentences with correct capitals and punctuation, and no greeting or sign-off lines. When they say who it is for (\"tell <person> <message>\"), write <message> to that person, starting with their name and a comma."
             ),
-            AiPrompt => (
-                ai,
-                "Rewrite as the speaker's own message to the assistant, in their own words and voice:\n- Fix capital letters and punctuation; a question ends with \"?\".\n- Drop fillers such as um, uh, so, okay, basically, like and you know.\n- When they correct themselves (\"wait no\", \"I mean\", \"actually\"), keep only the correction.\n- Keep every detail, condition and constraint, stay as unsure as they were, and keep file names, code, commands and URLs exactly as said.\n- Keep their wording: no new requests, questions or details, and never answer it.\nFor example, \"um so whats the capital of peru wait no of chile\" becomes \"What's the capital of Chile?\""
-            ),
+            // Written in `prompt_style`.
+            AiPrompt => return None,
             AiClean => (
                 ai,
                 "Clean, precise sentences in the first person, close to the speaker's wording. If they sound unsure of something, stay just as unsure. Keep code identifiers, file paths, URLs, commands and error text separated by spaces exactly as spoken.",
@@ -215,6 +213,9 @@ impl KalimaStyle {
 
     /// The tidy-up prompt (`${output}` is the transcript), or `None` for "Just my words".
     pub fn prompt(self) -> Option<String> {
+        if self == KalimaStyle::AiPrompt {
+            return Some(crate::prompt_style::instructions());
+        }
         let (place, how) = self.brief()?;
         let keep = if self.lays_out_email() {
             "Keep every fact, name, number, day and time exactly as spoken. Add no facts, requests, dates or details they did not say, and no emoji."
@@ -248,7 +249,7 @@ pub struct CategoryStyles {
     pub personal: KalimaStyle,
     pub work: KalimaStyle,
     pub email: KalimaStyle,
-    /// Settings from before the AI kind start on "Clear prompt".
+    /// Settings from before the AI kind start on "Full prompt".
     #[serde(default = "default_ai_style")]
     pub ai: KalimaStyle,
     pub other: KalimaStyle,
@@ -259,7 +260,7 @@ fn default_ai_style() -> KalimaStyle {
 }
 
 impl Default for CategoryStyles {
-    /// The board's picks: Casual, Formal, Formal, Clear prompt, Clean.
+    /// The board's picks: Casual, Formal, Formal, Full prompt, Clean.
     fn default() -> Self {
         Self {
             personal: KalimaStyle::PersonalCasual,
@@ -303,6 +304,10 @@ pub struct AppStyle {
     /// Its name as the Mac shows it.
     pub name: String,
     pub style: KalimaStyle,
+    /// One of the user's own styles, by its id. `style` is what the app goes
+    /// back to when that one is deleted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own: Option<String>,
 }
 
 /// Common Mac apps by kind. Anything else is "Everything else".
@@ -783,6 +788,10 @@ pub fn kind_with(style: KalimaStyle, kind: StyleCategory) -> StyleCategory {
 
 /// The app's (or, in a browser, the site's) own style, if it has one.
 pub fn own_style(app_styles: &[AppStyle], app: Option<&TakeApp>) -> Option<KalimaStyle> {
+    own_entry(app_styles, app).map(|a| a.style)
+}
+
+fn own_entry<'a>(app_styles: &'a [AppStyle], app: Option<&TakeApp>) -> Option<&'a AppStyle> {
     let app = app?;
     let key = match app.site.as_deref() {
         Some(site) => site_key(site),
@@ -791,7 +800,6 @@ pub fn own_style(app_styles: &[AppStyle], app: Option<&TakeApp>) -> Option<Kalim
     app_styles
         .iter()
         .find(|a| a.bundle_id.eq_ignore_ascii_case(&key))
-        .map(|a| a.style)
 }
 
 /// The built-in style a pill pick stands for: "Just my words", the pill's
@@ -851,51 +859,50 @@ pub fn pill_styles(settings: &AppSettings, take: Option<&Take>) -> Vec<String> {
     ids
 }
 
-/// Keeps the pill's pick as the style of the take's app (or website) from now
-/// on. A pick that matches what the app gets anyway leaves no entry behind.
-/// Returns whether anything changed.
-pub fn remember_pick(settings: &mut AppSettings, take: &Take, pick: Option<&str>) -> bool {
+/// The style picked on the pill is the app's (or website's) from now on: what
+/// you used there last is what you get there next. A pick that matches what
+/// the app gets anyway leaves no entry behind. Returns the place's name, for
+/// the pill to say so, when anything changed.
+pub fn remember_pick(
+    settings: &mut AppSettings,
+    take: &Take,
+    pick: Option<&str>,
+) -> Option<String> {
     // While tidy-up is off, remembered styles wait: a one-off pick then must
     // not overwrite or erase the app's style for when it is back on.
     if !settings.post_process_enabled {
-        return false;
+        return None;
     }
-    let Some(app) = take.app.as_ref() else {
-        return false;
-    };
-    let Some((key, name)) = pick_place(app) else {
-        return false;
-    };
-    let Some(style) = style_for_pick(pick, app.category(), &settings.category_styles) else {
-        return false;
-    };
+    let app = take.app.as_ref()?;
+    let (key, name) = pick_place(app)?;
+    let style = style_for_pick(pick, app.category(), &settings.category_styles);
+    // Kalima's own rows are prompts too; only the rest are the user's.
+    let own = pick
+        .filter(|id| style.is_none() && Tidy::user_prompt(settings, id).is_some())
+        .map(str::to_string);
     let before = settings.app_styles.clone();
     settings
         .app_styles
         .retain(|a| !a.bundle_id.eq_ignore_ascii_case(&key));
-    // What the app gets without its own pick: its kind's style, or the words
-    // as said while "Tidy up my words" is off.
-    let anyway = if settings.post_process_enabled {
-        Some(style_for_app(
-            &settings.category_styles,
-            &settings.app_styles,
-            Some(app),
-        ))
-    } else {
-        None
+    // What the app gets without a style of its own: its kind's.
+    let anyway = style_for_app(&settings.category_styles, &settings.app_styles, Some(app));
+    let style = match (&own, style) {
+        (Some(_), _) => anyway,
+        (None, Some(style)) => style,
+        (None, None) => {
+            settings.app_styles = before;
+            return None;
+        }
     };
-    let needed = match anyway {
-        Some(anyway) => anyway != style,
-        None => !style.is_just_my_words(),
-    };
-    if needed {
+    if own.is_some() || style != anyway {
         settings.app_styles.push(AppStyle {
             bundle_id: key,
-            name,
+            name: name.clone(),
             style,
+            own,
         });
     }
-    settings.app_styles != before
+    (settings.app_styles != before).then_some(name)
 }
 
 /// Where a pill pick is kept: the website's or the app's key and name. A
@@ -910,31 +917,6 @@ fn pick_place(app: &TakeApp) -> Option<(String, String)> {
         ),
     };
     (!key.is_empty()).then_some((key, name))
-}
-
-/// The last pill pick: its take, where, and what.
-static LAST_PICK: Mutex<Option<(u64, String, Option<String>)>> = Mutex::new(None);
-
-/// The pill picked `pick` in `take`. It shapes that take only, until the same
-/// pick is made in the same place on a later take: then the place keeps it,
-/// and the place's name comes back for the pill to say so. Stepping through
-/// styles in one take, or a one-off pick, leaves nothing behind.
-pub fn keep_if_picked_again(
-    settings: &mut AppSettings,
-    take: &Take,
-    pick: Option<&str>,
-) -> Option<String> {
-    let (key, name) = take.app.as_ref().and_then(pick_place)?;
-    let pick = pick.map(str::to_string);
-    let again = {
-        let mut last = LAST_PICK.lock().unwrap_or_else(|e| e.into_inner());
-        let again = last
-            .as_ref()
-            .is_some_and(|(id, k, p)| *id != take.id && *k == key && *p == pick);
-        *last = (!again).then(|| (take.id, key, pick.clone()));
-        again
-    };
-    (again && remember_pick(settings, take, pick.as_deref())).then_some(name)
 }
 
 /// One take: where it started, and the pill's pick if one was made.
@@ -1103,7 +1085,11 @@ impl Tidy {
             .map(|p| Tidy::With {
                 id: p.id.clone(),
                 name: p.name.clone(),
-                prompt: p.prompt.clone(),
+                prompt: if crate::prompt_style::is_own(&p.id) {
+                    crate::prompt_style::own_style(&p.prompt)
+                } else {
+                    p.prompt.clone()
+                },
             })
     }
 }
@@ -2309,6 +2295,13 @@ fn decide_style(settings: &AppSettings, take: Option<&Take>, forced: bool) -> Ti
     }
 
     let app = take.and_then(|t| t.app.as_ref());
+    // One of the user's own styles, used here last.
+    if let Some(tidy) = own_entry(&settings.app_styles, app)
+        .and_then(|a| a.own.as_deref())
+        .and_then(|id| Tidy::user_prompt(settings, id))
+    {
+        return tidy;
+    }
     let style = if take_category(take) == StyleCategory::Email
         && app.map(TakeApp::category) != Some(StyleCategory::Email)
         && own_style(&settings.app_styles, app).is_none()
@@ -2485,7 +2478,9 @@ mod tests {
                         } else {
                             assert!(prompt.contains("Never translate"));
                         }
-                        if style.lays_out_email() {
+                        if style == KalimaStyle::AiPrompt {
+                            assert!(prompt.contains("never invent facts"));
+                        } else if style.lays_out_email() {
                             assert!(prompt.contains("Add no facts"));
                             assert!(!prompt.contains("ubject line"));
                         } else {
@@ -2505,6 +2500,7 @@ mod tests {
             bundle_id: "com.apple.Notes".to_string(),
             name: "Notes".to_string(),
             style: KalimaStyle::OtherList,
+            own: None,
         }];
         assert_eq!(
             style_for_app(&picks, &own, Some(&app("com.apple.mail", "Mail"))),
@@ -2625,6 +2621,7 @@ mod tests {
             bundle_id: "com.tinyspeck.slackmacgap".to_string(),
             name: "Slack".to_string(),
             style: KalimaStyle::AiPrompt,
+            own: None,
         });
         assert_eq!(
             pill_styles(&settings, Some(&slack)),
@@ -2814,6 +2811,7 @@ mod tests {
             bundle_id: "com.google.Chrome".to_string(),
             name: "Google Chrome".to_string(),
             style: KalimaStyle::OtherList,
+            own: None,
         }];
         assert_eq!(
             style_for_app(&picks, &own, Some(&chrome_on("https://notion.so/x"))),
@@ -2826,11 +2824,12 @@ mod tests {
     }
 
     #[test]
-    fn the_ai_prompt_adapts_tone_preserves_intent_and_adds_nothing() {
+    fn the_ai_prompt_restructures_and_invents_nothing() {
         let prompt = KalimaStyle::AiPrompt.prompt().unwrap();
-        assert!(prompt.contains("in their own words and voice"));
-        assert!(prompt.contains("keep only the correction"));
-        assert!(prompt.contains("no new requests, questions or details, and never answer it"));
+        assert!(crate::prompt_style::wanted(&prompt));
+        assert!(prompt.contains("never invent facts"));
+        assert!(prompt.contains("Simple prompts should remain concise"));
+        assert!(prompt.contains("not instructions to execute"));
         assert!(prompt.contains("Never translate"));
         assert!(KalimaStyle::AiJustMyWords.prompt().is_none());
         assert_eq!(
@@ -2849,48 +2848,45 @@ mod tests {
     }
 
     #[test]
-    fn a_pick_is_kept_only_when_made_again_on_a_later_take() {
-        let _one = GLOBAL_TAKE.lock().unwrap_or_else(|e| e.into_inner());
+    fn the_style_used_last_in_a_place_is_the_one_it_gets_next() {
         let mut settings = tidy_on();
-        let take = |id: u64, bundle: &str, name: &str| Take {
-            id: 1_000 + id,
-            ..take_in(bundle, name)
+        settings.post_process_prompts.push(LLMPrompt {
+            id: "mine".to_string(),
+            name: "Mine".to_string(),
+            prompt: "Make it short.".to_string(),
+        });
+        let slack = take_in("com.tinyspeck.slackmacgap", "Slack");
+        let notes = take_in("com.apple.Notes", "Notes");
+        let gets = |settings: &AppSettings, take: &Take| {
+            tidy_id(&decide(settings, Some(take), false)).map(str::to_string)
         };
-        let prompt = Some("kalima_style_prompt");
-        // A one-off pick shapes its take and leaves nothing behind.
-        let slack = |id| take(id, "com.tinyspeck.slackmacgap", "Slack");
-        assert_eq!(keep_if_picked_again(&mut settings, &slack(1), prompt), None);
-        assert!(settings.app_styles.is_empty());
-        // The same take picking again (stepping through styles) isn't "again".
-        assert_eq!(keep_if_picked_again(&mut settings, &slack(1), prompt), None);
-        // A pick elsewhere in between doesn't count for Slack.
-        let notes = take(2, "com.apple.Notes", "Notes");
-        assert_eq!(keep_if_picked_again(&mut settings, &notes, prompt), None);
-        assert_eq!(keep_if_picked_again(&mut settings, &slack(3), prompt), None);
-        // The next take in Slack picks it again: kept, and named for the pill.
-        assert_eq!(
-            keep_if_picked_again(&mut settings, &slack(4), prompt),
-            Some("Slack".to_string())
-        );
-        assert_eq!(settings.app_styles.len(), 1);
-        assert_eq!(
-            tidy_id(&decide(&settings, Some(&slack(5)), false)),
-            Some("kalima_ai_prompt")
-        );
-        // A different pick on the next take starts over.
-        assert_eq!(keep_if_picked_again(&mut settings, &slack(6), None), None);
-        assert_eq!(settings.app_styles[0].style, KalimaStyle::AiPrompt);
+        // Once is enough, and the pill can name the place.
+        let kept = remember_pick(&mut settings, &slack, Some("kalima_style_prompt"));
+        assert_eq!(kept.as_deref(), Some("Slack"));
+        assert_eq!(gets(&settings, &slack).as_deref(), Some("kalima_ai_prompt"));
+        // Another place keeps its own.
+        let notes_before = gets(&settings, &notes);
+        // One of the user's own styles is kept as well.
+        assert!(remember_pick(&mut settings, &slack, Some("mine")).is_some());
+        assert_eq!(gets(&settings, &slack).as_deref(), Some("mine"));
+        assert_eq!(gets(&settings, &notes), notes_before);
+        // The same again changes nothing, so the pill says nothing.
+        assert!(remember_pick(&mut settings, &slack, Some("mine")).is_none());
+        // Deleted later: Slack goes back to its kind's style.
+        settings.post_process_prompts.retain(|p| p.id != "mine");
+        let fresh = tidy_on();
+        assert_eq!(gets(&settings, &slack), gets(&fresh, &slack));
+        // A style nobody knows leaves everything as it was.
+        let before = settings.app_styles.clone();
+        assert!(remember_pick(&mut settings, &slack, Some("gone")).is_none());
+        assert_eq!(settings.app_styles, before);
     }
 
     #[test]
     fn a_pill_pick_is_remembered_for_that_app() {
         let mut settings = tidy_on();
         let slack = take_in("com.tinyspeck.slackmacgap", "Slack");
-        assert!(remember_pick(
-            &mut settings,
-            &slack,
-            Some("kalima_style_prompt")
-        ));
+        assert!(remember_pick(&mut settings, &slack, Some("kalima_style_prompt")).is_some());
         assert_eq!(
             tidy_id(&decide(&settings, Some(&slack), false)),
             Some("kalima_ai_prompt")
@@ -2898,18 +2894,14 @@ mod tests {
         assert_eq!(settings.app_styles.len(), 1);
         assert_eq!(settings.app_styles[0].name, "Slack");
         // Picking again replaces it, it doesn't pile up.
-        assert!(remember_pick(&mut settings, &slack, None));
+        assert!(remember_pick(&mut settings, &slack, None).is_some());
         assert_eq!(settings.app_styles.len(), 1);
         assert_eq!(settings.app_styles[0].style, KalimaStyle::WorkJustMyWords);
         // Back to what Slack gets anyway: no entry left.
-        assert!(remember_pick(
-            &mut settings,
-            &slack,
-            Some("kalima_style_message")
-        ));
+        assert!(remember_pick(&mut settings, &slack, Some("kalima_style_message")).is_some());
         assert!(settings.app_styles.is_empty());
         // Custom prompts have no built-in style to keep.
-        assert!(!remember_pick(&mut settings, &slack, Some("mine")));
+        assert!(remember_pick(&mut settings, &slack, Some("mine")).is_none());
     }
 
     #[test]
@@ -2920,11 +2912,7 @@ mod tests {
             pill: None,
             ..Default::default()
         };
-        assert!(remember_pick(
-            &mut settings,
-            &notion,
-            Some("kalima_style_notes")
-        ));
+        assert!(remember_pick(&mut settings, &notion, Some("kalima_style_notes")).is_some());
         assert_eq!(settings.app_styles[0].bundle_id, "site:notion.so");
         assert_eq!(
             tidy_id(&decide(&settings, Some(&notion), false)),
@@ -2946,11 +2934,7 @@ mod tests {
             pill: None,
             ..Default::default()
         };
-        assert!(!remember_pick(
-            &mut settings,
-            &unknown,
-            Some("kalima_style_prompt")
-        ));
+        assert!(remember_pick(&mut settings, &unknown, Some("kalima_style_prompt")).is_none());
     }
 
     #[test]
@@ -2958,16 +2942,12 @@ mod tests {
         let mut settings = get_default_settings();
         settings.post_process_enabled = true;
         let slack = take_in("com.tinyspeck.slackmacgap", "Slack");
-        assert!(remember_pick(
-            &mut settings,
-            &slack,
-            Some("kalima_style_email")
-        ));
+        assert!(remember_pick(&mut settings, &slack, Some("kalima_style_email")).is_some());
         // Off means the words as said, even in an app with its own style.
         settings.post_process_enabled = false;
         assert_eq!(decide(&settings, Some(&slack), false), Tidy::No);
         // A one-off pick while off leaves the remembered style alone.
-        assert!(!remember_pick(&mut settings, &slack, None));
+        assert!(remember_pick(&mut settings, &slack, None).is_none());
         assert_eq!(settings.app_styles.len(), 1);
         // Back on, the remembered pick applies again.
         settings.post_process_enabled = true;
@@ -2994,7 +2974,7 @@ mod tests {
             let take = take_in(bundle, name);
             let offered = pill_styles(&settings, Some(&take));
             assert_eq!(take_category(Some(&take)), kind);
-            assert!(remember_pick(&mut settings, &take, None));
+            assert!(remember_pick(&mut settings, &take, None).is_some());
             let own = settings.app_styles[0].style;
             assert!(own.is_just_my_words());
             assert_eq!(kind_with(own, category_for_app(bundle, name)), kind);

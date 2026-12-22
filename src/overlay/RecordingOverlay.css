@@ -3,10 +3,30 @@
 @import "../styles/arabic.css";
 
 /* Kalima's pill (RecordingOverlay.tsx), the board's direction D
-   (canvas-project/Pill.dc.html). The window (overlay.rs) is 320x84, 400x176
+   (canvas-project/Pill.dc.html). The window (overlay.rs) is 380x128, 420x220
    with Live words, and grows for the style menu; the pill sits on the edge of
-   the window nearest the screen edge. */
+   the window nearest the screen edge.
 
+   The window is invisible and cuts off whatever leaves it, so a shadow that
+   reaches its edge shows as a square behind the pill. The stage keeps --kp-below
+   under everything and --kp-side beside it, and no shadow may reach further:
+   offset plus blur. motion.test.ts holds that. */
+
+.kp-stage {
+  --kp-below: 24px;
+  --kp-above: 12px;
+  --kp-side: 20px;
+  /* One rule for everything round the bar: it comes out of the bar over
+     --kp-in and goes back into it over --kp-out, by the same --kp-rise. What
+     takes another's place waits --kp-turn, until that one has gone. */
+  --kp-in: var(--dur-pop) var(--ease-out);
+  --kp-out: var(--dur-out) var(--ease-out-soft);
+  --kp-turn: var(--dur-micro);
+  --kp-rise: translateY(4px) scale(0.98);
+}
+.kp-stage.top {
+  --kp-rise: translateY(-4px) scale(0.98);
+}
 :root {
   --kp-font:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
@@ -53,26 +73,27 @@
   gap: 8px;
   width: 100%;
   height: 100%;
-  padding: 10px 10px 12px;
+  /* A larger bar throws a longer shadow. */
+  padding: var(--kp-above) var(--kp-side)
+    calc(var(--kp-below) * max(1, var(--bar-size, 1)));
   font-family: var(--kp-font);
   color: var(--kp-ink);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   cursor: default;
   opacity: 0;
-  /* The exit is shorter than the entrance (11 §5.1): out in --dur-step,
-     in over --dur-quick (the bar itself springs). */
-  transition: opacity var(--dur-step) var(--ease-exit);
+  /* Every part comes and goes by itself; the stage only clears what is left,
+     after them, so nothing fades twice over. */
+  transition: opacity var(--kp-out) var(--dur-out);
 }
 .kp-stage.show {
   opacity: 1;
-  transition: opacity var(--dur-quick) var(--ease-move);
+  transition: none;
 }
 /* A top pill: everything grows downward from the screen edge. */
 .kp-stage.top {
   flex-direction: column-reverse;
   justify-content: flex-end;
-  padding: 12px 10px 10px;
 }
 
 /* The bar keeps one slot (its largest size) so the chips never jump as it
@@ -80,8 +101,18 @@
 .kp-bar {
   display: grid;
   place-items: center;
-  height: 44px;
+  height: calc(44px * var(--bar-size, 1));
   flex: none;
+}
+
+/* The bar's place. A notice comes in over the bar while it folds away. */
+.kp-seat {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.kp-seat > * {
+  grid-area: 1 / 1;
 }
 
 /* Kept on screen: the docked handle is a button (hover grows it, click
@@ -121,22 +152,18 @@
   gap: 6px;
   height: 26px;
   flex: none;
-  max-width: calc(100% - 8px);
+  max-width: 100%;
   opacity: 0;
-  transform: translateY(4px);
+  transform: var(--kp-rise);
   pointer-events: none;
   transition:
-    opacity var(--dur-micro) var(--ease-out-soft),
-    transform var(--dur-micro) var(--ease-out-soft);
-}
-.top .kp-chips {
-  transform: translateY(-4px);
+    opacity var(--kp-out),
+    transform var(--kp-out);
 }
 .kp-chips[data-on] {
   opacity: 1;
   transform: none;
   pointer-events: auto;
-  transition-delay: var(--dur-micro);
 }
 .kp-status-layer {
   position: absolute;
@@ -144,23 +171,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  max-width: calc(100% - 8px);
+  max-width: 100%;
   margin: 0 auto;
   opacity: 0;
-  transform: translateY(4px) scale(0.96);
+  transform: var(--kp-rise);
   pointer-events: none;
   transition:
-    opacity var(--dur-release) var(--ease-out),
-    transform var(--dur-release) var(--ease-out);
+    opacity var(--kp-out),
+    transform var(--kp-out);
 }
-.top .kp-status-layer {
-  transform: translateY(-4px) scale(0.96);
-}
-/* It waits for the app and style to leave, so two never show at once. */
 .kp-status-layer[data-on] {
   opacity: 1;
   transform: none;
-  transition-delay: var(--dur-press);
+}
+/* Each waits for the other to leave, so two never show at once. */
+.kp-chips[data-on],
+.kp-status-layer[data-on] {
+  transition:
+    opacity var(--kp-in) var(--kp-turn),
+    transform var(--kp-in) var(--kp-turn);
 }
 .kp-chip {
   display: flex;
@@ -175,7 +204,7 @@
   backdrop-filter: blur(24px) saturate(1.6);
   box-shadow:
     0 0 0 0.5px var(--kp-ring),
-    0 6px 16px rgba(0, 0, 0, 0.12);
+    0 3px 10px rgba(0, 0, 0, 0.14);
   color: var(--kp-ink);
   font: inherit;
   font-size: 12px;
@@ -250,8 +279,8 @@
   backdrop-filter: blur(24px) saturate(1.6);
   box-shadow:
     0 0 0 0.5px var(--kp-ring),
-    0 16px 40px rgba(0, 0, 0, 0.22);
-  animation: kp-drop var(--dur-pop) var(--ease-out);
+    0 5px 16px rgba(0, 0, 0, 0.2);
+  animation: kp-arrive var(--kp-in);
 }
 .kp-menu-item {
   display: flex;
@@ -314,8 +343,8 @@
   backdrop-filter: blur(24px) saturate(1.6);
   box-shadow:
     0 0 0 0.5px var(--kp-ring),
-    0 12px 32px rgba(0, 0, 0, 0.16);
-  animation: kp-drop var(--dur-pop) var(--ease-out);
+    0 5px 16px rgba(0, 0, 0, 0.16);
+  animation: kp-arrive var(--kp-in);
 }
 .kp-card-text {
   max-height: calc(19px * 3);
@@ -335,6 +364,7 @@
 
 /* A notice takes the bar's place; click to dismiss. */
 .kp-notice {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -349,13 +379,13 @@
   backdrop-filter: blur(24px) saturate(1.6);
   box-shadow:
     0 0 0 0.5px var(--kp-ring),
-    0 8px 22px rgba(0, 0, 0, 0.18);
+    0 5px 16px rgba(0, 0, 0, 0.18);
   color: var(--kp-ink);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  animation: kp-drop var(--dur-pop) var(--ease-out);
+  animation: kp-arrive var(--kp-in);
 }
 .kp-notice > span {
   overflow: hidden;
@@ -381,30 +411,34 @@
 
 /* What the pill is doing, in words: one label, as wide as what it says. */
 .kp-status {
+  padding: 0 12px;
+}
+/* Words that change in place, in the label and in the style's button: the old
+   ones leave upward, the new ones follow, and the width goes with them. */
+.kp-swap {
   position: relative;
   display: block;
   overflow: hidden;
   transition: width var(--dur-pop) var(--ease-layout);
 }
-.kp-status-words {
+.kp-swap-words {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 26px;
-  padding: 0 12px;
 }
-.kp-status-words svg {
+.kp-swap-words svg {
   flex: none;
 }
-.kp-status-words[data-tone="muted"],
+.kp-swap-words[data-tone="muted"],
 .kp-quiet-glyph {
   color: var(--kp-muted);
 }
-.kp-status-words[data-in] {
+.kp-swap-words[data-in] {
   /* After the old words have gone, never over them. */
-  animation: kp-words-in var(--dur-pop) var(--ease-reveal) var(--dur-press) both;
+  animation: kp-words-in var(--kp-in) var(--dur-press) both;
 }
-.kp-status-out {
+.kp-swap-out {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
@@ -423,49 +457,41 @@
   }
 }
 
-@keyframes kp-drop {
+/* The menu, the live words and a notice come and go as the labels do. */
+@keyframes kp-arrive {
   from {
     opacity: 0;
-    transform: translateY(4px) scale(0.98);
+    transform: var(--kp-rise);
   }
 }
-.top .kp-menu,
-.top .kp-card,
-.top .kp-notice {
-  animation-name: kp-drop-top;
-}
-@keyframes kp-drop-top {
-  from {
+@keyframes kp-leave {
+  to {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: var(--kp-rise);
   }
+}
+.kp-menu[data-out],
+.kp-card[data-out],
+.kp-notice[data-out] {
+  pointer-events: none;
+  animation: kp-leave var(--kp-out) both;
 }
 
 /* Less motion: everything that moves becomes a 120 ms fade in place. */
 @media (prefers-reduced-motion: reduce) {
   .kp-stage,
-  .kp-chips,
-  .kp-status-layer,
-  .top .kp-chips,
-  .top .kp-status-layer {
-    transform: none;
-    transition: opacity var(--dur-micro) var(--ease-out-soft);
+  .kp-stage.top {
+    --kp-in: var(--dur-micro) var(--ease-out-soft);
+    --kp-out: var(--dur-micro) var(--ease-out-soft);
+    --kp-rise: none;
   }
-  .kp-menu,
-  .kp-card,
-  .kp-notice,
-  .kp-status-words[data-in] {
-    animation: kp-fade var(--dur-micro) var(--ease-out-soft) both;
+  .kp-swap-words[data-in] {
+    animation: kp-arrive var(--kp-in) both;
   }
-  .kp-status-out {
+  .kp-swap-out {
     display: none;
   }
-  .kp-status {
+  .kp-swap {
     transition: none;
-  }
-}
-@keyframes kp-fade {
-  from {
-    opacity: 0;
   }
 }

@@ -6,6 +6,7 @@ import type { ActionGlyphName } from "@/components/shell/glyphs";
 import { useOsType } from "@/hooks/useOsType";
 import { useShortcutCapture } from "@/hooks/useShortcutCapture";
 import { keycapLabels } from "@/lib/utils/keyboard";
+import { onTop } from "@/lib/utils/look";
 import { getLanguageDirection } from "@/lib/utils/rtl";
 
 /**
@@ -237,6 +238,116 @@ export function Pictures<V extends string>({
     </div>
   );
 }
+
+/**
+ * A row of colours, each cut as Kalima's diamond, with the picked one's name.
+ * The last opens the system's own colour picker.
+ */
+export function Swatches({
+  label,
+  value,
+  options,
+  own,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: (Option<string> & { fill: string; ink: string })[];
+  /** "Your own": its name, and the colour the picker opens on. */
+  own: { label: string; start: string };
+  onChange: (value: string) => void;
+}) {
+  const picked = options.find((o) => o.value === value);
+  const [draft, setDraft] = useState<string | null>(null);
+  const ownColour = draft ?? (picked ? null : value);
+  // The picker reports every colour passed on the way: save the ones it
+  // rests on.
+  const rest = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(rest.current), []);
+  useEffect(() => setDraft(null), [value]);
+  return (
+    <span className="set-swatches">
+      <span className="set-value">{ownColour ? own.label : picked?.label}</span>
+      <span role="radiogroup" aria-label={label} className="set-swatch-row">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={!ownColour && o.value === value}
+            aria-label={o.label}
+            title={o.label}
+            className="set-swatch"
+            onClick={() => {
+              clearTimeout(rest.current);
+              setDraft(null);
+              onChange(o.value);
+            }}
+          >
+            <Diamond fill={o.fill} ink={o.ink} />
+          </button>
+        ))}
+        <span
+          className="set-swatch own"
+          title={own.label}
+          data-on={!!ownColour || undefined}
+        >
+          <Diamond
+            fill={ownColour ?? "none"}
+            ink={ownColour ? onTop(ownColour) : "var(--ink2)"}
+          />
+          <input
+            type="color"
+            aria-label={own.label}
+            value={ownColour ?? own.start}
+            onChange={(e) => {
+              const next = e.target.value;
+              setDraft(next);
+              clearTimeout(rest.current);
+              rest.current = setTimeout(() => onChange(next), 160);
+            }}
+          />
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** The nuqta, with a check when picked, or a plus while it has no colour. */
+const Diamond: React.FC<{ fill: string; ink: string }> = ({ fill, ink }) => (
+  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+    <rect
+      x="5.5"
+      y="5.5"
+      width="17"
+      height="17"
+      rx="4"
+      transform="rotate(45 14 14)"
+      fill={fill}
+      className="set-swatch-shape"
+    />
+    {fill === "none" ? (
+      <path
+        d="M14 9.75v8.5M9.75 14h8.5"
+        fill="none"
+        stroke={ink}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    ) : (
+      <path
+        d="M10 14.4 L12.8 17 L18.2 11.4"
+        pathLength={1}
+        fill="none"
+        stroke={ink}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="set-swatch-check"
+      />
+    )}
+  </svg>
+);
 
 export const Value: React.FC<{ children: React.ReactNode }> = ({
   children,

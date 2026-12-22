@@ -82,9 +82,14 @@
         "name": "Toon woorden terwijl ik praat",
         "detail": "Alleen met modellen die kunnen streamen, zoals Parakeet Unified."
       },
-      "chips": {
-        "name": "Toon de app en stijl",
-        "detail": "Boven de balk terwijl je praat."
+      "colour": {
+        "name": "Kleur"
+      },
+      "barsize": {
+        "name": "Grootte"
+      },
+      "above": {
+        "name": "Boven de balk terwijl je praat"
       },
       "handle": {
         "name": "Houd de balk in beeld",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Wat deze computer verlaat",
-        "detail": "Spraak en opschoning draaien allebei hier. Dit verandert alleen als je bij Stijlen een cloudaanbieder kiest."
+        "detail": "Luisteren en schrijven gebeuren allebei hier. Dit verandert alleen als je bij Stijlen een cloudaanbieder kiest."
       },
       "keepHistory": {
         "name": "Bewaar geschiedenis",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Onderaan",
       "top": "Bovenaan",
-      "near_text": "Bij de tekst"
+      "near_text": "Bij de tekst",
+      "small": "Klein",
+      "regular": "Normaal",
+      "large": "Groot",
+      "play": "Laat zien hoe hij beweegt"
     },
     "sound": {
       "marimba": "Zacht",
@@ -307,6 +316,25 @@
       "handy": "Handy van CJ Pais",
       "viewSource": "Bekijk broncode",
       "report": "Meld een probleem"
+    },
+    "colours": {
+      "orange": "Oranje",
+      "gold": "Goud",
+      "green": "Groen",
+      "teal": "Blauwgroen",
+      "blue": "Blauw",
+      "pink": "Roze",
+      "ink": "Zwart-wit",
+      "black": "Zwart",
+      "white": "Wit",
+      "app": "Zoals de app",
+      "own": "Eigen kleur"
+    },
+    "above": {
+      "both": "App en stijl",
+      "app": "App",
+      "style": "Stijl",
+      "none": "Niets"
     }
   }
 }

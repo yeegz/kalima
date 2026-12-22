@@ -39,6 +39,7 @@
       "quieter": "Klidnější než minulý týden"
     },
     "search": "Hledat v tom, co jste řekli",
+    "searchWord": "Hledat",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtr",
@@ -78,13 +79,13 @@
       "keepFailed": "Nepodařilo se to změnit.",
       "processing": "Doba zpracování",
       "style": "Styl",
-      "justMyWords": "Jen moje slova",
+      "justMyWords": "Slovo od slova",
       "heardBy": "Slyšel {{model}}",
-      "heardAndTidied": "Slyšel {{model}} · upravil {{tidier}}",
+      "heardAndTidied": "Slyšel {{model}} · napsal {{tidier}}",
       "leftMac": "Co opustilo váš počítač:",
-      "leftNothingTidied": "Nic. Přepis řeči i úpravy proběhly na tomto počítači.",
+      "leftNothingTidied": "Nic. Všechno proběhlo na tomto počítači.",
       "leftNothing": "Nic. Přepis řeči proběhl na tomto počítači.",
-      "leftCloud": "Text (nikoli zvuk) byl odeslán službě {{provider}} k úpravě.",
+      "leftCloud": "Text (nikoli zvuk) byl odeslán službě {{provider}} k uklizení.",
       "delete": "Smazat",
       "deleteFailed": "Nepodařilo se smazat.",
       "unknownApp": "Aplikace",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Smazat tento přepis a jeho nahrávku?",
       "cancel": "Zrušit",
       "audioUnavailable": "Tato nahrávka není dostupná.",
-      "leftCloudFailed": "Kalima se pokusil odeslat text službě {{provider}} k úpravě.",
-      "aiEnhanced": "Vylepšeno",
-      "aiEnhancedBy": "Vylepšeno pomocí {{provider}}",
+      "leftCloudFailed": "Kalima se pokusil odeslat text službě {{provider}} k uklizení.",
+      "aiEnhanced": "Uklizeno",
+      "aiEnhancedBy": "Uklizeno službou {{provider}}",
       "aiOriginalKept": "Originál zachován",
       "aiOriginalUsed": "Použit originál",
-      "tidiedAs": "Uklizeno: {{style}}"
+      "tidiedAs": "Napsáno stylem {{style}}"
     },
     "first": {
       "title": "Řekněte svá první slova",

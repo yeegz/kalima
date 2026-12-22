@@ -270,10 +270,10 @@
       "micHintAirPods": "AirPods 可能需要片刻才能连接。如果横条没有反应，请试试内置麦克风。"
     },
     "tidy": {
-      "title": "要整理你的话吗？",
+      "title": "要整理你说的话吗？",
       "yes": "整理",
       "yesDetail": "加上标点，去掉语气词，按你所在的应用来写",
-      "no": "只要我的原话",
+      "no": "逐字原话",
       "noDetail": "完全按你说的原样",
       "needsApple": "需要 Apple Intelligence，但这台 Mac 无法使用。之后可以在“风格”中选择其他服务。",
       "needsService": "需要写作服务。之后可以在“风格”中选择。",
@@ -1130,8 +1130,8 @@
     "pasteBlockedElevated": "当前应用以管理员身份运行，Kalima 无法粘贴到其中。文本已在剪贴板中，可直接粘贴。",
     "postProcessFailedTitle": "已粘贴，未经整理",
     "postProcessFailed": "整理未完成，因此按你的原话粘贴。",
-    "filePostProcessFailedTitle": "已转录，未经整理",
-    "filePostProcessFailed": "整理未完成，因此按原样保存转录内容。",
+    "filePostProcessFailedTitle": "已逐字转录",
+    "filePostProcessFailed": "整理未完成，因此转录内容按原话保存。",
     "lastCopiedTitle": "已复制，可粘贴到任何地方。",
     "oneLanguageTitle": "再添加一种语言才能切换。",
     "nothingSelectedTitle": "请先选择文字",
@@ -1168,7 +1168,7 @@
     "loadingModel": "正在加载模型...",
     "style": {
       "label": "写作风格",
-      "justMyWords": "只要我的原话",
+      "justMyWords": "逐字原话",
       "tidy": "整理",
       "email": "邮件",
       "message": "信息",

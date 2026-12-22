@@ -270,10 +270,10 @@
       "micHintAirPods": "AirPods kunnen even duren om te verbinden. Probeer de ingebouwde microfoon als de balk stil blijft staan."
     },
     "tidy": {
-      "title": "Je woorden opschonen?",
+      "title": "Opschonen wat je zegt?",
       "yes": "Opschonen",
       "yesDetail": "Leestekens erin, stopwoorden eruit, geschreven voor de app waarin je zit",
-      "no": "Alleen mijn woorden",
+      "no": "Woord voor woord",
       "noDetail": "Precies zoals je ze zegt",
       "needsApple": "Hiervoor is Apple Intelligence nodig, en dat is niet beschikbaar op deze Mac. Je kunt later bij Stijlen een andere dienst kiezen.",
       "needsService": "Hiervoor is een schrijfdienst nodig. Je kunt er later een kiezen bij Stijlen.",
@@ -1130,8 +1130,8 @@
     "pasteBlockedElevated": "De actieve app draait als beheerder, dus Kalima kan er niet in plakken. De tekst staat op het klembord, klaar om te plakken.",
     "postProcessFailedTitle": "Geplakt zonder opschonen",
     "postProcessFailed": "Het opschonen is niet voltooid, dus je woorden zijn geplakt zoals je ze zei.",
-    "filePostProcessFailedTitle": "Getranscribeerd zonder opschonen",
-    "filePostProcessFailed": "Het opschonen is niet voltooid, dus de transcriptie is ongewijzigd opgeslagen.",
+    "filePostProcessFailedTitle": "Woord voor woord getranscribeerd",
+    "filePostProcessFailed": "Het opschonen is niet voltooid, dus de transcriptie is opgeslagen zoals gezegd.",
     "lastCopiedTitle": "Gekopieerd. Plak het waar je wilt.",
     "oneLanguageTitle": "Voeg een taal toe om te wisselen.",
     "nothingSelectedTitle": "Selecteer eerst tekst",
@@ -1168,7 +1168,7 @@
     "loadingModel": "Model laden...",
     "style": {
       "label": "Schrijfstijl",
-      "justMyWords": "Alleen mijn woorden",
+      "justMyWords": "Woord voor woord",
       "tidy": "Opschonen",
       "email": "E-mail",
       "message": "Bericht",

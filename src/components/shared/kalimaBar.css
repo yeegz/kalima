@@ -1,7 +1,9 @@
-/* Kalima's bar (KalimaBar.tsx). Size, opacity, bar heights and colours are
-   set per frame from the component. */
+/* Kalima's bar (KalimaBar.tsx). Size, opacity and bar heights are set per
+   frame from the component; the colour and size the user picked come in as
+   --bar-* variables (lib/utils/look.ts), with Kalima's own as the fallback. */
 .kalima-bar {
   position: relative;
+  zoom: var(--bar-size, 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9,17 +11,22 @@
   overflow: hidden;
   border-radius: 999px;
   /* Lit from above, like a small object on the screen. */
-  background: linear-gradient(180deg, #1f1e1d, #121110 70%);
+  background: linear-gradient(
+    180deg,
+    var(--bar-top, #1f1e1d),
+    var(--bar-bottom, #121110) 70%
+  );
   /* Ring, a top highlight, a tight contact shadow and a soft ambient one;
      the last layer is the voice: a faint light that swells as you speak
-     and settles in the pauses. */
+     and settles in the pauses. None reaches past the room the overlay
+     window keeps round it (RecordingOverlay.css), or it is cut off square. */
   box-shadow:
     0 0 0 1px var(--bar-ring),
     0 1px 0 rgb(255 255 255 / 0.12) inset,
-    0 -1px 0 rgb(0 0 0 / 0.35) inset,
+    0 -1px 0 var(--bar-lip, rgb(0 0 0 / 0.35)) inset,
     0 1px 2px rgb(0 0 0 / calc(var(--bar-shadow, 0) * 1.2)),
-    0 10px 28px rgb(0 0 0 / calc(var(--bar-shadow, 0) * 1.25)),
-    0 0 calc(4px + 16px * var(--bar-voice, 0))
+    0 5px 16px rgb(0 0 0 / calc(var(--bar-shadow, 0) * 1.25)),
+    0 0 calc(4px + 12px * var(--bar-voice, 0))
       rgb(255 255 255 / calc(0.1 * var(--bar-voice, 0)));
   transform-origin: center;
   transition: box-shadow var(--dur-pop) var(--ease-out-soft);
@@ -38,15 +45,16 @@
   width: 4px;
   height: 4px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--bar-mark, #fff);
   opacity: 0;
 }
-/* A finished rewrite: the capsule fills with orange under an ink check. */
+/* A finished rewrite: the capsule fills with the app's colour under
+   its check. */
 .kalima-bar-fill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: #ff6a1a;
+  background: var(--bar-fill, #ff6a1a);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.45),
     inset 0 -1px 0 rgb(0 0 0 / 0.08);
@@ -57,12 +65,12 @@
   position: absolute;
   inset: 0;
   margin: auto;
-  color: #fff;
+  color: var(--bar-mark, #fff);
   opacity: 0;
   pointer-events: none;
 }
 .kalima-bar[data-tone="ai"] .kalima-bar-check {
-  color: #1f0a03;
+  color: var(--bar-fill-ink, #1f0a03);
 }
 .kalima-bar-check path {
   stroke-dasharray: 1;

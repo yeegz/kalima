@@ -66,7 +66,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     ? `${Math.round(Math.min(...live.map((p) => p.percentage)))}%`
     : "";
 
-  const liveSession = useSessionStore((s) => s.live);
+  const liveId = useSessionStore((s) => s.live?.id);
   const sessionVersion = useSessionStore((s) => s.version);
   const [counts, setCounts] = useState<Record<SessionKind, number>>({
     meeting: 0,
@@ -86,14 +86,15 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         note: 0,
       };
       for (const item of res.data) {
-        if (item.kind in next) next[item.kind] += 1;
+        // The one being recorded isn't on its page's list yet.
+        if (item.kind in next && item.id !== liveId) next[item.kind] += 1;
       }
       setCounts(next);
     });
     return () => {
       active = false;
     };
-  }, [sessionVersion]);
+  }, [sessionVersion, liveId]);
 
   useEffect(() => {
     if (!inSettings) return;
@@ -136,7 +137,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             const on = route.kind === "page" && route.page === page;
             const kind = PAGE_KIND[page];
             const section = PAGE_SECTION[page];
-            const isLiveHere = Boolean(kind && liveSession?.kind === kind);
             const count = kind ? counts[kind] : 0;
             return (
               <React.Fragment key={page}>
@@ -152,9 +152,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 >
                   <NavGlyph name={PAGE_GLYPH[page]} on={on} />
                   <span>{t(`shell.pages.${page}`)}</span>
-                  {isLiveHere ? (
-                    <span className="navbtn-live" aria-hidden="true" />
-                  ) : page === "models" && modelsBadge ? (
+                  {page === "models" && modelsBadge ? (
                     <span className="badge">{modelsBadge}</span>
                   ) : count > 0 ? (
                     <span className="badge">{count}</span>
@@ -195,7 +193,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <ActionGlyph name="search" style={{ color: "var(--ink3)" }} />
             <input
               ref={searchRef}
-              placeholder={t("shell.settingsSearch")}
+              placeholder={t("home.searchWord")}
               aria-label={t("shell.settingsSearch")}
               value={query}
               onChange={(e) => onQuery(e.target.value)}

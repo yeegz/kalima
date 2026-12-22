@@ -41,7 +41,7 @@
       "sayHint": "“{{cue}}”라고 말하기",
       "emptyTitle": "아직 정보가 없습니다",
       "emptyLine": "이메일, 링크, 번호를 추가하세요. 목소리로 건네면 Kalima가 씁니다.",
-      "privacy": "정보는 이 컴퓨터에만 남습니다. 클라우드 다듬기 모델로 보내지 않고 Kalima가 나중에 채웁니다.",
+      "privacy": "내 정보는 이 컴퓨터에만 남습니다. 클라우드 모델로는 절대 보내지 않고, Kalima가 나중에 채워 넣습니다.",
       "kindLabel": "종류",
       "labelPlaceholder": "부르는 이름(예: LinkedIn)",
       "cuesLabel": "말하는 표현(쉼표로 구분)",

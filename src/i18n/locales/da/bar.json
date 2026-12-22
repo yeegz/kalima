@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "Transskriberer",
-      "refiningPrompt": "Former din prompt",
+      "refiningPrompt": "Skriver din prompt",
       "polishing": "Rydder op",
       "editing": "Redigerer teksten",
       "completed": "Ryddet op",
@@ -19,7 +19,7 @@
       "originalUsed": "Indsat som sagt",
       "email": "Skriver din e-mail",
       "subject": "Skriver et emne",
-      "message": "Pudser beskeden",
+      "message": "Skriver din besked",
       "notes": "Tager noter",
       "emailReady": "E-mail klar",
       "subjectReady": "Emne klar"

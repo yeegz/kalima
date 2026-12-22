@@ -270,10 +270,10 @@
       "micHintAirPods": "Az AirPods csatlakozása eltarthat egy pillanatig. Próbálja a beépített mikrofont, ha a sáv nem mozdul."
     },
     "tidy": {
-      "title": "Rendbe tegyük a szavait?",
-      "yes": "Rendbetétel",
+      "title": "Rendbe tegyük, amit mondasz?",
+      "yes": "Tedd rendbe",
       "yesDetail": "Írásjelek be, töltelékszavak ki, az éppen használt alkalmazáshoz igazítva",
-      "no": "Csak a szavaim",
+      "no": "Szóról szóra",
       "noDetail": "Pontosan úgy, ahogy mondja",
       "needsApple": "Apple Intelligence kell hozzá, amely ezen a Macen nem érhető el. Később másik szolgáltatást is választhat a Stílusoknál.",
       "needsService": "Írási szolgáltatás kell hozzá. Később választhat egyet a Stílusoknál.",
@@ -1130,8 +1130,8 @@
     "pasteBlockedElevated": "Az aktív app rendszergazdaként fut, ezért a Kalima nem tud beilleszteni. A szöveg a vágólapon van, beillesztésre készen.",
     "postProcessFailedTitle": "Beillesztve rendbetétel nélkül",
     "postProcessFailed": "A rendbetétel nem fejeződött be, ezért a szavaid úgy lettek beillesztve, ahogy elmondtad.",
-    "filePostProcessFailedTitle": "Átírva rendbetétel nélkül",
-    "filePostProcessFailed": "A rendbetétel nem fejeződött be, ezért az eredeti átirat lett mentve.",
+    "filePostProcessFailedTitle": "Szóról szóra átírva",
+    "filePostProcessFailed": "A rendbetétel nem fejeződött be, ezért az átirat úgy lett mentve, ahogy elhangzott.",
     "lastCopiedTitle": "Kimásolva. Illeszd be bárhová.",
     "oneLanguageTitle": "A váltáshoz adj hozzá még egy nyelvet.",
     "nothingSelectedTitle": "Előbb jelölj ki szöveget",
@@ -1168,7 +1168,7 @@
     "loadingModel": "Modell betöltése...",
     "style": {
       "label": "Írásstílus",
-      "justMyWords": "Csak a szavaim",
+      "justMyWords": "Szóról szóra",
       "tidy": "Rendbetétel",
       "email": "E-mail",
       "message": "Üzenet",

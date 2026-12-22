@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Wróć do tego, co powiedziałem",
-        "detail": "Zastępuje poprawiony tekst twoimi dokładnymi słowami."
+        "detail": "Zamienia uporządkowany tekst na twoje dokładne słowa."
       },
       "lang": {
         "name": "Zmień język",
@@ -82,9 +82,14 @@
         "name": "Pokazuj słowa, gdy mówię",
         "detail": "Tylko z modelami obsługującymi strumieniowanie, jak Parakeet Unified."
       },
-      "chips": {
-        "name": "Pokaż aplikację i styl",
-        "detail": "Nad paskiem, gdy mówisz."
+      "colour": {
+        "name": "Kolor"
+      },
+      "barsize": {
+        "name": "Rozmiar"
+      },
+      "above": {
+        "name": "Nad paskiem, gdy mówisz"
       },
       "handle": {
         "name": "Trzymaj pasek na ekranie",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Co opuszcza ten komputer",
-        "detail": "Rozpoznawanie mowy i poprawki działają tutaj. Zmieni się to tylko po wybraniu dostawcy w chmurze w Stylach."
+        "detail": "Słuchanie i pisanie odbywają się tutaj. Zmieni się to tylko po wybraniu dostawcy w chmurze w Stylach."
       },
       "keepHistory": {
         "name": "Zachowuj historię",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Na dole",
       "top": "Na górze",
-      "near_text": "Przy tekście"
+      "near_text": "Przy tekście",
+      "small": "Mały",
+      "regular": "Zwykły",
+      "large": "Duży",
+      "play": "Pokaż, jak się porusza"
     },
     "sound": {
       "marimba": "Miękki",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "Zobacz kod źródłowy",
       "report": "Zgłoś problem"
+    },
+    "colours": {
+      "orange": "Pomarańczowy",
+      "gold": "Złoty",
+      "green": "Zielony",
+      "teal": "Morski",
+      "blue": "Niebieski",
+      "pink": "Różowy",
+      "ink": "Czarno-biały",
+      "black": "Czarny",
+      "white": "Biały",
+      "app": "Taki jak aplikacja",
+      "own": "Własny"
+    },
+    "above": {
+      "both": "Aplikacja i styl",
+      "app": "Aplikacja",
+      "style": "Styl",
+      "none": "Nic"
     }
   }
 }

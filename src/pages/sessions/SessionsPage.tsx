@@ -4,13 +4,15 @@ import { open as pickFile } from "@tauri-apps/plugin-dialog";
 import { commands, type SessionKind, type SessionListItem } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { Choice } from "./Choice";
 import { KIND_PAGE } from "@/components/shell/routes";
 import { MEDIA_EXTENSIONS } from "@/components/settings/history/transcribeFiles";
 import { languageName } from "@/lib/constants/languages";
 import { PageFrame } from "../PageFrame";
-import { BoardSwitch } from "../styles/controls";
 import { AskDock } from "./AskDock";
-import { SessionView } from "./SessionView";
+import { SessionView, type Tab } from "./SessionView";
+import { SessionList, type Look } from "./SessionList";
 import { LivePanel } from "./LivePanel";
 import { VoiceRibbon } from "./VoiceRibbon";
 import { Menu } from "./Menu";
@@ -35,8 +37,9 @@ import {
 import { VoicesSwitch, wantsVoices } from "./Voices";
 import "./sessions.css";
 
-/** Recordings as cards with what's in them, or as a list by day. */
-type Look = "cards" | "list";
+/** The one that is open, and where in it. */
+type Opened = { id: string; at: number | null; tab?: Tab };
+
 const LOOK_KEY = "kalima.sessions.look";
 const LOOKS = [
   { id: "cards", glyph: "grid" },
@@ -58,7 +61,7 @@ export const SessionsPage: React.FC<{
   const change = useChange();
   const live = useSessionStore((s) => s.live);
   const version = useSessionStore((s) => s.version);
-  const [open, setOpen] = useState<{ id: string; at: number | null } | null>(
+  const [open, setOpen] = useState<Opened | null>(
     focus ? { id: focus, at: null } : null,
   );
   const [items, setItems] = useState<SessionListItem[] | null>(null);
@@ -89,6 +92,7 @@ export const SessionsPage: React.FC<{
         key={open.id}
         id={open.id}
         jumpTo={open.at}
+        openTab={open.tab}
         from={kind}
         onBack={() => setOpen(null)}
         onDeleted={() => setOpen(null)}
@@ -105,7 +109,8 @@ export const SessionsPage: React.FC<{
   // A folder is gone once nothing is in it.
   const inFolder = folders.includes(folder) ? folder : "";
   const shown = inFolder ? past.filter((i) => i.folder === inFolder) : past;
-  const openAt = (id: string, at: number | null) => setOpen({ id, at });
+  const openAt = (id: string, at: number | null, tab?: Tab) =>
+    setOpen({ id, at, tab });
   const here = live?.kind === kind;
 
   const remove = async (ids: string[]) => {
@@ -150,7 +155,24 @@ export const SessionsPage: React.FC<{
       )}
 
       {items && past.length === 0 && !here && (
-        <p className="k-ses-none">{t("sessions.list.emptyLine")}</p>
+        <div className="k-ses-none">
+          <div className="k-ghosts" aria-hidden="true">
+            {[3, 2].map((tasks) => (
+              <div key={tasks} className="k-ghost">
+                <i className="title" />
+                <i />
+                <i className="short" />
+                {Array.from({ length: tasks }, (_, i) => (
+                  <span key={i}>
+                    <b />
+                    <i />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p>{t("sessions.list.emptyLine")}</p>
+        </div>
       )}
 
       {past.length > 0 && (
@@ -182,32 +204,34 @@ export const SessionsPage: React.FC<{
             aria-label={t("sessions.manage.look")}
           >
             {LOOKS.map(({ id, glyph }) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={look === id}
-                aria-label={t(`sessions.manage.${id}`)}
-                title={t(`sessions.manage.${id}`)}
-                className="iconbtn"
-                onClick={() => {
-                  setLook(id);
-                  localStorage.setItem(LOOK_KEY, id);
-                }}
-              >
-                <ActionGlyph name={glyph} />
-              </button>
+              <Tooltip key={id} text={t(`sessions.manage.${id}`)}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={look === id}
+                  aria-label={t(`sessions.manage.${id}`)}
+                  className="iconbtn"
+                  onClick={() => {
+                    setLook(id);
+                    localStorage.setItem(LOOK_KEY, id);
+                  }}
+                >
+                  <ActionGlyph name={glyph} />
+                </button>
+              </Tooltip>
             ))}
           </div>
-          <button
-            type="button"
-            className="act quiet k-ses-select"
-            aria-pressed={!!picked}
-            onClick={() => setPicked(picked ? null : new Set())}
-          >
-            <ActionGlyph name={picked ? "close" : "check"} />
-            {t(picked ? "home.select.done" : "home.select.start")}
-          </button>
+          <Tooltip text={t("sessions.tips.select")}>
+            <button
+              type="button"
+              className="act quiet k-ses-select"
+              aria-pressed={!!picked}
+              onClick={() => setPicked(picked ? null : new Set())}
+            >
+              <ActionGlyph name={picked ? "close" : "check"} />
+              {t(picked ? "home.select.done" : "home.select.start")}
+            </button>
+          </Tooltip>
         </div>
       )}
 
@@ -221,7 +245,7 @@ export const SessionsPage: React.FC<{
           if (!next.delete(id)) next.add(id);
           setPicked(next);
         }}
-        onOpen={(id) => openAt(id, null)}
+        onOpen={(id, tab) => openAt(id, null, tab)}
         onRename={(id, title) => change([commands.renameSession(id, title)])}
         onDelete={(id) => remove([id])}
       />
@@ -263,10 +287,12 @@ const ImportButton: React.FC<{ onPicked: (path: string) => void }> = ({
     if (typeof path === "string") onPicked(path);
   };
   return (
-    <button type="button" className="btn secondary" onClick={pick}>
-      <ActionGlyph name="upload" />
-      {t("sessions.start.import")}
-    </button>
+    <Tooltip text={t("sessions.tips.import")} placement="below">
+      <button type="button" className="btn secondary" onClick={pick}>
+        <ActionGlyph name="upload" />
+        {t("sessions.start.import")}
+      </button>
+    </Tooltip>
   );
 };
 
@@ -322,30 +348,28 @@ const StartPanel: React.FC<{
       <div className="k-start-foot">
         <div className="k-start-opts">
           {kind === "meeting" && !file && (
-            <label className="k-start-system">
-              <BoardSwitch
-                on={system}
-                label={t("sessions.start.systemAudio")}
-                onChange={(on) => {
-                  setSystem(on);
-                  setWantsCallSound(on);
-                }}
-              />
-              <span>{t("sessions.start.systemAudio")}</span>
-            </label>
-          )}
-          {kind !== "note" && <VoicesSwitch />}
-          <label className="k-start-system">
-            <BoardSwitch
-              on={keep}
-              label={t("sessions.start.keepSound")}
+            <Choice
+              glyph="speaker"
+              tip={t("sessions.tips.call")}
+              label={t("sessions.start.systemAudio")}
+              on={system}
               onChange={(on) => {
-                setKeep(on);
-                setWantsSound(on);
+                setSystem(on);
+                setWantsCallSound(on);
               }}
             />
-            <span>{t("sessions.start.keepSound")}</span>
-          </label>
+          )}
+          {kind !== "note" && <VoicesSwitch />}
+          <Choice
+            glyph="wave"
+            tip={t("sessions.tips.keep")}
+            label={t("sessions.start.keepSound")}
+            on={keep}
+            onChange={(on) => {
+              setKeep(on);
+              setWantsSound(on);
+            }}
+          />
         </div>
         {file && (
           <button
@@ -439,187 +463,6 @@ const PickedBar: React.FC<{
           </button>
         </>
       )}
-    </div>
-  );
-};
-
-/** Past ones by day, newest first. */
-const SessionList: React.FC<{
-  items: SessionListItem[];
-  look: Look;
-  /** All from one folder, so no row says which. */
-  inFolder: boolean;
-  picked: Set<string> | null;
-  onPick: (id: string) => void;
-  onOpen: (id: string) => void;
-  onRename: (id: string, title: string) => void;
-  onDelete: (id: string) => void;
-}> = ({ items, look, ...row }) => {
-  const { t, i18n } = useTranslation();
-  const days = useMemo(() => {
-    const groups = new Map<number, SessionListItem[]>();
-    for (const item of items) {
-      const day = dayStart(item.started_at);
-      groups.set(day, [...(groups.get(day) ?? []), item]);
-    }
-    return [...groups.entries()];
-  }, [items]);
-
-  if (!items.length) return null;
-  if (look === "cards")
-    return (
-      <div className="k-ses-cards">
-        {items.map((item) => (
-          <SessionRow key={item.id} item={item} dated {...row} />
-        ))}
-      </div>
-    );
-  return (
-    <div className="k-ses-days">
-      {days.map(([day, list]) => (
-        <section key={day} className="k-ses-day">
-          <h3 className="k-ses-dayname">
-            {dayLabel(day, i18n.language, t("home.today"), t("home.yesterday"))}
-          </h3>
-          <div className="k-ses-rows">
-            {list.map((item) => (
-              <SessionRow key={item.id} item={item} {...row} />
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  );
-};
-
-/** One of them: click to open, "…" for the rest. */
-const SessionRow: React.FC<{
-  item: SessionListItem;
-  /** Says the day, where no heading does. */
-  dated?: boolean;
-  inFolder: boolean;
-  picked: Set<string> | null;
-  onPick: (id: string) => void;
-  onOpen: (id: string) => void;
-  onRename: (id: string, title: string) => void;
-  onDelete: (id: string) => void;
-}> = ({
-  item,
-  dated,
-  inFolder,
-  picked,
-  onPick,
-  onOpen,
-  onRename,
-  onDelete,
-}) => {
-  const { t, i18n } = useTranslation();
-  const [doing, setDoing] = useState<"rename" | "delete" | null>(null);
-  const title = sessionTitle(t, item);
-  const on = !!picked?.has(item.id);
-  return (
-    <div className="k-ses-row" data-picked={on || undefined}>
-      <button
-        type="button"
-        className="k-ses-open"
-        aria-label={title}
-        aria-pressed={picked ? on : undefined}
-        onClick={() => (picked ? onPick(item.id) : onOpen(item.id))}
-      />
-      {picked ? (
-        <span className="k-ses-plate k-ses-pick" data-on={on || undefined}>
-          {on && <ActionGlyph name="check" />}
-        </span>
-      ) : (
-        <span className="k-ses-plate" data-kind={item.kind}>
-          <ActionGlyph name={KIND_GLYPH[item.kind]} />
-        </span>
-      )}
-      <span className="k-ses-main">
-        {doing === "rename" ? (
-          <RenameField
-            className="k-ses-title k-ses-rename"
-            label={t("sessions.view.rename")}
-            value={title}
-            onDone={(name) => {
-              setDoing(null);
-              if (name) onRename(item.id, name);
-            }}
-          />
-        ) : (
-          <span className="k-ses-title">
-            <bdi>{title}</bdi>
-          </span>
-        )}
-        {doing === "delete" ? (
-          <span className="k-confirm k-ses-sure" role="alertdialog">
-            <p>{t("sessions.view.deleteConfirm")}</p>
-            <button
-              type="button"
-              className="btn danger sm"
-              autoFocus
-              onClick={() => onDelete(item.id)}
-            >
-              {t("sessions.view.deleteYes")}
-            </button>
-            <button
-              type="button"
-              className="btn secondary sm"
-              onClick={() => setDoing(null)}
-            >
-              {t("sessions.view.cancel")}
-            </button>
-          </span>
-        ) : (
-          <span className="k-ses-overview">
-            <bdi>
-              {item.status !== "done"
-                ? t("sessions.list.writing")
-                : item.overview || t("sessions.view.noWords")}
-            </bdi>
-          </span>
-        )}
-        <span className="k-ses-meta">
-          {[
-            !inFolder && item.folder,
-            item.duration_ms < 60_000
-              ? t("sessions.list.underMinute")
-              : t("sessions.list.minutes", {
-                  count: Math.round(item.duration_ms / 60_000),
-                }),
-            item.action_count > 0 &&
-              t("sessions.list.tasks", { count: item.action_count }),
-            ...item.languages
-              .slice(0, 2)
-              .map((l) => languageName(l, i18n.language)),
-          ]
-            .filter(Boolean)
-            // Each keeps its own direction beside the others.
-            .map((part) => `\u2068${part}\u2069`)
-            .join(" · ")}
-        </span>
-      </span>
-      <span className="k-ses-end">
-        <span className="k-time">
-          {dated
-            ? dayLabel(
-                item.started_at,
-                i18n.language,
-                t("home.today"),
-                t("home.yesterday"),
-              )
-            : timeOfDay(item.started_at, i18n.language)}
-        </span>
-        {!picked && item.status === "done" && (
-          <SessionMenu
-            id={item.id}
-            kind={item.kind}
-            folder={item.folder}
-            onRename={() => setDoing("rename")}
-            onDelete={() => setDoing("delete")}
-          />
-        )}
-      </span>
     </div>
   );
 };

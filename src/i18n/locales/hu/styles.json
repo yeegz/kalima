@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Rendbe teszem a szavaim",
+    "tidy": "Tedd rendbe, amit mondok",
     "cats": {
-      "personal": "Személyes",
-      "work": "Munka",
+      "personal": "Üzenetek",
+      "work": "Munkahelyi csevegés",
       "email": "E-mail",
-      "ai": "MI és kód",
-      "other": "Egyéb"
+      "ai": "MI-alkalmazások",
+      "other": "Minden más"
     },
     "names": {
       "personal_formal": "Hivatalos",
       "personal_casual": "Laza",
       "personal_very_casual": "Nagyon laza",
-      "work_formal": "Hivatalos",
+      "work_formal": "Szakmai",
       "work_casual": "Laza",
-      "work_just_my_words": "Csak a szavaim",
+      "work_just_my_words": "Szóról szóra",
       "email_formal": "Hivatalos",
       "email_friendly": "Barátságos",
       "email_short": "Rövid",
-      "ai_prompt": "Világos kérés",
+      "ai_prompt": "Teljes prompt",
       "ai_clean": "Tiszta",
-      "ai_just_my_words": "Csak a szavaim",
+      "ai_just_my_words": "Szóról szóra",
       "other_clean": "Tiszta",
-      "other_list": "Listaként",
-      "other_just_my_words": "Csak a szavaim"
+      "other_list": "Lista",
+      "other_just_my_words": "Szóról szóra"
     },
     "samples": {
       "personal_formal": "Szia, ráérsz holnap ebédelni? Legyen 12, ha neked jó.",
@@ -35,20 +35,19 @@
       "email_formal": "Szia Sara,\n\nÁtnéztem a vázlatot. Áttehetnénk az indulást csütörtökre?\n\nKöszi,\nAlex",
       "email_friendly": "Szia Sara,\n\nMegnéztem a vázlatot, és arra gondoltam, áttehetjük az indulást csütörtökre?\n\nKöszi,\nAlex",
       "email_short": "Sara, megnéztem a vázlatot. Áttehetjük az indulást csütörtökre?",
-      "ai_prompt": "Meg tudod nézni, miért bukik el a bejelentkezési teszt az `auth.ts`-ben? Szerintem a token túl korán lejár.",
-      "ai_clean": "Meg tudod nézni, miért bukik el a bejelentkezési teszt az `auth.ts`-ben? Szerintem a token túl korán lejár.",
-      "ai_just_my_words": "Meg tudod nézni, miért bukik el a bejelentkezési teszt az auth pont ts-ben? Szerintem a token túl korán lejár.",
+      "ai_prompt": "Javítsd ki a bejelentkezési oldalt, ahol körülbelül egy perc után kijelentkeztet, és telefonon a gomb kilóg a képernyőről.\n\n- Derítsd ki, miért jelentkezteti ki ilyen hamar a felhasználókat. Lehet, hogy a token az oka, ezért ezt erősítsd meg, mielőtt módosítod.\n- Gondoskodj róla, hogy a bejelentkezés gomb telefonon teljesen látható legyen.\n- A regisztrációs oldalon ne változtass.\n\nEllenőrizd, hogy a felhasználók egy percnél tovább is bejelentkezve maradnak, és hogy telefonon az egész gomb látszik.",
+      "ai_clean": "A bejelentkezési oldal egy perc után kiléptet, és telefonon a gomb kilóg a képernyőről. Talán a token az oka, nem tudom biztosan. A regisztrációs oldalhoz ne nyúlj.",
+      "ai_just_my_words": "Szóval a bejelentkezési oldal úgy egy perc után kiléptet, és telefonon a gomb kilóg a képernyőről. Talán a token az oka, nem tudom biztosan. És a regisztrációs oldalhoz ne nyúlj.",
       "other_clean": "Holnapra: felhívni a bankot, lefoglalni a kairói járatot, megújítani a domaint.",
       "other_list": "Holnapra:\n- Felhívni a bankot\n- Lefoglalni a kairói járatot\n- Megújítani a domaint",
       "other_just_my_words": "Oké, szóval holnapra: felhívni a bankot, lefoglalni a kairói járatot, és ja igen, megújítani a domaint."
     },
-    "perApp": "Saját stílusú alkalmazások",
+    "perApp": "Saját beállítású alkalmazások",
     "addApp": "Alkalmazás hozzáadása",
-    "noApps": "Adj itt saját stílust egy alkalmazásnak. A sávon választott stílus egy diktálásra szól; ha ugyanazt kétszer választod abban az alkalmazásban, megmarad.",
     "chooseApp": "Alkalmazás kiválasztása…",
     "removeApp": "Eltávolítás",
     "otherSites": "Más webhelyek",
-    "engine": "Ki teszi rendbe",
+    "engine": "Ki írja",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Újra",
     "noModels": "Nincs modell",
     "pickModel": "Válassz modellt",
-    "said": "Ezt mondtad",
+    "said": "Ezt mondod",
     "writes": "A Kalima ezt írja",
     "speech": {
       "personal": "öö szia ráérsz holnap ebédelni legyen 11 nem várj 12 ha neked jó",
       "work": "öö hali csapat szóval a build kész az átnézésre ránéztek mondjuk 3 előtt",
       "email": "szia Sara öö szóval megnéztem a vázlatot és arra gondoltam áttehetjük az indulást keddre nem bocs csütörtökre köszi",
-      "ai": "öö meg tudod nézni miért bukik el a bejelentkezési teszt az auth pont ts-ben szerintem a token túl korán lejár",
+      "ai": "öö szóval a bejelentkezési oldal úgy egy perc után kiléptet és telefonon a gomb kilóg a képernyőről talán a token az oka nem tudom biztosan és a regisztrációs oldalhoz ne nyúlj",
       "other": "oké szóval holnapra öö felhívni a bankot lefoglalni a kairói járatot és ja igen megújítani a domaint"
     },
-    "tone": "Hogyan hangzik",
+    "tone": "Így írja le a Kalima",
     "usedIn": "Itt használod: {{apps}}",
-    "off": "A rendbetétel ki van kapcsolva, ezért a Kalima úgy írja le a szavaidat, ahogy elmondtad."
+    "off": "Ez ki van kapcsolva, ezért a Kalima pontosan azt írja le, amit mondasz.",
+    "asSaid": "Ahogy mondod",
+    "about": {
+      "formal": "Teljes mondatok és írásjelek",
+      "casual": "Laza, pont nélkül a végén",
+      "very_casual": "Csupa kisbetű",
+      "words": "Csak írásjeleket tesz hozzá",
+      "email_formal": "Megszólítás, üzenet és elköszönés",
+      "email_friendly": "Tagoltan és melegebben",
+      "email_short": "Egyenesen a lényegre",
+      "prompt": "Világos utasításokká alakítva",
+      "clean": "A mondataid, az „öö” nélkül",
+      "list": "Minden tétel külön sorban"
+    },
+    "follow": "Mint itt: {{place}}",
+    "try": {
+      "own": "Próbáld ki saját szavakkal",
+      "example": "Példa mutatása",
+      "hint": "Írj vagy diktálj valamit, amit tényleg mondanál",
+      "go": "Írd meg",
+      "writing": "Írás",
+      "kept": "Az átírás nem lett elég jó, ezért a te szavaid maradtak."
+    },
+    "own": {
+      "title": "Saját stílusaid",
+      "new": "Új stílus",
+      "start": "Kiindulás",
+      "name": "Név",
+      "rules": "Mit tegyen a Kalima a szavaiddal?",
+      "hint": "Például: legyen belőle rövid helyzetjelentés a főnökömnek, az elején a dátummal.",
+      "use": "Beszéd közben válaszd ki a sávon.",
+      "save": "Stílus mentése",
+      "removeSure": "Végleges eltávolítás",
+      "starters": {
+        "bug": {
+          "name": "Hibajelentés",
+          "rules": "Legyen belőle hibajelentés: egysoros összefoglaló, a hibát előidéző lépések, mit vártam, és mi történt helyette. Amit nem említettem, azt hagyd ki."
+        },
+        "study": {
+          "name": "Tanulási jegyzet",
+          "rules": "Legyen belőle tanulási jegyzet: rövid pontok egyszerű címsorok alatt, minden fogalommal és számmal, amit említettem."
+        },
+        "reply": {
+          "name": "Udvarias válasz",
+          "rules": "Legyen belőle udvarias, barátságos válasz legfeljebb négy mondatban. Minden dátum, név és szám maradjon meg."
+        },
+        "post": {
+          "name": "Közösségimédia-bejegyzés",
+          "rules": "Legyen belőle rövid bejegyzés erős első sorral és rövid bekezdésekkel. Ne legyen benne hashtag vagy emoji, hacsak nem mondom."
+        },
+        "research": {
+          "name": "Kutatási kérdés",
+          "rules": "Legyen belőle egyetlen világos kutatási kérdés, majd sorold fel, mit kell összehasonlítani, és mit kell tartalmaznia egy jó válasznak, kizárólag abból, amit mondtam."
+        }
+      }
+    }
   }
 }

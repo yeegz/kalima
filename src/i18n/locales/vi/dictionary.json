@@ -41,7 +41,7 @@
       "sayHint": "Nói “{{cue}}”",
       "emptyTitle": "Chưa có thông tin về bạn",
       "emptyLine": "Thêm email, liên kết và số điện thoại. Đưa bằng giọng nói và Kalima sẽ viết.",
-      "privacy": "Thông tin của bạn ở lại trên máy này. Không bao giờ gửi tới mô hình chỉnh sửa trên đám mây: Kalima điền vào sau.",
+      "privacy": "Thông tin của bạn ở lại trên máy tính này. Không bao giờ gửi tới mô hình trên đám mây: Kalima điền vào sau.",
       "kindLabel": "Loại",
       "labelPlaceholder": "Tên bạn gọi, ví dụ LinkedIn",
       "cuesLabel": "Điều bạn nói (cách nhau bằng dấu phẩy)",

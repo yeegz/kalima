@@ -44,16 +44,20 @@ tauri_panel! {
 // On Windows these sizes are additionally multiplied by the accessibility text
 // scale (see windows_text_scale_factor), which WebView2 applies as a zoom.
 //
-// Compact overlay (Minimal / transcribing / processing): the 40h pill animates
-// width from 172 (--ov-rest-w) to 216 (--ov-work-w) and expands from center, so
-// the window must fit the widest state plus a little slack. The longest notice
-// titles need nearly all of it.
-const OVERLAY_WIDTH: f64 = 360.0;
-const OVERLAY_HEIGHT: f64 = 104.0;
+// Compact overlay (Minimal / transcribing / processing): the bar is 140 wide
+// at most and opens from its centre, so the window is as wide as the longest
+// notice title needs.
+//
+// Both sizes keep room for the shadows (--kp-below and --kp-side in
+// RecordingOverlay.css): one that reached the window's edge would be cut off
+// square. The bottom offsets are smaller by the same room, so the pill itself
+// stays where it was.
+const OVERLAY_WIDTH: f64 = 380.0;
+const OVERLAY_HEIGHT: f64 = 128.0;
 
-// Actual is 394x118, just a little extra
-const OVERLAY_STREAM_WIDTH: f64 = 400.0;
-const OVERLAY_STREAM_HEIGHT: f64 = 196.0;
+// Live words: a card of up to three lines above the chips and the bar.
+const OVERLAY_STREAM_WIDTH: f64 = 420.0;
+const OVERLAY_STREAM_HEIGHT: f64 = 220.0;
 
 const NOTICE_STATE: &str = "notice";
 const LIVE_NOTICE_STATE: &str = "live_notice";
@@ -104,10 +108,10 @@ const OVERLAY_TOP_OFFSET: f64 = 46.0;
 const OVERLAY_TOP_OFFSET: f64 = 4.0;
 
 #[cfg(target_os = "macos")]
-const OVERLAY_BOTTOM_OFFSET: f64 = 15.0;
+const OVERLAY_BOTTOM_OFFSET: f64 = 3.0;
 
 #[cfg(any(target_os = "windows", target_os = "linux"))]
-const OVERLAY_BOTTOM_OFFSET: f64 = 40.0;
+const OVERLAY_BOTTOM_OFFSET: f64 = 28.0;
 
 /// Configures the edge and offset of a GTK layer surface. gtk-layer-shell
 /// commits anchor and margin changes itself, including while the surface is
@@ -589,6 +593,11 @@ fn show_overlay_state(app_handle: &AppHandle, state: &str, style: Option<String>
     });
 }
 
+/// The states that follow a recording rather than start one.
+fn continues_a_take(state: &str) -> bool {
+    matches!(state, "transcribing" | "processing")
+}
+
 fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str) {
     // Size the overlay for this state (compact vs. streaming), then position it.
     let (width, height) = overlay_dimensions(state);
@@ -614,7 +623,16 @@ fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str) {
         #[cfg(not(target_os = "linux"))]
         let shown_with_layer_shell = false;
 
-        if !shown_with_layer_shell {
+        // Within a take, the pill makes the window smaller itself
+        // (`resize_recording_overlay`) once the menu or the live words have
+        // left; doing it here would cut them off on their way out.
+        let keeps_its_size = cfg!(target_os = "macos")
+            && continues_a_take(state)
+            && overlay_window.is_visible().unwrap_or(false);
+
+        if keeps_its_size {
+            log::debug!("overlay '{state}': the window keeps its size");
+        } else if !shown_with_layer_shell {
             let size_started = std::time::Instant::now();
             #[cfg(not(target_os = "windows"))]
             let _ =
@@ -725,7 +743,7 @@ pub fn toggle_dictation_from_bar(app: AppHandle) {
 #[specta::specta]
 pub fn resize_recording_overlay(app: AppHandle, width: f64, height: f64) {
     let width = width.clamp(OVERLAY_WIDTH, 480.0);
-    let height = height.clamp(OVERLAY_HEIGHT, 400.0);
+    let height = height.clamp(OVERLAY_HEIGHT, 424.0);
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
         let Some(window) = handle.get_webview_window("recording_overlay") else {
@@ -945,9 +963,9 @@ pub fn hide_recording_overlay(app_handle: &AppHandle) {
     hide_overlay_after(app_handle, "hide-overlay", OVERLAY_FADE_MS);
 }
 
-/// How long the pill takes after a paste: a finished rewrite holds its check
-/// (up to 520 ms, `DONE_MS` in RecordingOverlay.tsx), then it folds away
-/// (180 ms); "Pasted as said" may be read for 1.1 s after it.
+/// How long the pill takes after a paste: it draws its check (700 ms,
+/// `BAR_DONE_MS` in KalimaBar.tsx), then folds away (180 ms); "Pasted as
+/// said" may be read for 1.1 s after it.
 const OVERLAY_SETTLE_MS: u64 = 1300;
 /// "Kept for Slack" stays to be read (`KEPT_MS`, 2.4 s).
 const OVERLAY_KEPT_MS: u64 = 2400 + 180;

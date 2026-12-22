@@ -39,6 +39,7 @@
       "quieter": "น้อยกว่าสัปดาห์ที่แล้ว"
     },
     "search": "ค้นหาสิ่งที่คุณพูด",
+    "searchWord": "ค้นหา",
     "searchKey": "⌘F",
     "filters": {
       "open": "กรอง",
@@ -78,13 +79,13 @@
       "keepFailed": "เปลี่ยนไม่ได้",
       "processing": "เวลาประมวลผล",
       "style": "รูปแบบ",
-      "justMyWords": "เฉพาะคำพูดของฉัน",
+      "justMyWords": "คำต่อคำ",
       "heardBy": "ฟังโดย {{model}}",
-      "heardAndTidied": "ฟังโดย {{model}} · เกลาข้อความโดย {{tidier}}",
+      "heardAndTidied": "ฟังโดย {{model}} · เขียนโดย {{tidier}}",
       "leftMac": "ข้อมูลที่ส่งออกจาก คอมพิวเตอร์ของคุณ:",
-      "leftNothingTidied": "ไม่มี การรู้จำเสียงและการเกลาข้อความทำงานบน คอมพิวเตอร์เครื่องนี้ทั้งหมด",
+      "leftNothingTidied": "ไม่มี ทุกอย่างทำงานบนคอมพิวเตอร์เครื่องนี้",
       "leftNothing": "ไม่มี การรู้จำเสียงทำงานบน คอมพิวเตอร์เครื่องนี้",
-      "leftCloud": "ส่งเฉพาะข้อความ (ไม่ใช่ไฟล์เสียง) ไปยัง {{provider}} เพื่อเกลาข้อความ",
+      "leftCloud": "ส่งข้อความ (ไม่ใช่เสียง) ไปให้ {{provider}} เกลาคำ",
       "delete": "ลบ",
       "deleteFailed": "ไม่สามารถลบได้",
       "unknownApp": "แอปหนึ่ง",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "ลบการถอดเสียงนี้และไฟล์เสียงที่บันทึกไว้หรือไม่?",
       "cancel": "ยกเลิก",
       "audioUnavailable": "ไม่พบไฟล์เสียงที่บันทึกไว้นี้",
-      "leftCloudFailed": "Kalima พยายามส่งข้อความไปยัง {{provider}} เพื่อเกลาข้อความ",
-      "aiEnhanced": "ปรับปรุงแล้ว",
-      "aiEnhancedBy": "ปรับปรุงโดย {{provider}}",
+      "leftCloudFailed": "Kalima พยายามส่งข้อความไปให้ {{provider}} เกลาคำ",
+      "aiEnhanced": "เกลาแล้ว",
+      "aiEnhancedBy": "เกลาโดย {{provider}}",
       "aiOriginalKept": "คงข้อความเดิม",
       "aiOriginalUsed": "ใช้ข้อความเดิม",
-      "tidiedAs": "เกลาแบบ{{style}}"
+      "tidiedAs": "เขียนแบบ{{style}}"
     },
     "first": {
       "title": "พูดคำแรกของคุณ",

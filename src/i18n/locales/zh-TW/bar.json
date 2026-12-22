@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "正在轉寫",
-      "refiningPrompt": "正在打磨提示詞",
+      "refiningPrompt": "正在撰寫提示詞",
       "polishing": "正在整理",
       "editing": "正在編輯文字",
       "completed": "已整理",
@@ -19,7 +19,7 @@
       "originalUsed": "已按原話貼上",
       "email": "正在寫郵件",
       "subject": "正在寫主旨",
-      "message": "正在潤飾訊息",
+      "message": "正在撰寫訊息",
       "notes": "正在做筆記",
       "emailReady": "郵件已就緒",
       "subjectReady": "主旨已就緒"

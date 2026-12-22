@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Revenir à ce que j’ai dit",
-        "detail": "Remplace le texte retouché par vos mots exacts."
+        "detail": "Remplace le texte mis au propre par vos mots exacts."
       },
       "lang": {
         "name": "Changer de langue",
@@ -82,9 +82,14 @@
         "name": "Afficher les mots pendant que je parle",
         "detail": "Seulement avec les modèles capables de streaming, comme Parakeet Unified."
       },
-      "chips": {
-        "name": "Afficher l’app et le style",
-        "detail": "Au-dessus de la barre pendant que vous parlez."
+      "colour": {
+        "name": "Couleur"
+      },
+      "barsize": {
+        "name": "Taille"
+      },
+      "above": {
+        "name": "Au-dessus de la barre pendant que vous parlez"
       },
       "handle": {
         "name": "Garder la barre à l’écran",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Ce qui quitte cet ordinateur",
-        "detail": "La voix et la mise au propre tournent toutes deux ici. Cela change seulement si vous choisissez un fournisseur cloud dans Styles."
+        "detail": "L'écoute et la rédaction se font ici. Cela change seulement si vous choisissez un fournisseur cloud dans Styles."
       },
       "keepHistory": {
         "name": "Garder l’historique",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "En bas",
       "top": "En haut",
-      "near_text": "Près du texte"
+      "near_text": "Près du texte",
+      "small": "Petite",
+      "regular": "Normale",
+      "large": "Grande",
+      "play": "Voir comment elle bouge"
     },
     "sound": {
       "marimba": "Doux",
@@ -307,6 +316,25 @@
       "handy": "Handy de CJ Pais",
       "viewSource": "Voir le code source",
       "report": "Signaler un problème"
+    },
+    "colours": {
+      "orange": "Orange",
+      "gold": "Or",
+      "green": "Vert",
+      "teal": "Bleu-vert",
+      "blue": "Bleu",
+      "pink": "Rose",
+      "ink": "Noir et blanc",
+      "black": "Noir",
+      "white": "Blanc",
+      "app": "Comme l’app",
+      "own": "La vôtre"
+    },
+    "above": {
+      "both": "App et style",
+      "app": "App",
+      "style": "Style",
+      "none": "Rien"
     }
   }
 }

@@ -7,6 +7,7 @@ import {
   getStoredTheme,
   syncThemeFromSettings,
 } from "@/lib/utils/theme";
+import { applyStoredLook, syncLookFromSettings } from "@/lib/utils/look";
 import type { Theme } from "@/bindings";
 import "@/i18n";
 
@@ -17,6 +18,13 @@ import "@/i18n";
 applyTheme(getStoredTheme());
 syncThemeFromSettings();
 listen<Theme>("theme-changed", (event) => applyTheme(event.payload));
+// The colours and the bar's size, the same way.
+applyStoredLook();
+syncLookFromSettings();
+listen<{ setting?: string }>("settings-changed", ({ payload }) => {
+  if (["accent_color", "bar_color", "bar_size"].includes(payload.setting ?? ""))
+    syncLookFromSettings();
+});
 
 // The overlay floats over other apps, so a stray right-click must not open the
 // webview's default menu (Reload, Save as, Print, ...). Kept in dev for Inspect.

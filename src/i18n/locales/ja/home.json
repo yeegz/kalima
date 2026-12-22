@@ -39,6 +39,7 @@
       "quieter": "先週より控えめ"
     },
     "search": "話した内容を検索",
+    "searchWord": "検索",
     "searchKey": "⌘F",
     "filters": {
       "open": "絞り込み",
@@ -78,13 +79,13 @@
       "keepFailed": "変更できませんでした。",
       "processing": "処理時間",
       "style": "スタイル",
-      "justMyWords": "話したそのまま",
+      "justMyWords": "話したとおり",
       "heardBy": "{{model}} で認識",
-      "heardAndTidied": "{{model}} で認識 · {{tidier}} で整形",
+      "heardAndTidied": "認識：{{model}} · 文章：{{tidier}}",
       "leftMac": "コンピューターから送信された内容:",
-      "leftNothingTidied": "なし。音声認識も整形もこのコンピューター内で実行されました。",
+      "leftNothingTidied": "なし。すべてこのコンピューター内で処理されました。",
       "leftNothing": "なし。音声認識はこのコンピューター内で実行されました。",
-      "leftCloud": "テキストのみ（音声は除く）が整形のため {{provider}} に送信されました。",
+      "leftCloud": "テキスト（音声は除く）が整えるために {{provider}} に送信されました。",
       "delete": "削除",
       "deleteFailed": "削除できませんでした。",
       "unknownApp": "アプリ",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "この文字起こしと録音データを削除しますか？",
       "cancel": "キャンセル",
       "audioUnavailable": "この録音は利用できません。",
-      "leftCloudFailed": "Kalima は整形のためにテキストを {{provider}} へ送信しようとしました。",
+      "leftCloudFailed": "Kalima は整えるためにテキストを {{provider}} へ送ろうとしました。",
       "aiEnhanced": "整形済み",
       "aiEnhancedBy": "{{provider}} で整形",
       "aiOriginalKept": "原文を維持",
       "aiOriginalUsed": "原文を使用",
-      "tidiedAs": "「{{style}}」で整形"
+      "tidiedAs": "「{{style}}」で作成"
     },
     "first": {
       "title": "最初のひと言を話してみましょう",

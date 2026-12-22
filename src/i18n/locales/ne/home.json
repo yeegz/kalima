@@ -39,6 +39,7 @@
       "quieter": "गत हप्ताभन्दा शान्त"
     },
     "search": "तपाईंले भनेको कुरा खोज्नुहोस्",
+    "searchWord": "खोज्नुहोस्",
     "searchKey": "⌘F",
     "filters": {
       "open": "फिल्टर",
@@ -78,11 +79,11 @@
       "keepFailed": "त्यो बदल्न सकिएन।",
       "processing": "प्रशोधन समय",
       "style": "शैली",
-      "justMyWords": "मेरा शब्द मात्र",
+      "justMyWords": "शब्दशः",
       "heardBy": "{{model}} द्वारा सुनिएको",
-      "heardAndTidied": "{{model}} द्वारा सुनिएको · {{tidier}} द्वारा मिलाइएको",
+      "heardAndTidied": "{{model}} ले सुन्यो · {{tidier}} ले लेख्यो",
       "leftMac": "तपाईंको कम्प्युटर बाट बाहिर के गयो:",
-      "leftNothingTidied": "केही छैन। बोली र मिलावट दुवै यही कम्प्युटर मा चल्यो।",
+      "leftNothingTidied": "केही छैन। सबै काम यही कम्प्युटरमा भयो।",
       "leftNothing": "केही छैन। बोली यही कम्प्युटर मा चल्यो।",
       "leftCloud": "मिलाउनका लागि टेक्स्ट (अडियो होइन) {{provider}} मा पठाइयो।",
       "delete": "मेटाउनुहोस्",
@@ -110,11 +111,11 @@
       "cancel": "रद्द गर्नुहोस्",
       "audioUnavailable": "यो रेकर्डिङ उपलब्ध छैन।",
       "leftCloudFailed": "Kalima ले मिलाउनका लागि टेक्स्ट {{provider}} मा पठाउने प्रयास गर्‍यो।",
-      "aiEnhanced": "सुधारियो",
-      "aiEnhancedBy": "{{provider}} द्वारा सुधारियो",
+      "aiEnhanced": "मिलाइयो",
+      "aiEnhancedBy": "{{provider}} ले मिलायो",
       "aiOriginalKept": "मूल पाठ राखियो",
       "aiOriginalUsed": "मूल पाठ प्रयोग भयो",
-      "tidiedAs": "{{style}} शैलीमा मिलाइएको"
+      "tidiedAs": "{{style}} शैलीमा लेखिएको"
     },
     "first": {
       "title": "आफ्ना पहिला शब्द बोल्नुहोस्",

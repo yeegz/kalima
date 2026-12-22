@@ -821,7 +821,10 @@ where
     Fut: std::future::Future<Output = Result<String, String>>,
 {
     match ask(system.to_string(), user).await {
-        Ok(answer) => parse_notes(&answer, duration_ms),
+        Ok(answer) => {
+            log::trace!("Session notes, as answered: {answer}");
+            parse_notes(&answer, duration_ms)
+        }
         Err(e) => {
             log::warn!("Session notes: {e}");
             None
@@ -1037,23 +1040,58 @@ fn checked(notes: &mut SessionNotes, session: &Session) {
     for c in &mut notes.cards {
         mend(&mut c.back, &said);
     }
+    // An answer that isn't typed leaves times out.
+    let time = |text: &str| source_of(text, &said, 4).map(|i| said[i].at_ms);
+    for p in notes
+        .key_points
+        .iter_mut()
+        .chain(&mut notes.questions)
+        .chain(&mut notes.decisions)
+        .chain(&mut notes.action_items)
+    {
+        p.at_ms = p.at_ms.or_else(|| time(&p.text));
+    }
+    for c in &mut notes.cards {
+        c.at_ms = c.at_ms.or_else(|| time(&c.back));
+    }
     notes.dates = as_said(&notes.dates, &said);
-    for task in &mut notes.action_items {
-        // A day or a number nobody gave it: as it was said, then.
+    let lecture = session.kind == SessionKind::Lecture;
+    // "We'll open at nine on Saturdays" is a decision when nobody has to do it.
+    let decided: Vec<Vec<String>> = notes.decisions.iter().map(|d| meaning(&d.text)).collect();
+    let is_decided = |text: &str| {
+        let words = meaning(text);
+        decided.iter().any(|d| tells(&words, d) || tells(d, &words))
+    };
+    notes.action_items.retain_mut(|task| {
+        if !lecture && task.owner.is_none() && is_decided(&task.text) {
+            return false;
+        }
+        // A day or a number nobody gave it: as it was said, then, if that was
+        // at its time. Sewn together from two moments of a meeting, with
+        // nobody to do it, it is no task.
         if !in_its_words(&task.text, &said) {
-            if let Some(from) = source_of(&task.text, &said, 4) {
-                task.text = said[from].text.clone();
+            let from = source_of(&task.text, &said, 4);
+            match from.filter(|i| task.at_ms.is_none_or(|at| at == said[*i].at_ms)) {
+                Some(from) => task.text = said[from].text.clone(),
+                None if session.kind == SessionKind::Meeting && task.owner.is_none() => {
+                    return false;
+                }
+                None => {}
             }
         }
-        task.owner = task
-            .owner
-            .take()
-            .and_then(|o| owner(&o, task.at_ms, session));
-    }
+        // A voice note is one person's, and "Ask Marta about the van" isn't
+        // Marta's to do.
+        let given = task.owner.take();
+        if session.kind != SessionKind::Note {
+            task.owner = given
+                .filter(|o| !names(&task.text, o))
+                .and_then(|o| owner(&o, task.at_ms, session));
+        }
+        true
+    });
     // "The midterm is on the 20th" is a date, not something to do, and what
     // the class comes back to next time is no homework. A meeting's "I'll
     // send it by Thursday" is both.
-    let lecture = session.kind == SessionKind::Lecture;
     let is_date = |text: &str| {
         let (task, words) = (fold(text), meaning(text));
         notes.dates.iter().any(|d| {
@@ -1069,7 +1107,10 @@ fn checked(notes: &mut SessionNotes, session: &Session) {
         open.filter(|q| q.len() >= 3).any(|q| tells(&words, &q))
     };
     let mut tasks = notes.action_items.clone();
-    tasks.retain(|t| !(lecture && (is_date(&t.text) || is_open(&t.text))));
+    tasks.retain(|t| {
+        let nobodys = lecture || t.owner.is_none();
+        !(lecture && is_date(&t.text) || nobodys && is_open(&t.text))
+    });
     let mut seen: Vec<(String, Option<u64>)> = Vec::new();
     tasks.retain(|t| {
         let this = (t.text.clone(), t.at_ms);
@@ -1086,20 +1127,47 @@ fn checked(notes: &mut SessionNotes, session: &Session) {
     ] {
         list.iter_mut().for_each(|p| start_large(&mut p.text));
     }
-    // A task isn't a decision as well, nor a main point, nor worth a card;
-    // neither is a date.
+    // A task isn't a decision as well, nor a main point, nor worth a card. A
+    // date isn't a main point or a card, but a decision may well name one.
     let words_of =
         |list: &[Point]| -> Vec<Vec<String>> { list.iter().map(|t| meaning(&t.text)).collect() };
     let mut plans = words_of(&notes.action_items);
-    plans.extend(words_of(&notes.dates));
     let same = |a: &[String], b: &[String]| tells(a, b) || tells(b, a);
     notes.decisions.retain(|d| {
         let d = meaning(&d.text);
         !plans.iter().any(|t| same(t, &d))
     });
+    plans.extend(words_of(&notes.dates));
     let mut listed = words_of(&notes.decisions);
     listed.extend(words_of(&notes.questions));
     listed.extend(plans.iter().cloned());
+    // "Compare the first and second response" tells a model there are two; what
+    // they are it then makes up.
+    let set: Vec<usize> = notes
+        .action_items
+        .iter()
+        .chain(&notes.questions)
+        .filter_map(|p| source(&p.text, &said))
+        .collect();
+    let guessed = |text: &str| {
+        lecture
+            && source_of(text, &said, 3).is_some_and(|i| set.contains(&i))
+            && meaning(text)
+                .iter()
+                .any(|w| !has(&said_near(&said, text), w))
+    };
+    notes.key_points.retain(|p| !guessed(&p.text));
+    notes
+        .cards
+        .retain(|c| !guessed(&[&c.front, " ", &c.back].concat()));
+    let sure = |q: &String| {
+        meaning(q)
+            .iter()
+            .all(|w| said.iter().any(|s| has(&s.words, w)))
+    };
+    if notes.suggested_questions.iter().any(sure) {
+        notes.suggested_questions.retain(sure);
+    }
     let mut kept: Vec<Vec<String>> = Vec::new();
     let all_points = std::mem::take(&mut notes.key_points);
     for p in &all_points {
@@ -1181,6 +1249,17 @@ fn start_large(text: &mut String) {
     if first.is_lowercase() && !second.is_some_and(char::is_uppercase) {
         *text = first.to_uppercase().chain(text.chars().skip(1)).collect();
     }
+}
+
+/// The words said where `text` comes from.
+fn said_near(said: &[Said], text: &str) -> Vec<String> {
+    source_of(text, said, 3).map_or_else(Vec::new, |i| said[i].words.clone())
+}
+
+/// Whether `text` names `who`.
+fn names(text: &str, who: &str) -> bool {
+    let (text, who) = (words(text), words(who));
+    !who.is_empty() && who.iter().all(|w| text.contains(w))
 }
 
 /// Whether a task's numbers, and nearly all its words, are from one place:
@@ -1689,8 +1768,11 @@ const TASK_WORDS: &[&str] = &[
 /// chapter every five minutes.
 pub fn simple(session: &Session) -> SessionNotes {
     let all = sentences(session);
+    // "Good morning everyone." says nothing about what follows.
+    let greets = |s: &str| word_cost(s) <= 6 && crate::kalima_styles::opening_greeting(s).is_some();
     let mut overview = all
         .iter()
+        .skip_while(|(s, _)| greets(s))
         .take(2)
         .map(|(s, _)| s.as_str())
         .collect::<Vec<_>>()
@@ -1742,8 +1824,10 @@ pub fn simple(session: &Session) -> SessionNotes {
     let mut next = 0u64;
     for seg in &session.segments {
         if seg.start_ms >= next {
-            let title: String = seg
-                .text
+            let opening = seg.text.split_inclusive(['.', '!', '?', '。', '！']);
+            let title: String = opening
+                .skip_while(|s| greets(s))
+                .collect::<String>()
                 .split_whitespace()
                 .take(6)
                 .collect::<Vec<_>>()
@@ -2370,6 +2454,78 @@ mod tests {
     use super::*;
     use crate::sessions::{SessionStatus, Speaker};
 
+    /// Shows what the notes writer logs, answers and all.
+    struct Shown;
+    impl log::Log for Shown {
+        fn enabled(&self, of: &log::Metadata) -> bool {
+            of.target().contains("sessions")
+        }
+        fn log(&self, record: &log::Record) {
+            if self.enabled(record.metadata()) {
+                println!("  {}", record.args());
+            }
+        }
+        fn flush(&self) {}
+    }
+
+    /// Writes real notes for the talks in a folder, to read them over: each
+    /// `<kind>-<language>-<name>.txt` has one spoken line per line, and gets a
+    /// session file beside it.
+    #[test]
+    #[ignore = "needs Apple Intelligence and KALIMA_TALKS, a folder of talks"]
+    fn write_a_folder_of_talks() {
+        let folder = std::env::var("KALIMA_TALKS").expect("KALIMA_TALKS");
+        if log::set_logger(&Shown).is_ok() {
+            log::set_max_level(log::LevelFilter::Trace);
+        }
+        let mut settings = crate::settings::get_default_settings();
+        settings.post_process_enabled = true;
+        settings.post_process_provider_id = "apple_intelligence".to_string();
+        for (n, file) in std::fs::read_dir(folder).unwrap().flatten().enumerate() {
+            let path = file.path();
+            let name = path.file_stem().unwrap().to_string_lossy().to_string();
+            let kind = match name.split('-').next() {
+                Some("meeting") => SessionKind::Meeting,
+                Some("note") => SessionKind::Note,
+                _ => SessionKind::Lecture,
+            };
+            if path.extension().is_none_or(|x| x != "txt") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            // About 150 words a minute.
+            let mut at = 0;
+            let mut said = Vec::new();
+            for line in text.lines().filter(|l| !l.trim().is_empty()) {
+                said.push((at, Speaker::Me, line));
+                at += line.split_whitespace().count() as u64 * 400;
+            }
+            let mut talk = session(kind, &said);
+            talk.id = format!("20261222-1{n}0000");
+            talk.duration_ms = at;
+            talk.started_at = 1_798_000_000_000 - n as i64 * 90_000_000;
+            for part in &mut talk.segments {
+                part.language = name.split('-').nth(1).map(str::to_string);
+            }
+            let started = std::time::Instant::now();
+            let notes = tauri::async_runtime::block_on(super::write(&settings, &talk, |_| {}));
+            println!(
+                "{name}: {:.1} s by {}",
+                started.elapsed().as_secs_f32(),
+                notes.made_by
+            );
+            if let Some(title) = &notes.title {
+                talk.title = title.clone();
+            }
+            talk.notes = Some(notes);
+            std::fs::write(
+                path.with_extension("json"),
+                serde_json::to_string_pretty(&talk).unwrap(),
+            )
+            .unwrap();
+        }
+    }
+
     fn session(kind: SessionKind, lines: &[(u64, Speaker, &str)]) -> Session {
         Session {
             id: "20261222-100000".to_string(),
@@ -2950,6 +3106,146 @@ mod tests {
             .collect();
         assert_eq!(chapters[0], ("Virtual memory", Some(0)));
         assert_eq!(notes.chapters.len(), 2);
+    }
+
+    #[test]
+    fn a_meeting_keeps_its_decisions_and_gains_no_tasks() {
+        let s = session(
+            SessionKind::Meeting,
+            &[
+                (
+                    0,
+                    Speaker::Me,
+                    "We need to decide on the opening hours and who does the stock count.",
+                ),
+                (
+                    8_000,
+                    Speaker::Me,
+                    "We lose people who come early. I can't be there every weekend.",
+                ),
+                (
+                    20_000,
+                    Speaker::Me,
+                    "We can rotate. Omar and I will take turns.",
+                ),
+                (
+                    30_000,
+                    Speaker::Me,
+                    "So nine o'clock on Saturdays, starting from the tenth of January.",
+                ),
+                (
+                    50_000,
+                    Speaker::Me,
+                    "Omar, please change the phone number on the website today.",
+                ),
+                (
+                    60_000,
+                    Speaker::Me,
+                    "We never answered whether we close on the first of January.",
+                ),
+            ],
+        );
+        let point = |text: &str, at: u64| Point {
+            text: text.into(),
+            at_ms: Some(at),
+            ..Default::default()
+        };
+        let mut notes = SessionNotes {
+            decisions: vec![point(
+                "Open at nine on Saturdays from the tenth of January.",
+                30_000,
+            )],
+            dates: vec![point("starting from the tenth of January", 30_000)],
+            action_items: vec![
+                point("Open at nine on Saturdays", 30_000),
+                point("Rotate shifts for the stock count", 20_000),
+                Point {
+                    owner: Some("Omar".into()),
+                    ..point("Change the website phone number", 50_000)
+                },
+                point("Answer whether we close on the first of January", 60_000),
+            ],
+            questions: vec![point("Do we close on the first of January?", 60_000)],
+            ..Default::default()
+        };
+        checked(&mut notes, &s);
+        let texts = |list: &[Point]| list.iter().map(|p| p.text.clone()).collect::<Vec<_>>();
+        assert_eq!(notes.decisions.len(), 1);
+        assert_eq!(
+            texts(&notes.action_items),
+            ["Change the website phone number"]
+        );
+        assert_eq!(notes.action_items[0].owner.as_deref(), Some("Omar"));
+        assert_eq!(notes.questions.len(), 1);
+    }
+
+    #[test]
+    fn homework_teaches_nothing_and_missing_times_are_found() {
+        let s = session(
+            SessionKind::Lecture,
+            &[
+                (
+                    0,
+                    Speaker::Me,
+                    "Good morning everyone. An antibody is a protein that sticks to one antigen.",
+                ),
+                (
+                    40_000,
+                    Speaker::Me,
+                    "Write one page comparing the first and second immune response.",
+                ),
+            ],
+        );
+        let point = |text: &str| Point {
+            text: text.into(),
+            ..Default::default()
+        };
+        let mut notes = SessionNotes {
+            key_points: vec![
+                point("An antibody sticks to one antigen."),
+                point("The second immune response is slower but more targeted."),
+            ],
+            action_items: vec![point(
+                "Write one page comparing the first and second immune response",
+            )],
+            ..Default::default()
+        };
+        checked(&mut notes, &s);
+        assert_eq!(notes.key_points.len(), 1);
+        assert_eq!(notes.key_points[0].at_ms, Some(0));
+        assert_eq!(notes.action_items[0].at_ms, Some(40_000));
+        // Read simply, a talk doesn't start with its greeting.
+        let plain = simple(&s);
+        assert!(
+            plain.overview.starts_with("An antibody"),
+            "{}",
+            plain.overview
+        );
+        assert!(plain.chapters[0].title.starts_with("An antibody"));
+    }
+
+    #[test]
+    fn a_name_in_a_voice_note_is_not_who_does_it() {
+        let s = session(
+            SessionKind::Note,
+            &[(
+                0,
+                Speaker::Me,
+                "Tengo que preguntarle a Marta si me deja su furgoneta.",
+            )],
+        );
+        let mut notes = SessionNotes {
+            action_items: vec![Point {
+                text: "Preguntarle a Marta si me deja su furgoneta".into(),
+                at_ms: Some(0),
+                owner: Some("Marta".into()),
+                done: false,
+            }],
+            ..Default::default()
+        };
+        checked(&mut notes, &s);
+        assert_eq!(notes.action_items.len(), 1);
+        assert_eq!(notes.action_items[0].owner, None);
     }
 
     #[test]

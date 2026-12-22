@@ -39,6 +39,7 @@
       "quieter": "Rustiger dan vorige week"
     },
     "search": "Zoek in wat je zei",
+    "searchWord": "Zoeken",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filteren",
@@ -78,11 +79,11 @@
       "keepFailed": "Dat kon niet worden gewijzigd.",
       "processing": "Verwerkingstijd",
       "style": "Stijl",
-      "justMyWords": "Alleen mijn woorden",
+      "justMyWords": "Woord voor woord",
       "heardBy": "Gehoord door {{model}}",
-      "heardAndTidied": "Gehoord door {{model}} · opgeschoond door {{tidier}}",
+      "heardAndTidied": "Gehoord door {{model}} · geschreven door {{tidier}}",
       "leftMac": "Wat je computer verliet:",
-      "leftNothingTidied": "Niets. Spraak en opschonen draaiden allebei op deze computer.",
+      "leftNothingTidied": "Niets. Alles draaide op deze computer.",
       "leftNothing": "Niets. Spraak draaide op deze computer.",
       "leftCloud": "De tekst (niet de audio) ging naar {{provider}} om op te schonen.",
       "delete": "Verwijderen",
@@ -110,11 +111,11 @@
       "cancel": "Annuleren",
       "audioUnavailable": "Deze opname is niet beschikbaar.",
       "leftCloudFailed": "Kalima probeerde de tekst naar {{provider}} te sturen om op te schonen.",
-      "aiEnhanced": "Verbeterd",
-      "aiEnhancedBy": "Verbeterd door {{provider}}",
+      "aiEnhanced": "Opgeschoond",
+      "aiEnhancedBy": "Opgeschoond door {{provider}}",
       "aiOriginalKept": "Origineel behouden",
       "aiOriginalUsed": "Origineel gebruikt",
-      "tidiedAs": "Opgeschoond: {{style}}"
+      "tidiedAs": "Geschreven als {{style}}"
     },
     "first": {
       "title": "Zeg je eerste woorden",

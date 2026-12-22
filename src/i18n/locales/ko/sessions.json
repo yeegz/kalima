@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "결정한 것, 할 일, 아직 남은 질문.",
-        "lecture": "핵심 아이디어, 용어, 복습 카드.",
+        "lecture": "핵심 아이디어, 용어, 복습할 질문.",
         "note": "떠오르는 대로 말하면 정리해서 돌려줘요."
       },
       "systemAudio": "통화 소리도 녹음",
@@ -72,7 +72,16 @@
       "tasks_other": "할 일 {{count}}개",
       "minutes": "{{count}}분",
       "underMinute": "1분 미만",
-      "writing": "노트 쓰는 중"
+      "writing": "노트 쓰는 중",
+      "toDo": "남은 할 일",
+      "clear": "남은 할 일이 없어요",
+      "decided": "결정된 것",
+      "more_one": "할 일 {{count}}개 더",
+      "more_other": "할 일 {{count}}개 더",
+      "open_one": "남은 질문 {{count}}개",
+      "open_other": "남은 질문 {{count}}개",
+      "revise_one": "질문 {{count}}개 복습",
+      "revise_other": "질문 {{count}}개 복습"
     },
     "view": {
       "keyPoints": "핵심 포인트",
@@ -82,7 +91,7 @@
       "dates": "일정",
       "decisions": "결정 사항",
       "questions": "남은 질문",
-      "review": "복습할 내용",
+      "review": "강의에서 나온 질문",
       "terms": "용어",
       "notesBy": "작성: {{name}}",
       "notesSimple": "녹취록에서 고른 내용이에요. 글로 정리된 노트를 받으려면 스타일에서 다듬기 모델을 고르세요.",
@@ -118,7 +127,13 @@
       "open": "열기",
       "copyFailed": "노트를 복사하지 못했어요",
       "renameFailed": "새 이름을 저장하지 못했어요",
-      "deleteSound": "소리 삭제"
+      "deleteSound": "소리 삭제",
+      "onPage": "이 페이지",
+      "askAbout": {
+        "meeting": "이 회의에 대해 물어보기",
+        "lecture": "이 강의에 대해 물어보기",
+        "note": "이 메모에 대해 물어보기"
+      }
     },
     "revise": {
       "show": "답 보기",
@@ -131,7 +146,10 @@
       "some": "{{total}}장 중 {{knew}}장을 한 번에 맞혔어요",
       "missed": "나머지 복습",
       "restart": "처음부터 다시",
-      "every": "모든 카드"
+      "every": "모든 질문",
+      "questions": "질문",
+      "meaning": "‘{{term}}’의 뜻은 무엇일까요?",
+      "next": "다음: {{topic}}"
     },
     "trouble": {
       "no_model": "먼저 음성 모델이 필요해요. 모델 페이지에서 받으세요.",
@@ -165,6 +183,15 @@
       "folder": "폴더",
       "language": "언어",
       "sound": "소리"
+    },
+    "tips": {
+      "call": "컴퓨터에서 나는 소리도 녹음해서 통화 상대의 말도 노트에 담겨요. 끄면 마이크만 녹음해요.",
+      "voices": "누가 무슨 말을 했는지 4명까지 보여줘요. 이름은 나중에 붙일 수 있어요.",
+      "keep": "소리를 저장해서 다시 들을 수 있어요. 끄면 글만 남아요.",
+      "import": "가지고 있는 오디오나 동영상 파일을 고르면 Kalima가 노트를 써요.",
+      "select": "여러 개를 골라 폴더로 옮기거나 삭제하세요.",
+      "mark": "이 순간을 남겨 나중에 쉽게 찾게 해줘요. 원하면 메모도 함께 적으세요.",
+      "share": "이 사람의 이름을 정하세요. 숫자는 말한 시간의 비율이에요."
     }
   }
 }

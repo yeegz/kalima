@@ -270,10 +270,10 @@
       "micHintAirPods": "AirPods 可能需要一點時間連線。如果橫條一直沒反應，請試試內建麥克風。"
     },
     "tidy": {
-      "title": "要整理你的話嗎？",
+      "title": "要整理你說的話嗎？",
       "yes": "整理",
       "yesDetail": "加上標點，去掉語助詞，依你所在的應用程式來寫",
-      "no": "只要我的原話",
+      "no": "逐字照錄",
       "noDetail": "完全照你說的原樣",
       "needsApple": "需要 Apple Intelligence，但這部 Mac 無法使用。之後可以在「風格」中選擇其他服務。",
       "needsService": "需要寫作服務。之後可以在「風格」中選擇。",
@@ -1130,8 +1130,8 @@
     "pasteBlockedElevated": "目前的 App 以管理員身分執行，Kalima 無法貼到其中。文字已在剪貼板中，可直接貼上。",
     "postProcessFailedTitle": "已貼上，未經整理",
     "postProcessFailed": "整理未完成，因此照你的原話貼上。",
-    "filePostProcessFailedTitle": "已轉錄，未經整理",
-    "filePostProcessFailed": "整理未完成，因此按原樣儲存轉錄內容。",
+    "filePostProcessFailedTitle": "已逐字轉錄",
+    "filePostProcessFailed": "整理未完成，因此轉錄內容照原話儲存。",
     "lastCopiedTitle": "已拷貝，可貼到任何地方。",
     "oneLanguageTitle": "再加入一種語言才能切換。",
     "nothingSelectedTitle": "請先選取文字",
@@ -1168,7 +1168,7 @@
     "loadingModel": "正在載入模型...",
     "style": {
       "label": "寫作風格",
-      "justMyWords": "只要我的原話",
+      "justMyWords": "逐字照錄",
       "tidy": "整理",
       "email": "郵件",
       "message": "訊息",

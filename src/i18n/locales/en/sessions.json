@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Decisions, tasks and what's still open.",
-        "lecture": "Main ideas, terms and cards to revise from.",
+        "lecture": "Main ideas, terms and questions to revise from.",
         "note": "Think out loud. It comes back in order."
       },
       "systemAudio": "Record the call's sound too",
@@ -58,7 +58,7 @@
       "clear": "Clear",
       "hide": "Hide",
       "show": "Show answer",
-      "noModel": "These lines come closest. Choose a tidy-up model in Styles to get written answers.",
+      "noModel": "These lines come closest. Pick who writes in Styles to get written answers.",
       "noAnswer": "There was no answer to that.",
       "nothing": "Nothing in your sessions matches that.",
       "nothingHere": "Nothing here matches that. Press Return to ask instead.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} tasks",
       "minutes": "{{count}} min",
       "underMinute": "Under a minute",
-      "writing": "Writing notes"
+      "writing": "Writing notes",
+      "toDo": "Still to do",
+      "clear": "Nothing left to do",
+      "decided": "Decided",
+      "more_one": "{{count}} more task",
+      "more_other": "{{count}} more tasks",
+      "open_one": "{{count}} open question",
+      "open_other": "{{count}} open questions",
+      "revise_one": "Revise {{count}} question",
+      "revise_other": "Revise {{count}} questions"
     },
     "view": {
       "keyPoints": "Key points",
@@ -82,10 +91,10 @@
       "dates": "Dates",
       "decisions": "Decisions",
       "questions": "Open questions",
-      "review": "To revise",
+      "review": "Asked in the lecture",
       "terms": "Terms",
       "notesBy": "Notes by {{name}}",
-      "notesSimple": "Picked from the transcript. Choose a tidy-up model in Styles for written notes.",
+      "notesSimple": "Picked from the transcript. Pick who writes in Styles for written notes.",
       "copy": "Copy notes",
       "copied": "Copied the notes and transcript",
       "rewrite": "Write notes again",
@@ -118,7 +127,13 @@
       "open": "Open",
       "copyFailed": "The notes weren't copied",
       "renameFailed": "The new name wasn't saved",
-      "deleteSound": "Delete the sound"
+      "deleteSound": "Delete the sound",
+      "onPage": "On this page",
+      "askAbout": {
+        "meeting": "Ask about this meeting",
+        "lecture": "Ask about this lecture",
+        "note": "Ask about this note"
+      }
     },
     "revise": {
       "show": "Show answer",
@@ -131,7 +146,10 @@
       "some": "You knew {{knew}} of {{total}} first time",
       "missed": "Go over the rest",
       "restart": "Start again",
-      "every": "All cards"
+      "every": "All questions",
+      "questions": "Questions",
+      "meaning": "What does “{{term}}” mean?",
+      "next": "Next: {{topic}}"
     },
     "trouble": {
       "no_model": "Kalima needs a speech model first. Get one in Models.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima can't read this kind of file.",
       "disk": "Some of this session couldn't be saved. Your disk may be full.",
       "part_failed": "Part of this wasn't transcribed. Its sound is kept, so write the notes again to retry.",
-      "no_notes": "Your tidy-up model didn't answer. Write the notes again to retry."
+      "no_notes": "The writing model didn't answer. Write the notes again to retry."
     },
     "voices": {
       "title": "Who talked",
@@ -165,6 +183,15 @@
       "folder": "Folder",
       "language": "Language",
       "sound": "Sound"
+    },
+    "tips": {
+      "call": "Also records what your computer plays, so the people on the call are in your notes. Off: only your microphone.",
+      "voices": "Shows who said what, for up to 4 people. You can name them afterwards.",
+      "keep": "Saves the audio, so you can listen again. Off: only the words are kept.",
+      "import": "Pick an audio or video file you already have. Kalima writes the notes from it.",
+      "select": "Pick several, then move them to a folder or delete them.",
+      "mark": "Keeps this moment, so it is easy to find later. Type a note to go with it if you like.",
+      "share": "Name this person. The figure is their share of the talking."
     }
   }
 }

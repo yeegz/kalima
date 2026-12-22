@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Mettre au propre mes mots",
+    "tidy": "Mettre au propre ce que je dis",
     "cats": {
-      "personal": "Perso",
-      "work": "Travail",
+      "personal": "Messages",
+      "work": "Messagerie pro",
       "email": "E-mail",
-      "ai": "IA et code",
-      "other": "Autre"
+      "ai": "Apps d'IA",
+      "other": "Tout le reste"
     },
     "names": {
       "personal_formal": "Soutenu",
       "personal_casual": "Détendu",
       "personal_very_casual": "Très détendu",
-      "work_formal": "Soutenu",
+      "work_formal": "Professionnel",
       "work_casual": "Détendu",
-      "work_just_my_words": "Mes mots tels quels",
+      "work_just_my_words": "Mot pour mot",
       "email_formal": "Soutenu",
       "email_friendly": "Chaleureux",
       "email_short": "Court",
-      "ai_prompt": "Prompt clair",
+      "ai_prompt": "Prompt complet",
       "ai_clean": "Net",
-      "ai_just_my_words": "Mes mots tels quels",
+      "ai_just_my_words": "Mot pour mot",
       "other_clean": "Net",
-      "other_list": "En liste",
-      "other_just_my_words": "Mes mots tels quels"
+      "other_list": "Liste",
+      "other_just_my_words": "Mot pour mot"
     },
     "samples": {
       "personal_formal": "Salut, tu es libre pour déjeuner demain ? On dit midi si ça te va.",
@@ -35,20 +35,19 @@
       "email_formal": "Salut Sara,\n\nJ'ai lu le brouillon. Pourrions-nous décaler le lancement à jeudi ?\n\nMerci,\nAlex",
       "email_friendly": "Salut Sara,\n\nJ'ai lu le brouillon et je me disais, on peut décaler le lancement à jeudi ?\n\nMerci,\nAlex",
       "email_short": "Sara, j'ai lu le brouillon. On peut décaler le lancement à jeudi ?",
-      "ai_prompt": "Tu peux regarder pourquoi le test de connexion échoue dans `auth.ts` ? Je pense que le jeton expire trop tôt.",
-      "ai_clean": "Tu peux regarder pourquoi le test de connexion échoue dans `auth.ts` ? Je pense que le jeton expire trop tôt.",
-      "ai_just_my_words": "Tu peux regarder pourquoi le test de connexion échoue dans auth point ts ? Je pense que le jeton expire trop tôt.",
+      "ai_prompt": "Corrige la page de connexion : les gens sont déconnectés au bout d'une minute environ et le bouton sort de l'écran sur téléphone.\n\n- Cherche pourquoi les gens sont déconnectés si vite. Le jeton est peut-être en cause, alors vérifie-le avant de le modifier.\n- Garde le bouton de connexion entièrement visible sur téléphone.\n- Ne modifie pas la page d'inscription.\n\nVérifie que les gens restent connectés plus d'une minute et que le bouton s'affiche en entier sur un téléphone.",
+      "ai_clean": "La page de connexion déconnecte les gens au bout d'une minute, et sur téléphone le bouton sort de l'écran. C'est peut-être le jeton, je ne suis pas sûr. Ne touche pas à la page d'inscription.",
+      "ai_just_my_words": "Alors la page de connexion déconnecte les gens genre au bout d'une minute, et sur téléphone le bouton sort de l'écran. C'est peut-être le jeton, je ne suis pas sûr. Et ne touche pas à la page d'inscription.",
       "other_clean": "Pour demain : appeler la banque, réserver le vol pour Le Caire, renouveler le domaine.",
       "other_list": "Pour demain :\n- Appeler la banque\n- Réserver le vol pour Le Caire\n- Renouveler le domaine",
       "other_just_my_words": "OK, alors pour demain, appeler la banque, réserver le vol pour Le Caire et, ah oui, renouveler le domaine."
     },
-    "perApp": "Apps avec leur propre style",
+    "perApp": "Apps avec leur propre choix",
     "addApp": "Ajouter une app",
-    "noApps": "Donnez ici son propre style à une app. Un style choisi dans la barre vaut pour une dictée ; choisissez le même deux fois dans cette app et il reste.",
     "chooseApp": "Choisir une app…",
     "removeApp": "Retirer",
     "otherSites": "Autres sites web",
-    "engine": "Qui met au propre",
+    "engine": "Rédigé par",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Réessayer",
     "noModels": "Aucun modèle trouvé",
     "pickModel": "Choisir un modèle",
-    "said": "Vous avez dit",
+    "said": "Vous dites",
     "writes": "Kalima écrit",
     "speech": {
       "personal": "euh salut tu es libre pour déjeuner demain on dit 11 h non attends midi si ça te va",
       "work": "euh salut l'équipe donc la build est prête pour la relecture du coup vous regardez avant 15 h",
       "email": "salut Sara euh alors j'ai lu le brouillon et je me disais on peut décaler le lancement à mardi non pardon jeudi merci",
-      "ai": "euh tu peux regarder pourquoi le test de connexion échoue dans auth point ts je pense que le jeton expire trop tôt",
+      "ai": "euh alors la page de connexion déconnecte les gens genre au bout d'une minute et sur téléphone le bouton sort de l'écran c'est peut-être le jeton je ne suis pas sûr et ne touche pas à la page d'inscription",
       "other": "ok alors pour demain euh appeler la banque réserver le vol pour Le Caire et ah oui renouveler le domaine"
     },
-    "tone": "Le ton",
+    "tone": "Comment Kalima l'écrit",
     "usedIn": "Utilisé dans {{apps}}",
-    "off": "La mise au propre est désactivée : Kalima écrit vos mots tels que vous les avez dits."
+    "off": "C'est désactivé : Kalima écrit exactement ce que vous dites.",
+    "asSaid": "Comme vous le dites",
+    "about": {
+      "formal": "Phrases complètes et ponctuation",
+      "casual": "Détendu, sans point final",
+      "very_casual": "Tout en minuscules",
+      "words": "Seule la ponctuation est ajoutée",
+      "email_formal": "Salutation, message et signature",
+      "email_friendly": "Mis en page et plus chaleureux",
+      "email_short": "Droit au but",
+      "prompt": "Transformé en consignes claires",
+      "clean": "Vos phrases, sans les « euh »",
+      "list": "Une ligne par élément"
+    },
+    "follow": "Comme pour {{place}}",
+    "try": {
+      "own": "Essayez avec vos mots",
+      "example": "Voir l'exemple",
+      "hint": "Tapez ou dictez quelque chose que vous diriez vraiment",
+      "go": "Rédiger",
+      "writing": "Rédaction",
+      "kept": "La réécriture n'était pas assez bonne, vos mots ont donc été gardés."
+    },
+    "own": {
+      "title": "Vos propres styles",
+      "new": "Nouveau style",
+      "start": "Partir de",
+      "name": "Nom",
+      "rules": "Que doit faire Kalima de vos mots ?",
+      "hint": "Par exemple : fais-en un court point pour mon responsable, avec la date en premier.",
+      "use": "Choisissez-le dans la barre pendant que vous parlez.",
+      "save": "Enregistrer le style",
+      "removeSure": "Supprimer définitivement",
+      "starters": {
+        "bug": {
+          "name": "Rapport de bug",
+          "rules": "Fais-en un rapport de bug : un résumé en une ligne, les étapes pour le reproduire, ce que j'attendais et ce qui s'est passé. Omets les parties que je n'ai pas mentionnées."
+        },
+        "study": {
+          "name": "Fiche de révision",
+          "rules": "Fais-en une fiche de révision : des puces courtes regroupées sous des titres simples, avec tous les termes et les chiffres que j'ai mentionnés."
+        },
+        "reply": {
+          "name": "Réponse polie",
+          "rules": "Fais-en une réponse polie et aimable de quatre phrases au maximum. Garde toutes les dates, tous les noms et tous les chiffres."
+        },
+        "post": {
+          "name": "Publication",
+          "rules": "Fais-en une courte publication avec une première ligne percutante et des paragraphes courts. Pas de hashtags ni d'emojis, sauf si je les dis."
+        },
+        "research": {
+          "name": "Question de recherche",
+          "rules": "Fais-en une question de recherche claire, puis liste ce qu'il faut comparer et ce qu'une bonne réponse doit contenir, en n'utilisant que ce que j'ai dit."
+        }
+      }
+    }
   }
 }

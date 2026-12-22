@@ -7,6 +7,7 @@ import { errorFor, speaksAll } from "@/lib/models/catalog";
 import { formatSize } from "@/lib/models/rating";
 import { motionMs, useReducedMotion } from "@/lib/utils/motion";
 import {
+  BAR_DONE_MS,
   KalimaBar,
   voiceLevel,
   type KalimaBarPhase,
@@ -200,7 +201,9 @@ export const Welcome: React.FC<WelcomeProps> = ({
         ? "talk"
         : localT < PASTE_MS
           ? "work"
-          : "hidden";
+          : localT < PASTE_MS + BAR_DONE_MS
+            ? "done"
+            : "hidden";
 
   const visibleText = useMemo(() => {
     if (finished || localT >= PASTE_MS + LAND_MS) return sample.text;

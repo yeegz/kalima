@@ -41,7 +41,7 @@
       "sayHint": "Powiedz „{{cue}}”",
       "emptyTitle": "Na razie nic o tobie",
       "emptyLine": "Dodaj e-mail, linki i numery. Podaj je głosem, a Kalima je wpisze.",
-      "privacy": "Twoje dane zostają na tym komputerze. Nigdy nie trafiają do modelu poprawek w chmurze: Kalima uzupełnia je potem.",
+      "privacy": "Twoje dane zostają na tym komputerze. Nigdy nie trafiają do modelu w chmurze: Kalima uzupełnia je potem.",
       "kindLabel": "Rodzaj",
       "labelPlaceholder": "Jak to nazywasz, np. LinkedIn",
       "cuesLabel": "Co mówisz (oddziel przecinkami)",

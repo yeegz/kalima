@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Decisões, tarefas e o que ficou em aberto.",
-        "lecture": "Ideias principais, termos e cartões para revisar.",
+        "lecture": "Ideias principais, termos e perguntas para revisar.",
         "note": "Pense em voz alta. Tudo volta em ordem."
       },
       "systemAudio": "Gravar também o som da chamada",
@@ -58,7 +58,7 @@
       "clear": "Limpar",
       "hide": "Ocultar",
       "show": "Mostrar resposta",
-      "noModel": "Estas linhas são as mais próximas. Escolha um modelo de arrumação em Estilos para receber respostas escritas.",
+      "noModel": "Estas linhas são as mais próximas. Escolha em Estilos quem escreve para receber respostas escritas.",
       "noAnswer": "Não houve resposta para isso.",
       "nothing": "Nada nas suas sessões corresponde.",
       "nothingHere": "Nada aqui corresponde. Pressione Enter para perguntar.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} tarefas",
       "minutes": "{{count}} min",
       "underMinute": "Menos de um minuto",
-      "writing": "Escrevendo notas"
+      "writing": "Escrevendo notas",
+      "toDo": "Ainda a fazer",
+      "clear": "Nada mais a fazer",
+      "decided": "Decidido",
+      "more_one": "Mais {{count}} tarefa",
+      "more_other": "Mais {{count}} tarefas",
+      "open_one": "{{count}} pergunta em aberto",
+      "open_other": "{{count}} perguntas em aberto",
+      "revise_one": "Revisar {{count}} pergunta",
+      "revise_other": "Revisar {{count}} perguntas"
     },
     "view": {
       "keyPoints": "Pontos principais",
@@ -82,10 +91,10 @@
       "dates": "Datas",
       "decisions": "Decisões",
       "questions": "Perguntas em aberto",
-      "review": "Para revisar",
+      "review": "Perguntado na aula",
       "terms": "Termos",
       "notesBy": "Notas de {{name}}",
-      "notesSimple": "Tiradas da transcrição. Escolha um modelo de arrumação em Estilos para ter notas escritas.",
+      "notesSimple": "Tiradas da transcrição. Escolha em Estilos quem escreve para ter notas redigidas.",
       "copy": "Copiar notas",
       "copied": "Notas e transcrição copiadas",
       "rewrite": "Escrever as notas de novo",
@@ -118,7 +127,13 @@
       "open": "Abrir",
       "copyFailed": "As notas não foram copiadas",
       "renameFailed": "O novo nome não foi salvo",
-      "deleteSound": "Apagar o som"
+      "deleteSound": "Apagar o som",
+      "onPage": "Nesta página",
+      "askAbout": {
+        "meeting": "Pergunte sobre esta reunião",
+        "lecture": "Pergunte sobre esta aula",
+        "note": "Pergunte sobre esta nota"
+      }
     },
     "revise": {
       "show": "Mostrar resposta",
@@ -131,7 +146,10 @@
       "some": "Você sabia {{knew}} de {{total}} de primeira",
       "missed": "Rever o resto",
       "restart": "Começar de novo",
-      "every": "Todos os cartões"
+      "every": "Todas as perguntas",
+      "questions": "Perguntas",
+      "meaning": "O que significa “{{term}}”?",
+      "next": "A seguir: {{topic}}"
     },
     "trouble": {
       "no_model": "O Kalima precisa primeiro de um modelo de voz. Baixe um em Modelos.",
@@ -142,7 +160,7 @@
       "bad_file": "O Kalima não consegue ler esse tipo de arquivo.",
       "disk": "Parte desta sessão não pôde ser salva. Seu disco pode estar cheio.",
       "part_failed": "Uma parte não foi transcrita. O som foi mantido: escreva as notas de novo para tentar outra vez.",
-      "no_notes": "Seu modelo de arrumação não respondeu. Escreva as notas de novo para tentar outra vez."
+      "no_notes": "O modelo de escrita não respondeu. Escreva as notas de novo para tentar outra vez."
     },
     "voices": {
       "title": "Quem falou",
@@ -165,6 +183,15 @@
       "folder": "Pasta",
       "language": "Idioma",
       "sound": "Som"
+    },
+    "tips": {
+      "call": "Também grava o que toca no computador, para que as pessoas da chamada apareçam nas notas. Desligado: só o seu microfone.",
+      "voices": "Mostra quem disse o quê, até 4 pessoas. Você pode dar nomes a elas depois.",
+      "keep": "Guarda o áudio para você ouvir de novo. Desligado: ficam só as palavras.",
+      "import": "Escolha um arquivo de áudio ou vídeo que você já tem. A Kalima escreve as notas a partir dele.",
+      "select": "Escolha vários e mova para uma pasta ou exclua.",
+      "mark": "Guarda este momento para você achar fácil depois. Escreva uma nota junto, se quiser.",
+      "share": "Dê um nome a esta pessoa. O número é quanto ela falou do total."
     }
   }
 }

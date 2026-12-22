@@ -1,16 +1,22 @@
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type Chapter, type Point, type Session } from "@/bindings";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import type { ActionGlyphName } from "@/components/shell/glyphs";
+import { prefersReducedMotion } from "@/lib/utils/motion";
 import { notify } from "@/stores/noticeStore";
 import { Fold } from "./Fold";
+import { useReading } from "./Outline";
 import { clock, ownerName } from "./sessionFormat";
+import { topicAt, topicsOf } from "./topics";
 
-type Section = {
+/** What each part of the notes is for, which decides how it is laid out. */
+type Part = {
   key: string;
+  glyph: ActionGlyphName;
   title: string;
-  points: Point[];
-  terms?: { term: string; meaning: string }[];
+  count: number;
+  body: React.ReactNode;
 };
 
 /** "Three stages: glycolysis…" leads with what it is about. */
@@ -34,22 +40,14 @@ const byTopic = (
   points: Point[],
   chapters: Chapter[] | undefined,
 ): { topic: string | null; points: Point[] }[] => {
-  const topics = (chapters ?? [])
-    .filter((c): c is { title: string; at_ms: number } => c.at_ms != null)
-    .sort((a, b) => a.at_ms - b.at_ms);
+  const topics = topicsOf(chapters);
   const plain = [{ topic: null, points }];
   if (points.length < 5 || topics.length < 2) return plain;
   const groups = topics.map((c) => ({
     topic: c.title as string | null,
     points: [] as Point[],
   }));
-  for (const p of points) {
-    let at = 0;
-    topics.forEach((c, i) => {
-      if (c.at_ms <= (p.at_ms ?? 0) + 500) at = i;
-    });
-    groups[at].points.push(p);
-  }
+  for (const p of points) groups[topicAt(topics, p.at_ms ?? 0)].points.push(p);
   const filled = groups.filter((g) => g.points.length > 0);
   // A heading over every single point only gets in the way.
   return filled.length > 1 && filled.length * 1.5 <= points.length
@@ -58,147 +56,231 @@ const byTopic = (
 };
 
 /**
- * The notes as one page: the summary, questions worth asking, then a heading
- * for each kind of thing said, which folds. A time after a line opens that
- * moment of the transcript.
+ * The notes as one page. What was said reads as text; what there is to act on
+ * or look up sits in blocks: decisions, tasks, dates, open questions, terms.
+ * The parts are listed beside the page, and a time opens that moment of the
+ * transcript.
  */
 export const NotesTab: React.FC<{
   session: Session;
   onJump: (atMs: number) => void;
   onAsk: (question: string) => void;
 }> = ({ session, onJump, onAsk }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const rootRef = useRef<HTMLDivElement>(null);
   const notes = session.notes;
+
+  const parts = useMemo((): Part[] => {
+    if (!notes) return [];
+    const lecture = session.kind === "lecture";
+    const facts = (points: Point[], ask = false) => (
+      <ul className="k-block">
+        {points.map((p, i) => (
+          <li key={i} className="k-fact" dir="auto">
+            <span className="k-point-text">{p.text}</span>
+            {ask && (
+              <button
+                type="button"
+                className="act quiet k-point-ask"
+                aria-label={`${t("sessions.find.ask")}: ${p.text}`}
+                onClick={() => onAsk(p.text)}
+              >
+                {t("sessions.find.ask")}
+              </button>
+            )}
+            <At ms={p.at_ms} onJump={onJump} />
+          </li>
+        ))}
+      </ul>
+    );
+    const points = notes.key_points ?? [];
+    const terms = notes.terms ?? [];
+    const decisions = notes.decisions ?? [];
+    const tasks = notes.action_items ?? [];
+    const dates = notes.dates ?? [];
+    const questions = notes.questions ?? [];
+    const marks = (session.marks ?? []).filter((m) => m.text);
+    const all: Record<string, Part> = {
+      points: {
+        key: "key",
+        glyph: "lines",
+        title: t(
+          lecture ? "sessions.view.mainIdeas" : "sessions.view.keyPoints",
+        ),
+        count: points.length,
+        body: byTopic(points, notes.chapters).map(({ topic, points }, g) => (
+          <React.Fragment key={g}>
+            {topic && (
+              <h3 className="k-topic" dir="auto">
+                {topic}
+              </h3>
+            )}
+            <ul className="k-points">
+              {points.map((p, i) => (
+                <li key={i} className="k-point" dir="auto">
+                  <span className="k-dia" aria-hidden="true" />
+                  <span className="k-point-text">
+                    <Led text={p.text} /> <At ms={p.at_ms} onJump={onJump} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </React.Fragment>
+        )),
+      },
+      terms: {
+        key: "terms",
+        glyph: "book",
+        title: t("sessions.view.terms"),
+        count: terms.length,
+        body: (
+          <dl className="k-block k-terms">
+            {terms.map((x) => (
+              <div key={x.term} className="k-term">
+                <dt dir="auto">{x.term}</dt>
+                <dd dir="auto">{x.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        ),
+      },
+      decisions: {
+        key: "decisions",
+        glyph: "flag",
+        title: t("sessions.view.decisions"),
+        count: decisions.length,
+        body: facts(decisions),
+      },
+      tasks: {
+        key: "actions",
+        glyph: "check",
+        title: t(lecture ? "sessions.view.homework" : "sessions.view.actions"),
+        count: tasks.length,
+        body: <Tasks session={session} onJump={onJump} />,
+      },
+      dates: {
+        key: "dates",
+        glyph: "calendar",
+        title: t("sessions.view.dates"),
+        count: dates.length,
+        // Word for word, so a date is never got wrong: shown as a quote.
+        body: (
+          <ul className="k-block">
+            {dates.map((p, i) => (
+              <li key={i} className="k-fact" dir="auto">
+                <ActionGlyph name="calendar" className="ai k-fact-glyph" />
+                <q className="k-point-text">{p.text}</q>
+                <At ms={p.at_ms} onJump={onJump} />
+              </li>
+            ))}
+          </ul>
+        ),
+      },
+      questions: {
+        key: "questions",
+        glyph: "said",
+        title: t(lecture ? "sessions.view.review" : "sessions.view.questions"),
+        count: questions.length,
+        body: facts(questions, true),
+      },
+      marks: {
+        key: "marks",
+        glyph: "edit",
+        title: t("sessions.view.marks"),
+        count: marks.length,
+        body: facts(marks),
+      },
+    };
+    // A meeting is read for what comes next, a lecture for what was taught.
+    const order =
+      session.kind === "meeting"
+        ? "decisions tasks dates questions points terms marks"
+        : session.kind === "lecture"
+          ? "points terms tasks dates questions marks decisions"
+          : "points tasks dates decisions questions terms marks";
+    return order
+      .split(" ")
+      .map((name) => all[name])
+      .filter((part) => part.count > 0);
+  }, [notes, session, t, onAsk, onJump]);
+
+  const listed = parts.length > 2;
+  const reading = useReading(rootRef, listed, parts);
   if (!notes) return null;
-  const lecture = session.kind === "lecture";
-  const sections: Section[] = [
-    {
-      key: "key",
-      title: lecture
-        ? t("sessions.view.mainIdeas")
-        : t("sessions.view.keyPoints"),
-      points: notes.key_points ?? [],
-    },
-    {
-      key: "terms",
-      title: t("sessions.view.terms"),
-      points: [],
-      terms: notes.terms ?? [],
-    },
-    {
-      key: "decisions",
-      title: t("sessions.view.decisions"),
-      points: notes.decisions ?? [],
-    },
-    {
-      key: "actions",
-      title: lecture ? t("sessions.view.homework") : t("sessions.view.actions"),
-      points: notes.action_items ?? [],
-    },
-    {
-      key: "dates",
-      title: t("sessions.view.dates"),
-      points: notes.dates ?? [],
-    },
-    {
-      key: "questions",
-      title: lecture ? t("sessions.view.review") : t("sessions.view.questions"),
-      points: notes.questions ?? [],
-    },
-    {
-      key: "marks",
-      title: t("sessions.view.marks"),
-      points: (session.marks ?? []).filter((m) => m.text),
-    },
-  ].filter((c) => c.points.length + (c.terms?.length ?? 0) > 0);
   const asks = notes.suggested_questions ?? [];
 
+  const goTo = (i: number) =>
+    rootRef.current?.querySelector(`[data-part="${i}"]`)?.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start",
+    });
+
   return (
-    <article className="k-doc">
-      <p className="k-callout k-reveal" dir="auto">
-        {notes.overview}
-      </p>
-      {asks.length > 0 && (
-        <div className="k-asks k-reveal">
-          {asks.map((q) => (
+    <div
+      className="k-read"
+      data-chapters={listed ? "1" : undefined}
+      ref={rootRef}
+    >
+      {listed && (
+        <nav className="k-timeline" aria-label={t("sessions.view.onPage")}>
+          {parts.map((part, i) => (
             <button
-              key={q}
+              key={part.key}
               type="button"
-              className="k-ask-chip"
-              dir="auto"
-              onClick={() => onAsk(q)}
+              className="k-chapter k-part"
+              aria-current={i === reading ? "true" : undefined}
+              onClick={() => goTo(i)}
             >
-              {q}
+              <ActionGlyph name={part.glyph} />
+              <span>{part.title}</span>
+              <span className="k-time">
+                {part.count.toLocaleString(i18n.language)}
+              </span>
             </button>
           ))}
-        </div>
+        </nav>
       )}
+      <article className="k-doc">
+        <p className="k-lead" dir="auto">
+          {notes.overview}
+        </p>
+        {parts.map((part, i) => (
+          <section key={part.key} data-part={i} className="k-part-body">
+            <Fold head={part.title} keep={`${session.id}/${part.key}`}>
+              {part.body}
+            </Fold>
+          </section>
+        ))}
 
-      {sections.map((section, order) => (
-        <section
-          key={section.key}
-          className="k-reveal"
-          style={{ "--i": order + 1 } as React.CSSProperties}
-        >
-          <Fold head={section.title} keep={`${session.id}/${section.key}`}>
-            {section.terms ? (
-              <dl className="k-terms">
-                {section.terms.map((x) => (
-                  <div key={x.term} className="k-term">
-                    <dt dir="auto">{x.term}</dt>
-                    <dd dir="auto">{x.meaning}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : section.key === "actions" ? (
-              <Tasks session={session} onJump={onJump} />
-            ) : (
-              byTopic(
-                section.points,
-                section.key === "key" ? notes.chapters : [],
-              ).map(({ topic, points }, g) => (
-                <React.Fragment key={g}>
-                  {topic && (
-                    <h3 className="k-topic" dir="auto">
-                      {topic}
-                    </h3>
-                  )}
-                  <ul className="k-points">
-                    {points.map((p, i) => (
-                      <li key={i} className="k-point" dir="auto">
-                        <span className="k-dia" aria-hidden="true" />
-                        <span className="k-point-text">
-                          <Led text={p.text} />{" "}
-                          <At ms={p.at_ms} onJump={onJump} />
-                        </span>
-                        {section.key === "questions" && (
-                          <button
-                            type="button"
-                            className="act quiet k-point-ask"
-                            aria-label={`${t("sessions.find.ask")}: ${p.text}`}
-                            onClick={() => onAsk(p.text)}
-                          >
-                            {t("sessions.find.ask")}
-                          </button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </React.Fragment>
-              ))
-            )}
-          </Fold>
-        </section>
-      ))}
+        {asks.length > 0 && (
+          <section className="k-asks">
+            <h2>{t(`sessions.view.askAbout.${session.kind}`)}</h2>
+            <div className="k-block">
+              {asks.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  className="k-fact k-ask-row"
+                  dir="auto"
+                  onClick={() => onAsk(q)}
+                >
+                  <ActionGlyph name="search" />
+                  <span className="k-point-text">{q}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
-      <p className="k-notes-by">
-        {!notes.made_by
-          ? t("sessions.view.notesSimple")
-          : notes.on_device
-            ? t("sessions.view.notesByHere", { name: notes.made_by })
-            : t("sessions.view.notesBy", { name: notes.made_by })}
-      </p>
-    </article>
+        <p className="k-notes-by">
+          {!notes.made_by
+            ? t("sessions.view.notesSimple")
+            : notes.on_device
+              ? t("sessions.view.notesByHere", { name: notes.made_by })
+              : t("sessions.view.notesBy", { name: notes.made_by })}
+        </p>
+      </article>
+    </div>
   );
 };
 
@@ -222,51 +304,66 @@ export const At: React.FC<{
   );
 };
 
+/** A box to tick. */
+export const Tick: React.FC<{
+  done: boolean;
+  label: string;
+  onChange: (done: boolean) => void;
+}> = ({ done, label, onChange }) => (
+  <button
+    type="button"
+    role="checkbox"
+    aria-checked={done}
+    aria-label={label}
+    className="k-tick"
+    onClick={() => onChange(!done)}
+  >
+    <ActionGlyph name="check" />
+  </button>
+);
+
+/**
+ * Ticks a task off, shown at once: the backend's `session-updated` then says
+ * the same. `mine` holds the ticks it hasn't confirmed yet.
+ */
+export const useTicks = (id: string) => {
+  const { t } = useTranslation();
+  const [mine, setMine] = useState<Record<number, boolean>>({});
+  const tick = async (i: number, done: boolean) => {
+    setMine((m) => ({ ...m, [i]: done }));
+    const res = await commands.tickSessionAction(id, i, done);
+    if (res.status === "error")
+      notify({ title: t("sessions.view.tickFailed"), level: "error" });
+    // The session has it now, and other notes may come with other tasks.
+    setMine(({ [i]: _saved, ...rest }) => rest);
+  };
+  return { mine, tick };
+};
+
 /** What has to be done, ticked off here and kept with the session. */
 const Tasks: React.FC<{
   session: Session;
   onJump: (atMs: number) => void;
 }> = ({ session, onJump }) => {
   const { t } = useTranslation();
-  const points = session.notes?.action_items ?? [];
-  // Shown at once; the backend's `session-updated` then says the same.
-  const [mine, setMine] = useState<Record<number, boolean>>({});
-  const toggle = async (i: number, done: boolean) => {
-    setMine((m) => ({ ...m, [i]: done }));
-    const res = await commands.tickSessionAction(session.id, i, done);
-    if (res.status === "error")
-      notify({ title: t("sessions.view.tickFailed"), level: "error" });
-    // The session has it now, and other notes may come with other tasks.
-    setMine(({ [i]: _saved, ...rest }) => rest);
-  };
+  const { mine, tick } = useTicks(session.id);
   return (
-    <ul className="k-points">
-      {points.map((p, i) => {
+    <ul className="k-block">
+      {(session.notes?.action_items ?? []).map((p, i) => {
         const done = mine[i] ?? p.done ?? false;
         return (
           <li
             key={i}
-            className="k-point"
+            className="k-fact k-task"
             dir="auto"
             data-done={done ? "1" : undefined}
           >
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={done}
-              aria-label={p.text}
-              className="k-tick"
-              onClick={() => toggle(i, !done)}
-            >
-              <ActionGlyph name="check" />
-            </button>
-            <span className="k-point-text">
-              {p.text}{" "}
-              {p.owner && (
-                <bdi className="k-point-owner">{ownerName(t, p.owner)}</bdi>
-              )}{" "}
-              <At ms={p.at_ms} onJump={onJump} />
-            </span>
+            <Tick done={done} label={p.text} onChange={(on) => tick(i, on)} />
+            <span className="k-point-text">{p.text}</span>
+            {p.owner && (
+              <bdi className="k-point-owner">{ownerName(t, p.owner)}</bdi>
+            )}
+            <At ms={p.at_ms} onJump={onJump} />
           </li>
         );
       })}

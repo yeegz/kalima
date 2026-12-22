@@ -39,6 +39,7 @@
       "quieter": "Lugnare än förra veckan"
     },
     "search": "Sök i det du sa",
+    "searchWord": "Sök",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtrera",
@@ -78,13 +79,13 @@
       "keepFailed": "Det gick inte att ändra.",
       "processing": "Bearbetningstid",
       "style": "Stil",
-      "justMyWords": "Bara mina ord",
+      "justMyWords": "Ord för ord",
       "heardBy": "Uppfattat av {{model}}",
-      "heardAndTidied": "Uppfattat av {{model}} · uppstädat av {{tidier}}",
+      "heardAndTidied": "Uppfattat av {{model}} · skrivet av {{tidier}}",
       "leftMac": "Det som lämnade din dator:",
-      "leftNothingTidied": "Ingenting. Både tal och uppstädning kördes på den här datorn.",
+      "leftNothingTidied": "Ingenting. Allt kördes på den här datorn.",
       "leftNothing": "Ingenting. Tal kördes på den här datorn.",
-      "leftCloud": "Texten (inte ljudet) skickades till {{provider}} för uppstädning.",
+      "leftCloud": "Texten (inte ljudet) skickades till {{provider}} för att snyggas till.",
       "delete": "Radera",
       "deleteFailed": "Det gick inte att radera.",
       "unknownApp": "En app",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Radera den här transkriberingen och dess inspelning?",
       "cancel": "Avbryt",
       "audioUnavailable": "Den här inspelningen är inte tillgänglig.",
-      "leftCloudFailed": "Kalima försökte skicka texten till {{provider}} för uppstädning.",
-      "aiEnhanced": "Förbättrad",
-      "aiEnhancedBy": "Förbättrad av {{provider}}",
+      "leftCloudFailed": "Kalima försökte skicka texten till {{provider}} för att snyggas till.",
+      "aiEnhanced": "Tillsnyggat",
+      "aiEnhancedBy": "Tillsnyggat av {{provider}}",
       "aiOriginalKept": "Original behållet",
       "aiOriginalUsed": "Original använt",
-      "tidiedAs": "Uppstädat: {{style}}"
+      "tidiedAs": "Skrivet som {{style}}"
     },
     "first": {
       "title": "Säg dina första ord",

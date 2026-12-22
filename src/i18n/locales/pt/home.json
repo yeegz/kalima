@@ -39,6 +39,7 @@
       "quieter": "Mais tranquila que a semana passada"
     },
     "search": "Pesquisar o que você disse",
+    "searchWord": "Pesquisar",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtrar",
@@ -78,13 +79,13 @@
       "keepFailed": "Não foi possível alterar isso.",
       "processing": "Tempo de processamento",
       "style": "Estilo",
-      "justMyWords": "Apenas minhas palavras",
+      "justMyWords": "Palavra por palavra",
       "heardBy": "Ouvido por {{model}}",
-      "heardAndTidied": "Ouvido por {{model}} · organizado por {{tidier}}",
+      "heardAndTidied": "Ouvido por {{model}} · escrito por {{tidier}}",
       "leftMac": "O que saiu do seu computador:",
-      "leftNothingTidied": "Nada. Tanto a fala quanto a organização rodaram neste computador.",
+      "leftNothingTidied": "Nada. Tudo rodou neste computador.",
       "leftNothing": "Nada. A fala rodou neste computador.",
-      "leftCloud": "O texto (não o áudio) foi enviado para {{provider}} para organização.",
+      "leftCloud": "O texto (não o áudio) foi enviado para {{provider}} para ser arrumado.",
       "delete": "Apagar",
       "deleteFailed": "Não foi possível apagar.",
       "unknownApp": "Um app",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Apagar esta transcrição e sua gravação?",
       "cancel": "Cancelar",
       "audioUnavailable": "Esta gravação está indisponível.",
-      "leftCloudFailed": "O Kalima tentou enviar o texto para {{provider}} para organização.",
-      "aiEnhanced": "Aprimorado",
-      "aiEnhancedBy": "Aprimorado por {{provider}}",
+      "leftCloudFailed": "O Kalima tentou enviar o texto para {{provider}} para ser arrumado.",
+      "aiEnhanced": "Arrumado",
+      "aiEnhancedBy": "Arrumado por {{provider}}",
       "aiOriginalKept": "Original mantido",
       "aiOriginalUsed": "Original usado",
-      "tidiedAs": "Organizado: {{style}}"
+      "tidiedAs": "Escrito como {{style}}"
     },
     "first": {
       "title": "Diga suas primeiras palavras",

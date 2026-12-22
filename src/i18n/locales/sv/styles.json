@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Snygga till mina ord",
+    "tidy": "Snygga till det jag säger",
     "cats": {
-      "personal": "Privat",
-      "work": "Jobb",
+      "personal": "Meddelanden",
+      "work": "Jobbchatt",
       "email": "E-post",
-      "ai": "AI och kod",
-      "other": "Övrigt"
+      "ai": "AI-appar",
+      "other": "Allt annat"
     },
     "names": {
       "personal_formal": "Formell",
       "personal_casual": "Ledig",
       "personal_very_casual": "Mycket ledig",
-      "work_formal": "Formell",
+      "work_formal": "Professionell",
       "work_casual": "Ledig",
-      "work_just_my_words": "Bara mina ord",
+      "work_just_my_words": "Ord för ord",
       "email_formal": "Formell",
       "email_friendly": "Vänlig",
       "email_short": "Kort",
-      "ai_prompt": "Tydlig prompt",
+      "ai_prompt": "Fullständig prompt",
       "ai_clean": "Ren",
-      "ai_just_my_words": "Bara mina ord",
+      "ai_just_my_words": "Ord för ord",
       "other_clean": "Ren",
-      "other_list": "Som lista",
-      "other_just_my_words": "Bara mina ord"
+      "other_list": "Lista",
+      "other_just_my_words": "Ord för ord"
     },
     "samples": {
       "personal_formal": "Hej, är du ledig för lunch i morgon? Vi säger 12 om det passar dig.",
@@ -35,20 +35,19 @@
       "email_formal": "Hej Sara,\n\nJag har tittat på utkastet. Kan vi flytta lanseringen till torsdag?\n\nTack,\nAlex",
       "email_friendly": "Hej Sara,\n\nJag kollade utkastet och tänkte, kan vi flytta lanseringen till torsdag?\n\nTack,\nAlex",
       "email_short": "Sara, jag kollade utkastet. Kan vi flytta lanseringen till torsdag?",
-      "ai_prompt": "Kan du kolla varför inloggningstestet misslyckas i `auth.ts`? Jag tror att token går ut för tidigt.",
-      "ai_clean": "Kan du kolla varför inloggningstestet misslyckas i `auth.ts`? Jag tror att token går ut för tidigt.",
-      "ai_just_my_words": "Kan du kolla varför inloggningstestet misslyckas i auth punkt ts? Jag tror att token går ut för tidigt.",
+      "ai_prompt": "Rätta inloggningssidan, där folk loggas ut efter ungefär en minut och knappen hamnar utanför skärmen på mobiler.\n\n- Ta reda på varför folk loggas ut så snabbt. Det kan bero på token, så bekräfta det innan du ändrar den.\n- Se till att inloggningsknappen syns helt på mobiler.\n- Ändra inte registreringssidan.\n\nKontrollera att folk förblir inloggade längre än en minut och att hela knappen syns på en mobil.",
+      "ai_clean": "Inloggningssidan loggar ut folk efter en minut, och på mobilen hamnar knappen utanför skärmen. Kanske är det token, jag är inte säker. Rör inte registreringssidan.",
+      "ai_just_my_words": "Alltså inloggningssidan loggar ut folk efter typ en minut, och på mobilen hamnar knappen utanför skärmen. Kanske är det token, jag är inte säker. Och rör inte registreringssidan.",
       "other_clean": "I morgon: ringa banken, boka flyget till Kairo, förnya domänen.",
       "other_list": "I morgon:\n- Ringa banken\n- Boka flyget till Kairo\n- Förnya domänen",
       "other_just_my_words": "Okej, så i morgon: ringa banken, boka flyget till Kairo och, just det, förnya domänen."
     },
-    "perApp": "Appar med egen stil",
+    "perApp": "Appar med eget val",
     "addApp": "Lägg till en app",
-    "noApps": "Ge en app en egen stil här. En stil som väljs i fältet gäller för en diktering; välj samma två gånger i appen så blir den kvar.",
     "chooseApp": "Välj en app…",
     "removeApp": "Ta bort",
     "otherSites": "Andra webbplatser",
-    "engine": "Vem snyggar till",
+    "engine": "Skrivs av",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Försök igen",
     "noModels": "Inga modeller hittades",
     "pickModel": "Välj en modell",
-    "said": "Du sa",
+    "said": "Du säger",
     "writes": "Kalima skriver",
     "speech": {
       "personal": "öh hej är du ledig för lunch i morgon vi säger 11 nej vänta 12 om det passar dig",
       "work": "öh hej gänget så bygget är klart för granskning kan ni typ kolla före 3",
       "email": "hej Sara öh så jag kollade utkastet och jag tänkte kan vi flytta lanseringen till tisdag nej förlåt torsdag tack",
-      "ai": "öh kan du kolla varför inloggningstestet misslyckas i auth punkt ts jag tror att token går ut för tidigt",
+      "ai": "öh alltså inloggningssidan loggar ut folk efter typ en minut och på mobilen hamnar knappen utanför skärmen kanske är det token jag är inte säker och rör inte registreringssidan",
       "other": "okej så i morgon öh ringa banken boka flyget till Kairo och just det förnya domänen"
     },
-    "tone": "Så låter det",
+    "tone": "Så skriver Kalima det",
     "usedIn": "Används i {{apps}}",
-    "off": "Uppstädningen är av, så Kalima skriver orden som du sa dem."
+    "off": "Det här är av, så Kalima skriver exakt det du säger.",
+    "asSaid": "Så som du säger det",
+    "about": {
+      "formal": "Hela meningar och skiljetecken",
+      "casual": "Ledigt, utan punkt på slutet",
+      "very_casual": "Bara små bokstäver",
+      "words": "Bara skiljetecken läggs till",
+      "email_formal": "Hälsning, meddelande och avslutning",
+      "email_friendly": "Uppställt och varmare",
+      "email_short": "Rakt på sak",
+      "prompt": "Görs om till tydliga instruktioner",
+      "clean": "Dina meningar, utan tvekljud",
+      "list": "En rad för varje sak"
+    },
+    "follow": "Samma som {{place}}",
+    "try": {
+      "own": "Prova egna ord",
+      "example": "Visa exemplet",
+      "hint": "Skriv eller diktera något du verkligen skulle säga",
+      "go": "Skriv det",
+      "writing": "Skriver",
+      "kept": "Omskrivningen blev inte tillräckligt bra, så dina ord behölls."
+    },
+    "own": {
+      "title": "Dina egna stilar",
+      "new": "Ny stil",
+      "start": "Utgå från",
+      "name": "Namn",
+      "rules": "Vad ska Kalima göra med dina ord?",
+      "hint": "Till exempel: gör om det till en kort uppdatering till min chef, med datumet först.",
+      "use": "Välj den på fältet medan du pratar.",
+      "save": "Spara stilen",
+      "removeSure": "Ta bort för gott",
+      "starters": {
+        "bug": {
+          "name": "Buggrapport",
+          "rules": "Gör om det till en buggrapport: en sammanfattning på en rad, stegen för att få felet att hända, vad jag förväntade mig och vad som hände i stället. Hoppa över delar jag inte nämnde."
+        },
+        "study": {
+          "name": "Studieanteckningar",
+          "rules": "Gör om det till studieanteckningar: korta punkter under enkla rubriker, med varje begrepp och siffra jag nämnde."
+        },
+        "reply": {
+          "name": "Artigt svar",
+          "rules": "Gör om det till ett artigt, vänligt svar på högst fyra meningar. Behåll alla datum, namn och siffror."
+        },
+        "post": {
+          "name": "Inlägg i sociala medier",
+          "rules": "Gör om det till ett kort inlägg med en stark första rad och korta stycken. Inga hashtaggar eller emojier om jag inte säger dem."
+        },
+        "research": {
+          "name": "Forskningsfråga",
+          "rules": "Gör om det till en tydlig forskningsfråga och lista sedan vad som ska jämföras och vad ett bra svar måste innehålla, utifrån enbart det jag sa."
+        }
+      }
+    }
   }
 }

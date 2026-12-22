@@ -263,8 +263,8 @@
   --ink2: #5e5d5c;
   --ink3: #6d6c6b;
   --line: rgba(24, 23, 22, 0.08);
-  --accent: #c2410c;
-  --accentRing: rgba(194, 65, 12, 0.3);
+  --accent: var(--light-color-logo-primary);
+  --accentRing: var(--light-accent-ring);
   --select: rgba(21, 20, 19, 0.06);
   --danger: #b81d45;
   --glass: rgba(255, 255, 255, 0.74);
@@ -273,8 +273,8 @@
   --raised:
     0 1px 2px rgba(20, 19, 18, 0.05), 0 12px 32px rgba(20, 19, 18, 0.07);
   --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(20, 19, 18, 0.18);
-  --btnBg: #ff6a1a;
-  --btnInk: #1c0b02;
+  --btnBg: var(--light-color-background-ui);
+  --btnInk: var(--light-color-on-ui);
   --btnEdge: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
   --knob: #ffffff;
   --on: #1b1a19;
@@ -305,8 +305,8 @@
     --ink2: #a5a4a3;
     --ink3: #8e8d8c;
     --line: rgba(255, 255, 255, 0.08);
-    --accent: #ff7a2e;
-    --accentRing: rgba(255, 122, 46, 0.4);
+    --accent: var(--dark-color-logo-primary);
+    --accentRing: var(--dark-accent-ring);
     --select: rgba(255, 255, 255, 0.08);
     --danger: #ff7088;
     --glass: rgba(33, 32, 31, 0.74);
@@ -317,8 +317,8 @@
       0 14px 34px rgba(0, 0, 0, 0.45);
     --float:
       0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
-    --btnBg: #ff6a1a;
-    --btnInk: #1c0b02;
+    --btnBg: var(--dark-color-background-ui);
+    --btnInk: var(--dark-color-on-ui);
     --btnEdge: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
     --knob: #1b1a19;
     --on: #f4f3f2;
@@ -348,8 +348,8 @@
   --ink2: #5e5d5c;
   --ink3: #6d6c6b;
   --line: rgba(24, 23, 22, 0.08);
-  --accent: #c2410c;
-  --accentRing: rgba(194, 65, 12, 0.3);
+  --accent: var(--light-color-logo-primary);
+  --accentRing: var(--light-accent-ring);
   --select: rgba(21, 20, 19, 0.06);
   --danger: #b81d45;
   --glass: rgba(255, 255, 255, 0.74);
@@ -358,8 +358,8 @@
   --raised:
     0 1px 2px rgba(20, 19, 18, 0.05), 0 12px 32px rgba(20, 19, 18, 0.07);
   --float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 16px 40px rgba(20, 19, 18, 0.18);
-  --btnBg: #ff6a1a;
-  --btnInk: #1c0b02;
+  --btnBg: var(--light-color-background-ui);
+  --btnInk: var(--light-color-on-ui);
   --btnEdge: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
   --knob: #ffffff;
   --on: #1b1a19;
@@ -389,8 +389,8 @@
   --ink2: #a5a4a3;
   --ink3: #8e8d8c;
   --line: rgba(255, 255, 255, 0.08);
-  --accent: #ff7a2e;
-  --accentRing: rgba(255, 122, 46, 0.4);
+  --accent: var(--dark-color-logo-primary);
+  --accentRing: var(--dark-accent-ring);
   --select: rgba(255, 255, 255, 0.08);
   --danger: #ff7088;
   --glass: rgba(33, 32, 31, 0.74);
@@ -401,8 +401,8 @@
     0 14px 34px rgba(0, 0, 0, 0.45);
   --float:
     0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.55);
-  --btnBg: #ff6a1a;
-  --btnInk: #1c0b02;
+  --btnBg: var(--dark-color-background-ui);
+  --btnInk: var(--dark-color-on-ui);
   --btnEdge: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
   --knob: #1b1a19;
   --on: #f4f3f2;

@@ -6,6 +6,8 @@ import { type, version as osVersion } from "@tauri-apps/plugin-os";
 import { useUpdaterStore } from "@/stores/updaterStore";
 import {
   commands,
+  type BarShows,
+  type BarSize,
   type ModelUnloadTimeout,
   type OverlayPosition,
   type PasteMethod,
@@ -17,6 +19,14 @@ import {
 import { useModelRouting } from "@/hooks/useModelRouting";
 import { useSettings } from "@/hooks/useSettings";
 import { getSupportedLanguage } from "@/i18n";
+import {
+  ACCENTS,
+  DEFAULT_ACCENT,
+  isHex,
+  lookOf,
+  onTop,
+} from "@/lib/utils/look";
+import { BarPreview } from "./BarPreview";
 import type { SettingsGroupId } from "@/components/shell/routes";
 import { DeleteAllHistory } from "@/pages/home/privacy/DeleteAllHistory";
 import {
@@ -27,6 +37,7 @@ import {
   Select,
   ShortcutKeys,
   Slider,
+  Swatches,
   Switch,
   Value,
   type Option,
@@ -91,6 +102,8 @@ export type SettingsGroupDef = {
   rows: RowDef[];
   /** A group's own component instead of rows (Languages, Debug). */
   custom?: React.ReactNode;
+  /** Shown over the rows (the bar as picked). */
+  lead?: React.ReactNode;
   note?: string;
 };
 
@@ -309,6 +322,12 @@ export const useSettingsGroups = (extra: {
   const overlayStyle = getSetting("overlay_style") ?? "live";
   const barOn = overlayStyle !== "none";
   const position = getSetting("overlay_position") ?? "bottom";
+  const look = lookOf(s.settings);
+  const appHex = isHex(look.accent) ? look.accent : DEFAULT_ACCENT;
+  const shows: BarShows | "none" =
+    (getSetting("overlay_show_chips") ?? true)
+      ? (getSetting("bar_shows") ?? "both")
+      : "none";
   const bar: RowDef[] = [
     {
       id: "bar",
@@ -365,7 +384,67 @@ export const useSettingsGroups = (extra: {
               />
             ),
           },
-          sw("chips", "overlay_show_chips", true, d("chips")),
+          {
+            id: "barcolour",
+            name: n("colour"),
+            control: (
+              <Swatches
+                label={n("colour")}
+                value={look.bar}
+                onChange={(v) => updateSetting("bar_color", v)}
+                options={[
+                  { value: "black", fill: "#171615", ink: "#ffffff" },
+                  { value: "white", fill: "#ffffff", ink: "#151413" },
+                  {
+                    value: "app",
+                    fill: "var(--btnBg)",
+                    ink: "var(--btnInk)",
+                  },
+                ].map((o) => ({
+                  ...o,
+                  label: t(`kalimaSettings.colours.${o.value}`),
+                }))}
+                own={{ label: t("kalimaSettings.colours.own"), start: appHex }}
+              />
+            ),
+          },
+          {
+            id: "barsize",
+            name: n("barsize"),
+            control: (
+              <Segmented<BarSize>
+                label={n("barsize")}
+                value={look.size}
+                onChange={(v) => updateSetting("bar_size", v)}
+                options={(["small", "regular", "large"] as const).map(
+                  (value) => ({
+                    value,
+                    label: t(`kalimaSettings.bar.${value}`),
+                  }),
+                )}
+              />
+            ),
+          },
+          {
+            id: "above",
+            name: n("above"),
+            control: (
+              <Segmented<BarShows | "none">
+                label={n("above")}
+                value={shows}
+                onChange={async (v) => {
+                  if (v !== "none") await updateSetting("bar_shows", v);
+                  await updateSetting("overlay_show_chips", v !== "none");
+                }}
+                options={(["both", "app", "style", "none"] as const).map(
+                  (value) => ({
+                    value,
+                    label: t(`kalimaSettings.above.${value}`),
+                  }),
+                )}
+              />
+            ),
+          },
           sw("handle", "overlay_keep_on_screen", false, d("handle")),
         ]
       : []),
@@ -721,6 +800,24 @@ export const useSettingsGroups = (extra: {
       ),
     },
     {
+      id: "colour",
+      name: n("colour"),
+      control: (
+        <Swatches
+          label={n("colour")}
+          value={appHex}
+          onChange={(v) => updateSetting("accent_color", v)}
+          options={ACCENTS.map(({ id, hex }) => ({
+            value: hex,
+            label: t(`kalimaSettings.colours.${id}`),
+            fill: id === "ink" ? "var(--on)" : hex,
+            ink: id === "ink" ? "var(--knob)" : onTop(hex),
+          }))}
+          own={{ label: t("kalimaSettings.colours.own"), start: appHex }}
+        />
+      ),
+    },
+    {
       id: "textsize",
       name: n("textsize"),
       control: (
@@ -921,7 +1018,11 @@ export const useSettingsGroups = (extra: {
     { id: "shortcuts", rows: shortcuts },
     { id: "languages", rows: [], custom: extra.languages },
     { id: "microphone", rows: microphone },
-    { id: "bar", rows: bar },
+    {
+      id: "bar",
+      rows: bar,
+      lead: barOn && <BarPreview shows={shows} look={JSON.stringify(look)} />,
+    },
     { id: "sound", rows: sound },
     { id: "pasting", rows: pasting },
     { id: "privacy", rows: privacy },

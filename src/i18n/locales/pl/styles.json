@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Uporządkuj moje słowa",
+    "tidy": "Porządkuj to, co mówię",
     "cats": {
-      "personal": "Prywatne",
-      "work": "Praca",
+      "personal": "Wiadomości",
+      "work": "Czat w pracy",
       "email": "E-mail",
-      "ai": "AI i kod",
-      "other": "Inne"
+      "ai": "Aplikacje AI",
+      "other": "Cała reszta"
     },
     "names": {
       "personal_formal": "Formalny",
       "personal_casual": "Swobodny",
       "personal_very_casual": "Bardzo swobodny",
-      "work_formal": "Formalny",
+      "work_formal": "Profesjonalny",
       "work_casual": "Swobodny",
-      "work_just_my_words": "Tylko moje słowa",
+      "work_just_my_words": "Słowo w słowo",
       "email_formal": "Formalny",
       "email_friendly": "Przyjazny",
       "email_short": "Krótki",
-      "ai_prompt": "Jasne polecenie",
+      "ai_prompt": "Pełny prompt",
       "ai_clean": "Czysty",
-      "ai_just_my_words": "Tylko moje słowa",
+      "ai_just_my_words": "Słowo w słowo",
       "other_clean": "Czysty",
-      "other_list": "Jako lista",
-      "other_just_my_words": "Tylko moje słowa"
+      "other_list": "Lista",
+      "other_just_my_words": "Słowo w słowo"
     },
     "samples": {
       "personal_formal": "Hej, masz jutro czas na lunch? Może o 12, jeśli ci pasuje.",
@@ -35,20 +35,19 @@
       "email_formal": "Cześć Saro,\n\nPrzejrzałem szkic. Czy moglibyśmy przesunąć premierę na czwartek?\n\nDzięki,\nAlex",
       "email_friendly": "Cześć Saro,\n\nZerknąłem na szkic i tak myślę, przesuniemy premierę na czwartek?\n\nDzięki,\nAlex",
       "email_short": "Saro, zerknąłem na szkic. Przesuniemy premierę na czwartek?",
-      "ai_prompt": "Możesz sprawdzić, czemu test logowania pada w `auth.ts`? Chyba token wygasa za wcześnie.",
-      "ai_clean": "Możesz sprawdzić, czemu test logowania pada w `auth.ts`? Chyba token wygasa za wcześnie.",
-      "ai_just_my_words": "Możesz sprawdzić, czemu test logowania pada w auth kropka ts? Chyba token wygasa za wcześnie.",
+      "ai_prompt": "Popraw stronę logowania, na której ludzie są wylogowywani po około minucie, a przycisk wychodzi poza ekran na telefonach.\n\n- Ustal, dlaczego ludzie są tak szybko wylogowywani. Przyczyną może być token, więc potwierdź to, zanim go zmienisz.\n- Zadbaj, żeby przycisk logowania był w całości widoczny na telefonach.\n- Nie zmieniaj strony rejestracji.\n\nSprawdź, czy ludzie pozostają zalogowani dłużej niż minutę i czy na telefonie widać cały przycisk.",
+      "ai_clean": "Strona logowania wylogowuje ludzi po minucie, a na telefonach przycisk wychodzi poza ekran. Może to token, nie wiem na pewno. Nie ruszaj strony rejestracji.",
+      "ai_just_my_words": "No strona logowania wylogowuje ludzi po jakby minucie, a na telefonach przycisk wychodzi poza ekran. Może to token, nie wiem na pewno. I nie ruszaj strony rejestracji.",
       "other_clean": "Na jutro: zadzwonić do banku, zarezerwować lot do Kairu, odnowić domenę.",
       "other_list": "Na jutro:\n- Zadzwonić do banku\n- Zarezerwować lot do Kairu\n- Odnowić domenę",
       "other_just_my_words": "Okej, to na jutro: zadzwonić do banku, zarezerwować lot do Kairu i, a właśnie, odnowić domenę."
     },
-    "perApp": "Aplikacje z własnym stylem",
+    "perApp": "Aplikacje z własnym wyborem",
     "addApp": "Dodaj aplikację",
-    "noApps": "Nadaj tu aplikacji własny styl. Styl wybrany na pasku działa przez jedno dyktowanie; wybierz ten sam dwa razy w tej aplikacji, a zostanie.",
     "chooseApp": "Wybierz aplikację…",
     "removeApp": "Usuń",
     "otherSites": "Inne strony",
-    "engine": "Kto porządkuje tekst",
+    "engine": "Pisze",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -78,17 +77,72 @@
     "retry": "Spróbuj ponownie",
     "noModels": "Nie znaleziono modeli",
     "pickModel": "Wybierz model",
-    "said": "Ty mówisz",
+    "said": "Mówisz",
     "writes": "Kalima pisze",
     "speech": {
       "personal": "yyy hej masz jutro czas na lunch może o 11 nie czekaj o 12 jeśli ci pasuje",
       "work": "yyy hej no więc build gotowy do przeglądu zerkniecie jakoś przed 15",
       "email": "cześć Saro yyy no więc zerknąłem na szkic i tak myślę przesuniemy premierę na wtorek nie sorry na czwartek dzięki",
-      "ai": "yyy możesz sprawdzić czemu test logowania pada w auth kropka ts chyba token wygasa za wcześnie",
+      "ai": "yyy no strona logowania wylogowuje ludzi po jakby minucie a na telefonach przycisk wychodzi poza ekran może to token nie wiem na pewno i nie ruszaj strony rejestracji",
       "other": "okej to na jutro yyy zadzwonić do banku zarezerwować lot do Kairu i a właśnie odnowić domenę"
     },
-    "tone": "Jak to brzmi",
+    "tone": "Jak pisze to Kalima",
     "usedIn": "Używany w: {{apps}}",
-    "off": "Porządkowanie jest wyłączone, więc Kalima zapisuje słowa tak, jak je mówisz."
+    "off": "Ta opcja jest wyłączona, więc Kalima zapisuje dokładnie to, co mówisz.",
+    "asSaid": "Tak, jak mówisz",
+    "about": {
+      "formal": "Pełne zdania i interpunkcja",
+      "casual": "Swobodnie, bez kropki na końcu",
+      "very_casual": "Same małe litery",
+      "words": "Dodawana jest tylko interpunkcja",
+      "email_formal": "Powitanie, treść i pożegnanie",
+      "email_friendly": "Ładnie ułożone i cieplejsze",
+      "email_short": "Prosto do rzeczy",
+      "prompt": "Zamienione w jasne instrukcje",
+      "clean": "Twoje zdania bez „yyy”",
+      "list": "Każda rzecz w osobnej linii"
+    },
+    "follow": "Tak jak w: {{place}}",
+    "try": {
+      "own": "Wypróbuj własne słowa",
+      "example": "Pokaż przykład",
+      "hint": "Wpisz lub podyktuj coś, co naprawdę byś powiedział",
+      "go": "Napisz",
+      "writing": "Piszę",
+      "kept": "Przeróbka nie była dość dobra, więc zostały twoje słowa."
+    },
+    "own": {
+      "title": "Twoje własne style",
+      "new": "Nowy styl",
+      "start": "Zacznij od",
+      "name": "Nazwa",
+      "rules": "Co Kalima ma zrobić z twoimi słowami?",
+      "hint": "Na przykład: zrób z tego krótką informację dla szefa, z datą na początku.",
+      "use": "Wybierz go na pasku podczas mówienia.",
+      "save": "Zapisz styl",
+      "removeSure": "Usuń na zawsze",
+      "starters": {
+        "bug": {
+          "name": "Zgłoszenie błędu",
+          "rules": "Zrób z tego zgłoszenie błędu: streszczenie w jednej linii, kroki, które wywołują błąd, czego oczekiwałem i co stało się zamiast tego. Pomiń części, o których nie mówiłem."
+        },
+        "study": {
+          "name": "Notatki do nauki",
+          "rules": "Zrób z tego notatki do nauki: krótkie punkty pogrupowane pod prostymi nagłówkami, ze wszystkimi pojęciami i liczbami, które wymieniłem."
+        },
+        "reply": {
+          "name": "Uprzejma odpowiedź",
+          "rules": "Zrób z tego uprzejmą, przyjazną odpowiedź w najwyżej czterech zdaniach. Zachowaj wszystkie daty, nazwiska i liczby."
+        },
+        "post": {
+          "name": "Post w mediach społecznościowych",
+          "rules": "Zrób z tego krótki post z mocnym pierwszym zdaniem i krótkimi akapitami. Bez hashtagów i emoji, chyba że je wypowiem."
+        },
+        "research": {
+          "name": "Pytanie badawcze",
+          "rules": "Zrób z tego jedno jasne pytanie badawcze, a potem wypisz, co porównać i co musi zawierać dobra odpowiedź, tylko na podstawie tego, co powiedziałem."
+        }
+      }
+    }
   }
 }

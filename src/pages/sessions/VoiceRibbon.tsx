@@ -92,7 +92,7 @@ export const VoiceRibbon: React.FC<{
     const theme = new MutationObserver(draw);
     theme.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme"],
+      attributeFilter: ["data-theme", "style"],
     });
     const off = onBeat(() => {
       draw();
@@ -116,7 +116,12 @@ export const VoiceRibbon: React.FC<{
   }, [split, state, reduced]);
 
   return (
-    <div className="k-ribbon" data-state={state} aria-hidden="true">
+    <div
+      className="k-ribbon"
+      data-state={state}
+      data-split={split || undefined}
+      aria-hidden="true"
+    >
       <canvas ref={canvasRef} />
     </div>
   );

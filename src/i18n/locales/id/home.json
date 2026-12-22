@@ -39,6 +39,7 @@
       "quieter": "Lebih sepi dari minggu lalu"
     },
     "search": "Cari yang Anda ucapkan",
+    "searchWord": "Cari",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filter",
@@ -78,11 +79,11 @@
       "keepFailed": "Tidak dapat mengubahnya.",
       "processing": "Waktu pemrosesan",
       "style": "Gaya",
-      "justMyWords": "Hanya kata-kata saya",
+      "justMyWords": "Kata per kata",
       "heardBy": "Didengar oleh {{model}}",
-      "heardAndTidied": "Didengar oleh {{model}} · dirapikan oleh {{tidier}}",
+      "heardAndTidied": "Didengar oleh {{model}} · ditulis oleh {{tidier}}",
       "leftMac": "Yang keluar dari komputer Anda:",
-      "leftNothingTidied": "Tidak ada. Pengenalan ucapan dan perapian berjalan di komputer ini.",
+      "leftNothingTidied": "Tidak ada. Semuanya berjalan di komputer ini.",
       "leftNothing": "Tidak ada. Pengenalan ucapan berjalan di komputer ini.",
       "leftCloud": "Teks (bukan audio) dikirim ke {{provider}} untuk dirapikan.",
       "delete": "Hapus",
@@ -110,11 +111,11 @@
       "cancel": "Batal",
       "audioUnavailable": "Rekaman ini tidak tersedia.",
       "leftCloudFailed": "Kalima mencoba mengirim teks ke {{provider}} untuk dirapikan.",
-      "aiEnhanced": "Disempurnakan",
-      "aiEnhancedBy": "Disempurnakan oleh {{provider}}",
+      "aiEnhanced": "Sudah dirapikan",
+      "aiEnhancedBy": "Dirapikan oleh {{provider}}",
       "aiOriginalKept": "Asli dipertahankan",
       "aiOriginalUsed": "Asli digunakan",
-      "tidiedAs": "Dirapikan: {{style}}"
+      "tidiedAs": "Ditulis dengan gaya {{style}}"
     },
     "first": {
       "title": "Ucapkan kata pertama Anda",

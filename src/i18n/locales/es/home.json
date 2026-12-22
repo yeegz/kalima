@@ -39,6 +39,7 @@
       "quieter": "Más tranquila que la semana pasada"
     },
     "search": "Buscar lo que dijiste",
+    "searchWord": "Buscar",
     "searchKey": "⌘F",
     "filters": {
       "open": "Filtrar",
@@ -78,11 +79,11 @@
       "keepFailed": "No se pudo cambiar.",
       "processing": "Tiempo de proceso",
       "style": "Estilo",
-      "justMyWords": "Solo mis palabras",
+      "justMyWords": "Palabra por palabra",
       "heardBy": "Oído por {{model}}",
-      "heardAndTidied": "Oído por {{model}} · pulido por {{tidier}}",
+      "heardAndTidied": "Oído por {{model}} · redactado por {{tidier}}",
       "leftMac": "Qué salió de tu ordenador:",
-      "leftNothingTidied": "Nada. Tanto la voz como el pulido se procesaron en este ordenador.",
+      "leftNothingTidied": "Nada. Todo se procesó en este ordenador.",
       "leftNothing": "Nada. La voz se procesó en este ordenador.",
       "leftCloud": "El texto (no el audio) se envió a {{provider}} para pulirlo.",
       "delete": "Eliminar",
@@ -110,11 +111,11 @@
       "cancel": "Cancelar",
       "audioUnavailable": "Esta grabación no está disponible.",
       "leftCloudFailed": "Kalima intentó enviar el texto a {{provider}} para pulirlo.",
-      "aiEnhanced": "Mejorado",
-      "aiEnhancedBy": "Mejorado con {{provider}}",
+      "aiEnhanced": "Pulido",
+      "aiEnhancedBy": "Pulido por {{provider}}",
       "aiOriginalKept": "Original conservado",
       "aiOriginalUsed": "Original usado",
-      "tidiedAs": "Ordenado: {{style}}"
+      "tidiedAs": "Escrito como {{style}}"
     },
     "first": {
       "title": "Di tus primeras palabras",

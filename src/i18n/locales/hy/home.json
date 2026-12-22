@@ -39,6 +39,7 @@
       "quieter": "Ավելի հանգիստ, քան անցյալ շաբաթ"
     },
     "search": "Որոնել ձեր ասածը",
+    "searchWord": "Որոնել",
     "searchKey": "⌘F",
     "filters": {
       "open": "Զտել",
@@ -78,13 +79,13 @@
       "keepFailed": "Չհաջողվեց փոխել դա։",
       "processing": "Մշակման ժամանակը",
       "style": "Ոճ",
-      "justMyWords": "Միայն իմ բառերը",
+      "justMyWords": "Բառ առ բառ",
       "heardBy": "Լսել է {{model}}-ը",
-      "heardAndTidied": "Լսել է {{model}}-ը · խմբագրել է {{tidier}}-ը",
+      "heardAndTidied": "Լսել է {{model}}-ը · գրել է {{tidier}}-ը",
       "leftMac": "Ինչ է դուրս եկել ձեր համակարգչից.",
-      "leftNothingTidied": "Ոչինչ։ Եվ խոսքը, և խմբագրումը կատարվել են այս համակարգչում։",
+      "leftNothingTidied": "Ոչինչ։ Ամեն ինչ կատարվել է այս համակարգչում։",
       "leftNothing": "Ոչինչ։ Խոսքը մշակվել է այս համակարգչում։",
-      "leftCloud": "Տեքստը (ոչ ձայնը) ուղարկվել է {{provider}}-ին՝ խմբագրելու համար։",
+      "leftCloud": "Տեքստը (ոչ ձայնը) ուղարկվել է {{provider}}-ին՝ կարգի բերելու համար։",
       "delete": "Ջնջել",
       "deleteFailed": "Չհաջողվեց ջնջել։",
       "unknownApp": "Հավելված",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "Ջնջե՞լ այս տառադարձումը և դրա ձայնագրությունը։",
       "cancel": "Չեղարկել",
       "audioUnavailable": "Այս ձայնագրությունը հասանելի չէ։",
-      "leftCloudFailed": "Kalima-ն փորձեց ուղարկել տեքստը {{provider}}-ին՝ խմբագրելու համար։",
-      "aiEnhanced": "Բարելավված",
-      "aiEnhancedBy": "Բարելավված՝ {{provider}}",
+      "leftCloudFailed": "Kalima-ն փորձեց ուղարկել տեքստը {{provider}}-ին՝ կարգի բերելու համար։",
+      "aiEnhanced": "Կարգի է բերված",
+      "aiEnhancedBy": "Կարգի է բերել {{provider}}-ը",
       "aiOriginalKept": "Բնօրինակը պահված է",
       "aiOriginalUsed": "Օգտագործվեց բնօրինակը",
-      "tidiedAs": "Կարգի բերված՝ {{style}}"
+      "tidiedAs": "Գրված է «{{style}}» ոճով"
     },
     "first": {
       "title": "Ասեք ձեր առաջին բառերը",

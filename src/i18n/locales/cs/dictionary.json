@@ -41,7 +41,7 @@
       "sayHint": "Řekněte „{{cue}}“",
       "emptyTitle": "Zatím nic o vás",
       "emptyLine": "Přidejte e-mail, odkazy a čísla. Předejte je hlasem a Kalima je napíše.",
-      "privacy": "Vaše údaje zůstávají v tomto počítači. Nikdy nejdou do cloudového modelu pro úpravy: Kalima je doplní až potom.",
+      "privacy": "Vaše údaje zůstávají v tomto počítači. Nikdy nejdou do cloudového modelu: Kalima je doplní až potom.",
       "kindLabel": "Druh",
       "labelPlaceholder": "Jak tomu říkáte, např. LinkedIn",
       "cuesLabel": "Co říkáte (oddělte čárkou)",

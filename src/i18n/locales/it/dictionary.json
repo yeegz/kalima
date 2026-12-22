@@ -41,7 +41,7 @@
       "sayHint": "Di’ “{{cue}}”",
       "emptyTitle": "Ancora niente su di te",
       "emptyLine": "Aggiungi e-mail, link e numeri. Dettane uno e Kalima lo scrive.",
-      "privacy": "I tuoi dati restano su questo computer. Non vanno mai a un modello di rifinitura nel cloud: Kalima li inserisce dopo.",
+      "privacy": "I tuoi dati restano su questo computer. Non vanno mai a un modello nel cloud: Kalima li inserisce dopo.",
       "kindLabel": "Tipo",
       "labelPlaceholder": "Come lo chiami, per esempio LinkedIn",
       "cuesLabel": "Cosa dici (separato da virgole)",

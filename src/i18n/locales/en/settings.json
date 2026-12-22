@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Swap to what I said",
-        "detail": "Replaces the tidied text with your exact words."
+        "detail": "Swaps the cleaned-up text for your exact words."
       },
       "lang": {
         "name": "Switch language",
@@ -82,9 +82,14 @@
         "name": "Show words as I talk",
         "detail": "Only with models that can stream, like Parakeet Unified."
       },
-      "chips": {
-        "name": "Show the app and style",
-        "detail": "Above the bar while you talk."
+      "colour": {
+        "name": "Colour"
+      },
+      "barsize": {
+        "name": "Size"
+      },
+      "above": {
+        "name": "Above the bar while you talk"
       },
       "handle": {
         "name": "Keep the bar on screen",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "What leaves this computer",
-        "detail": "Speech and tidy-up both run here. This changes only if you pick a cloud provider in Styles."
+        "detail": "Listening and writing both run here. This changes only if you pick a cloud provider in Styles."
       },
       "keepHistory": {
         "name": "Keep history",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Bottom",
       "top": "Top",
-      "near_text": "Near the text"
+      "near_text": "Near the text",
+      "small": "Small",
+      "regular": "Regular",
+      "large": "Large",
+      "play": "Show how it moves"
     },
     "sound": {
       "marimba": "Soft",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "View source",
       "report": "Report a problem"
+    },
+    "colours": {
+      "orange": "Orange",
+      "gold": "Gold",
+      "green": "Green",
+      "teal": "Teal",
+      "blue": "Blue",
+      "pink": "Pink",
+      "ink": "Black and white",
+      "black": "Black",
+      "white": "White",
+      "app": "Same as the app",
+      "own": "Your own"
+    },
+    "above": {
+      "both": "App and style",
+      "app": "App",
+      "style": "Style",
+      "none": "Nothing"
     }
   }
 }

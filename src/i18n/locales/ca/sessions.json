@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Decisions, tasques i què queda obert.",
-        "lecture": "Idees principals, termes i targetes per repassar.",
+        "lecture": "Idees principals, termes i preguntes per repassar.",
         "note": "Pensa en veu alta. T'ho torna en ordre."
       },
       "systemAudio": "Grava també el so de la trucada",
@@ -58,7 +58,7 @@
       "clear": "Esborra",
       "hide": "Amaga",
       "show": "Mostra la resposta",
-      "noModel": "Aquestes línies són les que més s'hi acosten. Tria un model d'endreça a Estils per obtenir respostes escrites.",
+      "noModel": "Aquestes línies són les que més s'hi acosten. Tria a Estils qui escriu per obtenir respostes redactades.",
       "noAnswer": "No hi ha hagut resposta.",
       "nothing": "Res de les teves sessions coincideix.",
       "nothingHere": "Aquí no hi coincideix res. Prem Retorn per preguntar.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} tasques",
       "minutes": "{{count}} min",
       "underMinute": "Menys d'un minut",
-      "writing": "Escrivint notes"
+      "writing": "Escrivint notes",
+      "toDo": "Encara per fer",
+      "clear": "No queda res per fer",
+      "decided": "Decidit",
+      "more_one": "{{count}} tasca més",
+      "more_other": "{{count}} tasques més",
+      "open_one": "{{count}} pregunta oberta",
+      "open_other": "{{count}} preguntes obertes",
+      "revise_one": "Repassa {{count}} pregunta",
+      "revise_other": "Repassa {{count}} preguntes"
     },
     "view": {
       "keyPoints": "Punts clau",
@@ -82,10 +91,10 @@
       "dates": "Dates",
       "decisions": "Decisions",
       "questions": "Preguntes obertes",
-      "review": "Per repassar",
+      "review": "Preguntat a classe",
       "terms": "Termes",
       "notesBy": "Notes de {{name}}",
-      "notesSimple": "Tretes de la transcripció. Tria un model d'endreça a Estils per tenir notes redactades.",
+      "notesSimple": "Tretes de la transcripció. Tria a Estils qui escriu per tenir notes redactades.",
       "copy": "Copia les notes",
       "copied": "S'han copiat les notes i la transcripció",
       "rewrite": "Torna a escriure les notes",
@@ -118,7 +127,13 @@
       "open": "Obre",
       "copyFailed": "No s'han copiat les notes",
       "renameFailed": "No s'ha desat el nom nou",
-      "deleteSound": "Suprimeix el so"
+      "deleteSound": "Suprimeix el so",
+      "onPage": "En aquesta pàgina",
+      "askAbout": {
+        "meeting": "Pregunta sobre aquesta reunió",
+        "lecture": "Pregunta sobre aquesta classe",
+        "note": "Pregunta sobre aquesta nota"
+      }
     },
     "revise": {
       "show": "Mostra la resposta",
@@ -131,7 +146,10 @@
       "some": "En sabies {{knew}} de {{total}} a la primera",
       "missed": "Repassa la resta",
       "restart": "Torna a començar",
-      "every": "Totes les targetes"
+      "every": "Totes les preguntes",
+      "questions": "Preguntes",
+      "meaning": "Què vol dir «{{term}}»?",
+      "next": "A continuació: {{topic}}"
     },
     "trouble": {
       "no_model": "Kalima necessita abans un model de veu. Aconsegueix-ne un a Models.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima no pot llegir aquest tipus de fitxer.",
       "disk": "Una part d'aquesta sessió no s'ha pogut desar. Potser tens el disc ple.",
       "part_failed": "Una part no s'ha transcrit. El so s'ha desat: torna a escriure les notes per tornar-ho a provar.",
-      "no_notes": "El model d'endreça no ha respost. Torna a escriure les notes per provar-ho de nou."
+      "no_notes": "El model d'escriptura no ha respost. Torna a escriure les notes per provar-ho de nou."
     },
     "voices": {
       "title": "Qui ha parlat",
@@ -165,6 +183,15 @@
       "folder": "Carpeta",
       "language": "Idioma",
       "sound": "So"
+    },
+    "tips": {
+      "call": "També grava el que sona a l'ordinador, perquè la gent de la trucada surti a les notes. Desactivat: només el micròfon.",
+      "voices": "Mostra qui ha dit què, fins a 4 persones. Després els pots posar nom.",
+      "keep": "Desa l'àudio perquè el puguis tornar a escoltar. Desactivat: només es guarden les paraules.",
+      "import": "Tria un fitxer d'àudio o vídeo que ja tinguis. Kalima n'escriu les notes.",
+      "select": "Tria'n diversos i mou-los a una carpeta o suprimeix-los.",
+      "mark": "Guarda aquest moment perquè el trobis fàcilment després. Afegeix-hi una nota si vols.",
+      "share": "Posa nom a aquesta persona. La xifra és quant ha parlat del total."
     }
   }
 }

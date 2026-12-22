@@ -41,7 +41,7 @@
       "sayHint": "Diga “{{cue}}”",
       "emptyTitle": "Ainda nada sobre si",
       "emptyLine": "Adicione o seu e-mail, links e números. Dê-os por voz e o Kalima escreve-os.",
-      "privacy": "Os seus dados ficam neste computador. Nunca vão para um modelo de revisão na nuvem: o Kalima preenche-os depois.",
+      "privacy": "Seus dados ficam neste computador. Nunca vão para um modelo na nuvem: o Kalima os preenche depois.",
       "kindLabel": "Tipo",
       "labelPlaceholder": "Como lhe chama, por exemplo LinkedIn",
       "cuesLabel": "O que diz (separado por vírgulas)",

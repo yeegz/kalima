@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Decisioni, attività e cosa resta aperto.",
-        "lecture": "Idee principali, termini e schede per ripassare.",
+        "lecture": "Idee principali, termini e domande per ripassare.",
         "note": "Pensa ad alta voce. Torna tutto in ordine."
       },
       "systemAudio": "Registra anche l'audio della chiamata",
@@ -58,7 +58,7 @@
       "clear": "Cancella",
       "hide": "Nascondi",
       "show": "Mostra risposta",
-      "noModel": "Queste righe sono le più vicine. Scegli un modello di riordino in Stili per avere risposte scritte.",
+      "noModel": "Queste righe sono le più vicine. Scegli in Stili chi scrive per avere risposte scritte.",
       "noAnswer": "Non c'è stata risposta.",
       "nothing": "Niente nelle tue sessioni corrisponde.",
       "nothingHere": "Qui non corrisponde nulla. Premi Invio per chiedere.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} attività",
       "minutes": "{{count}} min",
       "underMinute": "Meno di un minuto",
-      "writing": "Scrivo gli appunti"
+      "writing": "Scrivo gli appunti",
+      "toDo": "Ancora da fare",
+      "clear": "Non resta nulla da fare",
+      "decided": "Deciso",
+      "more_one": "Ancora {{count}} attività",
+      "more_other": "Altre {{count}} attività",
+      "open_one": "{{count}} domanda aperta",
+      "open_other": "{{count}} domande aperte",
+      "revise_one": "Ripassa {{count}} domanda",
+      "revise_other": "Ripassa {{count}} domande"
     },
     "view": {
       "keyPoints": "Punti chiave",
@@ -82,10 +91,10 @@
       "dates": "Date",
       "decisions": "Decisioni",
       "questions": "Domande aperte",
-      "review": "Da ripassare",
+      "review": "Chiesto a lezione",
       "terms": "Termini",
       "notesBy": "Appunti di {{name}}",
-      "notesSimple": "Presi dalla trascrizione. Scegli un modello di riordino in Stili per avere appunti scritti.",
+      "notesSimple": "Presi dalla trascrizione. Scegli in Stili chi scrive per avere appunti scritti.",
       "copy": "Copia appunti",
       "copied": "Appunti e trascrizione copiati",
       "rewrite": "Riscrivi gli appunti",
@@ -118,7 +127,13 @@
       "open": "Apri",
       "copyFailed": "Gli appunti non sono stati copiati",
       "renameFailed": "Il nuovo nome non è stato salvato",
-      "deleteSound": "Elimina l'audio"
+      "deleteSound": "Elimina l'audio",
+      "onPage": "In questa pagina",
+      "askAbout": {
+        "meeting": "Chiedi di questa riunione",
+        "lecture": "Chiedi di questa lezione",
+        "note": "Chiedi di questa nota"
+      }
     },
     "revise": {
       "show": "Mostra risposta",
@@ -131,7 +146,10 @@
       "some": "Ne sapevi {{knew}} su {{total}} al primo colpo",
       "missed": "Ripassa le altre",
       "restart": "Ricomincia",
-      "every": "Tutte le schede"
+      "every": "Tutte le domande",
+      "questions": "Domande",
+      "meaning": "Cosa significa «{{term}}»?",
+      "next": "Prossimo: {{topic}}"
     },
     "trouble": {
       "no_model": "A Kalima serve prima un modello vocale. Scaricane uno in Modelli.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima non può leggere questo tipo di file.",
       "disk": "Una parte di questa sessione non è stata salvata. Il disco potrebbe essere pieno.",
       "part_failed": "Una parte non è stata trascritta. L'audio è conservato: riscrivi gli appunti per riprovare.",
-      "no_notes": "Il modello di riordino non ha risposto. Riscrivi gli appunti per riprovare."
+      "no_notes": "Il modello di scrittura non ha risposto. Riscrivi gli appunti per riprovare."
     },
     "voices": {
       "title": "Chi ha parlato",
@@ -165,6 +183,15 @@
       "folder": "Cartella",
       "language": "Lingua",
       "sound": "Audio"
+    },
+    "tips": {
+      "call": "Registra anche ciò che riproduce il computer, così chi è in chiamata compare nelle note. Disattivato: solo il tuo microfono.",
+      "voices": "Mostra chi ha detto cosa, fino a 4 persone. Potrai dare loro un nome dopo.",
+      "keep": "Salva l'audio, così puoi riascoltarlo. Disattivato: restano solo le parole.",
+      "import": "Scegli un file audio o video che hai già. Kalima ne scrive le note.",
+      "select": "Scegline diversi, poi spostali in una cartella o eliminali.",
+      "mark": "Conserva questo momento, così lo ritrovi facilmente. Aggiungi una nota, se vuoi.",
+      "share": "Dai un nome a questa persona. La cifra è quanto ha parlato sul totale."
     }
   }
 }

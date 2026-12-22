@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "Decyzje, zadania i to, co wciąż otwarte.",
-        "lecture": "Główne myśli, pojęcia i fiszki do powtórki.",
+        "lecture": "Główne myśli, pojęcia i pytania do powtórki.",
         "note": "Myśl na głos. Dostaniesz to uporządkowane."
       },
       "systemAudio": "Nagrywaj też dźwięk rozmowy",
@@ -58,7 +58,7 @@
       "clear": "Wyczyść",
       "hide": "Ukryj",
       "show": "Pokaż odpowiedź",
-      "noModel": "Te fragmenty pasują najlepiej. Wybierz model porządkowania w Stylach, aby dostawać pisemne odpowiedzi.",
+      "noModel": "Te fragmenty pasują najlepiej. Wybierz w Stylach, kto pisze, aby dostawać pisemne odpowiedzi.",
       "noAnswer": "Nie ma na to odpowiedzi.",
       "nothing": "W twoich sesjach nic tego nie zawiera.",
       "nothingHere": "Nic tu nie pasuje. Naciśnij Enter, aby zamiast tego zapytać.",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} zadań",
       "minutes": "{{count}} min",
       "underMinute": "Poniżej minuty",
-      "writing": "Piszę notatki"
+      "writing": "Piszę notatki",
+      "toDo": "Jeszcze do zrobienia",
+      "clear": "Nic więcej do zrobienia",
+      "decided": "Ustalone",
+      "more_one": "Jeszcze {{count}} zadanie",
+      "more_other": "Więcej zadań: {{count}}",
+      "open_one": "{{count}} otwarte pytanie",
+      "open_other": "Otwarte pytania: {{count}}",
+      "revise_one": "Powtórz {{count}} pytanie",
+      "revise_other": "Pytania do powtórki: {{count}}"
     },
     "view": {
       "keyPoints": "Kluczowe punkty",
@@ -82,10 +91,10 @@
       "dates": "Terminy",
       "decisions": "Decyzje",
       "questions": "Otwarte pytania",
-      "review": "Do powtórki",
+      "review": "Pytania z wykładu",
       "terms": "Pojęcia",
       "notesBy": "Notatki: {{name}}",
-      "notesSimple": "Wybrane z transkrypcji. Wybierz model porządkowania w Stylach, aby mieć pisane notatki.",
+      "notesSimple": "Wybrane z transkrypcji. Wybierz w Stylach, kto pisze, aby mieć pisane notatki.",
       "copy": "Kopiuj notatki",
       "copied": "Skopiowano notatki i transkrypcję",
       "rewrite": "Napisz notatki od nowa",
@@ -118,7 +127,13 @@
       "open": "Otwórz",
       "copyFailed": "Notatki nie zostały skopiowane",
       "renameFailed": "Nowa nazwa nie została zapisana",
-      "deleteSound": "Usuń dźwięk"
+      "deleteSound": "Usuń dźwięk",
+      "onPage": "Na tej stronie",
+      "askAbout": {
+        "meeting": "Zapytaj o to spotkanie",
+        "lecture": "Zapytaj o ten wykład",
+        "note": "Zapytaj o tę notatkę"
+      }
     },
     "revise": {
       "show": "Pokaż odpowiedź",
@@ -131,7 +146,10 @@
       "some": "Za pierwszym razem: {{knew}} z {{total}}",
       "missed": "Powtórz resztę",
       "restart": "Zacznij od nowa",
-      "every": "Wszystkie fiszki"
+      "every": "Wszystkie pytania",
+      "questions": "Pytania",
+      "meaning": "Co oznacza „{{term}}”?",
+      "next": "Dalej: {{topic}}"
     },
     "trouble": {
       "no_model": "Kalima potrzebuje najpierw modelu mowy. Pobierz go w Modelach.",
@@ -142,7 +160,7 @@
       "bad_file": "Kalima nie odczytuje plików tego typu.",
       "disk": "Części tej sesji nie udało się zapisać. Dysk może być pełny.",
       "part_failed": "Część nie została przepisana. Dźwięk jest zachowany, więc napisz notatki od nowa, aby spróbować ponownie.",
-      "no_notes": "Model porządkowania nie odpowiedział. Napisz notatki od nowa, aby spróbować jeszcze raz."
+      "no_notes": "Model piszący nie odpowiedział. Napisz notatki od nowa, aby spróbować jeszcze raz."
     },
     "voices": {
       "title": "Kto mówił",
@@ -165,6 +183,15 @@
       "folder": "Folder",
       "language": "Język",
       "sound": "Dźwięk"
+    },
+    "tips": {
+      "call": "Nagrywa też dźwięk z komputera, więc osoby z rozmowy trafią do notatek. Wyłączone: tylko Twój mikrofon.",
+      "voices": "Pokazuje, kto co powiedział, do 4 osób. Potem możesz nadać im imiona.",
+      "keep": "Zapisuje dźwięk, żeby można było go odsłuchać. Wyłączone: zostają tylko słowa.",
+      "import": "Wybierz plik audio lub wideo, który już masz. Kalima napisze z niego notatki.",
+      "select": "Wybierz kilka, a potem przenieś je do folderu lub usuń.",
+      "mark": "Zachowuje tę chwilę, żeby łatwo ją potem znaleźć. Możesz dopisać notatkę.",
+      "share": "Nazwij tę osobę. Liczba to jej udział w rozmowie."
     }
   }
 }

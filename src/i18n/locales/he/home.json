@@ -39,6 +39,7 @@
       "quieter": "שקט יותר משבוע שעבר"
     },
     "search": "חיפוש במה שאמרתם",
+    "searchWord": "חיפוש",
     "searchKey": "⌘F",
     "filters": {
       "open": "סינון",
@@ -78,11 +79,11 @@
       "keepFailed": "לא ניתן לשנות את זה.",
       "processing": "זמן עיבוד",
       "style": "סגנון",
-      "justMyWords": "רק המילים שלי",
+      "justMyWords": "מילה במילה",
       "heardBy": "נשמע על ידי {{model}}",
-      "heardAndTidied": "נשמע על ידי {{model}} · סודר על ידי {{tidier}}",
+      "heardAndTidied": "נשמע על ידי {{model}} · נכתב על ידי {{tidier}}",
       "leftMac": "מה יצא מהמחשב שלך:",
-      "leftNothingTidied": "שום דבר. הדיבור והסידור רצו על המחשב הזה.",
+      "leftNothingTidied": "שום דבר. הכול רץ על המחשב הזה.",
       "leftNothing": "שום דבר. הדיבור רץ על המחשב הזה.",
       "leftCloud": "הטקסט (לא השמע) נשלח אל {{provider}} לסידור.",
       "delete": "מחיקה",
@@ -110,11 +111,11 @@
       "cancel": "ביטול",
       "audioUnavailable": "הקלטה זו אינה זמינה.",
       "leftCloudFailed": "Kalima ניסה לשלוח את הטקסט אל {{provider}} לסידור.",
-      "aiEnhanced": "שופר",
-      "aiEnhancedBy": "שופר על ידי {{provider}}",
+      "aiEnhanced": "סודר",
+      "aiEnhancedBy": "סודר על ידי {{provider}}",
       "aiOriginalKept": "המקור נשמר",
       "aiOriginalUsed": "נעשה שימוש במקור",
-      "tidiedAs": "סודר בסגנון {{style}}"
+      "tidiedAs": "נכתב בסגנון {{style}}"
     },
     "first": {
       "title": "אמרו את המילים הראשונות",

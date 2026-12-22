@@ -9,7 +9,7 @@
     },
     "enhance": {
       "transcribing": "Transkriberar",
-      "refiningPrompt": "Formar prompten",
+      "refiningPrompt": "Skriver din prompt",
       "polishing": "Snyggar till",
       "editing": "Redigerar texten",
       "completed": "Tillsnyggat",
@@ -19,7 +19,7 @@
       "originalUsed": "Inklistrat som sagt",
       "email": "Skriver mejlet",
       "subject": "Skriver ett ämne",
-      "message": "Putsar meddelandet",
+      "message": "Skriver ditt meddelande",
       "notes": "Gör anteckningar",
       "emailReady": "Mejlet klart",
       "subjectReady": "Ämnet klart"

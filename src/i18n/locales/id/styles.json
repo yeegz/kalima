@@ -1,29 +1,29 @@
 {
   "styles": {
-    "tidy": "Rapikan kata-kata saya",
+    "tidy": "Rapikan ucapan saya",
     "cats": {
-      "personal": "Pribadi",
-      "work": "Kerja",
+      "personal": "Pesan",
+      "work": "Chat kerja",
       "email": "Email",
-      "ai": "AI dan kode",
+      "ai": "App AI",
       "other": "Lainnya"
     },
     "names": {
       "personal_formal": "Formal",
       "personal_casual": "Santai",
       "personal_very_casual": "Sangat santai",
-      "work_formal": "Formal",
+      "work_formal": "Profesional",
       "work_casual": "Santai",
-      "work_just_my_words": "Kata-kata saya saja",
+      "work_just_my_words": "Kata per kata",
       "email_formal": "Formal",
       "email_friendly": "Ramah",
       "email_short": "Singkat",
-      "ai_prompt": "Prompt jelas",
+      "ai_prompt": "Prompt lengkap",
       "ai_clean": "Rapi",
-      "ai_just_my_words": "Kata-kata saya saja",
+      "ai_just_my_words": "Kata per kata",
       "other_clean": "Rapi",
-      "other_list": "Sebagai daftar",
-      "other_just_my_words": "Kata-kata saya saja"
+      "other_list": "Daftar",
+      "other_just_my_words": "Kata per kata"
     },
     "samples": {
       "personal_formal": "Hai, besok kamu bisa makan siang? Jam 12 saja kalau kamu bisa.",
@@ -35,20 +35,19 @@
       "email_formal": "Halo Sara,\n\nSaya sudah melihat drafnya. Bisakah peluncurannya dipindah ke Kamis?\n\nMakasih,\nAlex",
       "email_friendly": "Halo Sara,\n\nAku sudah lihat drafnya, terus kayaknya peluncurannya dipindah ke Kamis, bisa?\n\nMakasih,\nAlex",
       "email_short": "Sara, saya sudah lihat drafnya. Bisa peluncurannya dipindah ke Kamis?",
-      "ai_prompt": "Bisa cek kenapa tes login gagal di `auth.ts`? Kayaknya tokennya kedaluwarsa terlalu cepat.",
-      "ai_clean": "Bisa cek kenapa tes login gagal di `auth.ts`? Kayaknya tokennya kedaluwarsa terlalu cepat.",
-      "ai_just_my_words": "Bisa cek kenapa tes login gagal di auth titik ts? Kayaknya tokennya kedaluwarsa terlalu cepat.",
+      "ai_prompt": "Perbaiki halaman login: pengguna keluar sendiri setelah sekitar satu menit dan tombolnya keluar dari layar di ponsel.\n\n- Cari tahu mengapa pengguna keluar secepat itu. Token mungkin penyebabnya, jadi pastikan dulu sebelum mengubahnya.\n- Pastikan tombol login terlihat utuh di ponsel.\n- Jangan ubah halaman daftar.\n\nPeriksa bahwa pengguna tetap masuk lebih dari satu menit dan seluruh tombol terlihat di ponsel.",
+      "ai_clean": "Halaman login terus mengeluarkan orang setelah semenit, dan di ponsel tombolnya keluar dari layar. Mungkin gara-gara tokennya, saya nggak yakin. Jangan ubah halaman daftar.",
+      "ai_just_my_words": "Jadi halaman login terus mengeluarkan orang setelah kayak semenit, dan di ponsel tombolnya keluar dari layar. Mungkin gara-gara tokennya, saya nggak yakin. Dan jangan ubah halaman daftar.",
       "other_clean": "Untuk besok: telepon bank, pesan penerbangan ke Kairo, perpanjang domain.",
       "other_list": "Untuk besok:\n- Telepon bank\n- Pesan penerbangan ke Kairo\n- Perpanjang domain",
       "other_just_my_words": "Oke, jadi untuk besok, telepon bank, pesan penerbangan ke Kairo, oh iya, perpanjang domain."
     },
-    "perApp": "App dengan gaya sendiri",
+    "perApp": "App dengan pilihan sendiri",
     "addApp": "Tambah app",
-    "noApps": "Beri app gayanya sendiri di sini. Gaya yang dipilih di bilah berlaku untuk satu dikte; pilih gaya yang sama dua kali di app itu dan gaya itu menetap.",
     "chooseApp": "Pilih app…",
     "removeApp": "Hapus",
     "otherSites": "Situs web lain",
-    "engine": "Siapa yang merapikan",
+    "engine": "Ditulis oleh",
     "engines": {
       "apple": {
         "name": "Apple Intelligence",
@@ -84,11 +83,66 @@
       "personal": "emm hai besok kamu bisa makan siang jam 11 eh bukan jam 12 saja kalau kamu bisa",
       "work": "emm hai tim jadi build siap ditinjau bisa tolong cek sebelum jam 3",
       "email": "halo Sara emm aku sudah lihat drafnya terus kayaknya peluncurannya dipindah ke Selasa eh maaf Kamis bisa makasih",
-      "ai": "emm bisa cek kenapa tes login gagal di auth titik ts kayaknya tokennya kedaluwarsa terlalu cepat",
+      "ai": "emm jadi halaman login terus mengeluarkan orang setelah kayak semenit dan di ponsel tombolnya keluar dari layar mungkin gara-gara tokennya saya nggak yakin dan jangan ubah halaman daftar",
       "other": "oke jadi untuk besok emm telepon bank pesan penerbangan ke Kairo oh iya perpanjang domain"
     },
-    "tone": "Nada tulisan",
+    "tone": "Cara Kalima menulisnya",
     "usedIn": "Dipakai di {{apps}}",
-    "off": "Perapian mati, jadi Kalima menulis kata-kata Anda apa adanya."
+    "off": "Ini mati, jadi Kalima menulis persis yang Anda ucapkan.",
+    "asSaid": "Seperti yang Anda ucapkan",
+    "about": {
+      "formal": "Kalimat lengkap dan tanda baca",
+      "casual": "Santai, tanpa titik di akhir",
+      "very_casual": "Huruf kecil semua",
+      "words": "Hanya tanda baca yang ditambahkan",
+      "email_formal": "Salam, isi pesan, dan penutup",
+      "email_friendly": "Tertata, dan lebih hangat",
+      "email_short": "Langsung ke intinya",
+      "prompt": "Diubah jadi instruksi yang jelas",
+      "clean": "Kalimat Anda, tanpa “emm”",
+      "list": "Satu baris untuk tiap hal"
+    },
+    "follow": "Sama seperti {{place}}",
+    "try": {
+      "own": "Coba kata-kata Anda sendiri",
+      "example": "Tampilkan contoh",
+      "hint": "Ketik atau diktekan sesuatu yang benar-benar akan Anda ucapkan",
+      "go": "Tulis",
+      "writing": "Menulis",
+      "kept": "Tulisan ulangnya kurang bagus, jadi kata-kata Anda dipertahankan."
+    },
+    "own": {
+      "title": "Gaya buatan Anda",
+      "new": "Gaya baru",
+      "start": "Mulai dari",
+      "name": "Nama",
+      "rules": "Apa yang harus Kalima lakukan dengan kata-kata Anda?",
+      "hint": "Contoh: ubah jadi kabar singkat untuk manajer saya, dengan tanggal di awal.",
+      "use": "Pilih di bilah saat Anda bicara.",
+      "save": "Simpan gaya",
+      "removeSure": "Hapus permanen",
+      "starters": {
+        "bug": {
+          "name": "Laporan bug",
+          "rules": "Ubah jadi laporan bug: ringkasan satu baris, langkah untuk memunculkannya, apa yang saya harapkan, dan apa yang malah terjadi. Lewati bagian yang tidak saya sebut."
+        },
+        "study": {
+          "name": "Catatan belajar",
+          "rules": "Ubah jadi catatan belajar: poin-poin singkat yang dikelompokkan di bawah judul sederhana, dengan setiap istilah dan angka yang saya sebut."
+        },
+        "reply": {
+          "name": "Balasan sopan",
+          "rules": "Ubah jadi balasan yang sopan dan ramah, tidak lebih dari empat kalimat. Pertahankan setiap tanggal, nama, dan angka."
+        },
+        "post": {
+          "name": "Postingan medsos",
+          "rules": "Ubah jadi postingan pendek dengan baris pertama yang kuat dan paragraf singkat. Tanpa tagar atau emoji kecuali saya menyebutnya."
+        },
+        "research": {
+          "name": "Pertanyaan riset",
+          "rules": "Ubah jadi satu pertanyaan riset yang jelas, lalu daftar apa yang perlu dibandingkan dan apa yang harus ada dalam jawaban yang baik, hanya dari yang saya ucapkan."
+        }
+      }
+    }
   }
 }

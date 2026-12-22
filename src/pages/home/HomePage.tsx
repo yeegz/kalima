@@ -428,7 +428,7 @@ export const HomePage: React.FC<{
                   <input
                     ref={searchRef}
                     type="text"
-                    placeholder={t("home.search")}
+                    placeholder={t("home.searchWord")}
                     aria-label={t("home.search")}
                     value={filters.query}
                     onChange={(e) =>

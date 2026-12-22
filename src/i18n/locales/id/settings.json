@@ -82,9 +82,14 @@
         "name": "Tampilkan kata saat saya bicara",
         "detail": "Hanya dengan model yang bisa streaming, seperti Parakeet Unified."
       },
-      "chips": {
-        "name": "Tampilkan app dan gaya",
-        "detail": "Di atas bilah saat Anda bicara."
+      "colour": {
+        "name": "Warna"
+      },
+      "barsize": {
+        "name": "Ukuran"
+      },
+      "above": {
+        "name": "Di atas bilah saat Anda bicara"
       },
       "handle": {
         "name": "Biarkan bilah di layar",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Apa yang keluar dari komputer ini",
-        "detail": "Pengenalan suara dan perapian berjalan di sini. Ini hanya berubah jika Anda memilih penyedia cloud di Gaya."
+        "detail": "Mendengarkan dan menulis berjalan di sini. Ini hanya berubah jika Anda memilih penyedia cloud di Gaya."
       },
       "keepHistory": {
         "name": "Simpan riwayat",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Bawah",
       "top": "Atas",
-      "near_text": "Dekat teks"
+      "near_text": "Dekat teks",
+      "small": "Kecil",
+      "regular": "Biasa",
+      "large": "Besar",
+      "play": "Lihat gerakannya"
     },
     "sound": {
       "marimba": "Lembut",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "Lihat kode sumber",
       "report": "Laporkan masalah"
+    },
+    "colours": {
+      "orange": "Oranye",
+      "gold": "Emas",
+      "green": "Hijau",
+      "teal": "Hijau kebiruan",
+      "blue": "Biru",
+      "pink": "Merah muda",
+      "ink": "Hitam putih",
+      "black": "Hitam",
+      "white": "Putih",
+      "app": "Sama dengan app",
+      "own": "Warna sendiri"
+    },
+    "above": {
+      "both": "App dan gaya",
+      "app": "App",
+      "style": "Gaya",
+      "none": "Tidak ada"
     }
   }
 }

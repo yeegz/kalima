@@ -29,7 +29,7 @@
       },
       "swap": {
         "name": "Byt till det jag sa",
-        "detail": "Ersätter den putsade texten med dina exakta ord."
+        "detail": "Byter den tillsnyggade texten mot dina exakta ord."
       },
       "lang": {
         "name": "Byt språk",
@@ -82,9 +82,14 @@
         "name": "Visa ord medan jag pratar",
         "detail": "Bara med modeller som kan strömma, som Parakeet Unified."
       },
-      "chips": {
-        "name": "Visa appen och stilen",
-        "detail": "Ovanför fältet medan du pratar."
+      "colour": {
+        "name": "Färg"
+      },
+      "barsize": {
+        "name": "Storlek"
+      },
+      "above": {
+        "name": "Ovanför fältet medan du pratar"
       },
       "handle": {
         "name": "Behåll fältet på skärmen",
@@ -125,7 +130,7 @@
       },
       "leaves": {
         "name": "Vad som lämnar den här datorn",
-        "detail": "Tal och putsning körs båda här. Det ändras bara om du väljer en molntjänst under Stilar."
+        "detail": "Både lyssnandet och skrivandet sker här. Det ändras bara om du väljer en molntjänst under Stilar."
       },
       "keepHistory": {
         "name": "Spara historik",
@@ -236,7 +241,11 @@
     "bar": {
       "bottom": "Nederst",
       "top": "Överst",
-      "near_text": "Nära texten"
+      "near_text": "Nära texten",
+      "small": "Liten",
+      "regular": "Normal",
+      "large": "Stor",
+      "play": "Visa hur det rör sig"
     },
     "sound": {
       "marimba": "Mjukt",
@@ -307,6 +316,25 @@
       "handy": "Handy by CJ Pais",
       "viewSource": "Visa källkod",
       "report": "Rapportera ett problem"
+    },
+    "colours": {
+      "orange": "Orange",
+      "gold": "Guld",
+      "green": "Grön",
+      "teal": "Blågrön",
+      "blue": "Blå",
+      "pink": "Rosa",
+      "ink": "Svartvitt",
+      "black": "Svart",
+      "white": "Vit",
+      "app": "Samma som appen",
+      "own": "Egen färg"
+    },
+    "above": {
+      "both": "App och stil",
+      "app": "App",
+      "style": "Stil",
+      "none": "Inget"
     }
   }
 }

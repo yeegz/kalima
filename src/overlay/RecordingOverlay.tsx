@@ -13,6 +13,7 @@ import { formatKeyCombination } from "@/lib/utils/keyboard";
 import { useOsType } from "@/hooks/useOsType";
 import { commands, events } from "@/bindings";
 import type {
+  BarShows,
   EnhancementStage,
   EnhancementStateEvent,
   LLMPrompt,
@@ -24,6 +25,7 @@ import type {
 } from "@/bindings";
 import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
 import {
+  BAR_DONE_MS,
   KalimaBar,
   type KalimaBarPhase,
   type KalimaBarTone,
@@ -33,7 +35,7 @@ import { languageName } from "@/lib/constants/languages";
 import { noticeDisplay } from "@/lib/notices";
 import type { ModelStateEvent } from "@/lib/types/events";
 import { getLanguageDirection } from "@/lib/utils/rtl";
-import { useReducedMotion } from "@/lib/utils/motion";
+import { motionMs, useReducedMotion } from "@/lib/utils/motion";
 
 /**
  * Kalima's pill, the board's direction D (Pill.dc.html): the bar from
@@ -61,8 +63,8 @@ const SLOW_MODEL_LOAD_MS = 2000;
 const OVERLAY_FADE_MS = 300;
 
 // The window sizes `overlay.rs` gives each form; the style menu adds to them.
-const COMPACT = { w: 360, h: 104 };
-const LIVE = { w: 400, h: 196 };
+const COMPACT = { w: 380, h: 128 };
+const LIVE = { w: 420, h: 220 };
 const MENU_ROW = 30;
 // The menu's padding, its gap to the chips, and the switch-keys line.
 const MENU_CHROME = 10 + 8 + 27;
@@ -77,8 +79,8 @@ type ContextChip = {
   field?: "body" | "subject" | "recipients" | "search";
 };
 
-/** A rewrite that lands holds its check this long before the bar folds. */
-const DONE_MS = 520;
+/** What was done with the words ("Pasted as said") stays this long after it. */
+const SAID_MS = 1100;
 /** "Kept for Slack" stays this long after the paste (`OVERLAY_KEPT_MS`). */
 const KEPT_MS = 2400;
 /** "Taking a little longer" after this much work on one take. */
@@ -125,57 +127,75 @@ type Status = {
 };
 
 /**
- * What the pill is doing, in words. One label for the whole take: it changes
- * width to fit its words, and the old ones leave as the new ones come, so
- * nothing above the pill ever blinks or doubles.
+ * Words that change in place: the box takes the width of the new ones, and the
+ * old ones leave as they come, so nothing above the pill ever blinks, doubles
+ * or snaps to a new width.
  */
-const StatusLabel: React.FC<{ status: Status }> = ({ status }) => {
+const Swap: React.FC<{
+  id: string;
+  tone?: Status["tone"];
+  children: React.ReactNode;
+}> = ({ id, tone, children }) => {
   const inner = useRef<HTMLSpanElement>(null);
   const [width, setWidth] = useState<number | null>(null);
-  const last = useRef(status);
-  const [leaving, setLeaving] = useState<Status | null>(null);
+  const last = useRef({ id, tone, children });
+  const [leaving, setLeaving] = useState<typeof last.current | null>(null);
   useLayoutEffect(() => {
-    if (last.current.key !== status.key) setLeaving(last.current);
-    last.current = status;
+    if (last.current.id !== id) setLeaving(last.current);
+    last.current = { id, tone, children };
     if (inner.current) setWidth(Math.ceil(inner.current.offsetWidth));
-  }, [status]);
-  const words = (s: Status) => (
-    <>
-      {s.icon === "check" && (
-        <Check size={12} strokeWidth={2.6} aria-hidden="true" />
-      )}
-      {s.icon === "quiet" && <QuietGlyph />}
-      {s.label}
-    </>
-  );
+  }, [id, tone, children]);
   return (
-    <div
-      className="kp-chip kp-status"
-      role="status"
-      style={width ? { width } : undefined}
-    >
+    <span className="kp-swap" style={width ? { width } : undefined}>
       {leaving && (
         <span
-          key={`out-${leaving.key}`}
-          className="kp-status-words kp-status-out"
+          key={`out-${leaving.id}`}
+          className="kp-swap-words kp-swap-out"
           data-tone={leaving.tone}
           aria-hidden="true"
           onAnimationEnd={() => setLeaving(null)}
         >
-          {words(leaving)}
+          {leaving.children}
         </span>
       )}
       <span
-        key={status.key}
+        key={id}
         ref={inner}
-        className="kp-status-words"
-        data-tone={status.tone}
+        className="kp-swap-words"
+        data-tone={tone}
         data-in={leaving ? true : undefined}
       >
-        {words(status)}
+        {children}
       </span>
-    </div>
+    </span>
   );
+};
+
+/** What the pill is doing, in words: one label for the whole take. */
+const StatusLabel: React.FC<{ status: Status }> = ({ status }) => (
+  <div className="kp-chip kp-status" role="status">
+    <Swap id={status.key} tone={status.tone}>
+      {status.icon === "check" && (
+        <Check size={12} strokeWidth={2.6} aria-hidden="true" />
+      )}
+      {status.icon === "quiet" && <QuietGlyph />}
+      {status.label}
+    </Swap>
+  </div>
+);
+
+/** On the page while it's on, and for as long after as it takes to leave. */
+const useLeaving = (on: boolean) => {
+  const [gone, setGone] = useState(!on);
+  useEffect(() => {
+    if (on) {
+      setGone(false);
+      return;
+    }
+    const id = setTimeout(() => setGone(true), motionMs("--dur-out", 150));
+    return () => clearTimeout(id);
+  }, [on]);
+  return on || !gone;
 };
 
 const isTerminalEnhancement = (stage: EnhancementStage) =>
@@ -239,6 +259,7 @@ const RecordingOverlay: React.FC = () => {
   const [resting, setResting] = useState(false);
   const [keepOnScreen, setKeepOnScreen] = useState(false);
   const [showChips, setShowChips] = useState(true);
+  const [barShows, setBarShows] = useState<BarShows>("both");
   const [peek, setPeek] = useState(false);
   // The take runs on its own (no key held), so a click on the bar ends it.
   const [canStop, setCanStop] = useState(false);
@@ -250,7 +271,8 @@ const RecordingOverlay: React.FC = () => {
   const enhancementSessionRef = useRef<number>(0);
   const enhancementTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const transcribingChipTimerRef = useRef<ReturnType<typeof setTimeout>>();
-  // A rewrite just landed: the bar fills and draws its check.
+  // The words just landed: the bar draws its check, on orange when they were
+  // rewritten.
   const [doneFlash, setDoneFlash] = useState(false);
   const doneTimerRef = useRef<ReturnType<typeof setTimeout>>();
   // Nothing has come through the microphone for a while.
@@ -258,7 +280,7 @@ const RecordingOverlay: React.FC = () => {
   const lastSoundRef = useRef(0);
   // Brief pill badge when the user switches dictation language (⌃⌥L / Ctrl+Alt+L).
   const [switchedLang, setSwitchedLang] = useState<string | null>(null);
-  // "Kept for Slack": a style picked there again is now that app's style.
+  // "Kept for Slack": the style just picked there is now that place's style.
   const [keptFor, setKeptFor] = useState<string | null>(null);
   const keptTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -279,6 +301,10 @@ const RecordingOverlay: React.FC = () => {
     return levelRef.current * Math.exp(-stale / 100);
   }, []);
 
+  const cardRef = useRef<{ auto: boolean; words: React.ReactNode } | null>(
+    null,
+  );
+  const noticeRef = useRef<Notice | null>(null);
   const capRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef(true);
   const direction = getLanguageDirection(i18n.language);
@@ -329,18 +355,10 @@ const RecordingOverlay: React.FC = () => {
           }
 
           setEnhancement(payload);
-          if (payload.stage === "enhanced") {
-            clearTimeout(doneTimerRef.current);
-            setDoneFlash(true);
-            doneTimerRef.current = setTimeout(
-              () => setDoneFlash(false),
-              DONE_MS,
-            );
-          }
           if (isTerminalEnhancement(payload.stage)) {
             const holdMs =
               payload.stage === "enhanced"
-                ? DONE_MS + 140
+                ? BAR_DONE_MS + 140
                 : payload.stage === "unchanged" ||
                     payload.stage === "skipped_fast_path"
                   ? 650
@@ -487,6 +505,7 @@ const RecordingOverlay: React.FC = () => {
               setPosition(s.overlay_position === "bottom" ? "bottom" : "top");
               setKeepOnScreen(s.overlay_keep_on_screen ?? false);
               setShowChips(s.overlay_show_chips ?? true);
+              setBarShows(s.bar_shows ?? "both");
               setHoldKeys(s.bindings?.transcribe?.current_binding ?? "");
               setPrompts(s.post_process_prompts ?? []);
             }
@@ -512,9 +531,22 @@ const RecordingOverlay: React.FC = () => {
           clearTimeout(fadeTimerRef.current);
           clearTimeout(transcribingChipTimerRef.current);
           setEnhancement((curr) =>
-            curr && curr.stage === "transcribing" ? null : curr,
+            curr && isActiveEnhancement(curr.stage) ? null : curr,
           );
           setPasted(true);
+          // The check says the words are where you wanted them, so it waits for
+          // the paste and comes with every one; a failed paste raises a notice.
+          clearTimeout(doneTimerRef.current);
+          setDoneFlash(true);
+          doneTimerRef.current = setTimeout(
+            () => setDoneFlash(false),
+            BAR_DONE_MS,
+          );
+          clearTimeout(enhancementTimerRef.current);
+          enhancementTimerRef.current = setTimeout(
+            () => setEnhancement(null),
+            SAID_MS,
+          );
           clearTimeout(keptTimerRef.current);
           keptTimerRef.current = setTimeout(() => setKeptFor(null), KEPT_MS);
           setMenuOpen(false);
@@ -541,6 +573,7 @@ const RecordingOverlay: React.FC = () => {
               setPosition(s.overlay_position === "bottom" ? "bottom" : "top");
               setKeepOnScreen(true);
               setShowChips(s.overlay_show_chips ?? true);
+              setBarShows(s.bar_shows ?? "both");
               setHoldKeys(s.bindings?.transcribe?.current_binding ?? "");
             }
           } catch {
@@ -550,6 +583,8 @@ const RecordingOverlay: React.FC = () => {
           clearTimeout(transcribingChipTimerRef.current);
           clearTimeout(enhancementTimerRef.current);
           clearTimeout(doneTimerRef.current);
+          clearTimeout(keptTimerRef.current);
+          setKeptFor(null);
           setEnhancement(null);
           setDoneFlash(false);
           setQuiet(false);
@@ -577,6 +612,8 @@ const RecordingOverlay: React.FC = () => {
           clearTimeout(transcribingChipTimerRef.current);
           clearTimeout(enhancementTimerRef.current);
           clearTimeout(doneTimerRef.current);
+          clearTimeout(keptTimerRef.current);
+          setKeptFor(null);
           setEnhancement(null);
           setDoneFlash(false);
           // A notice keeps rendering while it fades; drop the transcript so a
@@ -697,15 +734,8 @@ const RecordingOverlay: React.FC = () => {
   styleIdRef.current = rowId;
   const styleName = nameOf(styleId);
 
-  // The window grows for the menu and back, on the pill's edge.
-  useEffect(() => {
-    if (!isVisible) return;
-    const base = live ? LIVE : COMPACT;
-    const extra = menuOpen ? MENU_CHROME + styles.length * MENU_ROW : 0;
-    commands.resizeRecordingOverlay(base.w, base.h + extra);
-  }, [menuOpen, live, isVisible, styles.length]);
-
-  const shownNotice = notice && isNoticeState(state) ? notice : null;
+  const shownNotice =
+    notice && isNoticeState(state) && !exiting ? notice : null;
   // Stop can arrive as only a "working" stream phase, even in the compact
   // pill (the live decision at stop may differ from the one at start), so
   // the phase counts whatever the state.
@@ -722,7 +752,7 @@ const RecordingOverlay: React.FC = () => {
     !menuOpen &&
     !shownNotice &&
     // "Tidied up" leaves with the bar that drew the check.
-    !(pasted && enhancement.stage === "enhanced") &&
+    !(pasted && !doneFlash && enhancement.stage === "enhanced") &&
     (isActiveEnhancement(enhancement.stage) ||
       isTerminalEnhancement(enhancement.stage));
   const docked = (resting || (pasted && keepOnScreen)) && !isVisible;
@@ -751,17 +781,6 @@ const RecordingOverlay: React.FC = () => {
     return () => clearTimeout(id);
   }, [atWork]);
 
-  if (
-    !exiting &&
-    !isVisible &&
-    !shownNotice &&
-    !pasted &&
-    !docked &&
-    !hasEnhancementChip &&
-    !switchedLang
-  )
-    return null;
-
   const pickStyle = (id: string | null) => {
     setStyleId(id);
     setMenuOpen(false);
@@ -787,6 +806,8 @@ const RecordingOverlay: React.FC = () => {
       : "plain";
   // The chips come in as you start talking and leave as the work starts.
   const chipsOn = showChips && talking && isVisible;
+  // The style menu hangs from its button, whatever is picked to show.
+  const chips = showChips ? barShows : "both";
   const subjectField = context?.field === "subject";
 
   const hasText =
@@ -809,9 +830,38 @@ const RecordingOverlay: React.FC = () => {
   const showCard =
     isVisible && !pasted && ((live && hasText) || !!noticeText || !!statusLine);
 
-  const noticeTitle = shownNotice
-    ? t(noticeDisplay(shownNotice.code).title)
-    : "";
+  // What goes away stays on the page, and in the window, until it has left.
+  const cardHere = useLeaving(showCard);
+  const menuHere = useLeaving(menuOpen && isVisible);
+  const wide = live || cardHere;
+  // The window grows for the menu and back, on the pill's edge.
+  useEffect(() => {
+    if (!isVisible) return;
+    const base = wide ? LIVE : COMPACT;
+    const extra = menuHere ? MENU_CHROME + styles.length * MENU_ROW : 0;
+    commands.resizeRecordingOverlay(base.w, base.h + extra);
+  }, [menuHere, wide, isVisible, styles.length]);
+  // The last words shown, for the card to leave with.
+  if (showCard)
+    cardRef.current = {
+      auto: hasText,
+      words: hasText ? (
+        <>
+          <span>
+            {streamText.committed}
+            {streamText.committed && streamText.tentative ? " " : ""}
+          </span>
+          <span className="kp-muted">{streamText.tentative}</span>
+        </>
+      ) : (
+        <span className="kp-muted">{statusLine ?? noticeText}</span>
+      ),
+    };
+  const noticeHere = useLeaving(!!shownNotice);
+  if (shownNotice) noticeRef.current = shownNotice;
+  const shown = noticeHere ? noticeRef.current : null;
+
+  const noticeTitle = shown ? t(noticeDisplay(shown.code).title) : "";
 
   // What the rewrite is writing, from the field and the take's style.
   const writing = (() => {
@@ -832,7 +882,12 @@ const RecordingOverlay: React.FC = () => {
 
   const enhancementStatus = ((): Status | null => {
     if (!hasEnhancementChip || !enhancement) return null;
-    switch (enhancement.stage) {
+    // "Cleaned up" is said as the check is drawn, never before the words land.
+    const stage =
+      enhancement.stage === "enhanced" && !pasted
+        ? "polishing"
+        : enhancement.stage;
+    switch (stage) {
       case "transcribing":
         return {
           key: "transcribing",
@@ -899,7 +954,7 @@ const RecordingOverlay: React.FC = () => {
 
   // One thing at a time above the pill, the most useful first.
   const activeStatus: Status | null =
-    shownNotice || menuOpen
+    shownNotice || menuOpen || exiting
       ? null
       : !live && loadingModel
         ? { key: "loading", tone: "ink", label: t("overlay.loadingModel") }
@@ -949,14 +1004,17 @@ const RecordingOverlay: React.FC = () => {
   const shownStatus = activeStatus ?? lastStatusRef.current;
   const contextChipsOn = (chipsOn || menuOpen) && !activeStatus;
 
+  // Never taken off the page, only faded: what is there can move in. A part
+  // that was put on the page as it was shown would cut in at full strength.
   return (
     <div
       dir={direction}
       className={`kp-stage ${position} ${!exiting && (isVisible || pasted || docked || hasEnhancementChip || !!switchedLang || !!keptFor) ? "show" : ""}`}
     >
-      {menuOpen && (
+      {menuHere && (
         <div
           className="kp-menu"
+          data-out={!menuOpen || undefined}
           role="menu"
           aria-label={t("overlay.style.label")}
         >
@@ -985,11 +1043,11 @@ const RecordingOverlay: React.FC = () => {
         </div>
       )}
 
-      {showCard && (
-        <div className="kp-card">
+      {cardHere && (
+        <div className="kp-card" data-out={!showCard || undefined}>
           <div
             className="kp-card-text"
-            dir={hasText ? "auto" : undefined}
+            dir={cardRef.current?.auto ? "auto" : undefined}
             ref={capRef}
             onScroll={() => {
               const el = capRef.current;
@@ -998,64 +1056,38 @@ const RecordingOverlay: React.FC = () => {
                 el.scrollHeight - el.scrollTop - el.clientHeight <= 16;
             }}
           >
-            {statusLine && !hasText && (
-              <span className="kp-muted">{statusLine}</span>
-            )}
-            {noticeText && <span className="kp-muted">{noticeText}</span>}
-            {hasText && (
-              <>
-                <span>
-                  {streamText.committed}
-                  {streamText.committed && streamText.tentative ? " " : ""}
-                </span>
-                <span className="kp-muted">{streamText.tentative}</span>
-              </>
-            )}
+            {cardRef.current?.words}
           </div>
         </div>
       )}
 
-      {shownNotice ? (
-        <button
-          type="button"
-          className={`kp-notice level-${shownNotice.level}`}
-          onClick={() => commands.dismissOverlayNotice()}
-        >
-          <NoticeBadgeIcon className="kp-notice-glyph" />
-          <span>{noticeTitle}</span>
-          {COPIED_NOTICES.has(shownNotice.code) && (
-            <kbd className="kp-notice-key" aria-hidden="true">
-              {os === "macos" ? "⌘V" : "Ctrl+V"}
-            </kbd>
-          )}
-        </button>
-      ) : (
-        <>
-          <div className="kp-chips-slot">
-            <div className="kp-chips" data-on={contextChipsOn || undefined}>
-              {destination && (
-                <div
-                  className="kp-chip kp-dest"
-                  aria-label={t("overlay.destination", {
-                    app: destination.name,
-                  })}
-                >
-                  {destination.icon ? (
-                    <img src={destination.icon} alt="" width={16} height={16} />
-                  ) : (
-                    <span className="kp-dest-plate" aria-hidden="true" />
-                  )}
-                  <span className="kp-dest-name">{destination.name}</span>
-                </div>
+      <div className="kp-chips-slot">
+        <div className="kp-chips" data-on={contextChipsOn || undefined}>
+          {destination && chips !== "style" && (
+            <div
+              className="kp-chip kp-dest"
+              aria-label={t("overlay.destination", {
+                app: destination.name,
+              })}
+            >
+              {destination.icon ? (
+                <img src={destination.icon} alt="" width={16} height={16} />
+              ) : (
+                <span className="kp-dest-plate" aria-hidden="true" />
               )}
-              <button
-                type="button"
-                className="kp-chip kp-style"
-                aria-expanded={menuOpen}
-                aria-label={t("overlay.style.label")}
-                title={`${t("overlay.style.label")} (${os === "macos" ? "⌘/" : "Alt+/"})`}
-                onClick={() => setMenuOpen((o) => !o)}
-              >
+              <span className="kp-dest-name">{destination.name}</span>
+            </div>
+          )}
+          {chips !== "app" && (
+            <button
+              type="button"
+              className="kp-chip kp-style"
+              aria-expanded={menuOpen}
+              aria-label={t("overlay.style.label")}
+              title={`${t("overlay.style.label")} (${os === "macos" ? "⌘/" : "Alt+/"})`}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <Swap id={styleName}>
                 {os === "macos" &&
                   rowId === styleId &&
                   styleIndex >= 0 &&
@@ -1065,133 +1097,135 @@ const RecordingOverlay: React.FC = () => {
                     </span>
                   )}
                 <span>{styleName}</span>
+              </Swap>
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 10 10"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2 3.5 L5 6.5 L8 3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          )}
+          {context &&
+            styleId !== null &&
+            (subjectField ? (
+              <div className="kp-chip kp-context">
                 <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 10 10"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
                   aria-hidden="true"
                 >
                   <path
-                    d="M2 3.5 L5 6.5 L8 3.5"
+                    d="M2.5 4h7M2.5 7.5h5"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.4"
+                    strokeWidth="1.5"
                     strokeLinecap="round"
-                    strokeLinejoin="round"
                   />
                 </svg>
-              </button>
-              {context &&
-                styleId !== null &&
-                (subjectField ? (
-                  <div className="kp-chip kp-context">
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 12 12"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M2.5 4h7M2.5 7.5h5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <span className="kp-context-text">
-                      {t("overlay.context.subject")}
-                    </span>
-                  </div>
-                ) : (
-                  <div
-                    className="kp-chip kp-context"
-                    title={t("overlay.context.label")}
-                    aria-label={`${t("overlay.context.label")}: ${
-                      context.title ?? t("overlay.context.draft")
-                    }`}
-                  >
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 12 12"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.3"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <span className="kp-context-text" dir="auto">
-                      {context.title ?? t("overlay.context.draft")}
-                    </span>
-                  </div>
-                ))}
-            </div>
-            <div
-              className="kp-status-layer"
-              data-on={!!activeStatus || undefined}
-              aria-live="polite"
-            >
-              {shownStatus && <StatusLabel status={shownStatus} />}
-            </div>
-          </div>
-          {docked ? (
-            <button
-              key="rest"
-              type="button"
-              className="kp-bar kp-handle"
-              aria-label={t("overlay.rest.label", {
-                keys: holdKeys ? formatKeyCombination(holdKeys, os) : "",
-              })}
-              onMouseEnter={() => setPeek(true)}
-              onMouseLeave={() => setPeek(false)}
-              onFocus={() => setPeek(true)}
-              onBlur={() => setPeek(false)}
-              onClick={() => {
-                setPeek(false);
-                commands.toggleDictationFromBar();
-              }}
-            >
-              <KalimaBar
-                phase={barPhase}
-                tone={barTone}
-                level={level}
-                reduced={reduceMotion}
-                stay
-              />
-            </button>
-          ) : (
-            // While a key is held it's only a picture: letting go ends it.
-            <button
-              key="take"
-              type="button"
-              className="kp-bar kp-take"
-              tabIndex={canStop ? 0 : -1}
-              aria-hidden={!canStop || undefined}
-              aria-label={t("overlay.rest.stop")}
-              onMouseEnter={() => setPeek(true)}
-              onMouseLeave={() => setPeek(false)}
-              onClick={() => {
-                if (canStop) commands.toggleDictationFromBar();
-              }}
-            >
-              <KalimaBar
-                ready={captureReady}
-                quiet={quiet}
-                phase={barPhase}
-                tone={barTone}
-                level={level}
-                reduced={reduceMotion}
-                stay={keepOnScreen}
-              />
-            </button>
-          )}
-        </>
-      )}
+                <span className="kp-context-text">
+                  {t("overlay.context.subject")}
+                </span>
+              </div>
+            ) : (
+              <div
+                className="kp-chip kp-context"
+                title={t("overlay.context.label")}
+                aria-label={`${t("overlay.context.label")}: ${
+                  context.title ?? t("overlay.context.draft")
+                }`}
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="kp-context-text" dir="auto">
+                  {context.title ?? t("overlay.context.draft")}
+                </span>
+              </div>
+            ))}
+        </div>
+        <div
+          className="kp-status-layer"
+          data-on={!!activeStatus || undefined}
+          aria-live="polite"
+        >
+          {shownStatus && <StatusLabel status={shownStatus} />}
+        </div>
+      </div>
+      {/* One button and one bar from the resting handle to the last fold,
+              and under a notice, so nothing is swapped mid-move. While a key
+              is held it's only a picture: letting go ends it. */}
+      <div className="kp-seat">
+        <button
+          type="button"
+          className={`kp-bar ${docked ? "kp-handle" : "kp-take"}`}
+          tabIndex={docked || canStop ? 0 : -1}
+          aria-hidden={!(docked || canStop) || !!shownNotice || undefined}
+          aria-label={
+            docked
+              ? t("overlay.rest.label", {
+                  keys: holdKeys ? formatKeyCombination(holdKeys, os) : "",
+                })
+              : t("overlay.rest.stop")
+          }
+          onMouseEnter={() => setPeek(true)}
+          onMouseLeave={() => setPeek(false)}
+          onFocus={() => docked && setPeek(true)}
+          onBlur={() => docked && setPeek(false)}
+          onClick={() => {
+            if (!docked && !canStop) return;
+            setPeek(false);
+            commands.toggleDictationFromBar();
+          }}
+        >
+          <KalimaBar
+            ready={docked || captureReady}
+            quiet={quiet}
+            phase={shownNotice ? "hidden" : barPhase}
+            tone={barTone}
+            level={level}
+            reduced={reduceMotion}
+            stay={keepOnScreen && !shownNotice}
+          />
+        </button>
+        {shown && (
+          <button
+            type="button"
+            data-out={!shownNotice || undefined}
+            className={`kp-notice level-${shown.level}`}
+            onClick={() => commands.dismissOverlayNotice()}
+          >
+            <NoticeBadgeIcon className="kp-notice-glyph" />
+            <span>{noticeTitle}</span>
+            {COPIED_NOTICES.has(shown.code) && (
+              <kbd className="kp-notice-key" aria-hidden="true">
+                {os === "macos" ? "⌘V" : "Ctrl+V"}
+              </kbd>
+            )}
+          </button>
+        )}
+      </div>
     </div>
   );
 };

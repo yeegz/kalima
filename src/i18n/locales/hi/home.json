@@ -39,6 +39,7 @@
       "quieter": "पिछले सप्ताह से शांत"
     },
     "search": "आपने जो कहा वह खोजें",
+    "searchWord": "खोजें",
     "searchKey": "⌘F",
     "filters": {
       "open": "फ़िल्टर",
@@ -78,13 +79,13 @@
       "keepFailed": "इसे बदला नहीं जा सका।",
       "processing": "प्रोसेसिंग समय",
       "style": "शैली",
-      "justMyWords": "केवल मेरे शब्द",
+      "justMyWords": "शब्द-दर-शब्द",
       "heardBy": "{{model}} द्वारा सुना गया",
-      "heardAndTidied": "{{model}} द्वारा सुना गया · {{tidier}} द्वारा सँवारा गया",
+      "heardAndTidied": "{{model}} ने सुना · {{tidier}} ने लिखा",
       "leftMac": "आपके कंप्यूटर से बाहर क्या गया:",
-      "leftNothingTidied": "कुछ नहीं। स्पीच और सँवारने का काम इसी कंप्यूटर पर हुआ।",
+      "leftNothingTidied": "कुछ नहीं। सारा काम इसी कंप्यूटर पर हुआ।",
       "leftNothing": "कुछ नहीं। स्पीच इसी कंप्यूटर पर चला।",
-      "leftCloud": "सँवारने के लिए टेक्स्ट (ऑडियो नहीं) {{provider}} को भेजा गया।",
+      "leftCloud": "साफ़ करने के लिए टेक्स्ट (ऑडियो नहीं) {{provider}} को भेजा गया।",
       "delete": "हटाएँ",
       "deleteFailed": "इसे हटाया नहीं जा सका।",
       "unknownApp": "एक ऐप",
@@ -109,12 +110,12 @@
       "deleteConfirmFile": "यह ट्रांसक्रिप्शन और इसकी रिकॉर्डिंग हटाएँ?",
       "cancel": "रद्द करें",
       "audioUnavailable": "यह रिकॉर्डिंग उपलब्ध नहीं है।",
-      "leftCloudFailed": "Kalima ने सँवारने के लिए टेक्स्ट {{provider}} को भेजने की कोशिश की।",
-      "aiEnhanced": "बेहतर बनाया गया",
-      "aiEnhancedBy": "{{provider}} द्वारा सुधारा गया",
+      "leftCloudFailed": "Kalima ने साफ़ करने के लिए टेक्स्ट {{provider}} को भेजने की कोशिश की।",
+      "aiEnhanced": "साफ़ किया गया",
+      "aiEnhancedBy": "{{provider}} ने साफ़ किया",
       "aiOriginalKept": "मूल पाठ रखा गया",
       "aiOriginalUsed": "मूल पाठ उपयोग हुआ",
-      "tidiedAs": "{{style}} शैली में सँवारा गया"
+      "tidiedAs": "{{style}} शैली में लिखा गया"
     },
     "first": {
       "title": "अपने पहले शब्द बोलें",

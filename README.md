@@ -15,19 +15,20 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/gifs/kalima-demo.gif" width="680" alt="Kalima dictation preview: the 10-bar floating pill wakes up, listens, and writes clean English, Arabic, and mixed English-Arabic text into Notes, Messages, and Notion">
+  <img src="docs/assets/gifs/kalima-demo.gif" width="760" alt="Talking into an email, a message and a code editor. The bar listens, and the words land tidied in each one.">
 </p>
 
 ## Why Kalima?
 
 Most voice-to-text apps force an unnecessary trade-off: polished commercial dictation tools (like Wispr Flow or Aqua Voice) require an internet connection and a monthly subscription, while simpler open-source tools leave out contextual writing styles, real multilingual support, voice editing, and developer integrations.
 
-Kalima is a free, MIT-licensed, local-first alternative to **Wispr Flow**, **Spokenly**, **Superwhisper**, **Aqua Voice**, **VoiceInk**, and **Handy** — built on seven principles:
+Kalima is a free, MIT-licensed, local-first alternative to **Wispr Flow**, **Spokenly**, **Superwhisper**, **Aqua Voice**, **VoiceInk**, and **Handy** — built on eight principles:
 
 - **Private by design:** Local-first speech recognition (`transcribe.cpp` + Whisper, NVIDIA Parakeet, Cohere, Moonshine, Silero VAD) and optional on-device AI rewriting (Apple Intelligence on Apple Silicon, or local Ollama / LM Studio / llama.cpp via read-only loopback discovery). No Kalima cloud servers, no account, and no telemetry.
+- **Yours to change:** App colour, bar colour, bar size and what shows above the bar while you talk.
 - **Meetings, lectures, and voice notes on your machine:** Record a call, lecture, or thought — or import an existing audio file — from the sidebar, the menu bar, or a global shortcut. Get clean Notion-style note pages with foldable headings, tickable tasks, timestamps, speaker separation, interactive study/revision cards, Q&A with inline citations, folders, cards/list views, and optional **Keep the sound** playback from any transcript line.
 - **Multilingual by design:** 100+ spoken languages, **switching between them mid-dictation**, and **29 fully localized UI languages**, right-to-left ones included.
-- **Intelligent & transparent by design:** 15 built-in context-aware writing styles (Email, Messages, Notes, **Clear prompt** for Claude Code / Cursor / ChatGPT), per-app & browser-tab style rules, **Dictionary › Me** (hand over your email, phone, address, or links by voice while keeping them strictly on-device), **Native Voice Editing** (`⌃⌥E` / `Ctrl+Alt+E`, strictly separated from ordinary dictation with destination verification and instant undo), and a **backend-driven AI enhancement indicator** on the floating pill and History rows so you always know whether text was enhanced, kept verbatim, or safely fell back to your original words.
+- **Intelligent & transparent by design:** 15 built-in context-aware writing styles (Email, Messages, Notes, **Full prompt** for Claude Code / Cursor / ChatGPT), per-app & browser-tab style rules, **Dictionary › Me** (hand over your email, phone, address, or links by voice while keeping them strictly on-device), **Native Voice Editing** (`⌃⌥E` / `Ctrl+Alt+E`, strictly separated from ordinary dictation with destination verification and instant undo), and a **backend-driven AI enhancement indicator** on the floating pill and History rows so you always know whether text was enhanced, kept verbatim, or safely fell back to your original words.
 - **Resource-conscious architecture:** Isolated `--transcribe-worker` process that unloads cleanly on idle. Measured on an Apple M1 Pro via macOS `footprint` (complete process tree, zero shared-memory double counting): **47 MB** main process / **~203 MB** complete idle UI tree (including WebKit helpers) at `0.0%` CPU, and **497 MB** total when Cohere Q8 is loaded warm in Metal.
 - **Built for developers:** Headless JSON CLI (`--status`, `--history`, `--dictionary`, `--discover-local-llm`, secure stdin-based `--transform-stdin`), hardened **MCP server** (opt-in permissions, disabled by default for history/dictionary/mic, protocol `2025-03-26` / `2024-11-05`), and a 6-command **Raycast extension**.
 - **Open to everyone:** 100% free, MIT-licensed open-source software for **macOS, Windows, and Linux** — no weekly word limits and no paywalled local models.
@@ -48,23 +49,17 @@ See [docs/RELEASE-READINESS-MATRIX.md](docs/RELEASE-READINESS-MATRIX.md) for hon
 
 ---
 
-## Tour & Screenshots
+## Take a look
 
-<p align="center">
-  <img src="docs/assets/gifs/kalima-tour.gif" width="760" alt="Tour of Kalima: Home with weekly stats and history, Styles per app, Dictionary with snippets and filler rules, Models with four-step quality meters, and Settings">
-</p>
+| Meetings                                                                                                                                        | Lectures                                                                                                                                    |
+| :---------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/assets/screens/meeting-light.png" alt="A meeting: who spoke, a summary, then decisions and tasks with the moment each was said"> | <img src="docs/assets/screens/lecture-light.png" alt="A lecture: a summary and main ideas, with terms, dates and questions in the outline"> |
 
-| Light mode                                                                                                                                          | Dark mode                                                                                              |
-| :-------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
-| <img src="docs/assets/screens/home-light.png" alt="Kalima Home in light mode with weekly word stats and day-grouped English and Arabic dictations"> | <img src="docs/assets/screens/home-dark.png" alt="Kalima Home in dark mode on deep near-black ground"> |
+| Home                                                                                          | Models                                                                                             |
+| :-------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
+| <img src="docs/assets/screens/home-dark.png" alt="Home in dark mode with today's dictations"> | <img src="docs/assets/screens/models-dark.png" alt="Models in dark mode, rated for each language"> |
 
-| Meetings & folders                                                                                                                          | Lecture notes & revision cards                                                                                                                |
-| :------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/assets/screens/meetings-dark.png" alt="Kalima Meetings page in dark mode with recording cards, folders, and search/ask bar"> | <img src="docs/assets/screens/lecture-light.png" alt="Kalima Lecture notes page in light mode with properties, foldable headings, and tasks"> |
-
-| Models & four-step ratings                                                                                                                | Full right-to-left Arabic                                                                                                                      |
-| :---------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/assets/screens/models-dark.png" alt="Kalima Models page in dark mode with four-step quality meters and on-Mac speed bars"> | <img src="docs/assets/screens/onboarding-arabic.png" alt="Kalima onboarding in right-to-left Arabic with mixed English-Arabic Notion preview"> |
+Pick the app's colour, the bar's colour and its size in **Settings**. Try it on [the website](https://yousofselim.com/kalima-site/#look).
 
 ---
 

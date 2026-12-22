@@ -11,6 +11,8 @@ import { prefersReducedMotion } from "@/lib/utils/motion";
 import { capturing } from "./sessionStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import type { Sound } from "./Sound";
+import { useReading } from "./Outline";
+import { topicsOf } from "./topics";
 import { clock, speakerOf } from "./sessionFormat";
 
 /** Where to go in the transcript. A new object goes there again. */
@@ -30,18 +32,16 @@ export const TranscriptTab: React.FC<{
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
   const [lit, setLit] = useState<number | null>(null);
-  const [reading, setReading] = useState(0);
   const segments = session.segments ?? [];
   const marks = session.marks ?? [];
 
   const chapters = useMemo(
-    () =>
-      (session.notes?.chapters ?? [])
-        .filter((c): c is { title: string; at_ms: number } => c.at_ms != null)
-        .sort((a, b) => a.at_ms - b.at_ms),
+    () => topicsOf(session.notes?.chapters),
     [session.notes],
   );
   const showChapters = chapters.length > 1;
+  // The chapter at the top of the window.
+  const reading = useReading(rootRef, showChapters, segments.length);
 
   const goTo = (atMs: number) => {
     const lines = [
@@ -99,34 +99,6 @@ export const TranscriptTab: React.FC<{
     return () => cancelAnimationFrame(frame);
   }, [live, segments.length]);
 
-  // The chapter at the top of the window.
-  useEffect(() => {
-    const page = rootRef.current?.closest(".page");
-    if (!page || !showChapters) return;
-    let frame = 0;
-    const look = () => {
-      frame = 0;
-      const edge = page.getBoundingClientRect().top + 140;
-      let current = 0;
-      rootRef.current
-        ?.querySelectorAll<HTMLElement>("[data-chapter]")
-        .forEach((h) => {
-          if (h.getBoundingClientRect().top <= edge)
-            current = Number(h.dataset.chapter);
-        });
-      setReading(current);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(look);
-    };
-    look();
-    page.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      page.removeEventListener("scroll", onScroll);
-    };
-  }, [showChapters, segments.length]);
-
   let nextChapter = 0;
   let nextMark = 0;
   return (
@@ -162,7 +134,7 @@ export const TranscriptTab: React.FC<{
               <h3
                 key={`c${nextChapter}`}
                 className="k-chapter-head"
-                data-chapter={nextChapter}
+                data-part={nextChapter}
               >
                 <bdi>{chapters[nextChapter].title}</bdi>
               </h3>,

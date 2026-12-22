@@ -13,14 +13,15 @@ import {
   type AppKind,
   type AppStyle,
   type CategoryStyles,
+  type EnhancementStage,
   type KalimaStyle,
+  type LLMPrompt,
   type StyleCategory,
 } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
-import { Tabs } from "@/components/shell/Tabs";
 import { PageFrame } from "../PageFrame";
 import { spokenParts } from "./spoken";
 import {
@@ -81,12 +82,44 @@ type Engine = "apple" | "local" | "cloud";
 const serverOf = (url: string): LocalServer | null =>
   url.includes(":11434") ? "ollama" : url.includes(":1234") ? "lmStudio" : null;
 
-/** Styles: how Kalima writes in each kind of app, shown on a real sentence. */
+/** What a style does, in a few words; styles that do the same share them. */
+const ABOUT: Record<KalimaStyle, string> = {
+  personal_formal: "formal",
+  personal_casual: "casual",
+  personal_very_casual: "very_casual",
+  work_formal: "formal",
+  work_casual: "casual",
+  work_just_my_words: "words",
+  email_formal: "email_formal",
+  email_friendly: "email_friendly",
+  email_short: "email_short",
+  ai_prompt: "prompt",
+  ai_clean: "clean",
+  ai_just_my_words: "words",
+  other_clean: "clean",
+  other_list: "list",
+  other_just_my_words: "words",
+};
+
+const KindGlyph: React.FC<{ kind: StyleCategory }> = ({ kind }) => (
+  <svg className="ai" viewBox="0 0 16 16" aria-hidden="true">
+    <path d={CATEGORY_GLYPHS[kind]} />
+  </svg>
+);
+
+/** Shown on the right: a kind of place, a style of the person's own, or a new one. */
+type Shown = { kind: StyleCategory } | { own: string } | { fresh: true };
+
+/**
+ * Styles: how Kalima writes in each place. The places are on the left with
+ * what they use now; the open one shows the same words written every way it
+ * can, to pick from by reading.
+ */
 export const StylesPage: React.FC<{ focus?: string }> = () => {
   const { t } = useTranslation();
   const os = useOsType();
-  const { settings, updateSetting } = useSettings();
-  const [cat, setCat] = useState<StyleCategory>("personal");
+  const { settings, updateSetting, refreshSettings } = useSettings();
+  const [shown, setShown] = useState<Shown>({ kind: "personal" });
   const [running, setRunning] = useState<AppChoice[]>([]);
 
   useEffect(() => {
@@ -100,12 +133,16 @@ export const StylesPage: React.FC<{ focus?: string }> = () => {
     };
   }, []);
 
-  const tidyOn = settings?.post_process_enabled ?? false;
+  const on = settings?.post_process_enabled ?? false;
   // Settings from before the AI kind have no pick for it yet.
   const picks: CategoryStyles = settings?.category_styles
     ? { ...DEFAULT_PICKS, ...settings.category_styles }
     : DEFAULT_PICKS;
-  const own = settings?.app_styles ?? [];
+  const own = (settings?.post_process_prompts ?? []).filter((p) =>
+    p.id.startsWith("prompt_"),
+  );
+  const mine = "own" in shown ? own.find((p) => p.id === shown.own) : undefined;
+  const kind = "kind" in shown ? shown.kind : null;
 
   return (
     <PageFrame
@@ -114,139 +151,487 @@ export const StylesPage: React.FC<{ focus?: string }> = () => {
         <label className="k-tidy">
           {t("styles.tidy")}
           <BoardSwitch
-            on={tidyOn}
+            on={on}
             label={t("styles.tidy")}
-            onChange={(on) => updateSetting("post_process_enabled", on)}
+            onChange={(next) => updateSetting("post_process_enabled", next)}
           />
         </label>
       }
     >
-      <Tabs
-        className="k-kinds"
-        label={t("shell.pages.styles")}
-        value={cat}
-        onChange={setCat}
-        items={CATEGORIES.map((c) => ({
-          id: c,
-          label: t(`styles.cats.${c}`),
-          icon: (
-            <svg className="ai" viewBox="0 0 16 16" aria-hidden="true">
-              <path d={CATEGORY_GLYPHS[c]} />
-            </svg>
-          ),
-        }))}
-      />
+      {!on && <p className="k-styles-off">{t("styles.off")}</p>}
+      <div className="k-styles">
+        <nav className="k-places" aria-label={t("shell.pages.styles")}>
+          {CATEGORIES.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className="k-place"
+              aria-current={kind === c || undefined}
+              onClick={() => setShown({ kind: c })}
+            >
+              <KindGlyph kind={c} />
+              <span className="k-place-text">
+                <span className="k-place-name">{t(`styles.cats.${c}`)}</span>
+                <span className="k-place-now">
+                  {t(on ? `styles.names.${picks[c]}` : "styles.asSaid")}
+                </span>
+              </span>
+            </button>
+          ))}
+          <h2 className="k-places-h">{t("styles.own.title")}</h2>
+          {own.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className="k-place"
+              aria-current={mine?.id === p.id || undefined}
+              onClick={() => setShown({ own: p.id })}
+            >
+              <ActionGlyph name="edit" />
+              <span className="k-place-name">
+                <bdi>{p.name}</bdi>
+              </span>
+            </button>
+          ))}
+          <button
+            type="button"
+            className="k-place k-place-new"
+            aria-current={(!kind && !mine) || undefined}
+            onClick={() => setShown({ fresh: true })}
+          >
+            <ActionGlyph name="plus" />
+            <span className="k-place-name">{t("styles.own.new")}</span>
+          </button>
+        </nav>
 
-      <Stage
-        cat={cat}
-        style={picks[cat] ?? STYLES[cat][0]}
-        tidyOn={tidyOn}
-        apps={running.filter(
-          (app) =>
-            app.category === cat &&
-            app.name !== "Kalima" &&
-            !own.some((o) => o.bundle_id === app.bundle_id),
-        )}
-        onStyle={(style) =>
-          updateSetting("category_styles", { ...picks, [cat]: style })
-        }
-      />
-
-      <div className="k-two">
-        <PerAppCard picks={picks} canAdd={os === "macos"} />
-        <EngineCard />
+        <div className="k-styles-main">
+          {kind ? (
+            <KindPanel
+              key={kind}
+              kind={kind}
+              picks={picks}
+              on={on}
+              running={running}
+              canAdd={os === "macos"}
+              onStyle={(style) =>
+                updateSetting("category_styles", { ...picks, [kind]: style })
+              }
+            />
+          ) : (
+            <OwnStyle
+              key={mine?.id ?? "new"}
+              saved={mine}
+              onSaved={async (id) => {
+                await refreshSettings();
+                setShown({ own: id });
+              }}
+              onRemoved={async () => {
+                await refreshSettings();
+                setShown({ fresh: true });
+              }}
+            />
+          )}
+          <EngineCard />
+        </div>
       </div>
     </PageFrame>
   );
 };
 
-/**
- * One sentence, twice: as it was said, with what Kalima takes out struck
- * through, and as Kalima writes it in the picked style.
- */
-const Stage: React.FC<{
-  cat: StyleCategory;
-  style: KalimaStyle;
-  tidyOn: boolean;
-  apps: AppChoice[];
+/** One place: its words written every way it can, and the apps in it. */
+const KindPanel: React.FC<{
+  kind: StyleCategory;
+  picks: CategoryStyles;
+  on: boolean;
+  running: AppChoice[];
+  canAdd: boolean;
   onStyle: (style: KalimaStyle) => void;
-}> = ({ cat, style, tidyOn, apps, onStyle }) => {
-  const { t, i18n } = useTranslation();
-  const said = t(`styles.speech.${cat}`);
-  const written = t(`styles.samples.${style}`);
+}> = ({ kind, picks, on, running, canAdd, onStyle }) => {
+  const { t } = useTranslation();
+  const style = picks[kind] ?? STYLES[kind][0];
+  const trial = useTrial();
+  const example = t(`styles.speech.${kind}`);
+  const said = trial.said ?? example;
+  const writtenIn = (s: KalimaStyle) =>
+    trial.said === null
+      ? t(`styles.samples.${s}`)
+      : s.endsWith("just_my_words")
+        ? trial.said
+        : trial.results[s]?.text;
+  const chosen = writtenIn(style);
   const parts = useMemo(
-    () => spokenParts(said, tidyOn ? written : said),
-    [said, written, tidyOn],
+    // A prompt is worded afresh: striking what it left out would mislead.
+    () => spokenParts(said, style === "ai_prompt" || !chosen ? said : chosen),
+    [said, chosen, style],
   );
-  const shown = apps.slice(0, 4);
-  const names = new Intl.ListFormat(i18n.language, {
-    type: "conjunction",
-  }).format(shown.map((app) => app.name));
+  const run = (text: string) =>
+    trial.run(
+      text,
+      [style, ...STYLES[kind].filter((s) => s !== style)].filter(
+        (s) => !s.endsWith("just_my_words"),
+      ),
+    );
 
   return (
-    <section className="card k-stage">
-      <div className="k-stage-pair">
-        <div className="k-said">
-          <h2 className="k-stage-h">{t("styles.said")}</h2>
-          <p key={cat}>
-            <bdi>
-              {parts.map((part, i) =>
-                /\S/.test(part.text) ? (
-                  <span key={i} data-gone={part.gone || undefined}>
-                    {part.text}
-                  </span>
-                ) : (
-                  part.text
-                ),
-              )}
-            </bdi>
-          </p>
-        </div>
-        <div className="k-writes">
-          <h2 className="k-stage-h">{t("styles.writes")}</h2>
-          {tidyOn ? (
-            // Every style of the kind holds the space, so nothing below
-            // moves when another one is picked.
-            <div className="k-writes-stack">
-              {STYLES[cat].map((s) => (
-                <p key={s} data-on={s === style} aria-hidden={s !== style}>
-                  <bdi>{t(`styles.samples.${s}`)}</bdi>
-                </p>
-              ))}
-            </div>
-          ) : (
-            <p className="k-writes-off">{t("styles.off")}</p>
-          )}
-        </div>
-      </div>
-      <div className="k-stage-foot">
-        {shown.length > 0 && (
-          <span className="k-usedin">
-            <span className="k-usedin-icons">
-              {shown.map((app) => (
-                <AppIcon
-                  key={app.bundle_id}
-                  bundleId={app.bundle_id}
-                  name={app.name}
-                  size={20}
-                />
-              ))}
+    <section className="card k-kind">
+      <SaidBox
+        said={said}
+        trying={trial.said !== null}
+        onRun={run}
+        onReset={trial.reset}
+      >
+        {parts.map((part, i) =>
+          /\S/.test(part.text) ? (
+            <span key={i} data-gone={part.gone || undefined}>
+              {part.text}
             </span>
-            {t("styles.usedIn", { apps: names })}
+          ) : (
+            part.text
+          ),
+        )}
+      </SaidBox>
+      <div
+        className="k-ways"
+        role="radiogroup"
+        aria-label={t("styles.tone")}
+        data-off={!on || undefined}
+      >
+        {STYLES[kind].map((s) => {
+          const text = writtenIn(s);
+          const kept = trial.results[s]?.kept;
+          return (
+            <button
+              key={s}
+              type="button"
+              role="radio"
+              aria-checked={s === style}
+              disabled={!on}
+              className="k-way"
+              onClick={() => onStyle(s)}
+            >
+              <span className="k-way-head">
+                <span className="k-radio" aria-hidden="true" />
+                <span className="k-way-name">{t(`styles.names.${s}`)}</span>
+                <span className="k-way-about">
+                  {t(`styles.about.${ABOUT[s]}`)}
+                </span>
+              </span>
+              <span
+                className="k-way-text"
+                data-wait={text === undefined || undefined}
+              >
+                {text === undefined ? (
+                  <Writing />
+                ) : (
+                  <bdi key={text} className="k-way-in">
+                    {text}
+                  </bdi>
+                )}
+              </span>
+              {kept && (
+                <span className="k-way-kept">{t("styles.try.kept")}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <KindApps kind={kind} picks={picks} running={running} canAdd={canAdd} />
+    </section>
+  );
+};
+
+/** Three diamonds while the words are written. */
+const Writing: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <span
+      className="k-writing-dots"
+      role="status"
+      aria-label={t("styles.try.writing")}
+    >
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+};
+
+/** The person's own words through one or more styles, the picked one first. */
+const useTrial = () => {
+  const [said, setSaid] = useState<string | null>(null);
+  const [results, setResults] = useState<
+    Record<string, { text: string; kept: boolean } | undefined>
+  >({});
+  const turn = useRef(0);
+  useEffect(
+    () => () => {
+      turn.current = -1;
+    },
+    [],
+  );
+  const run = async (text: string, styles: string[], instructions?: string) => {
+    const mine = ++turn.current;
+    setSaid(text);
+    setResults({});
+    for (const style of styles) {
+      const res = await commands
+        .tryStyle(style, instructions ?? null, text)
+        .catch(() => null);
+      if (turn.current !== mine) return;
+      const done = res?.status === "ok" ? res.data : null;
+      setResults((r) => ({
+        ...r,
+        [style]: {
+          text: done?.text ?? text,
+          kept: !done || !WRITTEN.includes(done.stage),
+        },
+      }));
+    }
+  };
+  const reset = () => {
+    turn.current++;
+    setSaid(null);
+    setResults({});
+  };
+  return { said, results, run, reset };
+};
+/** The stages that mean the style wrote it, or found nothing to change. */
+const WRITTEN: EnhancementStage[] = [
+  "enhanced",
+  "unchanged",
+  "skipped_fast_path",
+];
+
+/** "You say": the example, or their own words to try. */
+const SaidBox: React.FC<{
+  said: string;
+  trying: boolean;
+  onRun: (text: string) => void;
+  onReset: () => void;
+  children: React.ReactNode;
+}> = ({ said, trying, onRun, onReset, children }) => {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState<string | null>(null);
+  const go = () => {
+    const text = draft?.trim();
+    if (!text) return;
+    setDraft(null);
+    onRun(text);
+  };
+  return (
+    <div className="k-saidbox">
+      <div className="k-saidbox-head">
+        <h2 className="k-stage-h">{t("styles.said")}</h2>
+        {draft === null && (
+          <span className="k-saidbox-acts">
+            {trying && (
+              <button type="button" className="act quiet" onClick={onReset}>
+                {t("styles.try.example")}
+              </button>
+            )}
+            <button
+              type="button"
+              className="act"
+              onClick={() => setDraft(trying ? said : "")}
+            >
+              <ActionGlyph name="edit" />
+              {t("styles.try.own")}
+            </button>
           </span>
         )}
-        <fieldset className="k-tones" disabled={!tidyOn}>
-          <Tabs
-            kind="radio"
-            label={t("styles.tone")}
-            value={style}
-            onChange={onStyle}
-            items={STYLES[cat].map((s) => ({
-              id: s,
-              label: t(`styles.names.${s}`),
-            }))}
+      </div>
+      {draft === null ? (
+        <p className="k-said">
+          <bdi>{children}</bdi>
+        </p>
+      ) : (
+        <>
+          <textarea
+            className="field k-try"
+            autoFocus
+            rows={3}
+            dir="auto"
+            value={draft}
+            maxLength={2000}
+            aria-label={t("styles.try.own")}
+            placeholder={t("styles.try.hint")}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                go();
+              } else if (e.key === "Escape") setDraft(null);
+            }}
           />
-        </fieldset>
+          <div className="k-try-foot">
+            <button
+              type="button"
+              className="btn secondary sm"
+              onClick={() => setDraft(null)}
+            >
+              {t("sessions.view.cancel")}
+            </button>
+            <button
+              type="button"
+              className="btn primary sm"
+              disabled={!draft.trim()}
+              onClick={go}
+            >
+              {t("styles.try.go")}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+/** Ways to begin a style of one's own. */
+const STARTERS = ["bug", "study", "reply", "post", "research"] as const;
+
+/** A style of the person's own: what it's called, what it does, and a try. */
+const OwnStyle: React.FC<{
+  saved?: LLMPrompt;
+  onSaved: (id: string) => void;
+  onRemoved: () => void;
+}> = ({ saved, onSaved, onRemoved }) => {
+  const { t } = useTranslation();
+  const [name, setName] = useState(saved?.name ?? "");
+  const [rules, setRules] = useState(saved?.prompt ?? "");
+  const [sure, setSure] = useState(false);
+  const trial = useTrial();
+  const said = trial.said ?? t("styles.speech.other");
+  const ready = name.trim() !== "" && rules.trim() !== "";
+  const changed =
+    name.trim() !== (saved?.name ?? "") ||
+    rules.trim() !== (saved?.prompt ?? "");
+  const result = trial.results.trial;
+
+  const save = async () => {
+    if (saved) {
+      const res = await commands.updatePostProcessPrompt(
+        saved.id,
+        name.trim(),
+        rules.trim(),
+      );
+      if (res.status === "ok") onSaved(saved.id);
+    } else {
+      const res = await commands.addPostProcessPrompt(
+        name.trim(),
+        rules.trim(),
+      );
+      if (res.status === "ok") onSaved(res.data.id);
+    }
+  };
+  const remove = async () => {
+    if (!saved) return;
+    const res = await commands.deletePostProcessPrompt(saved.id);
+    if (res.status === "ok") onRemoved();
+  };
+
+  return (
+    <section className="card k-kind k-own">
+      {!saved && !rules && (
+        <div className="k-starters">
+          <span className="k-stage-h">{t("styles.own.start")}</span>
+          <div className="k-starters-row">
+            {STARTERS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className="btn secondary sm"
+                onClick={() => {
+                  setName(t(`styles.own.starters.${s}.name`));
+                  setRules(t(`styles.own.starters.${s}.rules`));
+                }}
+              >
+                {t(`styles.own.starters.${s}.name`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <label className="flabel">
+        {t("styles.own.name")}
+        <input
+          className="field"
+          dir="auto"
+          value={name}
+          maxLength={40}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </label>
+      <label className="flabel">
+        {t("styles.own.rules")}
+        <textarea
+          className="field k-try"
+          dir="auto"
+          rows={5}
+          value={rules}
+          maxLength={2000}
+          placeholder={t("styles.own.hint")}
+          onChange={(e) => setRules(e.target.value)}
+        />
+      </label>
+      {rules.trim() !== "" && (
+        <div className="k-own-try">
+          <SaidBox
+            said={said}
+            trying={trial.said !== null}
+            onRun={(text) => trial.run(text, ["trial"], rules.trim())}
+            onReset={trial.reset}
+          >
+            {said}
+          </SaidBox>
+          <div className="k-own-out">
+            <h2 className="k-stage-h">{t("styles.writes")}</h2>
+            {trial.said === null ? (
+              <button
+                type="button"
+                className="btn secondary sm"
+                onClick={() => trial.run(said, ["trial"], rules.trim())}
+              >
+                {t("styles.try.go")}
+              </button>
+            ) : result ? (
+              <p className="k-way-text" dir="auto">
+                {result.text}
+              </p>
+            ) : (
+              <Writing />
+            )}
+            {result?.kept && (
+              <span className="k-way-kept">{t("styles.try.kept")}</span>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="k-own-foot">
+        <span className="k-own-use">{t("styles.own.use")}</span>
+        {saved &&
+          (sure ? (
+            <button type="button" className="btn danger sm" onClick={remove}>
+              <ActionGlyph name="trash" />
+              {t("styles.own.removeSure")}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="act danger"
+              onClick={() => setSure(true)}
+            >
+              <ActionGlyph name="trash" />
+              {t("styles.removeApp")}
+            </button>
+          ))}
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!ready || !changed}
+          onClick={save}
+        >
+          {t("styles.own.save")}
+        </button>
       </div>
     </section>
   );
@@ -282,15 +667,17 @@ const useAppKinds = (apps: AppStyle[]) => {
 };
 
 /**
- * "For each app": apps and websites with their own style, added here or by
- * picking the same style twice in the pill. Adding by hand needs the Mac app
- * list.
+ * The apps and websites of one kind: those that follow its style, then those
+ * with a style of their own, added here or by picking one on the bar while
+ * talking there. Adding by hand needs the Mac's app list.
  */
-const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
-  picks,
-  canAdd,
-}) => {
-  const { t } = useTranslation();
+const KindApps: React.FC<{
+  kind: StyleCategory;
+  picks: CategoryStyles;
+  running: AppChoice[];
+  canAdd: boolean;
+}> = ({ kind, picks, running: open_, canAdd }) => {
+  const { t, i18n } = useTranslation();
   const { settings, updateSetting } = useSettings();
   const apps = settings?.app_styles ?? [];
   const appKinds = useAppKinds(apps);
@@ -320,7 +707,7 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
       {
         bundle_id: app.bundle_id,
         name: app.name,
-        style: picks[app.category] ?? STYLES[app.category][0],
+        style: picks[kind] ?? STYLES[kind][0],
       },
     ]);
   };
@@ -338,20 +725,22 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
 
   // "Just my words" of Everything else also serves the kinds without one of
   // their own: it never moves an app out of its kind.
+  const ownStyles = (settings?.post_process_prompts ?? []).filter((p) =>
+    p.id.startsWith("prompt_"),
+  );
+  const ownOf = (app: AppStyle) => ownStyles.find((p) => p.id === app.own);
   const kindOf = (app: AppStyle): StyleCategory =>
-    app.style === "other_just_my_words"
+    app.style === "other_just_my_words" || ownOf(app)
       ? (appKinds[app.bundle_id]?.category ?? "other")
       : categoryOf(app.style);
-  const kindLabel = (app: AppStyle) => {
-    const kind = kindOf(app);
-    if (!appKinds[app.bundle_id]?.browser) return t(`styles.cats.${kind}`);
-    // A browser's own style: sites Kalima knows follow their own kind.
-    return kind === "other"
-      ? t("styles.otherSites")
-      : `${t("styles.otherSites")} · ${t(`styles.cats.${kind}`)}`;
-  };
-  const styleItems = (app: AppStyle): MenuItem[] =>
-    CATEGORIES.flatMap<MenuItem>((cat) => {
+  const setStyle = (app: AppStyle, style: KalimaStyle, own: string | null) =>
+    save(
+      apps.map((a) =>
+        a.bundle_id === app.bundle_id ? { ...a, style, own } : a,
+      ),
+    );
+  const styleItems = (app: AppStyle): MenuItem[] => [
+    ...CATEGORIES.flatMap<MenuItem>((cat) => {
       const shown = kindOf(app) === cat;
       const own = appKinds[app.bundle_id]?.category === cat;
       const styles =
@@ -364,16 +753,27 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
           key: `${cat}-${style}`,
           label: t(`styles.names.${style}`),
           spoken: `${t(`styles.cats.${cat}`)}: ${t(`styles.names.${style}`)}`,
-          checked: shown && style === app.style,
-          onPick: () =>
-            save(
-              apps.map((a) =>
-                a.bundle_id === app.bundle_id ? { ...a, style } : a,
-              ),
-            ),
+          checked: shown && style === app.style && !ownOf(app),
+          onPick: () => setStyle(app, style, null),
         })),
       ];
-    });
+    }),
+    ...(ownStyles.length
+      ? [
+          {
+            kind: "group" as const,
+            key: "own",
+            label: t("styles.own.title"),
+          },
+          ...ownStyles.map<MenuItem>((p) => ({
+            key: p.id,
+            label: p.name,
+            checked: app.own === p.id,
+            onPick: () => setStyle(app, app.style, p.id),
+          })),
+        ]
+      : []),
+  ];
 
   const addItems: MenuItem[] = [
     ...(running ?? [])
@@ -392,12 +792,40 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
     onPick: choose,
   });
 
+  const here = apps.filter((app) => kindOf(app) === kind);
+  const follow = open_
+    .filter(
+      (app) =>
+        app.category === kind &&
+        app.name !== "Kalima" &&
+        !apps.some((o) => o.bundle_id === app.bundle_id),
+    )
+    .slice(0, 6);
+
   return (
-    <div className="card k-perapp">
-      <div className="k-perapp-head">
-        <h2 className="h">{t("styles.perApp")}</h2>
+    <div className="k-kindapps">
+      <div className="k-kindapps-head">
+        {follow.length > 0 && (
+          <span className="k-usedin">
+            <span className="k-usedin-icons">
+              {follow.map((app) => (
+                <AppIcon
+                  key={app.bundle_id}
+                  bundleId={app.bundle_id}
+                  name={app.name}
+                  size={20}
+                />
+              ))}
+            </span>
+            {t("styles.usedIn", {
+              apps: new Intl.ListFormat(i18n.language, {
+                type: "conjunction",
+              }).format(follow.map((app) => app.name)),
+            })}
+          </span>
+        )}
         {canAdd && (
-          <div ref={addRef} className="k-select-wrap">
+          <div ref={addRef} className="k-select-wrap k-kindapps-add">
             <button
               type="button"
               className="act"
@@ -419,36 +847,42 @@ const PerAppCard: React.FC<{ picks: CategoryStyles; canAdd: boolean }> = ({
           </div>
         )}
       </div>
-      {apps.length === 0 ? (
-        <p className="k-perapp-empty">{t("styles.noApps")}</p>
-      ) : (
-        apps.map((app) => (
-          <div key={app.bundle_id} className="k-perapp-row">
-            <AppIcon bundleId={app.bundle_id} name={app.name} size={28} />
-            <span className="k-perapp-text">
-              <span className="k-perapp-name">
-                <bdi>{app.name}</bdi>
+      {here.length > 0 && (
+        <>
+          <h2 className="k-stage-h k-kindapps-h">{t("styles.perApp")}</h2>
+          {here.map((app) => (
+            <div key={app.bundle_id} className="k-perapp-row">
+              <AppIcon bundleId={app.bundle_id} name={app.name} size={24} />
+              <span className="k-perapp-text">
+                <span className="k-perapp-name">
+                  <bdi>{app.name}</bdi>
+                </span>
+                {appKinds[app.bundle_id]?.browser && (
+                  <span className="k-perapp-kind">
+                    {t("styles.otherSites")}
+                  </span>
+                )}
               </span>
-              <span className="k-perapp-kind">{kindLabel(app)}</span>
-            </span>
-            <BoardSelect
-              value={t(`styles.names.${app.style}`)}
-              label={app.name}
-              align="end"
-              items={[
-                ...styleItems(app),
-                { kind: "sep", key: "sep" },
-                {
-                  key: "remove",
-                  label: t("styles.removeApp"),
-                  danger: true,
-                  onPick: () =>
-                    save(apps.filter((a) => a.bundle_id !== app.bundle_id)),
-                },
-              ]}
-            />
-          </div>
-        ))
+              <BoardSelect
+                value={ownOf(app)?.name ?? t(`styles.names.${app.style}`)}
+                label={app.name}
+                align="end"
+                items={[
+                  ...styleItems(app),
+                  { kind: "sep", key: "sep" },
+                  {
+                    key: "remove",
+                    label: t("styles.follow", {
+                      place: t(`styles.cats.${kind}`),
+                    }),
+                    onPick: () =>
+                      save(apps.filter((a) => a.bundle_id !== app.bundle_id)),
+                  },
+                ]}
+              />
+            </div>
+          ))}
+        </>
       )}
     </div>
   );
@@ -559,58 +993,87 @@ export const EngineCard: React.FC = () => {
     { id: "cloud", detail: t("styles.engines.cloud.detail"), disabled: false },
   ];
 
+  const [choosing, setChoosing] = useState(false);
+  // Nothing set up yet, or a model or key still to pick: show it open.
+  const needs =
+    engine === "apple"
+      ? appleReady === false
+      : !(models[providerId] ?? "").trim() ||
+        (engine === "cloud" && !(keys[providerId] ?? "").trim());
+  const opened = choosing || needs;
+
   return (
-    <div className="card k-engine">
-      <h2 className="h">{t("styles.engine")}</h2>
-      <div
-        role="radiogroup"
-        aria-label={t("styles.engine")}
-        className="k-erows"
+    <div className="card k-engine" data-open={opened || undefined}>
+      <button
+        type="button"
+        className="k-engine-head"
+        aria-expanded={opened}
+        onClick={() => setChoosing(!opened)}
       >
-        {engines.map((e) => {
-          const on = engine === e.id;
-          return (
-            <button
-              key={e.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              aria-disabled={e.disabled || undefined}
-              className="k-erow"
-              onClick={() => !e.disabled && pick(e.id)}
-            >
-              <span className="k-erow-text">
-                <span className="k-erow-name">
-                  {t(`styles.engines.${e.id}.name`)}
-                </span>
-                <span className="k-erow-detail">{e.detail}</span>
-              </span>
-              <span className="k-radio" aria-hidden="true" />
-            </button>
-          );
-        })}
-      </div>
-      {engine === "local" && (
-        <LocalFields
-          key="local"
-          server={server}
-          model={models[LOCAL] ?? ""}
-          onServer={(s) => updatePostProcessBaseUrl(LOCAL, LOCAL_SERVERS[s])}
-          onModel={(m) => updatePostProcessModel(LOCAL, m)}
-          url={localUrl}
-        />
-      )}
-      {engine === "cloud" && (
-        <CloudFields
-          key="cloud"
-          providerId={providerId}
-          providers={cloud.map((p) => ({ id: p.id, label: p.label }))}
-          apiKey={keys[providerId] ?? ""}
-          model={models[providerId] ?? ""}
-          onProvider={(id) => setPostProcessProvider(id)}
-          onKey={(k) => updatePostProcessApiKey(providerId, k)}
-          onModel={(m) => updatePostProcessModel(providerId, m)}
-        />
+        <span className="h">{t("styles.engine")}</span>
+        <span className="k-engine-now">
+          {engine === "cloud"
+            ? (providers.find((p) => p.id === providerId)?.label ??
+              t("styles.engines.cloud.name"))
+            : t(`styles.engines.${engine}.name`)}
+        </span>
+        <ActionGlyph name="down" />
+      </button>
+      {opened && (
+        <>
+          <div
+            role="radiogroup"
+            aria-label={t("styles.engine")}
+            className="k-erows"
+          >
+            {engines.map((e) => {
+              const on = engine === e.id;
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  aria-disabled={e.disabled || undefined}
+                  className="k-erow"
+                  onClick={() => !e.disabled && pick(e.id)}
+                >
+                  <span className="k-erow-text">
+                    <span className="k-erow-name">
+                      {t(`styles.engines.${e.id}.name`)}
+                    </span>
+                    <span className="k-erow-detail">{e.detail}</span>
+                  </span>
+                  <span className="k-radio" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+          {engine === "local" && (
+            <LocalFields
+              key="local"
+              server={server}
+              model={models[LOCAL] ?? ""}
+              onServer={(s) =>
+                updatePostProcessBaseUrl(LOCAL, LOCAL_SERVERS[s])
+              }
+              onModel={(m) => updatePostProcessModel(LOCAL, m)}
+              url={localUrl}
+            />
+          )}
+          {engine === "cloud" && (
+            <CloudFields
+              key="cloud"
+              providerId={providerId}
+              providers={cloud.map((p) => ({ id: p.id, label: p.label }))}
+              apiKey={keys[providerId] ?? ""}
+              model={models[providerId] ?? ""}
+              onProvider={(id) => setPostProcessProvider(id)}
+              onKey={(k) => updatePostProcessApiKey(providerId, k)}
+              onModel={(m) => updatePostProcessModel(providerId, m)}
+            />
+          )}
+        </>
       )}
     </div>
   );

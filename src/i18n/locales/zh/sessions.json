@@ -8,7 +8,7 @@
       },
       "kindLines": {
         "meeting": "决定、任务和尚未解决的问题。",
-        "lecture": "要点、术语和复习卡片。",
+        "lecture": "要点、术语和复习题。",
         "note": "想到什么就说，回来时已条理分明。"
       },
       "systemAudio": "同时录制通话声音",
@@ -72,7 +72,16 @@
       "tasks_other": "{{count}} 项待办",
       "minutes": "{{count}} 分钟",
       "underMinute": "不到一分钟",
-      "writing": "正在撰写笔记"
+      "writing": "正在撰写笔记",
+      "toDo": "还要做",
+      "clear": "没有待办事项了",
+      "decided": "已决定",
+      "more_one": "还有 {{count}} 项待办",
+      "more_other": "还有 {{count}} 项待办",
+      "open_one": "{{count}} 个待解决的问题",
+      "open_other": "{{count}} 个待解决的问题",
+      "revise_one": "复习 {{count}} 个问题",
+      "revise_other": "复习 {{count}} 个问题"
     },
     "view": {
       "keyPoints": "要点",
@@ -82,7 +91,7 @@
       "dates": "日期",
       "decisions": "决定",
       "questions": "待解决的问题",
-      "review": "需复习",
+      "review": "课上提过的问题",
       "terms": "术语",
       "notesBy": "笔记由 {{name}} 生成",
       "notesSimple": "摘自转写。在“风格”中选择整理模型，即可获得撰写好的笔记。",
@@ -118,7 +127,13 @@
       "open": "打开",
       "copyFailed": "笔记未能复制",
       "renameFailed": "新名称未能保存",
-      "deleteSound": "删除声音"
+      "deleteSound": "删除声音",
+      "onPage": "本页内容",
+      "askAbout": {
+        "meeting": "询问这场会议",
+        "lecture": "询问这堂课",
+        "note": "询问这条笔记"
+      }
     },
     "revise": {
       "show": "显示答案",
@@ -131,7 +146,10 @@
       "some": "第一次就答对 {{knew}}/{{total}}",
       "missed": "复习其余的",
       "restart": "重新开始",
-      "every": "所有卡片"
+      "every": "所有问题",
+      "questions": "问题",
+      "meaning": "“{{term}}”是什么意思？",
+      "next": "下一个：{{topic}}"
     },
     "trouble": {
       "no_model": "Kalima 需要先有语音模型。请在“模型”中下载一个。",
@@ -165,6 +183,15 @@
       "folder": "文件夹",
       "language": "语言",
       "sound": "声音"
+    },
+    "tips": {
+      "call": "同时录下电脑播放的声音，让通话里的人也出现在笔记中。关闭：只录你的麦克风。",
+      "voices": "显示谁说了什么，最多 4 人。之后可以给他们命名。",
+      "keep": "保存声音，方便你重听。关闭：只保留文字。",
+      "import": "选择你已有的音频或视频文件，Kalima 会据此写出笔记。",
+      "select": "选择多个，然后移到文件夹或删除。",
+      "mark": "记下这一刻，方便以后查找。也可以附上一条备注。",
+      "share": "给这个人命名。数字是此人说话所占的比例。"
     }
   }
 }
