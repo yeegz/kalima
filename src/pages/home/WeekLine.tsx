@@ -10,14 +10,14 @@ import {
   rotationOrder,
 } from "./homeModel";
 import { useHomeFormat } from "./useHomeFormat";
-
-const prefersReducedMotion = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+import { prefersReducedMotion } from "@/lib/utils/motion";
 
 /**
  * The week line beside Home's title (main-window board, `.week`): a 7-day
- * strip and one fact at a time. It goes words → time saved → pace → words
- * once, 3.2 s apart, then rests; hover, focus or the open popover hold it.
+ * strip and one fact at a time. It goes words → against last week → time
+ * saved → pace → words once, 3.2 s apart, then rests; hover, focus or the
+ * open popover hold it. A quiet week still shows, so Home never changes
+ * shape: "Nothing yet this week".
  * It starts over each time Home opens (Home remounts per visit). Clicking
  * opens "This week".
  */
@@ -45,6 +45,13 @@ export const WeekLine: React.FC<{
             n: f.num(Math.round(talkMinutes)),
           });
   const saved = f.minutes(week.saved_minutes);
+  const quiet = week.words === 0;
+  const lastWeek = t("home.week.lastWeekValue", {
+    count: week.last_week_words,
+    n: f.num(week.last_week_words),
+  });
+  // Only against your own last week: never a rank, never a minus sign.
+  const change = week.words - week.last_week_words;
   const pace = week.pace_wpm != null ? f.num(week.pace_wpm) : null;
 
   const facts: ({
@@ -52,19 +59,38 @@ export const WeekLine: React.FC<{
     big: string;
     small: string;
   } | null)[] = [
-    {
-      icon: "wave",
-      big: t("home.week.words", { count: week.words, n: words }),
-      small: talk,
-    },
-    week.saved_minutes > 0
+    quiet
+      ? {
+          icon: "wave",
+          big: t("home.week.quiet"),
+          small:
+            week.last_week_words > 0
+              ? t("home.week.lastWeekLine", { value: lastWeek })
+              : t("home.week.quietSub"),
+        }
+      : {
+          icon: "wave",
+          big: t("home.week.words", { count: week.words, n: words }),
+          small: talk,
+        },
+    !quiet && week.last_week_words > 0 && change !== 0
+      ? {
+          icon: change > 0 ? "up" : "lines",
+          big:
+            change > 0
+              ? t("home.week.more", { count: change, n: f.num(change) })
+              : t("home.week.quieter"),
+          small: t("home.week.lastWeekLine", { value: lastWeek }),
+        }
+      : null,
+    !quiet && week.saved_minutes > 0
       ? {
           icon: "clock",
           big: t("home.week.saved", { time: saved }),
           small: t("home.week.savedSub"),
         }
       : null,
-    pace != null
+    !quiet && pace != null
       ? {
           icon: "bolt",
           big: t("home.week.pace", { n: pace }),
@@ -99,10 +125,7 @@ export const WeekLine: React.FC<{
     {
       icon: "lines",
       name: t("home.week.lastWeek"),
-      value: t("home.week.lastWeekValue", {
-        count: week.last_week_words,
-        n: f.num(week.last_week_words),
-      }),
+      value: lastWeek,
     },
     {
       icon: "wave",
@@ -146,7 +169,7 @@ export const WeekLine: React.FC<{
           {week.days.map((d, k) => (
             <span
               key={d.date}
-              className={`week-day${k === week.days.length - 1 ? " today" : ""}${d.words ? "" : " none"}`}
+              className={`week-day${k === week.days.length - 1 ? " today" : ""}${d.words ? "" : " none"}${quiet ? " quiet" : ""}`}
             >
               <i style={{ height: barHeight(d.words, max) }} />
               <em>{f.letter(d.date)}</em>

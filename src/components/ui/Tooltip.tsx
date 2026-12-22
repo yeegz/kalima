@@ -6,7 +6,7 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { prefersReducedMotion } from "@/lib/utils/motion";
+import { motionEase, motionMs, prefersReducedMotion } from "@/lib/utils/motion";
 
 interface TooltipProps {
   /** A name over the line, for an icon with no words of its own. */
@@ -114,7 +114,10 @@ export const Tooltip: React.FC<TooltipProps> = ({
           { opacity: 0, translate: `0 ${below ? -3 : 3}px` },
           { opacity: 1, translate: "0 0" },
         ],
-        { duration: 160, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        {
+          duration: motionMs("--dur-pop", 220),
+          easing: motionEase("--ease-out", "cubic-bezier(0.23, 1, 0.32, 1)"),
+        },
       );
   }, [open, placement]);
 

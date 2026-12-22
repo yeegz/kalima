@@ -1,0 +1,52 @@
+/* Arabic typesetting (docs/study/meetings-2026-12/11 §2.4, RTL block).
+   Arabic is never tracked: letter-spacing breaks its joins, so every tracked
+   role (titles at -0.015em, tags, the pill's labels) sets it to 0 when the
+   text is Arabic, whether that is the app's language or one element's lang.
+   Arabic letterforms are taller (ascenders, dots, marks below the line), so
+   the roles that exist today get the Arabic line heights from the type scale.
+   Imported by App.css (main window, onboarding) and the pill. */
+
+:lang(ar) {
+  letter-spacing: 0 !important;
+}
+
+/* Page and window titles: 26 / 40 (Latin 25 / 32). */
+.kalima-app .pagetitle:lang(ar),
+.kalima-app .title:lang(ar) {
+  line-height: 40px;
+}
+/* Display and big numbers: 32 / 40 scaled to the display size. */
+.kalima-app .display:lang(ar) {
+  line-height: 50px;
+}
+/* Card heading: 13 / 22 (the board's 15 px heading gets the same +4). */
+.kalima-app .h:lang(ar) {
+  line-height: 24px;
+}
+/* Body in cards and sub lines: 14 / 24, 12 / 20. */
+.kalima-app .lead:lang(ar) {
+  line-height: 24px;
+}
+.kalima-app .sub:lang(ar) {
+  line-height: 20px;
+}
+/* Metadata (date, duration, app): 12 / 18. */
+.kalima-app .history-meta:lang(ar) {
+  line-height: 19px;
+}
+/* The week line's big number and its caption. */
+.kalima-app .week-fact-copy b:lang(ar) {
+  line-height: 24px;
+}
+
+/* Onboarding: titles and the display line on Alexandria Arabic. */
+[data-onboarding] .display:lang(ar) {
+  line-height: 1.45;
+}
+[data-onboarding] .title:lang(ar),
+[data-onboarding] h1:lang(ar) {
+  line-height: 1.5;
+}
+[data-onboarding] .sheet-head h2:lang(ar) {
+  line-height: 1.6;
+}

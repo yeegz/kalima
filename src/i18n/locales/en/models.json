@@ -32,7 +32,7 @@
       "size": "Size",
       "sorted": "{{label}} ↓",
       "seconds": "{{s}} s",
-      "noValue": "—",
+      "noValue": "Not timed",
       "download": "Download",
       "downloadName": "Download {{name}}",
       "status": "Status"

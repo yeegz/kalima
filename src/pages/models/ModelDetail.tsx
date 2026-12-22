@@ -107,7 +107,7 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
                   : t("models.detail.pctText", { pct, size })}
               </span>
               <span className="track">
-                <span style={{ width: `${pct}%` }} />
+                <span style={{ "--p": pct / 100 } as React.CSSProperties} />
               </span>
             </span>
             <button

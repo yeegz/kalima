@@ -59,7 +59,7 @@
   background: var(--select);
 }
 .disclosure {
-  animation: kalima-open 180ms var(--ease-move) both;
+  animation: kalima-open var(--dur-pop) var(--ease-out) both;
 }
 @keyframes kalima-open {
   from {

@@ -63,8 +63,8 @@
   white-space: nowrap;
   color: var(--ink2);
   transition:
-    background-color 160ms,
-    box-shadow 160ms;
+    background-color var(--dur-out) var(--ease-out-soft),
+    box-shadow var(--dur-micro) var(--ease-out-soft);
 }
 .kalima-app .lang-seg .segbtn[aria-pressed="true"] {
   background: var(--surface);
@@ -98,8 +98,8 @@
   width: 12px;
   height: 12px;
   transition:
-    transform 200ms var(--ease-out, ease-out),
-    scale 200ms var(--ease-out, ease-out);
+    transform var(--dur-out) var(--ease-out-soft),
+    scale var(--dur-out) var(--ease-out-soft);
 }
 .kalima-app .lang-select[aria-expanded="true"] .lang-chev {
   transform: rotate(180deg);
@@ -140,10 +140,10 @@
   color: var(--ink);
   cursor: default;
   transition:
-    box-shadow 120ms,
-    background-color 120ms,
-    transform 90ms var(--ease-out, ease-out),
-    scale 90ms var(--ease-out, ease-out);
+    box-shadow var(--dur-micro) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft),
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft);
 }
 .kalima-app .speak-chip:hover {
   box-shadow: inset 0 0 0 1px var(--ink3);

@@ -111,6 +111,8 @@ export const ACTION_GLYPHS = {
   back: "M10 3.4 L5.4 8 L10 12.6",
   close: "M4.2 4.2 L11.8 11.8 M11.8 4.2 L4.2 11.8",
   check: "M3.4 8.4 L6.5 11.4 L12.6 4.8",
+  /** A pen nib: the words were tidied (the pill's nib, at 16 px). */
+  nib: "M8 1.6 L12.8 7.2 L8 14.4 L3.2 7.2 Z M8 7.5 V13.9",
   table:
     "M3.4 3 H12.6 A1 1 0 0 1 13.6 4 V12 A1 1 0 0 1 12.6 13 H3.4 A1 1 0 0 1 2.4 12 V4 A1 1 0 0 1 3.4 3 Z M2.4 6.4 H13.6 M6.6 6.4 V13",
   listI: "M2.6 4.2 H13.4 M2.6 8 H13.4 M2.6 11.8 H13.4",

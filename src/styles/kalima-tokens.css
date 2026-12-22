@@ -1,70 +1,123 @@
 /* Kalima design tokens, from the boards (docs/design-drafts/ds_css.txt and
    app_css.txt, `.ds.light` / `.ds.dark` / `.ds`). Light by default, dark with
    the system or the app's theme setting. Main window and onboarding use these. */
+
+/* Motion v2 (docs/study/meetings-2026-12/11 §5.1). The one source for every
+   duration and curve in the app: CSS reads these directly, Tailwind's
+   `ease-*` / `animate-*` utilities point at them from App.css, and the
+   overlay's JS reads them through src/lib/utils/motion.ts. */
 :root {
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* Motion durations (motion v2 names). */
-  --dur-micro: 120ms; /* fades, focus out, reduced-motion variants */
-  --dur-pop: 220ms; /* popover and chip enter */
-  --dur-word: 420ms; /* live transcript lines */
-  --dur-layout: 520ms; /* tab thumb, card arrival, panel slide */
-  --dur-glow: 1400ms; /* a jumped-to line fading back */
+  /* Durations, by job. */
+  --dur-instant: 0ms; /* selection, hover in, focus in, clock ticks */
+  --dur-press: 80ms; /* every pressable, going down */
+  --dur-release: 160ms; /* and coming back */
+  --dur-micro: 120ms; /* fades, focus out, page fade, reduced-motion variants */
+  --dur-step: 130ms; /* one step of a pill morph; a folding pill */
+  --dur-out: 150ms; /* hover out, popover and menu exit, check revert */
+  --dur-quick: 180ms; /* small exits, label swaps */
+  --dur-pop: 220ms; /* popover and menu enter */
+  --dur-word: 420ms; /* live transcript words */
+  --stagger-word: 40ms;
+  --dur-layout: 520ms; /* tab thumb, scroll-to, panel slide */
+  --dur-morph: 560ms; /* pill width changes */
+  --dur-scroll: 700ms; /* transcript make-room */
+  --dur-glow: 1600ms; /* a jumped-to transcript line, fading back */
+  --cap-wait: 8000ms; /* indeterminate motion stops here and turns into words */
+  /* Each spring's settle time (its CSS duration). */
+  --dur-surface: 430ms;
+  --dur-pill: 277ms;
+  --dur-spring-pop: 364ms;
+  --dur-smooth: 340ms;
+  --dur-snappy: 240ms;
+  /* Logo play only (the finish screen's mark). */
+  --dur-mark: 560ms;
+
+  /* Curves. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* enters and reveals */
   --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1); /* small on-screen moves */
+  --ease-layout: cubic-bezier(0.45, 0, 0.25, 1); /* long moves */
   --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1); /* reading-pace reveals */
-  --spring-smooth: linear(
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* only exits of 180 ms or less */
+  --ease-out-soft: cubic-bezier(
+    0.25,
+    0.46,
+    0.45,
+    0.94
+  ); /* press, colour, opacity */
+  --ease-mark: cubic-bezier(0.24, 0.74, 0.26, 1); /* logo play only */
+
+  /* Springs as linear() (05 §8.6a; Apple model, mass 1). */
+  /* Large surfaces: rows, sheets, cards. No overshoot. 430 ms. */
+  --spring-surface: linear(
     0,
-    0.05,
-    0.16,
-    0.289,
-    0.416,
+    0.074,
+    0.223,
+    0.385,
     0.53,
-    0.629,
-    0.71,
-    0.776,
-    0.829,
+    0.651,
+    0.745,
+    0.817,
     0.87,
-    0.902,
-    0.926,
-    0.945,
-    0.959,
+    0.908,
+    0.936,
+    0.956,
     0.969,
-    0.977,
-    0.983,
-    0.988,
-    0.991,
+    0.979,
+    0.986,
+    0.99,
     0.993,
-    0.995,
     0.996,
     0.997,
     1
   );
-  --spring-snappy: linear(
+  /* The pill growing from its handle. Peak 1.02. 277 ms. */
+  --spring-pill: linear(
     0,
-    0.048,
-    0.159,
-    0.297,
-    0.437,
-    0.567,
-    0.68,
-    0.772,
-    0.845,
-    0.9,
-    0.941,
-    0.969,
-    0.988,
-    1,
-    1.007,
-    1.01,
-    1.011,
-    1.011,
-    1.01,
-    1.008,
+    0.07,
+    0.223,
+    0.401,
+    0.569,
+    0.711,
+    0.821,
+    0.902,
+    0.956,
+    0.99,
+    1.009,
+    1.018,
+    1.02,
+    1.019,
+    1.016,
+    1.012,
+    1.009,
     1.006,
-    1.005,
     1.004,
-    1.003,
     1
   );
+  /* Pill width changes: cubic-bezier(.34, 1.22, .5, 1) sampled, 1.5% over. 560 ms. */
+  --spring-morph: linear(
+    0,
+    0.173,
+    0.333,
+    0.478,
+    0.605,
+    0.713,
+    0.803,
+    0.873,
+    0.926,
+    0.964,
+    0.989,
+    1.004,
+    1.012,
+    1.015,
+    1.015,
+    1.012,
+    1.009,
+    1.006,
+    1.003,
+    1.001,
+    1
+  );
+  /* Small marks: checks, diamonds, knobs. Peak 1.045. 364 ms. */
   --spring-pop: linear(
     0,
     0.061,
@@ -92,6 +145,117 @@
     0.998,
     1
   );
+  /* General purpose: toasts and notices (no overshoot). */
+  --spring-smooth: linear(
+    0,
+    0.05,
+    0.16,
+    0.289,
+    0.416,
+    0.53,
+    0.629,
+    0.71,
+    0.776,
+    0.829,
+    0.87,
+    0.902,
+    0.926,
+    0.945,
+    0.959,
+    0.969,
+    0.977,
+    0.983,
+    0.988,
+    0.991,
+    0.993,
+    0.995,
+    0.996,
+    0.997,
+    1
+  );
+  /* Thumbs and small drops: a 1% overshoot. */
+  --spring-snappy: linear(
+    0,
+    0.048,
+    0.159,
+    0.297,
+    0.437,
+    0.567,
+    0.68,
+    0.772,
+    0.845,
+    0.9,
+    0.941,
+    0.969,
+    0.988,
+    1,
+    1.007,
+    1.01,
+    1.011,
+    1.011,
+    1.01,
+    1.008,
+    1.006,
+    1.005,
+    1.004,
+    1.003,
+    1
+  );
+}
+
+/* A webview without linear() (Safari before 17.2, so macOS 10.15 and 11's
+   system WebKit) drops a whole `transition` that names one, and the motion
+   silently snaps. Give those curves a cubic stand-in instead (11 §5.6). */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring-surface: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --spring-pill: cubic-bezier(0.34, 1.3, 0.64, 1);
+    --spring-morph: cubic-bezier(0.34, 1.22, 0.5, 1);
+    --spring-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --spring-snappy: cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
+}
+
+/* The one press timing (05 §8.5): a pressable lists its scale and colour
+   transitions at --dur-release (160 ms back); while held they run at
+   --dur-press (80 ms down). `:root` lifts this over the components' own
+   `transition` shorthands. */
+:root
+  :is(
+    button,
+    [role="button"],
+    [role="switch"],
+    [role="tab"],
+    [role="option"]
+  ):active {
+  transition-duration: var(--dur-press);
+}
+
+/* Less motion, as a system (11 §5.5): every movement becomes a 120 ms fade.
+   Components swap their transforms for opacity; these make sure nothing that
+   reads the tokens runs long or overshoots. Live data (the bars) stays. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-pop: var(--dur-micro);
+    --dur-layout: var(--dur-micro);
+    --dur-morph: var(--dur-micro);
+    --dur-scroll: 0ms;
+    --dur-surface: var(--dur-micro);
+    --dur-pill: var(--dur-micro);
+    --dur-spring-pop: var(--dur-micro);
+    --dur-smooth: var(--dur-micro);
+    --dur-snappy: var(--dur-micro);
+    --spring-surface: var(--ease-out-soft);
+    --spring-pill: var(--ease-out-soft);
+    --spring-morph: var(--ease-out-soft);
+    --spring-pop: var(--ease-out-soft);
+    --spring-smooth: var(--ease-out-soft);
+    --spring-snappy: var(--ease-out-soft);
+  }
+}
+
+:root {
   --ground: #f5f6f8;
   --surface: #ffffff;
   --sunk: #eceef2;
@@ -128,6 +292,11 @@
     0 24px 60px rgba(16, 18, 26, 0.14);
   --well: #f3f4f7;
   --scrim: rgba(18, 20, 26, 0.18);
+  /* The model meter's grades (excellent, very good, good, fair). */
+  --grade-ex: #1e9e5a;
+  --grade-vg: #5ea83a;
+  --grade-gd: #d29a00;
+  --grade-fr: #e0701b;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -169,6 +338,10 @@
       0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
     --well: #0f1014;
     --scrim: rgba(0, 0, 0, 0.45);
+    --grade-ex: #34c77b;
+    --grade-vg: #84cc52;
+    --grade-gd: #ffc53d;
+    --grade-fr: #ff9540;
   }
 }
 :root[data-theme="light"] {
@@ -208,6 +381,11 @@
     0 24px 60px rgba(16, 18, 26, 0.14);
   --well: #f3f4f7;
   --scrim: rgba(18, 20, 26, 0.18);
+  /* The model meter's grades (excellent, very good, good, fair). */
+  --grade-ex: #1e9e5a;
+  --grade-vg: #5ea83a;
+  --grade-gd: #d29a00;
+  --grade-fr: #e0701b;
 }
 :root[data-theme="dark"] {
   --ground: #0b0c10;
@@ -248,13 +426,8 @@
     0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 18px 50px rgba(0, 0, 0, 0.6);
   --well: #0f1014;
   --scrim: rgba(0, 0, 0, 0.45);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --dur-pop: var(--dur-micro);
-    --dur-word: var(--dur-micro);
-    --dur-layout: var(--dur-micro);
-    --dur-glow: var(--dur-micro);
-  }
+  --grade-ex: #34c77b;
+  --grade-vg: #84cc52;
+  --grade-gd: #ffc53d;
+  --grade-fr: #ff9540;
 }

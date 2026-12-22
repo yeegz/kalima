@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useModelStore } from "@/stores/modelStore";
+import { motionMs } from "@/lib/utils/motion";
 import { ActionGlyph } from "./Glyph";
 
-/** How long the finished card holds before it leaves, and how long it takes. */
+/** How long the finished card holds before it leaves; it leaves in --dur-quick. */
 const DONE_HOLD_MS = 1400;
-const DONE_OUT_MS = 320;
 
 /**
  * The download card at the foot of the sidebar, on every page (main-window
@@ -56,7 +56,10 @@ export const DownloadCard: React.FC<{ onOpen: (modelId: string) => void }> = ({
   }, [done]);
   useEffect(() => {
     if (!done?.out) return;
-    const b = window.setTimeout(() => setDone(null), DONE_OUT_MS);
+    const b = window.setTimeout(
+      () => setDone(null),
+      motionMs("--dur-quick", 180),
+    );
     return () => window.clearTimeout(b);
   }, [done]);
 
@@ -93,7 +96,7 @@ export const DownloadCard: React.FC<{ onOpen: (modelId: string) => void }> = ({
           <ActionGlyph name="check" />
         </span>
         <span className="track">
-          <span style={{ width: "100%" }} />
+          <span style={{ "--p": 1 } as React.CSSProperties} />
         </span>
       </div>
     );
@@ -154,7 +157,7 @@ export const DownloadCard: React.FC<{ onOpen: (modelId: string) => void }> = ({
         <ActionGlyph name={isPaused ? "download" : "pause"} />
       </button>
       <span className="track">
-        <span style={{ width: `${pct}%` }} />
+        <span style={{ "--p": pct / 100 } as React.CSSProperties} />
       </span>
     </div>
   );

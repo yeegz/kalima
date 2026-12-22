@@ -3,6 +3,7 @@
 @import "tailwindcss" source(".");
 @import "./styles/theme.css";
 @import "./styles/kalima-tokens.css";
+@import "./styles/arabic.css";
 
 /* Register the shared color tokens (src/styles/theme.css) as Tailwind
    utilities */
@@ -27,6 +28,10 @@
   --color-ink-3: var(--color-ink-3);
   --color-line: var(--color-line);
   --color-line-strong: var(--color-line-strong);
+  /* Motion curves as `ease-*` utilities; values in kalima-tokens.css. */
+  --ease-move: var(--ease-move);
+  --ease-out-soft: var(--ease-out-soft);
+  --ease-exit: var(--ease-exit);
 }
 
 /* Noto Sans CJK subset (see src/lib/utils/cjkFont.ts): Windows' CJK fonts
@@ -70,169 +75,22 @@
   --spacing-lead: 20px;
   --spacing-lead-max: 32px;
 
-  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Kalima motion, matched to the boards (docs/design-drafts *_css.txt). */
-  --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-mark: cubic-bezier(0.24, 0.74, 0.26, 1);
-  --spring-pop: linear(
-    0,
-    0.061,
-    0.202,
-    0.375,
-    0.546,
-    0.697,
-    0.819,
-    0.911,
-    0.975,
-    1.015,
-    1.037,
-    1.045,
-    1.045,
-    1.04,
-    1.033,
-    1.025,
-    1.017,
-    1.011,
-    1.006,
-    1.002,
-    1,
-    0.999,
-    0.998,
-    0.998,
-    1
-  );
-  --spring-smooth: linear(
-    0,
-    0.05,
-    0.16,
-    0.289,
-    0.416,
-    0.53,
-    0.629,
-    0.71,
-    0.776,
-    0.829,
-    0.87,
-    0.902,
-    0.926,
-    0.945,
-    0.959,
-    0.969,
-    0.977,
-    0.983,
-    0.988,
-    0.991,
-    0.993,
-    0.995,
-    0.996,
-    0.997,
-    1
-  );
-  --spring-snappy: linear(
-    0,
-    0.048,
-    0.159,
-    0.297,
-    0.437,
-    0.567,
-    0.68,
-    0.772,
-    0.845,
-    0.9,
-    0.941,
-    0.969,
-    0.988,
-    1,
-    1.007,
-    1.01,
-    1.011,
-    1.011,
-    1.01,
-    1.008,
-    1.006,
-    1.005,
-    1.004,
-    1.003,
-    1
-  );
-
+  /* Motion comes from src/styles/kalima-tokens.css (motion v2). */
   /* An onboarding step's content arrives from the direction of travel. */
-  --animate-step-in: step-in 240ms var(--ease-move) both;
-  /* A main-window page rises in. */
-  --animate-page-in: page-in 210ms var(--ease-move);
+  --animate-step-in: step-in var(--dur-snappy) var(--ease-move) both;
   /* A notice or toast drops into place. */
-  --animate-note-in: note-in 320ms var(--spring-smooth) both;
+  --animate-note-in: note-in var(--dur-smooth) var(--spring-smooth) both;
   /* The Kalima mark plays once: dots land, bars squash and settle. */
-  --animate-mark-dots: mark-dots 560ms var(--ease-mark) both;
-  --animate-mark-bars: mark-bars 560ms var(--ease-mark) both;
-
-  /* The mascot waves once on arrival (it rests tilted -8deg) */
-  --animate-wave: wave 1100ms var(--ease-glide) 250ms both;
-  /* A high five: lunge, squash, settle; the burst over it */
-  --animate-slap: slap 420ms var(--ease-glide);
-  --animate-burst: burst 420ms var(--ease-glide);
+  --animate-mark-dots: mark-dots var(--dur-mark) var(--ease-mark) both;
+  --animate-mark-bars: mark-bars var(--dur-mark) var(--ease-mark) both;
   /* Something new rises into place */
-  --animate-rise: rise 260ms var(--ease-glide);
-  /* A menu drops open from its button */
-  --animate-drop: drop 160ms var(--ease-move);
+  --animate-rise: rise var(--dur-pop) var(--ease-out);
   /* A word swapped in place (the Models page's pinned section name) */
-  --animate-fade: fade 180ms ease-out;
-  /* A shortcut being captured: the empty slot's dashed edge breathes */
-  --animate-key-slot: key-slot 1.2s ease-in-out infinite;
+  --animate-fade: fade var(--dur-quick) var(--ease-out-soft);
+  /* A shortcut being captured: the empty slot's dashed edge breathes. It ends
+     when a key lands, and never runs under reduced motion. */
+  --animate-key-slot: key-slot 1.2s var(--ease-layout) infinite;
 
-  @keyframes wave {
-    0% {
-      rotate: -8deg;
-    }
-    20% {
-      rotate: 10deg;
-    }
-    40% {
-      rotate: -14deg;
-    }
-    60% {
-      rotate: 8deg;
-    }
-    80% {
-      rotate: -10deg;
-    }
-    100% {
-      rotate: -8deg;
-    }
-  }
-  @keyframes slap {
-    0% {
-      rotate: -8deg;
-      scale: 1;
-    }
-    30% {
-      rotate: 4deg;
-      scale: 1.16 1.08;
-    }
-    45% {
-      rotate: 2deg;
-      scale: 0.94 1.02;
-    }
-    100% {
-      rotate: -8deg;
-      scale: 1;
-    }
-  }
-  @keyframes burst {
-    0% {
-      opacity: 0;
-      scale: 0.6;
-    }
-    25% {
-      opacity: 1;
-      scale: 1.1;
-    }
-    100% {
-      opacity: 0;
-      scale: 1.3;
-      translate: 0 -6px;
-    }
-  }
   @keyframes fade {
     from {
       opacity: 0;
@@ -242,12 +100,6 @@
     from {
       opacity: 0.5;
       translate: var(--step-dx, 10px) 0;
-    }
-  }
-  @keyframes page-in {
-    from {
-      opacity: 0.56;
-      translate: 0 5px;
     }
   }
   @keyframes note-in {
@@ -278,13 +130,6 @@
       translate: 0 6px;
     }
   }
-  @keyframes drop {
-    from {
-      opacity: 0;
-      translate: 0 -4px;
-      scale: 0.97;
-    }
-  }
   /* Via a variable: Tailwind can't polyfill color-mix inside a keyframe. */
   @keyframes key-slot {
     50% {
@@ -313,9 +158,6 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --step-dx: 0px;
-  }
-  .animate-page-in {
-    animation: fade 120ms linear;
   }
   .mark-play .mark-dots,
   .mark-play .mark-bars {

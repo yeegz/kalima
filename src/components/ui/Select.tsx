@@ -56,7 +56,8 @@ const selectStyles: StylesConfig<SelectOption, false> = {
     backgroundColor: state.isFocused ? focusBackground : baseBackground,
     fontSize: "0.875rem",
     color: "var(--color-text)",
-    transition: "all 150ms ease",
+    transition:
+      "background-color var(--dur-out) var(--ease-out-soft), border-color var(--dur-out) var(--ease-out-soft), box-shadow var(--dur-micro) var(--ease-out-soft)",
     ":hover": {
       borderColor: "var(--color-logo-primary)",
       backgroundColor: hoverBackground,

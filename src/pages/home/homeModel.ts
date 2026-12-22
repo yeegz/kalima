@@ -16,6 +16,10 @@ export interface EntryLike {
   app_name: string | null;
   source_name: string | null;
   use_said: boolean;
+  /** The style it was tidied in, when it was. */
+  style_name?: string | null;
+  /** Its share of the day's word count, when counting was on. */
+  word_count?: number | null;
 }
 
 /** What Home shows and pastes for an entry. */
@@ -199,19 +203,68 @@ export interface Filters {
   app: string;
   /** "all", a language code, or MIXED. */
   language: string;
+  /** "all", SAID, TIDIED, or a style's name. */
+  style: string;
 }
 
-export const NO_FILTERS: Filters = { query: "", app: "all", language: "all" };
+export const NO_FILTERS: Filters = {
+  query: "",
+  app: "all",
+  language: "all",
+  style: "all",
+};
 
 export const isFiltering = (f: Filters) =>
-  f.query.trim() !== "" || f.app !== "all" || f.language !== "all";
+  f.query.trim() !== "" ||
+  f.app !== "all" ||
+  f.language !== "all" ||
+  f.style !== "all";
 
-/** Lower-cased, without Arabic diacritics, so "صحّح" finds "صحح". */
-const fold = (s: string) =>
+/* ---------- styles ---------- */
+
+/** The Style filter's "Just my words": takes Kalima didn't tidy. */
+export const SAID = "said";
+/** Tidied, in a style history didn't keep the name of. */
+export const TIDIED = "tidied";
+
+/** Which Style filter choice an entry falls under. */
+export const styleKey = (e: EntryLike) => {
+  if (e.use_said || !e.post_processed_text?.trim()) return SAID;
+  return e.style_name?.trim() || TIDIED;
+};
+
+/**
+ * The Style filter's choices after "Any": "Just my words", then each style
+ * history holds, most used first. Only what's there, so no choice is empty.
+ */
+export const styleChoices = (entries: EntryLike[]) => {
+  const uses = new Map<string, number>();
+  for (const e of entries) {
+    const key = styleKey(e);
+    uses.set(key, (uses.get(key) ?? 0) + 1);
+  }
+  const named = [...uses.entries()]
+    .filter(([key]) => key !== SAID)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([key]) => key);
+  return uses.has(SAID) ? [SAID, ...named] : named;
+};
+
+/**
+ * Folded for search: lower case, no Arabic diacritics or tatweel, the alef
+ * forms as ا, ة as ه, ى as ي, and Arabic-Indic digits as 0 to 9, so "صحّح"
+ * finds "صحح" and "مدرسة" finds "مدرسه".
+ */
+export const fold = (s: string) =>
   s
     .toLocaleLowerCase()
     .normalize("NFKD")
-    .replace(/[ً-ٰٟ̀-ͯ]/g, "");
+    .replace(/[\u064B-\u065F\u0670\u0300-\u036F\u0640]/g, "")
+    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
+    .replace(/\u0629/g, "\u0647")
+    .replace(/\u0649/g, "\u064A")
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 
 export const matches = (
   e: EntryLike,
@@ -221,6 +274,7 @@ export const matches = (
   if (f.app !== "all" && e.app_id !== f.app) return false;
   if (f.language !== "all" && entryLanguage(e, languages) !== f.language)
     return false;
+  if (f.style !== "all" && styleKey(e) !== f.style) return false;
   const q = fold(f.query.trim());
   if (!q) return true;
   const hay = fold(
@@ -249,6 +303,35 @@ export const appChoices = (entries: EntryLike[]) => {
     (a, b) => b.uses - a.uses || a.name.localeCompare(b.name),
   );
 };
+
+/* ---------- day totals and attention ---------- */
+
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "word" })
+    : null;
+
+/** Words in `text`, by the language's own word breaks where it has them. */
+export const countWords = (text: string) => {
+  if (!text.trim()) return 0;
+  if (!segmenter) return text.trim().split(/\s+/).length;
+  let n = 0;
+  for (const part of segmenter.segment(text)) if (part.isWordLike) n += 1;
+  return n;
+};
+
+/** A day's words: the counted share when it was kept, else what it says. */
+export const dayWords = (entries: EntryLike[]) =>
+  entries.reduce(
+    (sum, e) => sum + (e.word_count ?? countWords(shownText(e))),
+    0,
+  );
+
+/** Takes with a recording but no text, not being written right now. */
+export const unwritten = <T extends EntryLike>(
+  entries: T[],
+  busy: (id: number) => boolean,
+) => entries.filter((e) => !busy(e.id) && shownText(e).trim() === "");
 
 /* ---------- the week line ---------- */
 

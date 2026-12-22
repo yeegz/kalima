@@ -4,11 +4,12 @@ import { ActionGlyph } from "@/components/shell/Glyph";
 import { useModelRouting } from "@/hooks/useModelRouting";
 import { languageList } from "@/lib/constants/languages";
 import { formatSize } from "@/lib/models/rating";
+import { motionMs } from "@/lib/utils/motion";
 
 /** How long "<language> is ready" stays before it folds away. */
 const READY_MS = 4700;
-/** The fold (board .fold.out, 340 ms), then it's gone. */
-const FOLD_MS = 350;
+/** The fold (board .fold.out, --dur-pop), then it's gone. */
+const foldMs = () => motionMs("--dur-pop", 220) + 20;
 
 /**
  * Home's model notice (main-window board, modelNote): one of your languages
@@ -55,7 +56,7 @@ export const ModelNotice: React.FC<{ onOpenModel: (id: string) => void }> = ({
       () => setReady((r) => (r ? { ...r, out: true } : r)),
       READY_MS,
     );
-    const gone = window.setTimeout(() => setReady(null), READY_MS + FOLD_MS);
+    const gone = window.setTimeout(() => setReady(null), READY_MS + foldMs());
     return () => {
       window.clearTimeout(fold);
       window.clearTimeout(gone);
@@ -104,7 +105,7 @@ export const ModelNotice: React.FC<{ onOpenModel: (id: string) => void }> = ({
                 aria-valuemax={100}
                 aria-label={target.name}
               >
-                <span style={{ width: `${pct}%` }} />
+                <span style={{ "--p": pct / 100 } as React.CSSProperties} />
               </span>
             )}
           </button>

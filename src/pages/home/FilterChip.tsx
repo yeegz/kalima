@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { ActionGlyph } from "@/components/shell/Glyph";
 
 export interface FilterChoice {
@@ -9,7 +10,7 @@ export interface FilterChoice {
 
 /**
  * A filter as a small pop-up chip (main-window board, `.pchip` + `.menu`):
- * its name until something is picked, then the pick, drawn dark.
+ * its name until something is picked, then "App: Slack" in words, filled.
  */
 export const FilterChip: React.FC<{
   /** Its name in the outside-click check (`data-menu-root`). */
@@ -21,6 +22,7 @@ export const FilterChip: React.FC<{
   onToggle: () => void;
   onPick: (id: string) => void;
 }> = ({ menu, label, value, choices, open, onToggle, onPick }) => {
+  const { t } = useTranslation();
   const active = value !== "all";
   const picked = choices.find((c) => c.id === value);
   const listRef = useRef<HTMLDivElement>(null);
@@ -53,22 +55,18 @@ export const FilterChip: React.FC<{
     <div style={{ position: "relative" }} data-menu-root={menu}>
       <button
         type="button"
-        className="pchip"
+        className={`pchip${active ? " on" : ""}`}
         ref={triggerRef}
         onClick={onToggle}
-        aria-label={active && picked ? `${label}, ${picked.name}` : label}
         aria-expanded={open}
         aria-haspopup="menu"
-        style={{
-          background: active ? "var(--ink)" : "var(--surface)",
-          color: active ? "var(--ground)" : "var(--ink)",
-          boxShadow: active
-            ? "none"
-            : "0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,0.04)",
-        }}
       >
-        {active && picked ? picked.name : label}
-        <ActionGlyph name="down" style={{ width: 12, height: 12 }} />
+        <bdi>
+          {active && picked
+            ? t("home.filters.chip", { label, value: picked.name })
+            : label}
+        </bdi>
+        <ActionGlyph name="down" className="ai pchip-caret" />
       </button>
       {open && (
         <div

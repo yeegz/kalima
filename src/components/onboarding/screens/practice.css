@@ -159,9 +159,9 @@
   touch-action: none;
   user-select: none;
   transition:
-    transform 90ms var(--ease-move),
-    scale 90ms var(--ease-move),
-    filter 120ms ease-out;
+    transform var(--dur-release) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft),
+    filter var(--dur-out) var(--ease-out-soft);
 }
 .practice-hold:hover {
   filter: brightness(1.12);

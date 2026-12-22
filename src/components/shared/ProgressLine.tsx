@@ -19,13 +19,16 @@ export const ProgressLine: React.FC<ProgressLineProps> = ({
     aria-hidden="true"
     className={`block overflow-hidden rounded-full bg-line ${className}`}
   >
+    {/* Full width, slid in from the start edge: compositor-only, round cap. */}
     <i
-      className={`block h-full rounded-[inherit] bg-background-ui transition-[width] duration-[120ms] ease-linear ${
+      className={`block h-full rounded-[inherit] bg-background-ui translate-x-[calc((var(--p)-1)*100%)] rtl:translate-x-[calc((1-var(--p))*100%)] transition-[translate] duration-(--dur-micro) ease-linear ${
         busy ? "animate-pulse motion-reduce:animate-none" : ""
       }`}
-      style={{
-        width: `${(Math.min(1, Math.max(0, value)) * 100).toFixed(1)}%`,
-      }}
+      style={
+        {
+          "--p": Math.min(1, Math.max(0, value)).toFixed(3),
+        } as React.CSSProperties
+      }
     />
   </span>
 );
