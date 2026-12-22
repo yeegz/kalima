@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "保持麦克风开启",
+      "kinds": {
+        "meeting": "会议",
+        "lecture": "课堂",
+        "note": "笔记"
+      },
+      "kindLines": {
+        "meeting": "谁说了什么、决定和待办。",
+        "lecture": "要点、术语和需要复习的内容。",
+        "note": "把你的想法整理成要点。"
+      },
+      "systemAudio": "同时录制通话声音",
+      "button": "开始",
+      "failed": "会话未能开始"
+    },
+    "live": {
+      "recording": "正在聆听",
+      "paused": "已暂停",
+      "transcribing": "正在捕捉最后的话",
+      "summarising": "正在撰写笔记",
+      "pause": "暂停",
+      "resume": "继续",
+      "stop": "停止并生成笔记",
+      "waiting": "说话时文字会出现在这里，约每 15 秒更新一次。",
+      "you": "你",
+      "others": "其他人",
+      "open": "打开"
+    },
+    "find": {
+      "placeholder": "搜索或询问你的会话",
+      "ask": "询问",
+      "asking": "正在阅读你的会话",
+      "noModel": "在风格中设置整理模型，即可获得文字回答。相关内容在这里：",
+      "nothing": "你的会话中没有匹配的内容。",
+      "answeredBy": "由 {{name}} 回答",
+      "onDevice": "在这台电脑上",
+      "inTitle": "标题",
+      "inNotes": "笔记",
+      "inTranscript": "转写",
+      "results_one": "{{count}} 个匹配",
+      "results_other": "{{count}} 个匹配"
+    },
+    "list": {
+      "emptyTitle": "还没有会话",
+      "emptyLine": "为下一次会议或课程开始一个。停止后笔记会自动生成。",
+      "tasks_one": "{{count}} 项待办",
+      "tasks_other": "{{count}} 项待办",
+      "minutes": "{{count}} 分钟",
+      "underMinute": "不到一分钟",
+      "writing": "正在撰写笔记"
+    },
+    "view": {
+      "back": "会话",
+      "summary": "摘要",
+      "keyPoints": "要点",
+      "mainIdeas": "主要想法",
+      "actions": "行动项",
+      "homework": "待办",
+      "decisions": "决定",
+      "questions": "待解决的问题",
+      "review": "需复习",
+      "terms": "术语",
+      "timeline": "时间线",
+      "transcript": "转写",
+      "askThis": "询问这次会话",
+      "askPlaceholder": "关于发布，决定了什么？",
+      "notesBy": "笔记由 {{name}} 生成",
+      "notesSimple": "在这台电脑上生成的简易笔记",
+      "copy": "复制为 Markdown",
+      "copied": "已复制笔记和转写",
+      "rewrite": "重新生成笔记",
+      "rewriting": "正在撰写",
+      "delete": "删除",
+      "deleteConfirm": "删除这次会话？笔记和转写将永久消失。",
+      "deleteYes": "删除会话",
+      "cancel": "取消",
+      "rename": "重命名",
+      "jump": "跳到转写中的 {{time}}",
+      "noWords": "这次会话没有听到任何内容。",
+      "noNotes": "还没有笔记。",
+      "systemAudioWarning": "只录制了你的麦克风。"
+    }
+  }
+}

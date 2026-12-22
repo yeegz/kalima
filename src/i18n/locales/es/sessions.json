@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Deja el micrófono abierto",
+      "kinds": {
+        "meeting": "Reunión",
+        "lecture": "Clase",
+        "note": "Nota"
+      },
+      "kindLines": {
+        "meeting": "Quién dijo qué, decisiones y tareas.",
+        "lecture": "Ideas principales, términos y qué repasar.",
+        "note": "Tus ideas, ordenadas en puntos."
+      },
+      "systemAudio": "Grabar también el sonido de la llamada",
+      "button": "Iniciar",
+      "failed": "La sesión no se inició"
+    },
+    "live": {
+      "recording": "Escuchando",
+      "paused": "En pausa",
+      "transcribing": "Captando las últimas palabras",
+      "summarising": "Escribiendo tus notas",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "stop": "Detener y escribir notas",
+      "waiting": "Las palabras aparecen aquí mientras se habla, cada 15 segundos aproximadamente.",
+      "you": "Tú",
+      "others": "Otros",
+      "open": "Abrir"
+    },
+    "find": {
+      "placeholder": "Busca o pregunta en tus sesiones",
+      "ask": "Preguntar",
+      "asking": "Leyendo tus sesiones",
+      "noModel": "Configura un modelo de orden en Estilos para obtener respuestas escritas. Aquí es donde aparece:",
+      "nothing": "Nada en tus sesiones coincide.",
+      "answeredBy": "Respondido por {{name}}",
+      "onDevice": "en este ordenador",
+      "inTitle": "Título",
+      "inNotes": "Notas",
+      "inTranscript": "Transcripción",
+      "results_one": "{{count}} coincidencia",
+      "results_other": "{{count}} coincidencias"
+    },
+    "list": {
+      "emptyTitle": "Aún no hay sesiones",
+      "emptyLine": "Empieza una para tu próxima reunión o clase. Las notas se escriben solas al detener.",
+      "tasks_one": "{{count}} tarea",
+      "tasks_other": "{{count}} tareas",
+      "minutes": "{{count}} min",
+      "underMinute": "Menos de un minuto",
+      "writing": "Escribiendo notas"
+    },
+    "view": {
+      "back": "Sesiones",
+      "summary": "Resumen",
+      "keyPoints": "Puntos clave",
+      "mainIdeas": "Ideas principales",
+      "actions": "Acciones",
+      "homework": "Por hacer",
+      "decisions": "Decisiones",
+      "questions": "Preguntas abiertas",
+      "review": "Para repasar",
+      "terms": "Términos",
+      "timeline": "Cronología",
+      "transcript": "Transcripción",
+      "askThis": "Pregunta sobre esta sesión",
+      "askPlaceholder": "¿Qué se decidió sobre el lanzamiento?",
+      "notesBy": "Notas de {{name}}",
+      "notesSimple": "Notas simples hechas en este ordenador",
+      "copy": "Copiar como Markdown",
+      "copied": "Notas y transcripción copiadas",
+      "rewrite": "Reescribir las notas",
+      "rewriting": "Escribiendo",
+      "delete": "Eliminar",
+      "deleteConfirm": "¿Eliminar esta sesión? Sus notas y su transcripción se pierden para siempre.",
+      "deleteYes": "Eliminar sesión",
+      "cancel": "Cancelar",
+      "rename": "Renombrar",
+      "jump": "Ir a {{time}} en la transcripción",
+      "noWords": "No se oyó nada en esta sesión.",
+      "noNotes": "Aún no hay notas.",
+      "systemAudioWarning": "Solo se grabó tu micrófono."
+    }
+  }
+}

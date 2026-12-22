@@ -8,6 +8,7 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "홈",
+      "sessions": "세션",
       "styles": "스타일",
       "dictionary": "사전",
       "models": "모델"

@@ -1,7 +1,13 @@
 import type { NavGlyphName } from "./glyphs";
 
-/** The four pages in the sidebar (main-window board, NAV). */
-export const MAIN_PAGES = ["home", "styles", "dictionary", "models"] as const;
+/** The pages in the sidebar (main-window board, NAV). */
+export const MAIN_PAGES = [
+  "home",
+  "sessions",
+  "styles",
+  "dictionary",
+  "models",
+] as const;
 export type MainPage = (typeof MAIN_PAGES)[number];
 
 /** Settings groups, in the board's order (app_script.js G). */
@@ -25,6 +31,7 @@ export type Route =
 
 export const PAGE_GLYPH: Record<MainPage, NavGlyphName> = {
   home: "home",
+  sessions: "sessions",
   styles: "styles",
   dictionary: "dict",
   models: "models",

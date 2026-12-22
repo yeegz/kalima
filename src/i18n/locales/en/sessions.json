@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Keep the mic open",
+      "kinds": {
+        "meeting": "Meeting",
+        "lecture": "Lecture",
+        "note": "Note"
+      },
+      "kindLines": {
+        "meeting": "Who said what, decisions and tasks.",
+        "lecture": "Main ideas, terms and what to revise.",
+        "note": "Your thoughts, tidied into points."
+      },
+      "systemAudio": "Also record the call's sound",
+      "button": "Start",
+      "failed": "The session didn't start"
+    },
+    "live": {
+      "recording": "Listening",
+      "paused": "Paused",
+      "transcribing": "Catching the last words",
+      "summarising": "Writing your notes",
+      "pause": "Pause",
+      "resume": "Resume",
+      "stop": "Stop and write notes",
+      "waiting": "Words appear here as people speak, about every 15 seconds.",
+      "you": "You",
+      "others": "Others",
+      "open": "Open"
+    },
+    "find": {
+      "placeholder": "Search or ask your sessions",
+      "ask": "Ask",
+      "asking": "Reading your sessions",
+      "noModel": "Set up a tidy-up model in Styles to get written answers. Here's where it comes up:",
+      "nothing": "Nothing in your sessions matches that.",
+      "answeredBy": "Answered by {{name}}",
+      "onDevice": "on this computer",
+      "inTitle": "Title",
+      "inNotes": "Notes",
+      "inTranscript": "Transcript",
+      "results_one": "{{count}} match",
+      "results_other": "{{count}} matches"
+    },
+    "list": {
+      "emptyTitle": "No sessions yet",
+      "emptyLine": "Start one for your next meeting or class. The notes write themselves when you stop.",
+      "tasks_one": "{{count}} task",
+      "tasks_other": "{{count}} tasks",
+      "minutes": "{{count}} min",
+      "underMinute": "Under a minute",
+      "writing": "Writing notes"
+    },
+    "view": {
+      "back": "Sessions",
+      "summary": "Summary",
+      "keyPoints": "Key points",
+      "mainIdeas": "Main ideas",
+      "actions": "Action items",
+      "homework": "To do",
+      "decisions": "Decisions",
+      "questions": "Open questions",
+      "review": "To revise",
+      "terms": "Terms",
+      "timeline": "Timeline",
+      "transcript": "Transcript",
+      "askThis": "Ask about this session",
+      "askPlaceholder": "What was decided about the launch?",
+      "notesBy": "Notes by {{name}}",
+      "notesSimple": "Simple notes made on this computer",
+      "copy": "Copy as Markdown",
+      "copied": "Copied the notes and transcript",
+      "rewrite": "Write notes again",
+      "rewriting": "Writing",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this session? Its notes and transcript go for good.",
+      "deleteYes": "Delete session",
+      "cancel": "Cancel",
+      "rename": "Rename",
+      "jump": "Go to {{time}} in the transcript",
+      "noWords": "Nothing was heard in this session.",
+      "noNotes": "No notes yet.",
+      "systemAudioWarning": "Only your microphone was recorded."
+    }
+  }
+}

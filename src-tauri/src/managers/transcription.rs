@@ -241,6 +241,12 @@ impl Drop for StreamWorkerGuard {
     }
 }
 
+/// Takes up to this long (16 kHz samples) decode on a guessed language while
+/// detection runs; see [`TranscriptionManager::speculation`].
+const SPECULATE_MAX_SAMPLES: usize = 20 * 16_000;
+/// A model's warm-up run: long enough to touch the kernels a take uses.
+const WARM_UP_SAMPLES: usize = 3 * 16_000 / 2;
+
 #[derive(Clone)]
 pub struct TranscriptionManager {
     /// The transcribe-cpp engine: owns the worker process, its model, and
@@ -282,6 +288,9 @@ pub struct TranscriptionManager {
     /// short to detect is most likely in the language spoken just before,
     /// not in the first preferred language.
     last_detected_language: Arc<Mutex<Option<String>>>,
+    /// The model and language the last routed take went to. The next take
+    /// starts decoding on them while its language is still being detected.
+    last_route: Arc<Mutex<Option<(String, String)>>>,
 }
 
 impl TranscriptionManager {
@@ -304,6 +313,7 @@ impl TranscriptionManager {
             job_active: Arc::new(AtomicBool::new(false)),
             language_detector: Arc::new(LanguageDetector::default()),
             last_detected_language: Arc::new(Mutex::new(None)),
+            last_route: Arc::new(Mutex::new(None)),
         };
 
         // Start the idle watcher
@@ -726,17 +736,80 @@ impl TranscriptionManager {
                     .reload_model_on_next_use
                     .store(false, Ordering::Release);
             }
-            if let Err(e) = self_clone.load_model(&target) {
-                error!("Failed to load model {}: {}", target, e);
-                if raise_notice {
-                    self_clone.raise_model_load_failed(&target, &e);
+            let loaded = match self_clone.load_model(&target) {
+                Ok(()) => true,
+                Err(e) => {
+                    error!("Failed to load model {}: {}", target, e);
+                    if raise_notice {
+                        self_clone.raise_model_load_failed(&target, &e);
+                    }
+                    false
                 }
+            };
+            {
+                let mut is_loading = self_clone.is_loading.lock().unwrap();
+                *is_loading = false;
+                self_clone.loading_condvar.notify_all();
             }
-            let mut is_loading = self_clone.is_loading.lock().unwrap();
-            *is_loading = false;
-            self_clone.loading_condvar.notify_all();
+            if loaded {
+                self_clone.warm_up(&target);
+            }
         });
         true
+    }
+
+    /// [`warm_up`](Self::warm_up) on whatever is loaded (`--warm-up`).
+    pub fn warm_up_loaded(&self) {
+        if let Some(model) = self.get_current_model() {
+            self.warm_up(&model);
+        }
+    }
+
+    /// One short run on a model just loaded on the GPU, while the person is
+    /// still talking: the GPU compiles its kernels on first use (about a
+    /// second on Apple silicon), and that used to land on the first take
+    /// after every load. Skipped for streaming models, whose stream needs the
+    /// engine at once, and on the CPU, which compiles nothing.
+    fn warm_up(&self, model_id: &str) {
+        let Some(info) = self.engine.loaded() else {
+            return;
+        };
+        if !info.on_gpu
+            || info.capabilities.supports_streaming
+            || self.get_current_model().as_deref() != Some(model_id)
+            || self.is_streaming()
+            || self.active_stream_worker.load(Ordering::Acquire) != 0
+        {
+            return;
+        }
+        let settings = get_settings(&self.app_handle);
+        let setup = run_setup(
+            &info,
+            &settings,
+            model_id,
+            LanguageDecision {
+                language: None,
+                source: LanguageSource::Model,
+            },
+        );
+        // Quiet noise, not silence: a model may skip a silent clip outright.
+        let mut seed: u32 = 0x9E37_79B9;
+        let pcm: Vec<f32> = (0..WARM_UP_SAMPLES)
+            .map(|_| {
+                seed ^= seed << 13;
+                seed ^= seed >> 17;
+                seed ^= seed << 5;
+                (seed as f32 / u32::MAX as f32 - 0.5) * 0.002
+            })
+            .collect();
+        let started = Instant::now();
+        match self.run_batch(self.engine.cancel_mark(), pcm, &setup.run_options, model_id) {
+            Ok(_) => info!(
+                "Warmed up {model_id} in {} ms",
+                started.elapsed().as_millis()
+            ),
+            Err(e) => debug!("Warm-up of {model_id} skipped: {e}"),
+        }
     }
 
     // --- Models & languages (Kalima) ---
@@ -843,6 +916,10 @@ impl TranscriptionManager {
             &supports,
         );
         info!("Language routing: {} → {}", decision.intent(), model);
+        if let Some(language) = decision.language.clone() {
+            *self.last_route.lock().unwrap_or_else(|e| e.into_inner()) =
+                Some((model.clone(), language));
+        }
         Some((decision, model))
     }
 
@@ -1131,6 +1208,9 @@ impl TranscriptionManager {
     pub fn transcribe_recording(&self, samples: Vec<f32>) -> Result<Transcription> {
         let started = Instant::now();
         if !samples.is_empty() {
+            if let Some(guess) = self.speculation(&samples) {
+                return self.transcribe_speculatively(started, samples, guess);
+            }
             if let Some((decision, model)) = self.route_by_language(&samples) {
                 self.cancel_stream();
                 self.switch_model_for_run(&model)?;
@@ -1139,6 +1219,85 @@ impl TranscriptionManager {
         }
         let live = self.finalize_live(samples.len())?;
         self.complete(started, samples, live, None)
+    }
+
+    /// For a routed take: the model and language of the last one, while that
+    /// model is still loaded and nothing else holds the engine. Long takes
+    /// aren't guessed: a wrong guess would cost a whole extra decode, and
+    /// detection is a small share of their time anyway.
+    fn speculation(&self, samples: &[f32]) -> Option<(String, LanguageDecision)> {
+        if samples.len() > SPECULATE_MAX_SAMPLES
+            || std::env::var_os("KALIMA_NO_SPECULATE").is_some()
+            || self.job_active()
+            || self.is_streaming()
+            || self.active_stream_worker.load(Ordering::Acquire) != 0
+            || *self.is_loading.lock().unwrap()
+            || !self.is_model_loaded()
+            || !self.needs_model_routing()
+        {
+            return None;
+        }
+        let (model, language) = self
+            .last_route
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()?;
+        (self.get_current_model().as_deref() == Some(model.as_str())).then(|| {
+            (
+                model,
+                LanguageDecision {
+                    language: Some(language),
+                    source: LanguageSource::Detected,
+                },
+            )
+        })
+    }
+
+    /// Detects the language while the loaded model already decodes the take
+    /// in the language guessed. When detection agrees (most takes: people
+    /// keep to one language), the decode is used and detection cost nothing;
+    /// when it doesn't, the take runs again on the model it picked.
+    fn transcribe_speculatively(
+        &self,
+        started: Instant,
+        samples: Vec<f32>,
+        (model, guess): (String, LanguageDecision),
+    ) -> Result<Transcription> {
+        let mark = self.engine.cancel_mark();
+        let (routed, decoded) = thread::scope(|scope| {
+            let route = scope.spawn(|| self.route_by_language(&samples));
+            let decoded = self.decode_batch(samples.clone(), Some(guess.clone()));
+            (route.join().ok().flatten(), decoded)
+        });
+        match routed {
+            Some((decision, routed_model))
+                if routed_model == model && decision.language == guess.language =>
+            {
+                match decoded {
+                    Ok(outcome) => {
+                        debug!("Language routing: the decode started early is kept");
+                        self.finish(started, samples.len(), outcome)
+                    }
+                    Err(e) if self.engine.cancelled_since(mark) => Err(e),
+                    Err(e) => {
+                        warn!("The decode started early failed ({e}); running it again");
+                        self.complete(started, samples, None, Some(decision))
+                    }
+                }
+            }
+            _ if self.engine.cancelled_since(mark) => {
+                Err(anyhow::anyhow!("Transcription cancelled"))
+            }
+            Some((decision, routed_model)) => {
+                info!(
+                    "Language routing: guessed {:?} on {model}, heard {:?}; running again",
+                    guess.language, decision.language
+                );
+                self.switch_model_for_run(&routed_model)?;
+                self.complete(started, samples, None, Some(decision))
+            }
+            None => self.complete(started, samples, None, None),
+        }
     }
 
     /// The final text of one transcription, from its live result or else a
@@ -1173,6 +1332,16 @@ impl TranscriptionManager {
             Some(outcome) => self.split_if_mixed(outcome, &audio)?,
             None => self.decode_batch(audio, routed)?,
         };
+        self.finish(started, audio_len, outcome)
+    }
+
+    /// The text, language and log line of a decoded take.
+    fn finish(
+        &self,
+        started: Instant,
+        audio_len: usize,
+        outcome: RunOutcome,
+    ) -> Result<Transcription> {
         let settings = get_settings(&self.app_handle);
         let language = outcome
             .setup

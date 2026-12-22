@@ -24,6 +24,7 @@
       "subjectReady": "Onderwerp klaar"
     },
     "quiet": "Ik hoor je niet",
+    "kept": "Bewaard voor {{place}}",
     "context": {
       "subject": "Onderwerpregel"
     }

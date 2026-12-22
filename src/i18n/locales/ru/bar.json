@@ -24,6 +24,7 @@
       "subjectReady": "Тема готова"
     },
     "quiet": "Не слышу вас",
+    "kept": "Сохранено для {{place}}",
     "context": {
       "subject": "Строка темы"
     }

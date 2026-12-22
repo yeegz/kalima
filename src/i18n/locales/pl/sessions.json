@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Zostaw mikrofon włączony",
+      "kinds": {
+        "meeting": "Spotkanie",
+        "lecture": "Wykład",
+        "note": "Notatka"
+      },
+      "kindLines": {
+        "meeting": "Kto co powiedział, decyzje i zadania.",
+        "lecture": "Główne myśli, pojęcia i co powtórzyć.",
+        "note": "Twoje myśli, uporządkowane w punkty."
+      },
+      "systemAudio": "Nagrywaj też dźwięk rozmowy",
+      "button": "Start",
+      "failed": "Sesja nie wystartowała"
+    },
+    "live": {
+      "recording": "Słucham",
+      "paused": "Wstrzymano",
+      "transcribing": "Łapię ostatnie słowa",
+      "summarising": "Piszę notatki",
+      "pause": "Wstrzymaj",
+      "resume": "Wznów",
+      "stop": "Zatrzymaj i napisz notatki",
+      "waiting": "Słowa pojawiają się tu w trakcie mówienia, mniej więcej co 15 sekund.",
+      "you": "Ty",
+      "others": "Inni",
+      "open": "Otwórz"
+    },
+    "find": {
+      "placeholder": "Szukaj lub pytaj o swoje sesje",
+      "ask": "Zapytaj",
+      "asking": "Czytam twoje sesje",
+      "noModel": "Ustaw model porządkowania w Stylach, aby dostawać pisemne odpowiedzi. Oto gdzie to występuje:",
+      "nothing": "W twoich sesjach nic tego nie zawiera.",
+      "answeredBy": "Odpowiedź: {{name}}",
+      "onDevice": "na tym komputerze",
+      "inTitle": "Tytuł",
+      "inNotes": "Notatki",
+      "inTranscript": "Transkrypcja",
+      "results_one": "{{count}} wynik",
+      "results_other": "{{count}} wyników"
+    },
+    "list": {
+      "emptyTitle": "Brak sesji",
+      "emptyLine": "Zacznij jedną na następne spotkanie lub zajęcia. Notatki piszą się same po zatrzymaniu.",
+      "tasks_one": "{{count}} zadanie",
+      "tasks_other": "{{count}} zadań",
+      "minutes": "{{count}} min",
+      "underMinute": "Poniżej minuty",
+      "writing": "Piszę notatki"
+    },
+    "view": {
+      "back": "Sesje",
+      "summary": "Podsumowanie",
+      "keyPoints": "Kluczowe punkty",
+      "mainIdeas": "Główne myśli",
+      "actions": "Zadania",
+      "homework": "Do zrobienia",
+      "decisions": "Decyzje",
+      "questions": "Otwarte pytania",
+      "review": "Do powtórki",
+      "terms": "Pojęcia",
+      "timeline": "Oś czasu",
+      "transcript": "Transkrypcja",
+      "askThis": "Zapytaj o tę sesję",
+      "askPlaceholder": "Co ustalono w sprawie premiery?",
+      "notesBy": "Notatki: {{name}}",
+      "notesSimple": "Proste notatki zrobione na tym komputerze",
+      "copy": "Kopiuj jako Markdown",
+      "copied": "Skopiowano notatki i transkrypcję",
+      "rewrite": "Napisz notatki od nowa",
+      "rewriting": "Piszę",
+      "delete": "Usuń",
+      "deleteConfirm": "Usunąć tę sesję? Notatki i transkrypcja znikną na zawsze.",
+      "deleteYes": "Usuń sesję",
+      "cancel": "Anuluj",
+      "rename": "Zmień nazwę",
+      "jump": "Przejdź do {{time}} w transkrypcji",
+      "noWords": "W tej sesji nic nie usłyszano.",
+      "noNotes": "Brak notatek.",
+      "systemAudioWarning": "Nagrano tylko twój mikrofon."
+    }
+  }
+}

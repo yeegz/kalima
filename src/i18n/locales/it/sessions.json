@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Tieni il microfono aperto",
+      "kinds": {
+        "meeting": "Riunione",
+        "lecture": "Lezione",
+        "note": "Nota"
+      },
+      "kindLines": {
+        "meeting": "Chi ha detto cosa, decisioni e compiti.",
+        "lecture": "Idee principali, termini e cosa ripassare.",
+        "note": "I tuoi pensieri, sistemati in punti."
+      },
+      "systemAudio": "Registra anche l'audio della chiamata",
+      "button": "Avvia",
+      "failed": "La sessione non è partita"
+    },
+    "live": {
+      "recording": "In ascolto",
+      "paused": "In pausa",
+      "transcribing": "Catturo le ultime parole",
+      "summarising": "Scrivo i tuoi appunti",
+      "pause": "Pausa",
+      "resume": "Riprendi",
+      "stop": "Ferma e scrivi gli appunti",
+      "waiting": "Le parole compaiono qui mentre si parla, circa ogni 15 secondi.",
+      "you": "Tu",
+      "others": "Altri",
+      "open": "Apri"
+    },
+    "find": {
+      "placeholder": "Cerca o chiedi nelle tue sessioni",
+      "ask": "Chiedi",
+      "asking": "Leggo le tue sessioni",
+      "noModel": "Imposta un modello di riordino in Stili per avere risposte scritte. Ecco dove compare:",
+      "nothing": "Niente nelle tue sessioni corrisponde.",
+      "answeredBy": "Risposta di {{name}}",
+      "onDevice": "su questo computer",
+      "inTitle": "Titolo",
+      "inNotes": "Appunti",
+      "inTranscript": "Trascrizione",
+      "results_one": "{{count}} risultato",
+      "results_other": "{{count}} risultati"
+    },
+    "list": {
+      "emptyTitle": "Ancora nessuna sessione",
+      "emptyLine": "Avviane una per la prossima riunione o lezione. Gli appunti si scrivono da soli quando fermi.",
+      "tasks_one": "{{count}} attività",
+      "tasks_other": "{{count}} attività",
+      "minutes": "{{count}} min",
+      "underMinute": "Meno di un minuto",
+      "writing": "Scrivo gli appunti"
+    },
+    "view": {
+      "back": "Sessioni",
+      "summary": "Riepilogo",
+      "keyPoints": "Punti chiave",
+      "mainIdeas": "Idee principali",
+      "actions": "Azioni",
+      "homework": "Da fare",
+      "decisions": "Decisioni",
+      "questions": "Domande aperte",
+      "review": "Da ripassare",
+      "terms": "Termini",
+      "timeline": "Cronologia",
+      "transcript": "Trascrizione",
+      "askThis": "Chiedi su questa sessione",
+      "askPlaceholder": "Cosa si è deciso sul lancio?",
+      "notesBy": "Appunti di {{name}}",
+      "notesSimple": "Appunti semplici creati su questo computer",
+      "copy": "Copia come Markdown",
+      "copied": "Appunti e trascrizione copiati",
+      "rewrite": "Riscrivi gli appunti",
+      "rewriting": "Scrivo",
+      "delete": "Elimina",
+      "deleteConfirm": "Eliminare questa sessione? Appunti e trascrizione spariscono per sempre.",
+      "deleteYes": "Elimina sessione",
+      "cancel": "Annulla",
+      "rename": "Rinomina",
+      "jump": "Vai a {{time}} nella trascrizione",
+      "noWords": "In questa sessione non si è sentito nulla.",
+      "noNotes": "Ancora nessun appunto.",
+      "systemAudioWarning": "È stato registrato solo il tuo microfono."
+    }
+  }
+}

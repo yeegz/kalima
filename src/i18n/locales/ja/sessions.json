@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "マイクを開いたままにする",
+      "kinds": {
+        "meeting": "会議",
+        "lecture": "講義",
+        "note": "メモ"
+      },
+      "kindLines": {
+        "meeting": "誰が何を言ったか、決定事項とタスク。",
+        "lecture": "要点、用語、復習すること。",
+        "note": "あなたの考えを、箇条書きに整えます。"
+      },
+      "systemAudio": "通話の音声も録音する",
+      "button": "開始",
+      "failed": "セッションを開始できませんでした"
+    },
+    "live": {
+      "recording": "聞いています",
+      "paused": "一時停止中",
+      "transcribing": "最後の言葉を拾っています",
+      "summarising": "ノートを作成中",
+      "pause": "一時停止",
+      "resume": "再開",
+      "stop": "停止してノートを作成",
+      "waiting": "話すと約15秒ごとに、ここに言葉が表示されます。",
+      "you": "あなた",
+      "others": "相手",
+      "open": "開く"
+    },
+    "find": {
+      "placeholder": "セッションを検索、または質問",
+      "ask": "質問",
+      "asking": "セッションを読んでいます",
+      "noModel": "文章での回答を得るには、スタイルで整え用のモデルを設定してください。見つかった箇所はこちらです。",
+      "nothing": "セッションに一致するものはありません。",
+      "answeredBy": "{{name}}による回答",
+      "onDevice": "このコンピュータ上",
+      "inTitle": "タイトル",
+      "inNotes": "ノート",
+      "inTranscript": "文字起こし",
+      "results_one": "{{count}}件の一致",
+      "results_other": "{{count}}件の一致"
+    },
+    "list": {
+      "emptyTitle": "セッションはまだありません",
+      "emptyLine": "次の会議や授業用に開始しましょう。停止するとノートが自動で作成されます。",
+      "tasks_one": "{{count}}件のタスク",
+      "tasks_other": "{{count}}件のタスク",
+      "minutes": "{{count}}分",
+      "underMinute": "1分未満",
+      "writing": "ノート作成中"
+    },
+    "view": {
+      "back": "セッション",
+      "summary": "要約",
+      "keyPoints": "要点",
+      "mainIdeas": "主なアイデア",
+      "actions": "アクション項目",
+      "homework": "やること",
+      "decisions": "決定事項",
+      "questions": "未解決の質問",
+      "review": "復習すること",
+      "terms": "用語",
+      "timeline": "タイムライン",
+      "transcript": "文字起こし",
+      "askThis": "このセッションについて質問",
+      "askPlaceholder": "ローンチについて何が決まりましたか？",
+      "notesBy": "作成: {{name}}",
+      "notesSimple": "このコンピュータで作成した簡易ノート",
+      "copy": "Markdownとしてコピー",
+      "copied": "ノートと文字起こしをコピーしました",
+      "rewrite": "ノートを作り直す",
+      "rewriting": "作成中",
+      "delete": "削除",
+      "deleteConfirm": "このセッションを削除しますか？ノートと文字起こしは完全に消えます。",
+      "deleteYes": "セッションを削除",
+      "cancel": "キャンセル",
+      "rename": "名前を変更",
+      "jump": "文字起こしの{{time}}へ移動",
+      "noWords": "このセッションでは何も聞こえませんでした。",
+      "noNotes": "ノートはまだありません。",
+      "systemAudioWarning": "マイクのみ録音されました。"
+    }
+  }
+}

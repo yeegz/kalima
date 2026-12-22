@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "保持麥克風開啟",
+      "kinds": {
+        "meeting": "會議",
+        "lecture": "課堂",
+        "note": "筆記"
+      },
+      "kindLines": {
+        "meeting": "誰說了什麼、決定和待辦。",
+        "lecture": "重點、術語和需要複習的內容。",
+        "note": "把你的想法整理成要點。"
+      },
+      "systemAudio": "同時錄製通話聲音",
+      "button": "開始",
+      "failed": "工作階段未能開始"
+    },
+    "live": {
+      "recording": "正在聆聽",
+      "paused": "已暫停",
+      "transcribing": "正在擷取最後的話",
+      "summarising": "正在撰寫筆記",
+      "pause": "暫停",
+      "resume": "繼續",
+      "stop": "停止並產生筆記",
+      "waiting": "說話時文字會出現在這裡，約每 15 秒更新一次。",
+      "you": "你",
+      "others": "其他人",
+      "open": "開啟"
+    },
+    "find": {
+      "placeholder": "搜尋或詢問你的工作階段",
+      "ask": "詢問",
+      "asking": "正在閱讀你的工作階段",
+      "noModel": "在風格中設定整理模型，即可獲得文字回答。相關內容在這裡：",
+      "nothing": "你的工作階段中沒有符合的內容。",
+      "answeredBy": "由 {{name}} 回答",
+      "onDevice": "在這台電腦上",
+      "inTitle": "標題",
+      "inNotes": "筆記",
+      "inTranscript": "逐字稿",
+      "results_one": "{{count}} 個符合",
+      "results_other": "{{count}} 個符合"
+    },
+    "list": {
+      "emptyTitle": "還沒有工作階段",
+      "emptyLine": "為下一次會議或課程開始一個。停止後筆記會自動產生。",
+      "tasks_one": "{{count}} 項待辦",
+      "tasks_other": "{{count}} 項待辦",
+      "minutes": "{{count}} 分鐘",
+      "underMinute": "不到一分鐘",
+      "writing": "正在撰寫筆記"
+    },
+    "view": {
+      "back": "工作階段",
+      "summary": "摘要",
+      "keyPoints": "重點",
+      "mainIdeas": "主要想法",
+      "actions": "行動項目",
+      "homework": "待辦",
+      "decisions": "決定",
+      "questions": "待解決的問題",
+      "review": "需複習",
+      "terms": "術語",
+      "timeline": "時間軸",
+      "transcript": "逐字稿",
+      "askThis": "詢問這次工作階段",
+      "askPlaceholder": "關於發布，決定了什麼？",
+      "notesBy": "筆記由 {{name}} 產生",
+      "notesSimple": "在這台電腦上產生的簡易筆記",
+      "copy": "複製為 Markdown",
+      "copied": "已複製筆記和逐字稿",
+      "rewrite": "重新產生筆記",
+      "rewriting": "正在撰寫",
+      "delete": "刪除",
+      "deleteConfirm": "刪除這次工作階段？筆記和逐字稿將永久消失。",
+      "deleteYes": "刪除工作階段",
+      "cancel": "取消",
+      "rename": "重新命名",
+      "jump": "跳到逐字稿中的 {{time}}",
+      "noWords": "這次工作階段沒有聽到任何內容。",
+      "noNotes": "還沒有筆記。",
+      "systemAudioWarning": "只錄製了你的麥克風。"
+    }
+  }
+}

@@ -24,6 +24,7 @@
       "subjectReady": "הנושא מוכן"
     },
     "quiet": "לא שומע אותך",
+    "kept": "נשמר עבור {{place}}",
     "context": {
       "subject": "שורת נושא"
     }

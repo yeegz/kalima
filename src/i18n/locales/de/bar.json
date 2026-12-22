@@ -24,6 +24,7 @@
       "subjectReady": "Betreff fertig"
     },
     "quiet": "Ich höre dich nicht",
+    "kept": "Für {{place}} gemerkt",
     "context": {
       "subject": "Betreffzeile"
     }

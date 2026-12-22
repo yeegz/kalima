@@ -24,6 +24,7 @@
       "subjectReady": "제목 준비됨"
     },
     "quiet": "목소리가 들리지 않아요",
+    "kept": "{{place}}에 저장됨",
     "context": {
       "subject": "제목 줄"
     }

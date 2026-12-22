@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Nechte mikrofon zapnutý",
+      "kinds": {
+        "meeting": "Schůzka",
+        "lecture": "Přednáška",
+        "note": "Poznámka"
+      },
+      "kindLines": {
+        "meeting": "Kdo co řekl, rozhodnutí a úkoly.",
+        "lecture": "Hlavní myšlenky, pojmy a co si zopakovat.",
+        "note": "Vaše myšlenky, uklizené do bodů."
+      },
+      "systemAudio": "Nahrávat i zvuk hovoru",
+      "button": "Start",
+      "failed": "Relace se nespustila"
+    },
+    "live": {
+      "recording": "Poslouchám",
+      "paused": "Pozastaveno",
+      "transcribing": "Zachycuji poslední slova",
+      "summarising": "Píšu vaše poznámky",
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "stop": "Zastavit a napsat poznámky",
+      "waiting": "Slova se tu objevují, jak lidé mluví, zhruba po 15 sekundách.",
+      "you": "Vy",
+      "others": "Ostatní",
+      "open": "Otevřít"
+    },
+    "find": {
+      "placeholder": "Hledejte nebo se ptejte na své relace",
+      "ask": "Zeptat se",
+      "asking": "Čtu vaše relace",
+      "noModel": "Nastavte model pro uklizení ve Stylech, abyste dostali napsané odpovědi. Tady se to objevilo:",
+      "nothing": "Nic ve vašich relacích tomu neodpovídá.",
+      "answeredBy": "Odpověděl {{name}}",
+      "onDevice": "na tomto počítači",
+      "inTitle": "Název",
+      "inNotes": "Poznámky",
+      "inTranscript": "Přepis",
+      "results_one": "{{count}} shoda",
+      "results_other": "{{count}} shod"
+    },
+    "list": {
+      "emptyTitle": "Zatím žádné relace",
+      "emptyLine": "Spusťte jednu na další schůzku nebo hodinu. Poznámky se napíšou samy po zastavení.",
+      "tasks_one": "{{count}} úkol",
+      "tasks_other": "{{count}} úkolů",
+      "minutes": "{{count}} min",
+      "underMinute": "Méně než minuta",
+      "writing": "Píšu poznámky"
+    },
+    "view": {
+      "back": "Relace",
+      "summary": "Shrnutí",
+      "keyPoints": "Klíčové body",
+      "mainIdeas": "Hlavní myšlenky",
+      "actions": "Úkoly",
+      "homework": "K udělání",
+      "decisions": "Rozhodnutí",
+      "questions": "Otevřené otázky",
+      "review": "K opakování",
+      "terms": "Pojmy",
+      "timeline": "Časová osa",
+      "transcript": "Přepis",
+      "askThis": "Zeptat se na tuto relaci",
+      "askPlaceholder": "Co se rozhodlo o spuštění?",
+      "notesBy": "Poznámky od {{name}}",
+      "notesSimple": "Jednoduché poznámky vytvořené na tomto počítači",
+      "copy": "Kopírovat jako Markdown",
+      "copied": "Poznámky a přepis zkopírovány",
+      "rewrite": "Napsat poznámky znovu",
+      "rewriting": "Píšu",
+      "delete": "Smazat",
+      "deleteConfirm": "Smazat tuto relaci? Poznámky i přepis zmizí navždy.",
+      "deleteYes": "Smazat relaci",
+      "cancel": "Zrušit",
+      "rename": "Přejmenovat",
+      "jump": "Přejít na {{time}} v přepisu",
+      "noWords": "V této relaci nebylo nic slyšet.",
+      "noNotes": "Zatím žádné poznámky.",
+      "systemAudioWarning": "Nahrál se jen váš mikrofon."
+    }
+  }
+}

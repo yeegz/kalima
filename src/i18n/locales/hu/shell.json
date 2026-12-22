@@ -8,6 +8,7 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Kezdőlap",
+      "sessions": "Munkamenetek",
       "styles": "Stílusok",
       "dictionary": "Szótár",
       "models": "Modellek"

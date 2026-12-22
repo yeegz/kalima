@@ -10,6 +10,11 @@ export const NAV_GLYPHS = {
     b: "M2.5 7.2 L8 2.6 L13.5 7.2 V13.4 H2.5 Z",
     i: "M6.4 13.4 V9.9 H9.6 V13.4",
   },
+  // A session: a page of notes with the sound still coming in.
+  sessions: {
+    b: "M3.5 4.1 A1.6 1.6 0 0 1 5.1 2.5 H10.9 A1.6 1.6 0 0 1 12.5 4.1 V11.9 A1.6 1.6 0 0 1 10.9 13.5 H5.1 A1.6 1.6 0 0 1 3.5 11.9 Z",
+    i: "M6 6.2 V9.8 M8 5 V11 M10 6.8 V9.2",
+  },
   styles: {
     b: "M3 13 L3.6 10.2 L10.4 3.4 A1.5 1.5 0 0 1 12.6 5.6 L5.8 12.4 Z",
     i: "M9.3 4.5 L11.5 6.7",
@@ -113,6 +118,11 @@ export const ACTION_GLYPHS = {
   book: "M3 3.7 A1.2 1.2 0 0 1 4.2 2.5 H13 V11.4 H4.2 A1.2 1.2 0 0 0 3 12.6 A1.1 1.1 0 0 0 4.2 13.5 H13 M8 5 V9 M6 7 H10",
   wave: "M2.5 8 H3.5 M5.5 5.2 V10.8 M8 2.8 V13.2 M10.5 5.2 V10.8 M12.5 8 H13.5",
   pause: "M5.6 3.6 V12.4 M10.4 3.6 V12.4",
+  // Sessions: a meeting (people), a lecture (a mortarboard), a stop square.
+  people:
+    "M6 3.2 A2 2 0 1 1 5.99 3.2 Z M2.5 13 A3.5 3.5 0 0 1 9.5 13 M11 4 A1.6 1.6 0 1 1 10.99 4 Z M10.6 9.3 A3 3 0 0 1 13.6 12.4",
+  cap: "M1.8 6.2 L8 3.2 L14.2 6.2 L8 9.2 Z M4.6 7.6 V11 C6.4 12.6 9.6 12.6 11.4 11 V7.6 M14.2 6.2 V9.6",
+  stop: "M4.5 4.5 H11.5 V11.5 H4.5 Z",
 } satisfies Record<string, string>;
 
 export type ActionGlyphName = keyof typeof ACTION_GLYPHS;

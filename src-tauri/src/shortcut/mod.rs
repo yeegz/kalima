@@ -1585,21 +1585,11 @@ pub fn set_writing_style(app: AppHandle, id: Option<String>) -> Result<(), Strin
             return Err(format!("Prompt with id '{}' not found", id));
         }
     }
-    // The pick shapes the take in progress (Styles, per recording), and the
-    // app or website it went into keeps it from now on.
+    // The pick shapes the take in progress; at its end, a pick made there
+    // before too is kept for the app (`kalima_styles::keep_if_picked_again`).
     crate::kalima_styles::pill_picked(id.clone());
-    let remembered = crate::kalima_styles::current_take()
-        .map(|take| crate::kalima_styles::remember_pick(&mut settings, &take, id.as_deref()))
-        .unwrap_or(false);
     settings.writing_style = id;
     settings::write_settings(&app, settings);
-    if remembered {
-        // The Styles page lists it under "For each app".
-        let _ = app.emit(
-            "settings-changed",
-            serde_json::json!({ "setting": "app_styles" }),
-        );
-    }
     Ok(())
 }
 

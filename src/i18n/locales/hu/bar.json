@@ -24,6 +24,7 @@
       "subjectReady": "Tárgy kész"
     },
     "quiet": "Nem hallak",
+    "kept": "Megjegyezve: {{place}}",
     "context": {
       "subject": "Tárgysor"
     }

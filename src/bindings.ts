@@ -854,6 +854,117 @@ async runSystemAudioTest(seconds: number | null) : Promise<Result<SystemAudioTes
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Starts a session. A meeting also records the computer's sound when
+ * `system_audio` is set and the system allows it.
+ */
+async startSession(kind: SessionKind, systemAudio: boolean) : Promise<Result<Session, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("start_session", { kind, systemAudio }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Stops the live session. Its last words and notes follow as
+ * `session-updated` events.
+ */
+async stopSession() : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("stop_session") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async pauseSession(paused: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("pause_session", { paused }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The session being recorded or finished off, if any.
+ */
+async liveSession() : Promise<Session | null> {
+    return await TAURI_INVOKE("live_session");
+},
+async listSessions() : Promise<Result<SessionListItem[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("list_sessions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getSession(id: string) : Promise<Result<Session, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_session", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async deleteSession(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("delete_session", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async renameSession(id: string, title: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("rename_session", { id, title }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Writes the notes again (after a model change, say).
+ */
+async summariseSession(id: string) : Promise<Result<Session, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("summarise_session", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The notes and transcript as Markdown, for copying elsewhere.
+ */
+async sessionMarkdown(id: string) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("session_markdown", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Every session's title, notes and transcript lines that hold all the
+ * words searched for (a word's start is enough: "deadl" finds "deadline").
+ */
+async searchSessions(query: string) : Promise<SearchHit[]> {
+    return await TAURI_INVOKE("search_sessions", { query });
+},
+/**
+ * Answers a question from one session (`id`) or all of them, citing the
+ * moments the answer comes from.
+ */
+async askSessions(id: string | null, question: string) : Promise<Result<Answer, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("ask_sessions", { id, question }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async updateMicrophoneMode(alwaysOn: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_microphone_mode", { alwaysOn }) };
@@ -1440,6 +1551,20 @@ transcriptionJob: "transcription-job"
 
 /** user-defined types **/
 
+export type Answer = { 
+/**
+ * Empty when no model is set up: the sources are then the answer.
+ */
+text: string; 
+/**
+ * The passages read, in order: `[n]` in the text is `sources[n - 1]`.
+ */
+sources: AnswerSource[]; 
+/**
+ * The numbers the answer cites, in the order it cites them.
+ */
+cited: number[]; made_by: string; on_device: boolean }
+export type AnswerSource = { session_id: string; title: string; at_ms: number; quote: string }
 /**
  * An app the user can give its own style.
  */
@@ -1698,6 +1823,7 @@ silent: boolean;
  * Why the channel could not record, in plain words.
  */
 error: string | null }
+export type Chapter = { title: string; at_ms?: number | null }
 /**
  * Script applied to Mandarin and Cantonese output. Traditional carries its region
  * (Taiwan vs Hong Kong forms, e.g. 裡/裏) rather than guessing it.
@@ -2020,6 +2146,15 @@ cues?: string[]; enabled?: boolean;
  */
 use_as_context?: boolean }
 export type PersonalKind = "name" | "email" | "phone" | "link" | "handle" | "address" | "text"
+export type Point = { text: string; 
+/**
+ * When it was said, from the session's start.
+ */
+at_ms?: number | null; 
+/**
+ * Who it falls to (action items), when someone was named.
+ */
+owner?: string | null }
 /**
  * Request format a post-processing endpoint speaks. Built-in providers have a
  * fixed format; only the custom provider lets the user change it.
@@ -2061,6 +2196,15 @@ export type RecordingStateEvent = { phase: RecordingPhase }
  * A retired ONNX model found on disk.
  */
 export type RetiredModel = { id: string; name: string; size_mb: number; replacement_repo: string }
+export type SearchHit = { session_id: string; title: string; started_at: number; kind: SessionKind; 
+/**
+ * Where in the session, for the transcript lines and timed points.
+ */
+at_ms: number | null; snippet: string; 
+/**
+ * "title", "notes" or "transcript".
+ */
+found_in: string }
 export type SecretMap = Partial<{ [key in string]: string }>
 export type SecureInputStatus = { 
 /**
@@ -2094,6 +2238,44 @@ uncovered_bindings: string[];
  * warning banner appears and explains why recording refused.
  */
 recorder_blocked: boolean }
+export type Segment = { start_ms: number; end_ms: number; speaker: Speaker; text: string; language?: string | null }
+export type Session = { id: string; kind: SessionKind; title: string; 
+/**
+ * Unix time in milliseconds.
+ */
+started_at: number; duration_ms: number; status: SessionStatus; system_audio: boolean; segments?: Segment[]; notes?: SessionNotes | null; 
+/**
+ * Why the computer's sound, or anything else, couldn't be recorded.
+ */
+warning?: string | null; 
+/**
+ * Whether the person named it (the notes don't rename it then).
+ */
+named?: boolean }
+export type SessionKind = "meeting" | "lecture" | "note"
+/**
+ * One row of the Sessions list.
+ */
+export type SessionListItem = { id: string; kind: SessionKind; title: string; started_at: number; duration_ms: number; status: SessionStatus; overview: string | null; action_count: number; languages: string[] }
+export type SessionNotes = { title?: string | null; overview: string; key_points?: Point[]; action_items?: Point[]; decisions?: Point[]; questions?: Point[]; 
+/**
+ * Words a lecture defined.
+ */
+terms?: Term[]; chapters?: Chapter[]; 
+/**
+ * Questions worth asking about it, for the Ask box.
+ */
+suggested_questions?: string[]; 
+/**
+ * Who wrote them: "Apple Intelligence", the provider's name, or empty
+ * for Kalima's simple reader.
+ */
+made_by?: string; on_device?: boolean }
+export type SessionStatus = "recording" | "paused" | 
+/**
+ * Capture stopped; the last chunks are still being transcribed.
+ */
+"transcribing" | "summarising" | "done"
 /**
  * How the transcribe shortcut's key events drive a recording.
  */
@@ -2118,6 +2300,7 @@ export type SoundTheme = "marimba" | "pop" |
  * Kalima's "Click": two short, dry ticks.
  */
 "click" | "custom"
+export type Speaker = "me" | "others"
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.
  */
@@ -2167,6 +2350,7 @@ os_version: string | null;
  * False when this OS is too old for system audio capture.
  */
 system_audio_supported: boolean }
+export type Term = { term: string; meaning: string }
 /**
  * Main window text size (Settings › App › Text size).
  */

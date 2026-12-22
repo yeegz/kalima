@@ -102,6 +102,21 @@ pub struct CliArgs {
     #[arg(long, value_name = "N")]
     pub repeat: Option<usize>,
 
+    /// Run --transcribe-file as a dictation does: language routing, and the
+    /// decode that starts before detection finishes. For measuring.
+    #[arg(long)]
+    pub as_recording: bool,
+
+    /// Wait this long between --repeat runs, as between dictations. For
+    /// measuring what idle time costs.
+    #[arg(long, value_name = "MS")]
+    pub gap_ms: Option<u64>,
+
+    /// Warm the model up after loading it, as the app does, before the
+    /// timed runs. For measuring.
+    #[arg(long)]
+    pub warm_up: bool,
+
     /// Emit --transcribe-file results as JSON.
     #[arg(long)]
     pub json: bool,

@@ -24,6 +24,7 @@
       "subjectReady": "Emne klar"
     },
     "quiet": "Kan ikke høre dig",
+    "kept": "Gemt til {{place}}",
     "context": {
       "subject": "Emnelinje"
     }

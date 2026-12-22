@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Hagyd nyitva a mikrofont",
+      "kinds": {
+        "meeting": "Megbeszélés",
+        "lecture": "Előadás",
+        "note": "Jegyzet"
+      },
+      "kindLines": {
+        "meeting": "Ki mit mondott, döntések és feladatok.",
+        "lecture": "Fő gondolatok, fogalmak és az átismétlendők.",
+        "note": "A gondolataid, pontokba rendezve."
+      },
+      "systemAudio": "A hívás hangját is rögzítse",
+      "button": "Indítás",
+      "failed": "A munkamenet nem indult el"
+    },
+    "live": {
+      "recording": "Hallgat",
+      "paused": "Szüneteltetve",
+      "transcribing": "Elkapja az utolsó szavakat",
+      "summarising": "Írja a jegyzeteidet",
+      "pause": "Szünet",
+      "resume": "Folytatás",
+      "stop": "Leállítás és jegyzetek írása",
+      "waiting": "A szavak itt jelennek meg beszéd közben, nagyjából 15 másodpercenként.",
+      "you": "Te",
+      "others": "Mások",
+      "open": "Megnyitás"
+    },
+    "find": {
+      "placeholder": "Keress vagy kérdezz a munkameneteidről",
+      "ask": "Kérdés",
+      "asking": "Olvassa a munkameneteidet",
+      "noModel": "Állíts be rendbetevő modellt a Stílusokban, hogy írott válaszokat kapj. Itt bukkan fel:",
+      "nothing": "A munkameneteidben nincs ilyen.",
+      "answeredBy": "Válaszolt: {{name}}",
+      "onDevice": "ezen a számítógépen",
+      "inTitle": "Cím",
+      "inNotes": "Jegyzetek",
+      "inTranscript": "Átirat",
+      "results_one": "{{count}} találat",
+      "results_other": "{{count}} találat"
+    },
+    "list": {
+      "emptyTitle": "Még nincs munkamenet",
+      "emptyLine": "Indíts egyet a következő megbeszélésedre vagy órádra. A jegyzetek leállításkor maguktól megíródnak.",
+      "tasks_one": "{{count}} feladat",
+      "tasks_other": "{{count}} feladat",
+      "minutes": "{{count}} perc",
+      "underMinute": "Egy percnél kevesebb",
+      "writing": "Jegyzetek írása"
+    },
+    "view": {
+      "back": "Munkamenetek",
+      "summary": "Összefoglaló",
+      "keyPoints": "Fő pontok",
+      "mainIdeas": "Fő gondolatok",
+      "actions": "Teendők",
+      "homework": "Tennivaló",
+      "decisions": "Döntések",
+      "questions": "Nyitott kérdések",
+      "review": "Átismétlendő",
+      "terms": "Fogalmak",
+      "timeline": "Idővonal",
+      "transcript": "Átirat",
+      "askThis": "Kérdezz erről a munkamenetről",
+      "askPlaceholder": "Mit döntöttek az indulásról?",
+      "notesBy": "Jegyzetek: {{name}}",
+      "notesSimple": "Egyszerű jegyzetek, ezen a számítógépen készítve",
+      "copy": "Másolás Markdownként",
+      "copied": "A jegyzetek és az átirat másolva",
+      "rewrite": "Jegyzetek újraírása",
+      "rewriting": "Írás",
+      "delete": "Törlés",
+      "deleteConfirm": "Törlöd ezt a munkamenetet? A jegyzetei és az átirata végleg elvesznek.",
+      "deleteYes": "Munkamenet törlése",
+      "cancel": "Mégse",
+      "rename": "Átnevezés",
+      "jump": "Ugrás ide az átiratban: {{time}}",
+      "noWords": "Ebben a munkamenetben nem hallatszott semmi.",
+      "noNotes": "Még nincs jegyzet.",
+      "systemAudioWarning": "Csak a mikrofonod lett rögzítve."
+    }
+  }
+}

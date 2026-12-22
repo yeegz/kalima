@@ -8,6 +8,7 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "主页",
+      "sessions": "会话",
       "styles": "风格",
       "dictionary": "词典",
       "models": "模型"

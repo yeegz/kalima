@@ -8,6 +8,7 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Inici",
+      "sessions": "Sessions",
       "styles": "Estils",
       "dictionary": "Diccionari",
       "models": "Models"

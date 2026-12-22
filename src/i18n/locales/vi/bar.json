@@ -24,6 +24,7 @@
       "subjectReady": "Tiêu đề đã sẵn sàng"
     },
     "quiet": "Không nghe thấy bạn",
+    "kept": "Đã lưu cho {{place}}",
     "context": {
       "subject": "Dòng tiêu đề"
     }

@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Biarkan mikrofon terbuka",
+      "kinds": {
+        "meeting": "Rapat",
+        "lecture": "Kuliah",
+        "note": "Catatan"
+      },
+      "kindLines": {
+        "meeting": "Siapa bilang apa, keputusan, dan tugas.",
+        "lecture": "Gagasan utama, istilah, dan yang perlu diulang.",
+        "note": "Pikiranmu, dirapikan jadi poin."
+      },
+      "systemAudio": "Rekam juga suara panggilan",
+      "button": "Mulai",
+      "failed": "Sesi tidak dimulai"
+    },
+    "live": {
+      "recording": "Mendengarkan",
+      "paused": "Dijeda",
+      "transcribing": "Menangkap kata terakhir",
+      "summarising": "Menulis catatanmu",
+      "pause": "Jeda",
+      "resume": "Lanjutkan",
+      "stop": "Berhenti dan tulis catatan",
+      "waiting": "Kata muncul di sini saat orang berbicara, sekitar tiap 15 detik.",
+      "you": "Kamu",
+      "others": "Orang lain",
+      "open": "Buka"
+    },
+    "find": {
+      "placeholder": "Cari atau tanyakan sesimu",
+      "ask": "Tanya",
+      "asking": "Membaca sesimu",
+      "noModel": "Atur model perapian di Gaya untuk mendapat jawaban tertulis. Ini tempat yang cocok:",
+      "nothing": "Tidak ada yang cocok di sesimu.",
+      "answeredBy": "Dijawab oleh {{name}}",
+      "onDevice": "di komputer ini",
+      "inTitle": "Judul",
+      "inNotes": "Catatan",
+      "inTranscript": "Transkrip",
+      "results_one": "{{count}} hasil",
+      "results_other": "{{count}} hasil"
+    },
+    "list": {
+      "emptyTitle": "Belum ada sesi",
+      "emptyLine": "Mulai satu untuk rapat atau kelas berikutnya. Catatan tertulis sendiri saat kamu berhenti.",
+      "tasks_one": "{{count}} tugas",
+      "tasks_other": "{{count}} tugas",
+      "minutes": "{{count}} mnt",
+      "underMinute": "Kurang dari semenit",
+      "writing": "Menulis catatan"
+    },
+    "view": {
+      "back": "Sesi",
+      "summary": "Ringkasan",
+      "keyPoints": "Poin penting",
+      "mainIdeas": "Gagasan utama",
+      "actions": "Tindakan",
+      "homework": "Yang perlu dikerjakan",
+      "decisions": "Keputusan",
+      "questions": "Pertanyaan terbuka",
+      "review": "Untuk diulang",
+      "terms": "Istilah",
+      "timeline": "Linimasa",
+      "transcript": "Transkrip",
+      "askThis": "Tanya tentang sesi ini",
+      "askPlaceholder": "Apa keputusan soal peluncuran?",
+      "notesBy": "Catatan oleh {{name}}",
+      "notesSimple": "Catatan sederhana dibuat di komputer ini",
+      "copy": "Salin sebagai Markdown",
+      "copied": "Catatan dan transkrip disalin",
+      "rewrite": "Tulis ulang catatan",
+      "rewriting": "Menulis",
+      "delete": "Hapus",
+      "deleteConfirm": "Hapus sesi ini? Catatan dan transkripnya hilang selamanya.",
+      "deleteYes": "Hapus sesi",
+      "cancel": "Batal",
+      "rename": "Ganti nama",
+      "jump": "Ke {{time}} di transkrip",
+      "noWords": "Tidak ada suara terdengar di sesi ini.",
+      "noNotes": "Belum ada catatan.",
+      "systemAudioWarning": "Hanya mikrofonmu yang direkam."
+    }
+  }
+}

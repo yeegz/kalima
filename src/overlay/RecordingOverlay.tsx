@@ -236,6 +236,11 @@ const RecordingOverlay: React.FC = () => {
   const lastSoundRef = useRef(0);
   // Brief pill badge when the user switches dictation language (⌃⌥L / Ctrl+Alt+L).
   const [switchedLang, setSwitchedLang] = useState<string | null>(null);
+  // "Kept for Slack": a style picked there again is now that app's style.
+  const [keptFor, setKeptFor] = useState<string | null>(null);
+  const keptTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
   const langToastTimerRef = useRef<ReturnType<typeof setTimeout>>();
   // Hold the last status chip while the status layer fades out so clearing a
   // badge never swaps back to the app/style chips mid-fade.
@@ -355,6 +360,24 @@ const RecordingOverlay: React.FC = () => {
         await listen<string | null>("overlay-style", (event) => {
           setStyleId(event.payload ?? null);
           setMenuOpen(false);
+        }),
+      );
+
+      // The field the cursor is in, read a moment after the take began,
+      // changed the style (an email's Subject, a search box). The menu, if
+      // open, stays open.
+      add(
+        await listen<string | null>("overlay-style-refit", (event) => {
+          setStyleId(event.payload ?? null);
+        }),
+      );
+
+      add(
+        await listen<string>("overlay-kept", (event) => {
+          if (!event.payload) return;
+          clearTimeout(keptTimerRef.current);
+          setKeptFor(event.payload);
+          keptTimerRef.current = setTimeout(() => setKeptFor(null), 2400);
         }),
       );
 
@@ -606,6 +629,7 @@ const RecordingOverlay: React.FC = () => {
       clearTimeout(enhancementTimerRef.current);
       clearTimeout(transcribingChipTimerRef.current);
       clearTimeout(langToastTimerRef.current);
+      clearTimeout(keptTimerRef.current);
       if (iconUrlRef.current) URL.revokeObjectURL(iconUrlRef.current);
     };
   }, []);
@@ -837,29 +861,36 @@ const RecordingOverlay: React.FC = () => {
                 ? t("languages.detection.automatic")
                 : languageName(switchedLang, i18n.language),
           }
-        : enhancementBadge
+        : keptFor && enhancementBadge?.tone !== "active"
           ? {
-              key:
-                enhancementBadge.tone === "done"
-                  ? `done-${writing}`
-                  : "enhance-status",
-              className: `kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`,
-              icon:
-                enhancementBadge.tone === "active"
-                  ? ("nib" as const)
-                  : enhancementBadge.tone === "done"
-                    ? ("check" as const)
-                    : null,
-              label: enhancementBadge.label,
+              key: `kept-${keptFor}`,
+              className: "kp-chip kp-enhance kp-enhance-done",
+              icon: "check" as const,
+              label: t("overlay.kept", { place: keptFor }),
             }
-          : quiet && talking
+          : enhancementBadge
             ? {
-                key: "quiet",
-                className: "kp-chip kp-enhance kp-quiet",
-                icon: "quiet" as const,
-                label: t("overlay.quiet"),
+                key:
+                  enhancementBadge.tone === "done"
+                    ? `done-${writing}`
+                    : "enhance-status",
+                className: `kp-chip kp-enhance kp-enhance-${enhancementBadge.tone}`,
+                icon:
+                  enhancementBadge.tone === "active"
+                    ? ("nib" as const)
+                    : enhancementBadge.tone === "done"
+                      ? ("check" as const)
+                      : null,
+                label: enhancementBadge.label,
               }
-            : null;
+            : quiet && talking
+              ? {
+                  key: "quiet",
+                  className: "kp-chip kp-enhance kp-quiet",
+                  icon: "quiet" as const,
+                  label: t("overlay.quiet"),
+                }
+              : null;
   if (activeStatus) lastStatusRef.current = activeStatus;
   const shownStatus = activeStatus ?? lastStatusRef.current;
   const contextChipsOn = (chipsOn || menuOpen) && !activeStatus;
@@ -867,7 +898,7 @@ const RecordingOverlay: React.FC = () => {
   return (
     <div
       dir={direction}
-      className={`kp-stage ${position} ${!exiting && (isVisible || pasted || docked || hasEnhancementChip || !!switchedLang) ? "show" : ""}`}
+      className={`kp-stage ${position} ${!exiting && (isVisible || pasted || docked || hasEnhancementChip || !!switchedLang || !!keptFor) ? "show" : ""}`}
     >
       {menuOpen && (
         <div

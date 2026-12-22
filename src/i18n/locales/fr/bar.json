@@ -24,6 +24,7 @@
       "subjectReady": "Objet prêt"
     },
     "quiet": "Je ne vous entends pas",
+    "kept": "Gardé pour {{place}}",
     "context": {
       "subject": "Ligne d'objet"
     }

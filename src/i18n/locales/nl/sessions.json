@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Houd de microfoon open",
+      "kinds": {
+        "meeting": "Vergadering",
+        "lecture": "College",
+        "note": "Notitie"
+      },
+      "kindLines": {
+        "meeting": "Wie wat zei, besluiten en taken.",
+        "lecture": "Hoofdideeën, begrippen en wat je moet herhalen.",
+        "note": "Je gedachten, opgeschoond tot punten."
+      },
+      "systemAudio": "Neem ook het geluid van het gesprek op",
+      "button": "Start",
+      "failed": "De sessie is niet gestart"
+    },
+    "live": {
+      "recording": "Luistert",
+      "paused": "Gepauzeerd",
+      "transcribing": "Vangt de laatste woorden op",
+      "summarising": "Schrijft je notities",
+      "pause": "Pauze",
+      "resume": "Hervat",
+      "stop": "Stop en schrijf notities",
+      "waiting": "Woorden verschijnen hier terwijl er gesproken wordt, ongeveer elke 15 seconden.",
+      "you": "Jij",
+      "others": "Anderen",
+      "open": "Open"
+    },
+    "find": {
+      "placeholder": "Zoek of vraag in je sessies",
+      "ask": "Vraag",
+      "asking": "Leest je sessies",
+      "noModel": "Stel een opschoonmodel in bij Stijlen voor geschreven antwoorden. Hier komt het voor:",
+      "nothing": "Niets in je sessies komt overeen.",
+      "answeredBy": "Beantwoord door {{name}}",
+      "onDevice": "op deze computer",
+      "inTitle": "Titel",
+      "inNotes": "Notities",
+      "inTranscript": "Transcript",
+      "results_one": "{{count}} resultaat",
+      "results_other": "{{count}} resultaten"
+    },
+    "list": {
+      "emptyTitle": "Nog geen sessies",
+      "emptyLine": "Start er een voor je volgende vergadering of les. De notities schrijven zichzelf als je stopt.",
+      "tasks_one": "{{count}} taak",
+      "tasks_other": "{{count}} taken",
+      "minutes": "{{count}} min",
+      "underMinute": "Minder dan een minuut",
+      "writing": "Schrijft notities"
+    },
+    "view": {
+      "back": "Sessies",
+      "summary": "Samenvatting",
+      "keyPoints": "Kernpunten",
+      "mainIdeas": "Hoofdideeën",
+      "actions": "Actiepunten",
+      "homework": "Te doen",
+      "decisions": "Besluiten",
+      "questions": "Open vragen",
+      "review": "Te herhalen",
+      "terms": "Begrippen",
+      "timeline": "Tijdlijn",
+      "transcript": "Transcript",
+      "askThis": "Vraag over deze sessie",
+      "askPlaceholder": "Wat is er besloten over de lancering?",
+      "notesBy": "Notities door {{name}}",
+      "notesSimple": "Eenvoudige notities, gemaakt op deze computer",
+      "copy": "Kopieer als Markdown",
+      "copied": "Notities en transcript gekopieerd",
+      "rewrite": "Schrijf notities opnieuw",
+      "rewriting": "Schrijft",
+      "delete": "Verwijder",
+      "deleteConfirm": "Deze sessie verwijderen? Notities en transcript zijn dan voorgoed weg.",
+      "deleteYes": "Verwijder sessie",
+      "cancel": "Annuleer",
+      "rename": "Hernoem",
+      "jump": "Ga naar {{time}} in het transcript",
+      "noWords": "In deze sessie is niets gehoord.",
+      "noNotes": "Nog geen notities.",
+      "systemAudioWarning": "Alleen je microfoon is opgenomen."
+    }
+  }
+}

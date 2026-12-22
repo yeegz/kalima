@@ -190,7 +190,7 @@ struct TranscribeAction {
 const TRANSCRIPTION_FIELD: &str = "transcription";
 
 /// Strip invisible Unicode characters that some LLMs may insert
-fn strip_invisible_chars(s: &str) -> String {
+pub(crate) fn strip_invisible_chars(s: &str) -> String {
     s.replace(['\u{200B}', '\u{200C}', '\u{200D}', '\u{FEFF}'], "")
 }
 
@@ -198,7 +198,7 @@ fn strip_invisible_chars(s: &str) -> String {
 /// reasoning, and some local servers put the reasoning text into `content`
 /// instead of a separate field — without this the user would get the model's
 /// chain of thought pasted along with the cleaned transcription.
-fn strip_think_block(s: &str) -> &str {
+pub(crate) fn strip_think_block(s: &str) -> &str {
     if let Some(rest) = s.trim_start().strip_prefix("<think>") {
         if let Some(end) = rest.find("</think>") {
             return rest[end + "</think>".len()..].trim_start();
@@ -270,7 +270,7 @@ fn normalized_words(text: &str) -> Vec<String> {
 /// Bound concurrent Apple Intelligence native tasks so rapid or timed-out
 /// dictations cannot accumulate background inference workers.
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-static APPLE_INTELLIGENCE_LIMIT: Lazy<tokio::sync::Semaphore> =
+pub(crate) static APPLE_INTELLIGENCE_LIMIT: Lazy<tokio::sync::Semaphore> =
     Lazy::new(|| tokio::sync::Semaphore::new(2));
 
 /// Returns `true` for ultra-short 1–2 word utterances (like "Thanks." or
@@ -1836,6 +1836,32 @@ pub(crate) async fn process_take_output(
     }
 }
 
+/// The take's final pill pick, if the same pick was made in the same app or
+/// website on an earlier take: kept for it from now on, and the pill says so.
+fn keep_repeated_pick(app: &AppHandle, take: Option<&crate::kalima_styles::Take>) {
+    let Some(take) = take else {
+        return;
+    };
+    let Some(pick) = take.pill.as_ref() else {
+        return;
+    };
+    let mut settings = get_settings(app);
+    let Some(place) =
+        crate::kalima_styles::keep_if_picked_again(&mut settings, take, pick.as_deref())
+    else {
+        return;
+    };
+    log::info!("Style picked again in {place}: kept for it");
+    crate::settings::write_settings(app, settings);
+    let _ = tauri::Emitter::emit_to(app, "recording_overlay", "overlay-kept", place);
+    // The Styles page lists it under "For each app".
+    let _ = tauri::Emitter::emit(
+        app,
+        "settings-changed",
+        serde_json::json!({ "setting": "app_styles" }),
+    );
+}
+
 impl ShortcutAction for TranscribeAction {
     fn start(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
         let start_time = Instant::now();
@@ -1855,10 +1881,36 @@ impl ShortcutAction for TranscribeAction {
         // the pill's context chip use it.
         if let Some(pid) = crate::frontmost::frontmost_pid() {
             let handle = app.clone();
+            let forced = self.post_process;
+            crate::kalima_styles::screen_requested(take_id);
             std::thread::spawn(move || {
                 let screen = crate::screen_context::capture(pid);
+                let before = crate::kalima_styles::current_take();
                 if crate::kalima_styles::screen_read(take_id, screen) {
                     crate::screen_context::emit_chip(&handle);
+                    // The field can change the style (an email's Subject, a
+                    // search box, a composer found by its fields): the pill
+                    // shows what the words will actually get.
+                    let settings = get_settings(&handle);
+                    let after = crate::kalima_styles::current_take();
+                    let was =
+                        crate::kalima_styles::decide_for_take(&settings, before.as_ref(), forced);
+                    let now =
+                        crate::kalima_styles::decide_for_take(&settings, after.as_ref(), forced);
+                    if was != now {
+                        let style = crate::kalima_styles::shown_style(&now);
+                        debug!("The field changed this take's style to {style:?}");
+                        let h = handle.clone();
+                        // On the main thread, after the overlay's own first style.
+                        let _ = handle.run_on_main_thread(move || {
+                            let _ = tauri::Emitter::emit_to(
+                                &h,
+                                "recording_overlay",
+                                "overlay-style-refit",
+                                style,
+                            );
+                        });
+                    }
                 }
             });
         }
@@ -2133,6 +2185,7 @@ impl ShortcutAction for TranscribeAction {
         // Decided now: the pill's pick (⌘0–⌘3) is made while talking.
         let take = crate::kalima_styles::current_take();
         let forced = self.post_process;
+        keep_repeated_pick(app, take.as_ref());
         let settings = get_settings(app);
         let post_process = crate::kalima_styles::decide(&settings, take.as_ref(), forced).is_tidy();
         let target_app = if settings.paste_where_started {
@@ -2238,6 +2291,12 @@ impl ShortcutAction for TranscribeAction {
                             let edit_selection = crate::kalima_shortcuts::take_edit_selection();
                             let is_voice_edit = edit_selection.is_some();
 
+                            // With its screen read, which may have landed
+                            // after the key went up.
+                            let take = crate::kalima_styles::latest(take);
+                            let post_process = post_process
+                                || crate::kalima_styles::decide(&settings, take.as_ref(), forced)
+                                    .is_tidy();
                             if post_process || is_voice_edit {
                                 let decided_tidy = crate::kalima_styles::decide_for_take(
                                     &settings,

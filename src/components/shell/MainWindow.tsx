@@ -10,6 +10,7 @@ import type { OnboardingStep } from "@/components/onboarding/onboardingStore";
 import { HomePage } from "@/pages/home/HomePage";
 import { ModelNotice } from "@/pages/home/ModelNotice";
 import { StylesPage } from "@/pages/styles/StylesPage";
+import { SessionsPage } from "@/pages/sessions/SessionsPage";
 import { DictionaryPage } from "@/pages/dictionary/DictionaryPage";
 import { ModelsPage } from "@/pages/models/ModelsPage";
 import { SettingsPage } from "@/pages/settings/SettingsPage";
@@ -87,6 +88,8 @@ export const MainWindow: React.FC<{
             }
           />
         );
+      case "sessions":
+        return <SessionsPage focus={route.focus} />;
       case "styles":
         return <StylesPage focus={route.focus} />;
       case "dictionary":

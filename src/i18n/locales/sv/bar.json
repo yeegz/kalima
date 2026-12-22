@@ -24,6 +24,7 @@
       "subjectReady": "Ämnet klart"
     },
     "quiet": "Hör dig inte",
+    "kept": "Sparat för {{place}}",
     "context": {
       "subject": "Ämnesrad"
     }

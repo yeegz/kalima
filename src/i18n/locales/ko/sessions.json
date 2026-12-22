@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "마이크 계속 켜 두기",
+      "kinds": {
+        "meeting": "회의",
+        "lecture": "강의",
+        "note": "메모"
+      },
+      "kindLines": {
+        "meeting": "누가 무엇을 말했는지, 결정과 할 일.",
+        "lecture": "핵심 아이디어, 용어, 복습할 내용.",
+        "note": "생각을 요점으로 깔끔하게 정리해요."
+      },
+      "systemAudio": "통화 소리도 녹음",
+      "button": "시작",
+      "failed": "세션이 시작되지 않았어요"
+    },
+    "live": {
+      "recording": "듣는 중",
+      "paused": "일시정지됨",
+      "transcribing": "마지막 말을 담는 중",
+      "summarising": "노트를 쓰는 중",
+      "pause": "일시정지",
+      "resume": "계속",
+      "stop": "중지하고 노트 쓰기",
+      "waiting": "말하는 대로 약 15초마다 여기에 글이 나타나요.",
+      "you": "나",
+      "others": "상대",
+      "open": "열기"
+    },
+    "find": {
+      "placeholder": "세션 검색 또는 질문",
+      "ask": "질문",
+      "asking": "세션을 읽는 중",
+      "noModel": "글로 된 답을 받으려면 스타일에서 다듬기 모델을 설정하세요. 찾은 곳은 여기예요.",
+      "nothing": "세션에 일치하는 내용이 없어요.",
+      "answeredBy": "{{name}}의 답변",
+      "onDevice": "이 컴퓨터에서",
+      "inTitle": "제목",
+      "inNotes": "노트",
+      "inTranscript": "녹취록",
+      "results_one": "{{count}}개 일치",
+      "results_other": "{{count}}개 일치"
+    },
+    "list": {
+      "emptyTitle": "아직 세션이 없어요",
+      "emptyLine": "다음 회의나 수업을 위해 시작해 보세요. 중지하면 노트가 저절로 써져요.",
+      "tasks_one": "할 일 {{count}}개",
+      "tasks_other": "할 일 {{count}}개",
+      "minutes": "{{count}}분",
+      "underMinute": "1분 미만",
+      "writing": "노트 쓰는 중"
+    },
+    "view": {
+      "back": "세션",
+      "summary": "요약",
+      "keyPoints": "핵심 포인트",
+      "mainIdeas": "주요 아이디어",
+      "actions": "실행 항목",
+      "homework": "할 일",
+      "decisions": "결정 사항",
+      "questions": "남은 질문",
+      "review": "복습할 내용",
+      "terms": "용어",
+      "timeline": "타임라인",
+      "transcript": "녹취록",
+      "askThis": "이 세션에 대해 질문",
+      "askPlaceholder": "출시에 대해 무엇이 결정됐나요?",
+      "notesBy": "작성: {{name}}",
+      "notesSimple": "이 컴퓨터에서 만든 간단한 노트",
+      "copy": "Markdown으로 복사",
+      "copied": "노트와 녹취록을 복사했어요",
+      "rewrite": "노트 다시 쓰기",
+      "rewriting": "쓰는 중",
+      "delete": "삭제",
+      "deleteConfirm": "이 세션을 삭제할까요? 노트와 녹취록이 영구히 사라져요.",
+      "deleteYes": "세션 삭제",
+      "cancel": "취소",
+      "rename": "이름 변경",
+      "jump": "녹취록의 {{time}}(으)로 이동",
+      "noWords": "이 세션에서는 아무것도 들리지 않았어요.",
+      "noNotes": "아직 노트가 없어요.",
+      "systemAudioWarning": "마이크만 녹음됐어요."
+    }
+  }
+}

@@ -24,6 +24,7 @@
       "subjectReady": "Konu hazır"
     },
     "quiet": "Sesini duyamıyorum",
+    "kept": "{{place}} için kaydedildi",
     "context": {
       "subject": "Konu satırı"
     }

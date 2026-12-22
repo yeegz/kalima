@@ -24,6 +24,7 @@
       "subjectReady": "Assumpte a punt"
     },
     "quiet": "No et sento",
+    "kept": "Desat per a {{place}}",
     "context": {
       "subject": "Línia d'assumpte"
     }

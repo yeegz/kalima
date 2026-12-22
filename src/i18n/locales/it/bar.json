@@ -24,6 +24,7 @@
       "subjectReady": "Oggetto pronto"
     },
     "quiet": "Non ti sento",
+    "kept": "Salvato per {{place}}",
     "context": {
       "subject": "Riga dell'oggetto"
     }

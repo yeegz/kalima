@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Giữ mic luôn mở",
+      "kinds": {
+        "meeting": "Cuộc họp",
+        "lecture": "Bài giảng",
+        "note": "Ghi chú"
+      },
+      "kindLines": {
+        "meeting": "Ai nói gì, các quyết định và việc cần làm.",
+        "lecture": "Ý chính, thuật ngữ và những gì cần ôn.",
+        "note": "Suy nghĩ của bạn, gọn thành từng ý."
+      },
+      "systemAudio": "Ghi cả âm thanh cuộc gọi",
+      "button": "Bắt đầu",
+      "failed": "Phiên chưa bắt đầu được"
+    },
+    "live": {
+      "recording": "Đang nghe",
+      "paused": "Đã tạm dừng",
+      "transcribing": "Đang bắt những từ cuối",
+      "summarising": "Đang viết ghi chú",
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "stop": "Dừng và viết ghi chú",
+      "waiting": "Chữ hiện ở đây khi mọi người nói, khoảng 15 giây một lần.",
+      "you": "Bạn",
+      "others": "Người khác",
+      "open": "Mở"
+    },
+    "find": {
+      "placeholder": "Tìm hoặc hỏi về các phiên",
+      "ask": "Hỏi",
+      "asking": "Đang đọc các phiên của bạn",
+      "noModel": "Hãy đặt mô hình chỉnh lại trong Kiểu để nhận câu trả lời viết sẵn. Đây là nơi nó xuất hiện:",
+      "nothing": "Không có gì trong các phiên khớp với điều đó.",
+      "answeredBy": "Trả lời bởi {{name}}",
+      "onDevice": "trên máy tính này",
+      "inTitle": "Tiêu đề",
+      "inNotes": "Ghi chú",
+      "inTranscript": "Bản ghi",
+      "results_one": "{{count}} kết quả",
+      "results_other": "{{count}} kết quả"
+    },
+    "list": {
+      "emptyTitle": "Chưa có phiên nào",
+      "emptyLine": "Bắt đầu một phiên cho cuộc họp hoặc buổi học tới. Ghi chú tự viết khi bạn dừng.",
+      "tasks_one": "{{count}} việc",
+      "tasks_other": "{{count}} việc",
+      "minutes": "{{count}} phút",
+      "underMinute": "Dưới một phút",
+      "writing": "Đang viết ghi chú"
+    },
+    "view": {
+      "back": "Phiên",
+      "summary": "Tóm tắt",
+      "keyPoints": "Điểm chính",
+      "mainIdeas": "Ý chính",
+      "actions": "Việc cần làm",
+      "homework": "Cần làm",
+      "decisions": "Quyết định",
+      "questions": "Câu hỏi còn mở",
+      "review": "Cần ôn",
+      "terms": "Thuật ngữ",
+      "timeline": "Dòng thời gian",
+      "transcript": "Bản ghi",
+      "askThis": "Hỏi về phiên này",
+      "askPlaceholder": "Đã quyết định gì về buổi ra mắt?",
+      "notesBy": "Ghi chú bởi {{name}}",
+      "notesSimple": "Ghi chú đơn giản tạo trên máy tính này",
+      "copy": "Sao chép dạng Markdown",
+      "copied": "Đã sao chép ghi chú và bản ghi",
+      "rewrite": "Viết lại ghi chú",
+      "rewriting": "Đang viết",
+      "delete": "Xóa",
+      "deleteConfirm": "Xóa phiên này? Ghi chú và bản ghi sẽ mất vĩnh viễn.",
+      "deleteYes": "Xóa phiên",
+      "cancel": "Hủy",
+      "rename": "Đổi tên",
+      "jump": "Đến {{time}} trong bản ghi",
+      "noWords": "Không nghe thấy gì trong phiên này.",
+      "noNotes": "Chưa có ghi chú.",
+      "systemAudioWarning": "Chỉ ghi âm mic của bạn."
+    }
+  }
+}

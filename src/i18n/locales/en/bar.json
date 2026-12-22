@@ -24,6 +24,7 @@
       "subjectReady": "Subject ready"
     },
     "quiet": "Can't hear you",
+    "kept": "Kept for {{place}}",
     "context": {
       "subject": "Subject line"
     }

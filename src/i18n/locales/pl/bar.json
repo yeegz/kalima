@@ -24,6 +24,7 @@
       "subjectReady": "Temat gotowy"
     },
     "quiet": "Nie słyszę cię",
+    "kept": "Zapamiętano dla {{place}}",
     "context": {
       "subject": "Wiersz tematu"
     }

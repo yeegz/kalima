@@ -409,7 +409,23 @@ const BROWSERS: &[&str] = &[
     "com.google.chrome",
     "com.google.chrome.beta",
     "com.google.chrome.canary",
+    "com.google.chrome.dev",
+    "org.chromium.chromium",
     "com.microsoft.edgemac",
+    "com.microsoft.edgemac.beta",
+    "com.microsoft.edgemac.dev",
+    "com.microsoft.edgemac.canary",
+    "org.mozilla.nightly",
+    "org.mozilla.librewolf",
+    "net.waterfox.waterfox",
+    "com.duckduckgo.macos.browser",
+    "com.openai.atlas",
+    "com.sigmaos.sigmaos.macos",
+    "com.operasoftware.operagx",
+    "com.brave.browser.beta",
+    "com.brave.browser.nightly",
+    "ru.yandex.desktop.yandex-browser",
+    "com.naver.whale",
     "org.mozilla.firefox",
     "org.mozilla.firefoxdeveloperedition",
     "company.thebrowser.browser",
@@ -428,6 +444,12 @@ const BROWSERS: &[&str] = &[
     "vivaldi.exe",
     "arc.exe",
     "zen.exe",
+    "chromium.exe",
+    "librewolf.exe",
+    "waterfox.exe",
+    "duckduckgo.exe",
+    "comet.exe",
+    "browser.exe",
 ];
 
 pub fn is_browser(bundle_id: &str) -> bool {
@@ -453,6 +475,11 @@ const SITE_CATEGORIES: &[(&str, StyleCategory)] = &[
     ("lovable.dev", StyleCategory::Ai),
     ("bolt.new", StyleCategory::Ai),
     ("replit.com", StyleCategory::Ai),
+    ("chat.qwen.ai", StyleCategory::Ai),
+    ("kimi.com", StyleCategory::Ai),
+    ("meta.ai", StyleCategory::Ai),
+    ("chat.z.ai", StyleCategory::Ai),
+    ("cursor.com", StyleCategory::Ai),
     ("mail.google.com", StyleCategory::Email),
     ("outlook.live.com", StyleCategory::Email),
     ("outlook.office.com", StyleCategory::Email),
@@ -480,7 +507,12 @@ const SITE_CATEGORIES: &[(&str, StyleCategory)] = &[
     ("teams.live.com", StyleCategory::Work),
     ("teams.cloud.microsoft", StyleCategory::Work),
     ("chat.google.com", StyleCategory::Work),
+    ("linear.app", StyleCategory::Work),
+    ("app.asana.com", StyleCategory::Work),
+    ("atlassian.net", StyleCategory::Work),
     ("web.whatsapp.com", StyleCategory::Personal),
+    ("messages.google.com", StyleCategory::Personal),
+    ("instagram.com", StyleCategory::Personal),
     ("web.telegram.org", StyleCategory::Personal),
     ("discord.com", StyleCategory::Personal),
     ("messenger.com", StyleCategory::Personal),
@@ -500,6 +532,13 @@ const SITE_NAMES: &[(&str, &str)] = &[
     ("chat.mistral.ai", "Le Chat"),
     ("chat.deepseek.com", "DeepSeek"),
     ("grok.com", "Grok"),
+    ("chat.qwen.ai", "Qwen"),
+    ("kimi.com", "Kimi"),
+    ("meta.ai", "Meta AI"),
+    ("poe.com", "Poe"),
+    ("lovable.dev", "Lovable"),
+    ("bolt.new", "Bolt"),
+    ("replit.com", "Replit"),
     ("outlook.live.com", "Outlook"),
     ("outlook.office.com", "Outlook"),
     ("outlook.office365.com", "Outlook"),
@@ -521,7 +560,11 @@ const SITE_NAMES: &[(&str, &str)] = &[
     ("teams.live.com", "Teams"),
     ("teams.cloud.microsoft", "Teams"),
     ("chat.google.com", "Google Chat"),
+    ("linear.app", "Linear"),
+    ("app.asana.com", "Asana"),
     ("web.whatsapp.com", "WhatsApp"),
+    ("messages.google.com", "Google Messages"),
+    ("instagram.com", "Instagram"),
     ("web.telegram.org", "Telegram"),
     ("discord.com", "Discord"),
     ("messenger.com", "Messenger"),
@@ -585,10 +628,44 @@ const TITLE_SITES: &[(&str, &str)] = &[
     ("telegram", "web.telegram.org"),
     ("discord", "discord.com"),
     ("messenger", "messenger.com"),
+    ("copilot", "copilot.microsoft.com"),
+    ("grok", "grok.com"),
+    ("deepseek", "chat.deepseek.com"),
+    ("qwen", "chat.qwen.ai"),
+    ("lovable", "lovable.dev"),
+    ("replit", "replit.com"),
+    ("proton", "mail.proton.me"),
+    ("zoho", "mail.zoho.com"),
+    ("tuta", "app.tuta.com"),
+    ("teams", "teams.microsoft.com"),
+    ("linear", "linear.app"),
+    ("asana", "app.asana.com"),
+    ("jira", "atlassian.net"),
+    ("confluence", "atlassian.net"),
+    ("notion", "notion.so"),
+    ("github", "github.com"),
+    ("linkedin", "linkedin.com"),
+    ("instagram", "instagram.com"),
 ];
 
 const BROWSER_NAMES: &[&str] = &[
-    "chrome", "edge", "firefox", "safari", "brave", "opera", "vivaldi", "arc", "zen",
+    "chrome",
+    "chromium",
+    "edge",
+    "firefox",
+    "safari",
+    "brave",
+    "opera",
+    "vivaldi",
+    "arc",
+    "zen",
+    "librewolf",
+    "waterfox",
+    "duckduckgo",
+    "comet",
+    "dia",
+    "atlas",
+    "orion",
 ];
 
 /// The site a browser window shows: its address when known, else a well-known
@@ -754,18 +831,9 @@ pub fn remember_pick(settings: &mut AppSettings, take: &Take, pick: Option<&str>
     let Some(app) = take.app.as_ref() else {
         return false;
     };
-    // A browser page Kalima can't place stays with the kind of its site.
-    let (key, name) = match app.site.as_deref() {
-        Some(site) => (site_key(site), site_label(site)),
-        None if is_browser(&app.bundle_id) => return false,
-        None => (
-            app.bundle_id.trim().to_string(),
-            app.name.trim().to_string(),
-        ),
-    };
-    if key.is_empty() {
+    let Some((key, name)) = pick_place(app) else {
         return false;
-    }
+    };
     let Some(style) = style_for_pick(pick, app.category(), &settings.category_styles) else {
         return false;
     };
@@ -798,6 +866,45 @@ pub fn remember_pick(settings: &mut AppSettings, take: &Take, pick: Option<&str>
     settings.app_styles != before
 }
 
+/// Where a pill pick is kept: the website's or the app's key and name. A
+/// browser page Kalima can't place stays with the kind of its site.
+fn pick_place(app: &TakeApp) -> Option<(String, String)> {
+    let (key, name) = match app.site.as_deref() {
+        Some(site) => (site_key(site), site_label(site)),
+        None if is_browser(&app.bundle_id) => return None,
+        None => (
+            app.bundle_id.trim().to_string(),
+            app.name.trim().to_string(),
+        ),
+    };
+    (!key.is_empty()).then_some((key, name))
+}
+
+/// The last pill pick: its take, where, and what.
+static LAST_PICK: Mutex<Option<(u64, String, Option<String>)>> = Mutex::new(None);
+
+/// The pill picked `pick` in `take`. It shapes that take only, until the same
+/// pick is made in the same place on a later take: then the place keeps it,
+/// and the place's name comes back for the pill to say so. Stepping through
+/// styles in one take, or a one-off pick, leaves nothing behind.
+pub fn keep_if_picked_again(
+    settings: &mut AppSettings,
+    take: &Take,
+    pick: Option<&str>,
+) -> Option<String> {
+    let (key, name) = take.app.as_ref().and_then(pick_place)?;
+    let pick = pick.map(str::to_string);
+    let again = {
+        let mut last = LAST_PICK.lock().unwrap_or_else(|e| e.into_inner());
+        let again = last
+            .as_ref()
+            .is_some_and(|(id, k, p)| *id != take.id && *k == key && *p == pick);
+        *last = (!again).then(|| (take.id, key, pick.clone()));
+        again
+    };
+    (again && remember_pick(settings, take, pick.as_deref())).then_some(name)
+}
+
 /// One take: where it started, and the pill's pick if one was made.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Take {
@@ -808,9 +915,16 @@ pub struct Take {
     pub id: u64,
     /// The window and the text already in the field, read as the take began.
     pub screen: Option<crate::screen_context::ScreenContext>,
+    /// A screen read was started for this take and hasn't landed yet.
+    pub screen_pending: bool,
 }
 
 static TAKE: Mutex<Option<Take>> = Mutex::new(None);
+/// Rung when a take's screen read lands.
+static SCREEN_LANDED: std::sync::Condvar = std::sync::Condvar::new();
+/// How long the tidy-up waits for a screen read still on its way. Reads take
+/// tens of milliseconds; a slow app's would otherwise shape no take at all.
+const SCREEN_WAIT: std::time::Duration = std::time::Duration::from_millis(150);
 static TAKE_IDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// A take started in `app`; the pill's earlier pick no longer applies.
@@ -831,9 +945,39 @@ pub fn begin_take(app: Option<TakeApp>) -> u64 {
             pill: None,
             id,
             screen: None,
+            screen_pending: false,
         });
     }
     id
+}
+
+/// A screen read for take `id` is on its way.
+pub fn screen_requested(id: u64) {
+    if let Ok(mut take) = TAKE.lock() {
+        if let Some(take) = take.as_mut().filter(|t| t.id == id) {
+            take.screen_pending = true;
+        }
+    }
+}
+
+/// `take` as it is now, if it's still the current take: with its screen read,
+/// waiting up to [`SCREEN_WAIT`] for one still on its way. The style shown on
+/// the pill is re-decided when the read lands, so the tidy-up has to see it
+/// too, or the words come back in a different style from the one shown.
+pub fn latest(take: Option<Take>) -> Option<Take> {
+    let id = take.as_ref()?.id;
+    let Ok(guard) = TAKE.lock() else {
+        return take;
+    };
+    let Ok((guard, _)) = SCREEN_LANDED.wait_timeout_while(guard, SCREEN_WAIT, |t| {
+        t.as_ref().is_some_and(|t| t.id == id && t.screen_pending)
+    }) else {
+        return take;
+    };
+    match guard.as_ref() {
+        Some(now) if now.id == id => Some(now.clone()),
+        _ => take,
+    }
 }
 
 /// The screen read for take `id` landed. Returns whether that take is still
@@ -842,7 +986,7 @@ pub fn screen_read(id: u64, screen: crate::screen_context::ScreenContext) -> boo
     let Ok(mut take) = TAKE.lock() else {
         return false;
     };
-    match take.as_mut() {
+    let landed = match take.as_mut() {
         Some(take) if take.id == id => {
             let site = take
                 .app
@@ -857,9 +1001,20 @@ pub fn screen_read(id: u64, screen: crate::screen_context::ScreenContext) -> boo
                 screen.draft.as_ref().map_or(0, |d| d.chars().count())
             );
             take.screen = Some(screen);
+            take.screen_pending = false;
             true
         }
         _ => false,
+    };
+    SCREEN_LANDED.notify_all();
+    landed
+}
+
+/// The style id the pill shows for `tidy` (`None`: the words as said).
+pub fn shown_style(tidy: &Tidy) -> Option<String> {
+    match tidy {
+        Tidy::With { id, .. } => Some(id.clone()),
+        Tidy::No => None,
     }
 }
 
@@ -2063,8 +2218,42 @@ mod tests {
         assert_eq!(tidy_id(&decide(&settings, None, true)), Some("mine"));
     }
 
+    /// Tests that start takes share one global take: one at a time.
+    static GLOBAL_TAKE: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn the_tidy_up_waits_for_a_screen_read_on_its_way() {
+        let _one = GLOBAL_TAKE.lock().unwrap_or_else(|e| e.into_inner());
+        let id = begin_take(Some(app("com.apple.mail", "Mail")));
+        screen_requested(id);
+        let snapshot = current_take();
+        assert!(snapshot.as_ref().is_some_and(|t| t.screen_pending));
+        let reader = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(30));
+            screen_read(
+                id,
+                crate::screen_context::ScreenContext {
+                    title: Some("Inbox".to_string()),
+                    ..Default::default()
+                },
+            )
+        });
+        let take = latest(snapshot).expect("still the current take");
+        assert!(reader.join().unwrap());
+        assert!(!take.screen_pending);
+        assert!(take.screen.is_some());
+
+        // Nothing on its way: no wait. A take that has moved on keeps what it had.
+        let started = std::time::Instant::now();
+        assert_eq!(latest(Some(take.clone())), Some(take.clone()));
+        assert!(started.elapsed() < SCREEN_WAIT);
+        begin_take(None);
+        assert_eq!(latest(Some(take.clone())), Some(take));
+    }
+
     #[test]
     fn a_new_take_forgets_the_last_pill_pick() {
+        let _one = GLOBAL_TAKE.lock().unwrap_or_else(|e| e.into_inner());
         begin_take(Some(app("com.apple.mail", "Mail")));
         pill_picked(Some("kalima_style_email".to_string()));
         assert_eq!(
@@ -2139,6 +2328,23 @@ mod tests {
         );
         // A search about Claude is not Claude.
         assert_eq!(site_for(None, Some("claude pricing - Google Search")), None);
+        // More of the sites people dictate into, by title.
+        assert_eq!(
+            site_for(None, Some("Chat | Microsoft Teams")).as_deref(),
+            Some("teams.microsoft.com")
+        );
+        assert_eq!(
+            site_for(None, Some("KAL-12 Fix the pill - Linear - Brave")).as_deref(),
+            Some("linear.app")
+        );
+        // A browser named after a site isn't that site.
+        assert_eq!(site_for(None, Some("New tab - ChatGPT Atlas")), None);
+        assert_eq!(
+            category_for_site("acme.atlassian.net"),
+            Some(StyleCategory::Work)
+        );
+        assert_eq!(site_label("linear.app"), "Linear");
+        assert!(is_browser("com.microsoft.edgemac.Beta"));
         assert_eq!(
             category_for_site("acme.slack.com"),
             Some(StyleCategory::Work)
@@ -2199,6 +2405,40 @@ mod tests {
         let picks: CategoryStyles = serde_json::from_str(old).unwrap();
         assert_eq!(picks.ai, KalimaStyle::AiPrompt);
         assert_eq!(picks.email, KalimaStyle::EmailShort);
+    }
+
+    #[test]
+    fn a_pick_is_kept_only_when_made_again_on_a_later_take() {
+        let _one = GLOBAL_TAKE.lock().unwrap_or_else(|e| e.into_inner());
+        let mut settings = tidy_on();
+        let take = |id: u64, bundle: &str, name: &str| Take {
+            id: 1_000 + id,
+            ..take_in(bundle, name)
+        };
+        let prompt = Some("kalima_style_prompt");
+        // A one-off pick shapes its take and leaves nothing behind.
+        let slack = |id| take(id, "com.tinyspeck.slackmacgap", "Slack");
+        assert_eq!(keep_if_picked_again(&mut settings, &slack(1), prompt), None);
+        assert!(settings.app_styles.is_empty());
+        // The same take picking again (stepping through styles) isn't "again".
+        assert_eq!(keep_if_picked_again(&mut settings, &slack(1), prompt), None);
+        // A pick elsewhere in between doesn't count for Slack.
+        let notes = take(2, "com.apple.Notes", "Notes");
+        assert_eq!(keep_if_picked_again(&mut settings, &notes, prompt), None);
+        assert_eq!(keep_if_picked_again(&mut settings, &slack(3), prompt), None);
+        // The next take in Slack picks it again: kept, and named for the pill.
+        assert_eq!(
+            keep_if_picked_again(&mut settings, &slack(4), prompt),
+            Some("Slack".to_string())
+        );
+        assert_eq!(settings.app_styles.len(), 1);
+        assert_eq!(
+            tidy_id(&decide(&settings, Some(&slack(5)), false)),
+            Some("kalima_ai_prompt")
+        );
+        // A different pick on the next take starts over.
+        assert_eq!(keep_if_picked_again(&mut settings, &slack(6), None), None);
+        assert_eq!(settings.app_styles[0].style, KalimaStyle::AiPrompt);
     }
 
     #[test]

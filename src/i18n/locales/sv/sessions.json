@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Låt mikrofonen vara på",
+      "kinds": {
+        "meeting": "Möte",
+        "lecture": "Föreläsning",
+        "note": "Anteckning"
+      },
+      "kindLines": {
+        "meeting": "Vem som sa vad, beslut och uppgifter.",
+        "lecture": "Huvudidéer, begrepp och vad du ska repetera.",
+        "note": "Dina tankar, städade till punkter."
+      },
+      "systemAudio": "Spela även in samtalets ljud",
+      "button": "Starta",
+      "failed": "Sessionen startade inte"
+    },
+    "live": {
+      "recording": "Lyssnar",
+      "paused": "Pausad",
+      "transcribing": "Fångar de sista orden",
+      "summarising": "Skriver dina anteckningar",
+      "pause": "Pausa",
+      "resume": "Återuppta",
+      "stop": "Stoppa och skriv anteckningar",
+      "waiting": "Orden dyker upp här medan folk pratar, ungefär var 15:e sekund.",
+      "you": "Du",
+      "others": "Andra",
+      "open": "Öppna"
+    },
+    "find": {
+      "placeholder": "Sök eller fråga i dina sessioner",
+      "ask": "Fråga",
+      "asking": "Läser dina sessioner",
+      "noModel": "Ställ in en städmodell under Stilar för att få skrivna svar. Här dyker det upp:",
+      "nothing": "Inget i dina sessioner matchar.",
+      "answeredBy": "Besvarat av {{name}}",
+      "onDevice": "på den här datorn",
+      "inTitle": "Titel",
+      "inNotes": "Anteckningar",
+      "inTranscript": "Utskrift",
+      "results_one": "{{count}} träff",
+      "results_other": "{{count}} träffar"
+    },
+    "list": {
+      "emptyTitle": "Inga sessioner än",
+      "emptyLine": "Starta en till nästa möte eller lektion. Anteckningarna skriver sig själva när du stoppar.",
+      "tasks_one": "{{count}} uppgift",
+      "tasks_other": "{{count}} uppgifter",
+      "minutes": "{{count}} min",
+      "underMinute": "Under en minut",
+      "writing": "Skriver anteckningar"
+    },
+    "view": {
+      "back": "Sessioner",
+      "summary": "Sammanfattning",
+      "keyPoints": "Nyckelpunkter",
+      "mainIdeas": "Huvudidéer",
+      "actions": "Åtgärder",
+      "homework": "Att göra",
+      "decisions": "Beslut",
+      "questions": "Öppna frågor",
+      "review": "Att repetera",
+      "terms": "Begrepp",
+      "timeline": "Tidslinje",
+      "transcript": "Utskrift",
+      "askThis": "Fråga om den här sessionen",
+      "askPlaceholder": "Vad bestämdes om lanseringen?",
+      "notesBy": "Anteckningar av {{name}}",
+      "notesSimple": "Enkla anteckningar gjorda på den här datorn",
+      "copy": "Kopiera som Markdown",
+      "copied": "Anteckningar och utskrift kopierade",
+      "rewrite": "Skriv anteckningarna igen",
+      "rewriting": "Skriver",
+      "delete": "Radera",
+      "deleteConfirm": "Radera den här sessionen? Anteckningar och utskrift försvinner för alltid.",
+      "deleteYes": "Radera session",
+      "cancel": "Avbryt",
+      "rename": "Byt namn",
+      "jump": "Gå till {{time}} i utskriften",
+      "noWords": "Inget hördes i den här sessionen.",
+      "noNotes": "Inga anteckningar än.",
+      "systemAudioWarning": "Bara din mikrofon spelades in."
+    }
+  }
+}

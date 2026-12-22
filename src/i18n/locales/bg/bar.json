@@ -24,6 +24,7 @@
       "subjectReady": "Темата е готова"
     },
     "quiet": "Не те чувам",
+    "kept": "Запазено за {{place}}",
     "context": {
       "subject": "Ред за тема"
     }

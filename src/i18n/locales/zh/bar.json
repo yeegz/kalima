@@ -24,6 +24,7 @@
       "subjectReady": "主题已就绪"
     },
     "quiet": "听不到你的声音",
+    "kept": "已为 {{place}} 保存",
     "context": {
       "subject": "主题行"
     }

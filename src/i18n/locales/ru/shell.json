@@ -8,6 +8,7 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "Главная",
+      "sessions": "Сессии",
       "styles": "Стили",
       "dictionary": "Словарь",
       "models": "Модели"

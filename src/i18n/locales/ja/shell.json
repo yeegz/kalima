@@ -8,6 +8,7 @@
     "searchKey": "⌘F",
     "pages": {
       "home": "ホーム",
+      "sessions": "セッション",
       "styles": "スタイル",
       "dictionary": "辞書",
       "models": "モデル"

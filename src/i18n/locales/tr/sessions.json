@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Mikrofonu açık tut",
+      "kinds": {
+        "meeting": "Toplantı",
+        "lecture": "Ders",
+        "note": "Not"
+      },
+      "kindLines": {
+        "meeting": "Kim ne dedi, kararlar ve görevler.",
+        "lecture": "Ana fikirler, terimler ve tekrar edilecekler.",
+        "note": "Düşünceleriniz, maddeler halinde toparlanmış."
+      },
+      "systemAudio": "Aramanın sesini de kaydet",
+      "button": "Başlat",
+      "failed": "Oturum başlamadı"
+    },
+    "live": {
+      "recording": "Dinliyor",
+      "paused": "Duraklatıldı",
+      "transcribing": "Son sözleri yakalıyor",
+      "summarising": "Notlarınızı yazıyor",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "stop": "Durdur ve notları yaz",
+      "waiting": "Kelimeler konuşuldukça burada belirir, yaklaşık her 15 saniyede.",
+      "you": "Siz",
+      "others": "Diğerleri",
+      "open": "Aç"
+    },
+    "find": {
+      "placeholder": "Oturumlarınızda arayın veya sorun",
+      "ask": "Sor",
+      "asking": "Oturumlarınızı okuyor",
+      "noModel": "Yazılı yanıt almak için Stiller'de bir toparlama modeli ayarlayın. Şurada geçiyor:",
+      "nothing": "Oturumlarınızda bununla eşleşen bir şey yok.",
+      "answeredBy": "Yanıtlayan: {{name}}",
+      "onDevice": "bu bilgisayarda",
+      "inTitle": "Başlık",
+      "inNotes": "Notlar",
+      "inTranscript": "Döküm",
+      "results_one": "{{count}} eşleşme",
+      "results_other": "{{count}} eşleşme"
+    },
+    "list": {
+      "emptyTitle": "Henüz oturum yok",
+      "emptyLine": "Sonraki toplantınız veya dersiniz için bir tane başlatın. Durdurunca notlar kendiliğinden yazılır.",
+      "tasks_one": "{{count}} görev",
+      "tasks_other": "{{count}} görev",
+      "minutes": "{{count}} dk",
+      "underMinute": "Bir dakikadan az",
+      "writing": "Notlar yazılıyor"
+    },
+    "view": {
+      "back": "Oturumlar",
+      "summary": "Özet",
+      "keyPoints": "Ana noktalar",
+      "mainIdeas": "Ana fikirler",
+      "actions": "Yapılacaklar",
+      "homework": "Yapılacak",
+      "decisions": "Kararlar",
+      "questions": "Açık sorular",
+      "review": "Tekrar için",
+      "terms": "Terimler",
+      "timeline": "Zaman çizelgesi",
+      "transcript": "Döküm",
+      "askThis": "Bu oturumu sor",
+      "askPlaceholder": "Lansman hakkında ne kararlaştırıldı?",
+      "notesBy": "Notları yazan: {{name}}",
+      "notesSimple": "Bu bilgisayarda yapılan basit notlar",
+      "copy": "Markdown olarak kopyala",
+      "copied": "Notlar ve döküm kopyalandı",
+      "rewrite": "Notları yeniden yaz",
+      "rewriting": "Yazıyor",
+      "delete": "Sil",
+      "deleteConfirm": "Bu oturum silinsin mi? Notları ve dökümü kalıcı olarak gider.",
+      "deleteYes": "Oturumu sil",
+      "cancel": "İptal",
+      "rename": "Yeniden adlandır",
+      "jump": "Dökümde {{time}} konumuna git",
+      "noWords": "Bu oturumda hiçbir şey duyulmadı.",
+      "noNotes": "Henüz not yok.",
+      "systemAudioWarning": "Yalnızca mikrofonunuz kaydedildi."
+    }
+  }
+}

@@ -66,12 +66,12 @@ pub struct SystemAudioTestReport {
 
 /// What one channel collected while the test ran.
 #[derive(Default)]
-struct Capture {
-    samples: Vec<f32>,
-    sample_rate: u32,
-    channels: u16,
-    device: Option<String>,
-    error: Option<String>,
+pub(crate) struct Capture {
+    pub(crate) samples: Vec<f32>,
+    pub(crate) sample_rate: u32,
+    pub(crate) channels: u16,
+    pub(crate) device: Option<String>,
+    pub(crate) error: Option<String>,
 }
 
 #[tauri::command]
@@ -158,7 +158,7 @@ fn has_input(device: &cpal::Device) -> bool {
         .unwrap_or(false)
 }
 
-fn open(
+pub(crate) fn open(
     device: &cpal::Device,
     loopback: bool,
     buf: Arc<Mutex<Capture>>,
@@ -322,7 +322,7 @@ fn unsupported_message() -> String {
 }
 
 /// The OS version string, where cheap to read.
-fn os_version() -> Option<String> {
+pub(crate) fn os_version() -> Option<String> {
     #[cfg(target_os = "macos")]
     {
         let out = std::process::Command::new("sw_vers")
@@ -339,7 +339,7 @@ fn os_version() -> Option<String> {
 }
 
 /// Whether this OS can capture system audio through cpal's loopback.
-fn system_audio_supported(os_version: Option<&str>) -> bool {
+pub(crate) fn system_audio_supported(os_version: Option<&str>) -> bool {
     if cfg!(target_os = "macos") {
         os_version.is_some_and(macos_at_least_14_2)
     } else {

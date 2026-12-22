@@ -24,6 +24,7 @@
       "subjectReady": "主旨已就緒"
     },
     "quiet": "聽不到你的聲音",
+    "kept": "已為 {{place}} 儲存",
     "context": {
       "subject": "主旨行"
     }

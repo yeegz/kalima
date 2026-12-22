@@ -24,6 +24,7 @@
       "subjectReady": "Subjek siap"
     },
     "quiet": "Suara tidak terdengar",
+    "kept": "Disimpan untuk {{place}}",
     "context": {
       "subject": "Baris subjek"
     }

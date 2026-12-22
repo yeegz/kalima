@@ -68,6 +68,14 @@ mod imp {
 
         type CFTypeRef = *const c_void;
 
+        /// Browser processes already asked for their page tree: they keep
+        /// building it, so later takes don't wait for it.
+        static ASKED: std::sync::Mutex<Vec<i32>> = std::sync::Mutex::new(Vec::new());
+        /// The last address read, by process and window title: a page that
+        /// doesn't answer this time is very likely still the same page.
+        static LAST_PAGE: std::sync::Mutex<Option<(i32, String, String)>> =
+            std::sync::Mutex::new(None);
+
         #[link(name = "ApplicationServices", kind = "framework")]
         extern "C" {
             fn AXUIElementCreateApplication(pid: i32) -> CFTypeRef;
@@ -156,9 +164,22 @@ mod imp {
                 None
             };
             let mut url = web_url();
-            if url.is_none() {
+            let first_ask = {
+                let mut asked = ASKED.lock().unwrap_or_else(|e| e.into_inner());
+                let first = !asked.contains(&pid);
+                if first {
+                    asked.push(pid);
+                    // Process ids are reused; a long list is mostly gone.
+                    if asked.len() > 64 {
+                        asked.remove(0);
+                    }
+                }
+                first
+            };
+            if url.is_none() && first_ask {
                 // Chromium browsers and Electron apps build their page tree
-                // only for assistive apps that ask: ask, then read once more.
+                // only for assistive apps that ask: ask once per process, then
+                // read again while it builds.
                 let key = NSString::from_str("AXManualAccessibility");
                 let set = unsafe {
                     AXUIElementSetAttributeValue(
@@ -168,8 +189,13 @@ mod imp {
                     )
                 };
                 if set == 0 {
-                    std::thread::sleep(std::time::Duration::from_millis(40));
-                    url = web_url();
+                    for _ in 0..3 {
+                        std::thread::sleep(std::time::Duration::from_millis(30));
+                        url = web_url();
+                        if url.is_some() {
+                            break;
+                        }
+                    }
                 }
             }
             // Safari also gives the window's document address.
@@ -179,6 +205,18 @@ mod imp {
                     .and_then(|w| attr(w.0, "AXDocument"))
                     .and_then(|v| text(&v))
             });
+            let mut last = LAST_PAGE.lock().unwrap_or_else(|e| e.into_inner());
+            let url = match (url, title.as_ref()) {
+                (Some(url), Some(title)) => {
+                    *last = Some((pid, title.clone(), url.clone()));
+                    Some(url)
+                }
+                (None, Some(title)) => last
+                    .as_ref()
+                    .filter(|(p, t, _)| *p == pid && t == title)
+                    .map(|(_, _, url)| url.clone()),
+                (url, None) => url,
+            };
             (url, title)
         }
     }

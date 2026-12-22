@@ -24,6 +24,7 @@
       "subjectReady": "الموضوع جاهز"
     },
     "quiet": "لا أسمعك",
+    "kept": "سيُستخدم دائمًا في {{place}}",
     "context": {
       "subject": "سطر الموضوع"
     }

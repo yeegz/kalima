@@ -24,6 +24,7 @@
       "subjectReady": "件名完成"
     },
     "quiet": "声が聞こえません",
+    "kept": "{{place}} 用に保存しました",
     "context": {
       "subject": "件名"
     }

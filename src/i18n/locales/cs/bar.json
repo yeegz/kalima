@@ -24,6 +24,7 @@
       "subjectReady": "Předmět je hotový"
     },
     "quiet": "Neslyším vás",
+    "kept": "Uloženo pro {{place}}",
     "context": {
       "subject": "Řádek předmětu"
     }

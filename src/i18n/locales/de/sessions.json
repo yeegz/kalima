@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Mikrofon offen lassen",
+      "kinds": {
+        "meeting": "Meeting",
+        "lecture": "Vorlesung",
+        "note": "Notiz"
+      },
+      "kindLines": {
+        "meeting": "Wer was gesagt hat, Beschlüsse und Aufgaben.",
+        "lecture": "Kernideen, Begriffe und was du wiederholen solltest.",
+        "note": "Deine Gedanken, in Punkten aufgeräumt."
+      },
+      "systemAudio": "Auch den Ton des Anrufs aufnehmen",
+      "button": "Start",
+      "failed": "Die Sitzung hat nicht begonnen"
+    },
+    "live": {
+      "recording": "Hört zu",
+      "paused": "Pausiert",
+      "transcribing": "Fängt die letzten Worte ein",
+      "summarising": "Schreibt deine Notizen",
+      "pause": "Pause",
+      "resume": "Fortsetzen",
+      "stop": "Stoppen und Notizen schreiben",
+      "waiting": "Wörter erscheinen hier, während gesprochen wird, etwa alle 15 Sekunden.",
+      "you": "Du",
+      "others": "Andere",
+      "open": "Öffnen"
+    },
+    "find": {
+      "placeholder": "Sitzungen durchsuchen oder befragen",
+      "ask": "Fragen",
+      "asking": "Liest deine Sitzungen",
+      "noModel": "Richte unter Stile ein Aufräum-Modell ein, um geschriebene Antworten zu bekommen. Hier taucht es auf:",
+      "nothing": "In deinen Sitzungen passt nichts dazu.",
+      "answeredBy": "Beantwortet von {{name}}",
+      "onDevice": "auf diesem Computer",
+      "inTitle": "Titel",
+      "inNotes": "Notizen",
+      "inTranscript": "Transkript",
+      "results_one": "{{count}} Treffer",
+      "results_other": "{{count}} Treffer"
+    },
+    "list": {
+      "emptyTitle": "Noch keine Sitzungen",
+      "emptyLine": "Starte eine für dein nächstes Meeting oder deinen Kurs. Die Notizen schreiben sich beim Stoppen selbst.",
+      "tasks_one": "{{count}} Aufgabe",
+      "tasks_other": "{{count}} Aufgaben",
+      "minutes": "{{count}} Min.",
+      "underMinute": "Unter einer Minute",
+      "writing": "Schreibt Notizen"
+    },
+    "view": {
+      "back": "Sitzungen",
+      "summary": "Zusammenfassung",
+      "keyPoints": "Kernpunkte",
+      "mainIdeas": "Kernideen",
+      "actions": "Aufgaben",
+      "homework": "To-dos",
+      "decisions": "Beschlüsse",
+      "questions": "Offene Fragen",
+      "review": "Zum Wiederholen",
+      "terms": "Begriffe",
+      "timeline": "Zeitverlauf",
+      "transcript": "Transkript",
+      "askThis": "Zu dieser Sitzung fragen",
+      "askPlaceholder": "Was wurde zum Launch beschlossen?",
+      "notesBy": "Notizen von {{name}}",
+      "notesSimple": "Einfache Notizen, auf diesem Computer erstellt",
+      "copy": "Als Markdown kopieren",
+      "copied": "Notizen und Transkript kopiert",
+      "rewrite": "Notizen neu schreiben",
+      "rewriting": "Schreibt",
+      "delete": "Löschen",
+      "deleteConfirm": "Diese Sitzung löschen? Notizen und Transkript sind dann endgültig weg.",
+      "deleteYes": "Sitzung löschen",
+      "cancel": "Abbrechen",
+      "rename": "Umbenennen",
+      "jump": "Zu {{time}} im Transkript",
+      "noWords": "In dieser Sitzung wurde nichts gehört.",
+      "noNotes": "Noch keine Notizen.",
+      "systemAudioWarning": "Nur dein Mikrofon wurde aufgenommen."
+    }
+  }
+}

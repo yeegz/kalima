@@ -1,0 +1,87 @@
+{
+  "sessions": {
+    "start": {
+      "title": "Gardez le micro ouvert",
+      "kinds": {
+        "meeting": "Réunion",
+        "lecture": "Cours",
+        "note": "Note"
+      },
+      "kindLines": {
+        "meeting": "Qui a dit quoi, décisions et tâches.",
+        "lecture": "Idées clés, termes et points à réviser.",
+        "note": "Vos pensées, mises au propre en points."
+      },
+      "systemAudio": "Enregistrer aussi le son de l'appel",
+      "button": "Démarrer",
+      "failed": "La session n'a pas démarré"
+    },
+    "live": {
+      "recording": "À l'écoute",
+      "paused": "En pause",
+      "transcribing": "Capture des derniers mots",
+      "summarising": "Rédaction de vos notes",
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "stop": "Arrêter et rédiger les notes",
+      "waiting": "Les mots apparaissent ici pendant qu'on parle, environ toutes les 15 secondes.",
+      "you": "Vous",
+      "others": "Les autres",
+      "open": "Ouvrir"
+    },
+    "find": {
+      "placeholder": "Cherchez ou interrogez vos sessions",
+      "ask": "Demander",
+      "asking": "Lecture de vos sessions",
+      "noModel": "Configurez un modèle de mise au propre dans Styles pour obtenir des réponses écrites. Voici où cela apparaît :",
+      "nothing": "Rien dans vos sessions ne correspond.",
+      "answeredBy": "Réponse de {{name}}",
+      "onDevice": "sur cet ordinateur",
+      "inTitle": "Titre",
+      "inNotes": "Notes",
+      "inTranscript": "Transcription",
+      "results_one": "{{count}} résultat",
+      "results_other": "{{count}} résultats"
+    },
+    "list": {
+      "emptyTitle": "Aucune session pour l'instant",
+      "emptyLine": "Lancez-en une pour votre prochaine réunion ou classe. Les notes s'écrivent seules à l'arrêt.",
+      "tasks_one": "{{count}} tâche",
+      "tasks_other": "{{count}} tâches",
+      "minutes": "{{count}} min",
+      "underMinute": "Moins d'une minute",
+      "writing": "Rédaction des notes"
+    },
+    "view": {
+      "back": "Sessions",
+      "summary": "Résumé",
+      "keyPoints": "Points clés",
+      "mainIdeas": "Idées principales",
+      "actions": "Actions",
+      "homework": "À faire",
+      "decisions": "Décisions",
+      "questions": "Questions ouvertes",
+      "review": "À réviser",
+      "terms": "Termes",
+      "timeline": "Chronologie",
+      "transcript": "Transcription",
+      "askThis": "Interroger cette session",
+      "askPlaceholder": "Qu'a-t-on décidé pour le lancement ?",
+      "notesBy": "Notes de {{name}}",
+      "notesSimple": "Notes simples créées sur cet ordinateur",
+      "copy": "Copier en Markdown",
+      "copied": "Notes et transcription copiées",
+      "rewrite": "Réécrire les notes",
+      "rewriting": "Rédaction",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer cette session ? Ses notes et sa transcription disparaissent définitivement.",
+      "deleteYes": "Supprimer la session",
+      "cancel": "Annuler",
+      "rename": "Renommer",
+      "jump": "Aller à {{time}} dans la transcription",
+      "noWords": "Rien n'a été entendu dans cette session.",
+      "noNotes": "Pas encore de notes.",
+      "systemAudioWarning": "Seul votre micro a été enregistré."
+    }
+  }
+}

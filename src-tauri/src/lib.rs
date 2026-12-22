@@ -38,6 +38,7 @@ pub mod portable;
 mod primary_selection;
 mod screen_context;
 mod secure_input;
+mod sessions;
 mod settings;
 mod shortcut;
 mod signal_handle;
@@ -1023,6 +1024,9 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
     let load_ms = load_start.elapsed().as_millis() as u64;
     let bound_backend = tm.current_backend();
 
+    if args.warm_up {
+        tm.warm_up_loaded();
+    }
     let runs = args.repeat.unwrap_or(1).max(1);
     let mut times_ms: Vec<u64> = Vec::new();
     let mut text = String::new();
@@ -1036,8 +1040,18 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
                 return 1;
             }
         }
+        if i > 0 {
+            if let Some(gap) = args.gap_ms {
+                std::thread::sleep(std::time::Duration::from_millis(gap));
+            }
+        }
         let t = Instant::now();
-        match tm.transcribe(samples.clone()) {
+        let result = if args.as_recording {
+            tm.transcribe_recording(samples.clone()).map(|t| t.text)
+        } else {
+            tm.transcribe(samples.clone())
+        };
+        match result {
             Ok(out) => text = out,
             Err(e) => {
                 eprintln!("error: transcribe failed: {}", e);
@@ -1219,6 +1233,18 @@ pub fn run(cli_args: CliArgs) {
             commands::models::is_model_loading,
             commands::models::rescan_local_models,
             system_audio_test::run_system_audio_test,
+            sessions::start_session,
+            sessions::stop_session,
+            sessions::pause_session,
+            sessions::live_session,
+            sessions::list_sessions,
+            sessions::get_session,
+            sessions::delete_session,
+            sessions::rename_session,
+            sessions::summarise_session,
+            sessions::session_markdown,
+            sessions::notes::search_sessions,
+            sessions::notes::ask_sessions,
             commands::audio::update_microphone_mode,
             commands::audio::get_microphone_mode,
             commands::audio::get_windows_microphone_permission_status,
@@ -1355,9 +1381,11 @@ pub fn run(cli_args: CliArgs) {
                             file_name: Some("kalima".into()),
                         }
                     })
-                    .filter(|metadata| {
+                    // Headless runs (the CLI, Raycast) log to stderr only: they
+                    // would otherwise rotate the app's own log away.
+                    .filter(move |metadata| {
                         let file_level = FILE_LOG_LEVEL.load(Ordering::Relaxed);
-                        metadata.level() <= level_filter_from_u8(file_level)
+                        !headless_mode && metadata.level() <= level_filter_from_u8(file_level)
                     }),
                     // Stream logs to the webview (via the `log://log` event) so the
                     // debug panel's live log viewer can show them in real time. Only

@@ -24,6 +24,7 @@
       "subjectReady": "Asunto listo"
     },
     "quiet": "No te oigo",
+    "kept": "Guardado para {{place}}",
     "context": {
       "subject": "Línea de asunto"
     }
