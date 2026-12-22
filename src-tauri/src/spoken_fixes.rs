@@ -389,6 +389,33 @@ fn is_question(sentence: &str) -> bool {
         .is_some_and(|w| ASKING.contains(&w))
 }
 
+/// A sentence that can only be a question: "Why does it fail", "How do I".
+pub fn is_surely_question(sentence: &str) -> bool {
+    let words = plain(sentence);
+    let mut words = words.split_whitespace();
+    let first = words.next().unwrap_or_default();
+    let next = words.next().unwrap_or_default();
+    let helper = matches!(
+        next,
+        "do" | "does" | "did" | "is" | "are" | "was" | "were" | "can" | "should" | "would"
+    );
+    match first {
+        "why" | "how" => helper,
+        "when" | "where" | "what" => matches!(next, "do" | "does" | "did" | "should"),
+        _ => false,
+    }
+}
+
+/// The last sentence. A dot inside a name such as config.json doesn't end one.
+fn last_sentence(text: &str) -> &str {
+    let from = [". ", "? ", "! ", "؟ ", "\n"]
+        .iter()
+        .filter_map(|mark| text.rfind(mark).map(|at| at + mark.len()))
+        .max()
+        .unwrap_or(0);
+    &text[from..]
+}
+
 /// Gives a rewrite the capitals and marks its style promises.
 pub fn finish(style: &str, text: &str) -> String {
     use KalimaStyle::*;
@@ -453,6 +480,13 @@ pub fn finish(style: &str, text: &str) -> String {
             out = paras.join(" ");
         }
     }
+    // "Why does it fail." is a question.
+    if out.ends_with('.') && !out.ends_with("..") {
+        if is_surely_question(last_sentence(&out[..out.len() - 1])) {
+            out.pop();
+            out.push('?');
+        }
+    }
     match style {
         // A chat message ends without a full stop.
         PersonalCasual | PersonalVeryCasual => {
@@ -469,10 +503,7 @@ pub fn finish(style: &str, text: &str) -> String {
             let last = out.split_whitespace().last().unwrap_or_default();
             let open = out.ends_with(char::is_alphanumeric) && !own_spelling(last);
             if open && words > 2 {
-                let sentence = out
-                    .rsplit(['.', '?', '!', '؟', '\n'])
-                    .next()
-                    .unwrap_or_default();
+                let sentence = last_sentence(&out);
                 let arabic = out
                     .chars()
                     .rev()
@@ -492,6 +523,29 @@ pub fn finish(style: &str, text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_question_ends_as_one() {
+        for (wrote, right) in [
+            (
+                "Why does config.json fail to load.",
+                "Why does config.json fail to load?",
+            ),
+            (
+                "why is package-lock.json in the diff",
+                "Why is package-lock.json in the diff?",
+            ),
+            (
+                "I tried it. How do I undo it.",
+                "I tried it. How do I undo it?",
+            ),
+            ("How it works is simple.", "How it works is simple."),
+            ("When it is done, tell me.", "When it is done, tell me."),
+            ("What is done is done.", "What is done is done."),
+        ] {
+            assert_eq!(finish("kalima_ai_clean", wrote), right);
+        }
+    }
 
     #[test]
     fn a_corrected_day_or_number_replaces_the_first_one() {

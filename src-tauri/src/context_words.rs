@@ -1,0 +1,1157 @@
+//! Makes a take's words fit the text they join: names and file names spelled
+//! as they are on screen, sure slips put right, nothing already in the field
+//! written twice, and a capital only where a sentence starts.
+//!
+//! Plain rules, on this device. A small model told to "spell names as they
+//! are here" leaves most of them, and sometimes writes the field's text out
+//! again. Each rule here only acts when it is sure: a wrong name is worse
+//! than an odd spelling, so "Hamid" stays "Hamid" next to "Hamad".
+
+use crate::screen_context::ScreenContext;
+
+/// A word's place in the text and its core, without the marks around it.
+struct Token<'a> {
+    start: usize,
+    end: usize,
+    core: &'a str,
+    /// First word of a sentence, so its capital says nothing.
+    first: bool,
+    /// Marks sit between it and the next word.
+    closed: bool,
+}
+
+fn tokens(text: &str) -> Vec<Token<'_>> {
+    let mut out = Vec::new();
+    let mut first = true;
+    let mut at = 0;
+    for piece in text.split_inclusive(char::is_whitespace) {
+        let from = at;
+        at += piece.len();
+        let word = piece.trim_end();
+        let core = word.trim_matches(|c: char| !c.is_alphanumeric());
+        if core.is_empty() {
+            first |= piece.contains('\n') || word.contains(['.', '?', '!']);
+            continue;
+        }
+        let start = from + word.find(core).unwrap_or(0);
+        let end = start + core.len();
+        let mark = &text[end..from + word.len()];
+        out.push(Token {
+            start,
+            end,
+            core,
+            first,
+            closed: !mark.is_empty() || piece.contains('\n'),
+        });
+        first = mark.contains(['.', '?', '!', '؟', ':']) || piece.contains('\n');
+    }
+    out
+}
+
+/// Lowercase without accents: "José" and "jose" are one word.
+fn fold(word: &str) -> String {
+    word.chars()
+        .flat_map(char::to_lowercase)
+        .flat_map(|c| -> Vec<char> {
+            let plain = match c {
+                'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => 'a',
+                'ç' | 'ć' | 'č' => 'c',
+                'ď' | 'đ' => 'd',
+                'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ė' | 'ę' | 'ě' => 'e',
+                'ğ' | 'ģ' => 'g',
+                'ì' | 'í' | 'î' | 'ï' | 'ī' | 'į' | 'ı' => 'i',
+                'ķ' => 'k',
+                'ł' | 'ļ' | 'ľ' => 'l',
+                'ñ' | 'ń' | 'ņ' | 'ň' => 'n',
+                'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' | 'ő' => 'o',
+                'ř' => 'r',
+                'ś' | 'š' | 'ş' | 'ș' => 's',
+                'ß' => return vec!['s', 's'],
+                'ţ' | 'ț' | 'ť' => 't',
+                'ù' | 'ú' | 'û' | 'ü' | 'ū' | 'ů' | 'ű' => 'u',
+                'ý' | 'ÿ' => 'y',
+                'ź' | 'ž' | 'ż' => 'z',
+                // A combining accent, as "i̇" lowercases to.
+                '\u{300}'..='\u{36f}' => return Vec::new(),
+                c => c,
+            };
+            vec![plain]
+        })
+        .collect()
+}
+
+/// A name by its sound, roughly: spellings of one name come out the same.
+fn sound(folded: &str) -> Vec<char> {
+    let mut s = folded.to_string();
+    for (from, to) in [
+        ("ph", "f"),
+        ("ck", "k"),
+        ("ou", "u"),
+        ("oo", "u"),
+        ("ee", "i"),
+        ("ei", "i"),
+        ("ie", "i"),
+        ("y", "i"),
+        ("q", "k"),
+        ("z", "s"),
+        ("ce", "se"),
+        ("ci", "si"),
+        ("ch", "x"),
+        ("c", "k"),
+    ] {
+        s = s.replace(from, to);
+    }
+    let mut out: Vec<char> = Vec::new();
+    for (i, c) in s.chars().enumerate() {
+        if (c == 'h' && i > 0) || out.last() == Some(&c) {
+            continue;
+        }
+        out.push(c);
+    }
+    out
+}
+
+fn is_vowel(c: char) -> bool {
+    matches!(c, 'a' | 'e' | 'i' | 'o' | 'u')
+}
+
+/// Two spellings of one name: "Yousef" and "Yousof", "Sara" and "Sarah",
+/// "Katherine" and "Catherine". Not "Maria" and "Marie", "Daniel" and
+/// "Danielle", "Hamid" and "Hamad", "Jane" and "June".
+fn same_name(a: &str, b: &str) -> bool {
+    let (a, b) = (fold(a), fold(b));
+    if a == b {
+        return true;
+    }
+    let long = a.chars().count().min(b.chars().count()) >= 6;
+    let (a, b) = (sound(&a), sound(&b));
+    if a == b {
+        return a.len() >= 3;
+    }
+    if a.len() != b.len() || a.len() < 4 || a[0] != b[0] || a[a.len() - 1] != b[b.len() - 1] {
+        return false;
+    }
+    let mut vowels = 0;
+    let mut changed = 0;
+    for (x, y) in a.iter().zip(&b) {
+        if is_vowel(*x) {
+            vowels += 1;
+        }
+        if x == y {
+            continue;
+        }
+        let pair = |p: char, q: char| (*x == p && *y == q) || (*x == q && *y == p);
+        let near = (a.len() > 4 && (pair('o', 'u') || pair('e', 'i')))
+            || (vowels > 1 && (pair('e', 'o') || (long && pair('a', 'e'))));
+        if !near {
+            return false;
+        }
+        changed += 1;
+    }
+    changed == 1 || (long && changed == 2)
+}
+
+/// Names that don't sound the way they are spelled, and what is heard.
+const HIDDEN: &[(&str, &[&str])] = &[
+    (
+        "Siobhan",
+        &[
+            "shivon", "shivan", "shivaun", "chevonne", "shevon", "shavon",
+        ],
+    ),
+    ("Niamh", &["neve", "neev", "neave", "nieve"]),
+    ("Aoife", &["eefa", "efa", "ifa"]),
+    ("Saoirse", &["sersha", "searsha", "sorsha", "seersha"]),
+    ("Caoimhe", &["keeva", "kweeva", "queeva"]),
+    ("Eoin", &["owen"]),
+    ("Sean", &["shawn", "shaun", "shon"]),
+    ("Shaun", &["shawn", "sean"]),
+    ("Shawn", &["shaun", "sean"]),
+    ("Stephen", &["steven", "stefan"]),
+    ("Steven", &["stephen"]),
+    ("Geoff", &["jeff"]),
+    ("Geoffrey", &["jeffrey"]),
+    ("Jeff", &["geoff"]),
+    ("Joaquin", &["wakeen", "hwakin"]),
+    ("Xavier", &["zavier", "savier", "havier"]),
+    ("Jorge", &["horhe", "hor hey"]),
+    ("Nguyen", &["win", "nwin", "winn", "nuyen", "newin"]),
+    ("Xiao", &["shao", "shau"]),
+    ("Zhang", &["jang"]),
+    ("Björn", &["byorn", "beorn"]),
+    ("Leila", &["layla", "laila"]),
+    ("Layla", &["leila", "laila"]),
+    ("Laila", &["leila", "layla"]),
+    ("Yusuf", &["yousef", "youssef", "yousof"]),
+    ("Aisha", &["ayesha", "aysha"]),
+    ("Ayesha", &["aisha", "aysha"]),
+];
+
+/// Capitalised only because a sentence, line or title starts with them.
+const PLAIN: &[&str] = &[
+    "the", "this", "that", "then", "than", "there", "these", "those", "they", "them", "their",
+    "with", "what", "when", "where", "which", "while", "will", "would", "were", "was", "who",
+    "why", "how", "here", "have", "has", "had", "hello", "hey", "hi", "dear", "thanks", "thank",
+    "please", "yes", "yeah", "not", "now", "new", "next", "and", "but", "for", "from", "form",
+    "are", "all", "any", "ask", "can", "call", "could", "should", "did", "does", "done", "each",
+    "first", "last", "find", "get", "good", "great", "just", "let", "like", "look", "make", "made",
+    "many", "more", "most", "need", "note", "notes", "our", "out", "over", "read", "reply", "send",
+    "sent", "set", "she", "some", "still", "sure", "take", "tell", "today", "tomorrow", "use",
+    "very", "want", "well", "you", "your", "about", "after", "also", "back", "because", "been",
+    "before", "being", "best", "both", "draft", "every", "found", "see", "sorry", "sounds", "work",
+    "works", "team", "meeting", "review", "report", "project",
+];
+
+/// Joined names that are two everyday words.
+const BRANDS: &[&str] = &[
+    "github",
+    "gitlab",
+    "youtube",
+    "linkedin",
+    "whatsapp",
+    "javascript",
+    "typescript",
+    "postgresql",
+    "powerpoint",
+    "macbook",
+    "wordpress",
+    "paypal",
+    "tiktok",
+    "openai",
+    "chatgpt",
+    "snapchat",
+    "airpods",
+    "facetime",
+    "soundcloud",
+    "onedrive",
+    "airdrop",
+];
+
+/// What a file's name ends in.
+const ENDINGS: &[&str] = &[
+    "ts", "tsx", "js", "jsx", "mjs", "py", "rs", "go", "rb", "json", "md", "css", "html", "yml",
+    "yaml", "toml", "java", "kt", "swift", "dart", "sql", "sh", "txt", "csv", "env", "lock", "cpp",
+    "php", "xml", "svg", "png", "pdf",
+];
+
+/// What the screen spells: people, products, files, functions.
+struct Term {
+    text: String,
+    /// `auth.ts`, `screen_context.rs`: said with "dot", "underscore".
+    file: bool,
+    /// `getUser`: code, where "GitHub" is a name.
+    code: bool,
+    /// Its capital is its own, and not the start of a sentence.
+    named: bool,
+}
+
+fn terms(screen: &ScreenContext) -> Vec<Term> {
+    let mut out: Vec<Term> = Vec::new();
+    let sources = [
+        (screen.draft.as_deref(), true),
+        (screen.title.as_deref(), false),
+    ];
+    for (source, prose) in sources {
+        let Some(source) = source else { continue };
+        for token in tokens(source) {
+            let core = token
+                .core
+                .strip_suffix("'s")
+                .or_else(|| token.core.strip_suffix("’s"))
+                .unwrap_or(token.core);
+            // "getUser()" and "user.name," have lost their marks already.
+            let letters = core.chars().filter(|c| c.is_alphabetic()).count();
+            if letters < 3 || core.chars().count() > 60 || core.contains(['@', ':', '(', '…']) {
+                continue;
+            }
+            let file = core.contains(['.', '_'])
+                && core
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || matches!(c, '.' | '_' | '-' | '/'))
+                && !core.contains("..");
+            let mut chars = core.chars();
+            let upper = chars.next().is_some_and(char::is_uppercase);
+            let inner = chars.clone().any(char::is_uppercase);
+            let lower = core.chars().any(char::is_lowercase);
+            let word = core.chars().all(char::is_alphabetic);
+            let mixed = !file && word && inner && lower;
+            let name =
+                !file && word && upper && !inner && !PLAIN.contains(&core.to_lowercase().as_str());
+            if !(file || mixed || name) {
+                continue;
+            }
+            let named = prose && !token.first;
+            match out.iter_mut().find(|t| t.text == core) {
+                Some(term) => term.named |= named,
+                None => out.push(Term {
+                    text: core.to_string(),
+                    file,
+                    code: file || (mixed && !upper),
+                    named,
+                }),
+            }
+        }
+    }
+    out
+}
+
+/// A file or function name, as the words and marks someone says.
+fn spoken_parts(term: &str) -> Vec<String> {
+    let mut parts: Vec<String> = Vec::new();
+    let mut last_lower = false;
+    for c in term.chars() {
+        if c.is_alphanumeric() {
+            let split = c.is_uppercase() && last_lower;
+            match parts.last_mut() {
+                Some(part) if !split && part.chars().all(char::is_alphanumeric) => {
+                    part.extend(c.to_lowercase())
+                }
+                _ => parts.push(c.to_lowercase().collect()),
+            }
+            last_lower = c.is_lowercase();
+        } else {
+            parts.push(c.to_string());
+            last_lower = false;
+        }
+    }
+    parts
+}
+
+/// How many of `words` say `parts`, if they do: "user dash profile dot t s x".
+fn says(words: &[Token], parts: &[String]) -> Option<usize> {
+    // "github", in one word.
+    if parts.iter().all(|p| p.chars().all(char::is_alphanumeric))
+        && words
+            .first()
+            .is_some_and(|w| w.core.to_lowercase() == parts.concat())
+    {
+        return Some(1);
+    }
+    let mut at = 0;
+    for part in parts {
+        let mark: &[&str] = match part.as_str() {
+            "." => &["dot"],
+            "_" => &["underscore"],
+            "-" => &["dash", "hyphen"],
+            "/" => &["slash"],
+            _ => &[],
+        };
+        if !mark.is_empty() {
+            let said = words
+                .get(at)
+                .is_some_and(|w| mark.contains(&w.core.to_lowercase().as_str()));
+            // Nobody says every underscore; the dot of a file name is said.
+            if said {
+                at += 1;
+            } else if part == "." || part == "/" {
+                return None;
+            }
+            continue;
+        }
+        let mut heard = String::new();
+        while heard.len() < part.len() {
+            let word = words.get(at)?;
+            heard.push_str(&word.core.to_lowercase());
+            at += 1;
+            if !part.starts_with(&heard) {
+                return None;
+            }
+        }
+    }
+    // One phrase: no comma or full stop in the middle of a name.
+    words[..at - 1].iter().all(|w| !w.closed).then_some(at)
+}
+
+/// Words that sound alike, only one of which is meant beside its neighbours:
+/// (heard, meant, neighbours). They change only when the screen has the word
+/// that's meant.
+const SOUNDALIKES: &[(&str, &str, &[&str])] = &[
+    (
+        "sail",
+        "sale",
+        &[
+            "team",
+            "target",
+            "targets",
+            "rep",
+            "reps",
+            "call",
+            "calls",
+            "report",
+            "figures",
+            "numbers",
+            "pipeline",
+            "manager",
+            "department",
+            "deck",
+        ],
+    ),
+    (
+        "sails",
+        "sales",
+        &[
+            "team",
+            "target",
+            "targets",
+            "rep",
+            "reps",
+            "call",
+            "calls",
+            "report",
+            "figures",
+            "numbers",
+            "pipeline",
+            "manager",
+            "lead",
+            "leads",
+            "department",
+            "deck",
+            "review",
+        ],
+    ),
+    (
+        "cash",
+        "cache",
+        &[
+            "clear",
+            "redis",
+            "invalidate",
+            "browser",
+            "hit",
+            "miss",
+            "key",
+            "keys",
+            "flush",
+            "layer",
+            "server",
+            "stale",
+        ],
+    ),
+    (
+        "root",
+        "route",
+        &[
+            "express",
+            "api",
+            "endpoint",
+            "endpoints",
+            "server",
+            "router",
+            "login",
+            "signup",
+            "handler",
+        ],
+    ),
+    (
+        "roots",
+        "routes",
+        &[
+            "express",
+            "api",
+            "endpoint",
+            "endpoints",
+            "server",
+            "router",
+            "login",
+            "signup",
+            "handler",
+        ],
+    ),
+    (
+        "colonel",
+        "kernel",
+        &[
+            "linux", "driver", "module", "panic", "panics", "version", "build", "patch", "space",
+        ],
+    ),
+    (
+        "pole",
+        "poll",
+        &[
+            "put", "vote", "voted", "votes", "answer", "date", "results", "question", "create",
+            "close",
+        ],
+    ),
+    (
+        "sink",
+        "sync",
+        &[
+            "in", "worker", "data", "database", "device", "devices", "server", "tabs",
+        ],
+    ),
+    (
+        "bite",
+        "byte",
+        &["buffer", "array", "read", "write", "size", "per"],
+    ),
+    (
+        "bites",
+        "bytes",
+        &["buffer", "array", "read", "write", "size", "per", "of"],
+    ),
+    (
+        "cereal",
+        "serial",
+        &["port", "number", "numbers", "console", "cable"],
+    ),
+    (
+        "cue",
+        "queue",
+        &[
+            "job", "jobs", "message", "messages", "worker", "task", "tasks", "print",
+        ],
+    ),
+    (
+        "jason",
+        "JSON",
+        &[
+            "file", "parse", "body", "response", "payload", "schema", "object", "api", "return",
+            "valid",
+        ],
+    ),
+    (
+        "sequel",
+        "SQL",
+        &[
+            "query",
+            "queries",
+            "server",
+            "database",
+            "table",
+            "run",
+            "statement",
+            "injection",
+        ],
+    ),
+];
+
+/// Grammar slips that have one reading, whatever the text is about.
+fn slips(words: &[Token]) -> Vec<(usize, usize, String)> {
+    let low = |i: usize| {
+        words
+            .get(i)
+            .filter(|_| i == 0 || !words[i - 1].closed || words[i].first)
+            .map(|w| w.core.to_lowercase().replace('’', "'"))
+            .unwrap_or_default()
+    };
+    let mut out = Vec::new();
+    for i in 0..words.len() {
+        let next = if words[i].closed {
+            String::new()
+        } else {
+            low(i + 1)
+        };
+        let fixed = match (low(i).as_str(), next.as_str()) {
+            ("could" | "should" | "would" | "must" | "might", "of")
+                if !words.get(i + 1).is_some_and(|w| w.closed) && low(i + 2) != "course" =>
+            {
+                out.push((i + 1, i + 1, "have".to_string()));
+                None
+            }
+            ("your", "welcome" | "going" | "gonna" | "right" | "wrong" | "not")
+                // "your right hand", "your wrong answer".
+                if !matches!(next.as_str(), "right" | "wrong")
+                    || words[i + 1].closed
+                    || i + 2 >= words.len()
+                    || matches!(low(i + 2).as_str(), "about" | "that" | "to") =>
+            {
+                Some("you're")
+            }
+            ("its", "a" | "an" | "the" | "been" | "not" | "going" | "too" | "just" | "fine" | "okay" | "ok") => {
+                Some("it's")
+            }
+            ("there" | "their", _)
+                if words[i].first
+                    && next.len() >= 5
+                    && next.ends_with("ing")
+                    && !matches!(
+                        next.as_str(),
+                        "being" | "nothing" | "anything" | "something" | "everything" | "morning"
+                            | "evening" | "meeting" | "building" | "wedding" | "training" | "clothing"
+                            | "during" | "string" | "spring" | "marketing" | "engineering"
+                            | "accounting" | "housing" | "funding" | "timing" | "pricing" | "onboarding"
+                            | "opening" | "beginning" | "recording" | "painting" | "drawing" | "thinking"
+                            | "understanding" | "writing" | "reasoning" | "feeling" | "hearing"
+                            | "landing" | "booking" | "spelling" | "setting" | "shipping" | "branding"
+                    )
+                    // "their bringing up", "there running club": a verb has
+                    // something after it that isn't "is" or "was".
+                    && !matches!(low(i + 2).as_str(), "" | "is" | "was" | "are" | "were" | "has" | "of") =>
+            {
+                Some("they're")
+            }
+            ("they're", _)
+                if i > 0
+                    && !words[i - 1].closed
+                    && matches!(
+                        low(i - 1).as_str(),
+                        "with" | "of" | "from" | "bringing" | "taking" | "using" | "losing" | "bring"
+                    )
+                    && !next.is_empty()
+                    && !next.ends_with("ing")
+                    && !matches!(next.as_str(), "not" | "so" | "all" | "too" | "very") =>
+            {
+                Some("their")
+            }
+            _ => None,
+        };
+        if let Some(fixed) = fixed {
+            out.push((i, i, fixed.to_string()));
+        }
+    }
+    out
+}
+
+/// `text` in the case of the word it stands in for.
+fn in_case_of(heard: &str, text: &str) -> String {
+    let upper = heard.chars().next().is_some_and(char::is_uppercase);
+    if !upper || text.chars().next().is_some_and(char::is_uppercase) {
+        return text.to_string();
+    }
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map(|c| c.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
+}
+
+/// What was said, spelled the way the screen spells it, with sure slips put
+/// right. `code`: the words go to a coding tool or an assistant, where
+/// "get user" may be `getUser`.
+pub fn spell(said: &str, screen: Option<&ScreenContext>, code: bool) -> String {
+    let words = tokens(said);
+    // (first word, last word, what to write)
+    let mut swaps: Vec<(usize, usize, String)> = Vec::new();
+    if let Some(screen) = screen {
+        let terms = terms(screen);
+        let on_screen: std::collections::HashSet<String> = [&screen.draft, &screen.title]
+            .into_iter()
+            .flatten()
+            .flat_map(|t| {
+                tokens(t)
+                    .iter()
+                    .map(|t| t.core.to_lowercase())
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        let mut i = 0;
+        while i < words.len() {
+            let word = &words[i];
+            // Files, functions and joined names, the longest first.
+            let joined = terms
+                .iter()
+                .filter(|t| t.file || t.text.chars().skip(1).any(char::is_uppercase))
+                .filter_map(|t| {
+                    let n = says(&words[i..], &spoken_parts(&t.text))?;
+                    let capital = words[i..i + n]
+                        .iter()
+                        .any(|w| !w.first && w.core.starts_with(char::is_uppercase));
+                    // "the user list" in a message is not `UserList`.
+                    let sure = t.file
+                        || n == 1
+                        || code
+                        || (!t.code && capital)
+                        || BRANDS.contains(&t.text.to_lowercase().as_str());
+                    sure.then_some((n, t))
+                })
+                .max_by_key(|(n, _)| *n);
+            if let Some((n, term)) = joined {
+                let as_is = n == 1 && word.core == term.text;
+                if !as_is {
+                    swaps.push((i, i + n - 1, term.text.clone()));
+                }
+                i += n;
+                continue;
+            }
+            if let Some(name) = spelled_name(word, &terms, &on_screen) {
+                swaps.push((i, i, name));
+            } else if let Some(meant) = soundalike(&words, i, &on_screen) {
+                swaps.push((i, i, in_case_of(word.core, meant)));
+            }
+            i += 1;
+        }
+    }
+    // "account dot tsx", whether or not that file is on screen.
+    for i in 1..words.len().saturating_sub(1) {
+        let (name, ending) = (words[i - 1].core, words[i + 1].core.to_lowercase());
+        let taken = swaps.iter().any(|(a, b, _)| *a <= i + 1 && i - 1 <= *b);
+        if code
+            && !taken
+            && words[i].core.eq_ignore_ascii_case("dot")
+            && ENDINGS.contains(&ending.as_str())
+            && !words[i - 1].closed
+            && !words[i].closed
+            && !SMALL.contains(&name.to_lowercase().as_str())
+        {
+            swaps.push((i - 1, i + 1, [name, ".", &ending].concat()));
+        }
+    }
+    for (from, to, text) in slips(&words) {
+        if !swaps.iter().any(|(a, b, _)| *a <= to && from <= *b) {
+            let text = in_case_of(words[from].core, &text);
+            swaps.push((from, to, text));
+        }
+    }
+    swaps.sort_by_key(|(from, ..)| *from);
+    let mut out = String::with_capacity(said.len() + 16);
+    let mut at = 0;
+    for (from, to, text) in swaps {
+        out.push_str(&said[at..words[from].start]);
+        out.push_str(&text);
+        at = words[to].end;
+    }
+    out.push_str(&said[at..]);
+    out
+}
+
+/// The screen's spelling of a name that was heard, when it is one name.
+fn spelled_name(
+    word: &Token,
+    terms: &[Term],
+    on_screen: &std::collections::HashSet<String>,
+) -> Option<String> {
+    let (core, tail) = ["'s", "’s"]
+        .iter()
+        .find_map(|s| word.core.strip_suffix(s).map(|c| (c, *s)))
+        .unwrap_or((word.core, ""));
+    let low = core.to_lowercase();
+    if core.chars().count() < 3 || on_screen.contains(&low) || PLAIN.contains(&low.as_str()) {
+        return None;
+    }
+    let capital = core.starts_with(char::is_uppercase);
+    let folded = fold(core);
+    let mut found: Vec<&str> = terms
+        .iter()
+        .filter(|t| !t.file && !t.code)
+        .filter(|t| {
+            // Only accents differ: the same word, capital or not.
+            if fold(&t.text) == folded {
+                return !t.text.is_ascii();
+            }
+            // Past that it must be a name here and there.
+            if !capital || (word.first && !t.named) {
+                return false;
+            }
+            let hidden = HIDDEN
+                .iter()
+                .any(|(name, heard)| *name == t.text && heard.contains(&low.as_str()));
+            hidden || same_name(core, &t.text)
+        })
+        .map(|t| t.text.as_str())
+        .collect();
+    found.dedup();
+    match found[..] {
+        [one] => Some([one, tail].concat()),
+        _ => None,
+    }
+}
+
+/// A name the rewrite took from the screen: nobody said it, or a name like
+/// it. "Maria is first" next to "Marie wrote it" stays Maria.
+pub fn borrowed_name(screen_text: &str, said: &str, written: &str) -> Option<String> {
+    let screen = ScreenContext {
+        draft: Some(screen_text.to_string()),
+        ..Default::default()
+    };
+    let names = terms(&screen);
+    let said: Vec<String> = tokens(said).iter().map(|t| t.core.to_string()).collect();
+    let bare = |w: &str| w.trim_end_matches("'s").trim_end_matches("’s").to_string();
+    tokens(written).iter().map(|t| bare(t.core)).find(|w| {
+        names.iter().any(|n| !n.code && n.text == *w)
+                && !said.iter().any(|s| same_name(&bare(s), w))
+                // "bright oaks" said, `BrightOaks` written.
+                && !fold(&said.concat()).contains(&fold(w))
+    })
+}
+
+/// The word that was meant, when one that sounds like it was heard.
+fn soundalike(
+    words: &[Token],
+    at: usize,
+    on_screen: &std::collections::HashSet<String>,
+) -> Option<&'static str> {
+    let heard = words[at].core.to_lowercase();
+    let (_, meant, beside) = SOUNDALIKES.iter().find(|(h, ..)| *h == heard)?;
+    let low = meant.to_lowercase();
+    let stem = low.trim_end_matches('s');
+    let seen = on_screen.contains(&low)
+        || on_screen.contains(stem)
+        || on_screen.contains(&[stem, "s"].concat());
+    let near = words[at.saturating_sub(3)..(at + 4).min(words.len())]
+        .iter()
+        .any(|w| beside.contains(&w.core.to_lowercase().as_str()));
+    (seen && near && !on_screen.contains(&heard)).then_some(meant)
+}
+
+/// The rewrite without what the field already says: a small model sometimes
+/// starts by writing the field's last sentence again.
+pub fn without_echo(draft: Option<&str>, said: &str, written: &str) -> String {
+    let Some(draft) = draft else {
+        return written.to_string();
+    };
+    let low =
+        |t: &str| -> Vec<String> { tokens(t).iter().map(|t| t.core.to_lowercase()).collect() };
+    let field = tokens(draft);
+    let field_low = low(draft);
+    let said_low = low(said);
+    let mut rest = written;
+    loop {
+        let words = tokens(rest);
+        let rest_low = low(rest);
+        let copied = (0..field.len())
+            .filter(|&i| i == 0 || field[i].first)
+            .filter_map(|i| {
+                let same = field_low[i..]
+                    .iter()
+                    .zip(&rest_low)
+                    .take_while(|(a, b)| a == b)
+                    .count();
+                // Whole sentences only, up to where the field's ends.
+                let end = (1..=same)
+                    .rev()
+                    .find(|n| i + n == field.len() || field[i + n].first)?;
+                (end >= 2 && !said_low.windows(end).any(|w| *w == rest_low[..end])).then_some(end)
+            })
+            .max();
+        let Some(copied) = copied.filter(|n| *n < words.len()) else {
+            return rest.to_string();
+        };
+        rest = &rest[words[copied].start..];
+    }
+}
+
+/// Words that carry a sentence on.
+const JOINING: &[&str] = &[
+    "because", "and", "but", "or", "so", "which", "until", "unless", "although", "though",
+    "whereas", "instead", "than", "et", "mais", "ou", "parce", "car", "y", "pero", "porque", "und",
+    "aber", "oder", "weil", "e", "mas", "ma", "perché",
+];
+/// Words a sentence doesn't end on.
+const OPEN: &[&str] = &[
+    "the", "a", "an", "to", "of", "and", "or", "but", "with", "for", "is", "are", "was", "were",
+    "my", "your", "our", "their", "his", "because", "if", "in", "on", "at", "from", "buy", "by",
+    "about", "than", "as", "be", "have", "has", "will", "would", "can", "could", "should",
+];
+/// Words with no capital of their own.
+const SMALL: &[&str] = &[
+    "the", "a", "an", "to", "of", "and", "or", "but", "with", "for", "is", "are", "my", "your",
+    "our", "their", "his", "her", "its", "it", "he", "she", "we", "you", "they", "this", "that",
+    "these", "those", "there", "then", "if", "in", "on", "at", "from", "by", "about", "as", "be",
+    "have", "has", "will", "would", "can", "could", "should", "please", "not", "some", "all",
+    "who", "what", "when", "where", "how", "just", "maybe", "also", "thanks",
+];
+
+/// Whether the field's text stops in the middle of a sentence, and the words
+/// that follow carry it on.
+fn carries_on(screen: &ScreenContext, first: &str) -> bool {
+    let Some(draft) = screen.draft.as_deref().filter(|_| !screen.new_line) else {
+        return false;
+    };
+    let Some(end) = draft.trim_end().chars().last() else {
+        return false;
+    };
+    let first = first.to_lowercase();
+    let last = tokens(draft)
+        .last()
+        .map(|t| t.core.to_lowercase())
+        .unwrap_or_default();
+    if end.is_alphanumeric() {
+        JOINING.contains(&first.as_str())
+            || (OPEN.contains(&last.as_str()) && SMALL.contains(&first.as_str()))
+    } else {
+        matches!(end, ',' | ';')
+            && (JOINING.contains(&first.as_str()) || SMALL.contains(&first.as_str()))
+    }
+}
+
+/// The text without a capital in the middle of the field's own sentence.
+pub fn carry_on(screen: Option<&ScreenContext>, text: &str) -> String {
+    let Some(first) = text.split_whitespace().next() else {
+        return text.to_string();
+    };
+    let core = first.trim_matches(|c: char| !c.is_alphanumeric());
+    if !text.starts_with(core)
+        || !core.starts_with(char::is_uppercase)
+        || core.chars().skip(1).any(char::is_uppercase)
+        || !screen.is_some_and(|s| carries_on(s, core))
+    {
+        return text.to_string();
+    }
+    let mut chars = text.chars();
+    match chars.next() {
+        Some(c) => c.to_lowercase().chain(chars).collect(),
+        None => String::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn on(draft: &str) -> ScreenContext {
+        ScreenContext {
+            draft: Some(draft.into()),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn one_name_two_spellings() {
+        for (a, b) in [
+            ("Yousef", "Yousof"),
+            ("Youssef", "Yousof"),
+            ("Sara", "Sarah"),
+            ("Mohammed", "Muhammad"),
+            ("Katherine", "Catherine"),
+            ("Jose", "José"),
+            ("Jon", "John"),
+            ("Mark", "Marc"),
+            ("Phillip", "Filip"),
+            ("Salem", "Salim"),
+        ] {
+            assert!(same_name(a, b) && same_name(b, a), "{a} / {b}");
+        }
+        for (a, b) in [
+            ("Maria", "Marie"),
+            ("Daniel", "Danielle"),
+            ("Hamid", "Hamad"),
+            ("Hassan", "Hussein"),
+            ("Jane", "June"),
+            ("John", "Jane"),
+            ("Eric", "Erica"),
+            ("Karim", "Karam"),
+            ("Tom", "Tim"),
+            ("Anna", "Anne"),
+            ("Carl", "Carol"),
+            ("Paul", "Paula"),
+            ("Amir", "Omar"),
+            ("Lena", "Lina"),
+        ] {
+            assert!(!same_name(a, b) && !same_name(b, a), "{a} / {b}");
+        }
+    }
+
+    #[test]
+    fn names_are_spelled_as_on_screen() {
+        let spell = |said: &str, draft: &str| spell(said, Some(&on(draft)), false);
+        assert_eq!(
+            spell("tell Shivon the slides are ready", "Hi Siobhan, thanks."),
+            "tell Siobhan the slides are ready"
+        );
+        assert_eq!(
+            spell("ask Yousef's team", "Lunch with Yousof?"),
+            "ask Yousof's team"
+        );
+        assert_eq!(spell("jose, call me", "So far: José, me."), "José, call me");
+        // Another person, or a word that only looks like a name.
+        for (said, draft) in [
+            ("Hassan will join us", "Hussein can't make it."),
+            ("I will mark the exam", "Mark is on leave."),
+            ("Then we left", "Than Nguyen is here."),
+            ("Read the plan", "Road works on Main Street."),
+            // Both are on screen: nothing to correct.
+            ("ask Sara", "Sara and Sarah are here."),
+        ] {
+            assert_eq!(spell(said, draft), said);
+        }
+    }
+
+    #[test]
+    fn files_and_functions_are_spelled_as_on_screen() {
+        let code = |said: &str, draft: &str| spell(said, Some(&on(draft)), true);
+        assert_eq!(
+            code(
+                "open auth dot ts and rename the get user function",
+                "In auth.ts, inside getUser()."
+            ),
+            "open auth.ts and rename the getUser function"
+        );
+        assert_eq!(
+            code(
+                "look at screen underscore context dot rs first",
+                "We changed screen_context.rs."
+            ),
+            "look at screen_context.rs first"
+        );
+        assert_eq!(
+            code(
+                "rename user dash profile dot t s x",
+                "user-profile.tsx renders twice."
+            ),
+            "rename user-profile.tsx"
+        );
+        assert_eq!(
+            code("rename it to account dot tsx, please", "Nothing"),
+            "rename it to account.tsx, please"
+        );
+        assert_eq!(code("put a dot there", "auth.ts"), "put a dot there");
+        // In a message, "get user" stays words; "GitHub" is a name anywhere.
+        let chat = |said: &str, draft: &str| spell(said, Some(&on(draft)), false);
+        assert_eq!(
+            chat("get user feedback", "getUser is slow."),
+            "get user feedback"
+        );
+        assert_eq!(
+            chat("push it to git hub", "The GitHub repo."),
+            "push it to GitHub"
+        );
+        assert_eq!(
+            chat("push it to github", "The GitHub repo."),
+            "push it to GitHub"
+        );
+        assert_eq!(
+            chat("the user list is long", "UserList is slow."),
+            "the user list is long"
+        );
+    }
+
+    #[test]
+    fn soundalikes_need_the_screen_and_a_neighbour() {
+        let spell = |said: &str, draft: &str| spell(said, Some(&on(draft)), false);
+        assert_eq!(
+            spell("the sails team won", "Q3 sales review:"),
+            "the sales team won"
+        );
+        assert_eq!(
+            spell(
+                "add the new root to the express server",
+                "Express routes for login."
+            ),
+            "add the new route to the express server"
+        );
+        for (said, draft) in [
+            ("we found the root cause", "The bus routes page."),
+            ("bring cash for the taxi", "The cache is cleared."),
+            ("take a break at noon", "The brake pads arrive."),
+            ("the sails are torn", "Q3 sales review"),
+            ("clear the cash", "Nothing about it"),
+        ] {
+            assert_eq!(spell(said, draft), said);
+        }
+    }
+
+    #[test]
+    fn sure_slips_are_put_right() {
+        for (said, meant) in [
+            ("we could of left", "we could have left"),
+            ("Your going to love this", "You're going to love this"),
+            (
+                "its a good idea but its cost is high",
+                "it's a good idea but its cost is high",
+            ),
+            ("there bringing laptops", "they're bringing laptops"),
+            ("come with they're keys", "come with their keys"),
+            ("you're right", "you're right"),
+        ] {
+            assert_eq!(spell(said, None, false), meant);
+        }
+        for said in [
+            "your right hand",
+            "could of course be late",
+            "their meeting is at two",
+            "I was thinking they're late",
+            "there is a problem",
+            "their building was sold",
+            "its colour",
+            "تعال بكرة",
+            "",
+        ] {
+            assert_eq!(spell(said, None, false), said);
+        }
+    }
+
+    #[test]
+    fn a_name_from_the_screen_is_not_borrowed() {
+        let took = |screen: &str, said: &str, out: &str| borrowed_name(screen, said, out);
+        assert_eq!(
+            took(
+                "Marie wrote the slides.",
+                "Maria is first",
+                "Marie is first."
+            ),
+            Some("Marie".into())
+        );
+        assert_eq!(
+            took("Call Omar.", "send it to him", "Send it to Omar."),
+            Some("Omar".into())
+        );
+        assert_eq!(took("Ask Yousof.", "ask Yousef", "Ask Yousof."), None);
+        assert_eq!(
+            took(
+                "The BrightOaks site.",
+                "the bright oaks page",
+                "The BrightOaks page."
+            ),
+            None
+        );
+        assert_eq!(
+            took("The plan is ready.", "we need a plan", "We need a plan."),
+            None
+        );
+    }
+
+    #[test]
+    fn the_field_is_not_written_twice() {
+        let echo = |draft: &str, said: &str, out: &str| without_echo(Some(draft), said, out);
+        assert_eq!(
+            echo(
+                "John sent the budget.",
+                "Jane will send the report",
+                "John sent the budget. Jane will send the report."
+            ),
+            "Jane will send the report."
+        );
+        assert_eq!(
+            echo(
+                "We should leave by eight",
+                "because the venue closes",
+                "We should leave by eight because the venue closes."
+            ),
+            "because the venue closes."
+        );
+        // They said it themselves, or it only starts alike.
+        assert_eq!(
+            echo(
+                "See you soon.",
+                "see you soon and bring Sam",
+                "See you soon and bring Sam."
+            ),
+            "See you soon and bring Sam."
+        );
+        assert_eq!(
+            echo(
+                "The plan is ready.",
+                "the plan needs work",
+                "The plan needs work."
+            ),
+            "The plan needs work."
+        );
+        assert_eq!(echo("Hi Omar.", "hi Omar", "Hi Omar."), "Hi Omar.");
+    }
+
+    #[test]
+    fn a_sentence_carries_on_without_a_capital() {
+        let go = |draft: &str, text: &str| carry_on(Some(&on(draft)), text);
+        assert_eq!(
+            go("We should leave by eight", "Because it closes."),
+            "because it closes."
+        );
+        assert_eq!(go("I would like to buy", "The blue one."), "the blue one.");
+        assert_eq!(
+            go("Hi Omar,", "Thanks for the file."),
+            "thanks for the file."
+        );
+        for (draft, text) in [
+            ("We left.", "Because it closed."),
+            ("See you tomorrow", "Thanks for the file."),
+            ("I spoke to", "Omar about it."),
+            ("Notes:", "The plan."),
+            ("I think", "GitHub is down."),
+        ] {
+            assert_eq!(go(draft, text), text);
+        }
+        let mut fresh = on("Hi Omar,");
+        fresh.new_line = true;
+        assert_eq!(carry_on(Some(&fresh), "Thanks."), "Thanks.");
+    }
+}

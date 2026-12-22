@@ -407,6 +407,13 @@ fn validate_post_processed_output(
     } else {
         raw_output
     };
+    let on_screen = system_prompt
+        .split_once("<field>\n")
+        .and_then(|(_, rest)| rest.split_once("\n</field>"))
+        .map(|(field, _)| field);
+    // The field's last sentence, written again before the answer, is no
+    // reason to lose the answer.
+    let raw_output = &crate::context_words::without_echo(on_screen, transcription, raw_output);
     let cleaned = crate::kalima_styles::keep_greeting(
         transcription,
         &spell_as_said(transcription, &strip_invisible_chars(raw_output)),
@@ -502,6 +509,13 @@ fn validate_post_processed_output(
             );
             return None;
         }
+    }
+
+    // "/logs /and /tell": no one said a slash.
+    let slashes = |t: &str| t.split_whitespace().filter(|w| w.starts_with('/')).count();
+    if slashes(trimmed) > slashes(transcription) && !src_lower.contains("slash") {
+        warn!("Post-processing output added slashes; falling back to original transcription.");
+        return None;
     }
 
     // Code the speaker never dictated is the model doing the request.
@@ -717,6 +731,151 @@ fn validate_post_processed_output(
             && (t.contains('.') || t.contains('/') || t.contains('_') || t.contains('@'));
         if looks_like_ref && !src_lower_all.contains(&t) && sys_lower.contains(&t) {
             warn!("Post-processing output copied '{t}' from the screen context; falling back to original transcription.");
+            return None;
+        }
+    }
+
+    // 10b. Nor a person's name. (An email's greeting may repeat the field's.)
+    if let Some(on_screen) = on_screen {
+        let body = if system_prompt.contains("it goes into an email") {
+            trimmed.split_once('\n').map_or("", |(_, body)| body)
+        } else {
+            trimmed
+        };
+        let body = crate::context_words::without_echo(Some(on_screen), transcription, body);
+        if let Some(name) = crate::context_words::borrowed_name(on_screen, transcription, &body)
+            .filter(|n| !writer.contains(&n.to_lowercase()))
+        {
+            warn!("Post-processing output took the name '{name}' from the screen; falling back to original transcription.");
+            return None;
+        }
+    }
+
+    // "Why is it in the diff?" is not "Check the diff."
+    if !reworded
+        && crate::spoken_fixes::is_surely_question(transcription)
+        && !trimmed.contains('?')
+        && out_words.first() != src_words.first()
+    {
+        warn!("Post-processing output turned a question into something else; falling back to original transcription.");
+        return None;
+    }
+
+    // Languages with more word forms and no Latin letters: only when much of
+    // it is gone ("tell Ahmad the meeting…" as "The meeting…").
+    if !src_latin
+        && !reworded
+        && !system_prompt.contains(crate::kalima_styles::SUBJECT_PROMPT_MARK)
+        && crate::spoken_fixes::last_correction_end(transcription).is_none()
+        && !transcription.chars().any(is_unspaced_script)
+    {
+        let kept = |w: &str| {
+            let letters: Vec<char> = w.chars().collect();
+            letters.len() < 3
+                || letters.windows(3).any(|run| {
+                    let run: String = run.iter().collect();
+                    out_words.iter().any(|o| o.contains(&run))
+                })
+        };
+        let long: Vec<&String> = src_words
+            .iter()
+            .filter(|w| w.chars().count() >= 3)
+            .collect();
+        let lost = long.iter().filter(|w| !kept(w)).count();
+        if long.len() <= 12 && lost >= 2 && lost * 3 >= long.len() {
+            warn!("Post-processing output dropped {lost}/{} words the speaker said; falling back to original transcription.", long.len());
+            return None;
+        }
+    }
+
+    // 10c. A clean-up keeps what was asked: "check the logs and tell me what
+    // you find" is not "Check the logs."
+    if src_latin
+        && !reworded
+        && !system_prompt.contains(crate::kalima_styles::SUBJECT_PROMPT_MARK)
+        && crate::spoken_fixes::last_correction_end(transcription).is_none()
+    {
+        const LOOSE: &[&str] = &[
+            "like",
+            "basically",
+            "okay",
+            "ok",
+            "yeah",
+            "yes",
+            "well",
+            "actually",
+            "really",
+            "kind",
+            "kinda",
+            "sort",
+            "stuff",
+            "know",
+            "mean",
+            "gonna",
+            "wanna",
+            "gotta",
+            "hey",
+            "hi",
+            "lets",
+            "let",
+            "ill",
+            "ive",
+            "im",
+            "id",
+            "thats",
+            "theres",
+            "dont",
+            "wont",
+            "cant",
+            "very",
+            "there",
+            "then",
+            "also",
+            "with",
+            "do",
+            "does",
+            "did",
+            "has",
+            "have",
+            "had",
+            "will",
+            "am",
+            "by",
+            "as",
+            "up",
+            "out",
+            "etc",
+            "maybe",
+            "anyway",
+            "now",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+        ];
+        let mut asked: Vec<&str> = src_content
+            .iter()
+            .copied()
+            .filter(|w| !LOOSE.contains(w))
+            .collect();
+        asked.sort_unstable();
+        asked.dedup();
+        let lost = asked.iter().filter(|w| !matches_out(w)).count();
+        let limit = if asked.len() <= 12 { 3 } else { 2 };
+        let shorter = asked.len() <= 4 && lost == 1 && out_words.len() + 2 <= src_words.len();
+        if shorter || (lost >= 2 && lost * limit > asked.len()) {
+            warn!(
+                "Post-processing output dropped {lost}/{} words the speaker said; falling back to original transcription.",
+                asked.len()
+            );
             return None;
         }
     }
@@ -1939,6 +2098,15 @@ async fn rewrite(
     let transcription = spoken_marked.as_str();
     // "Tuesday, no sorry, Thursday" reaches the style as "Thursday".
     let settled = crate::spoken_fixes::settle_corrections(transcription);
+    // Names and files as the screen spells them, and sure slips. A model
+    // elsewhere gets no word from the screen: its answer is spelled here.
+    let screen = take.as_ref().and_then(|t| t.screen.clone());
+    let code = crate::kalima_styles::take_category(take.as_ref())
+        == crate::kalima_styles::StyleCategory::Ai;
+    let shared = crate::screen_context::on_device(&settings)
+        .then_some(screen.as_ref())
+        .flatten();
+    let settled = crate::context_words::spell(&settled, shared, code);
     let me_inserted = crate::personal_info::placeholders_in(&settled);
     // Only a snippet or a detail: nothing of theirs to rewrite.
     let nothing_to_tidy = crate::personal_info::only_placeholders(transcription);
@@ -2024,6 +2192,10 @@ async fn rewrite(
             }
             crate::kalima_styles::Tidy::No => false,
         };
+    let in_context = |text: &str| {
+        let text = crate::context_words::spell(text, screen.as_ref(), code);
+        crate::context_words::carry_on(screen.as_ref(), &text)
+    };
     let mut final_text = transcription.to_string();
     let mut post_processed_text: Option<String> = None;
     let mut post_process_prompt: Option<String> = None;
@@ -2129,6 +2301,11 @@ async fn rewrite(
                 enhancement_stage = detailed_stage;
             }
             PostProcessOutcome::Done(processed_text) => {
+                let processed_text = crate::context_words::without_echo(
+                    field_draft.as_deref(),
+                    &settled,
+                    &processed_text,
+                );
                 let processed_text = if subject_line {
                     crate::kalima_styles::tidy_subject(&processed_text)
                 } else {
@@ -2145,6 +2322,7 @@ async fn rewrite(
                     Some(id) if !subject_line => crate::spoken_fixes::finish(id, &processed_text),
                     _ => processed_text,
                 };
+                let processed_text = in_context(&processed_text);
                 // A snippet that signs the email off stands on its own.
                 let processed_text = match (closing, closing_text.as_deref()) {
                     (Some(slot), Some(text))
@@ -2176,6 +2354,20 @@ async fn rewrite(
                             Some(base_prompt.clone().unwrap_or_else(|| prompt.prompt.clone()));
                     }
                 }
+            }
+        }
+    }
+
+    // Nothing rewrote them: the words as said still fit where they go.
+    let mut spoken = spoken;
+    let mut raw_text = raw_text;
+    if post_processed_text.is_none() {
+        let fitted = in_context(&final_text);
+        if fitted != final_text {
+            if let Some(filled) = crate::personal_info::fill(&settings, &fitted, &marked) {
+                raw_text.get_or_insert_with(|| spoken.clone());
+                spoken = filled;
+                final_text = fitted;
             }
         }
     }
@@ -4321,7 +4513,9 @@ mod tests {
                 draft: c.draft.clone(),
                 field,
                 email_field: field != FieldKind::Body || c.field.as_deref() == Some("body_email"),
+                new_line: c.draft.as_deref().is_some_and(|d| d.ends_with('\n')),
             };
+            let code = app.category() == crate::kalima_styles::StyleCategory::Ai;
             let style_id = if c.style == "subject" {
                 crate::kalima_styles::EMAIL_SUBJECT_ID.to_string()
             } else {
@@ -4333,7 +4527,12 @@ mod tests {
             let template = crate::kalima_styles::with_language_hint(&template, &c.input);
             let sys = build_system_prompt(&template);
             let input = crate::spoken_fixes::settle_corrections(&c.input);
+            let input = crate::context_words::spell(&input, Some(&screen), code);
             let user = build_user_content(&template, &input);
+            // The app's second go, without the screen.
+            let plain = crate::kalima_styles::with_language_hint(&base, &c.input);
+            let plain_sys = build_system_prompt(&plain);
+            let plain_user = build_user_content(&plain, &input);
             let told = section
                 .as_deref()
                 .is_some_and(|s| s.contains("- Sign the email as:"));
@@ -4349,11 +4548,16 @@ mod tests {
                 let mut tries = 0;
                 let answer = (|| {
                     let mut last = Err(String::new());
-                    for guided in [false, true] {
+                    for (sys, user, guided) in [
+                        (&sys, &user, false),
+                        (&sys, &user, true),
+                        (&plain_sys, &plain_user, false),
+                        (&plain_sys, &plain_user, true),
+                    ] {
                         tries += 1;
-                        last = crate::apple_intelligence::process_text(&sys, &user, 0, guided);
+                        last = crate::apple_intelligence::process_text(sys, user, 0, guided);
                         match &last {
-                            Ok(t) if validate_post_processed_output(&input, &sys, t).is_some() => {
+                            Ok(t) if validate_post_processed_output(&input, sys, t).is_some() => {
                                 return last;
                             }
                             Ok(t) => {
@@ -4371,6 +4575,8 @@ mod tests {
                         let valid = validate_post_processed_output(&input, &sys, &text);
                         let ok = valid.is_some();
                         let text = valid.unwrap_or(text);
+                        let text =
+                            crate::context_words::without_echo(c.draft.as_deref(), &input, &text);
                         let text = if c.style == "subject" {
                             crate::kalima_styles::tidy_subject(&text)
                         } else {
@@ -4384,6 +4590,8 @@ mod tests {
                             writer.as_deref(),
                         );
                         let text = crate::spoken_fixes::finish(&c.style, &text);
+                        let text = crate::context_words::spell(&text, Some(&screen), code);
+                        let text = crate::context_words::carry_on(Some(&screen), &text);
                         accepted += ok as usize;
                         println!(
                             "\n[{}#{run}] {} ({} ms, {tries} tries)\n  IN : {}\n  OUT:\n{}\n",

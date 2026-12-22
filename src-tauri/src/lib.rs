@@ -11,6 +11,7 @@ mod chinese_script;
 pub mod cli;
 mod clipboard;
 mod commands;
+mod context_words;
 mod dictionary;
 pub mod engine_supervisor;
 mod favicon;

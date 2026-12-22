@@ -179,7 +179,7 @@ impl KalimaStyle {
             AiPrompt => return None,
             AiClean => (
                 ai,
-                "Clean, precise sentences in the first person, close to the speaker's wording. If they sound unsure of something, stay just as unsure. Keep code identifiers, file paths, URLs, commands and error text separated by spaces exactly as spoken.",
+                "Clean, precise sentences in the first person, close to the speaker's wording. What they tell the assistant to do stays an instruction to it. If they sound unsure of something, stay just as unsure. Keep code identifiers, file paths, URLs, commands and error text separated by spaces exactly as spoken.",
             ),
             OtherClean => (
                 other,

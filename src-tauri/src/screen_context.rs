@@ -20,6 +20,8 @@ pub struct ScreenContext {
     pub title: Option<String>,
     /// The end of the text already in the focused field, before the cursor.
     pub draft: Option<String>,
+    /// The cursor is on a new line, below that text.
+    pub new_line: bool,
     /// What kind of field the cursor is in, from its label.
     pub field: FieldKind,
     /// The field's label says it belongs to an email ("Message body",
@@ -297,6 +299,11 @@ fn tail(text: &str, max: usize) -> String {
     format!("…{}", rest.trim())
 }
 
+/// Whether only spaces follow the text's last line break.
+fn ends_on_a_new_line(text: &str) -> bool {
+    text[text.trim_end().len()..].contains(['\n', '\r', '\u{2028}'])
+}
+
 impl ScreenContext {
     pub fn is_empty(&self) -> bool {
         self.title.is_none() && self.draft.is_none() && self.field == FieldKind::Body
@@ -304,6 +311,10 @@ impl ScreenContext {
 
     /// Tidied for use: the title cleaned, the draft cut to its end.
     pub fn tidied(self, app_name: &str, site_label: Option<&str>) -> ScreenContext {
+        // What a password manager shows is never read.
+        if self.title.as_deref().is_some_and(is_sensitive_window_title) {
+            return ScreenContext::default();
+        }
         ScreenContext {
             title: self
                 .title
@@ -313,6 +324,7 @@ impl ScreenContext {
                 .draft
                 .map(|d| tail(&d, DRAFT_CHARS))
                 .filter(|d| !d.is_empty()),
+            new_line: self.new_line,
             field: self.field,
             email_field: self.email_field,
         }
@@ -406,7 +418,7 @@ pub fn prompt_section(
     }
     if let Some(draft) = screen.and_then(|s| s.draft.as_deref()) {
         lines.push(format!(
-            "- Text already in the field, just before the cursor:\n<field>\n{draft}\n</field>\n  The dictation continues from it: do not repeat what is already there (such as a greeting), and start with a capital letter only where a new sentence starts."
+            "- Text already in the field, just before the cursor:\n<field>\n{draft}\n</field>\n  The dictation continues from it: answer with the new words only, never what is already there (such as a greeting), and start with a capital letter only where a new sentence starts. Leave \"it\", \"that\", \"her\" or \"the other one\" as said: the reader sees what they point at."
         ));
     }
     if lines.is_empty() {
@@ -711,13 +723,15 @@ mod imp {
                     Some(slice_utf16(&value, units, want))
                 }
             }?;
-            let before = before.trim_end().to_string();
             (!before.trim().is_empty()).then_some(before)
         });
+        let new_line = draft.as_deref().is_some_and(super::ends_on_a_new_line);
+        let draft = draft.map(|d| d.trim_end().to_string());
 
         ScreenContext {
             title,
             draft,
+            new_line,
             field: field_kind,
             email_field,
         }
@@ -759,7 +773,6 @@ fn usable_selection(text: &str) -> Option<String> {
 
 /// Titles belonging to password managers or OS credential prompts that Kalima
 /// must never read context or selected text from.
-#[allow(dead_code)]
 fn is_sensitive_window_title(title: &str) -> bool {
     let low = title.to_lowercase();
     [
