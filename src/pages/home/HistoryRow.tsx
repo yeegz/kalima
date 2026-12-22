@@ -45,6 +45,13 @@ const useCopy = (text: string) => {
 
 interface HistoryRowProps {
   entry: HistoryEntry;
+  /** The newest take, above search: bigger, with its actions always shown. */
+  latest?: boolean;
+  /** Bulk select is on: a click picks the row instead of opening it. */
+  selecting?: boolean;
+  selected?: boolean;
+  /** Pick or unpick it; `range` when Shift was held. */
+  onSelect?: (range: boolean) => void;
   /** Queued or being written in the background. */
   job?: ActiveJobStatus;
   open: boolean;
@@ -65,6 +72,10 @@ interface HistoryRowProps {
  */
 export const HistoryRow: React.FC<HistoryRowProps> = ({
   entry,
+  latest = false,
+  selecting = false,
+  selected = false,
+  onSelect,
   job,
   open,
   details,
@@ -83,6 +94,19 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
   const failed = !writing && text.trim() === "";
   const ok = !writing && !failed;
   const { copied, copy } = useCopy(text);
+  const [pasting, setPasting] = useState(false);
+  const pasteAgain = async () => {
+    setPasting(true);
+    try {
+      const result = await commands.pasteAgain(entry.id);
+      if (result.status === "error") throw new Error(result.error);
+    } catch (error) {
+      console.error("Failed to paste again:", error);
+      notify({ title: t("home.row.pasteFailed") });
+    } finally {
+      setPasting(false);
+    }
+  };
   const selection = useRef("");
   const detailControls = useRef<HTMLDivElement>(null);
   const [stopping, setStopping] = useState(false);
@@ -236,67 +260,127 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
           ? t("home.row.leftNothingTidied")
           : t("home.row.leftNothing");
 
+  const aiTitle =
+    aiStatus === "enhanced"
+      ? entry.tidied_by
+        ? t("home.row.aiEnhancedBy", { provider: entry.tidied_by })
+        : t("home.row.aiEnhanced")
+      : aiStatus === "unchanged"
+        ? t("home.row.aiOriginalKept")
+        : t("home.row.aiOriginalUsed");
+  const aiLabel =
+    aiStatus === "enhanced"
+      ? entry.style_name
+        ? t("home.row.tidiedAs", { style: entry.style_name })
+        : t("home.row.aiEnhanced")
+      : aiTitle;
+
+  /** Paste again and Copy: icons on a row's hover, labelled once it's open. */
+  const pasteButton = (kind: "icon" | "primary" | "secondary") => (
+    <button
+      type="button"
+      className={kind === "icon" ? "iconbtn" : `btn ${kind} sm`}
+      onClick={pasteAgain}
+      disabled={pasting}
+      title={kind === "icon" ? t("home.row.pasteAgain") : undefined}
+      aria-label={kind === "icon" ? t("home.row.pasteAgain") : undefined}
+    >
+      <ActionGlyph name="paste" />
+      {kind !== "icon" && t("home.row.pasteAgain")}
+    </button>
+  );
+  const copyLabel = copied ? t("home.row.copied") : t("home.row.copy");
+  const copyButton = (kind: "icon" | "secondary") => (
+    <button
+      type="button"
+      className={kind === "icon" ? "iconbtn" : "btn secondary sm"}
+      onClick={copy}
+      title={kind === "icon" ? copyLabel : undefined}
+      aria-label={kind === "icon" ? copyLabel : undefined}
+    >
+      <ActionGlyph name={copied ? "check" : "copy"} />
+      {kind !== "icon" && <span className="home-copy-label">{copyLabel}</span>}
+    </button>
+  );
+  const moreButton = (
+    <button
+      type="button"
+      className="act quiet history-more"
+      aria-expanded={details}
+      onClick={() => {
+        setConfirming(false);
+        setCorrection(null);
+        onToggleDetails();
+      }}
+    >
+      <MoreGlyph />
+      {details ? t("home.row.less") : t("home.row.more")}
+    </button>
+  );
+  // The latest take shows its actions under the text; a row once it's open.
+  const showBar = latest || open;
+
+  const onHeadClick = (event: React.MouseEvent) => {
+    if (selecting || event.metaKey || event.ctrlKey || event.shiftKey) {
+      event.preventDefault();
+      onSelect?.(event.shiftKey);
+      return;
+    }
+    setConfirming(false);
+    setCorrection(null);
+    if (latest) onToggleDetails();
+    else onToggle();
+  };
+
   return (
-    <div>
+    <div className={latest ? "home-latest-wrap" : undefined}>
+      {!latest && (
+        <div
+          className="home-line"
+          style={{ background: line ? "var(--line)" : "transparent" }}
+        />
+      )}
       <div
-        className="home-line"
-        style={{ background: line ? "var(--line)" : "transparent" }}
-      />
-      <div className={`hitem home-row${open ? " open" : ""}`}>
+        className={`hitem home-row${open || (latest && details) ? " open" : ""}${latest ? " latest" : ""}${selected ? " selected" : ""}`}
+      >
         <div className="home-row-head">
           <button
             type="button"
             className="hrow"
-            onClick={() => {
-              setConfirming(false);
-              setCorrection(null);
-              onToggle();
-            }}
-            aria-expanded={open}
+            onClick={onHeadClick}
+            aria-expanded={selecting ? undefined : latest ? details : open}
+            aria-pressed={selecting ? selected : undefined}
           >
+            {selecting && (
+              <span
+                className={`home-check${selected ? " on" : ""}`}
+                aria-hidden="true"
+              >
+                <ActionGlyph name="check" />
+              </span>
+            )}
             <AppIcon
               appId={entry.app_id}
               name={appName ?? t("home.row.unknownApp")}
               file={isFile}
+              size={latest ? 32 : 28}
             />
             <span className="home-row-body">
               <span
-                dir="auto"
-                className="home-row-text"
-                style={{
-                  color: ok ? "var(--ink)" : "var(--ink2)",
-                  whiteSpace: open ? "pre-line" : "nowrap",
-                }}
+                className={`home-row-text${open || (latest && details) ? " full" : ""}`}
+                style={{ color: ok ? "var(--ink)" : "var(--ink2)" }}
               >
-                {line1}
+                <bdi>{line1}</bdi>
               </span>
               <span className="history-meta">
                 {appName && <span className="history-app">{appName}</span>}
                 {aiStatus && (
                   <span
                     className={`history-fact history-ai history-ai-${aiStatus}`}
-                    title={
-                      aiStatus === "enhanced"
-                        ? entry.tidied_by
-                          ? t("home.row.aiEnhancedBy", {
-                              provider: entry.tidied_by,
-                            })
-                          : t("home.row.aiEnhanced")
-                        : aiStatus === "unchanged"
-                          ? t("home.row.aiOriginalKept")
-                          : t("home.row.aiOriginalUsed")
-                    }
+                    title={aiTitle}
                   >
                     {aiStatus === "enhanced" && <ActionGlyph name="nib" />}
-                    <span>
-                      {aiStatus === "enhanced"
-                        ? entry.style_name
-                          ? entry.style_name
-                          : t("home.row.aiEnhanced")
-                        : aiStatus === "unchanged"
-                          ? t("home.row.aiOriginalKept")
-                          : t("home.row.aiOriginalUsed")}
-                    </span>
+                    <span>{aiLabel}</span>
                   </span>
                 )}
                 {facts.map((fact) => {
@@ -319,31 +403,31 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
               </span>
             </span>
           </button>
-          {ok && (
+          {ok && !latest && !selecting && (
             <span className="rowacts">
-              <button
-                type="button"
-                className="iconbtn"
-                onClick={copy}
-                title={copied ? t("home.row.copied") : t("home.row.copy")}
-                aria-label={copied ? t("home.row.copied") : t("home.row.copy")}
-              >
-                <ActionGlyph name={copied ? "check" : "copy"} />
+              {pasteButton("icon")}
+              {copyButton("icon")}
+            </span>
+          )}
+          {failed && !latest && !selecting && !open && (
+            <span className="rowacts home-row-retry">
+              <button type="button" className="act" onClick={retry}>
+                <ActionGlyph name="retry" />
+                {t("home.row.tryAgain")}
               </button>
             </span>
           )}
         </div>
 
-        {open && (
-          <div className="expand home-expand">
+        {showBar && (
+          <div className={`home-expand${latest ? "" : " expand"}`}>
             {failed && (
               <div className="home-failed">
                 <span className="home-failed-reason">{failReason}</span>
                 <div className="home-failed-actions">
                   <button
                     type="button"
-                    className="btn primary"
-                    style={{ height: 30 }}
+                    className="btn primary sm"
                     onClick={retry}
                   >
                     <ActionGlyph name="retry" />
@@ -351,8 +435,7 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
                   </button>
                   <button
                     type="button"
-                    className="btn secondary"
-                    style={{ height: 30 }}
+                    className="btn secondary sm"
                     onClick={() => go({ kind: "page", page: "models" })}
                   >
                     {t("home.row.otherModel")}
@@ -360,42 +443,24 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
                 </div>
               </div>
             )}
-            <div className="history-actions">
-              {ok && (
-                <button
-                  type="button"
-                  className="btn secondary sm"
-                  onClick={copy}
-                >
-                  <ActionGlyph name={copied ? "check" : "copy"} />
-                  {copied ? t("home.row.copied") : t("home.row.copy")}
-                </button>
-              )}
-              {writing && (
-                <button
-                  type="button"
-                  className="act"
-                  disabled={stopping}
-                  onClick={stop}
-                >
-                  <ActionGlyph name="close" />
-                  {t("home.row.stop")}
-                </button>
-              )}
-              <button
-                type="button"
-                className="act history-more"
-                aria-expanded={details}
-                onClick={() => {
-                  setConfirming(false);
-                  setCorrection(null);
-                  onToggleDetails();
-                }}
-              >
-                <MoreGlyph />
-                {details ? t("home.row.less") : t("home.row.more")}
-              </button>
-            </div>
+            {!selecting && (
+              <div className="history-actions">
+                {ok && pasteButton(latest ? "primary" : "secondary")}
+                {ok && copyButton("secondary")}
+                {writing && (
+                  <button
+                    type="button"
+                    className="act"
+                    disabled={stopping}
+                    onClick={stop}
+                  >
+                    <ActionGlyph name="close" />
+                    {t("home.row.stop")}
+                  </button>
+                )}
+                {moreButton}
+              </div>
+            )}
             {details && (
               <div className="history-details" ref={detailControls}>
                 {ok && (

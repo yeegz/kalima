@@ -29,7 +29,14 @@
       "hoursMinutes": "{{h}} h {{m}} min",
       "aria_one": "This week: {{words}} word in {{time}}. Show more.",
       "aria_other": "This week: {{words}} words in {{time}}. Show more.",
-      "talkTime": "in {{time}} of talking"
+      "talkTime": "in {{time}} of talking",
+      "quiet": "Nothing yet this week",
+      "quietSub": "Your week shows here",
+      "lastWeekLine": "Last week: {{value}}",
+      "more": "{{n}} more words than last week",
+      "more_one": "{{n}} more word than last week",
+      "more_other": "{{n}} more words than last week",
+      "quieter": "Quieter than last week"
     },
     "search": "Search what you said",
     "searchKey": "⌘F",
@@ -37,7 +44,10 @@
       "app": "App",
       "language": "Language",
       "any": "Any",
-      "mixed": "Both in one"
+      "mixed": "Both in one",
+      "style": "Style",
+      "chip": "{{label}}: {{value}}",
+      "clear": "Clear"
     },
     "transcribeFile": "Transcribe a file",
     "transcribeFailed": "Couldn't open that file.",
@@ -98,8 +108,9 @@
       "leftCloudFailed": "Kalima tried to send the text to {{provider}} for tidy-up.",
       "aiEnhanced": "Tidied",
       "aiEnhancedBy": "Tidied by {{provider}}",
-      "aiOriginalKept": "Original kept",
-      "aiOriginalUsed": "Original used"
+      "aiOriginalKept": "Nothing to fix",
+      "aiOriginalUsed": "Pasted as said",
+      "tidiedAs": "Tidied as {{style}}"
     },
     "first": {
       "title": "Say your first words",
@@ -139,6 +150,31 @@
       "save": "Add to Dictionary",
       "saved": "Correction added to Dictionary",
       "failed": "Couldn’t add that correction to Dictionary."
+    },
+    "latest": "Last dictation",
+    "attention": "{{n}} dictations not written yet",
+    "attention_one": "{{n}} dictation not written yet",
+    "attention_other": "{{n}} dictations not written yet",
+    "dayTotal": "{{n}} words",
+    "dayTotal_one": "{{n}} word",
+    "dayTotal_other": "{{n}} words",
+    "select": {
+      "start": "Select",
+      "done": "Done",
+      "count": "{{n}} selected",
+      "count_one": "{{n}} selected",
+      "count_other": "{{n}} selected",
+      "hint": "Pick some dictations",
+      "copy": "Copy all",
+      "confirm": "Delete {{n}} dictations and their recordings?",
+      "confirm_one": "Delete {{n}} dictation and its recording?",
+      "confirm_other": "Delete {{n}} dictations and their recordings?"
+    },
+    "strip": {
+      "mic": "Kalima can't hear you.",
+      "micAction": "Allow the microphone",
+      "access": "Kalima can't paste into your apps.",
+      "accessAction": "Allow Accessibility"
     }
   }
 }

@@ -4,16 +4,24 @@ import {
   appChoices,
   barHeight,
   canTellMixed,
+  countWords,
+  dayWords,
   daysAgo,
   dayKey,
   entryLanguage,
+  fold,
   groupByDay,
   languageChoices,
   matches,
   NO_FILTERS,
   rotationOrder,
+  SAID,
   shownText,
   splitMinutes,
+  styleChoices,
+  styleKey,
+  TIDIED,
+  unwritten,
   type EntryLike,
 } from "./homeModel";
 
@@ -157,6 +165,59 @@ const entry = (over: Partial<EntryLike>): EntryLike => ({
   assert.equal(barHeight(1372, 1372), 18);
   assert.equal(barHeight(180, 1372), 3);
   assert.equal(barHeight(0, 1372), 2);
+}
+
+// The Style filter: what wasn't tidied, then names, most used first.
+{
+  const said = entry({ transcription_text: "hey" });
+  const formal = entry({
+    transcription_text: "hi",
+    post_processed_text: "Hi.",
+    style_name: "Formal",
+  });
+  const formal2 = { ...formal, id: nextId++ };
+  const unnamed = entry({ transcription_text: "x", post_processed_text: "X." });
+  const swapped = { ...formal, id: nextId++, use_said: true };
+  assert.equal(styleKey(said), SAID);
+  assert.equal(styleKey(formal), "Formal");
+  assert.equal(styleKey(unnamed), TIDIED);
+  assert.equal(styleKey(swapped), SAID);
+  assert.deepEqual(styleChoices([unnamed, formal, said, formal2]), [
+    SAID,
+    "Formal",
+    TIDIED,
+  ]);
+  assert.ok(matches(formal, { ...NO_FILTERS, style: "Formal" }, []));
+  assert.ok(!matches(said, { ...NO_FILTERS, style: "Formal" }, []));
+}
+
+// Arabic-aware search: alef forms, taa marbuta, alef maqsura, digits.
+{
+  assert.equal(fold("أحمد"), fold("احمد"));
+  assert.equal(fold("مدرسة"), fold("مدرسه"));
+  assert.equal(fold("على"), fold("علي"));
+  assert.equal(fold("ـكـلـمـة"), fold("كلمه"));
+  assert.equal(fold("٢٠٢٦"), "2026");
+  const e = entry({ transcription_text: "موعد المدرسة الساعة ١٠" });
+  assert.ok(matches(e, { ...NO_FILTERS, query: "مدرسه 10" }, []));
+}
+
+// Day totals and takes that still need writing.
+{
+  assert.equal(countWords("Hi Sara, see you at 3."), 6);
+  assert.equal(countWords("  "), 0);
+  const counted = entry({ transcription_text: "one two", word_count: 5 });
+  const plain = entry({ transcription_text: "three four five" });
+  assert.equal(dayWords([counted, plain]), 8);
+  const blank = entry({ transcription_text: "" });
+  assert.deepEqual(
+    unwritten([counted, blank], () => false).map((e) => e.id),
+    [blank.id],
+  );
+  assert.deepEqual(
+    unwritten([blank], (id) => id === blank.id),
+    [],
+  );
 }
 
 console.log("homeModel: all checks passed");
