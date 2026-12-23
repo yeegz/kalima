@@ -136,6 +136,13 @@ export const ACTION_GLYPHS = {
     "M2.5 6 H5 L8.5 3 V13 L5 10 H2.5 Z M10.8 5.7 A3.3 3.3 0 0 1 10.8 10.3 M12.6 3.9 A6 6 0 0 1 12.6 12.1",
   voices:
     "M3.4 2.6 H9 A1 1 0 0 1 10 3.6 V6.6 A1 1 0 0 1 9 7.6 H6 L3.8 9.4 V7.6 H3.4 A1 1 0 0 1 2.4 6.6 V3.6 A1 1 0 0 1 3.4 2.6 Z M12.2 6.4 H12.6 A1 1 0 0 1 13.6 7.4 V10.6 A1 1 0 0 1 12.6 11.6 H12.2 V13.4 L10 11.6 H7.4 A1 1 0 0 1 6.4 10.6 V10",
+  // One line cut in two.
+  split: "M2.6 4 H13.4 M2.6 12 H13.4 M2.6 8 H4.6 M7 8 H9 M11.4 8 H13.4",
+  // Where a meeting is: on a computer, or half of it beside one.
+  screen:
+    "M3.8 3.4 H12.2 A1.2 1.2 0 0 1 13.4 4.6 V10.2 H2.6 V4.6 A1.2 1.2 0 0 1 3.8 3.4 Z M1.4 12.6 H14.6",
+  hybrid:
+    "M2.9 3.2 H8.6 A1 1 0 0 1 9.6 4.2 V8.4 H1.9 V4.2 A1 1 0 0 1 2.9 3.2 Z M1 10.6 H7 M12 6.8 A1.6 1.6 0 1 1 11.99 6.8 Z M9 13.4 A3 3 0 0 1 15 13.4",
   // Sessions: a meeting (people), a lecture (a mortarboard), a stop square.
   people:
     "M6 3.2 A2 2 0 1 1 5.99 3.2 Z M2.5 13 A3.5 3.5 0 0 1 9.5 13 M11 4 A1.6 1.6 0 1 1 10.99 4 Z M10.6 9.3 A3 3 0 0 1 13.6 12.4",

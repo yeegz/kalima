@@ -48,7 +48,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  color: inherit;
+  color: var(--brand);
 }
 .kalima-app .sidebar-wordmark {
   font:

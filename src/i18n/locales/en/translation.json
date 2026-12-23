@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Open Kalima",
     "settings": "Settings…",
     "checkUpdates": "Check for updates…",
     "pasteLast": "Paste the last dictation",
@@ -88,13 +89,18 @@
       "waiting": "Waiting",
       "turnOnMac": "Turn on Kalima in System Settings, then come back here.",
       "turnOnWindows": "Turn on microphone access in Windows Settings, then come back here.",
-      "hintBoth": "Allow both to continue",
       "hintMicrophone": "Allow the microphone to continue",
       "welcomeBack": "Welcome back. Picking up where you left off.",
       "relaunch": "Shortcut not responding after this? <relaunch>Relaunch Kalima</relaunch> and you'll land right back here.",
       "boardTitle": "Let Kalima listen and type",
       "listLabel": "Permission requests",
-      "clickAllowMac": "Click Allow in the box macOS shows."
+      "clickAllowMac": "Click Allow in the box macOS shows.",
+      "computerSound": {
+        "name": "Computer sound",
+        "why": "Hear the others in online meetings. You can skip this."
+      },
+      "hintNeeded": "The first two are needed",
+      "stuckMac": "Already on there? Turn Kalima off and on again, or <relaunch>restart it</relaunch>."
     },
     "shell": {
       "back": "Back",
@@ -232,16 +238,7 @@
       "hint": "You can change these later in Settings",
       "highFiveLabel": "High five",
       "atLogin": "Start Kalima when I log in",
-      "finish": "Done",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Ready",
-        "languages": "Languages",
-        "model": "Speech model",
-        "shortcut": "Shortcut",
-        "changeLanguages": "Change languages, {{languages}}",
-        "changeModel": "Change speech model, {{model}}"
-      }
+      "finish": "Done"
     },
     "linux": {
       "tryIt": "Not working? <guide>Linux setup guide</guide>",
@@ -298,15 +295,7 @@
       "title": "You’re set.",
       "toTalk": "To talk",
       "hold": "Hold <keys/>",
-      "openFrom": "Open Kalima from",
-      "menuBar": "Menu bar",
-      "dock": "Dock",
-      "menuHint": "Its icon sits in the menu bar.",
-      "dockHint": "Its icon sits in the Dock.",
-      "startUsing": "Start using Kalima",
-      "keepBar": "Keep the bar on screen",
-      "keepBarOn": "It stays as a small line you can click.",
-      "keepBarOff": "Off: it goes as soon as your words are in."
+      "startUsing": "Start using Kalima"
     },
     "sheets": {
       "done": "Done",

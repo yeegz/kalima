@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Kalima 열기",
     "settings": "설정...",
     "checkUpdates": "업데이트 확인...",
     "pasteLast": "마지막 받아쓰기 붙여넣기",
@@ -88,13 +89,18 @@
       "waiting": "대기 중",
       "turnOnMac": "시스템 설정에서 Kalima를 켠 다음 여기로 돌아오세요.",
       "turnOnWindows": "Windows 설정에서 마이크 접근을 켠 다음 여기로 돌아오세요.",
-      "hintBoth": "계속하려면 둘 다 허용하세요",
       "hintMicrophone": "계속하려면 마이크를 허용하세요",
       "welcomeBack": "다시 오셨네요. 하던 곳에서 이어갑니다.",
       "relaunch": "이후에도 단축키가 반응하지 않나요? <relaunch>Kalima를 다시 실행</relaunch>하면 바로 이 화면으로 돌아옵니다.",
       "boardTitle": "Kalima가 듣고 입력할 수 있도록 허용",
       "listLabel": "권한 요청",
-      "clickAllowMac": "macOS 창에서 허용을 클릭하세요."
+      "clickAllowMac": "macOS 창에서 허용을 클릭하세요.",
+      "computerSound": {
+        "name": "컴퓨터 소리",
+        "why": "온라인 회의에서 다른 사람의 말을 들어요. 건너뛰어도 돼요."
+      },
+      "hintNeeded": "처음 두 가지가 필요해요",
+      "stuckMac": "이미 켜져 있나요? Kalima를 껐다가 다시 켜거나 <relaunch>다시 시작</relaunch>하세요."
     },
     "shell": {
       "back": "뒤로",
@@ -232,16 +238,7 @@
       "hint": "나중에 설정에서 바꿀 수 있습니다",
       "highFiveLabel": "하이파이브",
       "atLogin": "로그인할 때 Kalima 시작",
-      "finish": "완료",
-      "panel": {
-        "name": "Kalima",
-        "ready": "준비됨",
-        "languages": "언어",
-        "model": "음성 모델",
-        "shortcut": "단축키",
-        "changeLanguages": "언어 변경, {{languages}}",
-        "changeModel": "음성 모델 변경, {{model}}"
-      }
+      "finish": "완료"
     },
     "linux": {
       "tryIt": "작동하지 않나요? <guide>Linux 설정 가이드</guide>",
@@ -298,15 +295,7 @@
       "title": "준비가 끝났습니다.",
       "toTalk": "말하려면",
       "hold": "<keys/> 길게 누르기",
-      "openFrom": "Kalima 여는 곳",
-      "menuBar": "메뉴 막대",
-      "dock": "Dock",
-      "menuHint": "아이콘이 메뉴 막대에 있습니다.",
-      "dockHint": "아이콘이 Dock에 있습니다.",
-      "startUsing": "Kalima 시작하기",
-      "keepBar": "화면에 막대 계속 표시",
-      "keepBarOn": "클릭할 수 있는 작은 줄 형태로 계속 남아 있습니다.",
-      "keepBarOff": "끔: 글이 입력되자마자 사라집니다."
+      "startUsing": "Kalima 시작하기"
     },
     "sheets": {
       "done": "완료",

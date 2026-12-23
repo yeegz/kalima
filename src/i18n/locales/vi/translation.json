@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Mở Kalima",
     "settings": "Cài đặt...",
     "checkUpdates": "Kiểm tra cập nhật...",
     "pasteLast": "Dán lần đọc chính tả gần nhất",
@@ -88,13 +89,18 @@
       "waiting": "Đang chờ",
       "turnOnMac": "Bật Kalima trong Cài đặt Hệ thống, rồi quay lại đây.",
       "turnOnWindows": "Bật quyền truy cập micrô trong Cài đặt Windows, rồi quay lại đây.",
-      "hintBoth": "Hãy cho phép cả hai để tiếp tục",
       "hintMicrophone": "Hãy cho phép micrô để tiếp tục",
       "welcomeBack": "Chào mừng bạn quay lại. Tiếp tục từ chỗ bạn đã dừng.",
       "relaunch": "Phím tắt không phản hồi sau bước này? <relaunch>Khởi chạy lại Kalima</relaunch> và bạn sẽ quay lại đúng chỗ này.",
       "boardTitle": "Cho phép Kalima nghe và gõ",
       "listLabel": "Yêu cầu cấp quyền",
-      "clickAllowMac": "Nhấp vào Cho phép trong hộp thoại do macOS hiển thị."
+      "clickAllowMac": "Nhấp vào Cho phép trong hộp thoại do macOS hiển thị.",
+      "computerSound": {
+        "name": "Âm thanh máy tính",
+        "why": "Để nghe người khác trong cuộc họp trực tuyến. Có thể bỏ qua."
+      },
+      "hintNeeded": "Cần hai quyền đầu tiên",
+      "stuckMac": "Ở đó đã bật rồi? Tắt Kalima rồi bật lại, hoặc <relaunch>khởi động lại</relaunch>."
     },
     "shell": {
       "back": "Quay lại",
@@ -232,16 +238,7 @@
       "hint": "Bạn có thể thay đổi những mục này sau trong Cài đặt",
       "highFiveLabel": "Đập tay",
       "atLogin": "Khởi động Kalima khi tôi đăng nhập",
-      "finish": "Xong",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Sẵn sàng",
-        "languages": "Ngôn ngữ",
-        "model": "Mô hình giọng nói",
-        "shortcut": "Phím tắt",
-        "changeLanguages": "Đổi ngôn ngữ, {{languages}}",
-        "changeModel": "Đổi mô hình giọng nói, {{model}}"
-      }
+      "finish": "Xong"
     },
     "linux": {
       "tryIt": "Không hoạt động? <guide>Hướng dẫn thiết lập Linux</guide>",
@@ -298,15 +295,7 @@
       "title": "Mọi thứ đã sẵn sàng.",
       "toTalk": "Để nói",
       "hold": "Giữ <keys/>",
-      "openFrom": "Mở Kalima từ",
-      "menuBar": "Thanh menu",
-      "dock": "Dock",
-      "menuHint": "Biểu tượng nằm trên thanh menu.",
-      "dockHint": "Biểu tượng nằm trong Dock.",
-      "startUsing": "Bắt đầu dùng Kalima",
-      "keepBar": "Giữ thanh trên màn hình",
-      "keepBarOn": "Thanh sẽ hiển thị như một vạch nhỏ để bạn nhấp vào.",
-      "keepBarOff": "Tắt: thanh ẩn ngay khi chữ đã được chèn."
+      "startUsing": "Bắt đầu dùng Kalima"
     },
     "sheets": {
       "done": "Xong",

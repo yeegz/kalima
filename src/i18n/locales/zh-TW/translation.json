@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "開啟 Kalima",
     "settings": "設定...",
     "checkUpdates": "檢查更新...",
     "pasteLast": "貼上上一次聽寫",
@@ -88,13 +89,18 @@
       "waiting": "等待中",
       "turnOnMac": "請在「系統設定」中開啟 Kalima，然後回到這裡。",
       "turnOnWindows": "請在「Windows 設定」中開啟麥克風存取權，然後回到這裡。",
-      "hintBoth": "請允許兩項權限以繼續",
       "hintMicrophone": "請允許麥克風以繼續",
       "welcomeBack": "歡迎回來，我們從上次中斷的地方繼續。",
       "relaunch": "之後快捷鍵沒有反應嗎？<relaunch>重新啟動 Kalima</relaunch>，就會直接回到這裡。",
       "boardTitle": "讓 Kalima 聆聽並輸入",
       "listLabel": "權限請求",
-      "clickAllowMac": "請在 macOS 顯示的視窗中點按「允許」。"
+      "clickAllowMac": "請在 macOS 顯示的視窗中點按「允許」。",
+      "computerSound": {
+        "name": "電腦聲音",
+        "why": "在線上會議中聽到其他人。可以略過。"
+      },
+      "hintNeeded": "前兩項是必要的",
+      "stuckMac": "那裡已經開啟了？請關閉 Kalima 再重新開啟，或<relaunch>重新啟動</relaunch>。"
     },
     "shell": {
       "back": "返回",
@@ -232,16 +238,7 @@
       "hint": "之後可以隨時在「設定」中變更",
       "highFiveLabel": "擊掌",
       "atLogin": "登入時啟動 Kalima",
-      "finish": "完成",
-      "panel": {
-        "name": "Kalima",
-        "ready": "已就緒",
-        "languages": "語言",
-        "model": "語音模型",
-        "shortcut": "快捷鍵",
-        "changeLanguages": "變更語言，{{languages}}",
-        "changeModel": "變更語音模型，{{model}}"
-      }
+      "finish": "完成"
     },
     "linux": {
       "tryIt": "沒有作用嗎？<guide>Linux 設定指南</guide>",
@@ -298,15 +295,7 @@
       "title": "一切就緒。",
       "toTalk": "說話方式",
       "hold": "按住 <keys/>",
-      "openFrom": "從這裡打開 Kalima",
-      "menuBar": "選單列",
-      "dock": "Dock",
-      "menuHint": "它的圖像在選單列中。",
-      "dockHint": "它的圖像在 Dock 中。",
-      "startUsing": "開始使用 Kalima",
-      "keepBar": "將聽寫列保留在螢幕上",
-      "keepBarOn": "它會保持成一條可以點按的小線條。",
-      "keepBarOff": "關閉：文字寫入後立即隱藏。"
+      "startUsing": "開始使用 Kalima"
     },
     "sheets": {
       "done": "完成",

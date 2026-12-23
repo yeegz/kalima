@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Apri Kalima",
     "settings": "Impostazioni...",
     "checkUpdates": "Verifica aggiornamenti...",
     "pasteLast": "Incolla l'ultima dettatura",
@@ -88,13 +89,18 @@
       "waiting": "In attesa",
       "turnOnMac": "Attiva Kalima in Impostazioni di Sistema, poi torna qui.",
       "turnOnWindows": "Attiva l'accesso al microfono in Impostazioni di Windows, poi torna qui.",
-      "hintBoth": "Consenti entrambi per continuare",
       "hintMicrophone": "Consenti il microfono per continuare",
       "welcomeBack": "Bentornato. Riprendiamo da dove eri rimasto.",
       "relaunch": "La scorciatoia non risponde dopo questo passaggio? <relaunch>Riavvia Kalima</relaunch> e tornerai subito qui.",
       "boardTitle": "Lascia che Kalima ascolti e scriva",
       "listLabel": "Richieste di autorizzazione",
-      "clickAllowMac": "Fai clic su Consenti nella finestra di macOS."
+      "clickAllowMac": "Fai clic su Consenti nella finestra di macOS.",
+      "computerSound": {
+        "name": "Audio del computer",
+        "why": "Per sentire gli altri nelle riunioni online. Puoi saltarlo."
+      },
+      "hintNeeded": "I primi due sono necessari",
+      "stuckMac": "È già attivo lì? Disattiva e riattiva Kalima, oppure <relaunch>riavvialo</relaunch>."
     },
     "shell": {
       "back": "Indietro",
@@ -232,16 +238,7 @@
       "hint": "Puoi cambiare queste scelte più tardi nelle Impostazioni",
       "highFiveLabel": "Batti il cinque",
       "atLogin": "Avvia Kalima quando accedo",
-      "finish": "Fatto",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Pronto",
-        "languages": "Lingue",
-        "model": "Modello vocale",
-        "shortcut": "Scorciatoia",
-        "changeLanguages": "Cambia lingue, {{languages}}",
-        "changeModel": "Cambia modello vocale, {{model}}"
-      }
+      "finish": "Fatto"
     },
     "linux": {
       "tryIt": "Non funziona? <guide>Guida alla configurazione su Linux</guide>",
@@ -298,15 +295,7 @@
       "title": "Tutto pronto.",
       "toTalk": "Per parlare",
       "hold": "Tieni premuto <keys/>",
-      "openFrom": "Apri Kalima da",
-      "menuBar": "Barra dei menu",
-      "dock": "Dock",
-      "menuHint": "La sua icona è nella barra dei menu.",
-      "dockHint": "La sua icona è nel Dock.",
-      "startUsing": "Inizia a usare Kalima",
-      "keepBar": "Tieni la barra sullo schermo",
-      "keepBarOn": "Resta come una piccola linea su cui puoi fare clic.",
-      "keepBarOff": "Disattivato: scompare appena il testo è inserito."
+      "startUsing": "Inizia a usare Kalima"
     },
     "sheets": {
       "done": "Fine",

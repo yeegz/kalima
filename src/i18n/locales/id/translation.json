@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Buka Kalima",
     "settings": "Pengaturan...",
     "checkUpdates": "Periksa Pembaruan...",
     "pasteLast": "Tempel dikte terakhir",
@@ -88,13 +89,18 @@
       "waiting": "Menunggu",
       "turnOnMac": "Aktifkan Kalima di Pengaturan Sistem, lalu kembali ke sini.",
       "turnOnWindows": "Aktifkan akses mikrofon di Setelan Windows, lalu kembali ke sini.",
-      "hintBoth": "Izinkan keduanya untuk melanjutkan",
       "hintMicrophone": "Izinkan mikrofon untuk melanjutkan",
       "welcomeBack": "Selamat datang kembali. Kita lanjutkan dari tadi.",
       "relaunch": "Pintasan tidak merespons setelah ini? <relaunch>Luncurkan ulang Kalima</relaunch> dan Anda akan kembali tepat ke sini.",
       "boardTitle": "Izinkan Kalima mendengar dan mengetik",
       "listLabel": "Permintaan izin",
-      "clickAllowMac": "Klik Izinkan pada kotak yang ditampilkan macOS."
+      "clickAllowMac": "Klik Izinkan pada kotak yang ditampilkan macOS.",
+      "computerSound": {
+        "name": "Suara komputer",
+        "why": "Mendengar yang lain di rapat online. Boleh dilewati."
+      },
+      "hintNeeded": "Dua yang pertama diperlukan",
+      "stuckMac": "Sudah aktif di sana? Matikan lalu nyalakan lagi Kalima, atau <relaunch>mulai ulang</relaunch>."
     },
     "shell": {
       "back": "Kembali",
@@ -232,16 +238,7 @@
       "hint": "Anda dapat mengubahnya nanti di Pengaturan",
       "highFiveLabel": "Tos",
       "atLogin": "Jalankan Kalima saat saya masuk",
-      "finish": "Selesai",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Siap",
-        "languages": "Bahasa",
-        "model": "Model ucapan",
-        "shortcut": "Pintasan",
-        "changeLanguages": "Ubah bahasa, {{languages}}",
-        "changeModel": "Ubah model ucapan, {{model}}"
-      }
+      "finish": "Selesai"
     },
     "linux": {
       "tryIt": "Tidak berfungsi? <guide>Panduan penyiapan Linux</guide>",
@@ -298,15 +295,7 @@
       "title": "Semua siap.",
       "toTalk": "Untuk bicara",
       "hold": "Tahan <keys/>",
-      "openFrom": "Buka Kalima dari",
-      "menuBar": "Bar menu",
-      "dock": "Dock",
-      "menuHint": "Ikonnya ada di bar menu.",
-      "dockHint": "Ikonnya ada di Dock.",
-      "startUsing": "Mulai gunakan Kalima",
-      "keepBar": "Tampilkan bilah di layar",
-      "keepBarOn": "Tetap tampil sebagai garis kecil yang bisa diklik.",
-      "keepBarOff": "Mati: bilah hilang begitu kata-kata Anda masuk."
+      "startUsing": "Mulai gunakan Kalima"
     },
     "sheets": {
       "done": "Selesai",

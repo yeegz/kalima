@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Kalima megnyitása",
     "settings": "Beállítások...",
     "checkUpdates": "Frissítések keresése...",
     "pasteLast": "Utolsó diktálás beillesztése",
@@ -88,13 +89,18 @@
       "waiting": "Várakozás",
       "turnOnMac": "Kapcsold be a Kalimát a Rendszerbeállításokban, majd gyere vissza ide.",
       "turnOnWindows": "Kapcsold be a mikrofonhozzáférést a Windows beállításaiban, majd gyere vissza ide.",
-      "hintBoth": "A folytatáshoz engedélyezd mindkettőt",
       "hintMicrophone": "A folytatáshoz engedélyezd a mikrofont",
       "welcomeBack": "Üdv újra! Ott folytatjuk, ahol abbahagytad.",
       "relaunch": "Ezután sem reagál a billentyűparancs? <relaunch>Indítsd újra a Kalimát</relaunch>, és pontosan ide térsz vissza.",
       "boardTitle": "Engedje, hogy a Kalima figyeljen és írjon",
       "listLabel": "Engedélykérések",
-      "clickAllowMac": "Kattintson az Engedélyezés gombra a macOS ablakában."
+      "clickAllowMac": "Kattintson az Engedélyezés gombra a macOS ablakában.",
+      "computerSound": {
+        "name": "A számítógép hangja",
+        "why": "Hogy online megbeszélésen a többieket is hallja. Kihagyható."
+      },
+      "hintNeeded": "Az első kettő szükséges",
+      "stuckMac": "Ott már be van kapcsolva? Kapcsold ki, majd be a Kalimát, vagy <relaunch>indítsd újra</relaunch>."
     },
     "shell": {
       "back": "Vissza",
@@ -232,16 +238,7 @@
       "hint": "Ezeket később módosíthatod a Beállításokban",
       "highFiveLabel": "Pacsi",
       "atLogin": "A Kalima indítása bejelentkezéskor",
-      "finish": "Kész",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Kész",
-        "languages": "Nyelvek",
-        "model": "Beszédmodell",
-        "shortcut": "Billentyűparancs",
-        "changeLanguages": "Nyelvek módosítása: {{languages}}",
-        "changeModel": "Beszédmodell módosítása: {{model}}"
-      }
+      "finish": "Kész"
     },
     "linux": {
       "tryIt": "Nem működik? <guide>Linux beállítási útmutató</guide>",
@@ -298,15 +295,7 @@
       "title": "Minden kész.",
       "toTalk": "Beszédhez",
       "hold": "Tartsa lenyomva: <keys/>",
-      "openFrom": "A Kalima megnyitása innen:",
-      "menuBar": "Menüsor",
-      "dock": "Dock",
-      "menuHint": "Az ikonja a menüsorban van.",
-      "dockHint": "Az ikonja a Dockban van.",
-      "startUsing": "A Kalima használatának kezdése",
-      "keepBar": "Sáv megtartása a képernyőn",
-      "keepBarOn": "Egy kis vonalként marad, amelyre kattinthat.",
-      "keepBarOff": "Kikapcsolva: eltűnik, amint a szavai a helyükre kerülnek."
+      "startUsing": "A Kalima használatának kezdése"
     },
     "sheets": {
       "done": "Kész",

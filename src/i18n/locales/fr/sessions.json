@@ -11,7 +11,6 @@
         "lecture": "Idées clés, termes et questions pour réviser.",
         "note": "Pensez à voix haute. Tout revient en ordre."
       },
-      "systemAudio": "Enregistrer aussi le son de l'appel",
       "failed": "La session n'a pas démarré",
       "go": {
         "meeting": "Démarrer la réunion",
@@ -27,7 +26,13 @@
       "voicesGetting": "Téléchargement du modèle de voix, {{percent}} %",
       "goFile": "Rédiger les notes",
       "record": "Enregistrer",
-      "keepSound": "Garder le son"
+      "keepSound": "Garder le son",
+      "place": "Où ça se passe",
+      "places": {
+        "online": "En ligne",
+        "room": "Sur place",
+        "hybrid": "Hybride"
+      }
     },
     "live": {
       "recording": "À l'écoute",
@@ -47,7 +52,9 @@
       "marked": "Marqué",
       "failed": "Ça n'a pas marché",
       "voices": "Recherche de qui a dit quoi",
-      "reading": "Transcription de l'enregistrement"
+      "reading": "Transcription de l'enregistrement",
+      "inRoom": "Dans la salle",
+      "onCall": "En appel"
     },
     "find": {
       "placeholder": "Rechercher ou demander",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima ne peut pas lire ce type de fichier.",
       "disk": "Une partie de cette session n'a pas pu être enregistrée. Votre disque est peut-être plein.",
       "part_failed": "Une partie n'a pas été transcrite. Le son est conservé : réécrivez les notes pour réessayer.",
-      "no_notes": "Le modèle de rédaction n'a pas répondu. Réécrivez les notes pour réessayer."
+      "no_notes": "Le modèle de rédaction n'a pas répondu. Réécrivez les notes pour réessayer.",
+      "call_silent": "Kalima n'entend rien de l'ordinateur. Si l'appel est en cours, autorisez Kalima à enregistrer le son de l'ordinateur dans les réglages de confidentialité de votre système."
     },
     "voices": {
       "title": "Qui a parlé",
       "unnamed": "Voix {{number}}",
-      "name": "Nommer cette voix"
+      "name": "Nommer cette voix",
+      "taken": "{{name}} est déjà quelqu'un d'autre ici",
+      "takenDetail": "{{name}} garde son nom.",
+      "join": "C'est la même personne"
     },
     "manage": {
       "all": "Tout",
@@ -185,13 +196,32 @@
       "sound": "Son"
     },
     "tips": {
-      "call": "Enregistre aussi ce que joue votre ordinateur, pour que les personnes en appel figurent dans vos notes. Désactivé : votre micro seulement.",
-      "voices": "Montre qui a dit quoi, jusqu’à 4 personnes. Vous pourrez leur donner un nom ensuite.",
+      "voices": "Montre qui dit quoi pendant l'enregistrement, jusqu'à 8 personnes. Cliquez sur un nom pour le changer.",
       "keep": "Garde le son pour que vous puissiez le réécouter. Désactivé : seuls les mots sont gardés.",
       "import": "Choisissez un fichier audio ou vidéo que vous avez déjà. Kalima en tire les notes.",
       "select": "Choisissez-en plusieurs, puis déplacez-les dans un dossier ou supprimez-les.",
       "mark": "Garde ce moment pour le retrouver facilement. Ajoutez une note si vous le souhaitez.",
-      "share": "Donnez un nom à cette personne. Le chiffre est sa part de parole."
+      "share": "Donnez un nom à cette personne. Le chiffre est sa part de parole.",
+      "places": {
+        "online": "Tout le monde est en appel. Enregistre votre micro et le son de l'ordinateur.",
+        "room": "Tout le monde est dans la salle. Enregistre seulement le micro.",
+        "hybrid": "Certains sont dans la salle, d'autres en appel. Enregistre les deux et distingue chacun."
+      },
+      "name": "Cliquez pour changer ce nom",
+      "split": "Cliquez là où la personne suivante commence, puis coupez la ligne."
+    },
+    "line": {
+      "edit": "Corriger cette ligne",
+      "who": "Qui a dit ça ?",
+      "someoneNew": "Quelqu'un d'autre",
+      "all": "Toutes les lignes de {{name}}",
+      "words": "Corriger les mots",
+      "split": "Couper ici",
+      "save": "Enregistrer",
+      "deleted": "Ligne supprimée",
+      "undo": "Annuler",
+      "failed": "La ligne n'a pas été modifiée",
+      "notesOld": "Les notes n'ont pas encore vos corrections."
     }
   }
 }

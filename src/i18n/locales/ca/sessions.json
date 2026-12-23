@@ -11,7 +11,6 @@
         "lecture": "Idees principals, termes i preguntes per repassar.",
         "note": "Pensa en veu alta. T'ho torna en ordre."
       },
-      "systemAudio": "Grava també el so de la trucada",
       "failed": "La sessió no ha començat",
       "go": {
         "meeting": "Comença la reunió",
@@ -27,7 +26,13 @@
       "voicesGetting": "S'està baixant el model de veus, {{percent}}%",
       "goFile": "Escriu les notes",
       "record": "Grava",
-      "keepSound": "Conserva el so"
+      "keepSound": "Conserva el so",
+      "place": "On és",
+      "places": {
+        "online": "En línia",
+        "room": "Presencial",
+        "hybrid": "Híbrida"
+      }
     },
     "live": {
       "recording": "Escoltant",
@@ -47,7 +52,9 @@
       "marked": "Marcat",
       "failed": "No ha funcionat",
       "voices": "Esbrinant qui ha dit què",
-      "reading": "Transcrivint la gravació"
+      "reading": "Transcrivint la gravació",
+      "inRoom": "A la sala",
+      "onCall": "A la trucada"
     },
     "find": {
       "placeholder": "Cerca o pregunta",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima no pot llegir aquest tipus de fitxer.",
       "disk": "Una part d'aquesta sessió no s'ha pogut desar. Potser tens el disc ple.",
       "part_failed": "Una part no s'ha transcrit. El so s'ha desat: torna a escriure les notes per tornar-ho a provar.",
-      "no_notes": "El model d'escriptura no ha respost. Torna a escriure les notes per provar-ho de nou."
+      "no_notes": "El model d'escriptura no ha respost. Torna a escriure les notes per provar-ho de nou.",
+      "call_silent": "Kalima no sent res de l'ordinador. Si la trucada sona, permet que Kalima gravi el so de l'ordinador a la configuració de privadesa del sistema."
     },
     "voices": {
       "title": "Qui ha parlat",
       "unnamed": "Veu {{number}}",
-      "name": "Posa nom a aquesta veu"
+      "name": "Posa nom a aquesta veu",
+      "taken": "{{name}} ja és algú aquí",
+      "takenDetail": "{{name}} manté el seu nom.",
+      "join": "Són la mateixa persona"
     },
     "manage": {
       "all": "Tot",
@@ -185,13 +196,32 @@
       "sound": "So"
     },
     "tips": {
-      "call": "També grava el que sona a l'ordinador, perquè la gent de la trucada surti a les notes. Desactivat: només el micròfon.",
-      "voices": "Mostra qui ha dit què, fins a 4 persones. Després els pots posar nom.",
+      "voices": "Mostra qui diu què mentre graves, fins a 8 persones. Fes clic en un nom per canviar-lo.",
       "keep": "Desa l'àudio perquè el puguis tornar a escoltar. Desactivat: només es guarden les paraules.",
       "import": "Tria un fitxer d'àudio o vídeo que ja tinguis. Kalima n'escriu les notes.",
       "select": "Tria'n diversos i mou-los a una carpeta o suprimeix-los.",
       "mark": "Guarda aquest moment perquè el trobis fàcilment després. Afegeix-hi una nota si vols.",
-      "share": "Posa nom a aquesta persona. La xifra és quant ha parlat del total."
+      "share": "Posa nom a aquesta persona. La xifra és quant ha parlat del total.",
+      "places": {
+        "online": "Tothom és en una trucada. Grava el micròfon i el so de l'ordinador.",
+        "room": "Tothom és a la sala. Grava només el micròfon.",
+        "hybrid": "Uns són a la sala i d'altres a la trucada. Grava tots dos i distingeix tothom."
+      },
+      "name": "Fes clic per canviar aquest nom",
+      "split": "Fes clic on comença la persona següent i divideix-hi la línia."
+    },
+    "line": {
+      "edit": "Corregeix aquesta línia",
+      "who": "Qui ha dit això?",
+      "someoneNew": "Una altra persona",
+      "all": "Totes les línies de {{name}}",
+      "words": "Corregeix les paraules",
+      "split": "Divideix aquí",
+      "save": "Desa",
+      "deleted": "Línia eliminada",
+      "undo": "Desfés",
+      "failed": "La línia no s'ha canviat",
+      "notesOld": "Les notes encara no tenen les teves correccions."
     }
   }
 }

@@ -1,16 +1,28 @@
 import type { TFunction } from "i18next";
-import { commands, type SessionKind } from "@/bindings";
+import { commands, type Place, type SessionKind } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
 import { useSessionStore } from "./sessionStore";
 import { KINDS, troubleText } from "./sessionFormat";
 import { wantsVoices } from "./Voices";
 
-const SYSTEM_KEY = "kalima.sessions.systemAudio";
+export const PLACES: Place[] = ["online", "room", "hybrid"];
+const placeKey = (kind: SessionKind) => `kalima.sessions.place.${kind}`;
 
-/** Whether a meeting records the call's sound, remembered from the last one. */
-export const wantsCallSound = () => localStorage.getItem(SYSTEM_KEY) !== "0";
-export const setWantsCallSound = (on: boolean) =>
-  localStorage.setItem(SYSTEM_KEY, on ? "1" : "0");
+/**
+ * Where a meeting or a lecture is, remembered from the last one of its kind.
+ * Before there was a choice, a switch said whether a call was recorded.
+ */
+export const placeOf = (kind: SessionKind): Place => {
+  if (kind === "note") return "room";
+  const kept = localStorage.getItem(placeKey(kind));
+  const callOff = localStorage.getItem("kalima.sessions.systemAudio") === "0";
+  return (
+    PLACES.find((p) => p === kept) ??
+    (kind === "lecture" || callOff ? "room" : "online")
+  );
+};
+export const setPlaceOf = (kind: SessionKind, place: Place) =>
+  localStorage.setItem(placeKey(kind), place);
 
 const SOUND_KEY = "kalima.sessions.keepSound";
 const KIND_KEY = "kalima.sessions.lastKind";
@@ -31,7 +43,7 @@ export const startNow = async (
 ): Promise<boolean> => {
   const res = await commands.startSession(
     kind,
-    wantsCallSound(),
+    placeOf(kind),
     wantsVoices(),
     wantsSound(),
   );

@@ -11,7 +11,6 @@
         "lecture": "Main ideas, terms and questions to revise from.",
         "note": "Think out loud. It comes back in order."
       },
-      "systemAudio": "Record the call's sound too",
       "failed": "The session didn't start",
       "go": {
         "meeting": "Start meeting",
@@ -27,7 +26,13 @@
       "voicesGetting": "Getting the voice model, {{percent}}%",
       "goFile": "Write notes",
       "record": "Record",
-      "keepSound": "Keep the sound"
+      "keepSound": "Keep the sound",
+      "place": "Where it is",
+      "places": {
+        "online": "Online",
+        "room": "In person",
+        "hybrid": "Hybrid"
+      }
     },
     "live": {
       "recording": "Listening",
@@ -47,7 +52,9 @@
       "marked": "Marked",
       "failed": "That didn't work",
       "voices": "Working out who said what",
-      "reading": "Writing out the recording"
+      "reading": "Writing out the recording",
+      "inRoom": "In the room",
+      "onCall": "On the call"
     },
     "find": {
       "placeholder": "Search or ask",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima can't read this kind of file.",
       "disk": "Some of this session couldn't be saved. Your disk may be full.",
       "part_failed": "Part of this wasn't transcribed. Its sound is kept, so write the notes again to retry.",
-      "no_notes": "The writing model didn't answer. Write the notes again to retry."
+      "no_notes": "The writing model didn't answer. Write the notes again to retry.",
+      "call_silent": "Kalima hears nothing from the computer. If the call is playing, allow Kalima to record the computer's sound in your system's privacy settings."
     },
     "voices": {
       "title": "Who talked",
       "unnamed": "Speaker {{number}}",
-      "name": "Name this voice"
+      "name": "Name this voice",
+      "taken": "{{name}} is already someone here",
+      "takenDetail": "{{name}} keeps that name.",
+      "join": "They are the same person"
     },
     "manage": {
       "all": "All",
@@ -185,13 +196,32 @@
       "sound": "Sound"
     },
     "tips": {
-      "call": "Also records what your computer plays, so the people on the call are in your notes. Off: only your microphone.",
-      "voices": "Shows who said what, for up to 4 people. You can name them afterwards.",
+      "voices": "Shows who says what while you record, for up to 8 people. Click a name to change it.",
       "keep": "Saves the audio, so you can listen again. Off: only the words are kept.",
       "import": "Pick an audio or video file you already have. Kalima writes the notes from it.",
       "select": "Pick several, then move them to a folder or delete them.",
       "mark": "Keeps this moment, so it is easy to find later. Type a note to go with it if you like.",
-      "share": "Name this person. The figure is their share of the talking."
+      "share": "Name this person. The figure is their share of the talking.",
+      "places": {
+        "online": "Everyone is on a call. Records your microphone and the computer's sound.",
+        "room": "Everyone is in the room. Records only the microphone.",
+        "hybrid": "Some are in the room and some on a call. Records both and tells everyone apart."
+      },
+      "name": "Click to change this name",
+      "split": "Click where the next person starts, then split the line there."
+    },
+    "line": {
+      "edit": "Correct this line",
+      "who": "Who said this?",
+      "someoneNew": "Someone else",
+      "all": "All lines by {{name}}",
+      "words": "Fix the words",
+      "split": "Split here",
+      "save": "Save",
+      "deleted": "Line deleted",
+      "undo": "Undo",
+      "failed": "The line wasn't changed",
+      "notesOld": "The notes don't have your corrections yet."
     }
   }
 }

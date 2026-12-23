@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Öppna Kalima",
     "settings": "Inställningar...",
     "checkUpdates": "Sök efter uppdateringar...",
     "pasteLast": "Klistra in senaste dikteringen",
@@ -88,13 +89,18 @@
       "waiting": "Väntar",
       "turnOnMac": "Slå på Kalima i Systeminställningar och kom sedan tillbaka hit.",
       "turnOnWindows": "Slå på mikrofonåtkomst i Inställningar i Windows och kom sedan tillbaka hit.",
-      "hintBoth": "Tillåt båda för att fortsätta",
       "hintMicrophone": "Tillåt mikrofonen för att fortsätta",
       "welcomeBack": "Välkommen tillbaka. Vi fortsätter där du slutade.",
       "relaunch": "Svarar inte genvägen efter detta? <relaunch>Starta om Kalima</relaunch> så hamnar du direkt här igen.",
       "boardTitle": "Låt Kalima lyssna och skriva",
       "listLabel": "Behörighetsbegäranden",
-      "clickAllowMac": "Klicka på Tillåt i rutan som macOS visar."
+      "clickAllowMac": "Klicka på Tillåt i rutan som macOS visar.",
+      "computerSound": {
+        "name": "Datorns ljud",
+        "why": "Hör de andra i onlinemöten. Du kan hoppa över det."
+      },
+      "hintNeeded": "De två första behövs",
+      "stuckMac": "Redan på där? Stäng av Kalima och slå på igen, eller <relaunch>starta om</relaunch>."
     },
     "shell": {
       "back": "Tillbaka",
@@ -232,16 +238,7 @@
       "hint": "Du kan ändra detta senare i Inställningar",
       "highFiveLabel": "Femman",
       "atLogin": "Starta Kalima när jag loggar in",
-      "finish": "Klar",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Redo",
-        "languages": "Språk",
-        "model": "Talmodell",
-        "shortcut": "Genväg",
-        "changeLanguages": "Ändra språk, {{languages}}",
-        "changeModel": "Ändra talmodell, {{model}}"
-      }
+      "finish": "Klar"
     },
     "linux": {
       "tryIt": "Fungerar det inte? <guide>Installationsguide för Linux</guide>",
@@ -298,15 +295,7 @@
       "title": "Allt är klart.",
       "toTalk": "För att prata",
       "hold": "Håll ned <keys/>",
-      "openFrom": "Öppna Kalima från",
-      "menuBar": "Menyraden",
-      "dock": "Dock",
-      "menuHint": "Symbolen finns i menyraden.",
-      "dockHint": "Symbolen finns i Dock.",
-      "startUsing": "Börja använda Kalima",
-      "keepBar": "Behåll fältet på skärmen",
-      "keepBarOn": "Det ligger kvar som en liten linje du kan klicka på.",
-      "keepBarOff": "Av: det försvinner så snart dina ord är på plats."
+      "startUsing": "Börja använda Kalima"
     },
     "sheets": {
       "done": "Klar",

@@ -38,7 +38,7 @@ pub use supervisor::{
 };
 
 pub use language::{AskError, LanguageProcess};
-pub use voices::{hear as hear_voices, Heard};
+pub use voices::{hear as hear_voices, Heard, Listening};
 
 /// Hidden first argument that turns the executable into a worker.
 pub const WORKER_FLAG: &str = "--transcribe-worker";

@@ -29,6 +29,9 @@ dist-ssr
 .claude/
 
 /target/
+
+# Fetched by scripts/get-speaker-model.ts
+src-tauri/resources/models/Nemotron-3-Diarization-*.gguf*
 recording_*
 .crush/
 

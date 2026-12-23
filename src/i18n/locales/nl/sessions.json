@@ -11,7 +11,6 @@
         "lecture": "Hoofdideeën, begrippen en vragen om mee te leren.",
         "note": "Denk hardop. Je krijgt het geordend terug."
       },
-      "systemAudio": "Neem ook het geluid van het gesprek op",
       "failed": "De sessie is niet gestart",
       "go": {
         "meeting": "Start vergadering",
@@ -27,7 +26,13 @@
       "voicesGetting": "Stemmodel wordt opgehaald, {{percent}}%",
       "goFile": "Schrijf notities",
       "record": "Opnemen",
-      "keepSound": "Geluid bewaren"
+      "keepSound": "Geluid bewaren",
+      "place": "Waar het is",
+      "places": {
+        "online": "Online",
+        "room": "Op locatie",
+        "hybrid": "Hybride"
+      }
     },
     "live": {
       "recording": "Luistert",
@@ -47,7 +52,9 @@
       "marked": "Gemarkeerd",
       "failed": "Dat is niet gelukt",
       "voices": "Uitzoeken wie wat zei",
-      "reading": "De opname wordt uitgeschreven"
+      "reading": "De opname wordt uitgeschreven",
+      "inRoom": "In de ruimte",
+      "onCall": "In het gesprek"
     },
     "find": {
       "placeholder": "Zoek of vraag",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima kan dit soort bestand niet lezen.",
       "disk": "Een deel van deze sessie kon niet worden bewaard. Misschien is je schijf vol.",
       "part_failed": "Een deel is niet getranscribeerd. Het geluid is bewaard, dus schrijf de notities opnieuw om het nog eens te proberen.",
-      "no_notes": "Het schrijfmodel gaf geen antwoord. Schrijf de notities opnieuw om het nog eens te proberen."
+      "no_notes": "Het schrijfmodel gaf geen antwoord. Schrijf de notities opnieuw om het nog eens te proberen.",
+      "call_silent": "Kalima hoort niets van de computer. Is het gesprek te horen, sta Kalima dan toe het computergeluid op te nemen in de privacyinstellingen van je systeem."
     },
     "voices": {
       "title": "Wie er sprak",
       "unnamed": "Spreker {{number}}",
-      "name": "Geef deze stem een naam"
+      "name": "Geef deze stem een naam",
+      "taken": "{{name}} is hier al iemand anders",
+      "takenDetail": "{{name}} houdt die naam.",
+      "join": "Het is dezelfde persoon"
     },
     "manage": {
       "all": "Alles",
@@ -185,13 +196,32 @@
       "sound": "Geluid"
     },
     "tips": {
-      "call": "Neemt ook op wat je computer afspeelt, zodat de mensen in het gesprek in je notities staan. Uit: alleen je microfoon.",
-      "voices": "Laat zien wie wat zei, tot 4 mensen. Je kunt ze daarna een naam geven.",
+      "voices": "Laat tijdens het opnemen zien wie wat zegt, voor maximaal 8 personen. Klik op een naam om die te wijzigen.",
       "keep": "Bewaart het geluid, zodat je het terug kunt luisteren. Uit: alleen de woorden blijven.",
       "import": "Kies een audio- of videobestand dat je al hebt. Kalima schrijft de notities ervan.",
       "select": "Kies er een paar en verplaats ze naar een map of verwijder ze.",
       "mark": "Bewaart dit moment, zodat je het later makkelijk vindt. Typ er een notitie bij als je wilt.",
-      "share": "Geef deze persoon een naam. Het getal is hoeveel van het gesprek van hen was."
+      "share": "Geef deze persoon een naam. Het getal is hoeveel van het gesprek van hen was.",
+      "places": {
+        "online": "Iedereen zit in een gesprek. Neemt je microfoon en het geluid van de computer op.",
+        "room": "Iedereen is in de ruimte. Neemt alleen de microfoon op.",
+        "hybrid": "Sommigen zijn in de ruimte, anderen in het gesprek. Neemt beide op en houdt iedereen uit elkaar."
+      },
+      "name": "Klik om deze naam te wijzigen",
+      "split": "Klik waar de volgende persoon begint en splits de regel daar."
+    },
+    "line": {
+      "edit": "Verbeter deze regel",
+      "who": "Wie zei dit?",
+      "someoneNew": "Iemand anders",
+      "all": "Alle regels van {{name}}",
+      "words": "Verbeter de woorden",
+      "split": "Splits hier",
+      "save": "Bewaar",
+      "deleted": "Regel verwijderd",
+      "undo": "Herstel",
+      "failed": "De regel is niet gewijzigd",
+      "notesOld": "Je verbeteringen staan nog niet in de notities."
     }
   }
 }

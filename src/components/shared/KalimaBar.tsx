@@ -10,6 +10,7 @@ import "./kalimaBar.css";
  * worked on:
  *   - written out: one crest runs along the row in reading order;
  *   - tidied up: the diamonds start scattered and a sweep sets them in line.
+ * Both go on for as long as the work does, and stop the moment it ends.
  * A rewrite that lands opens to the app's colour from the middle and draws its
  * check; then it folds away at once.
  */
@@ -43,14 +44,11 @@ const T = {
   work: 220,
   /** A reduced-motion fade (--dur-micro). */
   fade: 120,
-  /** The working crest stops here and the words carry on alone (--cap-wait). */
-  cap: 8000,
 };
 const readTimings = () => {
   T.fold = motionMs("--dur-out", 150);
   T.work = motionMs("--dur-pop", 220);
   T.fade = motionMs("--dur-micro", 120);
-  T.cap = motionMs("--cap-wait", 8000);
 };
 /** While talking, the bars keep a floor this long after a sound, so a
  * pause between syllables never reads as "stopped" (Wispr floors at ~40%). */
@@ -58,6 +56,16 @@ const SPEAKING_HOLD_MS = 450;
 /** One crest across the diamonds, and one sweep that sets them in line. */
 const CREST_MS = 1050;
 const SWEEP_MS = 1500;
+/** One slow breath of the resting row, for reduced motion: opacity only. */
+const BREATH_MS = 2400;
+/**
+ * While the work goes on nothing but a few small marks move, so the row is
+ * painted at most this often: smooth for them, and half the work of a display
+ * that runs at 60, a quarter at 120.
+ */
+const WORK_FRAME_MS = 1000 / 30;
+/** The same for the breath, which is slower still. */
+const BREATH_FRAME_MS = 1000 / 12;
 /** Where the diamonds sit before the sweep reaches them, in px off the line. */
 const SCATTER = [-5, 4, -2.5, 6, -4.5, 3, -6, 4.5, -3, 5];
 
@@ -207,9 +215,12 @@ const frame = (
   const inCycle = Math.max(0, tp - 220) % cycle;
   // The crest's place along the dots, in bar widths (starts off one end).
   const crest = (inCycle / cycle) * (BARS + 4) - 2;
-  // Indeterminate motion ends: past --cap-wait the crest fades out over
-  // ~180 ms and the dots rest; the pill's words say it is still working.
-  const crestOn = reduced ? 0 : 1 - clamp((tp - T.cap) / 180);
+  const crestOn = reduced ? 0 : 1;
+  // Nothing moves under reduced motion, but a row that stood still would read
+  // as stuck, so it breathes.
+  const breath = reduced
+    ? 0.35 * (0.5 - 0.5 * Math.cos((2 * Math.PI * tp) / BREATH_MS))
+    : 0;
   for (let i = 0; i < BARS; i++) {
     const d = fromMid(i);
     let goal = BASE_BAR_H;
@@ -253,6 +264,7 @@ const frame = (
         lift = -4 * bump;
         o = 0.5 + 0.5 * Math.max(bump, 1 - settled);
       }
+      o = Math.max(0, o - breath);
     } else if (phase === "done") o = Math.max(0, 1 - tp / 90);
     else if (phase === "dismiss") o = Math.max(0, 1 - tp / 60);
     // Hover on the resting handle: it opens and its dots wake from the centre.
@@ -458,6 +470,8 @@ export const KalimaBar: React.FC<{
     const previousPhase = inner;
     let t0 = performance.now();
     let last = t0;
+    /** When the working row may be painted next. */
+    let due = 0;
     let readyAt = readyRef.current ? 0 : Infinity;
     let raf = 0;
     let speaking = 0;
@@ -470,6 +484,15 @@ export const KalimaBar: React.FC<{
       return heard.length ? heard[0].v : 0;
     };
     const tick = (now: number) => {
+      // The row has settled and only the crest runs: skip the frames between.
+      // A frame's slack, so a 60 Hz display lands on every second one.
+      const settledWork =
+        inner === "work" && now - t0 > (reduced ? T.fade : 700);
+      if (settledWork && now < due - 4) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      due = now + (reduced ? BREATH_FRAME_MS : WORK_FRAME_MS);
       const dt = Math.min(64, Math.max(0, now - last));
       last = now;
       let tp = now - t0;
@@ -586,10 +609,9 @@ export const KalimaBar: React.FC<{
       // A take ends when it fades; done holds its last frame until the phase
       // changes; talk and work run until it does.
       if (inner === "rest" || heldRef.current) return;
+      // Work has no end of its own: it runs until the phase says the words are
+      // in, cancelled or failed. A clock here made slow work look stuck.
       if (inner === "done" && tp > 420) return;
-      // Work ends its motion: at once under reduced motion (still dots), else
-      // once the capped crest has faded and the bars have settled.
-      if (inner === "work" && tp > (reduced ? T.fade : T.cap + 600)) return;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

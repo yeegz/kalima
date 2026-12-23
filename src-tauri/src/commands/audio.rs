@@ -167,22 +167,13 @@ pub fn open_microphone_privacy_settings() -> Result<(), String> {
     }
 }
 
-/// Registers Kalima for Input Monitoring (so global shortcuts work on macOS)
-/// and opens System Settings directly to the Accessibility privacy pane.
+/// Opens System Settings on the Accessibility page, the only one the shortcut
+/// and typing need. (Asking for Input Monitoring too put up a second box.)
 #[tauri::command]
 #[specta::specta]
 pub fn open_accessibility_privacy_settings() -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
-        #[link(name = "CoreGraphics", kind = "framework")]
-        extern "C" {
-            fn CGRequestListenEventAccess() -> bool;
-        }
-        // Prompt/register Kalima in macOS Input Monitoring / Device Control so it
-        // appears automatically in the list without the user searching for it.
-        unsafe {
-            let _ = CGRequestListenEventAccess();
-        }
         use std::process::Command;
         let _ = Command::new("open")
             .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")

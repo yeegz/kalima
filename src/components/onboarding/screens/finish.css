@@ -1,5 +1,4 @@
-/* You're set (Finish.tsx), the board's .finish-step, .ready-art and
-   .setup-summary (onb_css.txt). */
+/* You're set (Finish.tsx), the board's .finish-step and .setup-summary (onb_css.txt). */
 @import "../kalimaUi.css";
 
 .finish-step {
@@ -15,50 +14,7 @@
   margin: 0;
 }
 
-/* The mark lands; with Dock chosen it shrinks into a shelf of apps. */
-.ready-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(100%, 252px);
-  height: 78px;
-}
-.ready-dock {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  display: grid;
-  grid-template-columns: repeat(2, 37px) 43px repeat(2, 37px);
-  align-items: center;
-  justify-content: space-evenly;
-  width: 100%;
-  height: 65px;
-  box-sizing: border-box;
-  padding: 5px 10px 11px;
-  border-radius: 17px;
-  background: linear-gradient(160deg, var(--glass), var(--sunk));
-  backdrop-filter: blur(14px);
-  box-shadow:
-    inset 0 1px 0 var(--surface),
-    inset 0 0 0 1px var(--ring),
-    0 7px 15px rgb(0 0 0 / 0.14);
-  opacity: 0;
-  transform: translate(-50%, 5px) scale(0.95);
-  transition:
-    opacity var(--dur-pop) var(--ease-out-soft),
-    transform var(--dur-smooth) var(--spring-smooth);
-}
-.ready-dock-app {
-  width: 37px;
-  height: 37px;
-  border-radius: 9px;
-  background: linear-gradient(180deg, var(--surface), var(--sunk));
-  box-shadow: inset 0 0 0 1px var(--ring);
-}
-.ready-art[data-place="dock"] .ready-dock {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-}
+/* The mark lands. */
 .done-mark {
   position: relative;
   display: grid;
@@ -66,14 +22,11 @@
   width: 67px;
   height: 67px;
   border-radius: 19px;
-  background: var(--color-background-ui);
-  color: var(--color-on-ui);
+  background: var(--brand);
+  color: var(--on-brand);
   box-shadow: var(--btn-edge), var(--raised);
   animation: kalima-ready var(--dur-morph) var(--ease-out) backwards;
   transition: transform var(--dur-smooth) var(--spring-smooth);
-}
-.ready-art[data-place="dock"] .done-mark {
-  transform: translateY(3px) scale(0.62);
 }
 @keyframes kalima-ready {
   from {
@@ -117,37 +70,13 @@
   height: 1px;
   background: var(--color-line);
 }
-.sum-link,
 .sum-switch {
   cursor: pointer;
 }
-.sum-link:hover {
-  background: var(--select);
-}
-.sum-link:focus-visible,
-.sum-cover:focus-visible,
 .sum-switch:focus-visible {
   outline: none;
   border-radius: 10px;
   box-shadow: inset 0 0 0 2px var(--color-logo-primary);
-}
-/* A row with buttons of its own: the whole row still opens, from below them. */
-.sum-cover {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.sum-cover ~ .sum-v,
-.sum-cover ~ .sum-ic,
-.sum-cover ~ .sum-k {
-  position: relative;
-  pointer-events: none;
-}
-.sum-cover ~ .sum-v .text-action {
-  pointer-events: auto;
 }
 .sum-switch[aria-disabled="true"] {
   cursor: default;
@@ -194,69 +123,6 @@
   font-weight: 500;
   color: var(--color-ink-3);
 }
-.sum-ok {
-  display: grid;
-  color: var(--color-text);
-}
-.sum-go {
-  display: grid;
-  color: var(--color-ink-3);
-}
-[dir="rtl"] .sum-go {
-  transform: scaleX(-1);
-}
-
-/* Menu bar | Dock, with a sliding highlight. */
-.sum-seg {
-  position: relative;
-  display: grid;
-  flex: none;
-  /* Two equal halves, each as wide as the longer label needs. */
-  grid-template-columns: repeat(2, 1fr);
-  width: max-content;
-  min-width: 170px;
-  box-sizing: border-box;
-  padding: 3px;
-  border-radius: 11px;
-  background: var(--sunk);
-  isolation: isolate;
-}
-.sum-seg .text-action {
-  z-index: 1;
-  min-height: 30px;
-  padding-inline: 12px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.sum-seg .text-action {
-  color: var(--ink2);
-}
-.sum-seg .text-action[aria-pressed="true"] {
-  color: var(--ink);
-}
-.sum-seg .text-action[aria-pressed="true"],
-.sum-seg .text-action:hover {
-  background: transparent;
-}
-.sum-seg-thumb {
-  position: absolute;
-  inset-block: 3px;
-  inset-inline-start: 3px;
-  width: calc(50% - 3px);
-  border-radius: 8px;
-  background: var(--seg-thumb, var(--surface));
-  box-shadow:
-    var(--raised),
-    0 0 0 0.5px var(--ring);
-  transition: translate var(--dur-snappy) var(--spring-snappy);
-}
-.sum-seg[data-place="dock"] .sum-seg-thumb {
-  translate: 100% 0;
-}
-[dir="rtl"] .sum-seg[data-place="dock"] .sum-seg-thumb {
-  translate: -100% 0;
-}
-
 /* The board's switch (.sw). */
 .sw {
   position: relative;
@@ -294,9 +160,7 @@
   .done-mark {
     animation: none;
   }
-  .ready-dock,
   .done-mark,
-  .sum-seg-thumb,
   .sw,
   .sw span {
     transition: none;

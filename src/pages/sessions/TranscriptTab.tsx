@@ -14,6 +14,8 @@ import type { Sound } from "./Sound";
 import { useReading } from "./Outline";
 import { topicsOf } from "./topics";
 import { clock, speakerOf } from "./sessionFormat";
+import { lineKey, LineWords } from "./Line";
+import { PersonName } from "./Voices";
 
 /** Where to go in the transcript. A new object goes there again. */
 export type Target = { at: number };
@@ -28,10 +30,14 @@ export const TranscriptTab: React.FC<{
   target: Target | null;
   /** When it was kept: a line's time then plays it. */
   sound?: Sound | null;
-}> = ({ session, target, sound }) => {
+  /** A line or a name is being put right here: stay when the notes start. */
+  onWork?: () => void;
+}> = ({ session, target, sound, onWork }) => {
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
   const [lit, setLit] = useState<number | null>(null);
+  /** The line whose speaker is being named. */
+  const [naming, setNaming] = useState<string | null>(null);
   const segments = session.segments ?? [];
   const marks = session.marks ?? [];
 
@@ -80,6 +86,8 @@ export const TranscriptTab: React.FC<{
   // them and stays with them, unless it was scrolled away.
   const live = capturing(session);
   const atEnd = useRef(!target);
+  // Nor while a line is being corrected: it stays under the pointer.
+  const busy = useRef(false);
   useEffect(() => {
     const page = rootRef.current?.closest(".page");
     if (!page || !live) return;
@@ -91,7 +99,9 @@ export const TranscriptTab: React.FC<{
     return () => page.removeEventListener("scroll", onScroll);
   }, [live]);
   useLayoutEffect(() => {
-    if (!live || !atEnd.current) return;
+    if (!live || !atEnd.current || busy.current) return;
+    // Someone in it is being named; that line can go too.
+    if (naming && segments.some((seg) => lineKey(seg) === naming)) return;
     const frame = requestAnimationFrame(() => {
       const page = rootRef.current?.closest(".page");
       page?.scrollTo({ top: page.scrollHeight });
@@ -121,7 +131,7 @@ export const TranscriptTab: React.FC<{
           ))}
         </nav>
       )}
-      <div className="k-transcript" ref={rootRef}>
+      <div className="k-transcript" data-live={live || undefined} ref={rootRef}>
         {segments.map((seg, i) => {
           const before: React.ReactNode[] = [];
           let headed = false;
@@ -168,14 +178,23 @@ export const TranscriptTab: React.FC<{
             (headed ||
               who.name !== speakerOf(t, session, segments[i - 1])?.name);
           return (
-            <React.Fragment key={`${seg.start_ms}-${seg.speaker}`}>
+            <React.Fragment key={lineKey(seg)}>
               {before}
               {says && (
-                <p className={`k-says ${who.tone}`} dir="auto">
-                  {who.name}
-                </p>
+                <div className={`k-says ${who.tone}`}>
+                  <PersonName
+                    session={session}
+                    who={who}
+                    editing={naming === lineKey(seg)}
+                    onEdit={(on) => {
+                      if (on) onWork?.();
+                      setNaming(on ? lineKey(seg) : null);
+                    }}
+                    tip={t("sessions.tips.name")}
+                  />
+                </div>
               )}
-              <p
+              <div
                 className="k-line"
                 data-at={seg.start_ms}
                 data-hearing={hearing || undefined}
@@ -199,10 +218,16 @@ export const TranscriptTab: React.FC<{
                 ) : (
                   <span className="k-time">{clock(seg.start_ms)}</span>
                 )}
-                <span>
-                  <bdi>{seg.text}</bdi>
-                </span>
-              </p>
+                <LineWords
+                  session={session}
+                  seg={seg}
+                  onBusy={(on) => {
+                    if (on) onWork?.();
+                    busy.current = on;
+                  }}
+                  onNew={() => setNaming(lineKey(seg))}
+                />
+              </div>
               {after}
             </React.Fragment>
           );

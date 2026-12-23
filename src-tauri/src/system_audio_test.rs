@@ -151,6 +151,7 @@ fn record_both(duration: Duration, system_supported: bool) -> (Capture, Capture)
 
 /// Opens an input stream on `device`. With `loopback`, `device` is an output
 /// device and cpal records what it plays.
+#[cfg(target_os = "macos")]
 fn has_input(device: &cpal::Device) -> bool {
     device
         .supported_input_configs()
@@ -158,22 +159,45 @@ fn has_input(device: &cpal::Device) -> bool {
         .unwrap_or(false)
 }
 
+/// Records until dropped.
+pub(crate) struct Recording {
+    // First, so nothing reads from a tap that is gone.
+    _stream: cpal::Stream,
+    #[cfg(target_os = "macos")]
+    _tap: Option<crate::system_tap::Tap>,
+}
+
 pub(crate) fn open(
+    device: &cpal::Device,
+    loopback: bool,
+    buf: Arc<Mutex<Capture>>,
+) -> Result<Recording, String> {
+    // A device that also records (a USB headset, an audio interface) would be
+    // opened as a microphone: its sound is tapped another way.
+    #[cfg(target_os = "macos")]
+    if loopback && has_input(device) {
+        let name = crate::audio_toolkit::audio::output_device_name(device);
+        let (tapped, tap) = crate::system_tap::open(&crate::audio_toolkit::get_cpal_host())?;
+        let stream = open_stream(&tapped, false, buf.clone())?;
+        buf.lock().unwrap_or_else(|e| e.into_inner()).device = name;
+        return Ok(Recording {
+            _stream: stream,
+            _tap: Some(tap),
+        });
+    }
+    Ok(Recording {
+        _stream: open_stream(device, loopback, buf)?,
+        #[cfg(target_os = "macos")]
+        _tap: None,
+    })
+}
+
+fn open_stream(
     device: &cpal::Device,
     loopback: bool,
     buf: Arc<Mutex<Capture>>,
 ) -> Result<cpal::Stream, String> {
     let name = crate::audio_toolkit::audio::output_device_name(device);
-    // A device that also records (an audio interface, a headset) is opened
-    // as a microphone, not tapped: the "system" file would hold mic sound.
-    if loopback && cfg!(target_os = "macos") && has_input(device) {
-        return Err([
-            "Your sound output (",
-            &name.unwrap_or_default(),
-            ") also records, so Kalima can't tell its sound from a microphone. Switch the output to your speakers or headphones and try again.",
-        ]
-        .concat());
-    }
     let supported = if loopback {
         device.default_output_config()
     } else {
@@ -311,6 +335,96 @@ fn describe_build_error(raw: &str, loopback: bool) -> String {
     } else {
         ["The microphone could not be opened (", raw, ")."].concat()
     }
+}
+
+/// Whether another app is playing something, loud or not. Asked when the
+/// computer's sound comes in silent: macOS sends silence, and no error, when
+/// it hasn't been allowed.
+#[cfg(target_os = "macos")]
+pub(crate) fn something_plays() -> bool {
+    use std::ffi::c_void;
+
+    #[repr(C)]
+    struct Address {
+        selector: u32,
+        scope: u32,
+        element: u32,
+    }
+    #[link(name = "CoreAudio", kind = "framework")]
+    extern "C" {
+        fn AudioObjectGetPropertyDataSize(
+            object: u32,
+            address: *const Address,
+            qualifier_size: u32,
+            qualifier: *const c_void,
+            size: *mut u32,
+        ) -> i32;
+        fn AudioObjectGetPropertyData(
+            object: u32,
+            address: *const Address,
+            qualifier_size: u32,
+            qualifier: *const c_void,
+            size: *mut u32,
+            data: *mut c_void,
+        ) -> i32;
+    }
+    const SYSTEM: u32 = 1;
+    let address = |selector: &[u8; 4]| Address {
+        selector: u32::from_be_bytes(*selector),
+        scope: u32::from_be_bytes(*b"glob"),
+        element: 0,
+    };
+    let number = |object: u32, selector: &[u8; 4]| -> Option<u32> {
+        let (mut value, mut size) = (0u32, 4u32);
+        // SAFETY: both properties are 32-bit, and `size` says so.
+        let status = unsafe {
+            AudioObjectGetPropertyData(
+                object,
+                &address(selector),
+                0,
+                std::ptr::null(),
+                &mut size,
+                (&mut value as *mut u32).cast(),
+            )
+        };
+        (status == 0 && size == 4).then_some(value)
+    };
+    // kAudioHardwarePropertyProcessObjectList
+    let list = address(b"prs#");
+    let mut size = 0u32;
+    // SAFETY: only writes the size.
+    let status =
+        unsafe { AudioObjectGetPropertyDataSize(SYSTEM, &list, 0, std::ptr::null(), &mut size) };
+    if status != 0 {
+        return false;
+    }
+    let mut processes = vec![0u32; size as usize / 4];
+    size = processes.len() as u32 * 4;
+    // SAFETY: the buffer holds `size` bytes; it writes back how many it used.
+    let status = unsafe {
+        AudioObjectGetPropertyData(
+            SYSTEM,
+            &list,
+            0,
+            std::ptr::null(),
+            &mut size,
+            processes.as_mut_ptr().cast(),
+        )
+    };
+    if status != 0 {
+        return false;
+    }
+    processes.truncate(size as usize / 4);
+    // kAudioProcessPropertyPID, kAudioProcessPropertyIsRunningOutput
+    processes.into_iter().any(|p| {
+        number(p, b"ppid") != Some(std::process::id()) && number(p, b"piro").is_some_and(|r| r != 0)
+    })
+}
+
+/// Only macOS stays silent about it.
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn something_plays() -> bool {
+    false
 }
 
 fn unsupported_message() -> String {

@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Kalima を開く",
     "settings": "設定…",
     "checkUpdates": "アップデートを確認…",
     "pasteLast": "最後の音声入力をペースト",
@@ -88,13 +89,18 @@
       "waiting": "待機中",
       "turnOnMac": "システム設定で Kalima をオンにして、ここに戻ってください。",
       "turnOnWindows": "Windows の設定でマイクへのアクセスをオンにして、ここに戻ってください。",
-      "hintBoth": "続けるには両方を許可してください",
       "hintMicrophone": "続けるにはマイクを許可してください",
       "welcomeBack": "おかえりなさい。前回の続きから始めます。",
       "relaunch": "このあとショートカットが反応しない場合は、<relaunch>Kalima を再起動</relaunch>してください。この画面にすぐ戻れます。",
       "boardTitle": "Kalima に音声の聞き取りと入力を許可",
       "listLabel": "権限のリクエスト",
-      "clickAllowMac": "macOS が表示するダイアログで「許可」をクリックしてください。"
+      "clickAllowMac": "macOS が表示するダイアログで「許可」をクリックしてください。",
+      "computerSound": {
+        "name": "コンピュータの音",
+        "why": "オンライン会議で相手の声を聞くため。後でもかまいません。"
+      },
+      "hintNeeded": "最初の 2 つが必要です",
+      "stuckMac": "すでにオンですか？ Kalima をオフにしてからオンに戻すか、<relaunch>再起動</relaunch>してください。"
     },
     "shell": {
       "back": "戻る",
@@ -232,16 +238,7 @@
       "hint": "これらは後から設定で変更できます",
       "highFiveLabel": "ハイタッチ",
       "atLogin": "ログイン時に Kalima を起動する",
-      "finish": "完了",
-      "panel": {
-        "name": "Kalima",
-        "ready": "準備完了",
-        "languages": "言語",
-        "model": "音声モデル",
-        "shortcut": "ショートカット",
-        "changeLanguages": "言語を変更、{{languages}}",
-        "changeModel": "音声モデルを変更、{{model}}"
-      }
+      "finish": "完了"
     },
     "linux": {
       "tryIt": "うまくいかない場合は <guide>Linux セットアップガイド</guide>",
@@ -298,15 +295,7 @@
       "title": "準備ができました。",
       "toTalk": "話すには",
       "hold": "<keys/> を押したまま",
-      "openFrom": "Kalimaを開く場所",
-      "menuBar": "メニューバー",
-      "dock": "Dock",
-      "menuHint": "アイコンはメニューバーにあります。",
-      "dockHint": "アイコンはDockにあります。",
-      "startUsing": "Kalima を使い始める",
-      "keepBar": "バーを画面に表示したままにする",
-      "keepBarOn": "クリックできる小さなバーとして表示され続けます。",
-      "keepBarOff": "オフ: 言葉が入力されるとすぐに消えます。"
+      "startUsing": "Kalima を使い始める"
     },
     "sheets": {
       "done": "完了",

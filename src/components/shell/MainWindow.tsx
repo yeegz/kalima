@@ -120,6 +120,20 @@ export const MainWindow: React.FC<{
     };
   }, []);
 
+  // "Open Kalima" in the menu bar goes to Home. Words that aren't saved yet
+  // (an entry being written, a style being changed) would be lost by leaving,
+  // so the window opens on them instead.
+  useEffect(() => {
+    const off = listen("open-home", () => {
+      if (document.querySelector("[data-unsaved]")) return;
+      setQuery("");
+      setRoute({ kind: "page", page: "home" });
+    });
+    return () => {
+      off.then((fn) => fn());
+    };
+  }, [setRoute]);
+
   // From the menu bar or the shortcut: start this kind, or stop what runs.
   useEffect(() => {
     const off = listen<SessionKind | null>(

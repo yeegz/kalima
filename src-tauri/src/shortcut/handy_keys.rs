@@ -42,6 +42,10 @@ use crate::settings::{self, get_settings, ShortcutBinding};
 
 use super::handler::handle_shortcut_event;
 
+/// How often to look whether Accessibility is still allowed.
+#[cfg(target_os = "macos")]
+const ACCESS_CHECK: std::time::Duration = std::time::Duration::from_secs(2);
+
 /// Commands that can be sent to the hotkey manager thread
 enum ManagerCommand {
     Register {
@@ -112,14 +116,54 @@ impl HandyKeysState {
     }
 
     /// The main manager thread - owns the HotkeyManager and processes commands
-    fn manager_thread(cmd_rx: Receiver<ManagerCommand>, app: AppHandle, manager: HotkeyManager) {
+    fn manager_thread(
+        cmd_rx: Receiver<ManagerCommand>,
+        app: AppHandle,
+        mut manager: HotkeyManager,
+    ) {
         info!("handy-keys manager thread started");
 
         // Maps binding IDs to HotkeyIds and hotkey strings
         let mut binding_to_hotkey: HashMap<String, HotkeyId> = HashMap::new();
         let mut hotkey_to_binding: HashMap<HotkeyId, (String, String)> = HashMap::new(); // (binding_id, hotkey_string)
 
+        // Taking Accessibility away ends the listener for good, so giving it
+        // back needs a new one: the shortcut works again without a restart.
+        #[cfg(target_os = "macos")]
+        let (mut allowed, mut looked) = (true, std::time::Instant::now());
+
         loop {
+            #[cfg(target_os = "macos")]
+            if looked.elapsed() > ACCESS_CHECK {
+                looked = std::time::Instant::now();
+                let now = handy_keys::check_accessibility();
+                if now && !allowed {
+                    match HotkeyManager::new_with_blocking() {
+                        Ok(fresh) => {
+                            manager = fresh;
+                            binding_to_hotkey.clear();
+                            for (id, keys) in std::mem::take(&mut hotkey_to_binding).into_values() {
+                                if let Err(e) = Self::do_register(
+                                    &manager,
+                                    &mut binding_to_hotkey,
+                                    &mut hotkey_to_binding,
+                                    &id,
+                                    &keys,
+                                ) {
+                                    error!("Failed to register {id} again: {e}");
+                                }
+                            }
+                            allowed = true;
+                            info!("Accessibility is back: the shortcuts listen again");
+                        }
+                        Err(e) => error!("Failed to listen for the shortcuts again: {e}"),
+                    }
+                } else if !now && allowed {
+                    allowed = false;
+                    info!("Accessibility was taken away: the shortcuts can't listen");
+                }
+            }
+
             // Check for hotkey events (non-blocking)
             while let Some(event) = manager.try_recv() {
                 if let Some((binding_id, hotkey_string)) = hotkey_to_binding.get(&event.id) {

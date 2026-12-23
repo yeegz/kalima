@@ -10,7 +10,11 @@ const HandyHand = ({
   // The sidebar passes a className for its icons; the mark ignores it.
   className?: string;
 }) => (
-  <KalimaMark width={width || 72} height={height || 60} className="text-text" />
+  <KalimaMark
+    width={width || 72}
+    height={height || 60}
+    className="text-(--brand)"
+  />
 );
 
 export default HandyHand;

@@ -11,7 +11,6 @@
         "lecture": "Kernideen, Begriffe und Fragen zum Lernen.",
         "note": "Denk laut. Du bekommst es geordnet zurück."
       },
-      "systemAudio": "Auch den Ton des Anrufs aufnehmen",
       "failed": "Die Sitzung hat nicht begonnen",
       "go": {
         "meeting": "Meeting starten",
@@ -27,7 +26,13 @@
       "voicesGetting": "Stimmenmodell wird geladen, {{percent}} %",
       "goFile": "Notizen schreiben",
       "record": "Aufnehmen",
-      "keepSound": "Ton behalten"
+      "keepSound": "Ton behalten",
+      "place": "Wo es stattfindet",
+      "places": {
+        "online": "Online",
+        "room": "Vor Ort",
+        "hybrid": "Hybrid"
+      }
     },
     "live": {
       "recording": "Hört zu",
@@ -47,7 +52,9 @@
       "marked": "Gemerkt",
       "failed": "Das hat nicht geklappt",
       "voices": "Klärt, wer was gesagt hat",
-      "reading": "Schreibt die Aufnahme aus"
+      "reading": "Schreibt die Aufnahme aus",
+      "inRoom": "Im Raum",
+      "onCall": "Im Anruf"
     },
     "find": {
       "placeholder": "Suchen oder fragen",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima kann diese Art von Datei nicht lesen.",
       "disk": "Ein Teil dieser Sitzung konnte nicht gespeichert werden. Vielleicht ist dein Speicher voll.",
       "part_failed": "Ein Teil wurde nicht transkribiert. Der Ton ist gesichert. Schreib die Notizen neu, um es noch einmal zu versuchen.",
-      "no_notes": "Das Schreibmodell hat nicht geantwortet. Schreib die Notizen neu, um es noch einmal zu versuchen."
+      "no_notes": "Das Schreibmodell hat nicht geantwortet. Schreib die Notizen neu, um es noch einmal zu versuchen.",
+      "call_silent": "Kalima hört nichts vom Computer. Wenn der Anruf läuft, erlaube Kalima in den Datenschutzeinstellungen deines Systems, den Ton des Computers aufzunehmen."
     },
     "voices": {
       "title": "Wer gesprochen hat",
       "unnamed": "Stimme {{number}}",
-      "name": "Dieser Stimme einen Namen geben"
+      "name": "Dieser Stimme einen Namen geben",
+      "taken": "{{name}} ist hier schon jemand anderes",
+      "takenDetail": "{{name}} behält den Namen.",
+      "join": "Es ist dieselbe Person"
     },
     "manage": {
       "all": "Alle",
@@ -185,13 +196,32 @@
       "sound": "Ton"
     },
     "tips": {
-      "call": "Nimmt auch auf, was dein Computer abspielt, damit die Leute im Anruf in deinen Notizen stehen. Aus: nur dein Mikrofon.",
-      "voices": "Zeigt, wer was gesagt hat, für bis zu 4 Personen. Namen kannst du danach vergeben.",
+      "voices": "Zeigt schon beim Aufnehmen, wer was sagt, für bis zu 8 Personen. Klicke auf einen Namen, um ihn zu ändern.",
       "keep": "Speichert den Ton, damit du ihn noch einmal hören kannst. Aus: nur die Worte bleiben.",
       "import": "Wähle eine Audio- oder Videodatei, die du schon hast. Kalima schreibt die Notizen daraus.",
       "select": "Wähle mehrere aus und verschiebe sie in einen Ordner oder lösche sie.",
       "mark": "Hält diesen Moment fest, damit du ihn später leicht findest. Schreib eine Notiz dazu, wenn du magst.",
-      "share": "Gib dieser Person einen Namen. Die Zahl ist ihr Anteil am Gespräch."
+      "share": "Gib dieser Person einen Namen. Die Zahl ist ihr Anteil am Gespräch.",
+      "places": {
+        "online": "Alle sind in einem Anruf. Nimmt dein Mikrofon und den Ton des Computers auf.",
+        "room": "Alle sind im Raum. Nimmt nur das Mikrofon auf.",
+        "hybrid": "Einige sind im Raum, andere im Anruf. Nimmt beides auf und hält alle auseinander."
+      },
+      "name": "Klicken, um den Namen zu ändern",
+      "split": "Klicke dorthin, wo die nächste Person beginnt, und teile die Zeile dort."
+    },
+    "line": {
+      "edit": "Diese Zeile korrigieren",
+      "who": "Wer hat das gesagt?",
+      "someoneNew": "Jemand anderes",
+      "all": "Alle Zeilen von {{name}}",
+      "words": "Wörter korrigieren",
+      "split": "Hier teilen",
+      "save": "Sichern",
+      "deleted": "Zeile gelöscht",
+      "undo": "Widerrufen",
+      "failed": "Die Zeile wurde nicht geändert",
+      "notesOld": "In den Notizen fehlen deine Korrekturen noch."
     }
   }
 }

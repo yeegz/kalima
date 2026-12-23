@@ -408,6 +408,8 @@ jobs:
         run: |
           set -euo pipefail
           PROFILE="${{ steps.build-profile.outputs.profile }}"
+          # Bundled with the app's resources, which this compile copies.
+          bun run get:speaker-model
           # Frontend must exist for the app crate to compile (generate_context!).
           bun run build
           (

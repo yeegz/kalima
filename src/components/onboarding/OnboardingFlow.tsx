@@ -1,4 +1,3 @@
-import { speaksAll } from "@/lib/models/catalog";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands, type ChineseScript } from "@/bindings";
@@ -71,19 +70,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
       }
       return;
     }
-    // A model already on disk, if it speaks every language picked.
-    const picked = useOnboardingStore.getState().languages;
-    const langs = picked.length ? picked : ["en"];
-    const onDisk = models.offered.filter(
-      (m) => models.infoFor(m)?.is_downloaded && speaksAll(m, langs),
-    );
-    if (!onDisk.length) return;
-    const selected = models.catalogFor(settings?.selected_model ?? "");
-    const chosen =
-      onDisk.find((m) => m.id === selected?.id) ??
-      onDisk.find((m) => models.picks.some((p) => p.model.id === m.id)) ??
-      onDisk[0];
-    store.set({ downloadId: chosen.id, modelId: chosen.id });
+    // Already on disk: no download to wait for.
+    if (models.suggested && models.infoFor(models.suggested)?.is_downloaded)
+      store.set({ downloadId: models.suggested.id });
   }, [models.offered.length]);
 
   // Select the picked model as soon as it's on disk, so Try it can use it.
@@ -137,11 +126,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   const go = (to: OnboardingStep) => {
     noteStepChange(steps.indexOf(step), steps.indexOf(to));
-    store.set(
-      to === store.returnTo ? { step: to, returnTo: null } : { step: to },
-    );
+    store.set({ step: to });
   };
-  const onward = () => (store.returnTo ? go(store.returnTo) : next());
   const next = () => {
     const i = steps.indexOf(step);
     if (i < steps.length - 1) go(steps[i + 1]);
@@ -246,11 +232,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           progress={progress}
           models={models}
           initialSheet={welcomeSheet}
-          onStart={(pickedModelId) => {
+          onStart={(pickedModelId, chosen) => {
             setWelcomeSheet(null);
             saveWelcomeChoices();
             startModel(pickedModelId);
-            onward();
+            // Only a model they chose outlives a change of languages.
+            store.set({ modelId: chosen ? pickedModelId : null });
+            next();
           }}
         />
       );
@@ -287,28 +275,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         <Finish
           progress={progress}
           os={osType}
-          model={
-            downloaded ?? models.catalogFor(settings?.selected_model ?? "")
-          }
           ready={modelReady}
           pending={modelPending}
-          extraModels={[
-            ...new Set(
-              Object.entries(store.languageModels)
-                .filter(
-                  ([code, id]) =>
-                    store.languages.includes(code) && id !== downloaded?.id,
-                )
-                .map(([, id]) => models.offered.find((m) => m.id === id)?.name)
-                .filter((n): n is string => Boolean(n)),
-            ),
-          ]}
           download={footerDownload}
-          onEdit={(sheet) => {
-            setWelcomeSheet(sheet);
-            noteStepChange(steps.indexOf(step), steps.indexOf("welcome"));
-            store.set({ step: "welcome", returnTo: "done" });
-          }}
           onBack={back}
           onDone={finish}
         />

@@ -888,12 +888,12 @@ async runSystemAudioTest(seconds: number | null) : Promise<Result<SystemAudioTes
 }
 },
 /**
- * Starts a session. A meeting also records the computer's sound when
- * `system_audio` is set and the system allows it.
+ * Starts a session. With people on a call it records the computer's sound
+ * too, when the system allows it.
  */
-async startSession(kind: SessionKind, systemAudio: boolean, tellVoices: boolean, keepSound: boolean) : Promise<Result<Session, string>> {
+async startSession(kind: SessionKind, place: Place, tellVoices: boolean, keepSound: boolean) : Promise<Result<Session, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("start_session", { kind, systemAudio, tellVoices, keepSound }) };
+    return { status: "ok", data: await TAURI_INVOKE("start_session", { kind, place, tellVoices, keepSound }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1028,11 +1028,36 @@ async importSession(kind: SessionKind, path: string, tellVoices: boolean, keepSo
 }
 },
 /**
- * Gives a voice its name, in the notes already written too.
+ * Names whoever says a line: a voice, or a whole side of a call when it has
+ * no number. While it is being recorded too, and in the notes already
+ * written. Two voices given one name are one person from then on.
  */
-async nameSessionVoice(id: string, voice: number, name: string) : Promise<Result<Session, string>> {
+async nameSessionVoice(id: string, speaker: Speaker, voice: number | null, name: string) : Promise<Result<Session, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("name_session_voice", { id, voice, name }) };
+    return { status: "ok", data: await TAURI_INVOKE("name_session_voice", { id, speaker, voice, name }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Corrects one line, while it is being recorded too. What the person says
+ * about a line stands: telling the voices apart at the end leaves it alone.
+ */
+async correctSessionLine(id: string, line: Segment, change: LineChange) : Promise<Result<Session, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("correct_session_line", { id, line, change }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The notes and transcript as Markdown, for copying elsewhere.
+ */
+async sessionMarkdown(id: string) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("session_markdown", { id }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1056,26 +1081,15 @@ async deleteSessionSound(id: string) : Promise<Result<null, string>> {
 }
 },
 /**
- * The notes and transcript as Markdown, for copying elsewhere.
- */
-async sessionMarkdown(id: string) : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("session_markdown", { id }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Every session's title, notes and transcript lines that hold all the
- * words searched for (a word's start is enough: "deadl" finds "deadline").
+ * The title, notes and transcript lines of these sessions (`ids`; none means
+ * all of them) that hold all the words searched for (a word's start is enough: "deadl" finds "deadline").
  */
 async searchSessions(ids: string[], query: string) : Promise<SearchHit[]> {
     return await TAURI_INVOKE("search_sessions", { ids, query });
 },
 /**
- * Answers a question from one session (`id`) or all of them, citing the
- * moments the answer comes from.
+ * Answers a question from these sessions (`ids`; none means all of them),
+ * citing the moments the answer comes from.
  */
 async askSessions(ids: string[], question: string, previous: Turn[]) : Promise<Result<Answer, string>> {
     try {
@@ -1113,12 +1127,38 @@ async openMicrophonePrivacySettings() : Promise<Result<null, string>> {
 }
 },
 /**
- * Registers Kalima for Input Monitoring (so global shortcuts work on macOS)
- * and opens System Settings directly to the Accessibility privacy pane.
+ * Opens System Settings on the Accessibility page, the only one the shortcut
+ * and typing need. (Asking for Input Monitoring too put up a second box.)
  */
 async openAccessibilityPrivacySettings() : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("open_accessibility_privacy_settings") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async microphoneAccess() : Promise<Access> {
+    return await TAURI_INVOKE("microphone_access");
+},
+/**
+ * Shows macOS's own box and answers with what they chose.
+ */
+async askMicrophoneAccess() : Promise<Access> {
+    return await TAURI_INVOKE("ask_microphone_access");
+},
+async computerSoundAccess() : Promise<Access> {
+    return await TAURI_INVOKE("computer_sound_access");
+},
+async askComputerSoundAccess() : Promise<Access> {
+    return await TAURI_INVOKE("ask_computer_sound_access");
+},
+/**
+ * The page of the system's settings where the computer's sound is allowed.
+ */
+async openComputerSoundSettings() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("open_computer_sound_settings") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1665,6 +1705,15 @@ transcriptionJob: "transcription-job"
 
 /** user-defined types **/
 
+export type Access = "allowed" | 
+/**
+ * Refused before: asking again shows nothing.
+ */
+"refused" | "not_asked" | 
+/**
+ * This computer can't do it, or can't say.
+ */
+"unknown"
 export type Answer = { 
 /**
  * Empty when no model is set up: the sources are then the answer.
@@ -1940,6 +1989,14 @@ export type AutoUnavailableReason =
  */
 { kind: "no_match" }
 export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDeviceOption[] }
+/**
+ * Which chips sit above the bar while you talk (Settings › Bar).
+ */
+export type BarShows = "both" | "app" | "style"
+/**
+ * How big the bar is drawn (Settings › Bar › Size).
+ */
+export type BarSize = "small" | "regular" | "large"
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
 /**
  * A study card: something to recall, and the answer from the lecture.
@@ -1950,7 +2007,7 @@ export type Card = { front: string; back: string; at_ms?: number | null }
  */
 export type CategoryStyles = { personal: KalimaStyle; work: KalimaStyle; email: KalimaStyle; 
 /**
- * Settings from before the AI kind start on "Clear prompt".
+ * Settings from before the AI kind start on "Full prompt".
  */
 ai?: KalimaStyle; other: KalimaStyle }
 export type ChannelReport = { 
@@ -2136,10 +2193,6 @@ export type KeyboardImplementation = "tauri" | "handy_keys" |
 "none"
 export type LLMPrompt = { id: string; name: string; prompt: string }
 /**
- * A task as the list shows it, with its place in the notes to tick it by.
- */
-export type ListedTask = { index: number; text: string; owner: string | null; done: boolean }
-/**
  * When Handy's spoken-language detector picks the language for Auto.
  */
 export type LanguageDetectionMode = 
@@ -2203,6 +2256,31 @@ export type LanguageStatus =
  * `None` everywhere is "Any accent".
  */
 export type LanguageVariety = { dialect?: string | null; region?: string | null; script?: string | null }
+/**
+ * What the person corrects in one line of the transcript.
+ */
+export type LineChange = 
+/**
+ * Someone known said it: a voice, or a side of the call. `all` when they
+ * also said everything else the line's voice is given, now and later.
+ */
+{ kind: "who"; speaker: Speaker; voice: number | null; all: boolean } | 
+/**
+ * Someone who isn't in the session yet: they get the next number.
+ */
+{ kind: "someone_new" } | { kind: "words"; text: string } | 
+/**
+ * Two people in one line: `first` stays, `second` is a line of its own.
+ */
+{ kind: "split"; first: string; second: string } | { kind: "delete" } | 
+/**
+ * Takes a deletion back.
+ */
+{ kind: "restore" }
+/**
+ * A task as the list shows it, with its place in the notes to tick it by.
+ */
+export type ListedTask = { index: number; text: string; owner: string | null; done: boolean }
 export type LocalLlmDiscoveryReport = { total_ram_gb: number | null; providers: DiscoveredLocalProvider[]; recommendations: LocalLlmRecommendation[] }
 export type LocalLlmRecommendation = { model_tag: string; engine: string; reason: string; min_ram_gb: number }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
@@ -2325,6 +2403,23 @@ cues?: string[]; enabled?: boolean;
  */
 use_as_context?: boolean }
 export type PersonalKind = "name" | "email" | "phone" | "link" | "handle" | "address" | "text"
+/**
+ * Where the people are, so what is recorded and whose voices to tell apart.
+ */
+export type Place = 
+/**
+ * All on a call: they are in the computer's sound, the microphone is
+ * yours alone.
+ */
+"online" | 
+/**
+ * All in a room with the microphone.
+ */
+"room" | 
+/**
+ * Some in the room, some on the call.
+ */
+"hybrid"
 export type Point = { text: string; 
 /**
  * When it was said, from the session's start.
@@ -2426,12 +2521,25 @@ export type Segment = { start_ms: number; end_ms: number; speaker: Speaker; text
  * Which of the voices on this recording, from 1, once they have been
  * told apart.
  */
-voice?: number | null }
+voice?: number | null; 
+/**
+ * The person said who said this: nothing else decides it again.
+ */
+who_fixed?: boolean; 
+/**
+ * The person corrected the words: they are never heard again.
+ */
+text_fixed?: boolean }
 export type Session = { id: string; kind: SessionKind; title: string; 
 /**
  * Unix time in milliseconds.
  */
-started_at: number; duration_ms: number; status: SessionStatus; system_audio: boolean; segments?: Segment[]; notes?: SessionNotes | null; 
+started_at: number; duration_ms: number; status: SessionStatus; system_audio: boolean; 
+/**
+ * Whether a call's microphone hears more people than the one whose
+ * computer it is.
+ */
+room?: boolean; segments?: Segment[]; notes?: SessionNotes | null; 
 /**
  * What there is of the notes before they are finished.
  */
@@ -2449,7 +2557,7 @@ warning?: string | null;
  */
 named?: boolean; 
 /**
- * Whether to tell the voices apart when it ends.
+ * Whether to tell the voices apart, while it runs and when it ends.
  */
 tell_voices?: boolean; 
 /**
@@ -2461,9 +2569,27 @@ keep_sound?: boolean;
  */
 voice_names?: string[]; 
 /**
+ * What the person calls the two sides of a call, where a side is one
+ * voice; empty for "You" and "Others".
+ */
+my_name?: string; others_name?: string; 
+/**
  * The folder it is kept in; empty for none.
  */
-folder?: string }
+folder?: string; 
+/**
+ * Voices the person said are really another one, from and to.
+ */
+same?: ([number, number])[]; 
+/**
+ * When the lines start that were corrected since the notes were written.
+ */
+corrected?: number[]; 
+/**
+ * Where lines were deleted and whose they were, without their words, so
+ * Undo puts each back once and with its person.
+ */
+removed?: Segment[] }
 export type SessionKind = "meeting" | "lecture" | "note"
 /**
  * One row of the Sessions list.
@@ -2598,14 +2724,6 @@ export type Term = { term: string; meaning: string }
 /**
  * Main window text size (Settings › App › Text size).
  */
-/**
- * Which chips sit above the bar while you talk (Settings › Bar).
- */
-export type BarShows = "both" | "app" | "style"
-/**
- * How big the bar is drawn (Settings › Bar › Size).
- */
-export type BarSize = "small" | "regular" | "large"
 export type TextSize = "default" | "large" | "larger"
 /**
  * UI appearance mode. `System` follows the OS `prefers-color-scheme`; `Light`
@@ -2655,13 +2773,13 @@ export type TranscriptionOutcome =
  */
 "failed"
 /**
- * An earlier question and its answer, so "and who does that?" makes sense.
- */
-export type Turn = { question: string; answer: string }
-/**
  * What a style makes of some words, for the Styles page.
  */
 export type Tried = { text: string; stage: EnhancementStage }
+/**
+ * An earlier question and its answer, so "and who does that?" makes sense.
+ */
+export type Turn = { question: string; answer: string }
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 /**
  * Detects whether Kalima should self-update in-app (`"self_update"`) or defer

@@ -25,6 +25,7 @@ import {
   clock,
   fullDate,
   KIND_GLYPH,
+  peopleIn,
   sessionTitle,
   troubleText,
 } from "./sessionFormat";
@@ -271,6 +272,22 @@ export const SessionView: React.FC<{
           </p>
         )}
 
+        {session.status === "done" &&
+          session.notes &&
+          (session.corrected ?? []).length > 0 && (
+            <p className="k-sv-warn k-sv-old" role="status">
+              {t("sessions.line.notesOld")}
+              <button
+                type="button"
+                className="btn secondary sm"
+                onClick={rewrite}
+              >
+                <ActionGlyph name="retry" />
+                {t("sessions.view.rewrite")}
+              </button>
+            </p>
+          )}
+
         {tabs.length > 1 && now && (
           <Tabs
             items={tabs.map((id) => ({
@@ -294,7 +311,12 @@ export const SessionView: React.FC<{
           />
         )}
         {now === "transcript" && (
-          <TranscriptTab session={session} target={target} sound={sound} />
+          <TranscriptTab
+            session={session}
+            target={target}
+            sound={sound}
+            onWork={() => setTab("transcript")}
+          />
         )}
         {now === "revise" && (
           <ReviseTab
@@ -394,7 +416,7 @@ const Details: React.FC<{
           </Menu>,
         )}
       {session.status === "done" &&
-        (session.voice_names ?? []).length > 1 &&
+        peopleIn(t, session).length > 0 &&
         fact(
           "people",
           t("sessions.voices.title"),

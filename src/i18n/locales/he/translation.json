@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "פתיחת Kalima",
     "settings": "הגדרות...",
     "checkUpdates": "בדוק עדכונים...",
     "pasteLast": "הדבק את ההכתבה האחרונה",
@@ -88,13 +89,18 @@
       "waiting": "ממתין",
       "turnOnMac": "הפעל את Kalima בהגדרות המערכת ואז חזור לכאן.",
       "turnOnWindows": "הפעל גישה למיקרופון ב-הגדרות Windows ואז חזור לכאן.",
-      "hintBoth": "אשר את שתיהן כדי להמשיך",
       "hintMicrophone": "אשר את המיקרופון כדי להמשיך",
       "welcomeBack": "ברוך שובך. ממשיכים מהמקום שבו עצרת.",
       "relaunch": "קיצור המקשים לא מגיב אחרי זה? <relaunch>הפעל מחדש את Kalima</relaunch> ותחזור בדיוק לכאן.",
       "boardTitle": "אפשרו ל-Kalima להאזין ולהקליד",
       "listLabel": "בקשות הרשאה",
-      "clickAllowMac": "לחצו על ׳אפשר׳ בחלון שמציגה macOS."
+      "clickAllowMac": "לחצו על ׳אפשר׳ בחלון שמציגה macOS.",
+      "computerSound": {
+        "name": "הקול של המחשב",
+        "why": "כדי לשמוע את האחרים בפגישות אונליין. אפשר לדלג."
+      },
+      "hintNeeded": "שתי ההרשאות הראשונות נחוצות",
+      "stuckMac": "כבר מופעל שם? כבו את Kalima והפעילו שוב, או <relaunch>הפעילו אותה מחדש</relaunch>."
     },
     "shell": {
       "back": "חזרה",
@@ -232,16 +238,7 @@
       "hint": "אפשר לשנות את אלה אחר כך בהגדרות",
       "highFiveLabel": "כיף",
       "atLogin": "הפעל את Kalima כשאני נכנס למערכת",
-      "finish": "סיום",
-      "panel": {
-        "name": "Kalima",
-        "ready": "מוכן",
-        "languages": "שפות",
-        "model": "מודל דיבור",
-        "shortcut": "קיצור מקשים",
-        "changeLanguages": "שנה שפות, {{languages}}",
-        "changeModel": "שנה מודל דיבור, {{model}}"
-      }
+      "finish": "סיום"
     },
     "linux": {
       "tryIt": "לא עובד? <guide>מדריך ההתקנה ללינוקס</guide>",
@@ -298,15 +295,7 @@
       "title": "הכול מוכן.",
       "toTalk": "כדי לדבר",
       "hold": "החזיקו את <keys/>",
-      "openFrom": "פתיחת Kalima מ",
-      "menuBar": "שורת התפריטים",
-      "dock": "Dock",
-      "menuHint": "הצלמית נמצאת בשורת התפריטים.",
-      "dockHint": "הצלמית נמצאת ב-Dock.",
-      "startUsing": "להתחיל להשתמש ב-Kalima",
-      "keepBar": "השארת הסרגל על המסך",
-      "keepBarOn": "נשאר כקו קטן שאפשר ללחוץ עליו.",
-      "keepBarOff": "כבוי: הוא נעלם ברגע שהמילים שלכם נכתבו."
+      "startUsing": "להתחיל להשתמש ב-Kalima"
     },
     "sheets": {
       "done": "סיום",

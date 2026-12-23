@@ -1,12 +1,21 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useTranslation } from "react-i18next";
+import { useOsType } from "@/hooks/useOsType";
 import { commands, type Session } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { VoiceRibbon } from "./VoiceRibbon";
+import { lineKey, LineWords } from "./Line";
+import { VoiceNames } from "./Voices";
 import { markNow, stopLive, useSessionStore } from "./sessionStore";
-import { clock, sessionTitle, speakerOf, troubleText } from "./sessionFormat";
+import {
+  clock,
+  personKey,
+  sessionTitle,
+  speakerOf,
+  troubleText,
+} from "./sessionFormat";
 
 /**
  * The session being recorded: its clock, the voices in the room, the newest
@@ -19,18 +28,25 @@ export const LivePanel: React.FC<{
   onOpen?: () => void;
 }> = ({ session, onOpen }) => {
   const { t } = useTranslation();
+  const os = useOsType();
   const clockMs = useSessionStore((s) => s.clockMs);
   const [busy, setBusy] = useState(false);
+  const [naming, setNaming] = useState<string | null>(null);
   const tailRef = useRef<HTMLDivElement>(null);
   // Two lanes only when both sides are recorded.
   const sides = session.system_audio;
   const paused = session.status === "paused";
   const segments = session.segments ?? [];
+  // While a line is being corrected, it stays where it is.
+  const [held, setHeld] = useState<number | null>(null);
+  const from = held ?? Math.max(0, segments.length - 6);
+  const shown = segments.slice(from);
 
   useEffect(() => {
+    if (held != null) return;
     const el = tailRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [segments.length]);
+  }, [segments.length, held]);
 
   const act = async (
     run: () => Promise<{ status: string; error?: unknown }>,
@@ -81,16 +97,31 @@ export const LivePanel: React.FC<{
       <div className="k-live-room">
         {sides && (
           <div className="k-live-sides">
-            <span className="k-spk-me">{t("sessions.live.you")}</span>
-            <span className="k-spk-others">{t("sessions.live.others")}</span>
+            <span className="k-spk-me">
+              {session.room
+                ? t("sessions.live.inRoom")
+                : session.my_name || t("sessions.live.you")}
+            </span>
+            <span className="k-spk-others">{t("sessions.live.onCall")}</span>
           </div>
         )}
         <VoiceRibbon split={sides} state={paused ? "paused" : "live"} />
       </div>
 
+      <VoiceNames session={session} naming={naming} onNaming={setNaming} />
+
       {session.warning && (
         <p className="k-live-warn" role="status">
           {troubleText(t, session.warning)}
+          {session.warning === "call_silent" && os === "macos" && (
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => commands.openComputerSoundSettings()}
+            >
+              {t("onboarding.permissions.openSettings")}
+            </button>
+          )}
         </p>
       )}
 
@@ -100,20 +131,35 @@ export const LivePanel: React.FC<{
             ? !paused && (
                 <p className="k-live-wait">{t("sessions.live.waiting")}</p>
               )
-            : segments.slice(-6).map((seg, i, shown) => {
+            : shown.map((seg, i) => {
                 const who = speakerOf(t, session, seg);
                 const before = speakerOf(t, session, shown[i - 1]);
                 return (
-                  <p
-                    key={`${seg.start_ms}-${seg.speaker}`}
-                    className="k-live-line"
-                    dir="auto"
-                  >
+                  <div key={lineKey(seg)} className="k-live-line">
                     {who && who.name !== before?.name && (
-                      <span className={`k-spk ${who.tone}`}>{who.name}</span>
+                      // Named in the list above: this line soon moves off.
+                      <button
+                        type="button"
+                        className={`k-spk ${who.tone}`}
+                        onClick={() => setNaming(personKey(who))}
+                      >
+                        {who.name}
+                      </button>
                     )}
-                    {seg.text}
-                  </p>
+                    <LineWords
+                      session={session}
+                      seg={seg}
+                      onBusy={(on) => setHeld(on ? from : null)}
+                      onNew={(next) =>
+                        setNaming(
+                          personKey({
+                            speaker: seg.speaker,
+                            voice: (next.voice_names ?? []).length,
+                          }),
+                        )
+                      }
+                    />
+                  </div>
                 );
               })}
         </div>

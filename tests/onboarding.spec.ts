@@ -1,0 +1,105 @@
+import { test, expect, type Page } from "@playwright/test";
+
+/** The first setup, on the harness (made-up app answers; see harness/main.ts). */
+const open = async (page: Page, query: string) => {
+  await page.setViewportSize({ width: 720, height: 620 });
+  await page.goto(`/harness/index.html?onboard=1&${query}`);
+};
+const next = (page: Page) => page.locator("footer .btn.primary");
+const calls = (page: Page, name: string) =>
+  page.evaluate(
+    (n) =>
+      (window as unknown as { __ipcLog: string[] }).__ipcLog.filter((c) =>
+        c.includes(n),
+      ).length,
+    name,
+  );
+
+test("one click asks once, and the row follows the answer", async ({
+  page,
+}) => {
+  await open(page, "access=not_asked&noperm=1");
+  await next(page).click();
+  const rows = page.locator(".permission-card");
+  await expect(rows).toHaveCount(3);
+  await rows.nth(0).getByRole("button", { name: "Allow" }).click();
+  await expect(rows.nth(0)).toContainText("Allowed");
+  expect(await calls(page, "ask_microphone_access")).toBe(1);
+  expect(await calls(page, "privacy_settings")).toBe(0);
+
+  // Accessibility can only be switched on in the settings: the way there
+  // stays, and coming back without it says what to try.
+  await rows.nth(1).getByRole("button", { name: "Allow" }).click();
+  const settings = rows.nth(1).getByRole("button", { name: "Open settings" });
+  await expect(settings).toBeVisible();
+  expect(await calls(page, "request_accessibility_permission")).toBe(1);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.locator(".permission-help")).toContainText("restart it");
+  await settings.click();
+  await expect
+    .poll(() => calls(page, "open_accessibility_privacy_settings"))
+    .toBe(1);
+});
+
+test("refused before: the first click opens the settings", async ({ page }) => {
+  await open(page, "access=refused&noperm=1");
+  await next(page).click();
+  const mic = page.locator(".permission-card").nth(0);
+  await mic.getByRole("button", { name: "Open settings" }).click();
+  await expect
+    .poll(() => calls(page, "open_microphone_privacy_settings"))
+    .toBe(1);
+  expect(await calls(page, "ask_microphone_access")).toBe(0);
+});
+
+test("the suggested model follows the languages, both ways", async ({
+  page,
+}) => {
+  await open(page, "access=allowed&fresh=1");
+  const model = page.locator(".setup-summary .sum-row").nth(1);
+  const edit = page.locator(".row-action").first();
+  const done = page.locator(".sheet-done");
+  await expect(model).toContainText("English");
+  const english = await model.innerText();
+
+  await edit.click();
+  await page.locator(".sheet input").fill("Arabic");
+  await page.keyboard.press("Enter");
+  await done.click();
+  await expect(model).toContainText("Arabic");
+
+  // Even once its download began.
+  await next(page).click();
+  await page.locator(".icon-action").first().click();
+  await edit.click();
+  await page
+    .getByRole("button", { name: /Remove/ })
+    .last()
+    .click();
+  await done.click();
+  await expect.poll(() => model.innerText()).toBe(english);
+});
+
+test("the last step asks only what matters", async ({ page }) => {
+  await open(page, "access=allowed");
+  await next(page).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator(".sum-row")).toHaveCount(3);
+  await expect(next(page)).toBeEnabled();
+});
+
+test("the logo keeps its colour in any app colour", async ({ page }) => {
+  await open(page, "access=allowed");
+  await next(page).click();
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty(
+      "--light-color-background-ui",
+      "#2255ee",
+    ),
+  );
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator(".done-mark")).toHaveCSS(
+    "background-color",
+    "rgb(255, 106, 26)",
+  );
+});

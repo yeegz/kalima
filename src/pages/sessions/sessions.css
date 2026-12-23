@@ -10,6 +10,10 @@
   --k-v2: #0f766e;
   --k-v3: #8a6100;
   --k-v4: #a8326e;
+  --k-v5: #1f5fae;
+  --k-v6: #4c7112;
+  --k-v7: #7448ad;
+  --k-v8: #5d6166;
   --k-lit: rgba(194, 65, 12, 0.14);
   --k-mark: rgba(255, 196, 0, 0.32);
 }
@@ -21,6 +25,10 @@
   --k-v2: #5ccfc0;
   --k-v3: #f0bf4c;
   --k-v4: #f08abf;
+  --k-v5: #82b4f5;
+  --k-v6: #a9d15c;
+  --k-v7: #c5a5f2;
+  --k-v8: #b9bdc4;
   --k-lit: rgba(255, 122, 46, 0.2);
   --k-mark: rgba(255, 204, 64, 0.28);
 }
@@ -34,6 +42,10 @@
     --k-v2: #5ccfc0;
     --k-v3: #f0bf4c;
     --k-v4: #f08abf;
+    --k-v5: #82b4f5;
+    --k-v6: #a9d15c;
+    --k-v7: #c5a5f2;
+    --k-v8: #b9bdc4;
     --k-lit: rgba(255, 122, 46, 0.2);
     --k-mark: rgba(255, 204, 64, 0.28);
   }
@@ -81,8 +93,23 @@
 .kalima-app .k-spk-v3 {
   color: var(--k-v3);
 }
+.kalima-app .k-spk-none {
+  color: var(--ink2);
+}
 .kalima-app .k-spk-v4 {
   color: var(--k-v4);
+}
+.kalima-app .k-spk-v5 {
+  color: var(--k-v5);
+}
+.kalima-app .k-spk-v6 {
+  color: var(--k-v6);
+}
+.kalima-app .k-spk-v7 {
+  color: var(--k-v7);
+}
+.kalima-app .k-spk-v8 {
+  color: var(--k-v8);
 }
 
 /* A quiet button: words only, a fill when pointed at. */
@@ -162,6 +189,13 @@
   letter-spacing: -0.01em;
   color: var(--ink);
   animation: k-swap var(--dur-pop) var(--ease-reveal) both;
+}
+.kalima-app .k-start .k-place {
+  width: 100%;
+  max-width: 460px;
+}
+.kalima-app .k-tab-tip {
+  min-width: 0;
 }
 .kalima-app .k-start-foot {
   display: flex;
@@ -289,13 +323,18 @@
   line-height: 19px;
   color: var(--ink2);
 }
+.kalima-app .k-live-warn .btn {
+  margin-inline-start: 8px;
+}
 .kalima-app .k-live-tail {
   max-height: 176px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 18px;
+  /* Room for the ring of a field in it. */
+  margin-inline: -4px;
+  padding: 18px 4px 4px;
   scroll-behavior: smooth;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 24px);
   mask-image: linear-gradient(180deg, transparent, #000 24px);
@@ -307,13 +346,28 @@
   color: var(--ink3);
 }
 .kalima-app .k-live-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
   margin: 0;
   font-size: 15px;
   line-height: 23px;
   animation: k-word var(--dur-word) var(--ease-reveal) both;
 }
+.kalima-app .k-live-line .k-spk {
+  grid-column: 1 / -1;
+}
+.kalima-app .k-live-line .k-line-edit {
+  grid-column: 1 / -1;
+}
 .kalima-app .k-spk {
   display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: text;
   line-height: 19px;
   font-size: 13px;
   font-weight: 600;
@@ -527,10 +581,10 @@
   display: inline-flex;
   gap: 5px;
 }
-/* Four rounds, then the words take over (--cap-wait). */
+/* For as long as the answer takes: it leaves the page with the answer. */
 .kalima-app .k-thinking .k-dia {
   background: var(--ink2);
-  animation: k-think calc(var(--cap-wait) / 6) var(--ease-layout) 6 both;
+  animation: k-think calc(var(--cap-wait) / 6) var(--ease-layout) infinite;
 }
 .kalima-app .k-thinking .k-dia:nth-child(2) {
   animation-delay: var(--dur-micro);
@@ -1879,11 +1933,19 @@
   margin-top: 2px;
 }
 .kalima-app .k-says {
-  margin: 12px 0 0;
+  display: flex;
+  margin: 8px 0 -4px;
   padding-inline-start: 60px;
   font-size: 13px;
   line-height: 19px;
   font-weight: 600;
+}
+.kalima-app .k-says .k-voice-field {
+  width: 200px;
+}
+.kalima-app .k-says :is(.k-voice-name, .k-voice-field) {
+  font-size: 13px;
+  line-height: 19px;
 }
 .kalima-app .k-chapter-head + .k-says,
 .kalima-app .k-says:first-child {
@@ -1891,7 +1953,7 @@
 }
 .kalima-app .k-line {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: 8px;
   margin: 0;
   padding: 5px 8px;
@@ -1945,6 +2007,108 @@
 .kalima-app .k-line[data-hearing] {
   background: var(--sunk);
 }
+/* A line's tools: there on the line under the pointer, and always while it is
+   recorded, when there is no time to find them. */
+.kalima-app .k-line-tools {
+  align-self: start;
+}
+.kalima-app .k-line-tools .k-more {
+  width: 28px;
+  height: 24px;
+  opacity: 0;
+  color: var(--ink2);
+}
+.kalima-app :is(.k-live-line, [data-live]) .k-line-tools .k-more {
+  opacity: 1;
+}
+.kalima-app .k-line:hover .k-line-tools .k-more,
+.kalima-app .k-line-tools .k-more:is(:focus-visible, [aria-expanded="true"]) {
+  opacity: 1;
+}
+.kalima-app .k-line-tools .k-more .ai {
+  stroke-width: 1.6;
+}
+@media (hover: none) {
+  .kalima-app .k-line-tools .k-more {
+    opacity: 1;
+  }
+}
+.kalima-app .k-line-edit {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+.kalima-app .k-line-edit textarea {
+  width: 100%;
+  height: auto;
+  padding: 6px 10px;
+  resize: none;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 24px;
+}
+.kalima-app .k-line-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kalima-app .k-line-acts [aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.kalima-app .k-pop-over .menu {
+  z-index: 60;
+  max-width: 300px;
+}
+.kalima-app .k-pop-head {
+  margin: 0;
+  padding: 5px 8px 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.kalima-app .k-pop-more {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+.kalima-app .k-pop-over .mitem {
+  height: auto;
+  min-height: 30px;
+  padding-block: 5px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.kalima-app .k-line-all {
+  margin-bottom: 5px;
+}
+.kalima-app .k-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+}
+.kalima-app .k-line-all[aria-checked="true"] .k-box {
+  background: var(--btnBg);
+  color: var(--btnInk);
+  box-shadow: none;
+}
+.kalima-app .k-box .ai {
+  width: 12px;
+  height: 12px;
+}
+.kalima-app .k-sv-old {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
 .kalima-app .k-line[data-lit] {
   animation: k-lit var(--dur-glow) var(--ease-out-soft) both;
 }
@@ -1963,7 +2127,7 @@
   margin-inline-start: 4px;
 }
 
-/* Who talked: a name, a share, and a line as long as that share. */
+/* Who talked: a name to click, and their share of it. */
 .kalima-app .k-voices {
   display: flex;
   flex-wrap: wrap;

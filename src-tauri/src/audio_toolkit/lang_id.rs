@@ -51,6 +51,12 @@ fn iso639_1_for_whatlang(lang: Lang) -> Option<&'static str> {
     }
 }
 
+/// The English name of the language `text` is in, when that is clear.
+pub fn language_name(text: &str) -> Option<&'static str> {
+    let info = Detector::new().detect(text)?;
+    info.is_reliable().then(|| info.lang().eng_name())
+}
+
 /// Detects the language of transcribed text, constrained to the languages the
 /// model can output. Returns an ISO 639-1 code only for a reliable,
 /// high-confidence detection; `None` otherwise.

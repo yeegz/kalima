@@ -11,7 +11,6 @@
         "lecture": "Główne myśli, pojęcia i pytania do powtórki.",
         "note": "Myśl na głos. Dostaniesz to uporządkowane."
       },
-      "systemAudio": "Nagrywaj też dźwięk rozmowy",
       "failed": "Sesja nie wystartowała",
       "go": {
         "meeting": "Zacznij spotkanie",
@@ -27,7 +26,13 @@
       "voicesGetting": "Pobieranie modelu głosów, {{percent}}%",
       "goFile": "Napisz notatki",
       "record": "Nagraj",
-      "keepSound": "Zachowaj dźwięk"
+      "keepSound": "Zachowaj dźwięk",
+      "place": "Gdzie to jest",
+      "places": {
+        "online": "Online",
+        "room": "Na miejscu",
+        "hybrid": "Hybrydowo"
+      }
     },
     "live": {
       "recording": "Słucham",
@@ -47,7 +52,9 @@
       "marked": "Zaznaczono",
       "failed": "Nie udało się",
       "voices": "Ustalanie, kto co powiedział",
-      "reading": "Spisywanie nagrania"
+      "reading": "Spisywanie nagrania",
+      "inRoom": "W pokoju",
+      "onCall": "Na rozmowie"
     },
     "find": {
       "placeholder": "Szukaj lub zapytaj",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima nie odczytuje plików tego typu.",
       "disk": "Części tej sesji nie udało się zapisać. Dysk może być pełny.",
       "part_failed": "Część nie została przepisana. Dźwięk jest zachowany, więc napisz notatki od nowa, aby spróbować ponownie.",
-      "no_notes": "Model piszący nie odpowiedział. Napisz notatki od nowa, aby spróbować jeszcze raz."
+      "no_notes": "Model piszący nie odpowiedział. Napisz notatki od nowa, aby spróbować jeszcze raz.",
+      "call_silent": "Kalima nic nie słyszy z komputera. Jeśli rozmowa trwa, pozwól Kalimie nagrywać dźwięk komputera w ustawieniach prywatności systemu."
     },
     "voices": {
       "title": "Kto mówił",
       "unnamed": "Mówca {{number}}",
-      "name": "Nazwij ten głos"
+      "name": "Nazwij ten głos",
+      "taken": "{{name}} to już ktoś inny tutaj",
+      "takenDetail": "{{name}} zachowuje swoje imię.",
+      "join": "To ta sama osoba"
     },
     "manage": {
       "all": "Wszystkie",
@@ -185,13 +196,32 @@
       "sound": "Dźwięk"
     },
     "tips": {
-      "call": "Nagrywa też dźwięk z komputera, więc osoby z rozmowy trafią do notatek. Wyłączone: tylko Twój mikrofon.",
-      "voices": "Pokazuje, kto co powiedział, do 4 osób. Potem możesz nadać im imiona.",
+      "voices": "Podczas nagrywania pokazuje, kto co mówi, do 8 osób. Kliknij imię, aby je zmienić.",
       "keep": "Zapisuje dźwięk, żeby można było go odsłuchać. Wyłączone: zostają tylko słowa.",
       "import": "Wybierz plik audio lub wideo, który już masz. Kalima napisze z niego notatki.",
       "select": "Wybierz kilka, a potem przenieś je do folderu lub usuń.",
       "mark": "Zachowuje tę chwilę, żeby łatwo ją potem znaleźć. Możesz dopisać notatkę.",
-      "share": "Nazwij tę osobę. Liczba to jej udział w rozmowie."
+      "share": "Nazwij tę osobę. Liczba to jej udział w rozmowie.",
+      "places": {
+        "online": "Wszyscy są na rozmowie. Nagrywa mikrofon i dźwięk komputera.",
+        "room": "Wszyscy są w pokoju. Nagrywa tylko mikrofon.",
+        "hybrid": "Jedni są w pokoju, inni na rozmowie. Nagrywa jedno i drugie i rozróżnia wszystkich."
+      },
+      "name": "Kliknij, aby zmienić imię",
+      "split": "Kliknij tam, gdzie zaczyna następna osoba, i podziel tam wiersz."
+    },
+    "line": {
+      "edit": "Popraw ten wiersz",
+      "who": "Kto to powiedział?",
+      "someoneNew": "Ktoś inny",
+      "all": "Wszystkie wiersze: {{name}}",
+      "words": "Popraw słowa",
+      "split": "Podziel tutaj",
+      "save": "Zapisz",
+      "deleted": "Wiersz usunięty",
+      "undo": "Cofnij",
+      "failed": "Wiersz się nie zmienił",
+      "notesOld": "W notatkach nie ma jeszcze twoich poprawek."
     }
   }
 }

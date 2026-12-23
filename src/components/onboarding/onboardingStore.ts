@@ -44,10 +44,11 @@ interface Persisted {
   downloadId: string | null;
   /** Back after the Accessibility relaunch: Permissions says so. */
   welcomeBack: boolean;
+  /** Sent to the system's settings, which may restart Kalima: the next start
+   * comes back to Permissions. */
+  resume: boolean;
   /** Which ways of using the shortcut they've done for real (Try it). */
   lessons: { hold: boolean; tap: boolean };
-  /** Set when All set's panel jumps back to a screen; continuing returns here. */
-  returnTo: OnboardingStep | null;
   /** Start Handy at login: set on All set, saved when they finish. */
   atLogin: boolean;
   /** How you speak, per language code (Languages sheet). */
@@ -82,8 +83,8 @@ const fresh = (): Persisted => ({
   languageModels: {},
   downloadId: null,
   welcomeBack: false,
+  resume: false,
   lessons: { hold: false, tap: false },
-  returnTo: null,
   atLogin: true,
   speak: {},
   detection: "auto",
@@ -110,8 +111,8 @@ const load = (): Persisted => {
       ok(fields[key]) ? (fields[key] as Persisted[K]) : base[key];
     const isId = (v: unknown) => v === null || typeof v === "string";
     const isBool = (v: unknown) => typeof v === "boolean";
-    const welcomeBack = pick("welcomeBack", isBool);
-    // Only resume mid-flow when returning from macOS Accessibility relaunch;
+    const welcomeBack = pick("welcomeBack", isBool) || pick("resume", isBool);
+    // Only resume mid-flow when a permission restarted Kalima;
     // otherwise always start on Welcome so the user picks languages first.
     const step: OnboardingStep = welcomeBack ? "permissions" : "welcome";
     return {
@@ -130,10 +131,7 @@ const load = (): Persisted => {
       ),
       downloadId: pick("downloadId", isId),
       welcomeBack,
-      returnTo: pick(
-        "returnTo",
-        (v) => v === null || STEP_ORDER.includes(v as OnboardingStep),
-      ),
+      resume: false,
       atLogin: pick("atLogin", isBool),
       speak: pick(
         "speak",
@@ -171,8 +169,8 @@ const save = (state: OnboardingState) => {
     languageModels: state.languageModels,
     downloadId: state.downloadId,
     welcomeBack: state.welcomeBack,
+    resume: state.resume,
     lessons: state.lessons,
-    returnTo: state.returnTo,
     atLogin: state.atLogin,
     speak: state.speak,
     detection: state.detection,

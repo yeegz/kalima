@@ -1,266 +1,283 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { platform } from "@tauri-apps/plugin-os";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   checkAccessibilityPermission,
-  checkMicrophonePermission,
   requestAccessibilityPermission,
-  requestMicrophonePermission,
 } from "tauri-plugin-macos-permissions-api";
 import { notify } from "@/stores/noticeStore";
-import { commands } from "@/bindings";
+import { commands, type Access } from "@/bindings";
 import { useSettingsStore } from "@/stores/settingsStore";
+import { useOnboardingStore } from "./onboardingStore";
 
-type PermissionStatus = "checking" | "needed" | "waiting" | "granted";
+export type PermissionName = "microphone" | "accessibility" | "computerSound";
+/**
+ * needed: not asked yet. answering: macOS's own box is up. refused: only the
+ * system's settings can change it. settings: they are open, waiting for it.
+ */
+export type PermissionStatus =
+  | "checking"
+  | "needed"
+  | "answering"
+  | "refused"
+  | "settings"
+  | "granted";
 type PermissionPlatform = "macos" | "windows" | "other";
 
 export interface Permissions {
   platform: PermissionPlatform;
-  microphone: PermissionStatus;
-  accessibility: PermissionStatus;
+  /** In the order they are asked for; computer sound can be skipped. */
+  rows: PermissionName[];
+  status: Record<PermissionName, PermissionStatus>;
   /** The first check is done. */
   checked: boolean;
   /** Something still needs allowing (decided by the first check). */
   needed: boolean;
+  /** What dictation can't do without is allowed. */
   allGranted: boolean;
-  /** Asked once already: asking again opens the OS settings instead. */
-  microphoneAsked: boolean;
-  requestMicrophone: () => Promise<void>;
-  requestAccessibility: () => Promise<void>;
+  /** Been to the settings for it once, and it still isn't on. */
+  stuck: boolean;
+  allow: (name: PermissionName) => Promise<void>;
 }
 
-const MAX_POLLING_ERRORS = 3;
-// No answer seen this long after asking: offer the button again.
-const WAITING_TIMEOUT_MS = 15_000;
-
-/** macOS's answers: `[accessibility, microphone]`. */
-const readMac = () =>
-  Promise.all([checkAccessibilityPermission(), checkMicrophonePermission()]);
+const POLL_MS = 700;
 
 const currentPlatform = (): PermissionPlatform => {
   const p = platform();
   return p === "macos" ? "macos" : p === "windows" ? "windows" : "other";
 };
 
+const fromAccess = (access: Access): PermissionStatus =>
+  access === "allowed"
+    ? "granted"
+    : access === "refused"
+      ? "refused"
+      : "needed";
+
+const openSettings = (name: PermissionName) =>
+  name === "microphone"
+    ? commands.openMicrophonePrivacySettings()
+    : name === "accessibility"
+      ? commands.openAccessibilityPrivacySettings()
+      : commands.openComputerSoundSettings();
+
 /**
- * Microphone (macOS, Windows) and Accessibility (macOS) permissions: check,
- * request, then poll until granted. Granting Accessibility initializes input
- * so no relaunch is needed.
+ * Microphone (macOS, Windows), Accessibility and the computer's sound
+ * (macOS). One click is one box or one settings page, the row follows the
+ * real answer, and no row is ever without a button that does something.
  */
 export const usePermissions = (preview: boolean): Permissions => {
   const { t } = useTranslation();
   const refreshAudioDevices = useSettingsStore((s) => s.refreshAudioDevices);
   const refreshOutputDevices = useSettingsStore((s) => s.refreshOutputDevices);
   const [os] = useState(currentPlatform);
-  const [microphone, setMicrophone] = useState<PermissionStatus>("checking");
-  const [accessibility, setAccessibility] =
-    useState<PermissionStatus>("checking");
+  const isMac = os === "macos";
+  const [rows, setRows] = useState<PermissionName[]>(
+    isMac ? ["microphone", "accessibility"] : ["microphone"],
+  );
+  const [status, setStatus] = useState<
+    Record<PermissionName, PermissionStatus>
+  >({
+    microphone: "checking",
+    accessibility: isMac ? "checking" : "granted",
+    computerSound: isMac ? "checking" : "granted",
+  });
   const [needed, setNeeded] = useState(false);
-  const [microphoneAsked, setMicrophoneAsked] = useState(false);
-  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const errorCountRef = useRef(0);
+  // Accessibility has no "refused": been to its settings once stands for it.
+  const visited = useRef(false);
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const inputReady = useRef(false);
 
-  const isMacOS = os === "macos";
-  const isWindows = os === "windows";
-  const allGranted = isMacOS
-    ? accessibility === "granted" && microphone === "granted"
-    : isWindows
-      ? microphone === "granted"
-      : true;
+  const allGranted =
+    status.microphone === "granted" && status.accessibility === "granted";
 
-  const hasWindowsMicrophoneAccess = useCallback(async () => {
-    const status = await commands.getWindowsMicrophonePermissionStatus();
-    return !status.supported || status.overall_access !== "denied";
-  }, []);
-
-  const initializeAfterAccessibility = () =>
-    Promise.all([
-      commands.initializeEnigo(),
-      commands.initializeShortcuts(),
-    ]).catch((e) => {
-      console.warn("Failed to initialize after permission grant:", e);
-    });
-
-  const stopPolling = () => {
-    if (pollingRef.current) {
-      clearInterval(pollingRef.current);
-      pollingRef.current = null;
+  /** What the system says now. */
+  const read = useCallback(async (): Promise<
+    Record<PermissionName, PermissionStatus>
+  > => {
+    if (os === "other")
+      return {
+        microphone: "granted",
+        accessibility: "granted",
+        computerSound: "granted",
+      };
+    if (os === "windows") {
+      const mic = await commands.getWindowsMicrophonePermissionStatus();
+      const off = mic.supported && mic.overall_access === "denied";
+      return {
+        microphone: off ? "refused" : "granted",
+        accessibility: "granted",
+        computerSound: "granted",
+      };
     }
-  };
+    const [mic, access, sound] = await Promise.all([
+      commands.microphoneAccess(),
+      checkAccessibilityPermission(),
+      commands.computerSoundAccess(),
+    ]);
+    return {
+      microphone: fromAccess(mic),
+      accessibility: access ? "granted" : "needed",
+      // This Mac can't say (or is too old): nothing to ask here.
+      computerSound: sound === "unknown" ? "granted" : fromAccess(sound),
+    };
+  }, [os]);
 
-  const onAllGranted = useCallback(async () => {
-    await Promise.all([refreshAudioDevices(), refreshOutputDevices()]);
-  }, [refreshAudioDevices, refreshOutputDevices]);
+  /** Takes over what the system says; a row being answered keeps waiting. */
+  const take = useCallback(
+    (now: Record<PermissionName, PermissionStatus>, back = false) => {
+      const before = statusRef.current;
+      const next = { ...before };
+      for (const name of Object.keys(now) as PermissionName[]) {
+        const waits =
+          before[name] === "answering" ||
+          (before[name] === "settings" && !back);
+        const said =
+          name === "accessibility" && visited.current && now[name] === "needed"
+            ? "refused"
+            : now[name];
+        if (said === "granted" || !waits) next[name] = said;
+      }
+      statusRef.current = next;
+      setStatus(next);
+      // The shortcut and typing start the moment they may, whichever way the
+      // answer came.
+      if (next.accessibility === "granted" && !inputReady.current) {
+        inputReady.current = true;
+        Promise.all([
+          commands.initializeEnigo(),
+          commands.initializeShortcuts(),
+        ]).catch((e) => {
+          console.warn("Failed to initialize after permission grant:", e);
+        });
+      }
+      if (next.microphone === "granted" && before.microphone !== "granted") {
+        void refreshAudioDevices();
+        void refreshOutputDevices();
+      }
+      const cameBack = rows.some(
+        (name) => before[name] === "settings" && next[name] === "granted",
+      );
+      // Allowed in the system's settings: back to Kalima by itself.
+      if (cameBack) commands.showMainWindowCommand().catch(() => {});
+      return next;
+    },
+    [refreshAudioDevices, refreshOutputDevices, rows],
+  );
 
   // The first check: decides whether the Permissions screen is part of the flow.
   useEffect(() => {
     if (preview) {
-      setAccessibility(isMacOS ? "needed" : "granted");
-      setMicrophone(os === "other" ? "granted" : "needed");
+      setRows(
+        isMac
+          ? ["microphone", "accessibility", "computerSound"]
+          : ["microphone"],
+      );
+      setStatus({
+        microphone: os === "other" ? "granted" : "needed",
+        accessibility: isMac ? "needed" : "granted",
+        computerSound: isMac ? "needed" : "granted",
+      });
       setNeeded(os !== "other");
       return;
     }
-    if (os === "other") {
-      setAccessibility("granted");
-      setMicrophone("granted");
-      return;
-    }
     const check = async () => {
-      if (isMacOS) {
-        try {
-          const [acc, mic] = await readMac();
-          if (acc) await initializeAfterAccessibility();
-          setAccessibility(acc ? "granted" : "needed");
-          setMicrophone(mic ? "granted" : "needed");
-          setNeeded(!(acc && mic));
-          if (acc && mic) await onAllGranted();
-        } catch (error) {
-          console.error("Failed to check macOS permissions:", error);
-          notify({ title: t("onboarding.permissions.errors.checkFailed") });
-          setAccessibility("needed");
-          setMicrophone("needed");
-          setNeeded(true);
-        }
-        return;
-      }
-      setAccessibility("granted");
       try {
-        const mic = await hasWindowsMicrophoneAccess();
-        setMicrophone(mic ? "granted" : "needed");
-        setNeeded(!mic);
-        if (mic) await onAllGranted();
+        const now = await read();
+        if (isMac && now.computerSound !== "granted")
+          setRows(["microphone", "accessibility", "computerSound"]);
+        setNeeded(Object.values(now).some((s) => s !== "granted"));
+        take(now);
       } catch (error) {
-        console.warn("Failed to check Windows microphone permissions:", error);
-        setMicrophone("granted");
-        await onAllGranted();
+        console.error("Failed to check permissions:", error);
+        // Windows without an answer: the microphone may well work.
+        const ask: PermissionStatus = isMac ? "needed" : "granted";
+        setStatus({
+          microphone: ask,
+          accessibility: ask,
+          computerSound: "granted",
+        });
+        setNeeded(isMac);
+        if (isMac)
+          notify({ title: t("onboarding.permissions.errors.checkFailed") });
       }
     };
-    check();
+    void check();
     // The first check runs once.
   }, []);
 
-  const startPolling = useCallback(() => {
-    if (pollingRef.current) return;
-    pollingRef.current = setInterval(async () => {
-      try {
-        if (isWindows) {
-          if (await hasWindowsMicrophoneAccess()) {
-            setMicrophone("granted");
-            stopPolling();
-            await onAllGranted();
-          }
-          errorCountRef.current = 0;
-          return;
-        }
-        const [acc, mic] = await readMac();
-        setAccessibility((prev) => {
-          if (acc && prev !== "granted") initializeAfterAccessibility();
-          return acc ? "granted" : prev;
-        });
-        setMicrophone((prev) => (mic ? "granted" : prev));
-        if (acc && mic) {
-          stopPolling();
-          await onAllGranted();
-        }
-        errorCountRef.current = 0;
-      } catch (error) {
-        console.error("Error checking permissions:", error);
-        errorCountRef.current += 1;
-        if (errorCountRef.current >= MAX_POLLING_ERRORS) {
-          stopPolling();
-          notify({ title: t("onboarding.permissions.errors.checkFailed") });
-        }
-      }
-    }, 1000);
-  }, [hasWindowsMicrophoneAccess, isWindows, onAllGranted, t]);
-
-  useEffect(() => stopPolling, []);
-
-  // A waiting row whose answer was no (or never came): ask again.
-  const recheckWaiting = useCallback(async () => {
-    try {
-      if (isWindows) {
-        const mic = await hasWindowsMicrophoneAccess();
-        setMicrophone((prev) =>
-          prev === "waiting" ? (mic ? "granted" : "needed") : prev,
-        );
-        return;
-      }
-      if (!isMacOS) return;
-      const [acc, mic] = await readMac();
-      setAccessibility((prev) =>
-        prev === "waiting" ? (acc ? "granted" : "needed") : prev,
-      );
-      setMicrophone((prev) =>
-        prev === "waiting" ? (mic ? "granted" : "needed") : prev,
-      );
-    } catch (error) {
-      console.warn("Failed to recheck permissions:", error);
-    }
-  }, [hasWindowsMicrophoneAccess, isMacOS, isWindows]);
-
-  const waiting = microphone === "waiting" || accessibility === "waiting";
+  // While something is missing, follow what the system says: settings changed
+  // by hand count as much as a click here.
+  const checking = Object.values(status).includes("checking");
+  const missing = Object.values(status).some((s) => s !== "granted");
   useEffect(() => {
-    if (preview || !waiting) return;
-    const unlisten = getCurrentWindow().onFocusChanged(({ payload }) => {
-      if (payload) recheckWaiting();
-    });
-    // Only while Handy is in front: away in Settings, the row keeps waiting.
-    const timer = setTimeout(() => {
-      if (document.hasFocus()) recheckWaiting();
-    }, WAITING_TIMEOUT_MS);
-    return () => {
-      clearTimeout(timer);
-      unlisten.then((off) => off());
+    if (preview || checking || !missing) return;
+    let reading = false;
+    const look = async (event?: Event) => {
+      if (reading) return;
+      reading = true;
+      try {
+        // Back from the settings without it: the button is there again.
+        take(await read(), !!event);
+      } catch (error) {
+        console.warn("Failed to read permissions:", error);
+      } finally {
+        reading = false;
+      }
     };
-  }, [preview, waiting, recheckWaiting]);
+    const timer = setInterval(() => void look(), POLL_MS);
+    window.addEventListener("focus", look);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", look);
+    };
+  }, [preview, checking, missing, read, take]);
 
-  const requestAccessibility = async () => {
-    if (preview) return;
-    try {
-      await requestAccessibilityPermission();
-      await commands.openAccessibilityPrivacySettings().catch(() => {});
-      setAccessibility("waiting");
-      startPolling();
-    } catch (error) {
-      console.error("Failed to request accessibility permission:", error);
-      notify({ title: t("onboarding.permissions.errors.requestFailed") });
-    }
+  const put = (name: PermissionName, to: PermissionStatus) => {
+    statusRef.current = { ...statusRef.current, [name]: to };
+    setStatus(statusRef.current);
   };
 
-  const requestMicrophone = async () => {
+  const allow = async (name: PermissionName) => {
     if (preview) return;
+    const before = statusRef.current[name];
+    if (before === "granted" || before === "answering") return;
     try {
-      // macOS prompts once; after that, only System Settings can allow it.
-      if (isWindows || microphoneAsked)
-        await commands.openMicrophonePrivacySettings();
-      else {
-        await requestMicrophonePermission();
-        // A prompt takes focus from Handy; still in front a moment later
-        // means there was none (denied before), so go back to asking.
-        setTimeout(() => {
-          if (document.hasFocus()) recheckWaiting();
-        }, 1000);
+      const asks = isMac && name !== "accessibility" && before === "needed";
+      if (asks) {
+        put(name, "answering");
+        const answer = await (name === "microphone"
+          ? commands.askMicrophoneAccess()
+          : commands.askComputerSoundAccess());
+        put(name, fromAccess(answer));
+        take(await read());
+        return;
       }
-      setMicrophoneAsked(true);
-      setMicrophone("waiting");
-      startPolling();
+      // macOS may restart Kalima when it is changed there: come back here.
+      useOnboardingStore.getState().set({ resume: true });
+      put(name, "settings");
+      // The first time, macOS's box both adds Kalima to the list and leads
+      // there; after that, straight to the page.
+      if (name === "accessibility" && !visited.current) {
+        visited.current = true;
+        await requestAccessibilityPermission();
+      } else await openSettings(name);
     } catch (error) {
-      console.error("Failed to request microphone permission:", error);
+      console.error(`Failed to ask for ${name}:`, error);
+      put(name, before);
       notify({ title: t("onboarding.permissions.errors.requestFailed") });
     }
   };
 
   return {
     platform: os,
-    microphone,
-    accessibility,
-    checked: microphone !== "checking" && accessibility !== "checking",
+    rows,
+    status,
+    checked: !checking,
     needed,
     allGranted,
-    microphoneAsked,
-    requestMicrophone,
-    requestAccessibility,
+    stuck: status.accessibility === "refused",
+    allow,
   };
 };

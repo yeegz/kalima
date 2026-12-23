@@ -11,7 +11,6 @@
         "lecture": "Ana fikirler, terimler ve tekrar soruları.",
         "note": "Sesli düşünün. Size düzenli hâliyle döner."
       },
-      "systemAudio": "Aramanın sesini de kaydet",
       "failed": "Oturum başlamadı",
       "go": {
         "meeting": "Toplantıyı başlat",
@@ -27,7 +26,13 @@
       "voicesGetting": "Ses modeli indiriliyor, %{{percent}}",
       "goFile": "Notları yaz",
       "record": "Kaydet",
-      "keepSound": "Sesi sakla"
+      "keepSound": "Sesi sakla",
+      "place": "Nerede",
+      "places": {
+        "online": "Çevrimiçi",
+        "room": "Yüz yüze",
+        "hybrid": "Karma"
+      }
     },
     "live": {
       "recording": "Dinliyor",
@@ -47,7 +52,9 @@
       "marked": "İşaretlendi",
       "failed": "Bu olmadı",
       "voices": "Kimin ne dediği belirleniyor",
-      "reading": "Kayıt yazıya dökülüyor"
+      "reading": "Kayıt yazıya dökülüyor",
+      "inRoom": "Odada",
+      "onCall": "Aramada"
     },
     "find": {
       "placeholder": "Ara veya sor",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima bu tür dosyaları okuyamıyor.",
       "disk": "Bu oturumun bir kısmı kaydedilemedi. Diskiniz dolu olabilir.",
       "part_failed": "Bunun bir kısmı yazıya dökülmedi. Sesi saklandı, yeniden denemek için notları yeniden yazın.",
-      "no_notes": "Toparlama modeli yanıt vermedi. Tekrar denemek için notları yeniden yazın."
+      "no_notes": "Toparlama modeli yanıt vermedi. Tekrar denemek için notları yeniden yazın.",
+      "call_silent": "Kalima bilgisayardan hiçbir şey duymuyor. Arama çalıyorsa, sisteminizin gizlilik ayarlarında Kalima'nın bilgisayar sesini kaydetmesine izin verin."
     },
     "voices": {
       "title": "Kimler konuştu",
       "unnamed": "Konuşmacı {{number}}",
-      "name": "Bu sese ad ver"
+      "name": "Bu sese ad ver",
+      "taken": "{{name}} burada zaten başka biri",
+      "takenDetail": "{{name}} adını korur.",
+      "join": "Aynı kişi"
     },
     "manage": {
       "all": "Tümü",
@@ -185,13 +196,32 @@
       "sound": "Ses"
     },
     "tips": {
-      "call": "Bilgisayarınızın çaldığı sesi de kaydeder, böylece aramadakiler de notlarınızda olur. Kapalı: yalnızca mikrofonunuz.",
-      "voices": "Kimin ne söylediğini gösterir, en fazla 4 kişi. Sonradan ad verebilirsiniz.",
+      "voices": "Kayıt sırasında kimin ne dediğini gösterir, en çok 8 kişi. Değiştirmek için bir ada tıklayın.",
       "keep": "Sesi saklar, böylece yeniden dinleyebilirsiniz. Kapalı: yalnızca sözler kalır.",
       "import": "Elinizdeki bir ses veya video dosyasını seçin. Kalima notları ondan yazar.",
       "select": "Birkaçını seçin, sonra bir klasöre taşıyın veya silin.",
       "mark": "Bu anı saklar, sonra kolayca bulursunuz. İsterseniz yanına bir not yazın.",
-      "share": "Bu kişiye ad verin. Sayı, konuşmadaki payını gösterir."
+      "share": "Bu kişiye ad verin. Sayı, konuşmadaki payını gösterir.",
+      "places": {
+        "online": "Herkes aramada. Mikrofonunuzu ve bilgisayarın sesini kaydeder.",
+        "room": "Herkes odada. Yalnızca mikrofonu kaydeder.",
+        "hybrid": "Kimi odada, kimi aramada. İkisini de kaydeder ve herkesi ayırt eder."
+      },
+      "name": "Bu adı değiştirmek için tıklayın",
+      "split": "Sonraki kişinin başladığı yere tıklayın, sonra satırı oradan bölün."
+    },
+    "line": {
+      "edit": "Bu satırı düzelt",
+      "who": "Bunu kim söyledi?",
+      "someoneNew": "Başka biri",
+      "all": "Tüm satırları: {{name}}",
+      "words": "Sözcükleri düzelt",
+      "split": "Buradan böl",
+      "save": "Kaydet",
+      "deleted": "Satır silindi",
+      "undo": "Geri al",
+      "failed": "Satır değişmedi",
+      "notesOld": "Düzeltmeleriniz henüz notlarda yok."
     }
   }
 }

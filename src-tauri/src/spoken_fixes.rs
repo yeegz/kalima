@@ -128,11 +128,23 @@ const NUMBER_WORDS: &[&str] = &[
     "ten",
     "eleven",
     "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
     "twenty",
     "thirty",
     "forty",
     "fifty",
     "sixty",
+    "seventy",
+    "eighty",
+    "ninety",
+    "hundred",
+    "thousand",
     "واحده",
     "اتنين",
     "ثلاثه",
@@ -180,6 +192,11 @@ fn value_of(token: &str) -> Option<Value> {
         // "may" is a month only when it is written as one.
         .filter(|i| *i != 4 || token.starts_with(char::is_uppercase))
         .map(|i| Value::Month(i as u8))
+}
+
+/// Whether two words are values of one kind: two days, two numbers.
+pub(crate) fn same_value_kind(a: &str, b: &str) -> bool {
+    matches!((value_of(a), value_of(b)), (Some(a), Some(b)) if same_kind(a, b))
 }
 
 fn same_kind(a: Value, b: Value) -> bool {

@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Kalima openen",
     "settings": "Instellingen...",
     "checkUpdates": "Controleren op updates...",
     "pasteLast": "Laatste dictaat plakken",
@@ -88,13 +89,18 @@
       "waiting": "Wachten",
       "turnOnMac": "Zet Kalima aan in Systeeminstellingen en kom dan hier terug.",
       "turnOnWindows": "Zet toegang tot de microfoon aan in Windows-instellingen en kom dan hier terug.",
-      "hintBoth": "Sta beide toe om door te gaan",
       "hintMicrophone": "Sta de microfoon toe om door te gaan",
       "welcomeBack": "Welkom terug. We gaan verder waar je was gebleven.",
       "relaunch": "Reageert de sneltoets hierna niet? <relaunch>Start Kalima opnieuw</relaunch> en je komt direct weer hier uit.",
       "boardTitle": "Laat Kalima luisteren en typen",
       "listLabel": "Machtigingsverzoeken",
-      "clickAllowMac": "Klik op Sta toe in het venster dat macOS toont."
+      "clickAllowMac": "Klik op Sta toe in het venster dat macOS toont.",
+      "computerSound": {
+        "name": "Geluid van de computer",
+        "why": "Om de anderen in onlinevergaderingen te horen. Je kunt dit overslaan."
+      },
+      "hintNeeded": "De eerste twee zijn nodig",
+      "stuckMac": "Staat het daar al aan? Zet Kalima uit en weer aan, of <relaunch>start het opnieuw</relaunch>."
     },
     "shell": {
       "back": "Terug",
@@ -232,16 +238,7 @@
       "hint": "Je kunt dit later wijzigen in de instellingen",
       "highFiveLabel": "High five",
       "atLogin": "Kalima starten als ik inlog",
-      "finish": "Klaar",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Klaar",
-        "languages": "Talen",
-        "model": "Spraakmodel",
-        "shortcut": "Sneltoets",
-        "changeLanguages": "Talen wijzigen, {{languages}}",
-        "changeModel": "Spraakmodel wijzigen, {{model}}"
-      }
+      "finish": "Klaar"
     },
     "linux": {
       "tryIt": "Werkt het niet? <guide>Linux-installatiegids</guide>",
@@ -298,15 +295,7 @@
       "title": "Je bent klaar.",
       "toTalk": "Om te praten",
       "hold": "Houd <keys/> vast",
-      "openFrom": "Open Kalima vanuit",
-      "menuBar": "Menubalk",
-      "dock": "Dock",
-      "menuHint": "Het symbool staat in de menubalk.",
-      "dockHint": "Het symbool staat in het Dock.",
-      "startUsing": "Kalima gaan gebruiken",
-      "keepBar": "Balk op het scherm houden",
-      "keepBarOn": "De balk blijft als een klein lijntje waarop je kunt klikken.",
-      "keepBarOff": "Uit: hij verdwijnt zodra je tekst er staat."
+      "startUsing": "Kalima gaan gebruiken"
     },
     "sheets": {
       "done": "Klaar",

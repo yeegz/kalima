@@ -83,7 +83,8 @@ type ContextChip = {
 const SAID_MS = 1100;
 /** "Kept for Slack" stays this long after the paste (`OVERLAY_KEPT_MS`). */
 const KEPT_MS = 2400;
-/** "Taking a little longer" after this much work on one take. */
+/** "Taking a little longer", with Cancel, after this much work on one take:
+ * `SLOW_JOB` in actions.rs brings the cancel key back at the same time. */
 const SLOW_MS = 6000;
 /** "Can't hear you" after this long of silence in a take. */
 const QUIET_MS = 3000;
@@ -172,15 +173,26 @@ const Swap: React.FC<{
 };
 
 /** What the pill is doing, in words: one label for the whole take. */
-const StatusLabel: React.FC<{ status: Status }> = ({ status }) => (
-  <div className="kp-chip kp-status" role="status">
-    <Swap id={status.key} tone={status.tone}>
-      {status.icon === "check" && (
-        <Check size={12} strokeWidth={2.6} aria-hidden="true" />
-      )}
-      {status.icon === "quiet" && <QuietGlyph />}
-      {status.label}
-    </Swap>
+const StatusLabel: React.FC<{
+  status: Status;
+  /** Work that is slow can be given up; the words stay in Home. */
+  cancel?: { label: string; onClick: () => void };
+}> = ({ status, cancel }) => (
+  <div className="kp-chip kp-status" data-cancel={!!cancel || undefined}>
+    <span role="status">
+      <Swap id={status.key} tone={status.tone}>
+        {status.icon === "check" && (
+          <Check size={12} strokeWidth={2.6} aria-hidden="true" />
+        )}
+        {status.icon === "quiet" && <QuietGlyph />}
+        {status.label}
+      </Swap>
+    </span>
+    {cancel && (
+      <button type="button" className="kp-cancel" onClick={cancel.onClick}>
+        {cancel.label}
+      </button>
+    )}
   </div>
 );
 
@@ -289,7 +301,7 @@ const RecordingOverlay: React.FC = () => {
   // Hold the last status chip while the status layer fades out so clearing a
   // badge never swaps back to the app/style chips mid-fade.
   const lastStatusRef = useRef<Status | null>(null);
-  // The words are taking a while: say so once the pill's motion rests.
+  // The words are taking a while: say so, and offer a way out.
   const [slow, setSlow] = useState(false);
 
   // Mic level, smoothed, for the bar.
@@ -781,6 +793,8 @@ const RecordingOverlay: React.FC = () => {
     return () => clearTimeout(id);
   }, [atWork]);
 
+  const canCancel = slow && atWork && !doneFlash;
+
   const pickStyle = (id: string | null) => {
     setStyleId(id);
     setMenuOpen(false);
@@ -967,7 +981,7 @@ const RecordingOverlay: React.FC = () => {
                   ? t("languages.detection.automatic")
                   : languageName(switchedLang, i18n.language),
             }
-          : slow && !doneFlash && atWork
+          : canCancel
             ? { key: "slow", tone: "ink", label: t("overlay.slow") }
             : keptFor && (pasted || !enhancementStatus) && !atWork
               ? {
@@ -1170,7 +1184,19 @@ const RecordingOverlay: React.FC = () => {
           data-on={!!activeStatus || undefined}
           aria-live="polite"
         >
-          {shownStatus && <StatusLabel status={shownStatus} />}
+          {shownStatus && (
+            <StatusLabel
+              status={shownStatus}
+              cancel={
+                canCancel && activeStatus
+                  ? {
+                      label: t("tray.cancel"),
+                      onClick: () => void commands.cancelOperation(),
+                    }
+                  : undefined
+              }
+            />
+          )}
         </div>
       </div>
       {/* One button and one bar from the resting handle to the last fold,

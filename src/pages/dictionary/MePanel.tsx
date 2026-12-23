@@ -386,6 +386,7 @@ const MeEditor: React.FC<{
   // A new item takes the kind its value looks like, until one is picked.
   const [kindPicked, setKindPicked] = useState(edit.index !== "new");
   const item = edit.item;
+  const [opened] = useState(edit.item);
   const multiline = MULTILINE.includes(item.kind);
 
   useLayoutEffect(() => {
@@ -436,7 +437,17 @@ const MeEditor: React.FC<{
   };
 
   return (
-    <div className="k-me-edit expand" role="row" onKeyDown={onKey}>
+    <div
+      className="k-me-edit expand"
+      data-unsaved={
+        item.value !== opened.value ||
+        item.label !== opened.label ||
+        cues !== opened.cues.join(", ") ||
+        undefined
+      }
+      role="row"
+      onKeyDown={onKey}
+    >
       <div className="k-me-edit-row">
         <Select
           label={t("dictionary.me.kindLabel")}

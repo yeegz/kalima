@@ -309,10 +309,11 @@ export const Practice: React.FC<PracticeProps> = ({
                 <Glyph d={G.wave} size={15} />
               </span>
               <div>
+                {/* The line says the model's name itself. */}
                 <strong>
-                  {model?.name ?? t("onboarding.sheets.model.title")}
+                  {detail ||
+                    (model?.name ?? t("onboarding.sheets.model.title"))}
                 </strong>
-                {detail && <div className="sub">{detail}</div>}
               </div>
               {cardAction}
             </div>

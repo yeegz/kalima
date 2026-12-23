@@ -127,12 +127,23 @@ export const NoticePanel: React.FC = () => {
   const rows: (NoticeRowProps & { id: string })[] = [
     ...local
       .filter((notice) => isShown(notice.id))
-      .map(({ id, level, title, detail, action }) => ({
+      .map(({ id, level, title, detail, action, kept }) => ({
         id,
         level,
         title,
         detail,
-        action,
+        // What a click offered is done with once it is taken: Undo twice
+        // would do it twice.
+        action:
+          action && !kept
+            ? {
+                ...action,
+                onClick: () => {
+                  clearLocal(id);
+                  action.onClick();
+                },
+              }
+            : action,
         onDismiss: () => clearLocal(id),
       })),
     ...notices

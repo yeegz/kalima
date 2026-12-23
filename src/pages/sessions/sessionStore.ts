@@ -31,6 +31,8 @@ interface SessionStore {
   draft: string;
   /** The session whose page is open. */
   viewing: string | null;
+  /** The running session whose page was left for the list. */
+  leftLive: string | null;
   setLive: (session: Session) => void;
 }
 
@@ -45,6 +47,7 @@ export const useSessionStore = create<SessionStore>()((set) => ({
   version: 0,
   draft: "",
   viewing: null,
+  leftLive: null,
   setLive: (session) => {
     beats.length = 0;
     set({ live: session, clockMs: session.duration_ms, draft: "" });

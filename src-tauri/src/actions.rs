@@ -23,7 +23,7 @@ use specta::Type;
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tauri_specta::Event;
@@ -154,16 +154,45 @@ const CANCELLATION_POLL_INTERVAL: Duration = Duration::from_millis(25);
 /// Deadline for the whole post-processing step, retries included. Each HTTP
 /// request also stops at 55 s (`llm_client`), and a timeout isn't retried.
 const POST_PROCESS_TIMEOUT: Duration = Duration::from_secs(60);
+/// A full prompt is written without a model after this long.
+const FULL_PROMPT_TIME: Duration = Duration::from_secs(20);
 
 /// Bumped per recording session, so a late paste from an earlier session
 /// doesn't reset the tray or hide the overlay of a newer one.
 static RECORDING_SESSION: AtomicU64 = AtomicU64::new(0);
+
+/// Puts the pill and the tray icon back to rest when pasting crashes, so
+/// neither works forever.
+struct RestOnPanic(AppHandle);
+
+impl Drop for RestOnPanic {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            utils::hide_recording_overlay(&self.0);
+            set_tray_state(&self.0, TrayIconState::Idle);
+        }
+    }
+}
 
 /// Drop guard that finishes the transcription pipeline, including immediate
 /// model unloading on early exits.
 struct FinishGuard(AppHandle, Arc<TranscriptionManager>);
 impl Drop for FinishGuard {
     fn drop(&mut self) {
+        // Before the coordinator hears of it: the take it starts next asks
+        // for the cancel key itself.
+        end_job(&self.0);
+        if std::thread::panicking() {
+            // Nothing after the panic runs, so nothing else would clear the
+            // pill, which now moves for as long as it is told to work.
+            error!("The dictation pipeline panicked; back to idle");
+            utils::hide_recording_overlay(&self.0);
+            set_tray_state(&self.0, TrayIconState::Idle);
+            notices::raise(
+                &self.0,
+                Notice::new(NoticeCode::TranscriptionFailed, NoticeSource::Dictation),
+            );
+        }
         self.1.maybe_unload_immediately("transcription session");
         if let Some(c) = self.0.try_state::<TranscriptionCoordinator>() {
             c.notify_processing_finished();
@@ -173,6 +202,41 @@ impl Drop for FinishGuard {
         // they don't sit in malloc arenas until they get swapped out (#1792).
         crate::memory::trim_freed_memory();
     }
+}
+
+/// Work on a take this long, and it can be cancelled again: the pill says it
+/// is slow and offers Cancel (`SLOW_MS` in RecordingOverlay.tsx). Not from the
+/// start, so Esc stays with the app being typed in for every ordinary take.
+const SLOW_JOB: Duration = Duration::from_secs(6);
+/// The take being worked on, 0 when none is.
+static JOB: Mutex<u64> = Mutex::new(0);
+
+/// Whether a finished recording is being transcribed or rewritten.
+pub(crate) fn job_running() -> bool {
+    *JOB.lock().unwrap_or_else(|e| e.into_inner()) != 0
+}
+
+/// Work on a finished recording begins. If it is still going after `SLOW_JOB`,
+/// the cancel shortcut comes back.
+fn begin_job(app: &AppHandle) {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    let id = NEXT.fetch_add(1, Ordering::Relaxed);
+    *JOB.lock().unwrap_or_else(|e| e.into_inner()) = id;
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(SLOW_JOB).await;
+        // Held while it registers, so a job ending now unregisters after it.
+        let job = JOB.lock().unwrap_or_else(|e| e.into_inner());
+        if *job == id {
+            shortcut::register_cancel_shortcut(&app);
+        }
+    });
+}
+
+fn end_job(app: &AppHandle) {
+    let mut job = JOB.lock().unwrap_or_else(|e| e.into_inner());
+    *job = 0;
+    shortcut::unregister_cancel_shortcut(app);
 }
 
 // Shortcut Action Trait
@@ -1435,47 +1499,86 @@ enum PostProcessOutcome {
 /// for the rules, the dictation and the answer together.
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 const APPLE_PIECE_WORDS: usize = 350;
-/// A request is sorted in smaller pieces: more of it comes through.
-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-const APPLE_SORT_WORDS: usize = 220;
-/// Nobody waits longer than this for a long dictation: what isn't rewritten
-/// by then stays as it was said.
-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-const APPLE_SORT_TIME: Duration = Duration::from_secs(25);
+/// Nor for a long dictation: what isn't rewritten by then stays as it was
+/// said.
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 const APPLE_TIME: Duration = Duration::from_secs(35);
 
-/// The full prompt from its parts, piece by piece.
-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-async fn apple_prompt(template: &str, said: &str) -> Option<String> {
-    use crate::prompt_style::{for_small_model, Parts, Way};
-    let system = build_system_prompt(&for_small_model(template, Way::Sorted));
-    let mut parts = Parts::default();
+/// A full prompt. Rules write it; a model only puts in the marks nobody said
+/// out loud, and settles a correction the rules can't. It never gets to word
+/// the request: a "don't" that went missing, or a question it answered, can't
+/// be told from a good rewrite. Without a model, or when it is slow, the rules
+/// manage alone. `ask` gives it instructions and a text.
+async fn full_prompt<F, A>(said: &str, ask: F) -> String
+where
+    F: Fn(String, String) -> A,
+    A: Future<Output = Option<String>>,
+{
+    use crate::prompt_write::{draft, SETTLE};
+    let mut draft = draft(said);
     let started = Instant::now();
-    for piece in crate::prompt_style::pieces(said, APPLE_SORT_WORDS) {
-        if started.elapsed() > APPLE_SORT_TIME {
-            warn!("Sorting the request took too long; cleaning it instead");
-            return None;
+    let ask = |system: String, text: String| {
+        let answer = ask(system, text);
+        async move {
+            let left = FULL_PROMPT_TIME.checked_sub(started.elapsed())?;
+            let answer = tokio::time::timeout(left, answer).await;
+            if answer.is_err() {
+                warn!("The model took too long with the prompt; doing without");
+            }
+            answer.ok().flatten()
         }
-        let (system, piece) = (system.clone(), crate::prompt_style::to_sort(&piece));
-        let answer = ask_apple(move || apple_intelligence::prompt_parts(&system, &piece))
-            .await
-            .map_err(|e| error!("Apple Intelligence couldn't sort the request: {e}"))
-            .ok()?;
-        debug!("Apple Intelligence sorted the request: {answer}");
-        parts.add(serde_json::from_str(&answer).ok()?);
-    }
-    let Some(written) = parts.write(said) else {
-        warn!("The sorted request couldn't be made into a prompt; cleaning it instead");
-        return None;
     };
-    validate_post_processed_output(said, &build_system_prompt(template), &written)
+    if let Some(text) = draft.unsettled() {
+        if let Some(answer) = ask(SETTLE.to_string(), text).await {
+            debug!("Correction settled: {}", draft.settle(&answer));
+        }
+    }
+    for piece in draft.unmarked() {
+        let Some(answer) = ask(draft.marks_wanted(&piece), piece.clone()).await else {
+            break;
+        };
+        debug!("Marks used: {}", draft.mark(&piece, &answer));
+    }
+    draft.write()
+}
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+async fn apple_full_prompt(said: &str) -> String {
+    let there = tokio::sync::OnceCell::new();
+    full_prompt(said, |system, text| {
+        let there = &there;
+        async move {
+            // Only once there is something to ask.
+            let permit = there
+                .get_or_init(|| async {
+                    if !apple_intelligence::check_apple_intelligence_availability() {
+                        return None;
+                    }
+                    let first = apple_intelligence::GoesFirst::now();
+                    let permit = APPLE_INTELLIGENCE_LIMIT.acquire().await.ok()?;
+                    Some((first, permit))
+                })
+                .await;
+            permit.as_ref()?;
+            // It gives back what it got, with marks. Now and then it says one
+            // sentence over and over; without an end that takes 20 seconds.
+            let room = text.chars().map(|c| if c.is_ascii() { 1 } else { 3 });
+            let room = i32::try_from(room.sum::<usize>() / 2 + 60).unwrap_or(0);
+            ask_apple(move || {
+                let text = ["Text:\n", &text].concat();
+                apple_intelligence::process_text(&system, &text, room, false)
+            })
+            .await
+            .map_err(|err| warn!("Apple Intelligence couldn't help with the prompt: {err}"))
+            .ok()
+        }
+    })
+    .await
 }
 
 /// One rewrite by Apple Intelligence that passed its check. Free text first
-/// (fast, rewrites more). When the answer is refused, a full prompt falls back
-/// to clean sentences and any other style gets one guided try, which sticks
-/// to the words.
+/// (fast, rewrites more). When the answer is refused, it gets one guided try,
+/// which sticks to the words.
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 async fn apple_rewrite(
     style: &str,
@@ -1483,32 +1586,8 @@ async fn apple_rewrite(
     said: &str,
     token_limit: i32,
 ) -> Result<String, EnhancementStage> {
-    use crate::prompt_style::{for_small_model, wanted, way, Way};
-    let mut tries: Vec<(String, bool)> = Vec::new();
-    if wanted(template) {
-        match way(said) {
-            Way::Sorted => {
-                if let Some(written) = apple_prompt(template, said).await {
-                    return Ok(written);
-                }
-            }
-            Way::Short => tries.push((
-                build_system_prompt(&for_small_model(template, Way::Short)),
-                false,
-            )),
-            Way::AsIs => {}
-        }
-        let clean = crate::kalima_styles::KalimaStyle::AiClean
-            .prompt()
-            .unwrap_or_default();
-        tries.push((
-            build_system_prompt(&crate::kalima_styles::with_language_hint(&clean, said)),
-            false,
-        ));
-    } else {
-        let system = build_system_prompt(template);
-        tries = vec![(system.clone(), false), (system, true)];
-    }
+    let system = build_system_prompt(template);
+    let tries = [(system.clone(), false), (system, true)];
     let user = build_user_content(template, said);
     let mut failed = EnhancementStage::Failed;
     for (system, guided) in tries {
@@ -1568,6 +1647,29 @@ where
     }
 }
 
+/// "Full prompt" on some words, as a take goes through it: `prompt_eval`
+/// marks what comes out.
+#[cfg(test)]
+pub(crate) async fn full_prompt_for_eval(
+    settings: &AppSettings,
+    said: &str,
+) -> (Option<String>, EnhancementStage) {
+    let settled = crate::spoken_fixes::settle_corrections(said);
+    let mut stage = EnhancementStage::Failed;
+    let outcome =
+        post_process_transcription_detailed(settings, &settled, &mut None, &mut stage).await;
+    match outcome {
+        PostProcessOutcome::Done(text) => {
+            let text = crate::kalima_styles::tidy_layout(&text, None, None, &settled, None);
+            (
+                Some(crate::spoken_fixes::finish("kalima_ai_prompt", &text)),
+                stage,
+            )
+        }
+        _ => (None, stage),
+    }
+}
+
 #[cfg(test)]
 async fn post_process_transcription(
     settings: &AppSettings,
@@ -1578,7 +1680,39 @@ async fn post_process_transcription(
     post_process_transcription_detailed(settings, transcription, cloud_attempt, &mut stage).await
 }
 
+/// The rewrite the selected style asks for. A full prompt never fails: when
+/// no model can write it, or what one wrote lost something, the rules do.
 async fn post_process_transcription_detailed(
+    settings: &AppSettings,
+    transcription: &str,
+    cloud_attempt: &mut Option<crate::home::Tidy>,
+    stage_out: &mut EnhancementStage,
+) -> PostProcessOutcome {
+    let full_prompt = settings
+        .post_process_selected_prompt_id
+        .as_ref()
+        .and_then(|id| settings.post_process_prompts.iter().find(|p| p.id == *id))
+        .is_some_and(|p| {
+            !crate::prompt_style::is_own(&p.id) && crate::prompt_style::wanted(&p.prompt)
+        });
+    if !full_prompt || is_blank_transcription(transcription) {
+        return rewrite_transcription(settings, transcription, cloud_attempt, stage_out).await;
+    }
+    let draft = crate::prompt_write::draft(transcription);
+    if draft.is_done() {
+        *stage_out = EnhancementStage::Unchanged;
+        return PostProcessOutcome::Done(draft.write());
+    }
+    let outcome = rewrite_transcription(settings, transcription, cloud_attempt, stage_out).await;
+    *stage_out = EnhancementStage::Enhanced;
+    match outcome {
+        PostProcessOutcome::Done(text) => PostProcessOutcome::Done(text),
+        // No model to ask.
+        _ => PostProcessOutcome::Done(draft.write()),
+    }
+}
+
+async fn rewrite_transcription(
     settings: &AppSettings,
     transcription: &str,
     cloud_attempt: &mut Option<crate::home::Tidy>,
@@ -1661,6 +1795,42 @@ async fn post_process_transcription_detailed(
     // field the endpoint understands and retries without it if rejected.
     let disable_reasoning = matches!(provider.id.as_str(), "custom" | "openrouter");
 
+    let own = crate::prompt_style::is_own(&selected_prompt_id);
+    if !own && crate::prompt_style::wanted(&prompt) && provider.id != APPLE_INTELLIGENCE_PROVIDER_ID
+    {
+        let cloud = crate::home::Tidy::from_settings(settings).filter(|tidy| tidy.cloud);
+        let sent = std::sync::atomic::AtomicBool::new(false);
+        let text = full_prompt(transcription, |system, text| {
+            sent.store(true, Ordering::SeqCst);
+            let (provider, api_key, model) = (&provider, api_key.clone(), &model);
+            async move {
+                let text = ["Text:\n", &text].concat();
+                match crate::llm_client::send_chat_completion_with_schema(
+                    provider,
+                    api_key,
+                    model,
+                    text,
+                    Some(system),
+                    None,
+                    disable_reasoning,
+                )
+                .await
+                {
+                    Ok(answer) => answer.map(|a| strip_think_block(&a).to_string()),
+                    Err(e) => {
+                        warn!("'{}' couldn't help with the prompt: {e}", provider.id);
+                        None
+                    }
+                }
+            }
+        })
+        .await;
+        // Nothing leaves the computer when nothing had to be asked.
+        *cloud_attempt = cloud.filter(|_| sent.load(Ordering::SeqCst));
+        *stage_out = EnhancementStage::Enhanced;
+        return PostProcessOutcome::Done(text);
+    }
+
     if provider.supports_structured_output {
         debug!("Using structured outputs for provider '{}'", provider.id);
 
@@ -1671,6 +1841,10 @@ async fn post_process_transcription_detailed(
         if provider.id == APPLE_INTELLIGENCE_PROVIDER_ID {
             #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
             {
+                if crate::prompt_style::wanted(&prompt) {
+                    *stage_out = EnhancementStage::Enhanced;
+                    return PostProcessOutcome::Done(apple_full_prompt(transcription).await);
+                }
                 if !apple_intelligence::check_apple_intelligence_availability() {
                     debug!(
                         "Apple Intelligence selected but not currently available on this device"
@@ -1732,19 +1906,6 @@ async fn post_process_transcription_detailed(
                 // A long dictation goes piece by piece; a piece that can't be
                 // rewritten stays as it was said.
                 let started = Instant::now();
-                let mut template = prompt.clone();
-                if crate::prompt_style::wanted(&prompt) {
-                    if let Some(written) = apple_prompt(&prompt, transcription).await {
-                        *stage_out = EnhancementStage::Enhanced;
-                        return PostProcessOutcome::Done(written);
-                    }
-                    template = crate::kalima_styles::with_language_hint(
-                        &crate::kalima_styles::KalimaStyle::AiClean
-                            .prompt()
-                            .unwrap_or_default(),
-                        transcription,
-                    );
-                }
                 let mut written = Vec::with_capacity(pieces.len());
                 let mut kept = 0;
                 for piece in &pieces {
@@ -1754,7 +1915,7 @@ async fn post_process_transcription_detailed(
                         written.push(piece.clone());
                         continue;
                     }
-                    match apple_rewrite(&selected_prompt_id, &template, piece, token_limit).await {
+                    match apple_rewrite(&selected_prompt_id, &prompt, piece, token_limit).await {
                         Ok(valid) => written.push(valid),
                         Err(stage) => {
                             *stage_out = stage;
@@ -2171,7 +2332,7 @@ async fn rewrite(
         .then_some(screen.as_ref())
         .flatten();
     let settled = crate::context_words::spell(&settled, shared, code);
-    let me_inserted = crate::personal_info::placeholders_in(&settled);
+    let mut me_inserted = crate::personal_info::placeholders_in(&settled);
     // Only a snippet or a detail: nothing of theirs to rewrite.
     let nothing_to_tidy = crate::personal_info::only_placeholders(transcription);
     let (opening, closing) = crate::personal_info::placeholders_at_ends(&settled);
@@ -2204,6 +2365,12 @@ async fn rewrite(
                     .map(|p| p.prompt.clone())
                     .unwrap_or(prompt);
                 base_prompt = Some(prompt.clone());
+                if crate::prompt_style::wanted(&prompt) {
+                    // One that was taken back isn't missing from the prompt.
+                    me_inserted = crate::personal_info::placeholders_in(
+                        &crate::prompt_write::draft(&settled).settled(),
+                    );
+                }
                 email_layout = crate::kalima_styles::email_frame(&id)
                     .map(|frame| frame.around(opening_text.as_deref(), closing_text.as_deref()));
                 subject_line = id == crate::kalima_styles::EMAIL_SUBJECT_ID;
@@ -2872,6 +3039,7 @@ impl ShortcutAction for TranscribeAction {
         };
         let cancel_generation = rm.cancel_generation();
 
+        begin_job(app);
         tauri::async_runtime::spawn(async move {
             let _guard = FinishGuard(ah.clone(), Arc::clone(&tm));
             debug!(
@@ -2947,8 +3115,45 @@ impl ShortcutAction for TranscribeAction {
                         }
                     };
 
+                    // A cancelled take goes nowhere, but words already worked out,
+                    // or a recording that was only slow, are kept in Home: giving
+                    // up on the wait is not giving up on what was said.
+                    let keep_cancelled = |words: &str,
+                                          language: Option<
+                        crate::language_detection::LanguageDecision,
+                    >| {
+                        if !wav_saved {
+                            return;
+                        }
+                        if let Err(err) = hm.save_entry(
+                            file_name.clone(),
+                            words.to_string(),
+                            post_process,
+                            None,
+                            None,
+                            language,
+                            crate::home::TakeDetails::for_take(
+                                heard_by.clone(),
+                                sample_count,
+                                target_app.clone(),
+                                stop_time.elapsed(),
+                                None,
+                            ),
+                        ) {
+                            error!("Failed to keep a cancelled take: {err}");
+                        }
+                    };
+
                     if rm.was_cancelled_since(cancel_generation) {
                         debug!("Transcription operation cancelled before output handling");
+                        match &transcription_result {
+                            Ok(done) if !done.text.trim().is_empty() => {
+                                keep_cancelled(&done.text, done.language.clone())
+                            }
+                            // Not written out yet, but the recording is there.
+                            Err(_) => keep_cancelled("", None),
+                            _ => {}
+                        }
                         utils::hide_recording_overlay(&ah);
                         set_tray_state(&ah, TrayIconState::Idle);
                         return;
@@ -3107,6 +3312,9 @@ impl ShortcutAction for TranscribeAction {
                             .await
                             else {
                                 debug!("Transcription operation cancelled during output handling");
+                                if !is_voice_edit && !transcription.trim().is_empty() {
+                                    keep_cancelled(&transcription, language);
+                                }
                                 emit_enhancement_state(
                                     &ah,
                                     session,
@@ -3122,6 +3330,9 @@ impl ShortcutAction for TranscribeAction {
 
                             if rm.was_cancelled_since(cancel_generation) {
                                 debug!("Transcription operation cancelled before paste");
+                                if !is_voice_edit && !transcription.trim().is_empty() {
+                                    keep_cancelled(&transcription, language);
+                                }
                                 emit_enhancement_state(
                                     &ah,
                                     session,
@@ -3240,6 +3451,7 @@ impl ShortcutAction for TranscribeAction {
                                 std::thread::Builder::new()
                                     .name("paste".into())
                                     .spawn(move || {
+                                        let _rest = RestOnPanic(ah_clone.clone());
                                         if rm_for_paste.was_cancelled_since(cancel_generation) {
                                             debug!(
                                                 "Transcription operation cancelled before paste"
@@ -4210,7 +4422,93 @@ mod tests {
             &mut cloud_attempt,
         ));
         server.join().unwrap();
-        assert_eq!(outcome, PostProcessOutcome::Failed);
+        // Their own words, tidied by rule, and none of the instructions.
+        assert_eq!(
+            outcome,
+            PostProcessOutcome::Done("Trying out examples of what ChatGPT can do.".into())
+        );
+    }
+
+    /// A full prompt from a provider that answers `status` with `body`.
+    fn full_prompt_from(said: &str, status: &str, body: String) -> PostProcessOutcome {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let head = format!(
+            "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            body.len()
+        );
+        // However often it is asked; it ends with the test.
+        thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { return };
+                let mut buf = [0u8; 16384];
+                let _ = stream.read(&mut buf);
+                let _ = stream.write_all(head.as_bytes());
+                let _ = stream.write_all(body.as_bytes());
+            }
+        });
+        let mut settings = post_process_settings("");
+        settings.post_process_prompts[0].prompt = crate::prompt_style::instructions();
+        // Not Apple's model, which has a path of its own.
+        let provider = settings
+            .post_process_providers
+            .iter_mut()
+            .find(|provider| provider.id == "custom")
+            .expect("a provider of one's own");
+        provider.base_url = format!("http://{addr}/v1");
+        settings.post_process_provider_id = "custom".into();
+        settings
+            .post_process_models
+            .insert("custom".into(), "model".into());
+        tauri::async_runtime::block_on(post_process_transcription(&settings, said, &mut None))
+    }
+
+    #[test]
+    fn a_provider_can_write_the_prompt_but_not_change_what_was_meant() {
+        let said = "okay so the export is slow look into it in export.rs but don't change the file format and maybe suggest a cache";
+        let here = PostProcessOutcome::Done(crate::prompt_write::draft(said).write());
+        let answer = |content: &str| {
+            serde_json::json!({ "choices": [{ "message": { "content": content } }] }).to_string()
+        };
+        let words = |outcome: &PostProcessOutcome| match outcome {
+            PostProcessOutcome::Done(text) => crate::prompt_write::words_of(text),
+            other => panic!("{other:?}"),
+        };
+        // Its marks are used, and nothing else it says.
+        for (status, body) in [
+            ("200 OK", answer("Okay, so the export is slow. Look into it in export.rs, but don't change the file format. And maybe suggest a cache.")),
+            ("200 OK", answer("The export is slow. Investigate the cause in export.rs. You may suggest a cache.")),
+            ("200 OK", answer("The export is fast. Look into it in import.rs and change the file format. Definitely suggest a cache.")),
+            ("200 OK", answer("Okay, so the export is slow. Look into it in export.rs, but change the file format. And also email the whole team.")),
+            ("200 OK", answer("Sure, here is the fix:\n```rust\nfn export() {}\n```")),
+            ("200 OK", answer("   ")),
+            ("200 OK", "{\"choices\": []}".into()),
+            ("200 OK", "<html>not json</html>".into()),
+            ("401 Unauthorized", "{\"error\": \"bad key\"}".into()),
+            ("500 Internal Server Error", String::new()),
+        ] {
+            let got = full_prompt_from(said, status, body.clone());
+            assert_eq!(words(&got), words(&here), "{status} {body}");
+        }
+    }
+
+    #[test]
+    fn a_full_prompt_needs_no_provider() {
+        let said = "um can you fix the login page and don't touch the signup page";
+        let written = PostProcessOutcome::Done(
+            "Fix the login page. Do not touch the signup page.".to_string(),
+        );
+        // Nobody listens there.
+        let mut settings = post_process_settings("http://127.0.0.1:9/v1");
+        settings.post_process_prompts[0].prompt = crate::prompt_style::instructions();
+        let run = |settings: &AppSettings| {
+            tauri::async_runtime::block_on(post_process_transcription(settings, said, &mut None))
+        };
+        assert_eq!(run(&settings), written);
+        settings.post_process_models.clear();
+        assert_eq!(run(&settings), written);
+        settings.post_process_provider_id = "gone".into();
+        assert_eq!(run(&settings), written);
     }
 
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]

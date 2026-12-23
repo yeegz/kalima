@@ -1,7 +1,7 @@
 {
-  "version_target": "0.2.1",
+  "version_target": "0.3.0",
   "generated_at": "2026-12-23",
-  "commit_baseline": "47428138",
+  "commit_baseline": "6afce4f9",
   "targets": [
     "macos-aarch64",
     "macos-x86_64",

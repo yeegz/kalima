@@ -50,6 +50,9 @@ impl TrayIconState {
     }
 }
 
+/// The menu item that opens the main window on Home.
+pub const OPEN_KALIMA: &str = "open_kalima";
+
 /// Everything the tray *menu* (and tooltip) depends on. When two snapshots
 /// compare equal the menu is not rebuilt.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -734,7 +737,7 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
     #[cfg(not(target_os = "macos"))]
     let (settings_accelerator, quit_accelerator) = (Some("Ctrl+,"), Some("Ctrl+Q"));
 
-    // The board's menu: Paste the last dictation, Settings, Check for
+    // The board's menu: Open Kalima, Paste the last dictation, Settings, Check for
     // updates, Quit Kalima. The version shows in the icon's tooltip.
     let version_label = version_label();
     let settings_i = MenuItem::with_id(
@@ -817,6 +820,11 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
         }
         menu
     };
+
+    // The way in, first and in the same place whatever is going on.
+    let open_i = MenuItem::with_id(app, OPEN_KALIMA, &strings.open_kalima, true, None::<&str>)?;
+    menu.insert(&separator()?, 0)?;
+    menu.insert(&open_i, 0)?;
 
     // When update checks are forced off (e.g. HANDY_DISABLE_UPDATER, set by
     // the Nix package), the item is dropped from the menu rather than shown

@@ -306,6 +306,7 @@ const EditorRow: React.FC<{
   const first = useRef<HTMLInputElement>(null);
   const second = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
   const [confirming, setConfirming] = useState(false);
+  const [opened] = useState(edit);
 
   useLayoutEffect(() => {
     // Prefilled from Home: go straight to how it should be written.
@@ -341,6 +342,7 @@ const EditorRow: React.FC<{
   return (
     <div
       className="k-dict-grid k-dict-edit expand"
+      data-unsaved={edit.a !== opened.a || edit.b !== opened.b || undefined}
       role="row"
       onKeyDown={onKey}
     >
@@ -482,6 +484,7 @@ const FillerCard: React.FC = () => {
           <input
             ref={field}
             className="field k-fill-field"
+            data-unsaved={draft !== list.join(sep) || undefined}
             value={draft}
             dir="auto"
             spellCheck={false}

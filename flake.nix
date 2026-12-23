@@ -101,7 +101,16 @@
               allowBuiltinFetchGit = true;
             };
 
+            # The sandbox has no network for scripts/get-speaker-model.ts: it finds
+            # the file in place.
+            speakerModel = pkgs.fetchurl {
+              url = "https://huggingface.co/handy-computer/Nemotron-3-Diarization-gguf/resolve/dfb4385f5adcd8a108821404b787dbf3835b4590/Nemotron-3-Diarization-Q8_0.gguf";
+              hash = "sha256-i7bbs94QyU8rQT6D4CGfanxKhuOpvjB04rRuF7l3ACg=";
+            };
+
             postPatch = ''
+              cp $speakerModel src-tauri/resources/models/Nemotron-3-Diarization-Q8_0.gguf
+
               ${pkgs.jq}/bin/jq '.bundle.createUpdaterArtifacts = false' \
                 src-tauri/tauri.conf.json > $TMPDIR/tauri.conf.json
               cp $TMPDIR/tauri.conf.json src-tauri/tauri.conf.json

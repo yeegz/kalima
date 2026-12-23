@@ -11,7 +11,6 @@
         "lecture": "Ideias principais, termos e perguntas para revisar.",
         "note": "Pense em voz alta. Tudo volta em ordem."
       },
-      "systemAudio": "Gravar também o som da chamada",
       "failed": "A sessão não começou",
       "go": {
         "meeting": "Iniciar reunião",
@@ -27,7 +26,13 @@
       "voicesGetting": "Baixando o modelo de vozes, {{percent}}%",
       "goFile": "Escrever as notas",
       "record": "Gravar",
-      "keepSound": "Manter o som"
+      "keepSound": "Manter o som",
+      "place": "Onde é",
+      "places": {
+        "online": "Online",
+        "room": "Presencial",
+        "hybrid": "Híbrida"
+      }
     },
     "live": {
       "recording": "Ouvindo",
@@ -47,7 +52,9 @@
       "marked": "Marcado",
       "failed": "Não funcionou",
       "voices": "Descobrindo quem disse o quê",
-      "reading": "Transcrevendo a gravação"
+      "reading": "Transcrevendo a gravação",
+      "inRoom": "Na sala",
+      "onCall": "Na chamada"
     },
     "find": {
       "placeholder": "Pesquise ou pergunte",
@@ -160,12 +167,16 @@
       "bad_file": "O Kalima não consegue ler esse tipo de arquivo.",
       "disk": "Parte desta sessão não pôde ser salva. Seu disco pode estar cheio.",
       "part_failed": "Uma parte não foi transcrita. O som foi mantido: escreva as notas de novo para tentar outra vez.",
-      "no_notes": "O modelo de escrita não respondeu. Escreva as notas de novo para tentar outra vez."
+      "no_notes": "O modelo de escrita não respondeu. Escreva as notas de novo para tentar outra vez.",
+      "call_silent": "O Kalima não ouve nada do computador. Se a chamada está tocando, permita que o Kalima grave o som do computador nos ajustes de privacidade do sistema."
     },
     "voices": {
       "title": "Quem falou",
       "unnamed": "Voz {{number}}",
-      "name": "Dar nome a esta voz"
+      "name": "Dar nome a esta voz",
+      "taken": "{{name}} já é outra pessoa aqui",
+      "takenDetail": "{{name}} mantém o nome.",
+      "join": "São a mesma pessoa"
     },
     "manage": {
       "all": "Tudo",
@@ -185,13 +196,32 @@
       "sound": "Som"
     },
     "tips": {
-      "call": "Também grava o que toca no computador, para que as pessoas da chamada apareçam nas notas. Desligado: só o seu microfone.",
-      "voices": "Mostra quem disse o quê, até 4 pessoas. Você pode dar nomes a elas depois.",
+      "voices": "Mostra quem diz o quê enquanto você grava, até 8 pessoas. Clique em um nome para mudá-lo.",
       "keep": "Guarda o áudio para você ouvir de novo. Desligado: ficam só as palavras.",
       "import": "Escolha um arquivo de áudio ou vídeo que você já tem. A Kalima escreve as notas a partir dele.",
       "select": "Escolha vários e mova para uma pasta ou exclua.",
       "mark": "Guarda este momento para você achar fácil depois. Escreva uma nota junto, se quiser.",
-      "share": "Dê um nome a esta pessoa. O número é quanto ela falou do total."
+      "share": "Dê um nome a esta pessoa. O número é quanto ela falou do total.",
+      "places": {
+        "online": "Todos estão em uma chamada. Grava seu microfone e o som do computador.",
+        "room": "Todos estão na sala. Grava só o microfone.",
+        "hybrid": "Alguns estão na sala e outros na chamada. Grava os dois e distingue todos."
+      },
+      "name": "Clique para mudar este nome",
+      "split": "Clique onde a próxima pessoa começa e divida a linha ali."
+    },
+    "line": {
+      "edit": "Corrigir esta linha",
+      "who": "Quem disse isto?",
+      "someoneNew": "Outra pessoa",
+      "all": "Todas as linhas de {{name}}",
+      "words": "Corrigir as palavras",
+      "split": "Dividir aqui",
+      "save": "Salvar",
+      "deleted": "Linha excluída",
+      "undo": "Desfazer",
+      "failed": "A linha não foi alterada",
+      "notesOld": "As notas ainda não têm suas correções."
     }
   }
 }

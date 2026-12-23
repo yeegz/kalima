@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * A button and the menu it opens (`.menu`). It closes on a pick, on Escape
@@ -14,9 +15,28 @@ export const Menu: React.FC<{
   place?: string;
   quiet?: boolean;
   disabled?: boolean;
+  /** Over the page and not in it, where what is around it would cut it off. */
+  floating?: boolean;
+  /** Told when it opens and closes. */
+  onOpen?: (open: boolean) => void;
   children: (close: () => void) => React.ReactNode;
-}> = ({ label, className, face, place = "", quiet, disabled, children }) => {
-  const [open, setOpen] = useState(false);
+}> = ({
+  label,
+  className,
+  face,
+  place = "",
+  quiet,
+  disabled,
+  floating,
+  onOpen,
+  children,
+}) => {
+  const [open, setOpenNow] = useState(false);
+  const [at, setAt] = useState<React.CSSProperties>();
+  const setOpen = (next: boolean) => {
+    setOpenNow(next);
+    if (next !== open) onOpen?.(next);
+  };
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -26,13 +46,36 @@ export const Menu: React.FC<{
     buttonRef.current?.focus({ preventScroll: true });
   };
 
+  // Beside its button, on the side with room.
+  useLayoutEffect(() => {
+    const button = buttonRef.current?.getBoundingClientRect();
+    const list = listRef.current;
+    if (!open || !floating || !button || !list) return;
+    const { offsetWidth: width, offsetHeight: height } = list;
+    const below = button.bottom + 6;
+    const fits = below + height + 8 <= window.innerHeight;
+    const rtl = getComputedStyle(list).direction === "rtl";
+    const left = rtl ? button.left : button.right - width;
+    setAt({
+      position: "fixed",
+      inset: "auto",
+      top: fits ? below : Math.max(8, button.top - 6 - height),
+      left: Math.max(8, Math.min(left, window.innerWidth - width - 8)),
+    });
+  }, [open, floating]);
+
   useEffect(() => {
     if (!open) return;
     listRef.current?.querySelector<HTMLElement>("button, input")?.focus({
       preventScroll: true,
     });
     const outside = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (
+        !rootRef.current?.contains(target) &&
+        !listRef.current?.contains(target)
+      )
+        setOpen(false);
     };
     window.addEventListener("pointerdown", outside);
     return () => window.removeEventListener("pointerdown", outside);
@@ -54,6 +97,20 @@ export const Menu: React.FC<{
     items[(at + step + items.length) % items.length]?.focus();
   };
 
+  const list = open && (
+    <div
+      className={`menu ${place}`}
+      style={floating ? (at ?? { position: "fixed", opacity: 0 }) : undefined}
+      role="menu"
+      aria-label={label}
+      ref={listRef}
+      onKeyDown={onKeyDown}
+    >
+      {children(close)}
+    </div>
+  );
+  const app = rootRef.current?.closest(".kalima-app");
+
   return (
     <div className="k-pop" ref={rootRef}>
       <button
@@ -69,17 +126,9 @@ export const Menu: React.FC<{
       >
         {face}
       </button>
-      {open && (
-        <div
-          className={`menu ${place}`}
-          role="menu"
-          aria-label={label}
-          ref={listRef}
-          onKeyDown={onKeyDown}
-        >
-          {children(close)}
-        </div>
-      )}
+      {floating && app && list
+        ? createPortal(<div className="k-pop k-pop-over">{list}</div>, app)
+        : list}
     </div>
   );
 };

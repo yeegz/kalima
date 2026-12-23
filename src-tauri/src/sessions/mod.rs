@@ -29,6 +29,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::managers::audio::AudioRecordingManager;
 use crate::managers::transcription::TranscriptionManager;
+use crate::permissions::{self, Access};
 use crate::system_audio_test::Capture;
 
 const RATE: usize = 16_000;
@@ -44,6 +45,8 @@ const PAUSE_WINDOW: usize = RATE * 32 / 100;
 const TAIL_MIN: usize = RATE * 6 / 10;
 /// A microphone silent as a file (no samples at all) this long is gone.
 const MIC_GONE: Duration = Duration::from_secs(3);
+/// How often to look whether the computer's sound was allowed after all.
+const ASK_AGAIN: Duration = Duration::from_secs(2);
 /// Nothing but dead silence this long after opening: it is blocked or muted.
 const MIC_SILENT: Duration = Duration::from_secs(8);
 /// The capture loop runs five times a second. A gap this long is the computer
@@ -52,6 +55,8 @@ const MIC_SILENT: Duration = Duration::from_secs(8);
 const ASLEEP: Duration = Duration::from_secs(60);
 /// How far a stream may fall behind the session's clock.
 const BEHIND: usize = 3 * RATE;
+/// Seconds something may play without Kalima hearing it before it says so.
+const UNHEARD: u32 = 12;
 
 #[derive(Serialize, Deserialize, Type, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -59,6 +64,19 @@ pub enum SessionKind {
     Meeting,
     Lecture,
     Note,
+}
+
+/// Where the people are, so what is recorded and whose voices to tell apart.
+#[derive(Serialize, Deserialize, Type, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Place {
+    /// All on a call: they are in the computer's sound, the microphone is
+    /// yours alone.
+    Online,
+    /// All in a room with the microphone.
+    Room,
+    /// Some in the room, some on the call.
+    Hybrid,
 }
 
 #[derive(Serialize, Deserialize, Type, Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,6 +111,44 @@ pub struct Segment {
     /// told apart.
     #[serde(default)]
     pub voice: Option<u8>,
+    /// The person said who said this: nothing else decides it again.
+    #[serde(default)]
+    pub who_fixed: bool,
+    /// The person corrected the words: they are never heard again.
+    #[serde(default)]
+    pub text_fixed: bool,
+}
+
+impl Segment {
+    fn corrected(&self) -> bool {
+        self.who_fixed || self.text_fixed
+    }
+}
+
+/// What the person corrects in one line of the transcript.
+#[derive(Serialize, Deserialize, Type, Clone, Debug)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum LineChange {
+    /// Someone known said it: a voice, or a side of the call. `all` when they
+    /// also said everything else the line's voice is given, now and later.
+    Who {
+        speaker: Speaker,
+        voice: Option<u8>,
+        all: bool,
+    },
+    /// Someone who isn't in the session yet: they get the next number.
+    SomeoneNew,
+    Words {
+        text: String,
+    },
+    /// Two people in one line: `first` stays, `second` is a line of its own.
+    Split {
+        first: String,
+        second: String,
+    },
+    Delete,
+    /// Takes a deletion back.
+    Restore,
 }
 
 #[derive(Serialize, Deserialize, Type, Clone, Debug, PartialEq)]
@@ -105,6 +161,10 @@ pub struct Session {
     pub duration_ms: u64,
     pub status: SessionStatus,
     pub system_audio: bool,
+    /// Whether a call's microphone hears more people than the one whose
+    /// computer it is.
+    #[serde(default)]
+    pub room: bool,
     #[serde(default)]
     pub segments: Vec<Segment>,
     #[serde(default)]
@@ -121,7 +181,7 @@ pub struct Session {
     /// Whether the person named it (the notes don't rename it then).
     #[serde(default)]
     pub named: bool,
-    /// Whether to tell the voices apart when it ends.
+    /// Whether to tell the voices apart, while it runs and when it ends.
     #[serde(default)]
     pub tell_voices: bool,
     /// Whether its sound is kept to listen back to. It is deleted otherwise.
@@ -130,9 +190,25 @@ pub struct Session {
     /// What the person calls each voice, by number; empty until they do.
     #[serde(default)]
     pub voice_names: Vec<String>,
+    /// What the person calls the two sides of a call, where a side is one
+    /// voice; empty for "You" and "Others".
+    #[serde(default)]
+    pub my_name: String,
+    #[serde(default)]
+    pub others_name: String,
     /// The folder it is kept in; empty for none.
     #[serde(default)]
     pub folder: String,
+    /// Voices the person said are really another one, from and to.
+    #[serde(default)]
+    pub same: Vec<(u8, u8)>,
+    /// When the lines start that were corrected since the notes were written.
+    #[serde(default)]
+    pub corrected: Vec<u64>,
+    /// Where lines were deleted and whose they were, without their words, so
+    /// Undo puts each back once and with its person.
+    #[serde(default)]
+    pub removed: Vec<Segment>,
 }
 
 /// One row of the Sessions list.
@@ -170,6 +246,16 @@ pub struct ListedTask {
 }
 
 impl Session {
+    /// The channels with more than one person to tell apart. Your own
+    /// microphone on a call is only you.
+    fn shared_channels(&self) -> Vec<Speaker> {
+        match (self.system_audio, self.room) {
+            (true, true) => vec![Speaker::Others, Speaker::Me],
+            (true, false) => vec![Speaker::Others],
+            (false, _) => vec![Speaker::Me],
+        }
+    }
+
     fn list_item(&self) -> SessionListItem {
         let notes = self.notes.as_ref();
         let first = |points: fn(&notes::SessionNotes) -> &Vec<notes::Point>| {
@@ -390,6 +476,7 @@ fn finish_cut_short(session: &mut Session) {
 mod trouble {
     pub const NO_MODEL: &str = "no_model";
     pub const NO_MICROPHONE: &str = "no_microphone";
+    pub const CALL_SILENT: &str = "call_silent";
     pub const NO_CALL_SOUND: &str = "no_call_sound";
     pub const BUSY: &str = "busy";
     pub const EMPTY_FILE: &str = "empty_file";
@@ -432,14 +519,14 @@ fn needs_model(app: &AppHandle) -> Result<String, String> {
 
 // --- Commands ---
 
-/// Starts a session. A meeting also records the computer's sound when
-/// `system_audio` is set and the system allows it.
+/// Starts a session. With people on a call it records the computer's sound
+/// too, when the system allows it.
 #[tauri::command(async)]
 #[specta::specta]
 pub fn start_session(
     app: AppHandle,
     kind: SessionKind,
-    system_audio: bool,
+    place: Place,
     tell_voices: bool,
     keep_sound: bool,
 ) -> Result<Session, String> {
@@ -465,7 +552,8 @@ pub fn start_session(
         started_at: now.timestamp_millis(),
         duration_ms: 0,
         status: SessionStatus::Recording,
-        system_audio: system_audio && kind == SessionKind::Meeting,
+        system_audio: place != Place::Room && kind != SessionKind::Note,
+        room: place == Place::Hybrid,
         segments: Vec::new(),
         notes: None,
         so_far: None,
@@ -475,7 +563,12 @@ pub fn start_session(
         tell_voices: tell_voices && kind != SessionKind::Note,
         keep_sound,
         voice_names: Vec::new(),
+        my_name: String::new(),
+        others_name: String::new(),
         folder: String::new(),
+        same: Vec::new(),
+        corrected: Vec::new(),
+        removed: Vec::new(),
     };
     let forget = |app: &AppHandle| {
         *CURRENT.lock().unwrap_or_else(|e| e.into_inner()) = None;
@@ -490,6 +583,7 @@ pub fn start_session(
     app.state::<Arc<TranscriptionManager>>()
         .initiate_model_load(model, false);
 
+    let ears = Arc::new(Ears::open(&app, &session));
     let stop = Arc::new(AtomicBool::new(false));
     let paused = Arc::new(AtomicBool::new(false));
     let (chunks_tx, chunks_rx) = mpsc::channel::<PathBuf>();
@@ -498,6 +592,7 @@ pub fn start_session(
         let app = app.clone();
         let (stop, paused) = (stop.clone(), paused.clone());
         let with_system = session.system_audio;
+        let ears = ears.clone();
         let id = session.id.clone();
         std::thread::Builder::new()
             .name("session-capture".into())
@@ -506,7 +601,16 @@ pub fn start_session(
                     app: app.clone(),
                     id: id.clone(),
                 };
-                capture(app, &id, with_system, stop, paused, chunks_tx, ready_tx)
+                capture(
+                    app,
+                    &id,
+                    with_system,
+                    &ears,
+                    stop,
+                    paused,
+                    chunks_tx,
+                    ready_tx,
+                )
             })
     };
     // Nothing to record is an error now, not an empty session an hour later.
@@ -529,8 +633,9 @@ pub fn start_session(
             .spawn(move || {
                 let reader = Reader::start(&app, &id);
                 for path in chunks_rx {
-                    transcribe_chunk(&app, &id, &path);
+                    transcribe_chunk(&app, &id, &path, Some(&ears));
                 }
+                drop(ears);
                 write_up(&app, &id, reader);
             })
     };
@@ -762,29 +867,235 @@ pub(crate) fn voice_label(session: &Session, voice: u8) -> String {
         .unwrap_or_else(|| ["Speaker ", &voice.to_string()].concat())
 }
 
-/// Gives a voice its name, in the notes already written too.
+/// The same for a side of a call that is one voice, or not told apart.
+pub(crate) fn side_label(session: &Session, side: Speaker) -> String {
+    let (name, unnamed) = match side {
+        Speaker::Me => (&session.my_name, "You"),
+        Speaker::Others => (&session.others_name, "Others"),
+    };
+    if name.is_empty() { unnamed } else { name }.to_string()
+}
+
+/// Names whoever says a line: a voice, or a whole side of a call when it has
+/// no number. While it is being recorded too, and in the notes already
+/// written. Two voices given one name are one person from then on.
 #[tauri::command]
 #[specta::specta]
 pub fn name_session_voice(
     app: AppHandle,
     id: String,
-    voice: u8,
+    speaker: Speaker,
+    voice: Option<u8>,
     name: String,
 ) -> Result<Session, String> {
     let name: String = name.trim().chars().take(40).collect();
     edit(&app, &id, |s| {
-        if voice == 0 || voice as usize > s.voice_names.len() {
-            return Err("That voice isn't in this session".to_string());
-        }
-        let was = voice_label(s, voice);
-        s.voice_names[voice as usize - 1] = name;
-        let now = voice_label(s, voice);
-        if let Some(notes) = s.notes.as_mut() {
-            notes::rename_voice(notes, &was, &now);
+        let was = s.clone();
+        name_voice(s, speaker, voice, name)?;
+        let named = s.clone();
+        for notes in [&mut s.notes, &mut s.so_far].into_iter().flatten() {
+            notes::follow_names(notes, &was, &named);
         }
         Ok(())
     })
     .map(|(session, ())| session)
+}
+
+fn name_voice(
+    s: &mut Session,
+    speaker: Speaker,
+    voice: Option<u8>,
+    name: String,
+) -> Result<(), String> {
+    let Some(voice) = voice else {
+        match speaker {
+            Speaker::Me => s.my_name = name,
+            Speaker::Others => s.others_name = name,
+        }
+        return Ok(());
+    };
+    let was = (voice as usize)
+        .checked_sub(1)
+        .and_then(|v| s.voice_names.get(v))
+        .ok_or("That voice isn't in this session")?
+        .clone();
+    for (i, called) in s.voice_names.iter_mut().enumerate() {
+        // One person heard as two voices keeps one name.
+        if i + 1 == voice as usize || (!was.is_empty() && *called == was) {
+            *called = name.clone();
+        }
+    }
+    Ok(())
+}
+
+/// Corrects one line, while it is being recorded too. What the person says
+/// about a line stands: telling the voices apart at the end leaves it alone.
+#[tauri::command]
+#[specta::specta]
+pub fn correct_session_line(
+    app: AppHandle,
+    id: String,
+    line: Segment,
+    change: LineChange,
+) -> Result<Session, String> {
+    edit(&app, &id, |s| correct_line(s, &line, change)).map(|(session, ())| session)
+}
+
+/// The most words one line can be corrected to.
+const LINE_MAX: usize = 20_000;
+
+fn correct_line(s: &mut Session, line: &Segment, change: LineChange) -> Result<(), String> {
+    let words = |text: String| {
+        let text: String = text.trim().chars().take(LINE_MAX).collect();
+        Some(text)
+            .filter(|t| !t.is_empty())
+            .ok_or("A line needs words")
+    };
+    if matches!(change, LineChange::Restore) {
+        let place = |x: &Segment| (x.start_ms, x.end_ms, x.speaker);
+        let Some(i) = s.removed.iter().position(|x| place(x) == place(line)) else {
+            // Back already.
+            return Ok(());
+        };
+        let voice = s.removed.remove(i).voice.map(|v| really(s, v));
+        let at = s.segments.partition_point(|x| x.start_ms <= line.start_ms);
+        s.segments.insert(
+            at,
+            Segment {
+                voice,
+                ..line.clone()
+            },
+        );
+        s.corrected.push(line.start_ms);
+        return Ok(());
+    }
+    if matches!(change, LineChange::Words { .. } | LineChange::Split { .. }) {
+        join_again(s, line);
+    }
+    // Who said it can have become known since the window showed the line.
+    let i = s
+        .segments
+        .iter()
+        .position(|x| x == line)
+        .or_else(|| {
+            s.segments.iter().position(|x| {
+                (x.start_ms, x.end_ms, &x.text) == (line.start_ms, line.end_ms, &line.text)
+            })
+        })
+        .ok_or("That line isn't here any more")?;
+    match change {
+        LineChange::Who {
+            speaker,
+            voice,
+            all,
+        } => {
+            if voice.is_some_and(|v| v == 0 || v as usize > s.voice_names.len()) {
+                return Err("That voice isn't in this session".to_string());
+            }
+            let was = s.segments[i].voice.filter(|_| all);
+            for (n, seg) in s.segments.iter_mut().enumerate() {
+                if n == i || (was.is_some() && seg.voice == was) {
+                    // A side has no number: whose microphone it was says who.
+                    if voice.is_none() {
+                        seg.speaker = speaker;
+                    }
+                    seg.voice = voice;
+                    seg.who_fixed = true;
+                    s.corrected.push(seg.start_ms);
+                }
+            }
+            if let (Some(was), Some(now)) = (was, voice) {
+                if was != now {
+                    s.same.retain(|(from, _)| *from != was && *from != now);
+                    s.same
+                        .iter_mut()
+                        .filter(|(_, to)| *to == was)
+                        .for_each(|(_, to)| *to = now);
+                    s.same.push((was, now));
+                }
+            }
+        }
+        LineChange::SomeoneNew => {
+            // In a room where nobody was told apart, everyone else is one
+            // person so far.
+            if !s.system_audio && s.segments.iter().all(|x| x.voice.is_none()) {
+                s.segments.iter_mut().for_each(|x| x.voice = Some(1));
+                make_room(s, 1);
+            }
+            let number = next_voice(s)?;
+            s.segments[i].voice = Some(number);
+            s.segments[i].who_fixed = true;
+        }
+        LineChange::Words { text } => {
+            s.segments[i].text = words(text)?;
+            s.segments[i].text_fixed = true;
+        }
+        LineChange::Split { first, second } => {
+            let (first, second) = (words(first)?, words(second)?);
+            let seg = &mut s.segments[i];
+            // About when the second starts: as far in as its words are.
+            let (a, b) = (first.chars().count() as u64, second.chars().count() as u64);
+            let long = seg.end_ms.saturating_sub(seg.start_ms);
+            let cut = seg.start_ms + (long * a / (a + b)).max(1);
+            seg.text_fixed = true;
+            let rest = Segment {
+                start_ms: cut,
+                end_ms: seg.end_ms.max(cut),
+                text: second,
+                ..seg.clone()
+            };
+            (seg.end_ms, seg.text) = (cut, first);
+            s.segments.insert(i + 1, rest);
+            // The other side of a call may have a line in between.
+            s.segments.sort_by_key(|x| x.start_ms);
+        }
+        LineChange::Delete => {
+            let gone = s.segments.remove(i);
+            s.removed.push(Segment {
+                text: String::new(),
+                ..gone
+            });
+        }
+        LineChange::Restore => {}
+    }
+    if s.corrected.last() != Some(&line.start_ms) {
+        s.corrected.push(line.start_ms);
+    }
+    Ok(())
+}
+
+/// Makes one line again of the parts `line` was told apart into while its
+/// words were being corrected: what the person typed is for all of it.
+fn join_again(s: &mut Session, line: &Segment) {
+    let part = |x: &Segment| {
+        x.speaker == line.speaker && x.start_ms >= line.start_ms && x.end_ms <= line.end_ms
+    };
+    let parts: Vec<&Segment> = s.segments.iter().filter(|x| part(x)).collect();
+    let longest = parts.iter().max_by_key(|x| x.end_ms - x.start_ms);
+    let (true, Some(longest)) = (parts.len() > 1, longest) else {
+        return;
+    };
+    let whole = Segment {
+        voice: longest.voice,
+        who_fixed: longest.who_fixed,
+        ..line.clone()
+    };
+    s.segments.retain(|x| !part(x));
+    let at = s.segments.partition_point(|x| x.start_ms < line.start_ms);
+    s.segments.insert(at, whole);
+}
+
+/// A number nobody in the session has yet.
+fn next_voice(s: &mut Session) -> Result<u8, String> {
+    let next = u8::try_from(s.voice_names.len() + 1).map_err(|_| "Too many people")?;
+    make_room(s, next);
+    Ok(next)
+}
+
+/// Who a voice really is, when the person said so.
+fn really(s: &Session, voice: u8) -> u8 {
+    let same = s.same.iter().find(|(from, _)| *from == voice);
+    same.map_or(voice, |(_, to)| *to)
 }
 
 /// Writes the notes again (after a model change, say).
@@ -872,6 +1183,7 @@ pub fn import_session(
         duration_ms: (samples.len() * 1000 / RATE) as u64,
         status: SessionStatus::Transcribing,
         system_audio: false,
+        room: false,
         segments: Vec::new(),
         notes: None,
         so_far: None,
@@ -881,7 +1193,12 @@ pub fn import_session(
         tell_voices: tell_voices && kind != SessionKind::Note,
         keep_sound,
         voice_names: Vec::new(),
+        my_name: String::new(),
+        others_name: String::new(),
         folder: String::new(),
+        same: Vec::new(),
+        corrected: Vec::new(),
+        removed: Vec::new(),
     };
     save(&app, &session)?;
     let mut channel = Channel::new(Speaker::Me);
@@ -973,6 +1290,8 @@ struct Channel {
     pending: Vec<f32>,
     /// 16 kHz samples already sent on, as time into the session.
     sent: usize,
+    /// How far into the session its listener has heard.
+    heard: usize,
 }
 
 impl Channel {
@@ -983,6 +1302,7 @@ impl Channel {
             resampler: None,
             pending: Vec::new(),
             sent: 0,
+            heard: 0,
         }
     }
 
@@ -1030,6 +1350,15 @@ impl Channel {
         if have + BEHIND < clock {
             self.pending.resize(self.pending.len() + clock - have, 0.0);
         }
+    }
+
+    /// Lets `ear` hear what came in since the last time.
+    fn play_to(&mut self, ear: Option<&voices::Ear>) {
+        let new = self.heard.saturating_sub(self.sent).min(self.pending.len());
+        if let Some(ear) = ear {
+            ear.hear(&self.pending[new..]);
+        }
+        self.heard = self.sent + self.pending.len();
     }
 
     /// Tops up from a file, no further than the next chunk can reach: moving
@@ -1122,10 +1451,12 @@ fn microphone(host: &cpal::Host, wanted: Option<&str>) -> Option<cpal::Device> {
 
 /// Opens the streams and cuts their audio into chunks until stopped. The
 /// streams live on this one thread: cpal streams aren't `Send` everywhere.
+#[allow(clippy::too_many_arguments)]
 fn capture(
     app: AppHandle,
     id: &str,
     with_system: bool,
+    ears: &Ears,
     stop: Arc<AtomicBool>,
     paused: Arc<AtomicBool>,
     chunks: mpsc::Sender<PathBuf>,
@@ -1165,18 +1496,37 @@ fn capture(
             .and_then(|device| crate::system_audio_test::open(&device, true, raw.clone()))
     };
     let mut output = output_name();
-    let mut sys_stream = if with_system {
+    // Never asked: macOS does now, over a recording that has begun. The call
+    // joins it with their yes.
+    let ask = || {
+        let (tx, rx) = mpsc::channel::<Access>();
+        std::thread::spawn(move || {
+            let _ = tx.send(permissions::ask_computer_sound());
+        });
+        rx
+    };
+    let mut access = if with_system {
+        permissions::computer_sound()
+    } else {
+        Access::Unknown
+    };
+    let mut asking = (access == Access::NotAsked).then(ask);
+    let mut last_asked = Instant::now();
+    let mut sys_stream = if with_system && asking.is_none() {
         open_sys(&others.raw)
     } else {
         Err(String::new())
     };
+    if access == Access::Refused {
+        warnings.push(trouble::CALL_SILENT);
+    }
     if let Err(e) = &sys_stream {
         if !e.is_empty() {
             warn!("Session capture: no system audio ({e})");
             warnings.push(trouble::NO_CALL_SOUND);
         }
     }
-    if mic_stream.is_err() && sys_stream.is_err() {
+    if mic_stream.is_err() && sys_stream.is_err() && asking.is_none() {
         let _ = ready.send(Err(warnings[0].to_string()));
         return;
     }
@@ -1196,6 +1546,11 @@ fn capture(
     let mut mic_sounded = false;
     let mut mic_trouble = mic_stream.is_err();
     let mut last_output = Instant::now();
+    // The computer's sound is nothing but silence, though something plays:
+    // what macOS gives an app that may not record it.
+    let mut call_sounded = false;
+    let mut unheard = 0;
+    let mut last_playing = Instant::now();
     loop {
         std::thread::sleep(Duration::from_millis(200));
         let is_paused = paused.load(Ordering::SeqCst);
@@ -1227,7 +1582,42 @@ fn capture(
                 Err(_) => {}
             }
         }
-        if with_system && last_output.elapsed() > Duration::from_secs(2) && !stopping {
+        // Their answer, or a change of mind in System Settings meanwhile.
+        let answer = match &asking {
+            Some(rx) => rx.try_recv().ok(),
+            None if access == Access::Refused && last_asked.elapsed() > ASK_AGAIN => {
+                last_asked = Instant::now();
+                Some(permissions::computer_sound()).filter(|a| *a != Access::Refused)
+            }
+            None => None,
+        };
+        if let Some(answer) = answer.filter(|_| !stopping) {
+            info!("Session capture: the computer's sound: {answer:?}");
+            asking = None;
+            access = answer;
+            last_output = Instant::now();
+            output = output_name();
+            drop(std::mem::replace(&mut sys_stream, Err(String::new())));
+            others.reopen();
+            sys_stream = open_sys(&others.raw);
+            let warning = match (access, &sys_stream) {
+                (Access::Refused, _) => Some(trouble::CALL_SILENT),
+                (_, Err(_)) => Some(trouble::NO_CALL_SOUND),
+                _ => None,
+            };
+            update(&app, id, |s| {
+                s.warning
+                    .take_if(|w| w == trouble::CALL_SILENT || w == trouble::NO_CALL_SOUND);
+                if let Some(warning) = warning {
+                    s.warning.get_or_insert(warning.to_string());
+                }
+            });
+        }
+        if with_system
+            && asking.is_none()
+            && last_output.elapsed() > Duration::from_secs(2)
+            && !stopping
+        {
             last_output = Instant::now();
             let now = output_name();
             let failed = others
@@ -1266,6 +1656,25 @@ fn capture(
             });
         }
         let others_level = others.pull(is_paused);
+        if with_system && sys_stream.is_ok() && !call_sounded && !is_paused {
+            if others_level > 0.0 {
+                call_sounded = true;
+                if unheard >= UNHEARD {
+                    update(&app, id, |s| {
+                        s.warning.take_if(|w| w == trouble::CALL_SILENT);
+                    });
+                }
+            } else if unheard < UNHEARD && last_playing.elapsed() > Duration::from_secs(1) {
+                last_playing = Instant::now();
+                unheard += u32::from(crate::system_audio_test::something_plays());
+                if unheard == UNHEARD {
+                    warn!("Session capture: something plays, but its sound is silent here");
+                    update(&app, id, |s| {
+                        s.warning.get_or_insert(trouble::CALL_SILENT.to_string());
+                    });
+                }
+            }
+        }
         let _ = app.emit(
             "session-level",
             serde_json::json!({ "me": me_level, "others": others_level }),
@@ -1274,6 +1683,11 @@ fn capture(
         let clock = (clock.as_secs_f64() * RATE as f64) as usize;
         for channel in [&mut me, &mut others] {
             channel.keep_time(clock);
+            let ear = ears.of(channel.speaker);
+            channel.play_to(ear);
+            if let Some(ear) = ear.filter(|_| stopping) {
+                ear.finish();
+            }
             while let Some(chunk) = channel.next_chunk(stopping) {
                 match chunk.store(&app, id) {
                     Ok(path) => {
@@ -1314,9 +1728,210 @@ fn engine_busy(app: &AppHandle) -> bool {
     recording || tm.is_streaming() || tm.job_active()
 }
 
-/// Turns stored audio into a segment and deletes it. When it can't be
-/// transcribed it stays on disk, to try again.
-fn transcribe_chunk(app: &AppHandle, id: &str, path: &std::path::Path) {
+/// Who listens to the channels of a session while it is recorded, and which
+/// number each voice they hear has in it.
+struct Ears {
+    ears: Vec<(Speaker, voices::Ear)>,
+    numbers: Mutex<Vec<(Speaker, u8, u8)>>,
+}
+
+impl Ears {
+    /// None listen when the voices aren't wanted, or can't be told apart
+    /// here; the words come all the same.
+    fn open(app: &AppHandle, session: &Session) -> Self {
+        let model = session
+            .tell_voices
+            .then(|| speaker_model(app))
+            .flatten()
+            .map(|model| (model, on_the_gpu(app)));
+        let ears = model.map_or_else(Vec::new, |(model, gpu)| {
+            session
+                .shared_channels()
+                .into_iter()
+                .filter_map(|who| match voices::Ear::open(&model, gpu) {
+                    Ok(ear) => Some((who, ear)),
+                    Err(e) => {
+                        warn!("Session voices: nobody listens along: {e}");
+                        None
+                    }
+                })
+                .collect()
+        });
+        Self {
+            ears,
+            numbers: Mutex::default(),
+        }
+    }
+
+    fn of(&self, speaker: Speaker) -> Option<&voices::Ear> {
+        let ear = self.ears.iter().find(|(who, _)| *who == speaker)?;
+        Some(&ear.1)
+    }
+
+    /// The number a voice on this channel has in the session: the next one
+    /// the first time it says something, unless the person said it is
+    /// someone else's.
+    fn number(&self, s: &mut Session, speaker: Speaker, voice: u8) -> Option<u8> {
+        let mut numbers = self.numbers.lock().unwrap_or_else(|e| e.into_inner());
+        let known = numbers
+            .iter()
+            .find(|(who, v, _)| (*who, *v) == (speaker, voice))
+            .map(|(.., number)| *number);
+        let number = match known {
+            Some(number) => number,
+            None => {
+                let next = next_voice(s).ok()?;
+                numbers.push((speaker, voice, next));
+                next
+            }
+        };
+        Some(really(s, number))
+    }
+}
+
+fn speaker_model(app: &AppHandle) -> Option<PathBuf> {
+    app.state::<Arc<crate::managers::model::ModelManager>>()
+        .speaker_model_path()
+}
+
+fn on_the_gpu(app: &AppHandle) -> bool {
+    crate::settings::get_settings(app).transcribe_accelerator
+        != crate::settings::TranscribeAcceleratorSetting::Cpu
+}
+
+/// How long a line waits to be told who said it. After that it shows without,
+/// and gets its name once that is known.
+const WHO_WAITS: Duration = Duration::from_secs(3);
+/// With more parts than this waiting, the words come first.
+const PARTS_BEHIND: usize = 3;
+
+/// What each of `stretches` says, one line for each. None when the parts
+/// lose words of the `whole`: a cut fell in the middle of them.
+fn say_in_parts(
+    app: &AppHandle,
+    whole: &Segment,
+    stretches: &[voices::Turn],
+    audio: impl Fn(std::ops::Range<usize>) -> Vec<f32>,
+) -> Result<Option<Vec<Segment>>, String> {
+    let tm = app.state::<Arc<TranscriptionManager>>();
+    let mut parts = Vec::new();
+    for t in stretches {
+        let samples = audio(t.range.clone());
+        let run = || tm.transcribe_session_audio(samples.clone(), || engine_busy(app));
+        let heard = run().or_else(|_| run()).map_err(|e| e.to_string())?;
+        let text = heard.text.trim().to_string();
+        if text.is_empty() || is_credit(&text) {
+            continue;
+        }
+        parts.push(Segment {
+            start_ms: (t.range.start * 1000 / RATE) as u64,
+            end_ms: (t.range.end * 1000 / RATE) as u64,
+            speaker: whole.speaker,
+            text,
+            language: heard.language.and_then(|l| l.language),
+            voice: Some(t.voice),
+            who_fixed: false,
+            text_fixed: false,
+        });
+    }
+    let texts: Vec<String> = parts.iter().map(|s| s.text.clone()).collect();
+    Ok(voices::keeps_the_words(&whole.text, &texts).then_some(parts))
+}
+
+/// Gives their voice to the lines on this channel that came in before it was
+/// known: the one heard most. Gives back those with several people in them.
+fn name_late_lines(
+    s: &mut Session,
+    speaker: Speaker,
+    turns: &[voices::Turn],
+    upto: usize,
+    ears: &Ears,
+) -> Vec<(Segment, Vec<voices::Turn>)> {
+    let mut shared = Vec::new();
+    for i in 0..s.segments.len() {
+        let seg = &s.segments[i];
+        let range = samples_of(seg);
+        if seg.speaker != speaker || seg.voice.is_some() || seg.who_fixed || range.end > upto {
+            continue;
+        }
+        let stretches = voices::within(turns, range);
+        if let Some(most) = stretches.iter().max_by_key(|t| t.range.len()) {
+            s.segments[i].voice = ears.number(s, speaker, most.voice);
+            if stretches.len() > 1 && !s.segments[i].text_fixed {
+                shared.push((s.segments[i].clone(), stretches));
+            }
+        }
+    }
+    shared
+}
+
+/// How many late lines are gone through again for each new one.
+const LATE_AT_ONCE: usize = 4;
+
+/// Gives everyone in these lines their own part. Only while no new words wait
+/// to be written.
+fn split_late_lines(
+    app: &AppHandle,
+    id: &str,
+    speaker: Speaker,
+    late: Vec<(Segment, Vec<voices::Turn>)>,
+    ears: &Ears,
+) {
+    let kept: Vec<PathBuf> = match audio_folder(app, id).map(|dir| dir.join(HEARD).read_dir()) {
+        Ok(Ok(files)) if !late.is_empty() => files.filter_map(|f| Some(f.ok()?.path())).collect(),
+        _ => return,
+    };
+    for (line, stretches) in late.into_iter().take(LATE_AT_ONCE) {
+        // The one just written is still there.
+        if waiting_audio(app, id).len() > 1 {
+            return;
+        }
+        let file = kept
+            .iter()
+            .find(|f| chunk_name(f) == Some((speaker, line.start_ms)));
+        let Some(samples) = file.and_then(|f| crate::audio_toolkit::read_wav_samples(f).ok())
+        else {
+            continue;
+        };
+        let start = samples_of(&line).start;
+        let audio = |r: std::ops::Range<usize>| {
+            let at = |i: usize| i.saturating_sub(start).min(samples.len());
+            samples[at(r.start)..at(r.end)].to_vec()
+        };
+        let Ok(Some(parts)) = say_in_parts(app, &line, &stretches, audio) else {
+            continue;
+        };
+        let _ = edit(app, id, |s| {
+            // Unless it was corrected by hand in the meantime.
+            if let Some(at) = s.segments.iter().position(|x| *x == line) {
+                let mut parts = parts;
+                for part in &mut parts {
+                    part.voice = part.voice.and_then(|v| ears.number(s, speaker, v));
+                }
+                s.segments.splice(at..=at, parts);
+                // The other side of a call may have a line in between.
+                s.segments.sort_by_key(|x| x.start_ms);
+            }
+            Ok(())
+        });
+    }
+}
+
+fn samples_of(seg: &Segment) -> std::ops::Range<usize> {
+    seg.start_ms as usize * RATE / 1000..seg.end_ms as usize * RATE / 1000
+}
+
+/// There is a name, empty so far, for every voice up to `number`.
+fn make_room(s: &mut Session, number: u8) {
+    if s.voice_names.len() < number as usize {
+        s.voice_names.resize(number as usize, String::new());
+    }
+}
+
+/// Turns stored audio into lines, one for each person talking in it when
+/// `ears` know, and deletes it. When it can't be transcribed it stays on
+/// disk, to try again.
+fn transcribe_chunk(app: &AppHandle, id: &str, path: &std::path::Path, ears: Option<&Ears>) {
     let Some((speaker, start_ms)) = chunk_name(path) else {
         return;
     };
@@ -1348,12 +1963,59 @@ fn transcribe_chunk(app: &AppHandle, id: &str, path: &std::path::Path) {
             text,
             language: transcription.language.and_then(|l| l.language),
             voice: None,
+            who_fixed: false,
+            text_fixed: false,
         };
-        edit(app, id, |s| {
-            add_segment(&mut s.segments, segment);
-            Ok(())
-        })
-        .map(|_| ())
+        let start = start_ms as usize * RATE / 1000;
+        let range = start..start + samples.len();
+        let heard = ears.and_then(|ears| {
+            let (turns, upto) = ears.of(speaker)?.turns(range.end, WHO_WAITS)?;
+            Some((ears, turns, upto))
+        });
+        let mut lines = vec![segment];
+        if let Some((_, turns, _)) = heard.as_ref().filter(|(_, _, upto)| *upto >= range.end) {
+            let stretches = voices::within(turns, range.clone());
+            let most = stretches.iter().max_by_key(|t| t.range.len());
+            lines[0].voice = most.map(|t| t.voice);
+            // Several people in it: each says their own part.
+            let several = stretches.len() > 1
+                && waiting_audio(app, id).len() <= PARTS_BEHIND
+                && !load(app, id).is_ok_and(|s| echoed(&s.segments, &lines[0]));
+            if several {
+                let audio = |r: std::ops::Range<usize>| {
+                    let at = |i: usize| i.saturating_sub(start).min(samples.len());
+                    samples[at(r.start)..at(r.end)].to_vec()
+                };
+                if let Ok(Some(parts)) = say_in_parts(app, &lines[0], &stretches, audio) {
+                    lines = parts;
+                }
+            }
+        }
+        let (_, late) = edit(app, id, |s| {
+            for mut line in lines {
+                // Nobody gets a number for the call's echo.
+                if echoed(&s.segments, &line) {
+                    continue;
+                }
+                line.voice = match (line.voice, &heard) {
+                    (Some(v), Some((ears, ..))) => ears.number(s, speaker, v),
+                    // Told apart by hand alone: the first one goes on.
+                    (_, None) if !s.tell_voices && !s.system_audio && !s.voice_names.is_empty() => {
+                        Some(1)
+                    }
+                    _ => None,
+                };
+                add_segment(&mut s.segments, line);
+            }
+            Ok(match &heard {
+                Some((ears, turns, upto)) => name_late_lines(s, speaker, turns, *upto, ears),
+                None => Vec::new(),
+            })
+        })?;
+        if let Some((ears, ..)) = heard {
+            split_late_lines(app, id, speaker, late, ears);
+        }
+        Ok(())
     });
     let result = std::panic::catch_unwind(work).unwrap_or_else(|_| Err("it crashed".to_string()));
     match result {
@@ -1393,12 +2055,14 @@ fn keep_heard(path: &std::path::Path) -> std::io::Result<()> {
 const VOICES_MAX: usize = 2 * 3600 * RATE;
 
 /// Works out who said what, from the audio kept for it. Whatever goes wrong,
-/// the words stay as they were.
-fn tell_voices_apart(app: &AppHandle, id: &str) {
+/// the words stay as they were. Gives when the lines start that someone else
+/// turned out to have said.
+fn tell_voices_apart(app: &AppHandle, id: &str) -> Vec<u64> {
     let Ok(dir) = audio_folder(app, id).map(|d| d.join(HEARD)) else {
-        return;
+        return Vec::new();
     };
-    let work = std::panic::AssertUnwindSafe(|| name_the_voices(app, id, &dir));
+    let mut changed = Vec::new();
+    let work = std::panic::AssertUnwindSafe(|| name_the_voices(app, id, &dir, &mut changed));
     match std::panic::catch_unwind(work) {
         Ok(Ok(voices)) => info!("Session {id}: {voices} voices"),
         Ok(Err(e)) => warn!("Session {id}: couldn't tell the voices apart: {e}"),
@@ -1407,6 +2071,7 @@ fn tell_voices_apart(app: &AppHandle, id: &str) {
     if !load(app, id).is_ok_and(|s| s.keep_sound) {
         let _ = std::fs::remove_dir_all(&dir);
     }
+    changed
 }
 
 /// The whole session's sound, in its audio folder.
@@ -1532,26 +2197,56 @@ pub fn delete_session_sound(app: AppHandle, id: String) -> Result<(), String> {
     .map(|_| ())
 }
 
-fn name_the_voices(app: &AppHandle, id: &str, dir: &std::path::Path) -> Result<usize, String> {
+fn name_the_voices(
+    app: &AppHandle,
+    id: &str,
+    dir: &std::path::Path,
+    changed: &mut Vec<u64>,
+) -> Result<usize, String> {
     let session = load(app, id)?;
     if !session.tell_voices || !dir.is_dir() {
         return Ok(0);
     }
-    let model = app
-        .state::<Arc<crate::managers::model::ModelManager>>()
-        .speaker_model_path()
-        .ok_or("no speaker model")?;
-    // On a call the others share one channel and you have your own. In a room,
-    // or in a recording, everyone is on the microphone's.
-    let who = if session
-        .segments
-        .iter()
-        .any(|s| s.speaker == Speaker::Others)
-    {
-        Speaker::Others
-    } else {
-        Speaker::Me
-    };
+    let model = speaker_model(app).ok_or("no speaker model")?;
+    let mut problem = Ok(());
+    for who in session.shared_channels() {
+        // One channel's trouble leaves the other's voices alone.
+        match name_a_channel(app, id, dir, &model, who) {
+            Ok(starts) => changed.extend(starts),
+            Err(e) => problem = Err(e),
+        }
+    }
+    let (session, ()) = edit(app, id, |s| {
+        forget_a_lone_voice(s);
+        Ok(())
+    })?;
+    problem?;
+    let mut voices: Vec<u8> = session.segments.iter().filter_map(|s| s.voice).collect();
+    voices.sort_unstable();
+    voices.dedup();
+    Ok(voices.len())
+}
+
+/// Nobody to tell one person in a room from: their lines need no name above
+/// them, unless they were given one.
+fn forget_a_lone_voice(s: &mut Session) {
+    let first = s.segments.iter().find_map(|seg| seg.voice);
+    let alone = !s.system_audio && s.segments.iter().all(|seg| seg.voice == first);
+    if alone && s.voice_names.iter().all(|n| n.is_empty()) {
+        s.segments.iter_mut().for_each(|seg| seg.voice = None);
+        s.voice_names.clear();
+    }
+}
+
+/// Tells the voices on one channel apart once more, now that all of it can be
+/// heard. The people known already keep their numbers, and so their names.
+fn name_a_channel(
+    app: &AppHandle,
+    id: &str,
+    dir: &std::path::Path,
+    model: &std::path::Path,
+    who: Speaker,
+) -> Result<Vec<u64>, String> {
     let mut parts: Vec<(u64, PathBuf)> = std::fs::read_dir(dir)
         .map_err(|e| e.to_string())?
         .filter_map(|e| Some(e.ok()?.path()))
@@ -1573,23 +2268,30 @@ fn name_the_voices(app: &AppHandle, id: &str, dir: &std::path::Path) -> Result<u
         audio.truncate(start);
         audio.extend(samples);
     }
-    let gpu = crate::settings::get_settings(app).transcribe_accelerator
-        != crate::settings::TranscribeAcceleratorSetting::Cpu;
+    let session = load(app, id)?;
+    let lines: Vec<&Segment> = session
+        .segments
+        .iter()
+        .filter(|s| s.speaker == who)
+        .collect();
+    if lines.is_empty() || audio.is_empty() {
+        return Ok(Vec::new());
+    }
     let started = Instant::now();
-    let turns = voices::settle(voices::listen(&model, &audio, gpu)?);
+    let turns = voices::settle(voices::listen(model, &audio, on_the_gpu(app))?);
     let count = turns.iter().map(|t| t.voice).max().unwrap_or(0) as usize;
     info!(
         "Voices: {count} in {:.0} s of audio, heard in {:.1} s",
         audio.len() as f32 / RATE as f32,
         started.elapsed().as_secs_f32()
     );
-    if count < 2 {
-        return Ok(count);
-    }
-    let at = |ms: u64| (ms as usize * RATE / 1000).min(audio.len());
     let mut told: Vec<(Segment, Vec<Segment>)> = Vec::new();
-    for seg in session.segments.iter().filter(|s| s.speaker == who) {
-        let stretches = voices::within(&turns, at(seg.start_ms)..at(seg.end_ms));
+    for seg in lines {
+        if seg.who_fixed {
+            continue;
+        }
+        let range = samples_of(seg);
+        let stretches = voices::within(&turns, range.start..range.end.min(audio.len()));
         let Some(most) = stretches.iter().max_by_key(|t| t.range.len()) else {
             continue;
         };
@@ -1597,56 +2299,97 @@ fn name_the_voices(app: &AppHandle, id: &str, dir: &std::path::Path) -> Result<u
             voice: Some(most.voice),
             ..seg.clone()
         };
-        let mut split = Vec::new();
-        if stretches.len() > 1 {
-            // More than one person in it: each says their own part.
-            let tm = app.state::<Arc<TranscriptionManager>>();
-            for t in &stretches {
-                let samples = audio[t.range.clone()].to_vec();
-                let heard = tm
-                    .transcribe_session_audio(samples, || engine_busy(app))
-                    .map_err(|e| e.to_string())?;
-                let text = heard.text.trim().to_string();
-                if text.is_empty() || is_credit(&text) {
-                    continue;
-                }
-                split.push(Segment {
-                    start_ms: (t.range.start * 1000 / RATE) as u64,
-                    end_ms: (t.range.end * 1000 / RATE) as u64,
-                    speaker: who,
-                    text,
-                    language: heard.language.and_then(|l| l.language),
-                    voice: Some(t.voice),
-                });
-            }
-            let texts: Vec<String> = split.iter().map(|s| s.text.clone()).collect();
-            if !voices::keeps_the_words(&seg.text, &texts) {
-                split.clear();
-            }
-        }
-        if split.is_empty() {
-            split.push(whole);
-        }
-        told.push((seg.clone(), split));
+        // One that can't be heard again stays in one piece: there is no
+        // second go for the others.
+        let parts = if stretches.len() > 1 && !seg.text_fixed {
+            say_in_parts(app, seg, &stretches, |r| audio[r].to_vec()).unwrap_or(None)
+        } else {
+            None
+        };
+        told.push((seg.clone(), parts.unwrap_or_else(|| vec![whole])));
     }
-    edit(app, id, |s| {
-        for (was, now) in told {
-            if let Some(i) = s.segments.iter().position(|x| *x == was) {
-                s.segments.splice(i..=i, now);
-            }
+    let (_, changed) = edit(app, id, |s| Ok(told_apart(s, who, &turns, told)))?;
+    Ok(changed)
+}
+
+/// Puts in who says each line, from the voices in `turns` to the people of
+/// the session as it is by now: names and corrections go on while the
+/// recording is listened to. Gives where the lines that changed start.
+fn told_apart(
+    s: &mut Session,
+    who: Speaker,
+    turns: &[voices::Turn],
+    told: Vec<(Segment, Vec<Segment>)>,
+) -> Vec<u64> {
+    let known: Vec<(std::ops::Range<usize>, u8)> = s
+        .segments
+        .iter()
+        .filter(|seg| seg.speaker == who)
+        .filter_map(|seg| Some((samples_of(seg), seg.voice?)))
+        .collect();
+    // One person the model hears as two, the person said: both are them.
+    let several: Vec<u8> = s.same.iter().map(|(_, to)| *to).collect();
+    let kept = voices::numbers(turns, &known, &several);
+    let mut next = s.voice_names.len() as u8;
+    let mut numbers = kept;
+    let mut changed = Vec::new();
+    for (was, mut now) in told {
+        let Some(at) = s.segments.iter().position(|x| *x == was) else {
+            continue;
+        };
+        // Two people given two names, heard as one this time: trust the names.
+        let trusted = |v: u8| {
+            let name = s.voice_names.get(v as usize - 1);
+            name.is_some_and(|n| !n.is_empty()) && !kept.contains(&Some(v))
+        };
+        if was.voice.is_some_and(trusted) {
+            continue;
         }
-        s.segments.sort_by_key(|x| x.start_ms);
-        s.voice_names = vec![String::new(); count];
-        Ok(())
-    })?;
-    Ok(count)
+        for line in &mut now {
+            // A number for everyone who says something, and for nobody else.
+            line.voice = line.voice.map(|v| {
+                *numbers[v as usize].get_or_insert_with(|| {
+                    next += 1;
+                    next
+                })
+            });
+        }
+        if now != [was.clone()] {
+            changed.push(was.start_ms);
+            s.segments.splice(at..=at, now);
+        }
+    }
+    s.segments.sort_by_key(|x| x.start_ms);
+    make_room(s, next);
+    changed
+}
+
+/// Numbers the voices without gaps: one whose lines all went to someone else
+/// has none left. Gives the numbers that moved, from and to.
+fn close_gaps(s: &mut Session) -> Vec<(u8, u8)> {
+    let mut left: Vec<u8> = s.segments.iter().filter_map(|seg| seg.voice).collect();
+    left.sort_unstable();
+    left.dedup();
+    let now = |v: u8| left.iter().position(|l| *l == v).map(|i| i as u8 + 1);
+    for seg in s.segments.iter_mut().chain(&mut s.removed) {
+        seg.voice = seg.voice.and_then(now);
+    }
+    s.voice_names = left
+        .iter()
+        .map(|v| s.voice_names.get(*v as usize - 1).cloned())
+        .map(Option::unwrap_or_default)
+        .collect();
+    // Nobody is told apart after this.
+    s.same.clear();
+    let moved = left.iter().map(|v| (*v, now(*v).unwrap_or(*v)));
+    moved.filter(|(was, now)| was != now).collect()
 }
 
 /// Transcribes what waits, telling the window how much of it is done.
 fn transcribe_all(app: &AppHandle, id: &str, paths: &[PathBuf]) {
     for (n, path) in paths.iter().enumerate() {
         progress(app, id, n as f32 / paths.len() as f32);
-        transcribe_chunk(app, id, path);
+        transcribe_chunk(app, id, path, None);
     }
 }
 
@@ -1730,6 +2473,7 @@ impl Reader {
                     // Deleted, or thrown away.
                     let Ok(session) = load(&app, &id) else { return };
                     let settings = crate::settings::get_settings(&app);
+                    reading.follow_names(&session);
                     let next = notes::read_along(&settings, &session, &mut reading);
                     match tauri::async_runtime::block_on(next) {
                         notes::Along::Read => save_reading(&app, &id, &reading),
@@ -1783,16 +2527,17 @@ fn transcribe_left_over(app: &AppHandle, id: &str) {
 
 /// Every word is in: who said them, the notes, and the session is done.
 fn write_up(app: &AppHandle, id: &str, reader: Option<Reader>) {
+    let mut changed = Vec::new();
     if load(app, id).is_ok_and(|s| s.tell_voices) {
         update(app, id, |s| s.status = SessionStatus::Voices);
-        tell_voices_apart(app, id);
+        changed = tell_voices_apart(app, id);
         // Its audio is gone, so there is no second go.
         update(app, id, |s| s.tell_voices = false);
     }
     if load(app, id).is_ok_and(|s| s.keep_sound) {
         keep_the_sound(app, id);
     }
-    let Some(session) = update(app, id, |s| s.status = SessionStatus::Summarising) else {
+    let Some(mut session) = update(app, id, |s| s.status = SessionStatus::Summarising) else {
         if let Some(reader) = reader {
             reader.finish();
         }
@@ -1803,6 +2548,13 @@ fn write_up(app: &AppHandle, id: &str, reader: Option<Reader>) {
     }
     let settings = crate::settings::get_settings(app);
     let mut reading = load_reading(app, id);
+    reading.follow_names(&session);
+    reading.said_by_others(&changed);
+    let mut moved = Vec::new();
+    if let Some(now) = update(app, id, |s| moved = close_gaps(s)) {
+        session = now;
+        reading.renumber(&moved, &session);
+    }
     let heard = |reading: &notes::Reading, done: f32| {
         save_reading(app, id, reading);
         progress(app, id, done);
@@ -1829,8 +2581,13 @@ fn write_up(app: &AppHandle, id: &str, reader: Option<Reader>) {
                 s.title = title.trim().to_string();
             }
         }
+        // Named while they were being written.
+        notes::follow_names(&mut written, &session, s);
         notes::carry_ticks(s.notes.as_ref(), &mut written);
         s.notes = Some(written);
+        // Those made while it was writing aren't in them.
+        s.corrected
+            .drain(..session.corrected.len().min(s.corrected.len()));
         s.status = SessionStatus::Done;
     });
     // Empty once everything in it was transcribed.
@@ -1860,41 +2617,73 @@ fn is_credit(text: &str) -> bool {
     CREDITS.contains(&t.as_str())
 }
 
-/// Adds a segment in time order. Without headphones the microphone hears
-/// the meeting too: a "You" line that repeats what "Others" said around the
-/// same time is that echo, and goes.
-fn add_segment(segments: &mut Vec<Segment>, segment: Segment) {
-    let echoes = |me: &Segment, other: &Segment| {
-        me.speaker == Speaker::Me
-            && other.speaker == Speaker::Others
-            && me.start_ms < other.end_ms + 8_000
-            && other.start_ms < me.end_ms + 8_000
-            && repeats(&me.text, &other.text)
+/// Whether a line of the microphone's is the call, heard again through the
+/// speakers: it says what the others said around the same time.
+fn echoed(segments: &[Segment], line: &Segment) -> bool {
+    if line.speaker != Speaker::Me {
+        return false;
+    }
+    // In one piece: the two sides aren't cut at the same moments.
+    let around: Vec<&str> = segments
+        .iter()
+        .filter(|s| {
+            s.speaker == Speaker::Others
+                && line.start_ms < s.end_ms + 8_000
+                && s.start_ms < line.end_ms + 8_000
+        })
+        .map(|s| s.text.as_str())
+        .collect();
+    if around.is_empty() {
+        return false;
+    }
+    let same_moment = |s: &&Segment| {
+        s.speaker == Speaker::Others && line.start_ms < s.end_ms && s.start_ms < line.end_ms
     };
-    if segments.iter().any(|s| echoes(&segment, s)) {
+    repeats(&line.text, &around.join(" "))
+        || segments
+            .iter()
+            .filter(same_moment)
+            .any(|s| within_it(&line.text, &s.text))
+}
+
+/// Whether `a`, three words or more, is in `b` word for word.
+fn within_it(a: &str, b: &str) -> bool {
+    let (a, b) = (folded_words(a), folded_words(b));
+    a.len() >= 3 && b.windows(a.len()).any(|w| w == a)
+}
+
+fn folded_words(s: &str) -> Vec<String> {
+    notes::fold(s)
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+/// Adds a segment in time order. Without headphones the microphone hears
+/// the meeting too, and that echo goes, whichever comes in first.
+fn add_segment(segments: &mut Vec<Segment>, segment: Segment) {
+    if echoed(segments, &segment) {
         debug!("Dropped a microphone line that echoed the meeting");
         return;
     }
-    segments.retain(|s| !echoes(s, &segment));
+    let call = segment.speaker == Speaker::Others;
     let at = segments
         .iter()
         .position(|s| s.start_ms > segment.start_ms)
         .unwrap_or(segments.len());
     segments.insert(at, segment);
+    if call {
+        let all = segments.clone();
+        segments.retain(|s| s.corrected() || !echoed(&all, s));
+    }
 }
 
 /// Whether `a` says again what `b` said: most of its words, in the same
 /// order. An answer ("No, move it to Friday.") uses their words too, so a
 /// short line is never an echo, and single shared words don't count.
 fn repeats(a: &str, b: &str) -> bool {
-    let words = |s: &str| -> Vec<String> {
-        notes::fold(s)
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|w| !w.is_empty())
-            .map(str::to_string)
-            .collect()
-    };
-    let (a, b) = (words(a), words(b));
+    let (a, b) = (folded_words(a), folded_words(b));
     if a.len() < 6 {
         return false;
     }
@@ -1909,6 +2698,229 @@ fn repeats(a: &str, b: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn said(speaker: Speaker, voice: Option<u8>, start_s: u64, text: &str) -> Segment {
+        Segment {
+            start_ms: start_s * 1000,
+            end_ms: start_s * 1000 + 5000,
+            speaker,
+            text: text.to_string(),
+            language: None,
+            voice,
+            who_fixed: false,
+            text_fixed: false,
+        }
+    }
+
+    fn a_session(segments: Vec<Segment>) -> Session {
+        Session {
+            id: "20261223-100000-000".into(),
+            kind: SessionKind::Meeting,
+            title: String::new(),
+            started_at: 0,
+            duration_ms: 60_000,
+            status: SessionStatus::Recording,
+            system_audio: true,
+            room: true,
+            segments,
+            notes: None,
+            so_far: None,
+            marks: Vec::new(),
+            warning: None,
+            named: false,
+            tell_voices: true,
+            keep_sound: false,
+            voice_names: Vec::new(),
+            my_name: String::new(),
+            others_name: String::new(),
+            folder: String::new(),
+            same: Vec::new(),
+            corrected: Vec::new(),
+            removed: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_name_is_for_a_person_not_for_one_voice() {
+        let mut s = a_session(Vec::new());
+        s.voice_names = vec![String::new(); 3];
+        let name = |s: &mut Session, voice, name: &str| {
+            name_voice(s, Speaker::Me, voice, name.to_string())
+        };
+        name(&mut s, Some(1), "Anna").unwrap();
+        name(&mut s, Some(3), "Anna").unwrap();
+        assert_eq!(s.voice_names, ["Anna", "", "Anna"]);
+        // Both voices are Anna: a better name is hers in both.
+        name(&mut s, Some(3), "Anna Lee").unwrap();
+        assert_eq!(s.voice_names, ["Anna Lee", "", "Anna Lee"]);
+        name(&mut s, None, "Sam").unwrap();
+        assert_eq!(side_label(&s, Speaker::Me), "Sam");
+        assert_eq!(side_label(&s, Speaker::Others), "Others");
+        assert!(name(&mut s, Some(4), "Nobody").is_err());
+        assert!(name(&mut s, Some(0), "Nobody").is_err());
+    }
+
+    #[test]
+    fn nobody_is_listed_who_said_nothing() {
+        let mut s = a_session(vec![
+            said(Speaker::Me, Some(1), 0, "One."),
+            said(Speaker::Me, Some(4), 5, "Two."),
+            said(Speaker::Others, None, 9, "Three."),
+        ]);
+        s.voice_names = ["Anna", "Cough", "", "Ben"].map(String::from).to_vec();
+        assert_eq!(close_gaps(&mut s), [(4, 2)]);
+        assert_eq!(s.voice_names, ["Anna", "Ben"]);
+        let voices: Vec<_> = s.segments.iter().map(|x| x.voice).collect();
+        assert_eq!(voices, [Some(1), Some(2), None]);
+        assert!(close_gaps(&mut s).is_empty());
+    }
+
+    #[test]
+    fn one_person_in_a_room_needs_no_number() {
+        let one = vec![
+            said(Speaker::Me, Some(1), 0, "One."),
+            said(Speaker::Me, Some(1), 5, "Two."),
+        ];
+        let mut s = a_session(one);
+        s.system_audio = false;
+        s.voice_names = vec!["Dr Lee".to_string()];
+        forget_a_lone_voice(&mut s);
+        assert_eq!(s.segments[0].voice, Some(1));
+        s.voice_names = vec![String::new()];
+        forget_a_lone_voice(&mut s);
+        assert!(s.segments.iter().all(|x| x.voice.is_none()) && s.voice_names.is_empty());
+    }
+
+    #[test]
+    fn a_corrected_line_stays_corrected() {
+        let mut s = a_session(vec![
+            said(Speaker::Others, Some(1), 0, "Shall we ship it on Friday?"),
+            said(Speaker::Others, Some(2), 10, "Yes. And who tests it?"),
+            said(Speaker::Others, Some(3), 20, "I will."),
+            said(Speaker::Others, Some(3), 30, "By noon."),
+        ]);
+        s.voice_names = vec![String::new(); 3];
+        let line = |s: &Session, i: usize| s.segments[i].clone();
+        let who = |voice, all| LineChange::Who {
+            speaker: Speaker::Others,
+            voice,
+            all,
+        };
+        let voices = |s: &Session| s.segments.iter().map(|x| x.voice).collect::<Vec<_>>();
+
+        // One line is someone else's; then all of that voice is.
+        let l = line(&s, 2);
+        correct_line(&mut s, &l, who(Some(1), false)).unwrap();
+        assert_eq!(voices(&s), [Some(1), Some(2), Some(1), Some(3)]);
+        let l = line(&s, 3);
+        correct_line(&mut s, &l, who(Some(2), true)).unwrap();
+        assert_eq!((really(&s, 3), really(&s, 1)), (2, 1));
+        // And that one is really the first: so is everyone who was that one.
+        let l = line(&s, 1);
+        correct_line(&mut s, &l, who(Some(1), true)).unwrap();
+        assert_eq!((really(&s, 3), really(&s, 2)), (1, 1));
+        assert_eq!(voices(&s), [Some(1); 4]);
+        assert!(correct_line(&mut s, &l, who(Some(9), false)).is_err());
+
+        // Two people in one line, the second one new.
+        let l = line(&s, 1);
+        let split = LineChange::Split {
+            first: "Yes.".into(),
+            second: " And who tests it? ".into(),
+        };
+        correct_line(&mut s, &l, split).unwrap();
+        let l = line(&s, 2);
+        assert_eq!(l.text, "And who tests it?");
+        assert!(l.start_ms > 10_000 && l.end_ms == 15_000);
+        correct_line(&mut s, &l, LineChange::SomeoneNew).unwrap();
+        assert_eq!((s.segments[2].voice, s.voice_names.len()), (Some(4), 4));
+
+        // It was you, and the words were wrong.
+        let l = line(&s, 0);
+        let me = LineChange::Who {
+            speaker: Speaker::Me,
+            voice: None,
+            all: false,
+        };
+        correct_line(&mut s, &l, me).unwrap();
+        // The window still has the line as it was.
+        let text = "Shall we ship it on Monday?".to_string();
+        correct_line(&mut s, &l, LineChange::Words { text }).unwrap();
+        let now = line(&s, 0);
+        assert_eq!((now.speaker, now.voice), (Speaker::Me, None));
+        assert_eq!(now.text, "Shall we ship it on Monday?");
+        assert!(now.who_fixed && now.text_fixed);
+        let none = LineChange::Words { text: "  ".into() };
+        assert!(correct_line(&mut s, &now, none).is_err());
+
+        // Deleted, and taken back to its place.
+        let (before, l) = (s.segments.clone(), line(&s, 2));
+        correct_line(&mut s, &l, LineChange::Delete).unwrap();
+        assert_eq!(s.segments.len(), 4);
+        assert!(correct_line(&mut s, &l, LineChange::Delete).is_err());
+        correct_line(&mut s, &l, LineChange::Restore).unwrap();
+        assert_eq!(s.segments, before);
+        // Undo pressed twice puts it back once.
+        correct_line(&mut s, &l, LineChange::Restore).unwrap();
+        assert_eq!(s.segments, before);
+        // The call's own words never take a corrected line for an echo.
+        let echo = said(
+            Speaker::Others,
+            None,
+            1,
+            "Shall we ship it on Monday? Let me check.",
+        );
+        add_segment(&mut s.segments, echo);
+        assert_eq!(s.segments.len(), 6);
+    }
+
+    #[test]
+    fn a_second_person_can_be_added_where_nobody_was_told_apart() {
+        let mut s = a_session(vec![
+            said(Speaker::Me, None, 0, "Today we do cells."),
+            said(Speaker::Me, None, 10, "Is that in the exam?"),
+        ]);
+        s.system_audio = false;
+        let l = s.segments[1].clone();
+        correct_line(&mut s, &l, LineChange::SomeoneNew).unwrap();
+        assert_eq!(s.segments[0].voice, Some(1));
+        assert_eq!(s.segments[1].voice, Some(2));
+        assert_eq!(s.voice_names.len(), 2);
+    }
+
+    #[test]
+    fn who_is_told_apart_depends_on_where_they_are() {
+        let mut s = a_session(Vec::new());
+        assert_eq!(s.shared_channels(), [Speaker::Others, Speaker::Me]);
+        s.room = false;
+        assert_eq!(s.shared_channels(), [Speaker::Others]);
+        s.system_audio = false;
+        assert_eq!(s.shared_channels(), [Speaker::Me]);
+    }
+
+    #[test]
+    fn a_short_echo_goes_and_an_answer_stays() {
+        let mut lines = Vec::new();
+        add_segment(
+            &mut lines,
+            said(
+                Speaker::Others,
+                Some(1),
+                0,
+                "So, shall we move it to Friday then?",
+            ),
+        );
+        add_segment(
+            &mut lines,
+            said(Speaker::Me, Some(2), 1, "move it to Friday"),
+        );
+        assert_eq!(lines.len(), 1);
+        add_segment(
+            &mut lines,
+            said(Speaker::Me, Some(2), 2, "Friday works for me."),
+        );
+        assert_eq!(lines.len(), 2);
+    }
 
     fn speech(len: usize) -> Vec<f32> {
         (0..len).map(|i| ((i as f32) * 0.05).sin() * 0.3).collect()
@@ -1946,6 +2958,106 @@ mod tests {
         ] {
             assert!((level(ms) - want).abs() < 0.01, "{ms} ms: {}", level(ms));
         }
+    }
+
+    /// Someone corrects things while the finished recording is listened to
+    /// once more: that was heard from an older copy of the session.
+    #[test]
+    fn what_is_corrected_during_the_last_listen_stands() {
+        let line = |start: u64, voice: u8| Segment {
+            voice: Some(voice),
+            ..seg(
+                start,
+                Speaker::Me,
+                &["Line at ", &start.to_string()].concat(),
+            )
+        };
+        let mut s = a_session(vec![
+            line(0, 1),
+            line(10_000, 2),
+            line(20_000, 2),
+            line(30_000, 3),
+        ]);
+        s.voice_names = vec!["Anna".into(), String::new(), String::new()];
+        let turn = |voice: u8, from: usize, to: usize| voices::Turn {
+            voice,
+            range: from * RATE..to * RATE,
+        };
+        // Heard this time: the line at 20 is someone else, and nobody hears a
+        // third person at 30, only the second.
+        let turns = [
+            turn(1, 0, 10),
+            turn(2, 10, 20),
+            turn(3, 20, 30),
+            turn(2, 30, 40),
+        ];
+        let told: Vec<(Segment, Vec<Segment>)> = s
+            .segments
+            .iter()
+            .zip([1, 2, 3, 2])
+            .map(|(l, v)| {
+                let now = Segment {
+                    voice: Some(v),
+                    ..l.clone()
+                };
+                (l.clone(), vec![now])
+            })
+            .collect();
+        // Meanwhile: the first line is a new person, who gets number 4, and
+        // the third voice is given a name.
+        let first = s.segments[0].clone();
+        correct_line(&mut s, &first, LineChange::SomeoneNew).unwrap();
+        name_voice(&mut s, Speaker::Me, Some(3), "Ben".into()).unwrap();
+        let changed = told_apart(&mut s, Speaker::Me, &turns, told);
+        let voices: Vec<Option<u8>> = s.segments.iter().map(|x| x.voice).collect();
+        // The new voice isn't number 4 as well, and Ben keeps his line.
+        assert_eq!(voices, [Some(4), Some(2), Some(5), Some(3)]);
+        assert_eq!(s.voice_names[2], "Ben");
+        assert_eq!(s.voice_names.len(), 5);
+        assert_eq!(changed, [20_000]);
+    }
+
+    #[test]
+    fn words_typed_for_a_line_that_was_split_meanwhile_are_kept() {
+        let whole = seg(0, Speaker::Me, "Shall we start yes lets start");
+        let part = |start: u64, end: u64, voice: u8, text: &str| Segment {
+            start_ms: start,
+            end_ms: end,
+            voice: Some(voice),
+            ..seg(start, Speaker::Me, text)
+        };
+        let mut s = a_session(vec![
+            part(0, 4_000, 1, "Shall we start"),
+            part(4_000, 10_000, 2, "Yes, let's start"),
+            seg(10_000, Speaker::Me, "Good"),
+        ]);
+        let text = "Shall we start? Yes, let's.".to_string();
+        correct_line(&mut s, &whole, LineChange::Words { text: text.clone() }).unwrap();
+        assert_eq!(s.segments.len(), 2);
+        assert_eq!((&s.segments[0].text, s.segments[0].voice), (&text, Some(2)));
+        assert_eq!(s.segments[0].end_ms, 10_000);
+    }
+
+    #[test]
+    fn a_line_put_back_after_the_numbers_moved_is_still_theirs() {
+        let line = |start: u64, voice: u8| Segment {
+            voice: Some(voice),
+            ..seg(
+                start,
+                Speaker::Me,
+                &["Line at ", &start.to_string()].concat(),
+            )
+        };
+        let mut s = a_session(vec![line(0, 1), line(10_000, 3), line(20_000, 3)]);
+        s.voice_names = vec!["Anna".into(), String::new(), "Ben".into()];
+        let gone = s.segments[2].clone();
+        correct_line(&mut s, &gone, LineChange::Delete).unwrap();
+        assert!(s.removed.iter().all(|x| x.text.is_empty()));
+        close_gaps(&mut s);
+        correct_line(&mut s, &gone, LineChange::Restore).unwrap();
+        assert_eq!(s.voice_names, ["Anna", "Ben"]);
+        assert_eq!(s.segments[2].voice, Some(2));
+        assert_eq!(s.segments[2].text, gone.text);
     }
 
     #[test]
@@ -2000,6 +3112,8 @@ mod tests {
             text: text.to_string(),
             language: Some("en".to_string()),
             voice: None,
+            who_fixed: false,
+            text_fixed: false,
         }
     }
 

@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { Segment, Session, SessionKind } from "@/bindings";
+import type { Segment, Session, SessionKind, Speaker } from "@/bindings";
 
 /** Kalima writes Arabic numbers with Latin digits, as the clocks here do. */
 export const intlLocale = (language: string): string =>
@@ -36,32 +36,90 @@ export const voiceName = (
   session.voice_names?.[voice - 1] ||
   t("sessions.voices.unnamed", { number: voice });
 
+/** Someone who says lines: a voice told apart, or a side of a call. */
+export type Person = {
+  speaker: Speaker;
+  voice: number | null;
+  /** What to show: their name, "Speaker 2", "You" or "Others". */
+  name: string;
+  /** The name they were given; empty for none. */
+  given: string;
+  tone: string;
+};
+
+/** How many voices have a colour of their own. */
+const TONES = 8;
+
 /**
- * Who says a line, and the class that colours it, when that is known: a voice
- * told apart, or your side and theirs on a call. In a room without voices
- * told apart, one microphone hears everybody.
+ * Who says a line, when that is known. In a room without voices told apart,
+ * one microphone hears everybody. Voices given one name are one person, and
+ * have the first one's colour.
  */
 export const speakerOf = (
   t: TFunction,
   session: Session,
   segment: Segment | undefined,
-): { name: string; tone: string } | null => {
+): Person | null => {
   if (!segment) return null;
-  if (segment.voice)
+  const { speaker, voice } = segment;
+  if (voice) {
+    const names = session.voice_names ?? [];
+    const given = names[voice - 1] ?? "";
+    const first = given ? names.indexOf(given) : voice - 1;
     return {
-      name: voiceName(t, session, segment.voice),
-      tone: `k-spk-v${segment.voice}`,
+      speaker,
+      // Two voices with one name are one person: the first stands for both.
+      voice: first + 1,
+      given,
+      name: voiceName(t, session, voice),
+      // On a call the first colour is yours.
+      tone: `k-spk-v${((first + (session.system_audio ? 1 : 0)) % TONES) + 1}`,
     };
+  }
   if (!session.system_audio) return null;
-  return segment.speaker === "me"
-    ? { name: t("sessions.live.you"), tone: "k-spk-me" }
-    : { name: t("sessions.live.others"), tone: "k-spk-others" };
+  const mine = speaker === "me";
+  const given = (mine ? session.my_name : session.others_name) ?? "";
+  return {
+    speaker,
+    voice: null,
+    given,
+    name: given || t(mine ? "sessions.live.you" : "sessions.live.others"),
+    // Next to people told apart, one who isn't yet has no colour.
+    tone: mine
+      ? "k-spk-me"
+      : session.voice_names?.length
+        ? "k-spk-none"
+        : "k-spk-others",
+  };
+};
+
+/** What tells people apart in a list, whatever they are called. */
+export const personKey = (who: Pick<Person, "speaker" | "voice">) =>
+  // A voice is one person whichever microphone heard it.
+  who.voice ? `voice ${who.voice}` : who.speaker;
+
+/** Everyone who has said something, first to speak first, with for how long. */
+export const peopleIn = (
+  t: TFunction,
+  session: Session,
+): (Person & { spoke: number })[] => {
+  const people = new Map<string, Person & { spoke: number }>();
+  for (const seg of session.segments ?? []) {
+    const who = speakerOf(t, session, seg);
+    if (!who) continue;
+    const key = who.given || personKey(who);
+    const known = people.get(key);
+    const spoke = seg.end_ms - seg.start_ms;
+    if (known) known.spoke += spoke;
+    else people.set(key, { ...who, spoke });
+  }
+  return [...people.values()];
 };
 
 /** Who a task falls to, from the words the notes use for the unnamed. */
 export const ownerName = (t: TFunction, owner: string): string => {
   if (owner === "You") return t("sessions.live.you");
-  const voice = /^Speaker (\d)$/.exec(owner);
+  const voice = /^Speaker (\d+)$/.exec(owner);
   return voice ? t("sessions.voices.unnamed", { number: voice[1] }) : owner;
 };
 

@@ -539,6 +539,15 @@ struct LocalCaps {
     supported_languages: Vec<String>,
 }
 
+/// Whether this model only tells voices apart, whichever version of it: no
+/// dictation comes out of it, so it isn't offered for that.
+fn tells_voices(probe: &CapabilityProbe) -> bool {
+    matches!(
+        probe.architecture.as_deref(),
+        Some("sortformer" | "nemotron3_diar")
+    )
+}
+
 fn local_caps(probe: &CapabilityProbe) -> LocalCaps {
     let languages = canonicalize_supported_languages(probe.languages.clone().unwrap_or_default());
     LocalCaps {
@@ -1670,7 +1679,7 @@ impl ModelManager {
             // lands here), which aren't transcription models.
             let helpers = [
                 crate::catalog::LANGUAGE_DETECTOR.as_ref(),
-                crate::catalog::SPEAKER_MODEL.as_ref(),
+                Some(&*crate::catalog::SPEAKER_MODEL),
             ];
             if predefined_filenames.contains(&filename)
                 || helpers.iter().flatten().any(|h| h.filename == filename)
@@ -1737,6 +1746,9 @@ impl ModelManager {
             } else {
                 CapabilityProbe::default()
             };
+            if tells_voices(&probe) {
+                continue;
+            }
             let caps = local_caps(&probe);
             let display_name = probed_display_name(&probe).unwrap_or(fallback_display_name);
 
@@ -1870,7 +1882,7 @@ impl ModelManager {
                     let path = snapshot.join(&fname);
                     let probe = prober.probe_file(&path);
                     // Only surface models transcribe-cpp recognises.
-                    if probe.verdict != Compatibility::Compatible {
+                    if probe.verdict != Compatibility::Compatible || tells_voices(&probe) {
                         continue;
                     }
                     let caps = local_caps(&probe);
@@ -2102,9 +2114,7 @@ impl ModelManager {
         progress: ProgressTarget,
         cancel_token: &CancellationToken,
     ) -> Result<bool> {
-        let model = crate::catalog::SPEAKER_MODEL
-            .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("The catalog names no speaker model"))?;
+        let model = &*crate::catalog::SPEAKER_MODEL;
         if self.speaker_model_path().is_some() {
             return Ok(true);
         }
@@ -2715,9 +2725,20 @@ impl ModelManager {
         self.helper_path(crate::catalog::LANGUAGE_DETECTOR.as_ref()?)
     }
 
-    /// The same, for the model that tells voices apart.
+    /// The model that tells voices apart: the one that came with the app, or
+    /// one downloaded because it didn't.
     pub fn speaker_model_path(&self) -> Option<PathBuf> {
-        self.helper_path(crate::catalog::SPEAKER_MODEL.as_ref()?)
+        let model = &*crate::catalog::SPEAKER_MODEL;
+        let bundled = self
+            .app_handle
+            .path()
+            .resolve(
+                ["resources/models/", &model.filename].concat(),
+                tauri::path::BaseDirectory::Resource,
+            )
+            .ok()
+            .filter(|p| p.is_file());
+        bundled.or_else(|| self.helper_path(model))
     }
 
     fn helper_path(&self, file: &crate::catalog::HelperFile) -> Option<PathBuf> {
@@ -3315,7 +3336,7 @@ mod tests {
     fn a_mirrored_helper_is_not_a_custom_model() {
         let temp_dir = TempDir::new().unwrap();
         let detector = crate::catalog::LANGUAGE_DETECTOR.as_ref().unwrap();
-        let voices = crate::catalog::SPEAKER_MODEL.as_ref().unwrap();
+        let voices = &*crate::catalog::SPEAKER_MODEL;
         for helper in [detector, voices] {
             fs::write(temp_dir.path().join(&helper.filename), b"gguf").unwrap();
         }

@@ -11,7 +11,6 @@
         "lecture": "Hlavní myšlenky, pojmy a otázky k opakování.",
         "note": "Přemýšlejte nahlas. Vrátí se vám to uspořádané."
       },
-      "systemAudio": "Nahrávat i zvuk hovoru",
       "failed": "Relace se nespustila",
       "go": {
         "meeting": "Spustit schůzku",
@@ -27,7 +26,13 @@
       "voicesGetting": "Stahuje se model hlasů, {{percent}} %",
       "goFile": "Napsat poznámky",
       "record": "Nahrát",
-      "keepSound": "Ponechat zvuk"
+      "keepSound": "Ponechat zvuk",
+      "place": "Kde to je",
+      "places": {
+        "online": "Online",
+        "room": "Osobně",
+        "hybrid": "Hybridně"
+      }
     },
     "live": {
       "recording": "Poslouchám",
@@ -47,7 +52,9 @@
       "marked": "Označeno",
       "failed": "To se nepovedlo",
       "voices": "Zjišťuje se, kdo co řekl",
-      "reading": "Přepisuje se nahrávka"
+      "reading": "Přepisuje se nahrávka",
+      "inRoom": "V místnosti",
+      "onCall": "Na hovoru"
     },
     "find": {
       "placeholder": "Hledejte nebo se ptejte",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima tento typ souboru neumí přečíst.",
       "disk": "Část této relace se nepodařilo uložit. Možná máte plný disk.",
       "part_failed": "Část se nepřepsala. Zvuk zůstal uložený, takže to zkuste novým napsáním poznámek.",
-      "no_notes": "Model pro psaní neodpověděl. Zkuste napsat poznámky znovu."
+      "no_notes": "Model pro psaní neodpověděl. Zkuste napsat poznámky znovu.",
+      "call_silent": "Kalima z počítače nic neslyší. Pokud hovor hraje, povolte Kalimě nahrávat zvuk počítače v nastavení soukromí systému."
     },
     "voices": {
       "title": "Kdo mluvil",
       "unnamed": "Mluvčí {{number}}",
-      "name": "Pojmenovat tento hlas"
+      "name": "Pojmenovat tento hlas",
+      "taken": "{{name}} už tu někdo je",
+      "takenDetail": "{{name}} si jméno ponechá.",
+      "join": "Je to tatáž osoba"
     },
     "manage": {
       "all": "Vše",
@@ -185,13 +196,32 @@
       "sound": "Zvuk"
     },
     "tips": {
-      "call": "Nahrává i zvuk z počítače, takže v poznámkách budou i lidé z hovoru. Vypnuto: jen váš mikrofon.",
-      "voices": "Ukáže, kdo co řekl, až pro 4 osoby. Pojmenovat je můžete potom.",
+      "voices": "Při nahrávání ukazuje, kdo co říká, až pro 8 lidí. Jméno změníte kliknutím.",
       "keep": "Uloží zvuk, abyste si ho mohli znovu poslechnout. Vypnuto: zůstanou jen slova.",
       "import": "Vyberte zvukový nebo video soubor, který už máte. Kalima z něj napíše poznámky.",
       "select": "Vyberte jich několik a pak je přesuňte do složky nebo smažte.",
       "mark": "Uloží tento okamžik, abyste ho později snadno našli. Můžete k němu připsat poznámku.",
-      "share": "Pojmenujte tuto osobu. Číslo je její podíl na mluvení."
+      "share": "Pojmenujte tuto osobu. Číslo je její podíl na mluvení.",
+      "places": {
+        "online": "Všichni jsou na hovoru. Nahrává mikrofon i zvuk počítače.",
+        "room": "Všichni jsou v místnosti. Nahrává jen mikrofon.",
+        "hybrid": "Někdo je v místnosti, někdo na hovoru. Nahrává obojí a všechny rozliší."
+      },
+      "name": "Kliknutím změníte jméno",
+      "split": "Klikněte tam, kde začíná další člověk, a řádek tam rozdělte."
+    },
+    "line": {
+      "edit": "Opravit tento řádek",
+      "who": "Kdo to řekl?",
+      "someoneNew": "Někdo jiný",
+      "all": "Všechny řádky: {{name}}",
+      "words": "Opravit slova",
+      "split": "Rozdělit tady",
+      "save": "Uložit",
+      "deleted": "Řádek smazán",
+      "undo": "Vrátit",
+      "failed": "Řádek se nezměnil",
+      "notesOld": "Poznámky ještě nemají vaše opravy."
     }
   }
 }

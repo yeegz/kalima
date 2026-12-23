@@ -11,7 +11,6 @@
         "lecture": "Hovedpointer, begreber og spørgsmål at læse op på.",
         "note": "Tænk højt. Du får det tilbage i orden."
       },
-      "systemAudio": "Optag også opkaldets lyd",
       "failed": "Sessionen startede ikke",
       "go": {
         "meeting": "Start møde",
@@ -27,7 +26,13 @@
       "voicesGetting": "Henter stemmemodellen, {{percent}} %",
       "goFile": "Skriv noter",
       "record": "Optag",
-      "keepSound": "Behold lyden"
+      "keepSound": "Behold lyden",
+      "place": "Hvor det er",
+      "places": {
+        "online": "Online",
+        "room": "Fysisk",
+        "hybrid": "Hybrid"
+      }
     },
     "live": {
       "recording": "Lytter",
@@ -47,7 +52,9 @@
       "marked": "Markeret",
       "failed": "Det virkede ikke",
       "voices": "Finder ud af, hvem der sagde hvad",
-      "reading": "Skriver optagelsen ud"
+      "reading": "Skriver optagelsen ud",
+      "inRoom": "I rummet",
+      "onCall": "I opkaldet"
     },
     "find": {
       "placeholder": "Søg eller spørg",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima kan ikke læse denne type fil.",
       "disk": "Noget af sessionen kunne ikke gemmes. Disken er måske fuld.",
       "part_failed": "En del af dette blev ikke transskriberet. Lyden er gemt, så skriv noterne igen for at prøve på ny.",
-      "no_notes": "Skrivemodellen svarede ikke. Skriv noterne igen for at prøve en gang til."
+      "no_notes": "Skrivemodellen svarede ikke. Skriv noterne igen for at prøve en gang til.",
+      "call_silent": "Kalima hører intet fra computeren. Hvis opkaldet kan høres, så giv Kalima lov til at optage computerens lyd i systemets indstillinger for anonymitet."
     },
     "voices": {
       "title": "Hvem talte",
       "unnamed": "Taler {{number}}",
-      "name": "Giv stemmen et navn"
+      "name": "Giv stemmen et navn",
+      "taken": "{{name}} er allerede en anden her",
+      "takenDetail": "{{name}} beholder sit navn.",
+      "join": "Det er samme person"
     },
     "manage": {
       "all": "Alle",
@@ -185,13 +196,32 @@
       "sound": "Lyd"
     },
     "tips": {
-      "call": "Optager også det, din computer afspiller, så dem i opkaldet kommer med i dine noter. Fra: kun din mikrofon.",
-      "voices": "Viser, hvem der sagde hvad, for op til 4 personer. Du kan give dem navne bagefter.",
+      "voices": "Viser, hvem der siger hvad, mens du optager, for op til 8 personer. Klik på et navn for at ændre det.",
       "keep": "Gemmer lyden, så du kan høre den igen. Fra: kun ordene gemmes.",
       "import": "Vælg en lyd- eller videofil, du allerede har. Kalima skriver noterne ud fra den.",
       "select": "Vælg flere, og flyt dem til en mappe eller slet dem.",
       "mark": "Gemmer dette øjeblik, så det er let at finde senere. Skriv en note til, hvis du vil.",
-      "share": "Giv personen et navn. Tallet er personens andel af taletiden."
+      "share": "Giv personen et navn. Tallet er personens andel af taletiden.",
+      "places": {
+        "online": "Alle er i et opkald. Optager din mikrofon og computerens lyd.",
+        "room": "Alle er i rummet. Optager kun mikrofonen.",
+        "hybrid": "Nogle er i rummet og andre i opkaldet. Optager begge dele og skelner mellem alle."
+      },
+      "name": "Klik for at ændre navnet",
+      "split": "Klik der, hvor den næste person begynder, og del linjen der."
+    },
+    "line": {
+      "edit": "Ret denne linje",
+      "who": "Hvem sagde det?",
+      "someoneNew": "En anden",
+      "all": "Alle linjer fra {{name}}",
+      "words": "Ret ordene",
+      "split": "Del her",
+      "save": "Gem",
+      "deleted": "Linjen er slettet",
+      "undo": "Fortryd",
+      "failed": "Linjen blev ikke ændret",
+      "notesOld": "Noterne har ikke dine rettelser endnu."
     }
   }
 }

@@ -24,7 +24,11 @@ export const RenameField: React.FC<{
         onDone(cancelled.current || !next || next === value ? null : next);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Enter") {
+          // The same Return would press whatever takes the focus next.
+          e.preventDefault();
+          e.currentTarget.blur();
+        }
         if (e.key === "Escape") {
           e.stopPropagation();
           cancelled.current = true;

@@ -11,7 +11,6 @@
         "lecture": "Fő gondolatok, fogalmak és kérdések a tanuláshoz.",
         "note": "Gondolkodj hangosan. Rendezve kapod vissza."
       },
-      "systemAudio": "A hívás hangját is rögzítse",
       "failed": "A munkamenet nem indult el",
       "go": {
         "meeting": "Megbeszélés indítása",
@@ -27,7 +26,13 @@
       "voicesGetting": "A hangmodell letöltése, {{percent}}%",
       "goFile": "Jegyzetek írása",
       "record": "Felvétel",
-      "keepSound": "Hang megőrzése"
+      "keepSound": "Hang megőrzése",
+      "place": "Hol zajlik",
+      "places": {
+        "online": "Online",
+        "room": "Személyesen",
+        "hybrid": "Hibrid"
+      }
     },
     "live": {
       "recording": "Hallgat",
@@ -47,7 +52,9 @@
       "marked": "Megjelölve",
       "failed": "Ez nem sikerült",
       "voices": "Kiderítjük, ki mit mondott",
-      "reading": "A felvétel leírása"
+      "reading": "A felvétel leírása",
+      "inRoom": "A szobában",
+      "onCall": "A hívásban"
     },
     "find": {
       "placeholder": "Keress vagy kérdezz",
@@ -160,12 +167,16 @@
       "bad_file": "A Kalima nem tudja olvasni ezt a fájltípust.",
       "disk": "A munkamenet egy részét nem sikerült menteni. Lehet, hogy megtelt a lemezed.",
       "part_failed": "Egy része nem lett átírva. A hangja megmaradt, ezért az újrapróbáláshoz írasd újra a jegyzeteket.",
-      "no_notes": "Az író modell nem válaszolt. Írasd újra a jegyzeteket az újrapróbáláshoz."
+      "no_notes": "Az író modell nem válaszolt. Írasd újra a jegyzeteket az újrapróbáláshoz.",
+      "call_silent": "A Kalima semmit sem hall a számítógépből. Ha szól a hívás, engedélyezd a Kalimának a számítógép hangjának rögzítését a rendszer adatvédelmi beállításaiban."
     },
     "voices": {
       "title": "Kik beszéltek",
       "unnamed": "{{number}}. beszélő",
-      "name": "Hang elnevezése"
+      "name": "Hang elnevezése",
+      "taken": "{{name}} már valaki más itt",
+      "takenDetail": "{{name}} megtartja a nevét.",
+      "join": "Ugyanaz a személy"
     },
     "manage": {
       "all": "Összes",
@@ -185,13 +196,32 @@
       "sound": "Hang"
     },
     "tips": {
-      "call": "Azt is felveszi, amit a számítógéped lejátszik, így a hívásban lévők is bekerülnek a jegyzeteidbe. Kikapcsolva: csak a mikrofonod.",
-      "voices": "Megmutatja, ki mit mondott, legfeljebb 4 embernél. Utána nevet is adhatsz nekik.",
+      "voices": "Felvétel közben mutatja, ki mit mond, legfeljebb 8 embernél. Kattints egy névre, ha módosítanád.",
       "keep": "Megőrzi a hangot, hogy újra meghallgathasd. Kikapcsolva: csak a szavak maradnak meg.",
       "import": "Válassz egy meglévő hang- vagy videófájlt. A Kalima abból írja meg a jegyzeteket.",
       "select": "Válassz ki többet, majd tedd őket mappába vagy töröld őket.",
       "mark": "Megőrzi ezt a pillanatot, hogy később könnyen megtaláld. Írhatsz hozzá jegyzetet is.",
-      "share": "Adj nevet ennek az embernek. A szám azt mutatja, mennyit beszélt az egészből."
+      "share": "Adj nevet ennek az embernek. A szám azt mutatja, mennyit beszélt az egészből.",
+      "places": {
+        "online": "Mindenki hívásban van. A mikrofont és a számítógép hangját is rögzíti.",
+        "room": "Mindenki a szobában van. Csak a mikrofont rögzíti.",
+        "hybrid": "Van, aki a szobában van, van, aki a hívásban. Mindkettőt rögzíti, és mindenkit megkülönböztet."
+      },
+      "name": "Kattints a név módosításához",
+      "split": "Kattints oda, ahol a következő ember kezd, majd oszd fel ott a sort."
+    },
+    "line": {
+      "edit": "A sor javítása",
+      "who": "Ki mondta ezt?",
+      "someoneNew": "Valaki más",
+      "all": "{{name}} összes sora",
+      "words": "A szavak javítása",
+      "split": "Felosztás itt",
+      "save": "Mentés",
+      "deleted": "Sor törölve",
+      "undo": "Visszavonás",
+      "failed": "A sor nem változott",
+      "notesOld": "A jegyzetekben még nincsenek benne a javításaid."
     }
   }
 }

@@ -13,7 +13,8 @@ type Blocker = "mic" | "access";
 /**
  * Home's top strip (study 16 §6.1, item 1): only when dictation can't work.
  * The microphone or Accessibility was taken away while Kalima ran. Checked
- * when Home opens and each time the window comes back to the front. One line
+ * when Home opens, each time the window comes back to the front, and while
+ * the strip is up. One line
  * and one action, nothing else ever takes this slot.
  */
 export const BlockingStrip: React.FC = () => {
@@ -46,6 +47,13 @@ export const BlockingStrip: React.FC = () => {
     window.addEventListener("focus", check);
     return () => window.removeEventListener("focus", check);
   }, [check]);
+
+  // Until it's allowed again, which needs no click here.
+  useEffect(() => {
+    if (!blocker) return;
+    const timer = setInterval(check, 1500);
+    return () => clearInterval(timer);
+  }, [blocker, check]);
 
   if (!blocker) return null;
   const open = () =>

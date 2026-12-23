@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Ouvrir Kalima",
     "settings": "Paramètres...",
     "checkUpdates": "Rechercher des mises à jour...",
     "pasteLast": "Coller la dernière dictée",
@@ -88,13 +89,18 @@
       "waiting": "En attente",
       "turnOnMac": "Activez Kalima dans Réglages Système, puis revenez ici.",
       "turnOnWindows": "Activez l'accès au microphone dans les Paramètres Windows, puis revenez ici.",
-      "hintBoth": "Autorisez les deux pour continuer",
       "hintMicrophone": "Autorisez le microphone pour continuer",
       "welcomeBack": "Content de vous revoir. On reprend là où vous en étiez.",
       "relaunch": "Le raccourci ne répond pas après ça ? <relaunch>Relancez Kalima</relaunch> et vous reviendrez directement ici.",
       "boardTitle": "Laissez Kalima écouter et écrire",
       "listLabel": "Demandes d’autorisation",
-      "clickAllowMac": "Cliquez sur Autoriser dans la fenêtre de macOS."
+      "clickAllowMac": "Cliquez sur Autoriser dans la fenêtre de macOS.",
+      "computerSound": {
+        "name": "Son de l'ordinateur",
+        "why": "Pour entendre les autres dans les réunions en ligne. Facultatif."
+      },
+      "hintNeeded": "Les deux premières sont nécessaires",
+      "stuckMac": "Déjà activé là-bas ? Désactivez puis réactivez Kalima, ou <relaunch>redémarrez-le</relaunch>."
     },
     "shell": {
       "back": "Retour",
@@ -232,16 +238,7 @@
       "hint": "Vous pourrez modifier tout cela plus tard dans les Paramètres",
       "highFiveLabel": "Tope là",
       "atLogin": "Lancer Kalima à l'ouverture de ma session",
-      "finish": "Terminé",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Prêt",
-        "languages": "Langues",
-        "model": "Modèle vocal",
-        "shortcut": "Raccourci",
-        "changeLanguages": "Modifier les langues, {{languages}}",
-        "changeModel": "Modifier le modèle vocal, {{model}}"
-      }
+      "finish": "Terminé"
     },
     "linux": {
       "tryIt": "Ça ne marche pas ? <guide>Guide de configuration Linux</guide>",
@@ -298,15 +295,7 @@
       "title": "C’est prêt.",
       "toTalk": "Pour parler",
       "hold": "Maintenez <keys/>",
-      "openFrom": "Ouvrir Kalima depuis",
-      "menuBar": "La barre des menus",
-      "dock": "Le Dock",
-      "menuHint": "Son icône est dans la barre des menus.",
-      "dockHint": "Son icône est dans le Dock.",
-      "startUsing": "Commencer avec Kalima",
-      "keepBar": "Garder la barre à l’écran",
-      "keepBarOn": "Elle reste sous forme d’une petite ligne cliquable.",
-      "keepBarOff": "Désactivé : elle disparaît dès que votre texte est inséré."
+      "startUsing": "Commencer avec Kalima"
     },
     "sheets": {
       "done": "OK",

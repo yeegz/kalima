@@ -1,14 +1,14 @@
 # What works where
 
-Kalima 0.2.1, December 2026. The same list for programs is in [`platforms.json`](platforms.json).
+Kalima 0.3.0, December 2026. The same list for programs is in [`platforms.json`](platforms.json).
 
-Kalima is built and used on an Apple silicon Mac. Windows and Linux are built and tested by GitHub's machines, and **nobody has yet sat down with 0.2.1 on a real Windows or Linux computer**. If you do, [tell us how it went](https://github.com/yeegz/kalima/issues).
+Kalima is built and used on an Apple silicon Mac. Windows and Linux are built and tested by GitHub's machines, and **nobody has yet sat down with 0.3.0 on a real Windows or Linux computer**. If you do, [tell us how it went](https://github.com/yeegz/kalima/issues).
 
 - **Used**: run on a real computer.
 - **Tested**: its automated tests pass on that system. The tests cover the logic, not the microphone or the screen.
 - **Built**: it compiles and packages. Nothing more is known.
 - **Partly**: works with the limits written below.
-- **No**: doesn't work there in 0.2.1.
+- **No**: doesn't work there in 0.3.0.
 
 |                                        | Mac, Apple silicon | Mac, Intel | Windows, x64 | Windows, ARM | Linux, x64 | Linux, ARM |
 | :------------------------------------- | :----------------- | :--------- | :----------- | :----------- | :--------- | :--------- |
@@ -27,8 +27,8 @@ Kalima is built and used on an Apple silicon Mac. Windows and Linux are built an
 | **Signed**                             | By Apple           | By Apple   | Not yet ⁷    | Not yet ⁷    | Updates ⁸  | Updates ⁸  |
 | **The app in 29 languages**            | Used               | Tested     | Tested       | Tested       | Tested     | Tested     |
 
-1. Needs macOS 14.2 or later. A long live meeting hasn't been recorded by hand yet.
-2. In recordings of up to two hours. Longer ones keep every word, without saying who spoke.
+1. Needs macOS 14.2 or later, and your permission: Kalima asks during setup or when the first online recording starts. It records what the computer plays, never the screen. A long live meeting hasn't been recorded by hand yet.
+2. In recordings of up to two hours. Longer ones keep every word, without saying who spoke. Since 0.3.0 this also happens while a recording runs, for up to eight people in each of the room and the call. Measured on made-up meetings and one public recording, not on many real rooms.
 3. New on Windows in 0.2.1. It reads the selected text through UI Automation, and hasn't been tried on a real Windows computer yet.
 4. Needs X11. Wayland doesn't tell apps which window is in front. Kalima never raises a window on Linux: when you've moved on, an edit is copied for you to paste.
 5. Since 0.2.1 it remembers the window you started in. It hasn't been tried on a real Windows computer yet. In a browser with several windows, it returns to the browser, not always to the same window.

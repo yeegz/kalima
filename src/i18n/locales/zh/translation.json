@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "打开 Kalima",
     "settings": "设置...",
     "checkUpdates": "检查更新...",
     "pasteLast": "粘贴上一次听写",
@@ -88,13 +89,18 @@
       "waiting": "等待中",
       "turnOnMac": "请在“系统设置”中打开 Kalima，然后回到这里。",
       "turnOnWindows": "请在“Windows 设置”中打开麦克风访问权限，然后回到这里。",
-      "hintBoth": "请允许两项权限后继续",
       "hintMicrophone": "请允许使用麦克风后继续",
       "welcomeBack": "欢迎回来，我们接着刚才的步骤继续。",
       "relaunch": "之后快捷键没有反应？<relaunch>重新启动 Kalima</relaunch>，您会直接回到这里。",
       "boardTitle": "让 Kalima 聆听并输入",
       "listLabel": "权限请求",
-      "clickAllowMac": "请在 macOS 弹出的窗口中点击“允许”。"
+      "clickAllowMac": "请在 macOS 弹出的窗口中点击“允许”。",
+      "computerSound": {
+        "name": "电脑声音",
+        "why": "在线上会议中听到其他人。可以跳过。"
+      },
+      "hintNeeded": "前两项是必需的",
+      "stuckMac": "那里已经打开了？请关闭 Kalima 再重新打开，或<relaunch>重新启动</relaunch>。"
     },
     "shell": {
       "back": "返回",
@@ -232,16 +238,7 @@
       "hint": "这些内容以后可以在“设置”中更改",
       "highFiveLabel": "击掌",
       "atLogin": "登录时启动 Kalima",
-      "finish": "完成",
-      "panel": {
-        "name": "Kalima",
-        "ready": "已就绪",
-        "languages": "语言",
-        "model": "语音模型",
-        "shortcut": "快捷键",
-        "changeLanguages": "更改语言，当前为{{languages}}",
-        "changeModel": "更改语音模型，当前为{{model}}"
-      }
+      "finish": "完成"
     },
     "linux": {
       "tryIt": "不起作用？<guide>Linux 设置指南</guide>",
@@ -298,15 +295,7 @@
       "title": "一切就绪。",
       "toTalk": "说话方式",
       "hold": "按住 <keys/>",
-      "openFrom": "从这里打开 Kalima",
-      "menuBar": "菜单栏",
-      "dock": "程序坞",
-      "menuHint": "它的图标在菜单栏中。",
-      "dockHint": "它的图标在程序坞中。",
-      "startUsing": "开始使用 Kalima",
-      "keepBar": "将听写条保留在屏幕上",
-      "keepBarOn": "它会保持为一条可点击的小横线。",
-      "keepBarOff": "关闭：文字写入后立即隐藏。"
+      "startUsing": "开始使用 Kalima"
     },
     "sheets": {
       "done": "完成",

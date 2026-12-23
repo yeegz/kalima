@@ -11,7 +11,6 @@
         "lecture": "Gagasan utama, istilah, dan pertanyaan untuk dipelajari.",
         "note": "Ucapkan saja pikiranmu. Hasilnya kembali rapi."
       },
-      "systemAudio": "Rekam juga suara panggilan",
       "failed": "Sesi tidak dimulai",
       "go": {
         "meeting": "Mulai rapat",
@@ -27,7 +26,13 @@
       "voicesGetting": "Mengunduh model suara, {{percent}}%",
       "goFile": "Tulis catatan",
       "record": "Rekam",
-      "keepSound": "Simpan suaranya"
+      "keepSound": "Simpan suaranya",
+      "place": "Di mana",
+      "places": {
+        "online": "Online",
+        "room": "Tatap muka",
+        "hybrid": "Hibrida"
+      }
     },
     "live": {
       "recording": "Mendengarkan",
@@ -47,7 +52,9 @@
       "marked": "Ditandai",
       "failed": "Itu tidak berhasil",
       "voices": "Mencari tahu siapa berkata apa",
-      "reading": "Menuliskan isi rekaman"
+      "reading": "Menuliskan isi rekaman",
+      "inRoom": "Di ruangan",
+      "onCall": "Di panggilan"
     },
     "find": {
       "placeholder": "Cari atau tanya",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima tidak bisa membaca jenis file ini.",
       "disk": "Sebagian sesi ini tidak bisa disimpan. Disk mungkin penuh.",
       "part_failed": "Sebagian belum ditranskripsi. Suaranya tetap disimpan, jadi tulis ulang catatan untuk mencoba lagi.",
-      "no_notes": "Model penulis tidak menjawab. Tulis ulang catatan untuk mencoba lagi."
+      "no_notes": "Model penulis tidak menjawab. Tulis ulang catatan untuk mencoba lagi.",
+      "call_silent": "Kalima tidak mendengar apa pun dari komputer. Jika panggilan sedang berbunyi, izinkan Kalima merekam suara komputer di pengaturan privasi sistem."
     },
     "voices": {
       "title": "Siapa yang bicara",
       "unnamed": "Pembicara {{number}}",
-      "name": "Beri nama suara ini"
+      "name": "Beri nama suara ini",
+      "taken": "{{name}} sudah menjadi nama orang lain di sini",
+      "takenDetail": "{{name}} tetap memakai namanya.",
+      "join": "Mereka orang yang sama"
     },
     "manage": {
       "all": "Semua",
@@ -185,13 +196,32 @@
       "sound": "Suara"
     },
     "tips": {
-      "call": "Juga merekam suara yang diputar komputer Anda, sehingga orang di panggilan ikut masuk catatan. Mati: hanya mikrofon Anda.",
-      "voices": "Menunjukkan siapa mengatakan apa, hingga 4 orang. Anda bisa memberi nama setelahnya.",
+      "voices": "Menunjukkan siapa bicara apa selama merekam, hingga 8 orang. Klik nama untuk mengubahnya.",
       "keep": "Menyimpan audio agar bisa didengar lagi. Mati: hanya kata-katanya yang disimpan.",
       "import": "Pilih file audio atau video yang sudah Anda punya. Kalima menulis catatannya dari situ.",
       "select": "Pilih beberapa, lalu pindahkan ke folder atau hapus.",
       "mark": "Menyimpan momen ini agar mudah dicari nanti. Tambahkan catatan jika mau.",
-      "share": "Beri nama orang ini. Angkanya adalah porsi bicaranya."
+      "share": "Beri nama orang ini. Angkanya adalah porsi bicaranya.",
+      "places": {
+        "online": "Semua orang ada di panggilan. Merekam mikrofon dan suara komputer.",
+        "room": "Semua orang ada di ruangan. Hanya merekam mikrofon.",
+        "hybrid": "Sebagian di ruangan, sebagian di panggilan. Merekam keduanya dan membedakan semua orang."
+      },
+      "name": "Klik untuk mengubah nama ini",
+      "split": "Klik di tempat orang berikutnya mulai, lalu pisahkan barisnya di situ."
+    },
+    "line": {
+      "edit": "Perbaiki baris ini",
+      "who": "Siapa yang mengatakan ini?",
+      "someoneNew": "Orang lain",
+      "all": "Semua baris {{name}}",
+      "words": "Perbaiki kata-katanya",
+      "split": "Pisahkan di sini",
+      "save": "Simpan",
+      "deleted": "Baris dihapus",
+      "undo": "Urungkan",
+      "failed": "Baris tidak berubah",
+      "notesOld": "Catatan belum memuat perbaikanmu."
     }
   }
 }

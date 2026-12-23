@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Åbn Kalima",
     "settings": "Indstillinger...",
     "checkUpdates": "Tjek for opdateringer...",
     "pasteLast": "Indsæt den sidste diktering",
@@ -88,13 +89,18 @@
       "waiting": "Venter",
       "turnOnMac": "Slå Kalima til i Systemindstillinger, og kom så tilbage hertil.",
       "turnOnWindows": "Slå adgang til mikrofonen til i Windows-indstillinger, og kom så tilbage hertil.",
-      "hintBoth": "Tillad begge for at fortsætte",
       "hintMicrophone": "Tillad mikrofonen for at fortsætte",
       "welcomeBack": "Velkommen tilbage. Vi fortsætter, hvor du slap.",
       "relaunch": "Reagerer genvejen ikke efter dette? <relaunch>Genstart Kalima</relaunch>, så lander du lige her igen.",
       "boardTitle": "Lad Kalima lytte og skrive",
       "listLabel": "Anmodninger om tilladelser",
-      "clickAllowMac": "Klik på Tillad i den boks, macOS viser."
+      "clickAllowMac": "Klik på Tillad i den boks, macOS viser.",
+      "computerSound": {
+        "name": "Computerens lyd",
+        "why": "Hør de andre i onlinemøder. Du kan springe det over."
+      },
+      "hintNeeded": "De to første er nødvendige",
+      "stuckMac": "Er den allerede slået til? Slå Kalima fra og til igen, eller <relaunch>genstart den</relaunch>."
     },
     "shell": {
       "back": "Tilbage",
@@ -232,16 +238,7 @@
       "hint": "Du kan ændre disse senere i Indstillinger",
       "highFiveLabel": "Highfive",
       "atLogin": "Start Kalima, når jeg logger ind",
-      "finish": "Færdig",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Klar",
-        "languages": "Sprog",
-        "model": "Talemodel",
-        "shortcut": "Genvej",
-        "changeLanguages": "Skift sprog, {{languages}}",
-        "changeModel": "Skift talemodel, {{model}}"
-      }
+      "finish": "Færdig"
     },
     "linux": {
       "tryIt": "Virker det ikke? <guide>Linux-opsætningsguide</guide>",
@@ -298,15 +295,7 @@
       "title": "Du er klar.",
       "toTalk": "For at tale",
       "hold": "Hold <keys/>",
-      "openFrom": "Åbn Kalima fra",
-      "menuBar": "Menulinjen",
-      "dock": "Dock",
-      "menuHint": "Ikonet ligger i menulinjen.",
-      "dockHint": "Ikonet ligger i Dock.",
-      "startUsing": "Begynd at bruge Kalima",
-      "keepBar": "Hold bjælken på skærmen",
-      "keepBarOn": "Den bliver som en lille linje, du kan klikke på.",
-      "keepBarOff": "Fra: den forsvinder, så snart dine ord er på plads."
+      "startUsing": "Begynd at bruge Kalima"
     },
     "sheets": {
       "done": "Færdig",

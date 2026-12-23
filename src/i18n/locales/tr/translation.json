@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Kalima'yı aç",
     "settings": "Ayarlar...",
     "checkUpdates": "Güncellemeleri Kontrol Et...",
     "pasteLast": "Son dikteyi yapıştır",
@@ -88,13 +89,18 @@
       "waiting": "Bekleniyor",
       "turnOnMac": "Sistem Ayarları'nda Kalima'yi açın, sonra buraya dönün.",
       "turnOnWindows": "Windows Ayarları'nda mikrofon erişimini açın, sonra buraya dönün.",
-      "hintBoth": "Devam etmek için ikisine de izin verin",
       "hintMicrophone": "Devam etmek için mikrofona izin verin",
       "welcomeBack": "Tekrar hoş geldiniz. Kaldığınız yerden devam ediyoruz.",
       "relaunch": "Bundan sonra kısayol yanıt vermiyor mu? <relaunch>Kalima'yi yeniden başlatın</relaunch>, doğrudan buraya döneceksiniz.",
       "boardTitle": "Kalima'nin dinlemesine ve yazmasına izin verin",
       "listLabel": "İzin istekleri",
-      "clickAllowMac": "macOS'in gösterdiği pencerede İzin Ver'e tıklayın."
+      "clickAllowMac": "macOS'in gösterdiği pencerede İzin Ver'e tıklayın.",
+      "computerSound": {
+        "name": "Bilgisayarın sesi",
+        "why": "Çevrimiçi toplantılarda diğerlerini duymak için. Atlayabilirsiniz."
+      },
+      "hintNeeded": "İlk ikisi gerekli",
+      "stuckMac": "Orada zaten açık mı? Kalima'yı kapatıp yeniden açın ya da <relaunch>yeniden başlatın</relaunch>."
     },
     "shell": {
       "back": "Geri",
@@ -232,16 +238,7 @@
       "hint": "Bunları daha sonra Ayarlar'dan değiştirebilirsiniz",
       "highFiveLabel": "Çak bir beşlik",
       "atLogin": "Oturum açtığımda Kalima'yi başlat",
-      "finish": "Bitti",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Hazır",
-        "languages": "Diller",
-        "model": "Konuşma modeli",
-        "shortcut": "Kısayol",
-        "changeLanguages": "Dilleri değiştir, {{languages}}",
-        "changeModel": "Konuşma modelini değiştir, {{model}}"
-      }
+      "finish": "Bitti"
     },
     "linux": {
       "tryIt": "Çalışmıyor mu? <guide>Linux kurulum rehberi</guide>",
@@ -298,15 +295,7 @@
       "title": "Her şey hazır.",
       "toTalk": "Konuşmak için",
       "hold": "<keys/> basılı tutun",
-      "openFrom": "Kalima’yı şuradan açın",
-      "menuBar": "Menü çubuğu",
-      "dock": "Dock",
-      "menuHint": "Simgesi menü çubuğunda.",
-      "dockHint": "Simgesi Dock’ta.",
-      "startUsing": "Kalima'yi kullanmaya başla",
-      "keepBar": "Çubuğu ekranda tut",
-      "keepBarOn": "Tıklayabileceğiniz küçük bir çizgi olarak kalır.",
-      "keepBarOff": "Kapalı: sözleriniz yerleşir yerleşmez kaybolur."
+      "startUsing": "Kalima'yi kullanmaya başla"
     },
     "sheets": {
       "done": "Bitti",

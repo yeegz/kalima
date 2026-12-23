@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Kalima öffnen",
     "settings": "Einstellungen...",
     "checkUpdates": "Nach Updates suchen...",
     "pasteLast": "Letztes Diktat einfügen",
@@ -88,13 +89,18 @@
       "waiting": "Warten",
       "turnOnMac": "Aktiviere Kalima in den Systemeinstellungen und komm dann hierher zurück.",
       "turnOnWindows": "Aktiviere den Mikrofonzugriff in den Windows-Einstellungen und komm dann hierher zurück.",
-      "hintBoth": "Erlaube beides, um fortzufahren",
       "hintMicrophone": "Erlaube das Mikrofon, um fortzufahren",
       "welcomeBack": "Willkommen zurück. Es geht dort weiter, wo du aufgehört hast.",
       "relaunch": "Tastenkürzel reagiert danach nicht? <relaunch>Kalima neu starten</relaunch> und du landest direkt wieder hier.",
       "boardTitle": "Lass Kalima zuhören und tippen",
       "listLabel": "Berechtigungsanfragen",
-      "clickAllowMac": "Klicke im macOS-Dialog auf „Erlauben“."
+      "clickAllowMac": "Klicke im macOS-Dialog auf „Erlauben“.",
+      "computerSound": {
+        "name": "Ton des Computers",
+        "why": "Damit Kalima die anderen in Online-Meetings hört. Kannst du überspringen."
+      },
+      "hintNeeded": "Die ersten beiden sind nötig",
+      "stuckMac": "Dort schon an? Schalte Kalima aus und wieder ein oder <relaunch>starte es neu</relaunch>."
     },
     "shell": {
       "back": "Zurück",
@@ -232,16 +238,7 @@
       "hint": "Du kannst das später in den Einstellungen ändern",
       "highFiveLabel": "High Five",
       "atLogin": "Kalima beim Anmelden starten",
-      "finish": "Fertig",
-      "panel": {
-        "name": "Kalima",
-        "ready": "Bereit",
-        "languages": "Sprachen",
-        "model": "Sprachmodell",
-        "shortcut": "Tastenkürzel",
-        "changeLanguages": "Sprachen ändern, {{languages}}",
-        "changeModel": "Sprachmodell ändern, {{model}}"
-      }
+      "finish": "Fertig"
     },
     "linux": {
       "tryIt": "Funktioniert nicht? <guide>Linux-Einrichtungsanleitung</guide>",
@@ -298,15 +295,7 @@
       "title": "Alles bereit.",
       "toTalk": "Zum Sprechen",
       "hold": "<keys/> halten",
-      "openFrom": "Kalima öffnen über",
-      "menuBar": "Menüleiste",
-      "dock": "Dock",
-      "menuHint": "Das Symbol ist in der Menüleiste.",
-      "dockHint": "Das Symbol ist im Dock.",
-      "startUsing": "Kalima starten",
-      "keepBar": "Leiste auf dem Bildschirm lassen",
-      "keepBarOn": "Bleibt als schmale Linie sichtbar, die du anklicken kannst.",
-      "keepBarOff": "Aus: Sie verschwindet, sobald dein Text da ist."
+      "startUsing": "Kalima starten"
     },
     "sheets": {
       "done": "Fertig",

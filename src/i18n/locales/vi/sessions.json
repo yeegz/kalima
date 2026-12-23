@@ -11,7 +11,6 @@
         "lecture": "Ý chính, thuật ngữ và câu hỏi để ôn tập.",
         "note": "Cứ nói ra suy nghĩ. Kalima sắp xếp lại cho bạn."
       },
-      "systemAudio": "Ghi cả âm thanh cuộc gọi",
       "failed": "Phiên chưa bắt đầu được",
       "go": {
         "meeting": "Bắt đầu họp",
@@ -27,7 +26,13 @@
       "voicesGetting": "Đang tải mô hình phân biệt giọng, {{percent}}%",
       "goFile": "Viết ghi chú",
       "record": "Ghi âm",
-      "keepSound": "Giữ lại âm thanh"
+      "keepSound": "Giữ lại âm thanh",
+      "place": "Diễn ra ở đâu",
+      "places": {
+        "online": "Trực tuyến",
+        "room": "Trực tiếp",
+        "hybrid": "Kết hợp"
+      }
     },
     "live": {
       "recording": "Đang nghe",
@@ -47,7 +52,9 @@
       "marked": "Đã đánh dấu",
       "failed": "Không thực hiện được",
       "voices": "Đang tìm xem ai nói gì",
-      "reading": "Đang chép lại bản ghi"
+      "reading": "Đang chép lại bản ghi",
+      "inRoom": "Trong phòng",
+      "onCall": "Trong cuộc gọi"
     },
     "find": {
       "placeholder": "Tìm hoặc hỏi",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima không đọc được loại tệp này.",
       "disk": "Một phần của phiên này không lưu được. Ổ đĩa có thể đã đầy.",
       "part_failed": "Một phần chưa được chép lời. Âm thanh vẫn được giữ, hãy viết lại ghi chú để thử lại.",
-      "no_notes": "Mô hình viết không trả lời. Hãy viết lại ghi chú để thử lần nữa."
+      "no_notes": "Mô hình viết không trả lời. Hãy viết lại ghi chú để thử lần nữa.",
+      "call_silent": "Kalima không nghe thấy gì từ máy tính. Nếu cuộc gọi đang phát, hãy cho phép Kalima ghi âm thanh máy tính trong cài đặt quyền riêng tư của hệ thống."
     },
     "voices": {
       "title": "Ai đã nói",
       "unnamed": "Người nói {{number}}",
-      "name": "Đặt tên cho giọng này"
+      "name": "Đặt tên cho giọng này",
+      "taken": "{{name}} đã là người khác ở đây",
+      "takenDetail": "{{name}} giữ nguyên tên.",
+      "join": "Họ là cùng một người"
     },
     "manage": {
       "all": "Tất cả",
@@ -185,13 +196,32 @@
       "sound": "Âm thanh"
     },
     "tips": {
-      "call": "Ghi cả âm thanh máy tính phát ra, để người trong cuộc gọi cũng có trong ghi chú. Tắt: chỉ micrô của bạn.",
-      "voices": "Cho biết ai nói gì, tối đa 4 người. Bạn có thể đặt tên cho họ sau.",
+      "voices": "Cho thấy ai nói gì trong lúc ghi, tối đa 8 người. Nhấp vào tên để đổi.",
       "keep": "Lưu âm thanh để bạn nghe lại. Tắt: chỉ giữ lại phần chữ.",
       "import": "Chọn tệp âm thanh hoặc video bạn đã có. Kalima viết ghi chú từ tệp đó.",
       "select": "Chọn nhiều mục, rồi chuyển vào thư mục hoặc xóa.",
       "mark": "Giữ lại khoảnh khắc này để sau dễ tìm. Bạn có thể ghi chú kèm nếu muốn.",
-      "share": "Đặt tên cho người này. Con số là phần họ đã nói."
+      "share": "Đặt tên cho người này. Con số là phần họ đã nói.",
+      "places": {
+        "online": "Mọi người đều trong cuộc gọi. Ghi micrô của bạn và âm thanh máy tính.",
+        "room": "Mọi người đều trong phòng. Chỉ ghi micrô.",
+        "hybrid": "Người trong phòng, người trong cuộc gọi. Ghi cả hai và phân biệt từng người."
+      },
+      "name": "Nhấp để đổi tên này",
+      "split": "Nhấp vào chỗ người tiếp theo bắt đầu, rồi tách dòng ở đó."
+    },
+    "line": {
+      "edit": "Sửa dòng này",
+      "who": "Ai đã nói câu này?",
+      "someoneNew": "Người khác",
+      "all": "Mọi dòng của {{name}}",
+      "words": "Sửa lời",
+      "split": "Tách ở đây",
+      "save": "Lưu",
+      "deleted": "Đã xóa dòng",
+      "undo": "Hoàn tác",
+      "failed": "Dòng chưa được đổi",
+      "notesOld": "Ghi chú chưa có phần bạn sửa."
     }
   }
 }

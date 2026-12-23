@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { open as pickFile } from "@tauri-apps/plugin-dialog";
 import { commands, type SessionKind, type SessionListItem } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import { Tabs } from "@/components/shell/Tabs";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { Choice } from "./Choice";
 import { KIND_PAGE } from "@/components/shell/routes";
@@ -19,10 +20,11 @@ import { Menu } from "./Menu";
 import { RenameField } from "./RenameField";
 import { FolderChoices, SessionMenu, useChange } from "./SessionMenu";
 import {
-  setWantsCallSound,
+  PLACES,
+  placeOf,
+  setPlaceOf,
   setWantsSound,
   startNow,
-  wantsCallSound,
   wantsSound,
 } from "./startSession";
 import { followSessions, forgetSession, useSessionStore } from "./sessionStore";
@@ -37,6 +39,15 @@ import {
 import { VoicesSwitch, wantsVoices } from "./Voices";
 import "./sessions.css";
 
+const PLACE_GLYPH = {
+  online: "screen",
+  room: "people",
+  hybrid: "hybrid",
+} as const;
+
+const leaveLive = () =>
+  useSessionStore.setState(({ live }) => ({ leftLive: live?.id ?? null }));
+
 /** The one that is open, and where in it. */
 type Opened = { id: string; at: number | null; tab?: Tab };
 
@@ -48,7 +59,7 @@ const LOOKS = [
 
 /**
  * Meetings, Lectures or Voice notes: one page for each kind. It starts one (or
- * shows the one running), searches and answers questions across them, and
+ * shows the full transcript of the one running), searches and answers questions across them, and
  * keeps them by day and in folders. `focus` opens one; a new `visit` (the
  * sidebar clicked again) goes back to the list.
  */
@@ -61,9 +72,14 @@ export const SessionsPage: React.FC<{
   const change = useChange();
   const live = useSessionStore((s) => s.live);
   const version = useSessionStore((s) => s.version);
-  const [open, setOpen] = useState<Opened | null>(
-    focus ? { id: focus, at: null } : null,
+  // One being recorded opens with all its words, until its page is left.
+  const running = useSessionStore((s) =>
+    s.live?.kind === kind && s.live.id !== s.leftLive ? s.live.id : null,
   );
+  const [open, setOpen] = useState<Opened | null>(() => {
+    const id = focus ?? running;
+    return id ? { id, at: null } : null;
+  });
   const [items, setItems] = useState<SessionListItem[] | null>(null);
   /** A recording picked, to write notes from. */
   const [file, setFile] = useState<string | null>(null);
@@ -75,9 +91,16 @@ export const SessionsPage: React.FC<{
   const [picked, setPicked] = useState<Set<string> | null>(null);
 
   useEffect(followSessions, []);
+  const seen = useRef(visit);
   useEffect(() => {
+    if (seen.current === visit) return;
+    seen.current = visit;
+    if (!visit.focus) leaveLive();
     setOpen(visit.focus ? { id: visit.focus, at: null } : null);
   }, [visit]);
+  useEffect(() => {
+    if (running) setOpen((now) => now ?? { id: running, at: null });
+  }, [running]);
 
   useEffect(() => {
     if (open) return;
@@ -94,7 +117,10 @@ export const SessionsPage: React.FC<{
         jumpTo={open.at}
         openTab={open.tab}
         from={kind}
-        onBack={() => setOpen(null)}
+        onBack={() => {
+          leaveLive();
+          setOpen(null);
+        }}
         onDeleted={() => setOpen(null)}
       />
     );
@@ -307,7 +333,7 @@ const StartPanel: React.FC<{
   onImported: (id: string) => void;
 }> = ({ kind, file, onCancel, onImported }) => {
   const { t } = useTranslation();
-  const [system, setSystem] = useState(wantsCallSound);
+  const [place, setPlace] = useState(() => placeOf(kind));
   const [keep, setKeep] = useState(wantsSound);
   const [starting, setStarting] = useState(false);
 
@@ -343,22 +369,28 @@ const StartPanel: React.FC<{
             {t(`sessions.start.kindLines.${kind}`)}
           </p>
           <VoiceRibbon split={false} state="idle" />
+          {kind !== "note" && (
+            <Tabs
+              kind="radio"
+              className="k-place"
+              label={t("sessions.start.place")}
+              value={place}
+              onChange={(next) => {
+                setPlace(next);
+                setPlaceOf(kind, next);
+              }}
+              items={PLACES.map((id) => ({
+                id,
+                label: t(`sessions.start.places.${id}`),
+                tip: t(`sessions.tips.places.${id}`),
+                icon: <ActionGlyph name={PLACE_GLYPH[id]} />,
+              }))}
+            />
+          )}
         </>
       )}
       <div className="k-start-foot">
         <div className="k-start-opts">
-          {kind === "meeting" && !file && (
-            <Choice
-              glyph="speaker"
-              tip={t("sessions.tips.call")}
-              label={t("sessions.start.systemAudio")}
-              on={system}
-              onChange={(on) => {
-                setSystem(on);
-                setWantsCallSound(on);
-              }}
-            />
-          )}
           {kind !== "note" && <VoicesSwitch />}
           <Choice
             glyph="wave"

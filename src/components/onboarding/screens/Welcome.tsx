@@ -52,7 +52,7 @@ interface WelcomeProps {
   progress: { index: number; count: number };
   models: ReturnType<typeof useOnboardingModels>;
   initialSheet?: "languages" | "model" | null;
-  onStart: (modelId: string) => void;
+  onStart: (modelId: string, chosen: boolean) => void;
 }
 
 /** Step 1: Welcome — title, live preview card, Languages & Speech model summary rows + sheets. */
@@ -136,9 +136,7 @@ export const Welcome: React.FC<WelcomeProps> = ({
     models.offered.find(
       (m) =>
         m.id === modelId && speaksAll(m, languages.length ? languages : ["en"]),
-    ) ??
-    models.picks[0]?.model ??
-    models.offered[0];
+    ) ?? models.suggested;
   const selectedInfo = selectedModel && models.infoFor(selectedModel);
   const dlState = selectedModel
     ? models.downloadState(selectedModel)
@@ -257,7 +255,10 @@ export const Welcome: React.FC<WelcomeProps> = ({
             ) : undefined
           }
           arrow={alreadyStarted || alreadyOnDisk}
-          onClick={() => selectedModel && onStart(selectedModel.id)}
+          onClick={() =>
+            selectedModel &&
+            onStart(selectedModel.id, selectedModel.id === modelId)
+          }
         >
           {alreadyStarted || alreadyOnDisk
             ? t("onboarding.shell.continue")
@@ -376,9 +377,9 @@ export const Welcome: React.FC<WelcomeProps> = ({
               ) : (
                 <>
                   {shownLangs.map((code) => (
-                    <bdi key={code} lang={code} className="sum-li">
-                      {getLanguage(code).native}
-                    </bdi>
+                    <span key={code} className="sum-li">
+                      <bdi lang={code}>{getLanguage(code).native}</bdi>
+                    </span>
                   ))}
                   {extraLangs > 0 && (
                     <span className="sum-more">

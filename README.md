@@ -39,7 +39,7 @@ macOS · Windows · Linux
 
 ## An hour of talk, sorted
 
-Record from the app, the menu bar or a shortcut, or bring in an audio file you already have. Kalima tells the voices apart and writes the notes. Every point links to the moment it was said.
+Record from the app, the menu bar or a shortcut, or bring in an audio file you already have. It works for calls, for meetings in a room, and for both at once. Kalima shows who says what as you record, for up to 8 people, and you can name them or correct a line on the spot. Then it writes the notes. Every point links to the moment it was said.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/meeting-dark.webp">
@@ -187,6 +187,7 @@ bun install
 mkdir -p src-tauri/resources/models
 curl -L -o src-tauri/resources/models/silero-vad-v6.2-F32.gguf \
   https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-F32.gguf
+bun run get:speaker-model
 bun run tauri dev
 ```
 
@@ -200,6 +201,6 @@ bun run tauri dev
 
 Kalima is Arabic for “word”. It began as a fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais; thank you to CJ and everyone who built it. Kalima is a separate project and isn’t affiliated with Handy.
 
-It’s made with [Tauri](https://tauri.app), [transcribe.cpp](https://github.com/handy-computer/transcribe-cpp), [ggml](https://github.com/ggml-org/ggml), [Whisper](https://github.com/openai/whisper), [Parakeet](https://huggingface.co/nvidia) and [Silero VAD](https://github.com/snakers4/silero-vad).
+It’s made with [Tauri](https://tauri.app), [transcribe.cpp](https://github.com/handy-computer/transcribe-cpp), [ggml](https://github.com/ggml-org/ggml), [Whisper](https://github.com/openai/whisper), [Parakeet](https://huggingface.co/nvidia), [Silero VAD](https://github.com/snakers4/silero-vad) and NVIDIA’s [Nemotron 3 Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) ([its licence](src-tauri/resources/models/Nemotron-3-Diarization-LICENSE.txt)).
 
 [MIT licence](LICENSE)

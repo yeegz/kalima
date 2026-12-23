@@ -413,6 +413,30 @@
 .kp-status {
   padding: 0 12px;
 }
+/* Slow work can be given up: a button in the label, only then. */
+.kp-status[data-cancel] {
+  padding-inline-end: 3px;
+}
+.kp-cancel {
+  height: 20px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--kp-select);
+  color: var(--kp-ink);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: none;
+}
+.kp-status-layer[data-on] .kp-cancel {
+  pointer-events: auto;
+}
+.kp-cancel:focus-visible {
+  outline: 2px solid var(--kp-ink);
+  outline-offset: 1px;
+}
 /* Words that change in place, in the label and in the style's button: the old
    ones leave upward, the new ones follow, and the width goes with them. */
 .kp-swap {

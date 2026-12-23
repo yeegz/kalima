@@ -76,5 +76,18 @@ export const useOnboardingModels = (languages: string[]) => {
     cancel(info.id);
   };
 
-  return { ...models, downloadState, startDownload, pauseDownload };
+  // Always one of the picks for these languages: one that's here already, or
+  // the recommended one. Never whatever happens to be on disk.
+  const suggested =
+    models.picks.find((p) => models.infoFor(p.model)?.is_downloaded)?.model ??
+    models.picks[0]?.model ??
+    models.offered[0];
+
+  return {
+    ...models,
+    suggested,
+    downloadState,
+    startDownload,
+    pauseDownload,
+  };
 };

@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "Obre Kalima",
     "settings": "Configuració...",
     "checkUpdates": "Comprova si hi ha actualitzacions...",
     "pasteLast": "Enganxa l'últim dictat",
@@ -88,13 +89,18 @@
       "waiting": "En espera",
       "turnOnMac": "Activeu el Kalima a Configuració del Sistema i torneu aquí.",
       "turnOnWindows": "Activeu l'accés al micròfon a Configuració de Windows i torneu aquí.",
-      "hintBoth": "Permeteu-los tots dos per continuar",
       "hintMicrophone": "Permeteu el micròfon per continuar",
       "welcomeBack": "Us donem la benvinguda de nou. Continuem on ho havíeu deixat.",
       "relaunch": "La drecera no respon després d'això? <relaunch>Reinicieu el Kalima</relaunch> i tornareu a aparèixer just aquí.",
       "boardTitle": "Deixa que Kalima escolti i escrigui",
       "listLabel": "Sol·licituds de permís",
-      "clickAllowMac": "Fes clic a Permet al quadre que mostra macOS."
+      "clickAllowMac": "Fes clic a Permet al quadre que mostra macOS.",
+      "computerSound": {
+        "name": "So de l'ordinador",
+        "why": "Per sentir els altres a les reunions en línia. Ho pots ometre."
+      },
+      "hintNeeded": "Els dos primers són necessaris",
+      "stuckMac": "Ja hi està activat? Desactiva i torna a activar Kalima, o <relaunch>reinicia'l</relaunch>."
     },
     "shell": {
       "back": "Enrere",
@@ -232,16 +238,7 @@
       "hint": "Podeu canviar-ho més tard a la configuració",
       "highFiveLabel": "Xoqueu-la",
       "atLogin": "Inicia el Kalima quan entri a la sessió",
-      "finish": "Fet",
-      "panel": {
-        "name": "Kalima",
-        "ready": "A punt",
-        "languages": "Llengües",
-        "model": "Model de veu",
-        "shortcut": "Drecera",
-        "changeLanguages": "Canvia les llengües, {{languages}}",
-        "changeModel": "Canvia el model de veu, {{model}}"
-      }
+      "finish": "Fet"
     },
     "linux": {
       "tryIt": "No funciona? <guide>Guia de configuració per a Linux</guide>",
@@ -298,15 +295,7 @@
       "title": "Ja està.",
       "toTalk": "Per parlar",
       "hold": "Mantén premut <keys/>",
-      "openFrom": "Obre Kalima des de",
-      "menuBar": "La barra de menús",
-      "dock": "El Dock",
-      "menuHint": "La seva icona és a la barra de menús.",
-      "dockHint": "La seva icona és al Dock.",
-      "startUsing": "Comença a fer servir Kalima",
-      "keepBar": "Mantén la barra a la pantalla",
-      "keepBarOn": "Es queda com una petita línia on pots fer clic.",
-      "keepBarOff": "Desactivat: marxa així que el text està escrit."
+      "startUsing": "Comença a fer servir Kalima"
     },
     "sheets": {
       "done": "Fet",

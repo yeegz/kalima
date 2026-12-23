@@ -359,9 +359,17 @@ pub static LANGUAGE_DETECTOR: Lazy<Option<HelperFile>> = Lazy::new(|| {
     helper_file(|m| m.id == id && m.role == "langid")
 });
 
-/// The model that tells voices apart.
-pub static SPEAKER_MODEL: Lazy<Option<HelperFile>> =
-    Lazy::new(|| helper_file(|m| m.role == "diarize"));
+/// The model that tells voices apart: up to 8 people, live. It comes with the
+/// app (`scripts/get-speaker-model.ts` puts it in the resources, and has the
+/// same numbers); a build without it downloads it. Newer than the catalog.
+pub static SPEAKER_MODEL: Lazy<HelperFile> = Lazy::new(|| HelperFile {
+    repo_id: "handy-computer/Nemotron-3-Diarization-gguf".to_string(),
+    revision: "dfb4385f5adcd8a108821404b787dbf3835b4590".to_string(),
+    filename: "Nemotron-3-Diarization-Q8_0.gguf".to_string(),
+    size_bytes: 108_664_384,
+    sha256: "8bb6dbb3de10c94f2b413e83e0219f6a7c4a86e3a9be3074e2b46e17b9770028".to_string(),
+    labels: Vec::new(),
+});
 
 fn helper_file(wanted: impl Fn(&CatalogModel) -> bool) -> Option<HelperFile> {
     let model = ROOT.models.iter().find(|m| wanted(m))?;
@@ -520,7 +528,7 @@ mod tests {
     fn only_transcription_models_are_loaded() {
         // Language ID (ecapa_tdnn), VAD (silero_vad) and diarization
         // (sortformer) models are published but produce no transcription text.
-        for arch in ["ecapa_tdnn", "silero_vad", "sortformer"] {
+        for arch in ["ecapa_tdnn", "silero_vad", "sortformer", "nemotron3_diar"] {
             assert!(
                 CATALOG
                     .iter()

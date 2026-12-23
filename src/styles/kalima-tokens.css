@@ -22,7 +22,7 @@
   --dur-morph: 560ms; /* pill width changes */
   --dur-scroll: 700ms; /* transcript make-room */
   --dur-glow: 1600ms; /* a jumped-to transcript line, fading back */
-  --cap-wait: 8000ms; /* indeterminate motion stops here and turns into words */
+  --cap-wait: 8000ms; /* a wait this long is put into words; the motion goes on until the work ends */
   /* Each spring's settle time (its CSS duration). */
   --dur-surface: 430ms;
   --dur-pill: 277ms;

@@ -88,8 +88,13 @@ bun install
 ### 3. Start Dev Server
 
 ```bash
-bun tauri dev
+bun run get:speaker-model
+bun run tauri dev
 ```
+
+The first command fetches the model that tells speakers apart (109 MB) into
+`src-tauri/resources/models`. It ships inside the app, and is too large to keep
+in the repository. A production build fetches it by itself.
 
 ### 4. Build for Production
 

@@ -1,11 +1,14 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { getLanguageDirection } from "@/lib/utils/rtl";
 
 export interface TabItem<T extends string> {
   id: T;
   label: string;
   icon?: React.ReactNode;
+  /** What picking it does, on hover and on focus. */
+  tip?: string;
 }
 
 /**
@@ -61,7 +64,7 @@ export const Tabs = <T extends string>({
       )}
       {items.map((item, i) => {
         const on = item.id === value;
-        return (
+        const button = (
           <button
             key={item.id}
             type="button"
@@ -74,6 +77,13 @@ export const Tabs = <T extends string>({
             {item.icon}
             {item.label}
           </button>
+        );
+        return item.tip ? (
+          <Tooltip key={item.id} text={item.tip} className="k-tab-tip">
+            {button}
+          </Tooltip>
+        ) : (
+          button
         );
       })}
     </div>

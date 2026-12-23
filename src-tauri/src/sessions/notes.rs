@@ -135,9 +135,8 @@ fn speaker_name(session: &Session, seg: &Segment) -> String {
         (Some(voice), _, _) => [&super::voice_label(session, voice), ": "].concat(),
         // In a room, or on a recording, the microphone hears everyone.
         _ if !session.system_audio => String::new(),
-        (None, SessionKind::Meeting, Speaker::Me) => "You: ".to_string(),
-        (None, SessionKind::Meeting, Speaker::Others) => "Others: ".to_string(),
-        _ => String::new(),
+        (None, SessionKind::Note, _) => String::new(),
+        (None, _, side) => [&super::side_label(session, side), ": "].concat(),
     }
 }
 
@@ -148,10 +147,36 @@ fn bare_name(session: &Session, seg: &Segment) -> String {
         .to_string()
 }
 
+/// What everyone in a session is called, to see later who was renamed.
+fn labels(session: &Session) -> Vec<String> {
+    let sides = [Speaker::Me, Speaker::Others].map(|side| super::side_label(session, side));
+    let voices = (1..=session.voice_names.len()).map(|v| super::voice_label(session, v as u8));
+    sides.into_iter().chain(voices).collect()
+}
+
+/// Notes made of `was` say the names `now` has.
+pub fn follow_names(notes: &mut SessionNotes, was: &Session, now: &Session) {
+    for (was, now) in labels(was).iter().zip(&labels(now)) {
+        if was != now {
+            rename_voice(notes, was, now);
+        }
+    }
+}
+
 /// Puts a voice's new name where the notes used its old one, as a whole word:
 /// "Sam" isn't the start of "Same".
 pub fn rename_voice(notes: &mut SessionNotes, was: &str, now: &str) {
+    let swap_owner = |text: &mut String| {
+        if text == was {
+            *text = now.to_string();
+        }
+    };
+    // Any sentence can hold these two words: only a task's owner is a name.
+    let side = ["You", "Others"].contains(&was);
     let swap = |text: &mut String| {
+        if side {
+            return;
+        }
         let mut out = String::new();
         let mut rest = text.as_str();
         while let Some(at) = rest.find(was) {
@@ -178,6 +203,7 @@ pub fn rename_voice(notes: &mut SessionNotes, was: &str, now: &str) {
             swap(&mut point.text);
             if let Some(owner) = point.owner.as_mut() {
                 swap(owner);
+                swap_owner(owner);
             }
         }
     }
@@ -647,7 +673,7 @@ fn in_language(prompt: &str, language: Option<&str>) -> String {
 fn notes_prompt(kind: SessionKind, typed: bool) -> String {
     let what = match kind {
         SessionKind::Meeting => {
-            "This is a meeting. Where lines name who is talking, \"You\" is the person keeping the notes, \"Others\" is everyone else on the call, and \"Speaker 1\", \"Speaker 2\" are people told apart by voice: call them by name only when the transcript makes the name certain.\n\
+            "This is a meeting. Where lines name who is talking, \"You\" is the person keeping the notes, \"Others\" is everyone else on the call, and \"Speaker 1\", \"Speaker 2\" are people told apart by voice: call them by name only when the transcript makes the name certain. A line that starts with a name was said by that person.\n\
              - key_points: what was discussed and learnt, told as a report, never as \"I\".\n\
              - action_items: tasks someone agreed to do, with owner: whoever took it on, as the lines name them (\"You\", \"Speaker 2\" or a name).\n\
              - decisions: what was agreed, such as a date, a price or a choice. A task is not a decision.\n\
@@ -698,6 +724,9 @@ pub struct Reading {
     reads: Vec<Read>,
     /// The first pieces, already drawn together a batch at a time.
     drawn: Vec<Drawn>,
+    /// What everyone was called in the lines read so far.
+    #[serde(default)]
+    names: Vec<String>,
 }
 
 /// One piece of the transcript, read.
@@ -709,7 +738,16 @@ struct Read {
     by_model: bool,
     /// Whether its lines said who was talking.
     named: bool,
+    /// How many corrections there were in its lines then.
+    #[serde(default)]
+    corrections: usize,
     notes: SessionNotes,
+}
+
+/// How many corrections were made to lines that start in `within`.
+fn corrections(session: &Session, within: &std::ops::Range<u64>) -> usize {
+    let starts = session.corrected.iter();
+    starts.filter(|ms| within.contains(ms)).count()
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -739,6 +777,52 @@ impl Reading {
     pub fn changed_at(&mut self, at_ms: u64) {
         let before = self.reads.iter().take_while(|r| r.until_ms <= at_ms);
         self.keep(before.count());
+    }
+
+    /// Someone was given a name, or another one, since these were read.
+    pub fn follow_names(&mut self, session: &Session) {
+        let now = labels(session);
+        for (was, now) in self.names.iter().zip(&now) {
+            if was != now {
+                let reads = self.reads.iter_mut().map(|r| &mut r.notes);
+                let drawn = self.drawn.iter_mut().map(|d| &mut d.notes);
+                reads
+                    .chain(drawn)
+                    .for_each(|notes| rename_voice(notes, was, now));
+            }
+        }
+        self.names = now;
+    }
+
+    /// These voices have other numbers now, lower ones.
+    pub fn renumber(&mut self, moved: &[(u8, u8)], session: &Session) {
+        for (was, now) in moved {
+            let [was, now] = [was, now].map(|n| ["Speaker ", &n.to_string()].concat());
+            let reads = self.reads.iter_mut().map(|r| &mut r.notes);
+            let drawn = self.drawn.iter_mut().map(|d| &mut d.notes);
+            reads
+                .chain(drawn)
+                .for_each(|notes| rename_voice(notes, &was, &now));
+        }
+        self.names = labels(session);
+    }
+
+    /// The lines at these moments turned out to be someone else's: who took
+    /// on the tasks in them is asked again.
+    pub fn said_by_others(&mut self, starts_ms: &[u64]) {
+        let mut from = 0;
+        let mut first = None;
+        for (i, read) in self.reads.iter_mut().enumerate() {
+            let within = from..read.until_ms;
+            from = read.until_ms;
+            if starts_ms.iter().any(|ms| within.contains(ms)) {
+                read.named = false;
+                first.get_or_insert(i);
+            }
+        }
+        if let Some(first) = first {
+            self.drawn.retain(|d| d.upto <= first);
+        }
     }
 
     fn keep(&mut self, reads: usize) {
@@ -1095,6 +1179,9 @@ where
     Fut: std::future::Future<Output = Result<String, String>>,
 {
     let segments = &session.segments;
+    if over && read_corrected(session, piece_words, plans, ask, reading).await {
+        return true;
+    }
     let from = reading.until_ms();
     let Some(start) = segments.iter().position(|s| s.start_ms >= from) else {
         return false;
@@ -1124,12 +1211,69 @@ where
         named: segments[piece.range.clone()]
             .iter()
             .any(|s| s.voice.is_some()),
+        corrections: corrections(session, &(from..until_ms)),
         notes: answer.unwrap_or_else(|| {
             let mut part = session.clone();
             part.segments = segments[piece.range.clone()].to_vec();
             simple(&part)
         }),
     });
+    true
+}
+
+/// Reads one piece again whose lines the person corrected since, or returns
+/// false when there is none. The others stand.
+async fn read_corrected<F, Fut>(
+    session: &Session,
+    piece_words: usize,
+    plans: Option<&str>,
+    ask: &F,
+    reading: &mut Reading,
+) -> bool
+where
+    F: Fn(String, String) -> Fut,
+    Fut: std::future::Future<Output = Result<String, String>>,
+{
+    let mut from = 0;
+    let mut stale = None;
+    for (i, read) in reading.reads.iter().enumerate() {
+        let within = from..read.until_ms;
+        from = read.until_ms;
+        if corrections(session, &within) > read.corrections {
+            stale = Some((i, within));
+            break;
+        }
+    }
+    let Some((i, within)) = stale else {
+        return false;
+    };
+    let mut part = session.clone();
+    part.segments.retain(|s| within.contains(&s.start_ms));
+    let language = spoken_in(session);
+    let prompt = notes_prompt(session.kind, plans.is_some());
+    let system = in_language(&prompt, language.as_deref());
+    let mut found = Vec::new();
+    let mut by_model = true;
+    // Split lines can make it longer than one piece.
+    for piece in pieces(&part, 0, piece_words) {
+        let answer = if reading.unanswered() {
+            None
+        } else {
+            piece_notes(&part, &piece, piece_words, ask, &system).await
+        };
+        by_model &= answer.is_some();
+        found.push(answer.unwrap_or_else(|| {
+            let mut alone = part.clone();
+            alone.segments = part.segments[piece.range.clone()].to_vec();
+            simple(&alone)
+        }));
+    }
+    let read = &mut reading.reads[i];
+    read.corrections = corrections(session, &within);
+    read.by_model = by_model;
+    read.named = part.segments.iter().any(|s| s.voice.is_some());
+    read.notes = merge(&found);
+    reading.drawn.retain(|d| d.upto <= i);
     true
 }
 
@@ -3048,6 +3192,8 @@ mod tests {
                     text: text.to_string(),
                     language: Some("en".to_string()),
                     voice: None,
+                    who_fixed: false,
+                    text_fixed: false,
                 })
                 .collect(),
             notes: None,
@@ -3058,7 +3204,13 @@ mod tests {
             tell_voices: false,
             keep_sound: false,
             voice_names: Vec::new(),
+            room: false,
+            my_name: String::new(),
+            others_name: String::new(),
             folder: String::new(),
+            same: Vec::new(),
+            corrected: Vec::new(),
+            removed: Vec::new(),
         }
     }
 
@@ -3237,6 +3389,8 @@ mod tests {
                 speaker: Speaker::Me,
                 text: ["Sentence number ", &i.to_string(), " is about topic ", &(i / 40).to_string(), " and it goes on for a good while so that it reads like speech in a real lecture hall would."].concat(),
                 language: Some("en".to_string()), voice: None,
+                who_fixed: false,
+                text_fixed: false,
             })
             .collect();
         s
@@ -3314,6 +3468,33 @@ mod tests {
             reading,
             |_, _| {},
         ))
+    }
+
+    #[test]
+    fn a_line_corrected_after_it_was_read_is_read_again() {
+        let mut s = long_session(60);
+        let asked = std::cell::RefCell::new(Vec::new());
+        let ask = |system: &str, user: &str| {
+            asked.borrow_mut().push(user.to_string());
+            good_model(system, user)
+        };
+        let mut reading = Reading::default();
+        read_live(&s, 250, &mut reading, &ask);
+        asked.take();
+        finish(&s, 250, &mut reading.clone(), &ask);
+        let without = asked.take().len();
+        let line = &mut s.segments[20];
+        line.text = "The zebra gets the keys.".to_string();
+        s.corrected.push(line.start_ms);
+        finish(&s, 250, &mut reading, &ask);
+        let with = asked.take();
+        let again = with.iter().filter(|u| u.contains("zebra gets")).count();
+        assert_eq!(again, 1);
+        // That piece, and what it was drawn together with.
+        assert!(with.len() <= without + 4, "{} after {without}", with.len());
+        // Once, however often the notes are written.
+        finish(&s, 250, &mut reading, &ask);
+        assert!(!asked.take().iter().any(|u| u.starts_with("<transcript>")));
     }
 
     #[test]
@@ -3433,6 +3614,7 @@ mod tests {
             until_ms: (n as u64 + 1) * 98_000,
             by_model: true,
             named: true,
+            corrections: 0,
             notes: SessionNotes {
                 overview: text(n, 3),
                 key_points: (0..6).map(|i| at(n * 6 + i)).collect(),
@@ -3703,6 +3885,8 @@ mod tests {
             text: text.to_string(),
             language: language.map(str::to_string),
             voice: None,
+            who_fixed: false,
+            text_fixed: false,
         };
         let mut s = session(SessionKind::Note, &[]);
         assert_eq!(spoken_in(&s), None);

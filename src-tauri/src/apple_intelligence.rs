@@ -101,17 +101,6 @@ pub fn session_notes(system: &str, transcript: &str, asked: NotesAsked) -> Resul
     })
 }
 
-/// A dictated request in its parts, as the JSON `prompt_style::Parts` reads.
-pub fn prompt_parts(system: &str, said: &str) -> Result<String, String> {
-    const KIND: i32 = 3;
-    const TIMEOUT_SECONDS: i32 = 25;
-    let system = CString::new(system).map_err(|e| e.to_string())?;
-    let said = CString::new(said).map_err(|e| e.to_string())?;
-    read_response(unsafe {
-        write_session_notes_apple(system.as_ptr(), said.as_ptr(), KIND, TIMEOUT_SECONDS)
-    })
-}
-
 /// Process text with Apple Intelligence using separate system prompt and user content
 pub fn process_text_with_system_prompt(
     system_prompt: &str,

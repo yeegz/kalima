@@ -11,7 +11,6 @@
         "lecture": "Huvudidéer, begrepp och frågor att plugga på.",
         "note": "Tänk högt. Du får tillbaka det i ordning."
       },
-      "systemAudio": "Spela även in samtalets ljud",
       "failed": "Sessionen startade inte",
       "go": {
         "meeting": "Starta möte",
@@ -27,7 +26,13 @@
       "voicesGetting": "Hämtar röstmodellen, {{percent}} %",
       "goFile": "Skriv anteckningar",
       "record": "Spela in",
-      "keepSound": "Behåll ljudet"
+      "keepSound": "Behåll ljudet",
+      "place": "Var det är",
+      "places": {
+        "online": "Online",
+        "room": "På plats",
+        "hybrid": "Hybrid"
+      }
     },
     "live": {
       "recording": "Lyssnar",
@@ -47,7 +52,9 @@
       "marked": "Markerat",
       "failed": "Det gick inte",
       "voices": "Tar reda på vem som sa vad",
-      "reading": "Skriver ut inspelningen"
+      "reading": "Skriver ut inspelningen",
+      "inRoom": "I rummet",
+      "onCall": "I samtalet"
     },
     "find": {
       "placeholder": "Sök eller fråga",
@@ -160,12 +167,16 @@
       "bad_file": "Kalima kan inte läsa den här typen av fil.",
       "disk": "En del av sessionen kunde inte sparas. Disken kan vara full.",
       "part_failed": "En del av det här transkriberades inte. Ljudet finns kvar, så skriv anteckningarna igen för att försöka på nytt.",
-      "no_notes": "Skrivmodellen svarade inte. Skriv anteckningarna igen för att försöka på nytt."
+      "no_notes": "Skrivmodellen svarade inte. Skriv anteckningarna igen för att försöka på nytt.",
+      "call_silent": "Kalima hör inget från datorn. Om samtalet hörs, låt Kalima spela in datorns ljud i systemets integritetsinställningar."
     },
     "voices": {
       "title": "Vilka som pratade",
       "unnamed": "Talare {{number}}",
-      "name": "Namnge rösten"
+      "name": "Namnge rösten",
+      "taken": "{{name}} är redan någon annan här",
+      "takenDetail": "{{name}} behåller sitt namn.",
+      "join": "Det är samma person"
     },
     "manage": {
       "all": "Alla",
@@ -185,13 +196,32 @@
       "sound": "Ljud"
     },
     "tips": {
-      "call": "Spelar också in det som datorn spelar upp, så att personerna i samtalet kommer med i anteckningarna. Av: bara din mikrofon.",
-      "voices": "Visar vem som sa vad, för upp till 4 personer. Du kan namnge dem efteråt.",
+      "voices": "Visar vem som säger vad medan du spelar in, för upp till 8 personer. Klicka på ett namn för att ändra det.",
       "keep": "Sparar ljudet så att du kan lyssna igen. Av: bara orden sparas.",
       "import": "Välj en ljud- eller videofil som du redan har. Kalima skriver anteckningarna från den.",
       "select": "Välj flera och flytta dem till en mapp eller ta bort dem.",
       "mark": "Sparar det här ögonblicket så att det är lätt att hitta senare. Skriv en anteckning till om du vill.",
-      "share": "Ge personen ett namn. Siffran är personens andel av pratet."
+      "share": "Ge personen ett namn. Siffran är personens andel av pratet.",
+      "places": {
+        "online": "Alla är i ett samtal. Spelar in mikrofonen och datorns ljud.",
+        "room": "Alla är i rummet. Spelar bara in mikrofonen.",
+        "hybrid": "Några är i rummet och andra i samtalet. Spelar in båda och skiljer alla åt."
+      },
+      "name": "Klicka för att ändra namnet",
+      "split": "Klicka där nästa person börjar och dela raden där."
+    },
+    "line": {
+      "edit": "Rätta den här raden",
+      "who": "Vem sa det här?",
+      "someoneNew": "Någon annan",
+      "all": "Alla rader av {{name}}",
+      "words": "Rätta orden",
+      "split": "Dela här",
+      "save": "Spara",
+      "deleted": "Raden raderades",
+      "undo": "Ångra",
+      "failed": "Raden ändrades inte",
+      "notesOld": "Dina rättelser finns inte i anteckningarna än."
     }
   }
 }

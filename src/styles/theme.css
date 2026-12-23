@@ -17,6 +17,9 @@
   --light-color-background: #f7f6f5;
   --light-color-logo-primary: #c2410c;
   --light-color-logo-stroke: #151413;
+  /* The logo: always Kalima's own orange, whatever colour the app is. */
+  --brand: #ff6a1a;
+  --on-brand: #1c0b02;
   --light-color-background-ui: #ff6a1a;
   --light-color-on-ui: #1c0b02;
   --light-accent-ring: rgba(194, 65, 12, 0.3);

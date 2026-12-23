@@ -448,6 +448,7 @@ const SaidBox: React.FC<{
         <>
           <textarea
             className="field k-try"
+            data-unsaved={!!draft.trim() || undefined}
             autoFocus
             rows={3}
             dir="auto"
@@ -530,7 +531,7 @@ const OwnStyle: React.FC<{
   };
 
   return (
-    <section className="card k-kind k-own">
+    <section className="card k-kind k-own" data-unsaved={changed || undefined}>
       {!saved && !rules && (
         <div className="k-starters">
           <span className="k-stage-h">{t("styles.own.start")}</span>

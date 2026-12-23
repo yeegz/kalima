@@ -1,5 +1,6 @@
 {
   "tray": {
+    "openKalima": "فتح Kalima",
     "settings": "الإعدادات...",
     "checkUpdates": "التحقق من وجود تحديثات...",
     "pasteLast": "الصق آخر إملاء",
@@ -88,13 +89,18 @@
       "waiting": "في الانتظار",
       "turnOnMac": "فعّل Kalima في «إعدادات النظام»، ثم عد إلى هنا.",
       "turnOnWindows": "فعّل الوصول إلى الميكروفون في «إعدادات Windows»، ثم عد إلى هنا.",
-      "hintBoth": "اسمح بالإذنين للمتابعة",
       "hintMicrophone": "اسمح بالوصول إلى الميكروفون للمتابعة",
       "welcomeBack": "أهلًا بعودتك. سنكمل من حيث توقفت.",
       "relaunch": "الاختصار لا يستجيب بعد هذا؟ <relaunch>أعد تشغيل Kalima</relaunch> وستعود إلى هنا مباشرة.",
       "boardTitle": "دع Kalima يستمع ويكتب",
       "listLabel": "طلبات الأذونات",
-      "clickAllowMac": "انقر على «سماح» في النافذة التي يعرضها macOS."
+      "clickAllowMac": "انقر على «سماح» في النافذة التي يعرضها macOS.",
+      "computerSound": {
+        "name": "صوت الحاسوب",
+        "why": "لسماع الآخرين في الاجتماعات عبر الإنترنت. يمكنك تخطي هذا."
+      },
+      "hintNeeded": "الإذنان الأولان مطلوبان",
+      "stuckMac": "مفعّل هناك بالفعل؟ أوقف Kalima ثم شغّله من جديد، أو <relaunch>أعد تشغيله</relaunch>."
     },
     "shell": {
       "back": "رجوع",
@@ -232,16 +238,7 @@
       "hint": "يمكنك تغيير هذه لاحقًا من الإعدادات",
       "highFiveLabel": "كفّك",
       "atLogin": "تشغيل Kalima عند تسجيل الدخول",
-      "finish": "تم",
-      "panel": {
-        "name": "Kalima",
-        "ready": "جاهز",
-        "languages": "اللغات",
-        "model": "نموذج الكلام",
-        "shortcut": "الاختصار",
-        "changeLanguages": "تغيير اللغات، {{languages}}",
-        "changeModel": "تغيير نموذج الكلام، {{model}}"
-      }
+      "finish": "تم"
     },
     "linux": {
       "tryIt": "لا يعمل؟ <guide>دليل إعداد Linux</guide>",
@@ -298,15 +295,7 @@
       "title": "أنت جاهز.",
       "toTalk": "للتحدث",
       "hold": "اضغط مطولاً على <keys/>",
-      "openFrom": "افتح Kalima من",
-      "menuBar": "شريط القوائم",
-      "dock": "Dock",
-      "menuHint": "أيقونته في شريط القوائم.",
-      "dockHint": "أيقونته في الـDock.",
-      "startUsing": "ابدأ باستخدام Kalima",
-      "keepBar": "أبقِ الشريط على الشاشة",
-      "keepBarOn": "يبقى كشريط صغير يمكنك النقر عليه.",
-      "keepBarOff": "إيقاف: يختفي فور إدراج كلماتك."
+      "startUsing": "ابدأ باستخدام Kalima"
     },
     "sheets": {
       "done": "تم",
