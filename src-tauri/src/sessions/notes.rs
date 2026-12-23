@@ -747,7 +747,7 @@ struct Read {
 /// How many corrections were made to lines that start in `within`.
 fn corrections(session: &Session, within: &std::ops::Range<u64>) -> usize {
     let starts = session.corrected.iter();
-    starts.filter(|ms| within.contains(ms)).count()
+    starts.filter(|ms| within.contains(*ms)).count()
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
