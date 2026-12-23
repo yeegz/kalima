@@ -24,6 +24,18 @@ test("one click asks once, and the row follows the answer", async ({
   await expect(rows).toHaveCount(3);
   await rows.nth(0).getByRole("button", { name: "Allow" }).click();
   await expect(rows.nth(0)).toContainText("Allowed");
+  // Readable from its first frame: macOS pauses animations behind a window.
+  const first = await rows
+    .nth(0)
+    .locator(".permission-status")
+    .evaluate((el) => {
+      for (const a of el.getAnimations()) {
+        a.pause();
+        a.currentTime = 0;
+      }
+      return getComputedStyle(el).opacity;
+    });
+  expect(first).toBe("1");
   expect(await calls(page, "ask_microphone_access")).toBe(1);
   expect(await calls(page, "privacy_settings")).toBe(0);
 

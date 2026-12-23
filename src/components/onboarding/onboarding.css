@@ -1433,9 +1433,16 @@
   font-weight: 650;
   white-space: nowrap;
 }
-/* An answer lands where the button was. */
+/* An answer lands where the button was. It never fades in: the answer often
+   comes while the window is behind System Settings, where macOS holds every
+   animation at its first frame, and the row would look unanswered. */
 [data-onboarding] .permission-status {
-  animation: kalima-view var(--dur-pop) var(--ease-out) both;
+  animation: permission-answer var(--dur-pop) var(--ease-out) both;
+}
+@keyframes permission-answer {
+  from {
+    transform: translateY(4px);
+  }
 }
 [data-onboarding] .permission-help,
 [data-onboarding] .shortcut-hint {
