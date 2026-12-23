@@ -4393,40 +4393,58 @@ mod tests {
 
     #[test]
     fn provider_leaked_prompt_in_reply_falls_back_cleanly() {
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let addr = listener.local_addr().unwrap();
         let leaked = "Rewrite as the speaker's own clear, actionable message to the assistant in the first person.";
-        let body = serde_json::json!({
-            "choices": [{ "message": { "content": leaked } }]
-        })
-        .to_string();
-        let server = thread::spawn(move || {
-            let (mut stream, _) = listener.accept().unwrap();
-            let mut buf = [0u8; 8192];
-            let _ = stream.read(&mut buf);
-            let response = format!(
-                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
-                body.len(),
-                body
+        // This computer's usual provider, and one of their own: the usual one
+        // isn't the same on every system.
+        let usual = get_default_settings().post_process_provider_id;
+        for id in [usual.as_str(), "custom"] {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let addr = listener.local_addr().unwrap();
+            let body = serde_json::json!({
+                "choices": [{ "message": { "content": leaked } }]
+            })
+            .to_string();
+            // Never waited for: when the rules are sure, nobody is asked.
+            thread::spawn(move || {
+                for stream in listener.incoming() {
+                    let Ok(mut stream) = stream else { return };
+                    let mut buf = [0u8; 8192];
+                    let _ = stream.read(&mut buf);
+                    let response = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        body.len(),
+                        body
+                    );
+                    let _ = stream.write_all(response.as_bytes());
+                }
+            });
+            let mut settings = post_process_settings("");
+            settings.post_process_prompts[0].prompt = crate::kalima_styles::KalimaStyle::AiPrompt
+                .prompt()
+                .unwrap();
+            let provider = settings
+                .post_process_providers
+                .iter_mut()
+                .find(|provider| provider.id == id)
+                .unwrap();
+            provider.base_url = format!("http://{addr}/v1");
+            provider.supports_structured_output = false;
+            settings.post_process_provider_id = id.into();
+            settings
+                .post_process_models
+                .insert(id.into(), "model".into());
+            let outcome = tauri::async_runtime::block_on(post_process_transcription(
+                &settings,
+                "Trying out examples of what ChatGPT can do.",
+                &mut None,
+            ));
+            // Their own words, tidied by rule, and none of the instructions.
+            assert_eq!(
+                outcome,
+                PostProcessOutcome::Done("Trying out examples of what ChatGPT can do.".into()),
+                "{id}"
             );
-            let _ = stream.write_all(response.as_bytes());
-        });
-        let mut settings = post_process_settings(&format!("http://{addr}/v1"));
-        settings.post_process_prompts[0].prompt = crate::kalima_styles::KalimaStyle::AiPrompt
-            .prompt()
-            .unwrap();
-        let mut cloud_attempt = None;
-        let outcome = tauri::async_runtime::block_on(post_process_transcription(
-            &settings,
-            "Trying out examples of what ChatGPT can do.",
-            &mut cloud_attempt,
-        ));
-        server.join().unwrap();
-        // Their own words, tidied by rule, and none of the instructions.
-        assert_eq!(
-            outcome,
-            PostProcessOutcome::Done("Trying out examples of what ChatGPT can do.".into())
-        );
+        }
     }
 
     /// A full prompt from a provider that answers `status` with `body`.
