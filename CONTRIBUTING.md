@@ -66,7 +66,6 @@ cd src-tauri && cargo test --lib
 - Start commit messages with `feat:`, `fix:`, `docs:`, `refactor:`, `test:` or `chore:`.
 - Add before and after pictures for anything people can see, in light and dark.
 - Say which systems you tested on.
-- AI tools are fine. Say what you used and check the result yourself.
 
 ## Licence
 
