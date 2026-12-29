@@ -201,6 +201,6 @@ bun run tauri dev
 
 Kalima is Arabic for “word”. It began as a fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais; thank you to CJ and everyone who built it. Kalima is a separate project and isn’t affiliated with Handy.
 
-It’s made with [Tauri](https://tauri.app), [transcribe.cpp](https://github.com/handy-computer/transcribe-cpp), [ggml](https://github.com/ggml-org/ggml), [Whisper](https://github.com/openai/whisper), [Parakeet](https://huggingface.co/nvidia), [Silero VAD](https://github.com/snakers4/silero-vad) and NVIDIA’s [Nemotron 3 Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) ([its licence](src-tauri/resources/models/Nemotron-3-Diarization-LICENSE.txt)).
+It’s made with [Tauri](https://tauri.app), [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp), [ggml](https://github.com/ggml-org/ggml), [Whisper](https://github.com/openai/whisper), [Parakeet](https://huggingface.co/nvidia), [Silero VAD](https://github.com/snakers4/silero-vad) and NVIDIA’s [Nemotron 3 Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) ([its licence](src-tauri/resources/models/Nemotron-3-Diarization-LICENSE.txt)).
 
 [MIT licence](LICENSE)
