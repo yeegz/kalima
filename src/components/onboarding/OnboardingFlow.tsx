@@ -55,10 +55,12 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     "languages" | "model" | null
   >(null);
 
+  const carriedOn = useRef(false);
   // Seed downloadId from an on-disk model, or flag an interrupted download.
   useEffect(() => {
     if (preview || !models.offered.length) return;
-    const { downloadId, downloadPaused } = useOnboardingStore.getState();
+    const { downloadId, downloadPaused, welcomeBack } =
+      useOnboardingStore.getState();
     if (downloadId) {
       const model = models.offered.find((m) => m.id === downloadId);
       if (
@@ -66,7 +68,12 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         !downloadPaused &&
         models.downloadState(model).state === "none"
       ) {
-        store.set({ downloadFailed: true });
+        // A permission restarted Kalima: it goes on by itself.
+        if (!welcomeBack) store.set({ downloadFailed: true });
+        else if (!carriedOn.current) {
+          carriedOn.current = true;
+          models.startDownload(model);
+        }
       }
       return;
     }
@@ -89,6 +96,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     selectModel,
   ]);
 
+  const scriptShown = useRef(false);
   const activationSet = useRef(false);
   const activation = settings?.shortcut_activation;
   useEffect(() => {
@@ -139,11 +147,14 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   };
 
   /** If a model picked for one language lands first, Kalima works with it
-   * meanwhile; the other languages still get the main one once it's here. */
+   * meanwhile; the other languages still get the main one once it's here.
+   * One that stopped is kept as well, so Home offers that same model. */
   const keepMainModel = async () => {
     const { languages, languageModels } = useOnboardingStore.getState();
     if (!downloadedInfo || downloadedInfo.is_downloaded) return;
-    if (!languages.some((code) => languageModels[code])) return;
+    const stopped =
+      downloadNow.state === "paused" || downloadNow.state === "failed";
+    if (!stopped && !languages.some((code) => languageModels[code])) return;
     for (const code of languages.filter((c) => !languageModels[c]))
       await commands
         .setLanguageModel(code, downloadedInfo.id)
@@ -215,8 +226,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     ? ({ state: "ready" } as const)
     : models.downloadState(downloaded);
   const modelReady = downloadNow.state === "ready";
-  const modelPending =
-    downloadNow.state === "downloading" || downloadNow.state === "checking";
+  // The script is shown once: while the model downloads, or at the end.
+  if (step === "try" && downloadNow.state === "downloading")
+    scriptShown.current = true;
 
   const footerDownload = (
     <DownloadStatus
@@ -276,8 +288,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         <Finish
           progress={progress}
           os={osType}
-          ready={modelReady}
-          pending={modelPending}
+          state={downloadNow.state}
+          showScript={!scriptShown.current}
           download={footerDownload}
           onBack={back}
           onDone={finish}

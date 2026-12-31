@@ -39,6 +39,7 @@
   background: #000;
   box-shadow: 0 5px 12px rgb(0 0 0 / 0.28);
   clip-path: inset(0 0 0 0 round 0 0 10px 10px);
+  /* After the page's own mark has landed. */
   animation: peek-grow var(--dur-morph) var(--spring-morph) var(--dur-snappy)
     backwards;
 }
@@ -52,8 +53,7 @@
   inset: 13px 10px auto;
   display: grid;
   gap: 6px;
-  animation: peek-page var(--dur-pop) var(--ease-out) var(--dur-layout)
-    backwards;
+  animation: peek-page var(--dur-pop) var(--ease-out) var(--dur-count) backwards;
 }
 @keyframes peek-page {
   from {

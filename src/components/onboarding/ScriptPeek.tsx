@@ -10,7 +10,7 @@ const LINES = [
 ];
 /** The word it comes to rest on, counted through the lines. */
 const REST = 5;
-const FIRST_MS = 900;
+const FIRST_MS = 1400;
 const WORD_MS = 230;
 
 /**

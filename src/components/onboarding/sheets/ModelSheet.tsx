@@ -103,6 +103,7 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
   const effectiveLangs = languages.length ? languages : ["en"];
 
   // Map catalog picks into Recommended / Fastest / Most accurate (deduplicated).
+  // Only picks for these languages: no row without one.
   const plans = useMemo(() => {
     const out: { kind: PlanKind; model: CatalogModel }[] = [];
     const seen = new Set<string>();
@@ -113,24 +114,12 @@ export const ModelSheet: React.FC<ModelSheetProps> = ({
     };
     const rec = models.picks[0]?.model ?? models.offered[0];
     add("recommended", rec);
-    const fast =
-      models.picks.find((p) => p.role === "faster")?.model ??
-      [...models.offered].sort(
-        (a, b) =>
-          (models.infoFor(b)?.speed_score ?? 0) -
-          (models.infoFor(a)?.speed_score ?? 0),
-      )[0];
+    const fast = models.picks.find((p) => p.role === "faster")?.model;
     add("fastest", fast);
-    const acc =
-      models.picks.find((p) => p.role === "accurate")?.model ??
-      [...models.offered].sort(
-        (a, b) =>
-          (models.infoFor(b)?.accuracy_score ?? 0) -
-          (models.infoFor(a)?.accuracy_score ?? 0),
-      )[0];
+    const acc = models.picks.find((p) => p.role === "accurate")?.model;
     add("accurate", acc);
     return out;
-  }, [models.picks, models.offered, models.infoFor]);
+  }, [models.picks, models.offered]);
 
   // Models already downloaded that know every language, besides the above.
   const onDevice = models.offered.filter(

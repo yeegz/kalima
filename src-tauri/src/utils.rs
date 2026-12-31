@@ -25,6 +25,49 @@ pub fn redact_text(text: &str) -> &str {
 /// Main window's opening and minimum page size, in logical pixels.
 /// Onboarding's window (the onboarding board): fixed, with the system title bar.
 pub const MAIN_WINDOW_SIZE: (f64, f64) = (720.0, 620.0);
+
+/// Room a screen keeps for the window's title bar and borders.
+#[cfg(any(not(target_os = "macos"), test))]
+const WINDOW_FRAME: (f64, f64) = (16.0, 48.0);
+
+/// Setup's size for this text size, held to the `room` the screen has. The
+/// page scrolls when it gets less than it asks for.
+#[cfg(any(not(target_os = "macos"), test))]
+pub fn fit_setup_window(text_scale: f64, room: Option<(f64, f64)>) -> (f64, f64) {
+    let (w, h) = (
+        MAIN_WINDOW_SIZE.0 * text_scale,
+        MAIN_WINDOW_SIZE.1 * text_scale,
+    );
+    match room {
+        // A screen that reports nothing useful doesn't shrink the window away.
+        Some((rw, rh)) if rw >= 400.0 && rh >= 300.0 => {
+            (w.min(rw - WINDOW_FRAME.0), h.min(rh - WINDOW_FRAME.1))
+        }
+        _ => (w, h),
+    }
+}
+
+#[cfg(test)]
+mod setup_window_tests {
+    use super::fit_setup_window;
+
+    #[test]
+    fn setup_grows_with_text_and_stays_on_the_screen() {
+        // The usual screen.
+        let full = Some((1920.0, 1032.0));
+        assert_eq!(fit_setup_window(1.0, full), (720.0, 620.0));
+        assert_eq!(fit_setup_window(1.5, full), (1080.0, 930.0));
+        // 1366 x 768 at 125%, with the taskbar.
+        let small = Some((1092.8, 566.4));
+        let (w, h) = fit_setup_window(1.0, small);
+        assert_eq!(w, 720.0);
+        assert!((h - 518.4).abs() < 0.01);
+        // Screens that say nothing, or nonsense.
+        assert_eq!(fit_setup_window(1.0, None), (720.0, 620.0));
+        assert_eq!(fit_setup_window(1.0, Some((0.0, 0.0))), (720.0, 620.0));
+    }
+}
+
 /// The main window once onboarding is done (the main-window board). The title
 /// bar is hidden and the traffic lights sit over the sidebar.
 pub const APP_WINDOW_SIZE: (f64, f64) = (980.0, 680.0);

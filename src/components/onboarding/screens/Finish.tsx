@@ -15,16 +15,25 @@ import {
 import { useOnboardingStore } from "../onboardingStore";
 import { LinuxGuide } from "../LinuxGuide";
 import { ScriptPeek } from "../ScriptPeek";
+import type { DownloadState } from "../useOnboardingModels";
 import "./finish.css";
 
 const APPLE = "apple_intelligence";
 
+/** The title says how far it really is, in the waiting page's words. */
+const TITLE: Partial<Record<DownloadState["state"], string>> = {
+  ready: "onboarding.finish.title",
+  paused: "onboarding.waiting.paused",
+  failed: "onboarding.waiting.interrupted",
+};
+
 interface FinishProps {
   progress: { index: number; count: number };
   os: OSType;
-  ready: boolean;
-  /** The model is on its way: downloading or checking, not paused. */
-  pending?: boolean;
+  /** The model: here, on its way, or stopped. */
+  state: DownloadState["state"];
+  /** Not when the script was already shown on the way here. */
+  showScript: boolean;
   download: React.ReactNode;
   onBack: () => void;
   onDone: () => void;
@@ -35,8 +44,8 @@ interface FinishProps {
 export const Finish: React.FC<FinishProps> = ({
   progress,
   os,
-  ready,
-  pending = false,
+  state,
+  showScript,
   download,
   onBack,
   onDone,
@@ -46,6 +55,7 @@ export const Finish: React.FC<FinishProps> = ({
   const settings = useSettings();
   const shortcut = useTalkKeys() || "fn";
   const mac = os === "macos";
+  const ready = state === "ready";
 
   // "Tidy up my words", asked here instead of on a page of its own. Turning
   // it on uses the Mac's own model when it has one: nothing to set up.
@@ -62,6 +72,8 @@ export const Finish: React.FC<FinishProps> = ({
     providerId !== APPLE &&
     !!settings.getSetting("post_process_models")?.[providerId]?.trim();
   const cantTidy = !preview && appleReady === false && !ownService;
+  // Elsewhere it needs a service nobody has set up yet: Styles offers it.
+  const canOfferTidy = mac || preview || ownService || tidyOn;
   const setTidy = (on: boolean) => {
     if (on && cantTidy) return;
     set({ tidy: on });
@@ -84,23 +96,24 @@ export const Finish: React.FC<FinishProps> = ({
         os === "linux" ? <LinuxGuide i18nKey="onboarding.linux.done" /> : null
       }
       primary={
-        <PrimaryButton
-          arrow={false}
-          // Not without a model: one on disk, or one still arriving (the
-          // download carries on in the main window).
-          disabled={!ready && !pending}
-          onClick={onDone}
-        >
+        // Never locked: Home shows the download, and starts one that stopped.
+        <PrimaryButton arrow={false} onClick={onDone}>
           {t("onboarding.finish.startUsing")}
         </PrimaryButton>
       }
     >
       <ScreenMain>
         <div className="finish-step">
-          <span className="done-mark" aria-hidden="true">
-            <KalimaMark play width={43} height={37} />
+          <span
+            key={ready ? "ready" : "wait"}
+            className="done-mark"
+            aria-hidden="true"
+          >
+            <KalimaMark play={ready} width={43} height={37} />
           </span>
-          <ScreenTitle>{t("onboarding.finish.title")}</ScreenTitle>
+          <ScreenTitle>
+            {t(TITLE[state] ?? "onboarding.waiting.gettingReady")}
+          </ScreenTitle>
           <div className="setup-summary">
             <div className="sum-row">
               <span className="sum-ic">
@@ -120,41 +133,39 @@ export const Finish: React.FC<FinishProps> = ({
                 />
               </span>
             </div>
-            <div
-              className="sum-row sum-switch"
-              role="switch"
-              tabIndex={0}
-              aria-checked={tidyOn}
-              aria-disabled={(cantTidy && !tidyOn) || undefined}
-              onClick={() => setTidy(!tidyOn)}
-              onKeyDown={(e) => {
-                if (e.key === " " || e.key === "Enter") {
-                  e.preventDefault();
-                  setTidy(!tidyOn);
-                }
-              }}
-            >
-              <span className="sum-ic">
-                <Glyph d={G.pencil} size={15} />
-              </span>
-              <span className="sum-k">
-                {t("styles.tidy")}
-                <span className="sum-sub">
-                  {cantTidy
-                    ? t(
-                        mac
-                          ? "onboarding.tidy.needsApple"
-                          : "onboarding.tidy.needsService",
-                      )
-                    : tidyOn
-                      ? t("onboarding.tidy.yesDetail")
-                      : t("onboarding.tidy.noDetail")}
+            {canOfferTidy && (
+              <div
+                className="sum-row sum-switch"
+                role="switch"
+                tabIndex={0}
+                aria-checked={tidyOn}
+                aria-disabled={(cantTidy && !tidyOn) || undefined}
+                onClick={() => setTidy(!tidyOn)}
+                onKeyDown={(e) => {
+                  if (e.key === " " || e.key === "Enter") {
+                    e.preventDefault();
+                    setTidy(!tidyOn);
+                  }
+                }}
+              >
+                <span className="sum-ic">
+                  <Glyph d={G.pencil} size={15} />
                 </span>
-              </span>
-              <span className="sw" aria-hidden="true">
-                <span />
-              </span>
-            </div>
+                <span className="sum-k">
+                  {t("styles.tidy")}
+                  <span className="sum-sub">
+                    {t(
+                      cantTidy
+                        ? "onboarding.tidy.needsApple"
+                        : "onboarding.tidy.yesDetail",
+                    )}
+                  </span>
+                </span>
+                <span className="sw" aria-hidden="true">
+                  <span />
+                </span>
+              </div>
+            )}
             <div
               className="sum-row sum-switch"
               role="switch"
@@ -179,7 +190,7 @@ export const Finish: React.FC<FinishProps> = ({
               </span>
             </div>
           </div>
-          <ScriptPeek />
+          {showScript && <ScriptPeek />}
         </div>
       </ScreenMain>
     </OnboardingShell>

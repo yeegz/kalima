@@ -201,7 +201,10 @@ export const usePermissions = (preview: boolean): Permissions => {
         const now = await read();
         if (isMac && now.computerSound !== "granted")
           setRows(["microphone", "accessibility", "computerSound"]);
-        setNeeded(Object.values(now).some((s) => s !== "granted"));
+        // The computer's sound alone isn't worth a page of its own.
+        setNeeded(
+          now.microphone !== "granted" || now.accessibility !== "granted",
+        );
         take(now);
       } catch (error) {
         console.error("Failed to check permissions:", error);

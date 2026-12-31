@@ -25,10 +25,10 @@ interface PermissionsProps {
 
 /** Its name and what it's for, as words in `onboarding.permissions`. */
 const WORDS: Record<PermissionName, { name: string; why: string }> = {
-  microphone: { name: "microphone.name", why: "microphone.boardWhy" },
+  microphone: { name: "microphone.name", why: "microphone.why" },
   accessibility: {
     name: "accessibility.boardName",
-    why: "accessibility.boardWhy",
+    why: "accessibility.why",
   },
   computerSound: { name: "computerSound.name", why: "computerSound.why" },
 };
@@ -47,7 +47,10 @@ export const Permissions: React.FC<PermissionsProps> = ({
   const isMac = permissions.platform === "macos";
   const say = (key: string) => t(`onboarding.permissions.${key}`);
   // The one to do now is the strong button; the others work just as well.
-  const next = rows.find((name) => status[name] !== "granted");
+  // Never the optional one: by then Continue is.
+  const next = rows.find(
+    (name) => name !== "computerSound" && status[name] !== "granted",
+  );
   const answering = rows.some((name) => status[name] === "answering");
   const inSettings = rows.find((name) => status[name] === "settings");
   // macOS 27.3: no switch to turn on but a list to add Kalima to, for every

@@ -23,11 +23,9 @@ export const downloadPick = (
     models.downloadState(previous).state === "downloading"
   )
     useModelStore.getState().cancelDownload(previousInfo.id);
-  // A new pick, or a retry after a failed download.
-  if (
-    !info.is_downloaded &&
-    (downloadId !== id || models.downloadState(model).state === "failed")
-  )
+  // Whatever stopped it before: a pause, a failure, or Kalima closing.
+  const { state } = models.downloadState(model);
+  if (!info.is_downloaded && state !== "downloading" && state !== "checking")
     models.startDownload(model);
   return true;
 };

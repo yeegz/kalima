@@ -29,8 +29,9 @@
   position: relative;
   display: grid;
   grid-template-rows: 60px minmax(0, 1fr) 76px;
-  width: 720px;
-  height: 620px;
+  /* Smaller where large text or a small screen leaves less room. */
+  width: min(720px, 100vw);
+  height: min(620px, 100vh);
   margin: auto;
   flex: none;
   color: var(--ink);
@@ -1585,6 +1586,15 @@
 }
 [data-onboarding] .download-card .track {
   height: 6px;
+}
+
+@media (max-width: 640px) {
+  [data-onboarding] .onboarding-content {
+    padding-inline: 24px;
+  }
+  [data-onboarding] .onboarding-footer {
+    padding-inline: 24px;
+  }
 }
 
 /* ---------- reduced motion ---------- */

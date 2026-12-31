@@ -1,6 +1,10 @@
 import { useModelStore } from "@/stores/modelStore";
 import { useModelCatalog } from "@/hooks/useModelCatalog";
-import type { CatalogModel } from "@/lib/models/catalog";
+import {
+  CURATED_ASR,
+  speaksAll,
+  type CatalogModel,
+} from "@/lib/models/catalog";
 import {
   downloadStateOf,
   type DownloadState as StoreDownloadState,
@@ -14,8 +18,13 @@ export type DownloadState =
 
 /** The shared model catalog, plus onboarding's downloads (which can fail or pause). */
 export const useOnboardingModels = (languages: string[]) => {
+  // A language no model hears must not take the choice away from the others.
+  const known = languages.filter((code) =>
+    CURATED_ASR.some((m) => speaksAll(m, [code])),
+  );
   // Grades need a language; Welcome never continues without one.
-  const models = useModelCatalog(languages.length ? languages : ["en"]);
+  const heard = known.length ? known : ["en"];
+  const models = useModelCatalog(heard);
   const sources = {
     models: useModelStore((s) => s.models),
     downloadingModels: useModelStore((s) => s.downloadingModels),
@@ -85,6 +94,8 @@ export const useOnboardingModels = (languages: string[]) => {
 
   return {
     ...models,
+    /** The languages to choose a model for: those one can hear. */
+    heard,
     suggested,
     downloadState,
     startDownload,

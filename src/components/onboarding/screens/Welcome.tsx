@@ -141,8 +141,7 @@ export const Welcome: React.FC<WelcomeProps> = ({
   // A pick from before the languages changed counts only if it still speaks them.
   const selectedModel =
     models.offered.find(
-      (m) =>
-        m.id === modelId && speaksAll(m, languages.length ? languages : ["en"]),
+      (m) => m.id === modelId && speaksAll(m, models.heard),
     ) ?? models.suggested;
   const selectedInfo = selectedModel && models.infoFor(selectedModel);
   const dlState = selectedModel
@@ -154,13 +153,20 @@ export const Welcome: React.FC<WelcomeProps> = ({
     dlState.state !== "failed";
   const alreadyOnDisk = Boolean(selectedInfo?.is_downloaded);
 
+  // Languages no model can hear, which leave the choice to the others.
+  const weakNames = languages
+    .filter((c) => !models.heard.includes(c))
+    .map((c) => languageName(c, i18n.language));
+
   // Untested languages warning for the selected model.
   const untestedNames = useMemo(() => {
     if (!selectedModel || !languages.length) return [];
     return languages
-      .filter((c) => errorFor(selectedModel, c) == null)
+      .filter(
+        (c) => models.heard.includes(c) && errorFor(selectedModel, c) == null,
+      )
       .map((c) => languageName(c, i18n.language));
-  }, [selectedModel, languages, i18n.language]);
+  }, [selectedModel, languages, models.heard.join(), i18n.language]);
 
   // Preview card cycle: plays once through the user's languages, then rests.
   const { examples, restAt } = useMemo(
@@ -292,7 +298,7 @@ export const Welcome: React.FC<WelcomeProps> = ({
               />
             ) : (
               <ModelSheet
-                languages={languages}
+                languages={models.heard}
                 models={models}
                 selectedId={selectedModel?.id ?? null}
                 languageModels={languageModels}
@@ -430,6 +436,14 @@ export const Welcome: React.FC<WelcomeProps> = ({
             </button>
           </div>
 
+          {weakNames.length > 0 && (
+            <div className="sum-note sub">
+              {t("onboarding.welcome.hint.weak", {
+                languages: weakNames.join(", "),
+                count: weakNames.length,
+              })}
+            </div>
+          )}
           {untestedNames.length > 0 && (
             <div className="sum-note sub">
               {t("onboarding.welcome.untestedNote", {

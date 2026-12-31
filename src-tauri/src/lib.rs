@@ -697,6 +697,26 @@ pub enum MainWindowMode {
     App,
 }
 
+/// Setup's window here: larger with Windows' text size, which zooms the page,
+/// and never past the screen.
+#[cfg(not(target_os = "macos"))]
+fn setup_size(window: &tauri::WebviewWindow) -> (f64, f64) {
+    #[cfg(target_os = "windows")]
+    let text_scale = overlay::windows_text_scale_factor();
+    #[cfg(not(target_os = "windows"))]
+    let text_scale = 1.0;
+    let monitor = window
+        .current_monitor()
+        .ok()
+        .flatten()
+        .or_else(|| window.primary_monitor().ok().flatten());
+    let room = monitor.map(|m| {
+        let size = m.work_area().size.to_logical::<f64>(m.scale_factor());
+        (size.width, size.height)
+    });
+    utils::fit_setup_window(text_scale, room)
+}
+
 #[tauri::command]
 #[specta::specta]
 fn set_main_window_mode(app: AppHandle, mode: MainWindowMode) -> Result<(), String> {
@@ -743,6 +763,14 @@ fn set_main_window_mode(app: AppHandle, mode: MainWindowMode) -> Result<(), Stri
         };
         #[cfg(not(target_os = "macos"))]
         let bar = 0.0;
+        // Setup can't be resized by hand, so it opens at a size that fits.
+        #[cfg(not(target_os = "macos"))]
+        let ((w, h), (min_w, min_h)) = if app_mode {
+            ((w, h), (min_w, min_h))
+        } else {
+            let size = setup_size(&win);
+            (size, size)
+        };
         let _ = win.set_resizable(app_mode);
         let _ = win.set_maximizable(app_mode);
         let _ = win.set_min_size(Some(tauri::LogicalSize::new(min_w, min_h + bar)));

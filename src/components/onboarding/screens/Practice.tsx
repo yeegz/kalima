@@ -28,6 +28,7 @@ import { useDownloadWords } from "../DownloadStatus";
 import { useOnboardingStore } from "../onboardingStore";
 import { useTryEngine } from "../useTryEngine";
 import { LinuxGuide } from "../LinuxGuide";
+import { ScriptPeek } from "../ScriptPeek";
 import { hasPracticeSample, practiceLine } from "../data/samples";
 import type { useOnboardingModels } from "../useOnboardingModels";
 import "./practice.css";
@@ -187,6 +188,11 @@ export const Practice: React.FC<PracticeProps> = ({
     if (el && take) el.value = said ? take.said : take.wrote;
   };
 
+  // The next try starts clean, whether by the button or the keys.
+  useEffect(() => {
+    if (e.phase === "listening") setTooShort(false);
+  }, [e.phase]);
+
   /* ---------- the hold button ---------- */
   const held = useRef(false);
   const heldAt = useRef(0);
@@ -210,6 +216,9 @@ export const Practice: React.FC<PracticeProps> = ({
   };
 
   if (!ready) {
+    // Nothing to wait here for: the download goes on by itself.
+    const coming =
+      dlState.state === "downloading" || dlState.state === "checking";
     let title = t("onboarding.waiting.gettingReady");
     let detail = "";
     let pct = 0;
@@ -290,12 +299,14 @@ export const Practice: React.FC<PracticeProps> = ({
         progress={progress}
         onBack={onBack}
         pill={
-          <button type="button" className="text-action" onClick={onContinue}>
-            {t("onboarding.try.skip")}
-          </button>
+          coming ? undefined : (
+            <button type="button" className="text-action" onClick={onContinue}>
+              {t("onboarding.try.skip")}
+            </button>
+          )
         }
         primary={
-          <PrimaryButton disabled>
+          <PrimaryButton disabled={!coming} onClick={onContinue}>
             {t("onboarding.shell.continue")}
           </PrimaryButton>
         }
@@ -324,6 +335,7 @@ export const Practice: React.FC<PracticeProps> = ({
               </span>
             )}
           </div>
+          {coming && <ScriptPeek />}
         </div>
       </OnboardingShell>
     );
@@ -368,7 +380,7 @@ export const Practice: React.FC<PracticeProps> = ({
   } else if (r === "nothingTyped") {
     feedback = t("onboarding.try.nothingTyped");
     feedbackSub = t("onboarding.try.nothingTypedSub");
-  } else if (take && e.phase === "idle") {
+  } else if (take && done && e.phase === "idle") {
     feedback = t("onboarding.practice.inserted");
     const langDisplay = take.language
       ? languageName(take.language, i18n.language)
@@ -414,7 +426,66 @@ export const Practice: React.FC<PracticeProps> = ({
     >
       <ScreenMain
         layout="top"
-        header={<ScreenHeader title={t("onboarding.practice.title")} />}
+        header={
+          <ScreenHeader
+            title={t("onboarding.practice.title")}
+            sub={
+              <span className="practice-how">
+                {e.capture.capturing ? (
+                  <>
+                    {e.capture.partial ? (
+                      <kbd className="sum-key" dir="ltr">
+                        {keycapLabel(e.capture.partial, os)}
+                      </kbd>
+                    ) : (
+                      <span role="status">
+                        {t("onboarding.shortcut.captureHint")}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="text-action"
+                      onClick={e.capture.cancel}
+                    >
+                      {t("onboarding.shortcut.cancel")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      <Trans
+                        i18nKey="onboarding.try.hold"
+                        components={{
+                          keys: (
+                            <kbd
+                              className="sum-key"
+                              dir="ltr"
+                              data-down={
+                                e.phase === "listening" ||
+                                e.keysDown ||
+                                undefined
+                              }
+                            >
+                              {keycapLabel(e.shortcut, os)}
+                            </kbd>
+                          ),
+                        }}
+                      />
+                    </span>
+                    <button
+                      type="button"
+                      className="text-action"
+                      disabled={e.phase !== "idle"}
+                      onClick={() => void e.capture.start()}
+                    >
+                      {t("onboarding.shortcut.change")}
+                    </button>
+                  </>
+                )}
+              </span>
+            }
+          />
+        }
       >
         <div className="practice-step">
           <div className="practice-scene">
@@ -433,7 +504,11 @@ export const Practice: React.FC<PracticeProps> = ({
                 className="text-action"
                 aria-expanded={micsOpen}
                 onMouseDown={(ev) => ev.preventDefault()}
-                onClick={() => setMicsOpen((o) => !o)}
+                onClick={() => {
+                  // One plugged in since shows up, as it does in Settings.
+                  if (!micsOpen) refreshAudioDevices();
+                  setMicsOpen((o) => !o);
+                }}
               >
                 <Glyph d={G.sliders} size={15} />
                 {micsOpen
@@ -530,6 +605,8 @@ export const Practice: React.FC<PracticeProps> = ({
             <button
               type="button"
               className="practice-hold"
+              data-done={done || undefined}
+              disabled={e.capture.capturing}
               data-held={e.phase === "listening" || e.keysDown || undefined}
               onPointerDown={press}
               onPointerUp={release}
@@ -559,6 +636,9 @@ export const Practice: React.FC<PracticeProps> = ({
                   : os === "macos"
                     ? t("onboarding.practice.micHintMac")
                     : t("onboarding.practice.micHintOther")}
+                {os === "macos" && e.shortcut === "fn" && (
+                  <span>{t("onboarding.shortcut.fnNote")}</span>
+                )}
               </p>
             )}
           </div>

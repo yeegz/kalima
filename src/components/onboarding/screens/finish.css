@@ -167,6 +167,16 @@
   }
 }
 
+/* The keys to remember are never cut off. */
+[data-onboarding] .finish-step .sum-v {
+  overflow: visible;
+}
+.finish-step .sum-key {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
 /* The board's .key chip: one small key, not physical keycaps. */
 .sum-key {
   display: inline-flex;

@@ -16,6 +16,33 @@
   overscroll-behavior: contain;
   text-align: start;
 }
+@media (max-width: 640px) {
+  .practice-step {
+    padding-inline: 2px;
+  }
+}
+/* What to do, with the key to do it with. */
+.practice-how {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 8px;
+  min-height: 36px;
+}
+.practice-how .text-action {
+  min-height: 36px;
+}
+.practice-how .sum-key {
+  height: 26px;
+  margin-inline: 2px;
+  padding: 0 8px;
+  font-size: 13px;
+  transition: transform var(--dur-release) var(--ease-out-soft);
+}
+.practice-how .sum-key[data-down] {
+  transform: translateY(1px) scale(0.94);
+}
 .practice-scene {
   display: grid;
   gap: 10px;
@@ -163,6 +190,11 @@
     scale var(--dur-release) var(--ease-out-soft),
     filter var(--dur-out) var(--ease-out-soft);
 }
+/* Done: Continue is the strong button now. */
+.practice-hold[data-done] {
+  background: var(--color-btn-secondary);
+  color: var(--color-text);
+}
 .practice-hold:hover {
   filter: brightness(1.12);
 }
@@ -193,7 +225,15 @@
   line-height: 17px;
   color: var(--color-ink-2);
 }
+.practice-help span {
+  display: block;
+  margin-top: 6px;
+}
 @media (prefers-reduced-motion: reduce) {
+  .practice-how .sum-key[data-down] {
+    transform: none;
+  }
+  .practice-how .sum-key,
   .practice-hold {
     transition: none;
   }
