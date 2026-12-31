@@ -63,6 +63,14 @@
   overflow: auto;
   padding: 2px;
 }
+/* Room for the shadows of its cards, which it would cut off. */
+@media (min-width: 901px) {
+  .kalima-app .models-column {
+    margin: 0 -24px -24px;
+    padding: 2px 24px 24px;
+    mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
+  }
+}
 .kalima-app .models-list {
   display: flex;
   flex-direction: column;
@@ -330,7 +338,7 @@
 @media (max-width: 900px) {
   .kalima-app .models-page {
     overflow: auto;
-    padding: 18px 14px;
+    padding: 26px 30px 24px;
   }
   .kalima-app .models-page .model-layout {
     flex: none;
@@ -358,10 +366,14 @@
     grid-row: 2;
   }
   .kalima-app .models-grading {
-    inset-inline-end: 14px;
-    max-inline-size: calc(100% - 28px);
+    inset-inline-end: 30px;
+    max-inline-size: calc(100% - 60px);
   }
   .kalima-app .models-compare {
     flex: 1 0 300px;
+  }
+  .kalima-app .cmprow {
+    grid-template-columns: minmax(0, 1fr) 150px 88px 60px 96px;
+    gap: 8px;
   }
 }

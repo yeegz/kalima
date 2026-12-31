@@ -9,6 +9,12 @@
     "open": "Öffnen",
     "openLogs": "Protokolle öffnen",
     "debugNote": "Debug-Werkzeuge: {{keys}}",
+    "access": {
+      "full": "An für alle Apps.",
+      "some": "An für die Apps, die du ausgewählt hast. In anderen wird dein Text kopiert.",
+      "none": "Aus. Dein Text wird kopiert und du fügst ihn selbst ein.",
+      "standIn": "Nimm vorerst {{keys}}. Diese Tasten brauchen die Steuerung aller Apps."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} s",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Aufnahme starten oder beenden",
         "detail": "Meeting, Vorlesung oder Notiz, je nachdem, was du zuletzt aufgenommen hast."
+      },
+      "readScript": {
+        "name": "Skriptleser starten",
+        "detail": "Öffnet das zuletzt gelesene Skript oder zeigt Skripte, falls es keins gibt."
+      },
+      "answer": {
+        "name": "Antwort vorschlagen",
+        "detail": "Schreibt, was du auf die eben gestellte Frage sagen könntest."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Zuletzt geprüft: {{when}}",
       "notChecked": "Noch nicht geprüft",
       "checkFailed": "Updates konnten nicht geprüft werden. Versuche es später erneut.",
+      "installFailed": "Das Update konnte nicht installiert werden.",
+      "cannotUpdate": "Diese Kopie von Kalima kann sich nicht selbst aktualisieren.",
+      "downloadPage": "Downloadseite öffnen",
       "mit": "MIT",
       "handy": "Handy von CJ Pais",
       "viewSource": "Quellcode ansehen",

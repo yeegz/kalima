@@ -36,6 +36,14 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
         defaultValue: t("errors.micPermissionDenied.generic"),
       }),
   },
+  MicrophoneLost: {
+    title: "errors.microphoneLostTitle",
+    explanation: (t) => t("errors.microphoneLost"),
+  },
+  RecordingNotSaved: {
+    title: "errors.recordingNotSavedTitle",
+    explanation: (t) => t("errors.recordingNotSaved"),
+  },
   RecordingFailed: {
     title: "errors.recordingFailedTitle",
   },
@@ -67,8 +75,23 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   NothingSelected: {
     title: "errors.nothingSelectedTitle",
   },
+  AppNotAllowed: {
+    title: "errors.appNotAllowedTitle",
+  },
+  ReaderListening: {
+    title: "errors.readerListeningTitle",
+  },
   EditFailed: {
     title: "errors.editFailedTitle",
+  },
+  // The path of the old file comes after this, as the detail.
+  SettingsLost: {
+    title: "errors.settingsLostTitle",
+    explanation: (t) => t("errors.settingsLost"),
+  },
+  SettingsNotSaved: {
+    title: "errors.settingsNotSavedTitle",
+    explanation: (t) => t("errors.settingsNotSaved"),
   },
 };
 

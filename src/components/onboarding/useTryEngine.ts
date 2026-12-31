@@ -1,6 +1,7 @@
 /** Try it's state: recording events mapped to phase, hold vs tap, and each take's result. */
 import { useEffect, useRef, useState } from "react";
 import { commands, events } from "@/bindings";
+import { useTalkKeys } from "@/hooks/useInputAccess";
 import { useSettings } from "@/hooks/useSettings";
 import { useShortcutCapture } from "@/hooks/useShortcutCapture";
 import type { OSType } from "@/lib/utils/keyboard";
@@ -39,10 +40,17 @@ const WAIT_AFTER_MS = 400;
 /** Minimum time the wait message stays up, so it never just flashes. */
 const WAIT_SHOWN_MS = 500;
 
-export const useTryEngine = ({ os }: { os: OSType }) => {
+export const useTryEngine = ({
+  os,
+  ready,
+}: {
+  os: OSType;
+  /** The note is on screen: before that a card says what it waits for. */
+  ready: boolean;
+}) => {
   const { getSetting } = useSettings();
   const { preview, lessons, setLessons } = useOnboardingStore();
-  const shortcut = getSetting("bindings")?.transcribe?.current_binding ?? "";
+  const shortcut = useTalkKeys();
   const threshold = getSetting("hold_threshold_ms") ?? 300;
 
   const todo = WAYS.find((w) => !lessons[w]);
@@ -77,18 +85,19 @@ export const useTryEngine = ({ os }: { os: OSType }) => {
   // window, with the note focused) clears "nothingTyped".
   useEffect(() => {
     const note = field.current;
-    note?.focus({ preventScroll: true });
+    if (!ready || !note) return;
+    note.focus({ preventScroll: true });
     const fixed = () => {
       if (document.activeElement !== note) return;
       setResult((r) => (r.kind === "nothingTyped" ? { kind: "none" } : r));
     };
-    note?.addEventListener("focus", fixed);
+    note.addEventListener("focus", fixed);
     window.addEventListener("focus", fixed);
     return () => {
-      note?.removeEventListener("focus", fixed);
+      note.removeEventListener("focus", fixed);
       window.removeEventListener("focus", fixed);
     };
-  }, []);
+  }, [ready]);
 
   /* ---------- Handy's input ---------- */
 

@@ -246,14 +246,20 @@ const Recording: React.FC<
         {name}
         {about}
         {bones}
-        {ready && doing !== "delete" && (
-          <CardFacts
-            // Other notes come with other tasks.
-            key={item.tasks.map((task) => task.text).join("\n")}
-            item={item}
-            busy={!!picked}
-            onRevise={() => onOpen(item.id, "revise")}
-          />
+        {ready && (
+          // Kept in place under the question, so the cards below don't jump up.
+          <div
+            className="k-past-facts"
+            data-away={doing === "delete" || undefined}
+          >
+            <CardFacts
+              // Other notes come with other tasks.
+              key={item.tasks.map((task) => task.text).join("\n")}
+              item={item}
+              busy={!!picked}
+              onRevise={() => onOpen(item.id, "revise")}
+            />
+          </div>
         )}
       </article>
     );

@@ -9,6 +9,12 @@
     "open": "Megnyitás",
     "openLogs": "Naplók megnyitása",
     "debugNote": "Hibakereső eszközök: {{keys}}",
+    "access": {
+      "full": "Bekapcsolva minden appnál.",
+      "some": "Bekapcsolva a kiválasztott appoknál. A többiben a szöveg a vágólapra kerül.",
+      "none": "Kikapcsolva. A szöveg a vágólapra kerül, neked kell beillesztened.",
+      "standIn": "Egyelőre használd ezt: {{keys}}. Ezekhez a billentyűkhöz minden app vezérlése kell."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} mp",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Felvétel indítása vagy leállítása",
         "detail": "Megbeszélés, előadás vagy jegyzet, attól függően, mit vettél fel legutóbb."
+      },
+      "readScript": {
+        "name": "Súgógép indítása",
+        "detail": "Megnyitja az utoljára olvasott szöveget, vagy ha nincs ilyen, a Szövegkönyveket."
+      },
+      "answer": {
+        "name": "Válasz javaslása",
+        "detail": "Megírja, mit mondhatnál arra, amit épp kérdeztek."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Utolsó ellenőrzés: {{when}}",
       "notChecked": "Még nincs ellenőrizve",
       "checkFailed": "A frissítések keresése nem sikerült. Próbáld újra később.",
+      "installFailed": "A frissítés telepítése nem sikerült.",
+      "cannotUpdate": "A Kalima ezen példánya nem tudja frissíteni önmagát.",
+      "downloadPage": "Letöltési oldal megnyitása",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "Forráskód megtekintése",

@@ -17,7 +17,7 @@ pub fn init_shortcuts(app: &AppHandle) {
     let user_settings = settings::load_or_create_app_settings(app);
 
     // Register all default shortcuts, applying user customizations
-    for (id, default_binding) in default_bindings {
+    for (id, default_binding) in settings::talk_key_first(default_bindings) {
         if id == "cancel" {
             continue; // Skip cancel shortcut, it will be registered dynamically
         }

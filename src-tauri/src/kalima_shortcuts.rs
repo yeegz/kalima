@@ -134,11 +134,13 @@ pub fn translating_this_recording() -> bool {
 }
 
 /// Bindings handled by [`OneShotAction`].
-pub const ONE_SHOT_BINDINGS: [&str; 4] = [
+pub const ONE_SHOT_BINDINGS: [&str; 6] = [
     PASTE_LAST_BINDING,
     SWAP_SAID_BINDING,
     SWITCH_LANGUAGE_BINDING,
     RECORD_SESSION_BINDING,
+    crate::reader::READ_BINDING,
+    crate::reader::ANSWER_BINDING,
 ];
 
 /// Runs on key-down; nothing happens on release.
@@ -154,6 +156,9 @@ impl ShortcutAction for OneShotAction {
             SWAP_SAID_BINDING => swap_to_said(&app),
             SWITCH_LANGUAGE_BINDING => switch_language(&app),
             RECORD_SESSION_BINDING => crate::sessions::ask_to_record(&app, None),
+            crate::reader::READ_BINDING | crate::reader::ANSWER_BINDING => {
+                crate::reader::on_shortcut(&app, &id);
+            }
             _ => {}
         });
     }
@@ -245,6 +250,10 @@ fn raise(app: &AppHandle, code: NoticeCode) {
 /// until then: call it last, off the main thread.
 fn tell(app: &AppHandle, code: NoticeCode) {
     raise(app, code);
+    forget(app, code);
+}
+
+fn forget(app: &AppHandle, code: NoticeCode) {
     std::thread::sleep(TOLD_FOR);
     notices::clear_matching(app, NoticeSource::Dictation, Some(code));
 }
@@ -253,6 +262,12 @@ fn tell(app: &AppHandle, code: NoticeCode) {
 fn copy_and_tell(app: &AppHandle, text: &str) {
     crate::utils::copy_for_manual_paste(app, text);
     tell(app, NoticeCode::LastCopied);
+}
+
+/// A dictation was copied where macOS lets nothing be pasted, and the notice
+/// says so. That is no failure, so it leaves by itself. Blocks like [`tell`].
+pub fn forget_copied(app: &AppHandle) {
+    forget(app, NoticeCode::LastCopied);
 }
 
 fn paste_entry(app: &AppHandle, entry: &HistoryEntry, text: &str, said: bool) {
@@ -266,6 +281,7 @@ fn paste_entry(app: &AppHandle, entry: &HistoryEntry, text: &str, said: bool) {
             }
             return;
         }
+        Ok(crate::clipboard::PasteOutcome::Copied) => return tell(app, NoticeCode::LastCopied),
         Ok(crate::clipboard::PasteOutcome::Blocked) => NoticeCode::PasteBlockedElevated,
         Err(e) => {
             warn!("Couldn't paste the last dictation: {e}");

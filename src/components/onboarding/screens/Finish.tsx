@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { commands } from "@/bindings";
 import { Trans, useTranslation } from "react-i18next";
+import { useTalkKeys } from "@/hooks/useInputAccess";
 import { useSettings } from "@/hooks/useSettings";
 import { keycapLabel, type OSType } from "@/lib/utils/keyboard";
 import KalimaMark from "../../icons/KalimaMark";
@@ -42,8 +43,7 @@ export const Finish: React.FC<FinishProps> = ({
   const { t } = useTranslation();
   const { atLogin, tidy, preview, set } = useOnboardingStore();
   const settings = useSettings();
-  const shortcut =
-    settings.getSetting("bindings")?.transcribe?.current_binding ?? "fn";
+  const shortcut = useTalkKeys() || "fn";
   const mac = os === "macos";
 
   // "Tidy up my words", asked here instead of on a page of its own. Turning
@@ -111,7 +111,9 @@ export const Finish: React.FC<FinishProps> = ({
                   i18nKey="onboarding.finish.hold"
                   components={{
                     keys: (
-                      <kbd className="sum-key">{keycapLabel(shortcut, os)}</kbd>
+                      <kbd className="sum-key" dir="ltr">
+                        {keycapLabel(shortcut, os)}
+                      </kbd>
                     ),
                   }}
                 />

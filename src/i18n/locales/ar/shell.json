@@ -13,7 +13,8 @@
       "notes": "ملاحظات صوتية",
       "styles": "الأساليب",
       "dictionary": "القاموس",
-      "models": "النماذج"
+      "models": "النماذج",
+      "scripts": "النصوص"
     },
     "groups": {
       "shortcuts": "الاختصارات",

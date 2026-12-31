@@ -43,12 +43,16 @@ use std::time::{Duration, Instant};
 pub(crate) const CHORD_FAILED: &str = "paste keystroke failed: ";
 
 #[cfg(target_os = "macos")]
+mod kept;
+#[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "windows")]
 mod windows;
 
 #[cfg(target_os = "macos")]
 use macos as platform;
+#[cfg(target_os = "macos")]
+pub(crate) use macos::paste_into_chosen_app;
 #[cfg(target_os = "windows")]
 use windows as platform;
 
@@ -62,6 +66,11 @@ pub(crate) const QUIET_PERIOD: Duration = Duration::from_millis(200);
 /// target always gets to read first; short enough that a lost keystroke does
 /// not strand the transcript on the clipboard for long.
 pub(crate) const RESTORE_TIMEOUT: Duration = Duration::from_secs(8);
+
+/// How long an app the user chose (macOS 27.3) gets to read the words before
+/// Kalima takes it that macOS dropped the keystroke and leaves them copied.
+#[cfg(target_os = "macos")]
+pub(crate) const UNREAD_TIMEOUT: Duration = Duration::from_millis(1500);
 
 /// When the chord could not be injected at all, no legitimate receipt can
 /// arrive, so restore quickly instead of waiting out the full timeout.
@@ -216,6 +225,22 @@ pub(crate) fn try_reliable_paste(
     )
 }
 
+/// Whether a paste into a chosen app is settled: `Some(true)` once the words
+/// were read, `Some(false)` when they weren't and it's time to say so.
+#[cfg(target_os = "macos")]
+pub(crate) fn was_read(state: &TxState, now: Instant) -> Option<bool> {
+    let read = state.any_receipt_after_injection();
+    match evaluate(state, now) {
+        WaitDecision::Finish => Some(read),
+        WaitDecision::KeepWaiting
+            if !read && now.duration_since(state.published_at) >= UNREAD_TIMEOUT =>
+        {
+            Some(false)
+        }
+        WaitDecision::KeepWaiting => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -270,6 +295,32 @@ mod tests {
     fn finishes_on_timeout_without_receipt() {
         let s = state_after_publish(RESTORE_TIMEOUT);
         assert!(matches!(evaluate(&s, Instant::now()), WaitDecision::Finish));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_chosen_app_pasted_only_when_it_read_the_words() {
+        let sent = |ago: u64| {
+            let mut s = state_after_publish(Duration::from_millis(ago));
+            s.injected_at = Some(s.published_at);
+            s
+        };
+        // Nothing read yet, then given up on.
+        assert_eq!(was_read(&sent(200), Instant::now()), None);
+        assert_eq!(was_read(&sent(1500), Instant::now()), Some(false));
+        // Read, then quiet.
+        let mut read = sent(400);
+        read.receipts.push(Instant::now() - QUIET_PERIOD);
+        assert_eq!(was_read(&read, Instant::now()), Some(true));
+        // A clipboard manager that read before the keystroke proves nothing.
+        let mut early = sent(1500);
+        early.receipts.push(early.published_at);
+        early.injected_at = Some(early.published_at + Duration::from_millis(5));
+        assert_eq!(was_read(&early, Instant::now()), Some(false));
+        // The user copied something else before anything was read.
+        let mut lost = sent(100);
+        lost.ownership_lost = true;
+        assert_eq!(was_read(&lost, Instant::now()), Some(false));
     }
 
     #[test]

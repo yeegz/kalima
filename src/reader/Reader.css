@@ -1,0 +1,35 @@
+@import "../styles/theme.css";
+@import "../styles/kalima-tokens.css";
+@import "../styles/arabic.css";
+
+/* The reader's window (Reader.tsx): see-through, the card at its top edge.
+   The card itself is in ReaderCard.css. */
+.rd-stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+/* The name of a button, under it: over the card, which is black. */
+.k-icon-tip {
+  position: fixed;
+  z-index: 9;
+  max-width: 220px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #2c2b29;
+  color: #fff;
+  font:
+    500 11.5px/16px -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI Variable Text",
+    system-ui,
+    sans-serif;
+  pointer-events: none;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}

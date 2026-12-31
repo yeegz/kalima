@@ -121,9 +121,11 @@
                 package.json > $TMPDIR/package.json
               cp $TMPDIR/package.json package.json
 
-              # Point libappindicator-sys to the Nix store path
+              # Point libappindicator-sys to the Nix store path, and src/tray.rs,
+              # which looks for the library first
               substituteInPlace \
                 $cargoDepsCopy/libappindicator-sys-*/src/lib.rs \
+                src-tauri/src/tray.rs \
                 --replace-fail \
                   "libayatana-appindicator3.so.1" \
                   "${pkgs.libayatana-appindicator}/lib/libayatana-appindicator3.so.1"

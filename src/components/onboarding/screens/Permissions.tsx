@@ -3,6 +3,8 @@ import { Trans, useTranslation } from "react-i18next";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { Spinner } from "../../ui/Spinner";
 import { TextLink } from "../../ui/TextLink";
+import { OverrideSteps } from "../../shared/OverrideSteps";
+import { goWithoutAccess } from "@/lib/inputAccess";
 import { G, Glyph, PLATE, Plate } from "../icons";
 import { OnboardingShell, PrimaryButton } from "../OnboardingShell";
 import { useOnboardingStore } from "../onboardingStore";
@@ -48,6 +50,17 @@ export const Permissions: React.FC<PermissionsProps> = ({
   const next = rows.find((name) => status[name] !== "granted");
   const answering = rows.some((name) => status[name] === "answering");
   const inSettings = rows.find((name) => status[name] === "settings");
+  // macOS 27.3: no switch to turn on but a list to add Kalima to, for every
+  // app or only some, so the way there is spelled out.
+  const adds = !!permissions.access?.can_choose_apps;
+  const chosen = adds && permissions.access?.access === "chosen";
+  const steps =
+    adds &&
+    !answering &&
+    (inSettings === "accessibility" ||
+      (!inSettings && status.accessibility === "refused"));
+  // Without control of other apps it still dictates; the words are copied.
+  const without = permissions.canGoWithout && !permissions.allGranted;
 
   const relaunchKalima = async () => {
     if (preview) return;
@@ -55,9 +68,15 @@ export const Permissions: React.FC<PermissionsProps> = ({
     await relaunch();
   };
 
+  const go = () => {
+    goWithoutAccess(without);
+    set({ welcomeBack: false, resume: false });
+    onContinue();
+  };
+
   const help = answering ? (
     say("clickAllowMac")
-  ) : inSettings ? (
+  ) : steps ? null : inSettings ? (
     say(isMac ? "turnOnMac" : "turnOnWindows")
   ) : permissions.stuck ? (
     <Trans
@@ -81,18 +100,23 @@ export const Permissions: React.FC<PermissionsProps> = ({
       hint={
         permissions.allGranted
           ? ""
-          : say(isMac ? "hintNeeded" : "hintMicrophone")
+          : without
+            ? say(chosen ? "override.withoutChosen" : "override.without")
+            : say(isMac && !adds ? "hintNeeded" : "hintMicrophone")
       }
       primary={
-        <PrimaryButton
-          disabled={!permissions.allGranted}
-          onClick={() => {
-            set({ welcomeBack: false, resume: false });
-            onContinue();
-          }}
-        >
-          {t("onboarding.shell.continue")}
-        </PrimaryButton>
+        without && !chosen ? (
+          <button type="button" className="btn large" onClick={go}>
+            {say("override.skip")}
+          </button>
+        ) : (
+          <PrimaryButton
+            disabled={!permissions.allGranted && !without}
+            onClick={go}
+          >
+            {t("onboarding.shell.continue")}
+          </PrimaryButton>
+        )
       }
     >
       <div className="flow-step perms-step">
@@ -143,7 +167,7 @@ export const Permissions: React.FC<PermissionsProps> = ({
         </div>
 
         <div className="permission-help sub" aria-live="polite">
-          {help}
+          {steps ? <OverrideSteps chosen={chosen} /> : help}
         </div>
       </div>
     </OnboardingShell>

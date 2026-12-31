@@ -13,7 +13,8 @@
       "notes": "Голосові нотатки",
       "styles": "Стилі",
       "dictionary": "Словник",
-      "models": "Моделі"
+      "models": "Моделі",
+      "scripts": "Тексти"
     },
     "groups": {
       "shortcuts": "Скорочення",

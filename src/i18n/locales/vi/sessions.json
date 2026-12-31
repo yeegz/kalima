@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima cần mô hình giọng nói trước. Tải một cái trong trang Mô hình.",
       "no_microphone": "Kalima không nghe thấy micrô. Hãy kiểm tra xem micrô đã cắm và được cho phép trong cài đặt quyền riêng tư của hệ thống chưa.",
+      "other_microphone": "Không tìm thấy micrô bạn đã chọn, nên micrô mặc định của máy tính được dùng.",
       "no_call_sound": "Chỉ ghi micrô của bạn. Không mở được âm thanh cuộc gọi.",
       "busy": "Một phiên khác vẫn đang chạy.",
       "empty_file": "Không có gì để nghe trong đó.",
@@ -168,7 +169,7 @@
       "disk": "Một phần của phiên này không lưu được. Ổ đĩa có thể đã đầy.",
       "part_failed": "Một phần chưa được chép lời. Âm thanh vẫn được giữ, hãy viết lại ghi chú để thử lại.",
       "no_notes": "Mô hình viết không trả lời. Hãy viết lại ghi chú để thử lần nữa.",
-      "call_silent": "Kalima không nghe thấy gì từ máy tính. Nếu cuộc gọi đang phát, hãy cho phép Kalima ghi âm thanh máy tính trong cài đặt quyền riêng tư của hệ thống."
+      "call_silent": "Kalima không nghe thấy gì từ máy tính. Nếu cuộc gọi đang phát, hãy cho phép Kalima ghi âm thanh máy tính trong cài đặt quyền riêng tư của hệ thống. Cuộc gọi cũng phải phát qua đầu ra âm thanh mặc định của máy tính."
     },
     "voices": {
       "title": "Ai đã nói",

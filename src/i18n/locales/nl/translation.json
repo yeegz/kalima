@@ -100,7 +100,16 @@
         "why": "Om de anderen in onlinevergaderingen te horen. Je kunt dit overslaan."
       },
       "hintNeeded": "De eerste twee zijn nodig",
-      "stuckMac": "Staat het daar al aan? Zet Kalima uit en weer aan, of <relaunch>start het opnieuw</relaunch>."
+      "stuckMac": "Staat het daar al aan? Zet Kalima uit en weer aan, of <relaunch>start het opnieuw</relaunch>.",
+      "override": {
+        "add": "Klik op <b>+</b> onder de lijst en kies <b>Kalima</b>.",
+        "override": "Kies <b>Opheffing systeembeveiligingen</b>, niet 'Kies apps'.",
+        "confirm": "Klik bij elke waarschuwing op <b>OK</b> en daarna op <b>Sta toe</b>.",
+        "chosen": "Je hebt een paar apps gekozen. Wil je alle apps toestaan, verwijder Kalima dan eerst met <b>−</b> en daarna:",
+        "without": "Zonder dit worden je woorden gekopieerd, klaar om te plakken.",
+        "withoutChosen": "In andere apps worden je woorden gekopieerd, klaar om te plakken.",
+        "skip": "Ga door zonder"
+      }
     },
     "shell": {
       "back": "Terug",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Instellen van sneltoets mislukt: {{error}}"
+          "set": "Instellen van sneltoets mislukt: {{error}}",
+          "taken": "“{{name}}” gebruikt deze toetsen al"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Er is geen audio-invoerapparaat gedetecteerd. Sluit een microfoon of headset aan en probeer het opnieuw.",
     "microphoneSilentTitle": "Microfoon is stil",
     "microphoneSilent": "Je microfoon stuurde alleen stilte. Controleer of hij niet gedempt is, of kies een andere microfoon via Instellingen.",
+    "microphoneLostTitle": "Microfoon weggevallen. Er missen woorden.",
+    "microphoneLost": "De microfoon viel weg terwijl je praatte, dus hier staat alleen wat je daarvoor zei.",
+    "recordingNotSavedTitle": "Opname kon niet worden bewaard",
+    "recordingNotSaved": "Je woorden zijn geplakt, maar het geluid is niet bewaard. Controleer of er vrije ruimte is op deze computer.",
     "recordingFailedTitle": "Opname starten mislukt",
     "modelLoadFailed": "Kalima kon dit model niet laden. Probeer het opnieuw of kies een ander model.",
     "modelLoadFailedTitle": "Model laden mislukt",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Gekopieerd. Plak het waar je wilt.",
     "oneLanguageTitle": "Voeg een taal toe om te wisselen.",
     "nothingSelectedTitle": "Selecteer eerst tekst",
+    "appNotAllowedTitle": "Kalima mag deze app niet lezen",
+    "readerListeningTitle": "Pauzeer de scriptlezer om te dicteren",
     "editFailedTitle": "Bewerken is niet gelukt. Je tekst is ongewijzigd.",
     "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
     "transcriptionFailedTitle": "Transcriptie mislukt",
     "settingNotSaved": "Deze instelling kon niet worden gewijzigd",
     "settingsLoadFailed": "Kalima kon je instellingen niet laden",
-    "updateBusy": "Wacht tot de transcriptie klaar is en werk dan bij"
+    "settingsLostTitle": "Je instellingen waren beschadigd",
+    "settingsLost": "Kalima is opnieuw begonnen met nieuwe. Het oude bestand staat hier:",
+    "settingsNotSavedTitle": "Je instellingen konden niet worden opgeslagen",
+    "settingsNotSaved": "Misschien is de schijf vol. Maak ruimte vrij voordat je Kalima afsluit.",
+    "updateBusy": "Rond eerst je opname, transcriptie of script af en werk dan bij"
   },
   "notices": {
     "errorOne": "{{n}} fout",

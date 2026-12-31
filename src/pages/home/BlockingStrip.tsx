@@ -1,12 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  checkAccessibilityPermission,
-  checkMicrophonePermission,
-} from "tauri-plugin-macos-permissions-api";
+import { checkMicrophonePermission } from "tauri-plugin-macos-permissions-api";
 import { commands } from "@/bindings";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { useOsType } from "@/hooks/useOsType";
+import { asksForAccess } from "@/lib/inputAccess";
 
 type Blocker = "mic" | "access";
 
@@ -21,15 +19,18 @@ export const BlockingStrip: React.FC = () => {
   const { t } = useTranslation();
   const os = useOsType();
   const [blocker, setBlocker] = useState<Blocker | null>(null);
+  // macOS 27.3 no longer calls it Accessibility.
+  const [renamed, setRenamed] = useState(false);
 
   const check = useCallback(async () => {
     try {
       if (os === "macos") {
         const [access, mic] = await Promise.all([
-          checkAccessibilityPermission(),
+          commands.getInputAccess(),
           checkMicrophonePermission(),
         ]);
-        setBlocker(!mic ? "mic" : !access ? "access" : null);
+        setRenamed(access.can_choose_apps);
+        setBlocker(!mic ? "mic" : asksForAccess(access) ? "access" : null);
       } else if (os === "windows") {
         const status = await commands.getWindowsMicrophonePermissionStatus();
         setBlocker(
@@ -68,7 +69,11 @@ export const BlockingStrip: React.FC = () => {
       </span>
       <span className="home-strip-text">{t(`home.strip.${blocker}`)}</span>
       <button type="button" className="btn primary sm" onClick={open}>
-        {t(`home.strip.${blocker}Action`)}
+        {t(
+          blocker === "access" && renamed
+            ? "onboarding.permissions.openSettings"
+            : `home.strip.${blocker}Action`,
+        )}
       </button>
     </div>
   );

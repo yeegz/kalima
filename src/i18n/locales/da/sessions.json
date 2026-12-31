@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima skal først bruge en talemodel. Hent en i Modeller.",
       "no_microphone": "Kalima kan ikke høre en mikrofon. Tjek, at den er sat til og tilladt i systemets indstillinger for anonymitet.",
+      "other_microphone": "Den mikrofon, du valgte, blev ikke fundet, så computerens standardmikrofon bruges.",
       "no_call_sound": "Kun din mikrofon optages. Opkaldets lyd kunne ikke åbnes.",
       "busy": "En anden session er stadig i gang.",
       "empty_file": "Der er intet at høre i den.",
@@ -168,7 +169,7 @@
       "disk": "Noget af sessionen kunne ikke gemmes. Disken er måske fuld.",
       "part_failed": "En del af dette blev ikke transskriberet. Lyden er gemt, så skriv noterne igen for at prøve på ny.",
       "no_notes": "Skrivemodellen svarede ikke. Skriv noterne igen for at prøve en gang til.",
-      "call_silent": "Kalima hører intet fra computeren. Hvis opkaldet kan høres, så giv Kalima lov til at optage computerens lyd i systemets indstillinger for anonymitet."
+      "call_silent": "Kalima hører intet fra computeren. Hvis opkaldet kan høres, så giv Kalima lov til at optage computerens lyd i systemets indstillinger for anonymitet. Opkaldet skal også afspilles på computerens standardlydudgang."
     },
     "voices": {
       "title": "Hvem talte",

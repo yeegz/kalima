@@ -6,7 +6,6 @@ use specta::Type;
 use std::collections::HashMap;
 use std::fmt;
 use tauri::AppHandle;
-use tauri_plugin_store::StoreExt;
 
 pub const APPLE_INTELLIGENCE_PROVIDER_ID: &str = "apple_intelligence";
 pub const APPLE_INTELLIGENCE_DEFAULT_MODEL_ID: &str = "Apple Intelligence";
@@ -1214,7 +1213,7 @@ const SWAP_SAID_OLD_DEFAULT: &str = "ctrl+option+z";
 /// Kalima's extra shortcuts: id, name, description, default keys. Translate
 /// starts with no keys ("+ Add shortcut"). The names are fallbacks; the
 /// window shows translated ones.
-fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'static str); 7] {
+fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'static str); 9] {
     #[cfg(target_os = "macos")]
     let keys = [
         "fn+space",
@@ -1222,14 +1221,23 @@ fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'st
         SWAP_SAID_DEFAULT,
         "ctrl+option+l",
         "ctrl+option+e",
+        "ctrl+option+r",
+        "ctrl+option+a",
     ];
     #[cfg(not(target_os = "macos"))]
     let keys = [
-        "ctrl+alt+space",
+        // On Linux these are the talk key's own.
+        if cfg!(target_os = "linux") {
+            ""
+        } else {
+            "ctrl+alt+space"
+        },
         "ctrl+alt+v",
         "ctrl+alt+z",
         "ctrl+alt+l",
         "ctrl+alt+e",
+        "ctrl+alt+r",
+        "ctrl+alt+a",
     ];
     [
         (
@@ -1273,6 +1281,18 @@ fn kalima_default_bindings() -> [(&'static str, &'static str, &'static str, &'st
             "Voice edit selection",
             "Select text, hold or tap, and speak how to change it.",
             keys[4],
+        ),
+        (
+            crate::reader::READ_BINDING,
+            "Start the script reader",
+            "Opens the script you last used at the top of the screen.",
+            keys[5],
+        ),
+        (
+            crate::reader::ANSWER_BINDING,
+            "Suggest an answer",
+            "Writes what you could say to what was just asked.",
+            keys[6],
         ),
     ]
 }
@@ -1487,59 +1507,109 @@ impl AppSettings {
 }
 
 /// Startup entry point. Same load-or-create/salvage/migrate behavior as
-/// `get_settings`; kept as a named alias for call-site clarity, plus a
-/// one-time debug dump of the loaded settings.
+/// `get_settings`; kept as a named alias for call-site clarity, plus the few
+/// settings that help to read a log. Never all of them: they hold addresses,
+/// snippets, the dictionary and prompts, and the log goes into bug reports.
 pub fn load_or_create_app_settings(app: &AppHandle) -> AppSettings {
     let settings = get_settings(app);
-    debug!("Loaded settings: {:?}", settings);
+    debug!(
+        "Loaded settings: version {}, model '{}', languages {:?}, tidy-up {} ({}), keys {:?} ({:?}), paste {:?}",
+        settings.settings_schema_version,
+        settings.selected_model,
+        settings.spoken_languages,
+        settings.post_process_enabled,
+        settings.post_process_provider_id,
+        settings.keyboard_implementation,
+        settings.shortcut_activation,
+        settings.paste_method,
+    );
     settings
 }
 
 /// `--languages`: used instead of the saved ones, and never saved.
 pub static LANGUAGES_FOR_THIS_RUN: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
 
+/// Whether one press would set off both, whichever way they are written:
+/// `ctrl_left+option_left+r` as recorded, `ctrl+option+r` as a default.
+pub(crate) fn same_keys(a: &str, b: &str) -> bool {
+    if a.is_empty() || b.is_empty() {
+        return false;
+    }
+    match (
+        a.parse::<handy_keys::Hotkey>(),
+        b.parse::<handy_keys::Hotkey>(),
+    ) {
+        (Ok(a), Ok(b)) => {
+            a.key == b.key && (a.modifiers.matches(b.modifiers) || b.modifiers.matches(a.modifiers))
+        }
+        _ => a.eq_ignore_ascii_case(b),
+    }
+}
+
+/// Adds the shortcuts that are new since the settings were written. One whose
+/// keys the person already gave to something else starts without any.
+fn add_missing_bindings(bindings: &mut HashMap<String, ShortcutBinding>) -> bool {
+    let mut added = false;
+    for (id, mut binding) in get_default_settings().bindings {
+        if bindings.contains_key(&id) {
+            continue;
+        }
+        let taken = bindings
+            .values()
+            .any(|b| same_keys(&b.current_binding, &binding.current_binding));
+        if taken {
+            binding.current_binding.clear();
+        }
+        debug!("Adding missing binding: {id}");
+        bindings.insert(id, binding);
+        added = true;
+    }
+    added
+}
+
+/// Kalima on Linux began with the same keys for Hands-free as for the talk
+/// key, and only one of them could have them: they stay with the talk key.
+fn part_hands_free_from_talk_key(bindings: &mut HashMap<String, ShortcutBinding>) -> bool {
+    let Some(talk) = bindings
+        .get("transcribe")
+        .map(|b| b.current_binding.clone())
+    else {
+        return false;
+    };
+    let Some(free) = bindings.get_mut(crate::transcription_coordinator::HANDS_FREE_BINDING) else {
+        return false;
+    };
+    // Its default too, or "Reset" would bring the clash back.
+    let mut changed = false;
+    for keys in [&mut free.current_binding, &mut free.default_binding] {
+        if same_keys(keys, &talk) {
+            keys.clear();
+            changed = true;
+        }
+    }
+    changed
+}
+
+/// Shortcuts in the order to register them: the talk key first, so another one
+/// with the same keys can't take them from it.
+pub fn talk_key_first(
+    bindings: HashMap<String, ShortcutBinding>,
+) -> impl Iterator<Item = (String, ShortcutBinding)> {
+    let mut bindings: Vec<_> = bindings.into_iter().collect();
+    bindings.sort_by_key(|(id, _)| id != "transcribe");
+    bindings.into_iter()
+}
+
 pub fn get_settings(app: &AppHandle) -> AppSettings {
-    let store = app
-        .store(crate::portable::store_path(SETTINGS_STORE_PATH))
-        .expect("Failed to initialize store");
+    let store = crate::settings_file::open(app);
 
     // Settings reads also persist one-time migrations. Migration helpers are
     // idempotent, so this converges after the first read of an older store.
-    let mut settings = if let Some(settings_value) = store.get("settings") {
-        let (mut settings, mut updated) =
-            match serde_json::from_value::<AppSettings>(settings_value.clone()) {
-                Ok(settings) => (settings, false),
-                Err(e) => {
-                    warn!("Failed to parse stored settings ({e}); salvaging valid fields");
-                    (salvage_settings(&settings_value), true)
-                }
-            };
-
-        if apply_settings_migrations(&mut settings, &settings_value) {
-            updated = true;
-        }
-
-        // Merge in any bindings added since this store was written.
-        for (key, value) in get_default_settings().bindings {
-            if let std::collections::hash_map::Entry::Vacant(entry) = settings.bindings.entry(key) {
-                debug!("Adding missing binding: {}", entry.key());
-                entry.insert(value);
-                updated = true;
-            }
-        }
-
-        if updated {
-            store.set("settings", serde_json::to_value(&settings).unwrap());
-        }
-
-        settings
-    } else {
-        let default_settings = get_default_settings();
-        store.set("settings", serde_json::to_value(&default_settings).unwrap());
-        default_settings
+    let (mut settings, changed) = match store.get("settings") {
+        Some(stored) => from_stored(&stored),
+        None => (get_default_settings(), true),
     };
-
-    if ensure_post_process_defaults(&mut settings) | crate::dictionary::migrate(&mut settings) {
+    if changed {
         store.set("settings", serde_json::to_value(&settings).unwrap());
     }
 
@@ -1548,6 +1618,28 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
         settings.spoken_languages = languages.clone();
     }
     settings
+}
+
+/// The settings in a store, brought up to this version, and whether that
+/// changed anything.
+fn from_stored(stored: &serde_json::Value) -> (AppSettings, bool) {
+    let (mut settings, mut changed) = match serde_json::from_value::<AppSettings>(stored.clone()) {
+        Ok(settings) => (settings, false),
+        // The error can repeat a setting, so it isn't logged; the fields that
+        // are dropped are.
+        Err(_) => {
+            warn!("Failed to parse stored settings; salvaging valid fields");
+            (salvage_settings(stored), true)
+        }
+    };
+    changed |= apply_settings_migrations(&mut settings, stored);
+    changed |= add_missing_bindings(&mut settings.bindings);
+    if cfg!(target_os = "linux") {
+        changed |= part_hands_free_from_talk_key(&mut settings.bindings);
+    }
+    changed |= ensure_post_process_defaults(&mut settings);
+    changed |= crate::dictionary::migrate(&mut settings);
+    (settings, changed)
 }
 
 /// Rebuilds settings from a store value that failed to deserialize as a whole.
@@ -1582,8 +1674,8 @@ fn salvage_settings(stored: &serde_json::Value) -> AppSettings {
         }
     }
 
-    serde_json::from_value(merged).unwrap_or_else(|e| {
-        warn!("Failed to reassemble salvaged settings ({e}); falling back to defaults");
+    serde_json::from_value(merged).unwrap_or_else(|_| {
+        warn!("Failed to reassemble salvaged settings; falling back to defaults");
         get_default_settings()
     })
 }
@@ -1928,9 +2020,7 @@ pub fn update_checks_effectively_enabled(settings: &AppSettings) -> bool {
 }
 
 pub fn write_settings(app: &AppHandle, settings: AppSettings) {
-    let store = app
-        .store(crate::portable::store_path(SETTINGS_STORE_PATH))
-        .expect("Failed to initialize store");
+    let store = crate::settings_file::open(app);
 
     store.set("settings", serde_json::to_value(&settings).unwrap());
 }
@@ -1962,6 +2052,16 @@ pub fn get_recording_retention_period(app: &AppHandle) -> RecordingRetentionPeri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keys_are_the_same_whichever_way_they_are_written() {
+        assert!(same_keys("ctrl_left+option_left+r", "ctrl+option+r"));
+        assert!(same_keys("option+ctrl+R", "ctrl+option+r"));
+        assert!(!same_keys("ctrl_left+option_left+r", "ctrl+option+a"));
+        assert!(!same_keys("option+r", "ctrl+option+r"));
+        assert!(!same_keys("ctrl_left+option+r", "ctrl_right+option+r"));
+        assert!(!same_keys("", ""));
+    }
 
     #[test]
     fn own_prompts_are_the_ones_the_user_wrote_or_changed() {
@@ -2695,5 +2795,108 @@ mod tests {
         ));
         assert!(!linux_self_update_possible(Some(BundleKind::Other), all));
         assert!(!linux_self_update_possible(None, all));
+    }
+
+    /// Everything 0.3.0 saved, with nothing left at its default, opens in this
+    /// version as it was. Don't edit the file to make this pass: it stands for
+    /// the settings people have.
+    #[test]
+    fn an_update_from_0_3_0_changes_no_setting() {
+        let before: serde_json::Value =
+            serde_json::from_str(include_str!("../tests/fixtures/settings_0_3_0.json")).unwrap();
+        let (settings, _) = from_stored(&before);
+        let mut after = serde_json::to_value(&settings).unwrap();
+
+        // Only the shortcuts that are new since then are added.
+        let bindings = after["bindings"].as_object_mut().unwrap();
+        for id in [crate::reader::READ_BINDING, crate::reader::ANSWER_BINDING] {
+            assert!(bindings.remove(id).is_some(), "{id} is added");
+        }
+        for (key, value) in before.as_object().unwrap() {
+            assert_eq!(&after[key], value, "{key} changed");
+        }
+
+        // Saved and opened again, still the same.
+        let saved = serde_json::to_value(&settings).unwrap();
+        let (again, changed) = from_stored(&saved);
+        assert!(!changed);
+        assert_eq!(serde_json::to_value(&again).unwrap(), saved);
+
+        // The file really has something other than the default everywhere.
+        let defaults = serde_json::to_value(get_default_settings()).unwrap();
+        let left_at_default: Vec<_> = before
+            .as_object()
+            .unwrap()
+            .iter()
+            .filter(|(key, value)| !key.starts_with("kalima_") && &defaults[*key] == *value)
+            .map(|(key, _)| key.as_str())
+            .collect();
+        // Some defaults differ on the other systems.
+        if cfg!(target_os = "macos") {
+            assert_eq!(left_at_default, ["settings_schema_version"]);
+        }
+    }
+
+    #[test]
+    fn no_two_shortcuts_start_with_the_same_keys() {
+        let bindings = get_default_settings().bindings;
+        for (id, binding) in &bindings {
+            for (other_id, other) in &bindings {
+                assert!(
+                    id == other_id || !same_keys(&binding.current_binding, &other.current_binding),
+                    "{id} and {other_id} both start with {}",
+                    binding.current_binding
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn hands_free_gives_the_talk_key_its_keys_back() {
+        let hands_free = crate::transcription_coordinator::HANDS_FREE_BINDING;
+        let mut bindings = get_default_settings().bindings;
+        assert!(!part_hands_free_from_talk_key(&mut bindings));
+
+        // As Linux saved them until 0.4.
+        for id in ["transcribe", hands_free] {
+            let binding = bindings.get_mut(id).unwrap();
+            binding.default_binding = "ctrl+alt+space".into();
+            binding.current_binding = "ctrl+alt+space".into();
+        }
+        assert!(part_hands_free_from_talk_key(&mut bindings));
+        assert_eq!(bindings["transcribe"].current_binding, "ctrl+alt+space");
+        assert_eq!(bindings[hands_free].current_binding, "");
+        assert_eq!(bindings[hands_free].default_binding, "");
+        assert!(!part_hands_free_from_talk_key(&mut bindings));
+    }
+
+    #[test]
+    fn the_talk_key_is_registered_first() {
+        let bindings = get_default_settings().bindings;
+        let count = bindings.len();
+        let ordered: Vec<_> = talk_key_first(bindings).map(|(id, _)| id).collect();
+        assert_eq!(ordered.len(), count);
+        assert_eq!(ordered[0], "transcribe");
+    }
+
+    #[test]
+    fn a_new_shortcut_never_takes_keys_already_given() {
+        let mut bindings = get_default_settings().bindings;
+        let new = bindings.remove(crate::reader::READ_BINDING).unwrap();
+        bindings.get_mut("record_session").unwrap().current_binding = new.default_binding.clone();
+        assert!(add_missing_bindings(&mut bindings));
+        assert_eq!(bindings[crate::reader::READ_BINDING].current_binding, "");
+        bindings.remove(crate::reader::READ_BINDING);
+        bindings
+            .get_mut("record_session")
+            .unwrap()
+            .current_binding
+            .clear();
+        assert!(add_missing_bindings(&mut bindings));
+        assert_eq!(
+            bindings[crate::reader::READ_BINDING].current_binding,
+            new.default_binding
+        );
+        assert!(!add_missing_bindings(&mut bindings));
     }
 }

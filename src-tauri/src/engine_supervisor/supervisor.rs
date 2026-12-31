@@ -1479,7 +1479,7 @@ fn read_responses(stdout: ChildStdout, responses: mpsc::Sender<Response>) {
     loop {
         match read_message::<Response>(&mut stdout) {
             Ok(Some((response, _))) => {
-                if responses.send(response).is_err() {
+                if responses.send(response.without_special_tokens()).is_err() {
                     break;
                 }
             }

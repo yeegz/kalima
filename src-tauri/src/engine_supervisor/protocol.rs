@@ -6,9 +6,11 @@
 //! deliberate: transcribe-cpp's serde impls round-trip NaN confidences through
 //! `null`, which only works with a self-describing format.
 
+use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::io::{self, Read, Write};
 use std::path::PathBuf;
+use std::sync::LazyLock;
 use transcribe_cpp::{
     Backend, Capabilities, DeviceType, RunOptions, StreamOptions, StreamText, StreamUpdate,
     Transcript,
@@ -88,6 +90,49 @@ pub enum Response {
     /// A run, feed or finalize failed in the compute backend (e.g. a lost
     /// GPU device). The worker answered, but its backend may be unusable.
     BackendError(String),
+}
+
+impl Response {
+    /// Every text a speech model returns passes here, live or not.
+    pub fn without_special_tokens(mut self) -> Self {
+        let texts = match &mut self {
+            Response::Transcript(transcript) => vec![&mut transcript.text],
+            Response::Fed {
+                text: Some(text), ..
+            }
+            | Response::Finalized { text, .. } => {
+                vec![&mut text.full, &mut text.committed, &mut text.tentative]
+            }
+            _ => vec![],
+        };
+        for text in texts {
+            if text.contains("<|") {
+                *text = without_special_tokens(text);
+            }
+        }
+        self
+    }
+}
+
+/// Removes the marks a model sometimes writes out instead of obeying:
+/// `<|endoftext|>`, `<|en|>`, `<|0.00|>`. One name without spaces between the
+/// bars, so "a <| b |> c" stays.
+fn without_special_tokens(text: &str) -> String {
+    static TOKENS: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?:<\|[\w./-]+\|>)+").expect("a valid pattern"));
+    TOKENS
+        .replace_all(text, |found: &regex::Captures| {
+            let mark = found.get(0).expect("the whole match");
+            let glues = |c: Option<char>| c.is_some_and(|c| !c.is_whitespace());
+            let before = glues(text[..mark.start()].chars().next_back());
+            let after = glues(text[mark.end()..].chars().next());
+            if before && after {
+                " "
+            } else {
+                ""
+            }
+        })
+        .into_owned()
 }
 
 /// Serializable mirror of `transcribe_cpp::Device` (which holds a
@@ -274,6 +319,49 @@ mod tests {
         let (req, got): (Request, Vec<f32>) = read_message(&mut buf.as_slice()).unwrap().unwrap();
         assert!(matches!(req, Request::Run { .. }));
         assert_eq!(got, pcm);
+    }
+
+    #[test]
+    fn special_tokens_are_not_words() {
+        for (raw, clean) in [
+            ("Hello.<|endoftext|>", "Hello."),
+            ("<|endoftext|>", ""),
+            ("<|startoftranscript|><|en|><|0.00|> Hi there", " Hi there"),
+            ("one<|2.40|><|2.40|>two", "one two"),
+            ("One.\n<|im_end|>Two.", "One.\nTwo."),
+            // What people do say and write.
+            ("a <| b |> c", "a <| b |> c"),
+            ("if x < 3 || y > 4", "if x < 3 || y > 4"),
+            ("<b>bold</b> | <||>", "<b>bold</b> | <||>"),
+        ] {
+            let text = StreamText {
+                full: raw.to_string(),
+                committed: raw.to_string(),
+                ..Default::default()
+            };
+            let run = Response::Transcript(Transcript {
+                text: raw.to_string(),
+                ..Default::default()
+            });
+            let Response::Transcript(run) = run.without_special_tokens() else {
+                panic!("still a transcript");
+            };
+            assert_eq!(run.text, clean);
+            let live = Response::Fed {
+                update: StreamUpdate::default(),
+                text: Some(text),
+            };
+            let Response::Fed {
+                text: Some(live), ..
+            } = live.without_special_tokens()
+            else {
+                panic!("still live text");
+            };
+            assert_eq!(
+                (live.full.as_str(), live.committed.as_str()),
+                (clean, clean)
+            );
+        }
     }
 
     #[test]

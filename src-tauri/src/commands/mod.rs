@@ -32,6 +32,18 @@ pub fn is_update_checks_locked() -> bool {
     update_checks_forced_disabled()
 }
 
+/// Whether an update has to wait: installing one restarts Kalima, which would
+/// cut off a dictation, a recording or a script being read.
+#[tauri::command]
+#[specta::specta]
+pub fn update_must_wait(app: AppHandle) -> bool {
+    audio::is_recording(app.clone())
+        || crate::tray::dictation_in_progress(&app)
+        || crate::actions::job_running()
+        || crate::sessions::live_session().is_some()
+        || crate::reader::reader_state(app).open
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn get_app_dir_path(app: AppHandle) -> Result<String, String> {
@@ -152,6 +164,14 @@ pub fn initialize_enigo(app: AppHandle) -> Result<(), String> {
         return Ok(());
     }
 
+    // Asked here it would open macOS's own box, and sending keys has no use yet.
+    // Allowing it later starts this by itself (`input_access::follow`).
+    if crate::input_access::can_choose_apps()
+        && crate::input_access::current() == crate::input_access::InputAccess::None
+    {
+        return Err("Kalima isn't allowed to control other apps yet".to_string());
+    }
+
     // Try to initialize
     match EnigoState::new() {
         Ok(enigo_state) => {
@@ -185,6 +205,7 @@ pub fn initialize_shortcuts(app: AppHandle) -> Result<(), String> {
     // Check if already initialized
     if app.try_state::<ShortcutsInitialized>().is_some() {
         log::debug!("Shortcuts already initialized");
+        crate::input_access::follow(&app);
         return Ok(());
     }
 
@@ -194,6 +215,7 @@ pub fn initialize_shortcuts(app: AppHandle) -> Result<(), String> {
     // Mark as initialized before reconciling the macOS Secure Input fallback.
     app.manage(ShortcutsInitialized);
     crate::secure_input::reconcile_fallback(&app);
+    crate::input_access::follow(&app);
 
     log::info!("Shortcuts initialized successfully");
     Ok(())

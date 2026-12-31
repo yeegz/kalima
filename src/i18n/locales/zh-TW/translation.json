@@ -100,7 +100,16 @@
         "why": "在線上會議中聽到其他人。可以略過。"
       },
       "hintNeeded": "前兩項是必要的",
-      "stuckMac": "那裡已經開啟了？請關閉 Kalima 再重新開啟，或<relaunch>重新啟動</relaunch>。"
+      "stuckMac": "那裡已經開啟了？請關閉 Kalima 再重新開啟，或<relaunch>重新啟動</relaunch>。",
+      "override": {
+        "add": "按一下列表下方的 <b>+</b>，然後選擇 <b>Kalima</b>。",
+        "override": "選擇<b>覆蓋系統防護</b>，不要選「選擇 App」。",
+        "confirm": "在每則警告按一下<b>好</b>，再按一下<b>允許</b>。",
+        "chosen": "你只選了部分 App。若要允許所有 App，請先用 <b>−</b> 移除 Kalima，然後：",
+        "without": "不允許的話，你說的話會拷貝好，由你貼上。",
+        "withoutChosen": "在其他 App 中，你說的話會拷貝好，由你貼上。",
+        "skip": "不允許並繼續"
+      }
     },
     "shell": {
       "back": "返回",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "無法設定快捷鍵: {{error}}"
+          "set": "無法設定快捷鍵: {{error}}",
+          "taken": "這些按鍵已用於「{{name}}」"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "未偵測到音訊輸入裝置。請連接麥克風或耳機後重試。",
     "microphoneSilentTitle": "麥克風沒有聲音",
     "microphoneSilent": "麥克風只傳來靜音。請檢查是否已靜音，或在 設定 中選擇其他麥克風。",
+    "microphoneLostTitle": "麥克風中斷了，有些話沒錄到。",
+    "microphoneLost": "你說話時麥克風中斷了，所以這裡只有中斷前說的內容。",
+    "recordingNotSavedTitle": "無法儲存錄音",
+    "recordingNotSaved": "文字已經輸入，但聲音沒有儲存。請檢查這台電腦是否還有可用空間。",
     "recordingFailedTitle": "錄音啟動失敗",
     "modelLoadFailed": "Kalima 無法載入此模型。請再試一次或選擇其他模型。",
     "modelLoadFailedTitle": "載入模型失敗",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "已拷貝，可貼到任何地方。",
     "oneLanguageTitle": "再加入一種語言才能切換。",
     "nothingSelectedTitle": "請先選取文字",
+    "appNotAllowedTitle": "Kalima 無權讀取這個 App",
+    "readerListeningTitle": "請先暫停講稿提詞器再聽寫",
     "editFailedTitle": "無法編輯。你的文字沒有變動。",
     "fileTranscriptionFailedTitle": "檔案轉錄失敗",
     "transcriptionFailedTitle": "轉錄失敗",
     "settingNotSaved": "無法變更此設定",
     "settingsLoadFailed": "Kalima 無法載入你的設定",
-    "updateBusy": "請等轉寫完成後再更新"
+    "settingsLostTitle": "你的設定已損毀",
+    "settingsLost": "Kalima 已用新設定重新開始。舊檔案在這裡：",
+    "settingsNotSavedTitle": "無法儲存你的設定",
+    "settingsNotSaved": "磁碟可能已滿。結束 Kalima 之前，請騰出一些空間。",
+    "updateBusy": "請先結束錄音、轉寫或講稿，再更新"
   },
   "notices": {
     "errorOne": "{{n}} 個錯誤",

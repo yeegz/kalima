@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "script-editor",
+  "description": "Protect script drafts and answer notes while the Scripts page is open",
+  "windows": ["main"],
+  "permissions": ["core:window:allow-set-content-protected"]
+}

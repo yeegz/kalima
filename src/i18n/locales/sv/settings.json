@@ -9,6 +9,12 @@
     "open": "Öppna",
     "openLogs": "Öppna loggar",
     "debugNote": "Felsökningsverktyg: {{keys}}",
+    "access": {
+      "full": "På för alla appar.",
+      "some": "På för apparna du har valt. I andra kopieras dina ord.",
+      "none": "Av. Dina ord kopieras, redo att klistras in.",
+      "standIn": "Använd {{keys}} så länge. De här tangenterna kräver kontroll över alla appar."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} s",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Starta eller stoppa en inspelning",
         "detail": "Möte, föreläsning eller anteckning, beroende på vad du senast spelade in."
+      },
+      "readScript": {
+        "name": "Starta manusläsaren",
+        "detail": "Öppnar manuset du läste senast, eller visar Manus om det inte finns något."
+      },
+      "answer": {
+        "name": "Föreslå ett svar",
+        "detail": "Skriver vad du kan svara på det som just frågades."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Senast kontrollerat: {{when}}",
       "notChecked": "Inte kontrollerat än",
       "checkFailed": "Kunde inte söka efter uppdateringar. Försök igen senare.",
+      "installFailed": "Kunde inte installera uppdateringen.",
+      "cannotUpdate": "Den här kopian av Kalima kan inte uppdatera sig själv.",
+      "downloadPage": "Öppna nedladdningssidan",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "Visa källkod",

@@ -8,10 +8,10 @@
   align-content: start;
   gap: 14px;
   width: 100%;
-  max-width: 552px;
+  max-width: 600px;
   min-height: 0;
   margin-inline: auto;
-  padding: 2px 6px 10px;
+  padding: 2px 30px 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
   text-align: start;

@@ -109,6 +109,7 @@ where
                 .insert(host.clone(), png.clone());
         }
         let Some(png) = png else {
+            let host = crate::utils::redact_text(&host);
             log::debug!("No icon for {host}; the browser's stays");
             return;
         };

@@ -1,0 +1,990 @@
+/* The script reader (ReaderCard.tsx). At the top of the screen it is the
+   notch, grown: true black, flowing out of the edge. Dragged off it, it is a
+   card of its own. Every size change is one morph of the same shape; what is
+   inside keeps its own width, so words never wrap anew while it moves.
+
+   Set by the card: --c, the colour of the word to say, as `r, g, b`; --thick,
+   its underline; --solid, the card's own opacity off the notch. */
+
+.rd-card {
+  --ink: 255, 255, 255;
+  /* Solid rather than see-through: joined letters (Arabic) lie over each
+     other, and would show where they do. */
+  --quiet: calc(255 * (0.64 + var(--rd-lift) * 0.5));
+  --rd-quiet: rgb(var(--quiet), var(--quiet), var(--quiet));
+  --rd-pad: 14px;
+  /* How far things rise as they come, and whether they wait their turn. */
+  --rd-shift: 1;
+  --rd-wait: 1;
+  /* As the card lets the desktop through, faint words are made stronger. */
+  --rd-lift: 0;
+  /* From word to word: the mark, a large word, a row of text, the colours. */
+  --rd-glide: var(--dur-smooth);
+  --rd-glide-ease: var(--spring-snappy);
+  --rd-reel: var(--dur-snappy);
+  --rd-roll: var(--dur-snappy);
+  --rd-roll-ease: var(--spring-smooth);
+  --rd-lit: var(--dur-pop);
+  position: relative;
+  flex-shrink: 0;
+  font-family:
+    Alexandria,
+    -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  color: #fff;
+  background: #000;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 14px 22px -8px rgba(0, 0, 0, 0.42);
+  transition:
+    width var(--dur-morph) var(--spring-morph),
+    height var(--dur-morph) var(--spring-morph),
+    border-radius var(--dur-smooth) var(--ease-out),
+    box-shadow var(--dur-smooth) var(--ease-out),
+    background-color var(--dur-smooth) var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out-soft);
+}
+.rd-card[data-motion="off"] {
+  --dur-press: var(--dur-instant);
+  --dur-release: var(--dur-instant);
+  --dur-micro: var(--dur-instant);
+  --dur-out: var(--dur-instant);
+  --dur-quick: var(--dur-instant);
+  --dur-pop: var(--dur-instant);
+  --dur-layout: var(--dur-instant);
+  --dur-morph: var(--dur-instant);
+  --dur-surface: var(--dur-instant);
+  --dur-spring-pop: var(--dur-instant);
+  --dur-smooth: var(--dur-instant);
+  --dur-snappy: var(--dur-instant);
+  --rd-shift: 0;
+  --rd-wait: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rd-card[data-motion="calm"] {
+    --dur-smooth: var(--dur-morph);
+    --dur-snappy: var(--dur-word);
+    --dur-layout: var(--dur-scroll);
+    --spring-morph: var(--spring-smooth);
+    --spring-snappy: var(--spring-smooth);
+    --spring-pop: var(--spring-smooth);
+    --rd-shift: 0.35;
+  }
+}
+/* At a steady pace nothing springs or hurries: each move is over before the
+   next word is due (steadyTimes in look.ts). */
+.rd-card[data-pace="steady"]:not([data-motion="off"]) {
+  --rd-glide: var(--rd-beat);
+  --rd-glide-ease: var(--ease-layout);
+  --rd-reel: var(--rd-beat);
+  --rd-roll: var(--dur-surface);
+  --rd-roll-ease: var(--ease-layout);
+  --rd-lit: min(var(--dur-pop), var(--rd-beat));
+}
+.rd-card[data-pace="steady"]:not([data-motion="off"]) .rd-one .rd-layer {
+  --dur-smooth: var(--rd-enter);
+  --dur-micro: var(--rd-leave);
+  --dur-press: var(--rd-turn);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-card {
+    --rd-shift: 0;
+    --rd-wait: 0;
+  }
+}
+.rd-card[data-mode="tucked"] {
+  --rd-pad: 7px;
+  /* It comes to rest level with the notch: any less high and the notch would
+     show under it. */
+  --dur-morph: var(--dur-surface);
+  --spring-morph: var(--spring-surface);
+  border-radius: 0 0 13px 13px;
+  box-shadow: 0 14px 22px -8px rgba(0, 0, 0, 0);
+}
+.rd-card[data-mode="folded"] {
+  --rd-pad: 7px;
+  border-radius: 0 0 11px 11px;
+  box-shadow: 0 14px 22px -8px rgba(0, 0, 0, 0);
+  transition:
+    width var(--dur-surface) var(--ease-out),
+    height var(--dur-surface) var(--ease-out),
+    border-radius var(--dur-surface) var(--ease-out),
+    box-shadow var(--dur-quick) var(--ease-out-soft),
+    background-color var(--dur-quick) var(--ease-out-soft),
+    opacity var(--dur-pop) var(--ease-out-soft)
+      calc(var(--dur-press) * var(--rd-wait));
+}
+.rd-card[data-floating="true"] {
+  --rd-lift: calc((1 - var(--solid)) * 0.6);
+  background: rgba(13, 12, 11, var(--solid));
+  border-radius: 22px;
+  box-shadow: 0 14px 22px -8px rgba(0, 0, 0, calc(0.5 * var(--solid)));
+}
+.rd-card[data-floating="true"]:not([data-mode="open"]) {
+  border-radius: 18px;
+}
+.rd-card[data-floating="true"][data-mode="folded"] {
+  opacity: 0;
+}
+.rd-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+/* Light on its edge, so black keeps a shape on a dark screen: from below at
+   the notch, all round once it is off it. */
+.rd-clip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-mask-image: linear-gradient(transparent 30%, #000);
+  mask-image: linear-gradient(transparent 30%, #000);
+  pointer-events: none;
+  transition: opacity var(--dur-smooth) var(--ease-out-soft);
+}
+.rd-card[data-floating="true"] .rd-clip::after {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.rd-card[data-mode="folded"] .rd-clip::after,
+.rd-card[data-floating="false"][data-mode="tucked"] .rd-clip::after {
+  opacity: 0;
+}
+/* Where it meets the edge of the screen it flares out, as the notch does. */
+.rd-card::before,
+.rd-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  /* Back at the edge only as it gets there: in the air they are horns. */
+  transition: scale var(--dur-smooth) var(--ease-out) var(--dur-micro);
+}
+.rd-card::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 100%, transparent 9.6px, #000 10.1px);
+  transform-origin: 100% 0;
+}
+.rd-card::after {
+  left: 100%;
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent 9.6px,
+    #000 10.1px
+  );
+  transform-origin: 0 0;
+}
+.rd-card:is([data-floating="true"], [data-mode="folded"])::before,
+.rd-card:is([data-floating="true"], [data-mode="folded"])::after {
+  scale: 0;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+/* The row beside the notch. */
+.rd-row {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--row);
+  overflow: hidden;
+  z-index: 1;
+  transition: height var(--dur-morph) var(--spring-morph);
+}
+.rd-ear {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: var(--rd-pad) 0;
+  transition: padding var(--dur-smooth) var(--ease-out);
+}
+.rd-end {
+  justify-content: flex-end;
+  padding-inline: 0 var(--rd-pad);
+}
+.rd-status {
+  /* As wide as it will be, so it doesn't wrap anew while the card grows. */
+  flex: none;
+  width: calc(var(--ear) - 46px);
+  height: 26px;
+  position: relative;
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 500;
+  color: var(--rd-quiet);
+  transition:
+    opacity var(--dur-pop) var(--ease-out-soft)
+      calc(var(--dur-press) * var(--rd-wait)),
+    color var(--dur-pop) var(--ease-out-soft);
+}
+.rd-status[data-trouble="true"] {
+  color: #fff;
+}
+.rd-status[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-micro) var(--ease-out-soft),
+    visibility var(--dur-instant) var(--dur-micro);
+}
+.rd-status .rd-layer {
+  inset: 0;
+  display: flex;
+  align-items: center;
+}
+.rd-status .rd-layer > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  /* The tails of letters reach below their line. */
+  padding-block: 3px;
+}
+.rd-key {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  padding: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--rd-quiet);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    color var(--dur-out) var(--ease-out-soft),
+    background-color var(--dur-out) var(--ease-out-soft),
+    scale var(--dur-release) var(--ease-out-soft),
+    opacity var(--dur-quick) var(--ease-out-soft),
+    width var(--dur-smooth) var(--ease-out),
+    margin var(--dur-smooth) var(--ease-out),
+    visibility var(--dur-instant);
+}
+.rd-key:hover,
+.rd-key[data-over] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.13);
+}
+/* To go on: the one filled key, white whatever colour the words have, so it
+   is never taken for the red one that closes. */
+.rd-key::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity var(--dur-out) var(--ease-out-soft),
+    scale var(--dur-smooth) var(--ease-out);
+}
+.rd-key.rd-start {
+  color: #000;
+  background: transparent;
+}
+.rd-start::before {
+  opacity: 1;
+  scale: 1;
+}
+.rd-start:hover::before,
+.rd-start[data-over]::before {
+  scale: 1.1;
+}
+.rd-glyph[data-name="play"] path {
+  fill: currentColor;
+}
+/* To end it: apart from the others, and red as soon as it is pointed at. */
+.rd-rule {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  margin-inline: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: opacity var(--dur-quick) var(--ease-out-soft);
+}
+.rd-rule[data-hidden="true"] {
+  opacity: 0;
+  transition-duration: var(--dur-micro);
+}
+.rd-close:hover,
+.rd-close[data-over] {
+  background: rgba(255, 86, 74, 0.9);
+}
+.rd-key:active {
+  scale: 0.92;
+}
+.rd-key:focus-visible {
+  outline: 2px solid rgb(var(--c));
+  outline-offset: -2px;
+}
+.rd-key[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-micro) var(--ease-out-soft),
+    width var(--dur-smooth) var(--ease-out),
+    margin var(--dur-smooth) var(--ease-out),
+    visibility var(--dur-instant) var(--dur-micro);
+}
+.rd-key[data-gone="true"] {
+  width: 0;
+  margin-inline-start: -2px;
+}
+/* Without the buttons, the status starts where the words do. */
+.rd-key[data-gone="true"] + .rd-status {
+  margin-inline-start: calc(var(--in) - var(--rd-pad));
+}
+.rd-key.rd-untuck {
+  position: absolute;
+  inset-inline-end: 7px;
+}
+/* It takes the place of the one that closes: never both at once. */
+.rd-untuck[data-hidden="false"] {
+  transition-delay: var(--dur-press);
+}
+.rd-untuck[data-hidden="true"] {
+  transition-duration: var(--dur-press);
+}
+.rd-glyph {
+  display: grid;
+  /* It changes under the pointer: the key is what is pointed at. */
+  pointer-events: none;
+  animation: rd-pop var(--dur-spring-pop) var(--spring-pop);
+}
+.rd-glyph svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rd-glyph[data-name="back"]:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.rd-glyph :is(.rd-mid, .rd-rails) {
+  transform-origin: 8px 8px;
+}
+.rd-glyph path {
+  transition:
+    transform var(--dur-smooth) var(--ease-out),
+    stroke-width var(--dur-smooth) var(--ease-out),
+    opacity var(--dur-pop) var(--ease-out-soft);
+}
+.rd-glyph[data-to="sentence"] .rd-mid {
+  transform: scaleX(0.56);
+}
+.rd-glyph[data-to="word"] .rd-mid {
+  transform: scaleX(0.6);
+  stroke-width: 3;
+}
+.rd-glyph[data-to="word"] .rd-rails {
+  transform: scaleX(0.3);
+  opacity: 0;
+}
+.rd-glyph:not([data-to="sentence"]) .rd-sides,
+.rd-glyph:not([data-to="word"]) .rd-beside {
+  opacity: 0;
+}
+
+/* What it says. As wide as the open card, whatever the card is now. */
+.rd-layer {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.rd-body {
+  position: absolute;
+  top: var(--row);
+  bottom: 0;
+  left: calc(50% - var(--card) / 2);
+  width: var(--card);
+  /* Nothing of it passes under the row above. */
+  overflow: hidden;
+  transition:
+    top var(--dur-morph) var(--spring-morph),
+    transform var(--dur-morph) var(--ease-layout);
+}
+/* To be read off glass: all there is to read turns round, the row doesn't. */
+.rd-card[data-mirror="true"] .rd-body {
+  transform: scaleX(-1);
+}
+/* This one is for whoever sees the screen itself. */
+.rd-card[data-mirror="true"] .rd-seen {
+  transform: scaleX(-1);
+}
+.rd-cue {
+  text-align: center;
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 500;
+  color: rgb(var(--c));
+  padding-inline: var(--in);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rd-page {
+  position: absolute;
+  top: var(--above);
+  --rd-under: -18px;
+  clip-path: inset(calc(-1 * var(--above)) -26px var(--rd-under));
+  bottom: 0;
+  left: calc(50% - var(--column) / 2);
+  width: var(--column);
+  opacity: 0;
+  transform: translateY(calc(-10px * var(--rd-shift)));
+  transition:
+    top var(--dur-morph) var(--spring-morph),
+    opacity var(--dur-micro) var(--ease-out-soft),
+    transform var(--dur-surface) var(--ease-out);
+}
+.rd-card[data-cues="true"] .rd-page {
+  clip-path: inset(-3px -26px var(--rd-under));
+}
+/* A row on its way up doesn't pass behind the time left. */
+.rd-card[data-timed="true"] .rd-page {
+  --rd-under: 20px;
+}
+.rd-card[data-mode="open"] .rd-page {
+  opacity: 1;
+  transform: none;
+  transition:
+    top var(--dur-morph) var(--spring-morph),
+    opacity var(--dur-pop) var(--ease-out-soft)
+      calc(var(--dur-micro) * var(--rd-wait)),
+    transform var(--dur-surface) var(--ease-out)
+      calc(var(--dur-press) * var(--rd-wait));
+}
+.rd-card:not([data-mode="open"]) .rd-body {
+  pointer-events: none;
+}
+.rd-flight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rd-flight span {
+  position: absolute;
+  white-space: nowrap;
+  transform-origin: 0 0;
+}
+
+.rd-text {
+  position: relative;
+  margin-inline: auto;
+  font-size: var(--text);
+  line-height: var(--line);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.rd-text p {
+  margin: 0;
+}
+
+/* A word. --a is how strong it is, --see whether it is in sight at all: words
+   above and below the lines shown fade out rather than being cut off, so the
+   light around the one to say is never cut off either. */
+.rd-word {
+  --rgb: var(--ink);
+  --a: 0.86;
+  --see: 1;
+  --g: 0;
+  --seen: calc(var(--a) * var(--see));
+  color: rgba(var(--rgb), var(--seen));
+  text-shadow:
+    0 0 calc(0.32em * var(--rd-spread))
+      rgba(var(--rd-glow), calc(var(--g) * 0.5)),
+    0 0 calc(0.85em * var(--rd-spread))
+      rgba(var(--rd-glow), calc(var(--g) * 0.55));
+  cursor: pointer;
+  /* "well-known" isn't to be read in two halves. */
+  white-space: nowrap;
+  transition:
+    color var(--rd-lit) var(--ease-out-soft),
+    text-shadow var(--rd-lit) var(--ease-out-soft);
+}
+.rd-word.rd-breaks {
+  white-space: normal;
+}
+/* No space beside it to break the line at. Without a box of its own, WebKit
+   doesn't break there at all. */
+.rd-word.rd-unspaced {
+  display: inline-block;
+}
+/* As strong, but solid: see --rd-quiet. */
+.rd-word.rd-joined:not([data-at="now"]) {
+  --grey: calc(255 * var(--seen));
+  color: rgba(var(--grey), var(--grey), var(--grey), calc(var(--seen) * 999));
+}
+/* Put there rather than moved there. */
+.rd-text :is(.rd-still, .rd-still .rd-word) {
+  transition: none;
+}
+.rd-view .rd-word {
+  --see: 0;
+}
+.rd-view .rd-word[data-in] {
+  --see: 1;
+}
+.rd-view .rd-word[data-in="edge"] {
+  --see: 0.72;
+}
+.rd-view .rd-word:not([data-in]),
+.rd-card[data-said="hide"] .rd-word[data-at="said"] {
+  pointer-events: none;
+}
+.rd-word:is([data-kind="part"], [data-kind="note"]) {
+  --a: 0.58;
+}
+/* The sentence being said, and the ones around it. */
+.rd-card[data-focus="true"] .rd-view .rd-word[data-near="true"] {
+  --a: 1;
+}
+.rd-card[data-focus="true"] .rd-view .rd-word[data-near="false"] {
+  --a: calc(0.5 + var(--rd-lift));
+}
+.rd-card[data-focus="true"] .rd-view .rd-word[data-in="edge"] {
+  --see: 0.94;
+}
+.rd-card[data-said="dim"] .rd-text .rd-word[data-at="said"] {
+  --a: calc(0.47 + var(--rd-lift));
+}
+.rd-card[data-said="hide"] .rd-text .rd-word[data-at="said"] {
+  --a: 0;
+}
+.rd-card .rd-text .rd-word[data-at="now"] {
+  --rgb: var(--c);
+  --a: 1;
+  --g: 1;
+}
+.rd-card[data-glow="off"] .rd-text .rd-word[data-at="now"] {
+  --g: 0;
+}
+.rd-card[data-glow="strong"] .rd-text .rd-word[data-at="now"] {
+  --g: 1.6;
+}
+/* Letters keep an edge when the desktop shows through. */
+.rd-card[data-clear="true"] .rd-page {
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, calc((1 - var(--solid)) * 1.2)));
+}
+
+/* What marks the word to say: it covers the word, from behind. */
+.rd-track,
+.rd-beat,
+.rd-reel {
+  position: relative;
+  isolation: isolate;
+}
+.rd-marker {
+  --run: 0;
+  /* How far under the word its line is: where tails reach far below it
+     (Arabic), it goes under those too. */
+  --low: 0em;
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: var(--run);
+  scale: var(--run) 1;
+  transition:
+    translate var(--rd-glide) var(--rd-glide-ease),
+    width var(--rd-glide) var(--rd-glide-ease),
+    height var(--rd-glide) var(--rd-glide-ease),
+    scale var(--rd-lit) var(--ease-out),
+    opacity var(--dur-quick) var(--ease-out-soft);
+}
+/* Its light, which travels with it. */
+.rd-marker::before {
+  content: "";
+  position: absolute;
+  inset: calc(-0.5em * var(--rd-spread)) calc(-0.9em * var(--rd-spread));
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--rd-glow), 0.42),
+    rgba(var(--rd-glow), 0.14) 55%,
+    rgba(var(--rd-glow), 0)
+  );
+  opacity: 0.5;
+  transition: opacity var(--dur-smooth) var(--ease-out-soft);
+}
+.rd-card[data-glow="off"] .rd-marker::before {
+  opacity: 0;
+}
+.rd-card[data-glow="strong"] .rd-marker::before {
+  opacity: 1;
+}
+/* The mark: a line under the word that can open into a box around it. */
+.rd-marker::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  inset-inline: 0;
+  top: calc(100% - 1px + var(--low));
+  height: var(--thick);
+  border-radius: 3px;
+  background: rgb(var(--rd-mark));
+  box-shadow: inset 0 0 0 1px rgba(var(--rd-mark), 0);
+  transition:
+    inset var(--dur-smooth) var(--ease-out),
+    top var(--dur-smooth) var(--ease-out),
+    height var(--dur-smooth) var(--ease-out),
+    border-radius var(--dur-smooth) var(--ease-out),
+    background-color var(--dur-smooth) var(--ease-out-soft),
+    box-shadow var(--dur-smooth) var(--ease-out-soft),
+    opacity var(--dur-quick) var(--ease-out-soft);
+}
+.rd-card[data-mark="box"] .rd-marker::after {
+  inset-inline: -0.14em;
+  top: -1px;
+  height: calc(100% + 2px + var(--low));
+  border-radius: 0.34em;
+  background: rgba(var(--rd-mark), 0.17);
+  box-shadow: inset 0 0 0 1px rgba(var(--rd-mark), 0.5);
+}
+.rd-card[data-mark="none"] .rd-marker::after {
+  opacity: 0;
+}
+/* Not following just now. */
+.rd-card:is([data-phase="paused"], [data-phase="aside"]) .rd-marker {
+  opacity: calc(var(--run) * 0.45);
+}
+
+/* A few lines of running text. */
+.rd-view {
+  height: calc(var(--line) * var(--lines));
+}
+.rd-track {
+  transition: transform var(--rd-roll) var(--rd-roll-ease);
+}
+.rd-title {
+  font-size: calc(var(--text) * 0.66);
+  font-weight: 600;
+}
+
+/* One sentence at a time. */
+.rd-one {
+  height: calc(var(--line) * var(--lines));
+}
+.rd-one .rd-layer {
+  inset: 0;
+  display: grid;
+  align-content: center;
+}
+.rd-beat {
+  --fit: 1;
+  text-wrap: balance;
+  font-size: calc(var(--text) * var(--fit));
+  line-height: calc(var(--line) * var(--fit));
+}
+
+/* One word at a time. Its neighbours run out to the card's edges and fade. */
+.rd-alone {
+  height: var(--line);
+}
+.rd-reel {
+  height: 100%;
+  margin-inline: calc(var(--in) * -1);
+}
+.rd-reel .rd-word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-top: -0.625em;
+  line-height: 1.25;
+  white-space: nowrap;
+  transform-origin: 50% 66%;
+  --see: 0;
+  --a: 0.52;
+  transition:
+    transform var(--rd-reel) var(--rd-glide-ease),
+    color var(--rd-lit) var(--ease-out-soft),
+    text-shadow var(--rd-lit) var(--ease-out-soft);
+}
+.rd-reel .rd-word[data-in="yes"] {
+  --see: 1;
+}
+.rd-reel .rd-marker {
+  transition-duration: var(--rd-reel);
+}
+/* Large already: its light stays inside the card. */
+.rd-reel .rd-marker::before {
+  inset: calc(-0.16em * var(--rd-spread)) calc(-0.5em * var(--rd-spread));
+}
+
+/* As tall as its words: an answer (what was asked, the line to say, then what
+   to add), or what to do to get one. Who sees it stays above what scrolls. */
+.rd-answer {
+  display: flex;
+  flex-direction: column;
+  max-height: 440px;
+  margin-inline: auto;
+}
+.rd-block {
+  min-height: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.rd-card[data-motion="off"] .rd-block {
+  scroll-behavior: auto;
+}
+.rd-asked {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--rd-quiet);
+}
+.rd-whole {
+  text-align: start !important;
+}
+.rd-whole p {
+  position: relative;
+  font-size: calc(var(--text) * 0.7);
+  line-height: var(--rest);
+  margin-top: var(--between);
+  padding-inline-start: 16px;
+  animation: rd-rise var(--dur-surface) var(--ease-out) backwards;
+}
+.rd-whole p::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(var(--rest) / 2);
+  width: 7px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--rd-quiet);
+}
+.rd-whole p:first-child {
+  margin-top: 0;
+  padding-inline-start: 0;
+  font-size: calc(var(--text) * 0.96);
+  line-height: var(--first);
+  font-weight: 600;
+  animation-delay: calc(var(--dur-press) * var(--rd-wait));
+}
+/* With the line it marks a word of. */
+.rd-whole .rd-marker {
+  animation: rd-rise var(--dur-surface) var(--ease-out)
+    calc(var(--dur-press) * var(--rd-wait)) backwards;
+}
+.rd-whole p:first-child::before {
+  content: none;
+}
+.rd-whole p:nth-child(2) {
+  animation-delay: calc(var(--dur-step) * var(--rd-wait));
+}
+.rd-whole p:nth-child(3) {
+  animation-delay: calc(var(--dur-quick) * var(--rd-wait));
+}
+.rd-whole p:nth-child(n + 4) {
+  animation-delay: calc(var(--dur-snappy) * var(--rd-wait));
+}
+.rd-seen,
+.rd-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--rd-quiet);
+}
+.rd-seen {
+  flex: none;
+  padding-bottom: 6px;
+  color: #fff;
+}
+.rd-asked {
+  overflow-wrap: anywhere;
+}
+.rd-hint {
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Three, two, one. The words are already in their places behind it. */
+.rd-words {
+  --hole: radial-gradient(closest-side, #000 40%, transparent);
+  --rest-of-it: linear-gradient(#000, #000);
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--dur-smooth) var(--ease-out-soft);
+}
+.rd-card[data-counting="true"] .rd-words {
+  opacity: 0.4;
+  /* Room for the number: it never stands on a word. */
+  -webkit-mask:
+    var(--hole) center / 148px 148px no-repeat,
+    var(--rest-of-it);
+  -webkit-mask-composite: xor;
+  mask:
+    var(--hole) center / 148px 148px no-repeat,
+    var(--rest-of-it);
+  mask-composite: exclude;
+}
+/* And as it goes, the words close up again. */
+.rd-card[data-counting="over"] .rd-words {
+  animation: rd-close var(--dur-smooth) var(--ease-out);
+}
+/* The only word there is would be behind it, in two halves. */
+.rd-card[data-counting="true"][data-view="word"] .rd-words {
+  opacity: 0;
+}
+.rd-count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 52px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--c));
+  pointer-events: none;
+  animation: rd-count var(--dur-count) var(--ease-out-soft) both;
+}
+.rd-card[data-motion="off"] .rd-count {
+  animation: none;
+}
+.rd-card[data-phase="paused"] .rd-count {
+  animation-play-state: paused;
+}
+@keyframes rd-close {
+  from {
+    -webkit-mask:
+      var(--hole) center / 148px 148px no-repeat,
+      var(--rest-of-it);
+    -webkit-mask-composite: xor;
+    mask:
+      var(--hole) center / 148px 148px no-repeat,
+      var(--rest-of-it);
+    mask-composite: exclude;
+  }
+  to {
+    -webkit-mask:
+      var(--hole) center / 0 0 no-repeat,
+      var(--rest-of-it);
+    -webkit-mask-composite: xor;
+    mask:
+      var(--hole) center / 0 0 no-repeat,
+      var(--rest-of-it);
+    mask-composite: exclude;
+  }
+}
+@keyframes rd-count {
+  from {
+    opacity: 0;
+    scale: 1.24;
+  }
+  22%,
+  74% {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+/* The time left, on its own under the words: it can change and nothing else
+   moves. */
+.rd-time {
+  position: absolute;
+  bottom: 9px;
+  inset-inline-end: calc(50% - var(--column) / 2);
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--rd-quiet);
+  pointer-events: none;
+  transition: opacity var(--dur-pop) var(--ease-out-soft)
+    calc(var(--dur-quick) * var(--rd-wait));
+}
+.rd-time[data-hidden="true"] {
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-out-soft);
+}
+
+.rd-progress {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--column) / 2);
+  width: var(--column);
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(var(--c));
+  transform-origin: left;
+  opacity: 0.7;
+  transition:
+    transform var(--dur-layout) var(--spring-smooth),
+    background-color var(--dur-smooth) var(--ease-out-soft),
+    opacity var(--dur-pop) var(--ease-out-soft)
+      calc(var(--dur-quick) * var(--rd-wait));
+}
+.rd-progress:dir(rtl) {
+  transform-origin: right;
+}
+.rd-progress[data-hidden="true"] {
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-out-soft);
+}
+
+@media (prefers-contrast: more) {
+  .rd-card,
+  .rd-card[data-floating="true"] {
+    --rd-lift: 0.28;
+  }
+  .rd-clip::after {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5) !important;
+  }
+}
+
+@keyframes rd-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rd-pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@keyframes rd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(12px * var(--rd-shift)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-glyph {
+    animation-name: rd-fade;
+  }
+  .rd-key:active {
+    scale: none;
+  }
+}

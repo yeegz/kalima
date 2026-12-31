@@ -16,7 +16,7 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
   <Tooltip title={title} text={text} placement={placement} showOnPress>
     <button
       type="button"
-      aria-label="More information"
+      aria-label={[title, text].filter((s) => typeof s === "string").join(". ")}
       className="grid cursor-help text-ink-3 transition-colors duration-(--dur-out) hover:text-logo-primary"
     >
       <svg

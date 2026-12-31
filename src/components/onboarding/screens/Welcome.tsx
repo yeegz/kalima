@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SUPPORTED_LANGUAGES } from "@/i18n";
+import { menusFor } from "@/i18n";
 import { useSettings } from "@/hooks/useSettings";
 import { getLanguage, languageName } from "@/lib/constants/languages";
 import { errorFor, speaksAll } from "@/lib/models/catalog";
@@ -112,7 +112,13 @@ export const Welcome: React.FC<WelcomeProps> = ({
     const base = code.split("-")[0];
     i18n.changeLanguage(code);
     const nextLangs = [base, ...languages.filter((l) => l !== base)];
-    set({ languages: nextLangs });
+    set({
+      languages: nextLangs,
+      // Their menus say how they write Chinese. Hong Kong's is Traditional too.
+      ...(code === "zh" && { script: "zh-Hans" as const }),
+      ...(code === "zh-TW" &&
+        script === "zh-Hans" && { script: "zh-Hant" as const }),
+    });
     if (!preview) updateSetting("app_language", code);
   };
 
@@ -121,12 +127,13 @@ export const Welcome: React.FC<WelcomeProps> = ({
     set({ languages: next });
     const main = next[0];
     if (main) {
-      const match = SUPPORTED_LANGUAGES.find(
-        (l) => l.code === main || l.code.split("-")[0] === main,
-      );
-      if (match && match.code !== i18n.language) {
-        i18n.changeLanguage(match.code);
-        if (!preview) updateSetting("app_language", match.code);
+      const match = menusFor(main, {
+        menus: i18n.language,
+        script: script === "zh-Hans" ? "simplified" : "traditional_tw",
+      });
+      if (match && match !== i18n.language) {
+        i18n.changeLanguage(match);
+        if (!preview) updateSetting("app_language", match);
       }
     }
   };

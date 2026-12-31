@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "O Kalima precisa primeiro de um modelo de voz. Baixe um em Modelos.",
       "no_microphone": "O Kalima não ouve nenhum microfone. Veja se ele está conectado e permitido nos ajustes de privacidade do sistema.",
+      "other_microphone": "O microfone que você escolheu não foi encontrado, então o padrão do computador está sendo usado.",
       "no_call_sound": "Só o seu microfone está sendo gravado. Não foi possível acessar o som da chamada.",
       "busy": "Outra sessão ainda está em andamento.",
       "empty_file": "Não há nada para ouvir nela.",
@@ -168,7 +169,7 @@
       "disk": "Parte desta sessão não pôde ser salva. Seu disco pode estar cheio.",
       "part_failed": "Uma parte não foi transcrita. O som foi mantido: escreva as notas de novo para tentar outra vez.",
       "no_notes": "O modelo de escrita não respondeu. Escreva as notas de novo para tentar outra vez.",
-      "call_silent": "O Kalima não ouve nada do computador. Se a chamada está tocando, permita que o Kalima grave o som do computador nos ajustes de privacidade do sistema."
+      "call_silent": "O Kalima não ouve nada do computador. Se a chamada está tocando, permita que o Kalima grave o som do computador nos ajustes de privacidade do sistema. A chamada também precisa tocar na saída de som padrão do computador."
     },
     "voices": {
       "title": "Quem falou",

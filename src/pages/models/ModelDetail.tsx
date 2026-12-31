@@ -45,8 +45,7 @@ export const ModelDetail: React.FC<{ view: ModelView; routing: Routing }> = ({
   const names = (codes: string[]) => languageList(codes, ui);
   const also = alsoGreatAt(model.catalog, languages);
   // A paused download can be thrown away too.
-  const canRemove =
-    (model.info.is_downloaded || model.info.partial_size > 0) && state !== "dl";
+  const canRemove = paused || (model.info.is_downloaded && state !== "dl");
 
   // What removing it changes: only for one that's in use now.
   const others = routing.listed.filter(

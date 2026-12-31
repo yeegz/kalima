@@ -73,6 +73,13 @@ pub fn handle_shortcut_event(
         return;
     }
 
+    if let Some(rest) = binding_id.strip_prefix(crate::reader::KEY_PREFIX) {
+        if is_pressed {
+            crate::reader::on_key(app, rest);
+        }
+        return;
+    }
+
     let Some(action) = ACTION_MAP.get(binding_id) else {
         warn!(
             "No action defined in ACTION_MAP for shortcut ID '{}'. Shortcut: '{}', Pressed: {}",

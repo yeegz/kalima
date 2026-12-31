@@ -3,7 +3,7 @@ import { initReactI18next } from "react-i18next";
 import { locale } from "@tauri-apps/plugin-os";
 import { LANGUAGE_METADATA } from "./languages";
 import { fillPlurals } from "./plurals";
-import { commands } from "@/bindings";
+import { commands, type ChineseScript } from "@/bindings";
 import {
   getLanguageDirection,
   updateDocumentDirection,
@@ -108,6 +108,20 @@ export const getSupportedLanguage = (
   }
   return supported ? supported.code : null;
 };
+
+/**
+ * The menus that go with a main language, null when Kalima has none in it.
+ * "zh" alone doesn't say which way Chinese is written: whoever has Traditional
+ * menus, or writes Traditional, gets those.
+ */
+export const menusFor = (
+  main: string,
+  now: { menus?: string; script?: ChineseScript | null },
+): SupportedLanguageCode | null =>
+  main === "zh" &&
+  (now.menus === "zh-TW" || now.script?.startsWith("traditional"))
+    ? "zh-TW"
+    : getSupportedLanguage(main);
 
 // Initialize i18n with English as default
 // Language will be synced from settings after init

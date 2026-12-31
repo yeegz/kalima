@@ -100,7 +100,16 @@
         "why": "Aby slyšela ostatní na online schůzkách. Můžete přeskočit."
       },
       "hintNeeded": "První dvě jsou potřeba",
-      "stuckMac": "Už je tam zapnutá? Vypněte Kalimu a znovu zapněte, nebo ji <relaunch>restartujte</relaunch>."
+      "stuckMac": "Už je tam zapnutá? Vypněte Kalimu a znovu zapněte, nebo ji <relaunch>restartujte</relaunch>.",
+      "override": {
+        "add": "Klikněte na <b>+</b> pod seznamem a vyberte <b>Kalima</b>.",
+        "override": "Zvolte <b>Obejít systémové ochrany</b>, ne Vybrat aplikace.",
+        "confirm": "U každého varování klikněte na <b>OK</b>, pak na <b>Povolit</b>.",
+        "chosen": "Vybrali jste jen některé aplikace. Chcete-li povolit všechny, nejdřív Kalimu odeberte tlačítkem <b>−</b> a pak:",
+        "without": "Bez toho se text zkopíruje a stačí ho vložit.",
+        "withoutChosen": "V ostatních aplikacích se text zkopíruje a stačí ho vložit.",
+        "skip": "Pokračovat bez toho"
+      }
     },
     "shell": {
       "back": "Zpět",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Nepodařilo se nastavit zkratku: {{error}}"
+          "set": "Nepodařilo se nastavit zkratku: {{error}}",
+          "taken": "Tyto klávesy už používá „{{name}}“"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Nebylo detekováno žádné zvukové vstupní zařízení. Připojte mikrofon nebo sluchátka a zkuste to znovu.",
     "microphoneSilentTitle": "Mikrofon je tichý",
     "microphoneSilent": "Mikrofon posílá jen ticho. Zkontrolujte, že není ztlumený, nebo vyberte jiný mikrofon v Nastavení.",
+    "microphoneLostTitle": "Mikrofon vypadl. Některá slova chybí.",
+    "microphoneLost": "Mikrofon přestal fungovat, když jste mluvili, takže je tu jen to, co jste řekli předtím.",
+    "recordingNotSavedTitle": "Nahrávku se nepodařilo uložit",
+    "recordingNotSaved": "Vaše slova byla vložena, ale zvuk se neuložil. Zkontrolujte, že je na tomto počítači volné místo.",
     "recordingFailedTitle": "Nepodařilo se spustit nahrávání",
     "modelLoadFailed": "Kalima nemohl načíst tento model. Zkuste to znovu nebo vyberte jiný.",
     "modelLoadFailedTitle": "Nepodařilo se načíst model",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Zkopírováno. Vložte to kamkoli.",
     "oneLanguageTitle": "K přepínání přidejte další jazyk.",
     "nothingSelectedTitle": "Nejdřív vyberte text",
+    "appNotAllowedTitle": "Kalima nemá povoleno číst tuto aplikaci",
+    "readerListeningTitle": "Chcete-li diktovat, pozastavte čtečku scénářů",
     "editFailedTitle": "Úprava se nepovedla. Váš text se nezměnil.",
     "fileTranscriptionFailedTitle": "Přepis souboru selhal",
     "transcriptionFailedTitle": "Přepis selhal",
     "settingNotSaved": "Nastavení se nepodařilo změnit",
     "settingsLoadFailed": "Kalima nemohla načíst nastavení",
-    "updateBusy": "Počkejte, až přepis skončí, a pak aktualizujte"
+    "settingsLostTitle": "Vaše nastavení se poškodilo",
+    "settingsLost": "Kalima začala znovu s novým. Starý soubor je tady:",
+    "settingsNotSavedTitle": "Nastavení se nepodařilo uložit",
+    "settingsNotSaved": "Disk je možná plný. Než Kalimu ukončíte, uvolněte místo.",
+    "updateBusy": "Nejdřív dokončete nahrávání, přepis nebo scénář a pak aktualizujte"
   },
   "notices": {
     "errorOne": "{{n}} chyba",

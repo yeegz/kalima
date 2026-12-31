@@ -9,6 +9,12 @@
     "open": "Aç",
     "openLogs": "Günlükleri aç",
     "debugNote": "Hata ayıklama araçları: {{keys}}",
+    "access": {
+      "full": "Tüm uygulamalar için açık.",
+      "some": "Seçtiğiniz uygulamalar için açık. Diğerlerinde sözleriniz kopyalanır.",
+      "none": "Kapalı. Sözleriniz kopyalanır, yapıştırmaya hazır olur.",
+      "standIn": "Şimdilik {{keys}} kullanın. Bu tuşlar tüm uygulamaların denetimini gerektirir."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} sn",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Kaydı başlat veya durdur",
         "detail": "Toplantı, ders veya not; en son hangisini kaydettiysen."
+      },
+      "readScript": {
+        "name": "Metin okuyucuyu başlat",
+        "detail": "En son okuduğunuz metni açar; yoksa Metinler sayfasını gösterir."
+      },
+      "answer": {
+        "name": "Yanıt öner",
+        "detail": "Az önce sorulan soruya ne diyebileceğinizi yazar."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Son denetim: {{when}}",
       "notChecked": "Henüz denetlenmedi",
       "checkFailed": "Güncellemeler denetlenemedi. Daha sonra tekrar deneyin.",
+      "installFailed": "Güncelleme yüklenemedi.",
+      "cannotUpdate": "Kalima’nın bu kopyası kendini güncelleyemiyor.",
+      "downloadPage": "İndirme sayfasını aç",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "Kaynağı gör",

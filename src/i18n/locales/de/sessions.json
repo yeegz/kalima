@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima braucht zuerst ein Sprachmodell. Hol dir eins unter Modelle.",
       "no_microphone": "Kalima hört kein Mikrofon. Prüfe, ob es angeschlossen und in den Datenschutzeinstellungen deines Systems erlaubt ist.",
+      "other_microphone": "Das gewählte Mikrofon wurde nicht gefunden, daher wird das Standardmikrofon des Computers verwendet.",
       "no_call_sound": "Nur dein Mikrofon wird aufgenommen. Der Ton des Anrufs war nicht verfügbar.",
       "busy": "Eine andere Sitzung läuft noch.",
       "empty_file": "Darin ist nichts zu hören.",
@@ -168,7 +169,7 @@
       "disk": "Ein Teil dieser Sitzung konnte nicht gespeichert werden. Vielleicht ist dein Speicher voll.",
       "part_failed": "Ein Teil wurde nicht transkribiert. Der Ton ist gesichert. Schreib die Notizen neu, um es noch einmal zu versuchen.",
       "no_notes": "Das Schreibmodell hat nicht geantwortet. Schreib die Notizen neu, um es noch einmal zu versuchen.",
-      "call_silent": "Kalima hört nichts vom Computer. Wenn der Anruf läuft, erlaube Kalima in den Datenschutzeinstellungen deines Systems, den Ton des Computers aufzunehmen."
+      "call_silent": "Kalima hört nichts vom Computer. Wenn der Anruf läuft, erlaube Kalima in den Datenschutzeinstellungen deines Systems, den Ton des Computers aufzunehmen. Außerdem muss der Anruf über die Standard-Tonausgabe des Computers laufen."
     },
     "voices": {
       "title": "Wer gesprochen hat",

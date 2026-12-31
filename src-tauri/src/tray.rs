@@ -68,7 +68,7 @@ struct MenuInputs {
     /// The language submenu, when the selected model has languages to pick.
     language: Option<LanguageMenu>,
     /// A meeting, lecture or voice note is being recorded.
-    session: bool,
+    session_paused: Option<bool>,
 }
 
 /// What the language submenu shows: `(code, name)` entries, with codes as
@@ -465,7 +465,7 @@ fn compute_desired(
                 .try_state::<Arc<HistoryManager>>()
                 .is_some_and(|history| history.has_completed_entry()),
             language,
-            session: crate::sessions::recording(),
+            session_paused: crate::sessions::recording_paused(),
         },
     }
 }
@@ -677,7 +677,9 @@ fn apply_on_main(app: &AppHandle) {
     );
 }
 
-fn load_tray_icon(resolved_icon_path: tauri::Result<PathBuf>) -> tauri::Result<Image<'static>> {
+pub(crate) fn load_tray_icon(
+    resolved_icon_path: tauri::Result<PathBuf>,
+) -> tauri::Result<Image<'static>> {
     let resolved_icon_path = resolved_icon_path?;
     Image::from_path(&resolved_icon_path).map(Image::to_owned)
 }
@@ -797,7 +799,22 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
             menu.insert(&language_submenu(app, &strings, language)?, 1)?;
         }
         // Kalima's recordings, first: the one thing here that starts something.
-        if inputs.session {
+        menu.insert(&separator()?, 0)?;
+        menu.insert(
+            &MenuItem::with_id(app, "scripts", &strings.scripts, true, None::<&str>)?,
+            0,
+        )?;
+        menu.insert(
+            &MenuItem::with_id(
+                app,
+                "transcribe_file",
+                &strings.transcribe_file,
+                true,
+                None::<&str>,
+            )?,
+            0,
+        )?;
+        if let Some(paused) = inputs.session_paused {
             let stop_i = MenuItem::with_id(
                 app,
                 "session_stop",
@@ -806,6 +823,22 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
                 None::<&str>,
             )?;
             menu.insert(&stop_i, 0)?;
+            let (id, name) = if paused {
+                ("session_resume", &strings.resume_session)
+            } else {
+                ("session_pause", &strings.pause_session)
+            };
+            menu.insert(&MenuItem::with_id(app, id, name, true, None::<&str>)?, 0)?;
+            menu.insert(
+                &MenuItem::with_id(
+                    app,
+                    "session_open",
+                    &strings.open_session,
+                    true,
+                    None::<&str>,
+                )?,
+                0,
+            )?;
         } else {
             let record = Submenu::new(app, &strings.record_session, true)?;
             for (kind, name) in [
@@ -860,8 +893,41 @@ pub fn tray_enabled(settings: &settings::AppSettings, cli: &crate::cli::CliArgs)
     settings.show_tray_icon && !cli.no_tray
 }
 
-/// [`tray_enabled`] for the running app.
+/// On Linux the tray icon needs one of these libraries, and libappindicator-sys
+/// ends the app when it finds none: look first. Its names, in its order;
+/// flake.nix points the first one into the Nix store in both.
+#[cfg(target_os = "linux")]
+pub fn tray_library_loads() -> bool {
+    [
+        "libayatana-appindicator3.so.1",
+        "libappindicator3.so.1",
+        "libayatana-appindicator3.so",
+        "libappindicator3.so",
+    ]
+    .into_iter()
+    .any(|name| match unsafe { libloading::Library::new(name) } {
+        Ok(library) => {
+            // Stays loaded: the tray is about to use it.
+            std::mem::forget(library);
+            true
+        }
+        Err(e) => {
+            debug!("Tray library: {e}");
+            false
+        }
+    })
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn tray_library_loads() -> bool {
+    true
+}
+
+/// [`tray_enabled`] for the running app. False without a tray to show.
 pub fn tray_enabled_for(app: &AppHandle) -> bool {
+    if app.try_state::<TrayIcon>().is_none() {
+        return false;
+    }
     let cli = app
         .try_state::<crate::cli::CliArgs>()
         .map(|args| args.inner().clone())
@@ -879,7 +945,9 @@ pub fn starts_hidden(settings: &settings::AppSettings, cli: &crate::cli::CliArgs
 }
 
 pub fn set_tray_visibility(app: &AppHandle, visible: bool) {
-    let tray = app.state::<TrayIcon>();
+    let Some(tray) = app.try_state::<TrayIcon>() else {
+        return;
+    };
     if let Err(e) = tray.set_visible(visible) {
         error!("Failed to set tray visibility: {}", e);
     } else {
@@ -1075,7 +1143,7 @@ mod tests {
             locale: "en".to_string(),
             has_dictation: true,
             language: None,
-            session: false,
+            session_paused: None,
         }
     }
 

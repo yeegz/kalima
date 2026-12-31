@@ -9,6 +9,12 @@
     "open": "打開",
     "openLogs": "打開記錄檔",
     "debugNote": "除錯工具：{{keys}}",
+    "access": {
+      "full": "已對所有 App 開啟。",
+      "some": "已對你選擇的 App 開啟。在其他 App 中，你說的話會拷貝好。",
+      "none": "已關閉。你說的話會拷貝好，由你貼上。",
+      "standIn": "目前請先使用 {{keys}}。這些按鍵需要控制所有 App 的權限。"
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} 秒",
@@ -232,6 +238,14 @@
       "record": {
         "name": "開始或停止錄音",
         "detail": "會議、講座或筆記，以你上次錄製的為準。"
+      },
+      "readScript": {
+        "name": "開始講稿提詞",
+        "detail": "打開你上次朗讀的講稿；如果沒有，則顯示「講稿」頁面。"
+      },
+      "answer": {
+        "name": "建議回答",
+        "detail": "針對剛剛提出的問題，寫出你可以怎麼說。"
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "上次檢查：{{when}}",
       "notChecked": "尚未檢查",
       "checkFailed": "無法檢查更新。請稍後再試。",
+      "installFailed": "無法安裝更新。",
+      "cannotUpdate": "這份 Kalima 無法自行更新。",
+      "downloadPage": "開啟下載頁面",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "查看原始碼",

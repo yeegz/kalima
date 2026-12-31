@@ -8,7 +8,7 @@ use transcribe_cpp::Transcript;
 
 use super::{
     agreed_language, engine_error, post_process_transcription_text, real_time_factor, BatchContext,
-    Transcription, TranscriptionManager,
+    NotDictated, Transcription, TranscriptionManager,
 };
 use crate::audio_toolkit::chunking::{ChunkLength, Chunker};
 use crate::engine_supervisor::EngineError;
@@ -58,7 +58,10 @@ impl TranscriptionManager {
             active_model,
             setup,
             ..
-        } = self.batch_context(&audio, None)?;
+        } = {
+            let _not_dictated = NotDictated::start();
+            self.batch_context(&audio, None)?
+        };
 
         let backend = settings.vad_backend;
         let app_handle = self.app_handle.clone();

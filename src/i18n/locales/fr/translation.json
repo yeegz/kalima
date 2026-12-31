@@ -100,7 +100,16 @@
         "why": "Pour entendre les autres dans les réunions en ligne. Facultatif."
       },
       "hintNeeded": "Les deux premières sont nécessaires",
-      "stuckMac": "Déjà activé là-bas ? Désactivez puis réactivez Kalima, ou <relaunch>redémarrez-le</relaunch>."
+      "stuckMac": "Déjà activé là-bas ? Désactivez puis réactivez Kalima, ou <relaunch>redémarrez-le</relaunch>.",
+      "override": {
+        "add": "Cliquez sur <b>+</b> sous la liste et choisissez <b>Kalima</b>.",
+        "override": "Choisissez <b>Ignorer les protections système</b>, pas « Choisir des apps ».",
+        "confirm": "Cliquez sur <b>OK</b> à chaque avertissement, puis sur <b>Autoriser</b>.",
+        "chosen": "Vous avez choisi certaines apps. Pour toutes les autoriser, retirez d'abord Kalima avec <b>−</b>, puis :",
+        "without": "Sans cela, vos mots sont copiés, prêts à coller.",
+        "withoutChosen": "Dans les autres apps, vos mots sont copiés, prêts à coller.",
+        "skip": "Continuer sans"
+      }
     },
     "shell": {
       "back": "Retour",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Échec de la définition du raccourci : {{error}}"
+          "set": "Échec de la définition du raccourci : {{error}}",
+          "taken": "« {{name}} » utilise déjà ces touches"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Aucun périphérique d'entrée audio n'a été détecté. Veuillez connecter un microphone ou un casque et réessayer.",
     "microphoneSilentTitle": "Le microphone est muet",
     "microphoneSilent": "Votre microphone n'envoie que du silence. Vérifiez qu'il n'est pas coupé, ou choisissez un autre microphone dans Paramètres.",
+    "microphoneLostTitle": "Micro perdu. Il manque des mots.",
+    "microphoneLost": "Le microphone s'est arrêté pendant que vous parliez. Seul ce que vous avez dit avant est ici.",
+    "recordingNotSavedTitle": "Impossible d'enregistrer le son",
+    "recordingNotSaved": "Vos mots ont été insérés, mais le son n'a pas été gardé. Vérifiez qu'il reste de la place sur cet ordinateur.",
     "recordingFailedTitle": "Échec de l'enregistrement",
     "modelLoadFailed": "Kalima n'a pas pu charger ce modèle. Réessayez ou choisissez-en un autre.",
     "modelLoadFailedTitle": "Échec du chargement du modèle",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Copié. Collez-le où vous voulez.",
     "oneLanguageTitle": "Ajoutez une langue pour changer.",
     "nothingSelectedTitle": "Sélectionnez d'abord du texte",
+    "appNotAllowedTitle": "Kalima n'est pas autorisé à lire cette app",
+    "readerListeningTitle": "Mettez le lecteur de script en pause pour dicter",
     "editFailedTitle": "Modification impossible. Votre texte est inchangé.",
     "fileTranscriptionFailedTitle": "Échec de la transcription du fichier",
     "transcriptionFailedTitle": "Échec de la transcription",
     "settingNotSaved": "Impossible de modifier ce réglage",
     "settingsLoadFailed": "Kalima n’a pas pu charger vos réglages",
-    "updateBusy": "Attendez la fin de la transcription, puis mettez à jour"
+    "settingsLostTitle": "Vos réglages étaient endommagés",
+    "settingsLost": "Kalima est reparti avec de nouveaux réglages. L'ancien fichier est ici :",
+    "settingsNotSavedTitle": "Impossible d'enregistrer vos réglages",
+    "settingsNotSaved": "Le disque est peut-être plein. Libérez de l'espace avant de quitter Kalima.",
+    "updateBusy": "Terminez d’abord l’enregistrement, la transcription ou le script, puis mettez à jour"
   },
   "notices": {
     "errorOne": "{{n}} erreur",

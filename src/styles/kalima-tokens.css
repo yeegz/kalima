@@ -21,6 +21,7 @@
   --dur-layout: 520ms; /* tab thumb, scroll-to, panel slide */
   --dur-morph: 560ms; /* pill width changes */
   --dur-scroll: 700ms; /* transcript make-room */
+  --dur-count: 1000ms; /* one number of a countdown: a real second */
   --dur-glow: 1600ms; /* a jumped-to transcript line, fading back */
   --cap-wait: 8000ms; /* a wait this long is put into words; the motion goes on until the work ends */
   /* Each spring's settle time (its CSS duration). */

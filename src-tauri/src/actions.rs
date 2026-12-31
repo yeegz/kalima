@@ -16,7 +16,7 @@ use crate::utils::{
     self, show_processing_overlay, show_recording_overlay, show_transcribing_overlay,
 };
 use crate::TranscriptionCoordinator;
-use log::{debug, error, warn};
+use log::{debug, error, info, warn};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -34,6 +34,8 @@ use tauri_specta::Event;
 pub enum TranscriptionOutcome {
     /// The text was typed.
     Typed,
+    /// Kalima may not type there, so the text waits on the clipboard.
+    Copied,
     /// Nothing was heard, so nothing was typed.
     Empty,
     /// The microphone sent only digital silence (e.g. muted).
@@ -129,14 +131,21 @@ fn empty_outcome(input_silent: bool) -> TranscriptionOutcome {
 
 /// Ends a dictation that has nothing to type. A microphone that sent only
 /// digital silence (muted, or the wrong default device) gets a notice, so it
-/// doesn't look like the model missed the speech (#1899).
+/// doesn't look like the model missed the speech (#1899). So does one that
+/// went away before anything was said.
 fn finish_without_text(
     app: &AppHandle,
     input_silent: bool,
+    cut_short: bool,
     sample_count: usize,
     stop_time: Instant,
 ) {
-    if input_silent {
+    if cut_short {
+        notices::raise(
+            app,
+            Notice::new(NoticeCode::MicrophoneLost, NoticeSource::Dictation),
+        );
+    } else if input_silent {
         warn!("The microphone sent only digital silence; nothing was transcribed");
         notices::raise(
             app,
@@ -147,6 +156,21 @@ fn finish_without_text(
     }
     set_tray_state(app, TrayIconState::Idle);
     emit_transcription_complete(app, empty_outcome(input_silent), sample_count, stop_time);
+}
+
+/// What to say about words that went in, the most important thing first.
+fn pasted_notice(
+    cut_short: bool,
+    recording_saved: bool,
+    tidy_up_failed: bool,
+) -> Option<NoticeCode> {
+    if cut_short {
+        Some(NoticeCode::MicrophoneLost)
+    } else if !recording_saved {
+        Some(NoticeCode::RecordingNotSaved)
+    } else {
+        tidy_up_failed.then_some(NoticeCode::PostProcessFailed)
+    }
 }
 
 const CANCELLATION_POLL_INTERVAL: Duration = Duration::from_millis(25);
@@ -253,9 +277,51 @@ struct TranscribeAction {
 /// Field name for structured output JSON schema
 const TRANSCRIPTION_FIELD: &str = "transcription";
 
-/// Strip invisible Unicode characters that some LLMs may insert
+/// Strip invisible Unicode characters that some LLMs may insert. A joiner
+/// inside a word or an emoji is part of how it's written (می‌خواهم, 👨‍👩‍👧).
 pub(crate) fn strip_invisible_chars(s: &str) -> String {
-    s.replace(['\u{200B}', '\u{200C}', '\u{200D}', '\u{FEFF}'], "")
+    let joiner = |c: char| matches!(c, '\u{200C}' | '\u{200D}');
+    let written = |c: Option<char>| c.is_some_and(|c| !c.is_ascii() && !c.is_whitespace());
+    let s = s.replace(['\u{200B}', '\u{FEFF}'], "");
+    let mut out = String::with_capacity(s.len());
+    let mut before = None;
+    for (at, c) in s.char_indices() {
+        if !joiner(c) {
+            before = Some(c);
+        } else if !written(before) || !written(s[at..].chars().find(|c| !joiner(*c))) {
+            continue;
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// The words in an answer that was asked for as JSON. Not every model does as
+/// asked: one puts the JSON in a code block, another writes only the words.
+/// JSON that is cut short or of another shape is no answer.
+fn words_in_structured(content: &str) -> Option<String> {
+    let content = content.trim();
+    let content = content
+        .strip_prefix("```")
+        .and_then(|inside| inside.strip_suffix("```"))
+        .map_or(content, |inside| {
+            // The kind of block, on the line the fence is on.
+            match inside.split_once('\n') {
+                Some((kind, words)) if matches!(kind.trim(), "json" | "text" | "plaintext") => {
+                    words.trim()
+                }
+                _ => inside.strip_prefix("json").unwrap_or(inside).trim(),
+            }
+        });
+    match serde_json::from_str::<serde_json::Value>(content) {
+        Ok(serde_json::Value::String(words)) => Some(words),
+        Ok(json) if json.is_object() => json
+            .get(TRANSCRIPTION_FIELD)
+            .and_then(|words| words.as_str())
+            .map(str::to_string),
+        _ if content.starts_with(['{', '[']) => None,
+        _ => Some(content.to_string()),
+    }
 }
 
 /// Strip a leading `<think>...</think>` block. Some endpoints can't disable
@@ -518,7 +584,7 @@ fn validate_post_processed_output(
             if sys_windows.contains(win) && !src_windows.contains(win) {
                 warn!(
                     "Post-processing output leaked system prompt instructions ('{}'); falling back to original transcription.",
-                    win.join(" ")
+                    utils::redact_text(&win.join(" "))
                 );
                 return None;
             }
@@ -1035,7 +1101,10 @@ fn validate_post_processed_output(
         let is_switch = !src_latin && t.is_ascii() && t.chars().count() >= 3;
         let needle = t.to_lowercase().replace(',', "");
         if (has_digit || is_ref || is_name || is_switch) && !out_flat.contains(&needle) {
-            warn!("Post-processing output dropped '{t}', which the speaker said; falling back to original transcription.");
+            warn!(
+                "Post-processing output dropped '{}', which the speaker said; falling back to original transcription.",
+                utils::redact_text(&t)
+            );
             return None;
         }
     }
@@ -1076,12 +1145,12 @@ fn validate_post_processed_output(
 
     // A day they named, when it is the one they meant, is never lost.
     let days = crate::spoken_fixes::days_in(trimmed);
-    if let Some(day) = crate::spoken_fixes::days_in(meant)
+    if crate::spoken_fixes::days_in(meant)
         .iter()
         // "Today I want to go through…" is how a request starts, not its date.
-        .find(|d| !days.contains(d) && !(reworded && **d >= 7))
+        .any(|d| !days.contains(d) && !(reworded && *d >= 7))
     {
-        warn!("Post-processing output dropped a day the speaker named ({day}); falling back to original transcription.");
+        warn!("Post-processing output dropped a day the speaker named; falling back to original transcription.");
         return None;
     }
 
@@ -1157,7 +1226,10 @@ fn validate_post_processed_output(
                 && !joined.contains(w.as_str())
         });
         if let Some(w) = invented {
-            warn!("Post-processing subject used '{w}', which the speaker never said; falling back to original transcription.");
+            warn!(
+                "Post-processing subject used '{}', which the speaker never said; falling back to original transcription.",
+                utils::redact_text(w)
+            );
             return None;
         }
     }
@@ -1209,7 +1281,10 @@ fn validate_post_processed_output(
     }
     if reworded {
         if let Some(limit) = crate::prompt_style::lost_limit(meant, trimmed) {
-            warn!("The prompt dropped something the speaker ruled out ('{limit}'); trying another way.");
+            warn!(
+                "The prompt dropped something the speaker ruled out ('{}'); trying another way.",
+                utils::redact_text(&limit)
+            );
             return None;
         }
     }
@@ -1264,7 +1339,10 @@ fn validate_post_processed_output(
                 && (1..=2).contains(&edit_distance(w, &lower))
         });
         if respelled {
-            warn!("Post-processing output respelled a name as '{t}'; falling back to original transcription.");
+            warn!(
+                "Post-processing output respelled a name as '{}'; falling back to original transcription.",
+                utils::redact_text(t)
+            );
             return None;
         }
     }
@@ -1363,7 +1441,7 @@ fn validate_post_processed_output(
             if !trimmed.contains(clean_tok) {
                 warn!(
                     "Post-processing output dropped URL '{}'; falling back to original transcription.",
-                    clean_tok
+                    utils::redact_text(clean_tok)
                 );
                 return None;
             }
@@ -1377,8 +1455,8 @@ fn validate_post_processed_output(
             let out_nums = extract_numeric_tokens(trimmed);
             if !src_nums.iter().any(|n| out_nums.contains(n)) {
                 warn!(
-                    "Post-processing output dropped all numeric values ({:?}); falling back to original transcription.",
-                    src_nums
+                    "Post-processing output dropped all {} numeric values; falling back to original transcription.",
+                    src_nums.len()
                 );
                 return None;
             }
@@ -1598,7 +1676,10 @@ async fn apple_rewrite(
         .await
         {
             Ok(result) => {
-                debug!("Apple Intelligence raw output (guided: {guided}): {result:?}");
+                debug!(
+                    "Apple Intelligence raw output (guided: {guided}): {:?}",
+                    utils::redact_text(&result)
+                );
                 if let Some(valid) = accept(style, said, &system, &result) {
                     return Ok(valid);
                 }
@@ -1818,7 +1899,11 @@ async fn rewrite_transcription(
                 {
                     Ok(answer) => answer.map(|a| strip_think_block(&a).to_string()),
                     Err(e) => {
-                        warn!("'{}' couldn't help with the prompt: {e}", provider.id);
+                        warn!(
+                            "'{}' couldn't help with the prompt: {}",
+                            provider.id,
+                            crate::llm_client::error_for_log(&e)
+                        );
                         None
                     }
                 }
@@ -1970,38 +2055,24 @@ async fn rewrite_transcription(
         {
             Ok(Some(content)) => {
                 // Parse the JSON response to extract the transcription field
-                let content = strip_think_block(&content);
-                match serde_json::from_str::<serde_json::Value>(content) {
-                    Ok(json) => {
-                        let Some(raw) = json.get(TRANSCRIPTION_FIELD).and_then(|t| t.as_str())
-                        else {
-                            error!(
-                                "Structured output response missing valid '{}' string field; falling back to original transcription.",
-                                TRANSCRIPTION_FIELD
-                            );
-                            return PostProcessOutcome::Failed;
-                        };
-                        return match accept(&selected_prompt_id, transcription, &system_prompt, raw)
-                        {
-                            Some(valid) => {
-                                debug!(
-                                    "Structured output post-processing succeeded for provider '{}'. Output length: {} chars",
-                                    provider.id,
-                                    valid.len()
-                                );
-                                PostProcessOutcome::Done(valid)
-                            }
-                            None => PostProcessOutcome::Failed,
-                        };
-                    }
-                    Err(e) => {
-                        error!(
-                            "Failed to parse structured output JSON: {}. Falling back to original transcription.",
-                            e
+                let Some(raw) = words_in_structured(strip_think_block(&content)) else {
+                    error!(
+                        "Structured output response has no valid '{}' field; falling back to original transcription.",
+                        TRANSCRIPTION_FIELD
+                    );
+                    return PostProcessOutcome::Failed;
+                };
+                return match accept(&selected_prompt_id, transcription, &system_prompt, &raw) {
+                    Some(valid) => {
+                        debug!(
+                            "Structured output post-processing succeeded for provider '{}'. Output length: {} chars",
+                            provider.id,
+                            valid.len()
                         );
-                        return PostProcessOutcome::Failed;
+                        PostProcessOutcome::Done(valid)
                     }
-                }
+                    None => PostProcessOutcome::Failed,
+                };
             }
             Ok(None) => {
                 error!("LLM API response has no content");
@@ -2018,13 +2089,15 @@ async fn rewrite_transcription(
                 {
                     warn!(
                         "Structured output failed for provider '{}': {}. Not retrying.",
-                        provider.id, e
+                        provider.id,
+                        crate::llm_client::error_for_log(&e)
                     );
                     return PostProcessOutcome::Failed;
                 }
                 warn!(
                     "Structured output failed for provider '{}': {}. Falling back to legacy mode.",
-                    provider.id, e
+                    provider.id,
+                    crate::llm_client::error_for_log(&e)
                 );
                 // Fall through to legacy mode below
             }
@@ -2073,7 +2146,7 @@ async fn rewrite_transcription(
             error!(
                 "LLM post-processing failed for provider '{}': {}. Falling back to original transcription.",
                 provider.id,
-                e
+                crate::llm_client::error_for_log(&e)
             );
             PostProcessOutcome::Failed
         }
@@ -2302,7 +2375,33 @@ pub(crate) async fn process_take_output(
     post_process: bool,
     take: Option<crate::kalima_styles::Take>,
 ) -> ProcessedTranscription {
-    rewrite(get_settings(app), transcription, post_process, take).await
+    let rewrite = rewrite(get_settings(app), transcription, post_process, take);
+    or_as_said(transcription, rewrite).await
+}
+
+/// A crash while rewriting must not lose the dictation: its words go in as
+/// they were said.
+async fn or_as_said(
+    said: &str,
+    rewrite: impl std::future::Future<Output = ProcessedTranscription>,
+) -> ProcessedTranscription {
+    use futures_util::FutureExt;
+    let done = std::panic::AssertUnwindSafe(rewrite).catch_unwind().await;
+    done.unwrap_or_else(|_| {
+        error!("Rewriting the dictation crashed; using the words as said");
+        ProcessedTranscription {
+            spoken_text: said.to_string(),
+            raw_text: None,
+            final_text: said.to_string(),
+            post_processed_text: None,
+            post_process_prompt: None,
+            post_process_failed: true,
+            tidy: None,
+            enhancement_stage: EnhancementStage::Failed,
+            style_label: None,
+            enhancement_latency_ms: None,
+        }
+    })
 }
 
 /// `process_take_output` with the settings given.
@@ -2696,7 +2795,7 @@ fn keep_pick(app: &AppHandle, take: Option<&crate::kalima_styles::Take>) {
     else {
         return;
     };
-    log::info!("Style kept for {place}");
+    log::info!("Style kept for {}", utils::redact_text(&place));
     crate::settings::write_settings(app, settings);
     crate::overlay::show_kept(app, place);
     // The Styles page lists it among the apps with their own style.
@@ -2711,12 +2810,22 @@ impl ShortcutAction for TranscribeAction {
     fn start(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
         let start_time = Instant::now();
         debug!("TranscribeAction::start called for binding: {}", binding_id);
-        if !crate::kalima_shortcuts::begin_recording_for(binding_id) {
-            warn!("Voice edit started without selected text (or in a secure field); aborting");
+        if crate::reader::listening() {
+            info!("Not dictating: the script reader has the microphone");
             notices::raise(
                 app,
-                Notice::new(NoticeCode::NothingSelected, NoticeSource::Dictation),
+                Notice::new(NoticeCode::ReaderListening, NoticeSource::Dictation),
             );
+            return;
+        }
+        if !crate::kalima_shortcuts::begin_recording_for(binding_id) {
+            warn!("Voice edit started without selected text (or in a secure field); aborting");
+            // Where macOS keeps Kalima out, there may well be text selected.
+            let code = match crate::input_access::way_to_paste() {
+                crate::input_access::PasteWay::Copy => NoticeCode::AppNotAllowed,
+                _ => NoticeCode::NothingSelected,
+            };
+            notices::raise(app, Notice::new(code, NoticeSource::Dictation));
             return;
         }
         // Styles follow the app the words will land in.
@@ -3048,10 +3157,11 @@ impl ShortcutAction for TranscribeAction {
             );
 
             let stop_recording_time = Instant::now();
-            if let Some(samples) = rm.stop_recording(&binding_id, cancel_generation) {
+            if let Some(samples) = rm.stop_recording(cancel_generation) {
                 // Read now: by the time transcribing ends, another take may
                 // have replaced it.
                 let input_silent = rm.last_input_silent();
+                let cut_short = rm.last_take_cut_short();
                 debug!(
                     "Recording stopped and samples retrieved in {:?}, sample count: {}",
                     stop_recording_time.elapsed(),
@@ -3071,7 +3181,7 @@ impl ShortcutAction for TranscribeAction {
                     // Tear down any streaming worker so its channel doesn't leak
                     // and block the next start_stream.
                     tm.cancel_stream();
-                    finish_without_text(&ah, input_silent, 0, stop_time);
+                    finish_without_text(&ah, input_silent, cut_short, 0, stop_time);
                 } else {
                     // Save WAV concurrently with transcription
                     let sample_count = samples.len();
@@ -3079,8 +3189,22 @@ impl ShortcutAction for TranscribeAction {
                     let wav_path = hm.recordings_dir().join(&file_name);
                     let wav_path_for_verify = wav_path.clone();
                     let samples_for_wav = samples.clone();
+                    // Until this task ends: a quit or a crash before that
+                    // leaves the take to be tried again from Home.
+                    let pending = hm.pending_take(
+                        &file_name,
+                        post_process,
+                        crate::home::TakeDetails {
+                            duration_ms: Some(crate::home::details::samples_to_ms(sample_count)),
+                            app: target_app.clone(),
+                            ..Default::default()
+                        },
+                    );
+                    let note_pending = pending.writer();
                     let wav_handle = tauri::async_runtime::spawn_blocking(move || {
-                        crate::audio_toolkit::save_wav_file(&wav_path, &samples_for_wav)
+                        crate::audio_toolkit::save_wav_file(&wav_path, &samples_for_wav)?;
+                        note_pending();
+                        anyhow::Ok(())
                     });
 
                     // Transcribe concurrently with WAV save: the live decode's
@@ -3114,6 +3238,11 @@ impl ShortcutAction for TranscribeAction {
                             false
                         }
                     };
+                    if !wav_saved {
+                        // Part of a recording can't be played, and only
+                        // takes the room that was missing.
+                        let _ = std::fs::remove_file(&wav_path_for_verify);
+                    }
 
                     // A cancelled take goes nowhere, but words already worked out,
                     // or a recording that was only slow, are kept in Home: giving
@@ -3122,7 +3251,8 @@ impl ShortcutAction for TranscribeAction {
                                           language: Option<
                         crate::language_detection::LanguageDecision,
                     >| {
-                        if !wav_saved {
+                        // Words are worth keeping without their sound.
+                        if !wav_saved && words.trim().is_empty() {
                             return;
                         }
                         if let Err(err) = hm.save_entry(
@@ -3280,7 +3410,10 @@ impl ShortcutAction for TranscribeAction {
                                                 }
                                             }
                                             Err(err) => {
-                                                warn!("Voice edit transformation failed: {err}");
+                                                warn!(
+                                                    "Voice edit transformation failed: {}",
+                                                    crate::llm_client::error_for_log(&err)
+                                                );
                                                 ProcessedTranscription {
                                                     spoken_text: selected_text,
                                                     raw_text: Some(transcription.clone()),
@@ -3395,8 +3528,9 @@ impl ShortcutAction for TranscribeAction {
                                 return;
                             }
 
-                            // Save to history if WAV was saved
-                            if wav_saved && !processed.final_text.trim().is_empty() {
+                            // Save to history, without the sound if that
+                            // couldn't be written.
+                            if !processed.final_text.trim().is_empty() {
                                 let mut details = crate::home::TakeDetails::for_take(
                                     heard_by,
                                     sample_count,
@@ -3437,7 +3571,13 @@ impl ShortcutAction for TranscribeAction {
                             };
 
                             if final_text.is_empty() {
-                                finish_without_text(&ah, input_silent, sample_count, stop_time);
+                                finish_without_text(
+                                    &ah,
+                                    input_silent,
+                                    cut_short,
+                                    sample_count,
+                                    stop_time,
+                                );
                             } else {
                                 let ah_clone = ah.clone();
                                 let paste_time = Instant::now();
@@ -3452,6 +3592,7 @@ impl ShortcutAction for TranscribeAction {
                                     .name("paste".into())
                                     .spawn(move || {
                                         let _rest = RestOnPanic(ah_clone.clone());
+                                        crate::transcription_coordinator::wait_for_key_up();
                                         if rm_for_paste.was_cancelled_since(cancel_generation) {
                                             debug!(
                                                 "Transcription operation cancelled before paste"
@@ -3493,6 +3634,7 @@ impl ShortcutAction for TranscribeAction {
                                             );
                                             return;
                                         }
+                                        let mut copied = false;
                                         let (outcome, notice) = match utils::paste(
                                             final_text.clone(),
                                             ah_clone.clone(),
@@ -3510,13 +3652,26 @@ impl ShortcutAction for TranscribeAction {
                                                         NoticeSource::Dictation,
                                                     );
                                                 }
-                                                let notice = post_process_failed.then(|| {
-                                                    Notice::new(
-                                                        NoticeCode::PostProcessFailed,
-                                                        NoticeSource::Dictation,
-                                                    )
+                                                let notice = pasted_notice(
+                                                    cut_short,
+                                                    wav_saved,
+                                                    post_process_failed,
+                                                )
+                                                .map(|code| {
+                                                    Notice::new(code, NoticeSource::Dictation)
                                                 });
                                                 (TranscriptionOutcome::Typed, notice)
+                                            }
+                                            Ok(utils::PasteOutcome::Copied) => {
+                                                info!("Text copied: macOS doesn't let Kalima paste there");
+                                                copied = true;
+                                                (
+                                                    TranscriptionOutcome::Copied,
+                                                    Some(Notice::new(
+                                                        NoticeCode::LastCopied,
+                                                        NoticeSource::Dictation,
+                                                    )),
+                                                )
                                             }
                                             Ok(utils::PasteOutcome::Blocked) => {
                                                 utils::copy_for_manual_paste(
@@ -3567,6 +3722,9 @@ impl ShortcutAction for TranscribeAction {
                                             sample_count,
                                             stop_time,
                                         );
+                                        if copied {
+                                            crate::kalima_shortcuts::forget_copied(&ah_clone);
+                                        }
                                     })
                                     .map(|_| ())
                                     .unwrap_or_else(|e| {
@@ -3740,7 +3898,7 @@ mod tests {
         is_trivial_short_utterance, non_blank_post_processed_text, post_process_transcription,
         post_process_transcription_detailed, should_use_streaming_overlay, strip_invisible_chars,
         strip_think_block, transform_selected_text, validate_post_processed_output,
-        EnhancementStage, PostProcessOutcome,
+        words_in_structured, EnhancementStage, PostProcessOutcome,
     };
     use crate::settings::{get_default_settings, AppSettings, OverlayStyle};
     use std::future;
@@ -3794,6 +3952,24 @@ mod tests {
             transcription,
             &mut None,
         ))
+    }
+
+    #[test]
+    fn missing_words_are_said_before_anything_else() {
+        use super::{pasted_notice, NoticeCode};
+        assert_eq!(
+            pasted_notice(true, false, true),
+            Some(NoticeCode::MicrophoneLost)
+        );
+        assert_eq!(
+            pasted_notice(false, false, true),
+            Some(NoticeCode::RecordingNotSaved)
+        );
+        assert_eq!(
+            pasted_notice(false, true, true),
+            Some(NoticeCode::PostProcessFailed)
+        );
+        assert_eq!(pasted_notice(false, true, false), None);
     }
 
     #[test]
@@ -3985,6 +4161,66 @@ mod tests {
             run_post_process(&post_process_settings(&url), "polish this"),
             PostProcessOutcome::Done("polished".to_string())
         );
+    }
+
+    #[test]
+    fn an_answer_asked_for_as_json_may_come_in_a_code_block_or_as_plain_words() {
+        for (answer, words) in [
+            (r#"{"transcription": "Hello there."}"#, Some("Hello there.")),
+            (
+                "```json\n{\"transcription\": \"Hello there.\"}\n```",
+                Some("Hello there."),
+            ),
+            ("```\nHello there.\n```", Some("Hello there.")),
+            ("```text\nHello there.\n```", Some("Hello there.")),
+            ("Hello there.", Some("Hello there.")),
+            (r#""Hello there.""#, Some("Hello there.")),
+            ("42", Some("42")),
+            (r#"{"transcription": "Hello th"#, None),
+            (r#"{"text": "Hello there."}"#, None),
+            (r#"["Hello there."]"#, None),
+        ] {
+            assert_eq!(words_in_structured(answer).as_deref(), words, "{answer}");
+        }
+
+        let url = serve_once(r#"{"choices":[{"message":{"content":"polished"}}]}"#);
+        let mut settings = post_process_settings(&url);
+        settings.post_process_provider_id = "custom".to_string();
+        let provider = settings.post_process_provider_mut("custom").unwrap();
+        provider.base_url = url;
+        provider.supports_structured_output = true;
+        settings
+            .post_process_models
+            .insert("custom".to_string(), "model".to_string());
+        assert_eq!(
+            run_post_process(&settings, "polish this"),
+            PostProcessOutcome::Done("polished".to_string())
+        );
+    }
+
+    #[test]
+    fn joiners_inside_words_and_emoji_stay() {
+        for text in ["می‌خواهم", "نامه‌ها 👨‍👩‍👧!", "क्‍ष"] {
+            assert_eq!(strip_invisible_chars(text), text);
+        }
+        for (text, clean) in [
+            ("he\u{200C}llo", "hello"),
+            ("\u{FEFF}hi\u{200B} \u{200D}there\u{200C}", "hi there"),
+            ("سلام\u{200C} خوبی\u{200D}", "سلام خوبی"),
+            ("\u{200B}\u{200C}\u{200D}\u{FEFF}", ""),
+        ] {
+            assert_eq!(strip_invisible_chars(text), clean, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_crash_while_rewriting_keeps_the_words() {
+        let done = tauri::async_runtime::block_on(super::or_as_said("send it now", async {
+            panic!("in the clean-up")
+        }));
+        assert_eq!(done.final_text, "send it now");
+        assert_eq!(done.spoken_text, "send it now");
+        assert!(done.post_process_failed);
     }
 
     #[test]

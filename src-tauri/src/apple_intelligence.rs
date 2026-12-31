@@ -118,6 +118,21 @@ pub fn process_text(
     max_tokens: i32,
     guided: bool,
 ) -> Result<String, String> {
+    ask(system_prompt, user_content, max_tokens, i32::from(guided))
+}
+
+/// An answer to a question, in plain text. It asks again when the system is
+/// too busy to answer the first time.
+pub fn answer_question(system: &str, request: &str, max_tokens: i32) -> Result<String, String> {
+    ask(system, request, max_tokens, 2)
+}
+
+fn ask(
+    system_prompt: &str,
+    user_content: &str,
+    max_tokens: i32,
+    kind: i32,
+) -> Result<String, String> {
     let system_cstr = CString::new(system_prompt).map_err(|e| e.to_string())?;
     let user_cstr = CString::new(user_content).map_err(|e| e.to_string())?;
 
@@ -126,7 +141,7 @@ pub fn process_text(
             system_cstr.as_ptr(),
             user_cstr.as_ptr(),
             max_tokens,
-            i32::from(guided),
+            kind,
         )
     };
 

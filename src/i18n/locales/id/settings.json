@@ -9,6 +9,12 @@
     "open": "Buka",
     "openLogs": "Buka log",
     "debugNote": "Alat debug: {{keys}}",
+    "access": {
+      "full": "Aktif untuk semua app.",
+      "some": "Aktif untuk app pilihan Anda. Di app lain, kata-kata Anda disalin.",
+      "none": "Nonaktif. Kata-kata Anda disalin dan siap ditempel.",
+      "standIn": "Untuk sementara gunakan {{keys}}. Tombol ini memerlukan kendali atas semua app."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} dtk",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Mulai atau hentikan rekaman",
         "detail": "Rapat, kuliah, atau catatan, sesuai yang terakhir Anda rekam."
+      },
+      "readScript": {
+        "name": "Mulai pembaca naskah",
+        "detail": "Membuka naskah yang terakhir Anda baca, atau menampilkan Naskah jika belum ada."
+      },
+      "answer": {
+        "name": "Sarankan jawaban",
+        "detail": "Menuliskan apa yang bisa Anda katakan untuk pertanyaan yang baru diajukan."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Terakhir diperiksa: {{when}}",
       "notChecked": "Belum diperiksa",
       "checkFailed": "Tidak bisa memeriksa pembaruan. Coba lagi nanti.",
+      "installFailed": "Tidak bisa memasang pembaruan.",
+      "cannotUpdate": "Salinan Kalima ini tidak bisa memperbarui dirinya sendiri.",
+      "downloadPage": "Buka halaman unduhan",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "Lihat kode sumber",

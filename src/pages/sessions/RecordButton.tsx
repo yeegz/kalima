@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 import type { SessionKind } from "@/bindings";
 import { ActionGlyph } from "@/components/shell/Glyph";
 import { notify } from "@/stores/noticeStore";
+import { transcribeFromMenu } from "@/components/settings/history/transcribeFiles";
+import { useNavigate } from "@/components/shell/navigation";
 import { Menu } from "./Menu";
-import { startNow } from "./startSession";
+import { placeOf, startNow } from "./startSession";
 import { stopLive, useSessionStore } from "./sessionStore";
 import { clock, KIND_GLYPH, KINDS, troubleText } from "./sessionFormat";
 
@@ -18,14 +20,18 @@ export const RecordButton: React.FC<{
   quiet?: boolean;
 }> = ({ onOpen, quiet }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const live = useSessionStore((s) => s.live);
   const clockMs = useSessionStore((s) => s.clockMs);
   const [busy, setBusy] = useState(false);
 
   const start = async (kind: SessionKind) => {
     setBusy(true);
-    if (await startNow(t, kind)) onOpen(kind);
-    setBusy(false);
+    try {
+      if (await startNow(t, kind)) onOpen(kind);
+    } finally {
+      setBusy(false);
+    }
   };
   const stop = async () => {
     setBusy(true);
@@ -73,35 +79,62 @@ export const RecordButton: React.FC<{
       face={
         <>
           <ActionGlyph name="record" />
-          <span>{t("sessions.start.record")}</span>
+          <span role="status">
+            {t(busy ? "sessions.start.starting" : "sessions.start.record")}
+          </span>
           <ActionGlyph name="down" className="ai k-rec-caret" />
         </>
       }
     >
-      {(close) =>
-        KINDS.map((kind) => (
+      {(close) => (
+        <>
+          {KINDS.map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              role="menuitem"
+              className="mitem k-rec-item"
+              onClick={() => {
+                close();
+                start(kind);
+              }}
+            >
+              <ActionGlyph name={KIND_GLYPH[kind]} />
+              <span className="k-rec-item-text">
+                <span className="k-rec-item-name">
+                  {t(`sessions.start.kinds.${kind}`)}
+                </span>
+                <span className="k-rec-item-line">
+                  {kind === "note"
+                    ? t("sessions.start.kindLines.note")
+                    : t(`sessions.tips.places.${placeOf(kind)}`)}
+                </span>
+              </span>
+            </button>
+          ))}
           <button
-            key={kind}
             type="button"
             role="menuitem"
             className="mitem k-rec-item"
             onClick={() => {
               close();
-              start(kind);
+              void transcribeFromMenu(() =>
+                navigate({ kind: "page", page: "home" }),
+              );
             }}
           >
-            <ActionGlyph name={KIND_GLYPH[kind]} />
+            <ActionGlyph name="upload" />
             <span className="k-rec-item-text">
               <span className="k-rec-item-name">
-                {t(`sessions.start.kinds.${kind}`)}
+                {t("home.transcribeFile")}
               </span>
               <span className="k-rec-item-line">
-                {t(`sessions.start.kindLines.${kind}`)}
+                {t("settings.history.mediaFiles")}
               </span>
             </span>
           </button>
-        ))
-      }
+        </>
+      )}
     </Menu>
   );
 };

@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "A Kalimának előbb beszédmodell kell. Tölts le egyet a Modellekben.",
       "no_microphone": "A Kalima nem hall mikrofont. Nézd meg, hogy csatlakoztatva van-e, és engedélyezve van-e a rendszer adatvédelmi beállításaiban.",
+      "other_microphone": "A kiválasztott mikrofon nem található, ezért a számítógép alapértelmezett mikrofonja van használatban.",
       "no_call_sound": "Csak a mikrofonod hangja kerül a felvételre. A hívás hangját nem sikerült megnyitni.",
       "busy": "Még fut egy másik munkamenet.",
       "empty_file": "Semmi sem hallható benne.",
@@ -168,7 +169,7 @@
       "disk": "A munkamenet egy részét nem sikerült menteni. Lehet, hogy megtelt a lemezed.",
       "part_failed": "Egy része nem lett átírva. A hangja megmaradt, ezért az újrapróbáláshoz írasd újra a jegyzeteket.",
       "no_notes": "Az író modell nem válaszolt. Írasd újra a jegyzeteket az újrapróbáláshoz.",
-      "call_silent": "A Kalima semmit sem hall a számítógépből. Ha szól a hívás, engedélyezd a Kalimának a számítógép hangjának rögzítését a rendszer adatvédelmi beállításaiban."
+      "call_silent": "A Kalima semmit sem hall a számítógépből. Ha szól a hívás, engedélyezd a Kalimának a számítógép hangjának rögzítését a rendszer adatvédelmi beállításaiban. A hívásnak a számítógép alapértelmezett hangkimenetén is kell szólnia."
     },
     "voices": {
       "title": "Kik beszéltek",

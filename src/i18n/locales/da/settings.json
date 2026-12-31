@@ -9,6 +9,12 @@
     "open": "Åbn",
     "openLogs": "Åbn logfiler",
     "debugNote": "Fejlfindingsværktøjer: {{keys}}",
+    "access": {
+      "full": "Slået til for alle apps.",
+      "some": "Slået til for de apps, du har valgt. I andre kopieres dine ord.",
+      "none": "Slået fra. Dine ord kopieres, klar til at sætte ind.",
+      "standIn": "Brug {{keys}} indtil videre. Disse taster kræver kontrol over alle apps."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} s",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Start eller stop en optagelse",
         "detail": "Et møde, en forelæsning eller en note, alt efter hvad du sidst optog."
+      },
+      "readScript": {
+        "name": "Start manuskriptlæseren",
+        "detail": "Åbner det manuskript, du sidst læste, eller viser Manuskripter, hvis der ikke er et."
+      },
+      "answer": {
+        "name": "Foreslå et svar",
+        "detail": "Skriver, hvad du kunne svare på det, der lige er blevet spurgt om."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Sidst tjekket: {{when}}",
       "notChecked": "Ikke tjekket endnu",
       "checkFailed": "Kunne ikke tjekke for opdateringer. Prøv igen senere.",
+      "installFailed": "Kunne ikke installere opdateringen.",
+      "cannotUpdate": "Denne kopi af Kalima kan ikke opdatere sig selv.",
+      "downloadPage": "Åbn downloadsiden",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "Se kildekode",

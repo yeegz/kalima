@@ -1,0 +1,351 @@
+{
+  "accent_color": "#0a7f5a",
+  "airpods_mode": false,
+  "always_on_microphone": true,
+  "app_language": "ar",
+  "app_language_follows_main": false,
+  "app_styles": [
+    {
+      "bundle_id": "com.apple.mail",
+      "name": "Mail",
+      "style": "email_friendly",
+      "own": "mine"
+    },
+    {
+      "bundle_id": "com.apple.Notes",
+      "name": "Notes",
+      "style": "other_list"
+    }
+  ],
+  "append_trailing_space": false,
+  "audio_feedback": false,
+  "audio_feedback_volume": 0.25,
+  "auto_submit": true,
+  "auto_submit_key": "cmd_enter",
+  "autostart_enabled": false,
+  "bar_color": "#224466",
+  "bar_shows": "app",
+  "bar_size": "large",
+  "bindings": {
+    "cancel": {
+      "current_binding": "f9",
+      "default_binding": "escape",
+      "description": "Cancels the current recording.",
+      "id": "cancel",
+      "name": "Cancel"
+    },
+    "edit_selection": {
+      "current_binding": "ctrl+shift+e",
+      "default_binding": "ctrl+option+e",
+      "description": "Select text, hold or tap, and speak how to change it.",
+      "id": "edit_selection",
+      "name": "Voice edit selection"
+    },
+    "hands_free": {
+      "current_binding": "option_right+space",
+      "default_binding": "fn+space",
+      "description": "Press once to start and again to stop.",
+      "id": "hands_free",
+      "name": "Hands-free"
+    },
+    "paste_last": {
+      "current_binding": "ctrl+shift+v",
+      "default_binding": "ctrl+command+v",
+      "description": "For when the text landed in the wrong place.",
+      "id": "paste_last",
+      "name": "Paste the last dictation"
+    },
+    "record_session": {
+      "current_binding": "ctrl+shift+m",
+      "default_binding": "",
+      "description": "A meeting, lecture or voice note, whichever you last made.",
+      "id": "record_session",
+      "name": "Start or stop a recording"
+    },
+    "swap_said": {
+      "current_binding": "ctrl+shift+z",
+      "default_binding": "option+command+z",
+      "description": "Replaces the tidied text with your exact words.",
+      "id": "swap_said",
+      "name": "Swap to what I said"
+    },
+    "switch_language": {
+      "current_binding": "ctrl+shift+l",
+      "default_binding": "ctrl+option+l",
+      "description": "Cycle through your dictation languages.",
+      "id": "switch_language",
+      "name": "Switch language"
+    },
+    "transcribe": {
+      "current_binding": "command_right",
+      "default_binding": "fn",
+      "description": "Converts your speech into text.",
+      "id": "transcribe",
+      "name": "Transcribe"
+    },
+    "transcribe_with_post_process": {
+      "current_binding": "option+shift+space",
+      "default_binding": "",
+      "description": "Converts your speech into text and applies AI post-processing.",
+      "id": "transcribe_with_post_process",
+      "name": "Transcribe with Post-Processing"
+    },
+    "translate": {
+      "current_binding": "ctrl+shift+t",
+      "default_binding": "",
+      "description": "Speak any language, get English text.",
+      "id": "translate",
+      "name": "Translate to English"
+    }
+  },
+  "category_styles": {
+    "personal": "personal_very_casual",
+    "work": "work_just_my_words",
+    "email": "email_short",
+    "ai": "ai_clean",
+    "other": "other_list"
+  },
+  "chinese_script": "traditional_hk",
+  "clamshell_microphone": "Dock Microphone",
+  "clipboard_handling": "copy_to_clipboard",
+  "count_words_for_home": false,
+  "custom_filler_words": ["basically", "yaani"],
+  "custom_words": ["Kalima", "Yalla"],
+  "debug_mode": true,
+  "dictionary_snippets": [
+    {
+      "said": "my address",
+      "written": "1 Example Street\nCairo"
+    }
+  ],
+  "dictionary_words": [
+    {
+      "heard": "kaleema",
+      "written": "Kalima"
+    },
+    {
+      "heard": "Yalla",
+      "written": "Yalla"
+    }
+  ],
+  "experimental_enabled": true,
+  "external_script_path": "/usr/local/bin/type-it",
+  "extra_recording_buffer_ms": 250,
+  "fetch_website_icons": false,
+  "filler_word_removal_enabled": false,
+  "history_limit": 0,
+  "hold_threshold_ms": 450,
+  "kalima_dictionary_migrated": true,
+  "kalima_engine_checked": true,
+  "kalima_hold_only": true,
+  "kalima_prompt_style_seeded": true,
+  "kalima_prompts_version": 4,
+  "kalima_reliable_paste_on": true,
+  "kalima_styles_seeded": true,
+  "keyboard_implementation": "tauri",
+  "language_detection": "always",
+  "language_detection_window_secs": 9,
+  "language_models": {
+    "ar": "someone/arabic.gguf"
+  },
+  "language_varieties": {
+    "ar": {
+      "dialect": "egyptian",
+      "region": "EG",
+      "script": null
+    },
+    "zh": {
+      "dialect": null,
+      "region": null,
+      "script": "traditional_hk"
+    }
+  },
+  "lazy_stream_close": true,
+  "learn_from_fixes": false,
+  "log_level": "warn",
+  "long_form_chunking": false,
+  "model_unload_timeout": "hour1",
+  "mute_while_recording": false,
+  "onboarding_completed": true,
+  "overlay_keep_on_screen": true,
+  "overlay_position": "near_text",
+  "overlay_show_chips": false,
+  "overlay_style": "minimal",
+  "paste_delay_after_ms": 900,
+  "paste_delay_ms": 80,
+  "paste_method": "direct",
+  "paste_where_started": false,
+  "personal_info_enabled": false,
+  "personal_items": [
+    {
+      "id": "p1",
+      "kind": "link",
+      "label": "Site",
+      "value": "https://example.com",
+      "cues": ["my site"],
+      "enabled": false,
+      "use_as_context": true
+    }
+  ],
+  "post_process_api_keys": {
+    "anthropic": "example anthropic",
+    "apple_intelligence": "example apple_intelligence",
+    "bedrock_mantle": "example bedrock_mantle",
+    "cerebras": "example cerebras",
+    "custom": "example custom",
+    "groq": "example groq",
+    "openai": "example openai",
+    "openrouter": "example openrouter",
+    "zai": "example zai"
+  },
+  "post_process_enabled": true,
+  "post_process_models": {
+    "anthropic": "",
+    "apple_intelligence": "Apple Intelligence",
+    "bedrock_mantle": "",
+    "cerebras": "",
+    "custom": "a-local-model",
+    "groq": "",
+    "openai": "another-model",
+    "openrouter": "",
+    "zai": ""
+  },
+  "post_process_prompts": [
+    {
+      "id": "default_improve_transcriptions",
+      "name": "Improve Transcriptions",
+      "prompt": "Edited: default_improve_transcriptions\n${output}"
+    },
+    {
+      "id": "kalima_style_email",
+      "name": "Email",
+      "prompt": "Edited: kalima_style_email\n${output}"
+    },
+    {
+      "id": "kalima_style_message",
+      "name": "Message",
+      "prompt": "Edited: kalima_style_message\n${output}"
+    },
+    {
+      "id": "kalima_style_prompt",
+      "name": "Prompt",
+      "prompt": "Edited: kalima_style_prompt\n${output}"
+    },
+    {
+      "id": "mine",
+      "name": "My style",
+      "prompt": "Write it my way.\n${output}"
+    }
+  ],
+  "post_process_provider_id": "custom",
+  "post_process_providers": [
+    {
+      "allow_base_url_edit": false,
+      "api_format": "openai",
+      "base_url": "https://api.openai.com/v1",
+      "id": "openai",
+      "label": "OpenAI",
+      "models_endpoint": "/models",
+      "supports_structured_output": true
+    },
+    {
+      "allow_base_url_edit": false,
+      "api_format": "openai",
+      "base_url": "https://api.z.ai/api/paas/v4",
+      "id": "zai",
+      "label": "Z.AI",
+      "models_endpoint": "/models",
+      "supports_structured_output": true
+    },
+    {
+      "allow_base_url_edit": false,
+      "api_format": "openai",
+      "base_url": "https://openrouter.ai/api/v1",
+      "id": "openrouter",
+      "label": "OpenRouter",
+      "models_endpoint": "/models",
+      "supports_structured_output": true
+    },
+    {
+      "allow_base_url_edit": false,
+      "api_format": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "id": "anthropic",
+      "label": "Anthropic",
+      "models_endpoint": "/models",
+      "supports_structured_output": false
+    },
+    {
+      "allow_base_url_edit": false,
+      "api_format": "openai",
+      "base_url": "https://api.groq.com/openai/v1",
+      "id": "groq",
+      "label": "Groq",
+      "models_endpoint": "/models",
+      "supports_structured_output": false
+    },
+    {
+      "allow_base_url_edit": false,
+      "api_format": "openai",
+      "base_url": "https://api.cerebras.ai/v1",
+      "id": "cerebras",
+      "label": "Cerebras",
+      "models_endpoint": "/models",
+      "supports_structured_output": true
+    },
+    {
+      "allow_base_url_edit": false,
+      "api_format": "openai",
+      "base_url": "apple-intelligence://local",
+      "id": "apple_intelligence",
+      "label": "Apple Intelligence",
+      "models_endpoint": null,
+      "supports_structured_output": true
+    },
+    {
+      "allow_base_url_edit": false,
+      "api_format": "openai",
+      "base_url": "https://bedrock-mantle.us-east-1.api.aws/v1",
+      "id": "bedrock_mantle",
+      "label": "AWS Bedrock (Mantle)",
+      "models_endpoint": "/models",
+      "supports_structured_output": true
+    },
+    {
+      "allow_base_url_edit": true,
+      "api_format": "anthropic",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "id": "custom",
+      "label": "Custom",
+      "models_endpoint": "/models",
+      "supports_structured_output": false
+    }
+  ],
+  "post_process_selected_prompt_id": "mine",
+  "recording_retention_period": "months3",
+  "reliable_paste": false,
+  "selected_channel": 1,
+  "selected_language": "ar",
+  "selected_microphone": "Desk Microphone",
+  "selected_model": "someone/a-model-gguf/a-model-Q8_0.gguf",
+  "selected_output_device": "Headphones",
+  "settings_schema_version": 3,
+  "shortcut_activation": "toggle",
+  "show_tray_icon": false,
+  "show_whats_new_on_update": false,
+  "sound_theme": "custom",
+  "spoken_languages": ["ar", "en", "yue"],
+  "start_hidden": true,
+  "text_size": "larger",
+  "theme": "dark",
+  "transcribe_accelerator": "cpu",
+  "transcribe_gpu_device": "[\"metal\",\"id\",\"MTL0\"]",
+  "translate_to_english": true,
+  "typing_tool": "wtype",
+  "update_checks_enabled": false,
+  "vad_backend": "earshot",
+  "vad_enabled": false,
+  "whats_new_last_seen_version": "0.3.0",
+  "word_correction_threshold": 0.31,
+  "writing_style": "mine"
+}

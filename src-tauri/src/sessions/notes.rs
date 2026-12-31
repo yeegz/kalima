@@ -156,11 +156,22 @@ fn labels(session: &Session) -> Vec<String> {
 
 /// Notes made of `was` say the names `now` has.
 pub fn follow_names(notes: &mut SessionNotes, was: &Session, now: &Session) {
-    for (was, now) in labels(was).iter().zip(&labels(now)) {
-        if was != now {
-            rename_voice(notes, was, now);
+    for (was, now) in renamed(&labels(was), &labels(now)) {
+        rename_voice(notes, was, now);
+    }
+}
+
+/// Who has another name now, once each: two voices of one person have the
+/// same name, and a second go at "Anna" finds the one in "Anna Lee".
+fn renamed<'a>(was: &'a [String], now: &'a [String]) -> Vec<(&'a str, &'a str)> {
+    let mut pairs = Vec::new();
+    for (was, now) in was.iter().zip(now) {
+        let pair = (was.as_str(), now.as_str());
+        if was != now && !pairs.contains(&pair) {
+            pairs.push(pair);
         }
     }
+    pairs
 }
 
 /// Puts a voice's new name where the notes used its old one, as a whole word:
@@ -782,14 +793,12 @@ impl Reading {
     /// Someone was given a name, or another one, since these were read.
     pub fn follow_names(&mut self, session: &Session) {
         let now = labels(session);
-        for (was, now) in self.names.iter().zip(&now) {
-            if was != now {
-                let reads = self.reads.iter_mut().map(|r| &mut r.notes);
-                let drawn = self.drawn.iter_mut().map(|d| &mut d.notes);
-                reads
-                    .chain(drawn)
-                    .for_each(|notes| rename_voice(notes, was, now));
-            }
+        for (was, now) in renamed(&self.names, &now) {
+            let reads = self.reads.iter_mut().map(|r| &mut r.notes);
+            let drawn = self.drawn.iter_mut().map(|d| &mut d.notes);
+            reads
+                .chain(drawn)
+                .for_each(|notes| rename_voice(notes, was, now));
         }
         self.names = now;
     }
@@ -1078,6 +1087,7 @@ where
             parse_notes(&answer, duration_ms)
         }
         Err(e) => {
+            let e = crate::llm_client::error_for_log(&e);
             log::warn!("Session notes: {e}");
             None
         }
@@ -1389,7 +1399,10 @@ where
         let piece = piece(session, range);
         let user = ["<transcript>\n", &piece.text, "</transcript>"].concat();
         let answer = ask(plans.to_string(), user).await;
-        let answer = answer.inspect_err(|e| log::warn!("Session notes: owners: {e}"));
+        let answer = answer.inspect_err(|e| {
+            let e = crate::llm_client::error_for_log(e);
+            log::warn!("Session notes: owners: {e}")
+        });
         let found = answer.ok().and_then(|a| lists(&a, session.duration_ms));
         if let Some(mut found) = found.filter(|n| !n.action_items.is_empty()) {
             settle_times(&mut found, session, &piece);
@@ -3874,6 +3887,21 @@ mod tests {
         assert_eq!(notes.action_items[0].owner.as_deref(), Some("Sam"));
         rename_voice(&mut notes, "Sam", "سارة");
         assert_eq!(notes.overview, "سارة met Speaker 12. سارة's plan won.");
+    }
+
+    #[test]
+    fn one_person_with_two_voices_is_renamed_once() {
+        let labels = |names: [&str; 4]| names.map(String::from);
+        let was = labels(["You", "Others", "Anna", "Anna"]);
+        let now = labels(["You", "Others", "Anna Lee", "Anna Lee"]);
+        let mut notes = SessionNotes {
+            overview: "Anna will send the budget.".to_string(),
+            ..Default::default()
+        };
+        for (was, now) in renamed(&was, &now) {
+            rename_voice(&mut notes, was, now);
+        }
+        assert_eq!(notes.overview, "Anna Lee will send the budget.");
     }
 
     #[test]

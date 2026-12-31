@@ -18,6 +18,8 @@
 //! - exposes a count-only keyboard diagnostic for the debug window. Only
 //!   event *kinds* are counted — key identity is never logged or returned.
 
+#[cfg(target_os = "macos")]
+use crate::settings::ShortcutBinding;
 use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, Emitter, Manager};
@@ -100,6 +102,14 @@ pub fn reconcile_fallback(app: &AppHandle) {
     imp::reconcile_fallback(app)
 }
 
+/// `binding` as the system's own hotkeys can register it, either side of a
+/// modifier counting. `None` for what they can't do: fn, a modifier on its own
+/// and mouse buttons.
+#[cfg(target_os = "macos")]
+pub fn system_hotkey(binding: &ShortcutBinding) -> Option<ShortcutBinding> {
+    imp::system_hotkey(binding)
+}
+
 /// Managed state + monitor startup. On non-macOS platforms the state exists
 /// but the monitor never runs and everything reports disabled.
 pub fn init(app: &AppHandle) {
@@ -121,7 +131,7 @@ pub fn tray_warning_active(app: &AppHandle) -> bool {
 #[cfg(target_os = "macos")]
 mod imp {
     use super::*;
-    use crate::settings::{self, KeyboardImplementation, ShortcutBinding};
+    use crate::settings::{self, KeyboardImplementation};
     use log::{debug, error, info, warn};
     use std::process::Command;
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -406,6 +416,10 @@ mod imp {
     }
 
     fn plan_fallback_binding(id: &str, binding: &ShortcutBinding) -> ShadowPlan {
+        // No keys set: nothing to cover.
+        if binding.current_binding.trim().is_empty() {
+            return ShadowPlan::Immune;
+        }
         let Ok(hotkey) = binding.current_binding.parse::<handy_keys::Hotkey>() else {
             warn!(
                 "SecureInput fallback: '{}' has unparseable binding '{}', skipping",
@@ -445,6 +459,17 @@ mod imp {
         ShadowPlan::Shadow { shadow, degraded }
     }
 
+    pub fn system_hotkey(binding: &ShortcutBinding) -> Option<ShortcutBinding> {
+        let hotkey: handy_keys::Hotkey = binding.current_binding.parse().ok()?;
+        if hotkey.key.as_ref().is_none_or(is_mouse_key) {
+            return None;
+        }
+        let (keys, _) = carbon_equivalent(&hotkey)?;
+        let mut same = binding.clone();
+        same.current_binding = keys;
+        Some(same)
+    }
+
     /// Registrations match only when the callback id and Carbon string match.
     fn same_shadow(a: &ShortcutBinding, b: &ShortcutBinding) -> bool {
         a.id == b.id && a.current_binding == b.current_binding
@@ -470,7 +495,9 @@ mod imp {
             && app
                 .try_state::<crate::commands::ShortcutsInitialized>()
                 .is_some()
-            && settings.keyboard_implementation == KeyboardImplementation::HandyKeys;
+            && settings.keyboard_implementation == KeyboardImplementation::HandyKeys
+            // Then every shortcut is a system hotkey already.
+            && !crate::shortcut::in_basic_mode();
 
         let mut next = FallbackState::default();
         let mut immune = 0usize;

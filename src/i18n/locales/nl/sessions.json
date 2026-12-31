@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima heeft eerst een spraakmodel nodig. Haal er een op bij Modellen.",
       "no_microphone": "Kalima hoort geen microfoon. Controleer of hij is aangesloten en is toegestaan in de privacyinstellingen van je systeem.",
+      "other_microphone": "De gekozen microfoon is niet gevonden, dus wordt de standaardmicrofoon van de computer gebruikt.",
       "no_call_sound": "Alleen je microfoon wordt opgenomen. Het geluid van het gesprek was niet beschikbaar.",
       "busy": "Er loopt nog een andere sessie.",
       "empty_file": "Er is niets in te horen.",
@@ -168,7 +169,7 @@
       "disk": "Een deel van deze sessie kon niet worden bewaard. Misschien is je schijf vol.",
       "part_failed": "Een deel is niet getranscribeerd. Het geluid is bewaard, dus schrijf de notities opnieuw om het nog eens te proberen.",
       "no_notes": "Het schrijfmodel gaf geen antwoord. Schrijf de notities opnieuw om het nog eens te proberen.",
-      "call_silent": "Kalima hoort niets van de computer. Is het gesprek te horen, sta Kalima dan toe het computergeluid op te nemen in de privacyinstellingen van je systeem."
+      "call_silent": "Kalima hoort niets van de computer. Is het gesprek te horen, sta Kalima dan toe het computergeluid op te nemen in de privacyinstellingen van je systeem. Het gesprek moet ook via de standaardgeluidsuitvoer van de computer klinken."
     },
     "voices": {
       "title": "Wie er sprak",

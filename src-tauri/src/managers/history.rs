@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, SystemTime};
 use tauri::AppHandle;
 use tauri_specta::Event;
 
@@ -15,6 +17,11 @@ use crate::home::stats::{week_stats, DayTotal, WeekStats};
 use crate::home::TakeDetails;
 use crate::language_detection::{LanguageDecision, LanguageSource};
 use chrono::NaiveDate;
+
+/// How long to wait for another program that holds the database: at launch,
+/// and on a later try, which can come from the menu bar and must be quick.
+const LAUNCH_PATIENCE: Duration = Duration::from_secs(2);
+const RETRY_PATIENCE: Duration = Duration::from_millis(250);
 
 /// Database migrations for transcription history.
 /// Each migration is applied in order. The library tracks which migrations
@@ -250,6 +257,8 @@ pub struct HistoryManager {
     app_handle: AppHandle,
     recordings_dir: PathBuf,
     db_path: PathBuf,
+    /// The database was opened and is up to date.
+    ready: Mutex<bool>,
 }
 
 /// The local date of a unix `timestamp`, for the week's totals.
@@ -281,31 +290,57 @@ impl HistoryManager {
         let db_path = app_data_dir.join("history.db");
 
         // Ensure recordings directory exists
-        if !recordings_dir.exists() {
-            fs::create_dir_all(&recordings_dir)?;
-            debug!("Created recordings directory: {:?}", recordings_dir);
+        if let Err(e) = fs::create_dir_all(&recordings_dir) {
+            error!("Couldn't create {}: {e}", recordings_dir.display());
+        }
+        // Not in a command without a window: it can run beside the app, which
+        // may be working on such a take right now.
+        if !crate::settings_file::READ_ONLY.load(std::sync::atomic::Ordering::Relaxed) {
+            bring_back_pending(&recordings_dir);
         }
 
         let manager = Self {
             app_handle: app_handle.clone(),
             recordings_dir,
             db_path,
+            ready: Mutex::new(false),
         };
 
-        // Initialize database and run migrations synchronously
-        manager.init_database()?;
+        // Initialize database and run migrations synchronously. A locked,
+        // damaged or unreadable one is left as it is: the app starts, Home
+        // says it couldn't load history, and each use tries again.
+        if let Err(e) = manager.ensure_ready(LAUNCH_PATIENCE) {
+            error!("Couldn't open {}: {e:#}", manager.db_path.display());
+        }
 
         Ok(manager)
     }
 
-    fn init_database(&self) -> Result<()> {
-        info!("Initializing database at {:?}", self.db_path);
+    /// Prepares the database once; a failure is tried again on the next use.
+    fn ensure_ready(&self, patience: Duration) -> Result<()> {
+        let mut ready = self.ready.lock().unwrap_or_else(|e| e.into_inner());
+        if !*ready {
+            let counting = crate::settings::get_settings(&self.app_handle).count_words_for_home;
+            Self::init_database(&self.db_path, &self.recordings_dir, counting, patience)?;
+            *ready = true;
+        }
+        Ok(())
+    }
 
-        let mut conn = Connection::open(&self.db_path)?;
+    fn init_database(
+        db_path: &Path,
+        recordings_dir: &Path,
+        counting: bool,
+        patience: Duration,
+    ) -> Result<()> {
+        info!("Initializing database at {:?}", db_path);
+
+        let mut conn = Connection::open(db_path)?;
+        conn.busy_timeout(patience)?;
 
         // Handle migration from tauri-plugin-sql to rusqlite_migration
         // tauri-plugin-sql used _sqlx_migrations table, rusqlite_migration uses user_version pragma
-        self.migrate_from_tauri_plugin_sql(&conn)?;
+        Self::migrate_from_tauri_plugin_sql(&conn)?;
 
         // Validate migrations in debug builds
         #[cfg(debug_assertions)]
@@ -318,8 +353,7 @@ impl HistoryManager {
             conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
         debug!("Database version before migration: {}", version_before);
 
-        let counting = crate::settings::get_settings(&self.app_handle).count_words_for_home;
-        Self::apply_migrations(&mut conn, Some((&self.recordings_dir, counting)))?;
+        Self::apply_migrations(&mut conn, Some((recordings_dir, counting)))?;
 
         // Get version after migration
         let version_after: i32 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
@@ -505,6 +539,7 @@ impl HistoryManager {
     /// Delete every entry, every recording and the week's totals. Returns
     /// how many entries there were.
     pub fn delete_all(&self) -> Result<u32> {
+        self.take_in_unsaved()?;
         let mut conn = self.get_connection()?;
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let files: Vec<(i64, String)> = tx
@@ -536,6 +571,21 @@ impl HistoryManager {
             }
             return Err(anyhow!("Some recordings could not be deleted"));
         }
+
+        // What no entry points to goes too, however old.
+        for path in unsaved_files(&self.recordings_dir)
+            .into_iter()
+            .chain(files_ending(&self.recordings_dir, PENDING))
+        {
+            if let Err(e) = fs::remove_file(&path) {
+                error!("Failed to delete {}: {e}", path.display());
+            }
+        }
+        Self::remove_orphans(
+            &self.recordings_dir,
+            &Default::default(),
+            SystemTime::UNIX_EPOCH,
+        );
 
         info!("Deleted all history ({} entries)", removed.len());
         if let Err(e) = HistoryUpdatePayload::Cleared.emit(&self.app_handle) {
@@ -580,7 +630,7 @@ impl HistoryManager {
     /// tauri-plugin-sql used a _sqlx_migrations table, while rusqlite_migration uses
     /// SQLite's user_version pragma. This function checks if the old system was in use
     /// and sets the user_version accordingly so migrations don't re-run.
-    fn migrate_from_tauri_plugin_sql(&self, conn: &Connection) -> Result<()> {
+    fn migrate_from_tauri_plugin_sql(conn: &Connection) -> Result<()> {
         // Check if the old _sqlx_migrations table exists
         let has_sqlx_migrations: bool = conn
             .query_row(
@@ -634,6 +684,7 @@ impl HistoryManager {
     }
 
     fn get_connection(&self) -> Result<Connection> {
+        self.ensure_ready(RETRY_PATIENCE)?;
         Ok(Connection::open(&self.db_path)?)
     }
 
@@ -703,12 +754,42 @@ impl HistoryManager {
         if crate::settings::get_settings(&self.app_handle).count_words_for_home {
             entry.word_count = word_count_of(entry.shown_text());
         }
-        let entry = self.insert_entry(entry)?;
+        let entry = match self.insert_entry(entry.clone()) {
+            Ok(entry) => entry,
+            Err(e) => {
+                if crate::settings::get_history_limit(&self.app_handle) > 0 {
+                    Self::keep_unsaved(&self.recordings_dir, &entry)?;
+                }
+                return Err(e);
+            }
+        };
         crate::kalima_shortcuts::note_saved(entry.id);
 
         self.cleanup_old_entries()?;
 
         Ok(entry)
+    }
+
+    /// The entry to give a dictation that a quit or a crash cuts short while
+    /// it is worked on: its recording and nothing written yet, so Home offers
+    /// to try again. See [`PendingTake`].
+    pub fn pending_take(
+        &self,
+        file_name: &str,
+        post_process_requested: bool,
+        details: TakeDetails,
+    ) -> PendingTake {
+        let mut entry = HistoryEntry {
+            file_name: file_name.to_string(),
+            timestamp: Utc::now().timestamp(),
+            post_process_requested,
+            ..Default::default()
+        };
+        entry.apply_details(details);
+        PendingTake {
+            path: pending_path(&self.recordings_dir, file_name),
+            entry: serde_json::to_vec(&entry).unwrap_or_default(),
+        }
     }
 
     /// Save the entry for a file whose audio is already at `file_name`.
@@ -729,11 +810,82 @@ impl HistoryManager {
         })
     }
 
+    /// Writes down a dictation the database didn't take, beside its recording,
+    /// for [`Self::insert_unsaved`].
+    fn keep_unsaved(recordings_dir: &Path, entry: &HistoryEntry) -> Result<()> {
+        let path = unsaved_path(recordings_dir, &entry.file_name);
+        fs::write(&path, serde_json::to_vec(entry)?)?;
+        warn!("The database is unavailable: kept {}", path.display());
+        Ok(())
+    }
+
+    /// Puts what [`Self::keep_unsaved`] kept into the database.
+    fn insert_unsaved(conn: &mut Connection, recordings_dir: &Path) -> Result<Vec<HistoryEntry>> {
+        let mut added = Vec::new();
+        for path in unsaved_files(recordings_dir) {
+            let read = fs::read(&path)
+                .map_err(anyhow::Error::from)
+                .and_then(|json| Ok(serde_json::from_slice::<HistoryEntry>(&json)?));
+            let mut entry = match read {
+                Ok(entry) => entry,
+                Err(e) => {
+                    warn!("Couldn't read {}: {e}", path.display());
+                    continue;
+                }
+            };
+            let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            let known: bool = tx.query_row(
+                "SELECT COUNT(*) > 0 FROM transcription_history WHERE file_name = ?1",
+                [&entry.file_name],
+                |row| row.get(0),
+            )?;
+            if !known {
+                Self::add_entry(&tx, &mut entry)?;
+                tx.commit()?;
+                added.push(entry);
+            }
+            if let Err(e) = fs::remove_file(&path) {
+                warn!("Couldn't remove {}: {e}", path.display());
+            }
+        }
+        Ok(added)
+    }
+
+    fn take_in_unsaved(&self) -> Result<()> {
+        let mut conn = self.get_connection()?;
+        for entry in Self::insert_unsaved(&mut conn, &self.recordings_dir)? {
+            info!("Saved a dictation the database didn't take before");
+            if let Err(e) = (HistoryUpdatePayload::Added { entry }).emit(&self.app_handle) {
+                error!("Failed to emit history-updated event: {}", e);
+            }
+        }
+        Ok(())
+    }
+
     /// Insert the entry and its daily stats before announcing it.
     fn insert_entry(&self, mut entry: HistoryEntry) -> Result<HistoryEntry> {
-        entry.title = self.format_timestamp_title(entry.timestamp);
         let mut conn = self.get_connection()?;
         let tx = conn.transaction()?;
+        Self::add_entry(&tx, &mut entry)?;
+        tx.commit()?;
+
+        debug!("Saved history entry with id {}", entry.id);
+
+        // Emit typed event for real-time frontend updates
+        if let Err(e) = (HistoryUpdatePayload::Added {
+            entry: entry.clone(),
+        })
+        .emit(&self.app_handle)
+        {
+            error!("Failed to emit history-updated event: {}", e);
+        }
+
+        Ok(entry)
+    }
+
+    /// Adds the entry and its daily stats, and gives it its id and title.
+    fn add_entry(tx: &Connection, entry: &mut HistoryEntry) -> Result<()> {
+        entry.title = Self::format_timestamp_title(entry.timestamp);
         tx.execute(
             "INSERT INTO transcription_history (
                 file_name,
@@ -790,26 +942,13 @@ impl HistoryManager {
         entry.id = tx.last_insert_rowid();
         if let Some(words) = entry.word_count {
             Self::add_to_totals(
-                &tx,
+                tx,
                 local_day(entry.timestamp),
                 words,
                 entry.duration_ms.unwrap_or(0),
             )?;
         }
-        tx.commit()?;
-
-        debug!("Saved history entry with id {}", entry.id);
-
-        // Emit typed event for real-time frontend updates
-        if let Err(e) = (HistoryUpdatePayload::Added {
-            entry: entry.clone(),
-        })
-        .emit(&self.app_handle)
-        {
-            error!("Failed to emit history-updated event: {}", e);
-        }
-
-        Ok(entry)
+        Ok(())
     }
 
     /// Update an existing history entry with new transcription results (used by retry).
@@ -946,6 +1085,9 @@ impl HistoryManager {
     /// decides how long their audio stays. Both always apply.
     pub fn cleanup_old_entries(&self) -> Result<()> {
         use crate::settings::RecordingRetentionPeriod as Period;
+        if let Err(e) = self.take_in_unsaved() {
+            warn!("Couldn't save the dictations kept beside their recordings: {e}");
+        }
         let limit = crate::settings::get_history_limit(&self.app_handle);
         self.cleanup_by_count(limit)?;
 
@@ -973,36 +1115,62 @@ impl HistoryManager {
     /// were cancelled or dropped after their audio was written. Nothing can
     /// play them, so they only fill the disk. A file stays for a few minutes
     /// first, in case its take is still being transcribed.
+    ///
+    /// Recordings from before the first entry are left alone: those of a
+    /// history that was lost (its damaged file moved away, or emptied) are all
+    /// that remains of it.
     fn cleanup_orphan_recordings(&self) -> Result<()> {
-        const GRACE: std::time::Duration = std::time::Duration::from_secs(10 * 60);
-        let conn = self.get_connection()?;
+        Self::sweep_orphans(&self.get_connection()?, &self.recordings_dir)
+    }
+
+    fn sweep_orphans(conn: &Connection, recordings_dir: &Path) -> Result<()> {
+        let first: Option<i64> = conn.query_row(
+            "SELECT MIN(timestamp) FROM transcription_history",
+            [],
+            |r| r.get(0),
+        )?;
+        let Some(first) = first else {
+            return Ok(());
+        };
         let known: std::collections::HashSet<String> = conn
             .prepare("SELECT file_name FROM transcription_history")?
             .query_map([], |row| row.get::<_, String>(0))?
             .collect::<std::result::Result<_, _>>()?;
-        let Ok(dir) = std::fs::read_dir(&self.recordings_dir) else {
-            return Ok(());
+        let since = SystemTime::UNIX_EPOCH + Duration::from_secs(first.max(0) as u64);
+        Self::remove_orphans(recordings_dir, &known, since);
+        Ok(())
+    }
+
+    fn remove_orphans(
+        recordings_dir: &Path,
+        known: &std::collections::HashSet<String>,
+        since: SystemTime,
+    ) {
+        const GRACE: Duration = Duration::from_secs(10 * 60);
+        let Ok(dir) = fs::read_dir(recordings_dir) else {
+            return;
         };
         let mut removed = 0;
         for entry in dir.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if !is_orphan_candidate(&name) || known.contains(&name) {
+            if !is_orphan_candidate(&name)
+                || known.contains(&name)
+                || unsaved_path(recordings_dir, &name).exists()
+                || pending_path(recordings_dir, &name).exists()
+            {
                 continue;
             }
-            let old_enough = entry
+            let removable = entry
                 .metadata()
                 .and_then(|m| m.modified())
-                .ok()
-                .and_then(|t| t.elapsed().ok())
-                .is_some_and(|age| age >= GRACE);
-            if old_enough && std::fs::remove_file(entry.path()).is_ok() {
+                .is_ok_and(|t| t >= since && t.elapsed().is_ok_and(|age| age >= GRACE));
+            if removable && fs::remove_file(entry.path()).is_ok() {
                 removed += 1;
             }
         }
         if removed > 0 {
             info!("Removed {removed} recordings of cancelled takes");
         }
-        Ok(())
     }
 
     /// Deletes the audio of unsaved dictations from before `cutoff` that have
@@ -1280,7 +1448,7 @@ impl HistoryManager {
         Ok(())
     }
 
-    fn format_timestamp_title(&self, timestamp: i64) -> String {
+    fn format_timestamp_title(timestamp: i64) -> String {
         if let Some(utc_datetime) = DateTime::from_timestamp(timestamp, 0) {
             // Convert UTC to local timezone
             let local_datetime = utc_datetime.with_timezone(&Local);
@@ -1289,6 +1457,107 @@ impl HistoryManager {
             format!("Recording {}", timestamp)
         }
     }
+}
+
+/// Where a dictation the database didn't take is written down.
+fn unsaved_path(recordings_dir: &Path, file_name: &str) -> PathBuf {
+    recordings_dir.join(format!("{file_name}.unsaved"))
+}
+
+/// Every such file, oldest first: the names carry the time.
+fn unsaved_files(recordings_dir: &Path) -> Vec<PathBuf> {
+    files_ending(recordings_dir, "unsaved")
+}
+
+fn files_ending(recordings_dir: &Path, extension: &str) -> Vec<PathBuf> {
+    let mut paths: Vec<PathBuf> = fs::read_dir(recordings_dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|e| e == extension))
+        .collect();
+    paths.sort();
+    paths
+}
+
+const PENDING: &str = "pending";
+
+/// Where a dictation that is still being worked on is written down.
+fn pending_path(recordings_dir: &Path, file_name: &str) -> PathBuf {
+    recordings_dir.join(format!("{file_name}.{PENDING}"))
+}
+
+/// A dictation being worked on. A file beside its recording says so until this
+/// is dropped, which happens however the work ends, a cancel included. Left
+/// behind by a quit or a crash, it brings the take back at the next launch.
+pub struct PendingTake {
+    path: PathBuf,
+    entry: Vec<u8>,
+}
+
+impl PendingTake {
+    /// Writes that file: to be called once the recording is on disk.
+    pub fn writer(&self) -> impl FnOnce() + Send + 'static {
+        let (path, entry) = (self.path.clone(), self.entry.clone());
+        move || {
+            if let Err(e) = fs::write(&path, entry) {
+                warn!("Couldn't write {}: {e}", path.display());
+            }
+        }
+    }
+}
+
+impl Drop for PendingTake {
+    fn drop(&mut self) {
+        // The work itself crashed: its take comes back too.
+        if !std::thread::panicking() {
+            let _ = fs::remove_file(&self.path);
+        }
+    }
+}
+
+/// At launch, before anything is dictated: the takes the last run left
+/// unfinished get into history the way [`HistoryManager::keep_unsaved`]'s do.
+fn bring_back_pending(recordings_dir: &Path) {
+    for pending in files_ending(recordings_dir, PENDING) {
+        // handy-<ms>.wav.pending
+        let recording = pending.with_extension("");
+        let unsaved = recording.with_extension("wav.unsaved");
+        let done = if recording.exists() && !unsaved.exists() {
+            info!("Bringing back {}, cut short last time", recording.display());
+            // A power cut can leave the file empty: its name says enough.
+            let readable = fs::read(&pending)
+                .is_ok_and(|json| serde_json::from_slice::<HistoryEntry>(&json).is_ok());
+            if !readable {
+                if let Some(entry) = entry_named_after(&recording) {
+                    let _ = fs::write(&pending, entry);
+                }
+            }
+            fs::rename(&pending, &unsaved)
+        } else {
+            fs::remove_file(&pending)
+        };
+        if let Err(e) = done {
+            warn!("Couldn't take in {}: {e}", pending.display());
+        }
+    }
+}
+
+/// The entry of a recording that nothing but its name is known of.
+fn entry_named_after(recording: &Path) -> Option<Vec<u8>> {
+    let file_name = recording.file_name()?.to_str()?;
+    let ms: i64 = file_name
+        .strip_prefix("handy-")?
+        .strip_suffix(".wav")?
+        .parse()
+        .ok()?;
+    serde_json::to_vec(&HistoryEntry {
+        file_name: file_name.to_string(),
+        timestamp: ms / 1000,
+        ..Default::default()
+    })
+    .ok()
 }
 
 /// A dictation's own recording (`handy-<ms>.wav`), the only kind the orphan
@@ -1379,6 +1648,37 @@ mod tests {
         // Opening it again changes nothing.
         HistoryManager::apply_migrations(&mut conn, None).expect("migrate again");
         assert_eq!(user_version(&conn), MIGRATIONS.len() as i32);
+    }
+
+    /// What a launch does with a database it can't open: report it, touch
+    /// nothing, and open it once whatever was wrong is over.
+    #[test]
+    fn a_database_that_cannot_be_opened_is_reported_and_left_alone() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let db = dir.path().join("history.db");
+        let open =
+            || HistoryManager::init_database(&db, dir.path(), true, Duration::from_millis(20));
+        open().expect("a new one");
+        insert_entry(&Connection::open(&db).unwrap(), 100, "kept", None);
+
+        let other = Connection::open(&db).unwrap();
+        other.execute_batch("BEGIN EXCLUSIVE").unwrap();
+        assert!(open().is_err(), "locked by another program");
+        other.execute_batch("ROLLBACK").unwrap();
+        open().expect("no longer locked");
+        let kept = HistoryManager::get_latest_entry_with_conn(&other).unwrap();
+        assert_eq!(kept.unwrap().transcription_text, "kept");
+        drop(other);
+
+        let damaged = b"not a database at all, but someone's words".repeat(200);
+        std::fs::write(&db, &damaged).unwrap();
+        assert!(open().is_err(), "damaged");
+        assert_eq!(std::fs::read(&db).unwrap(), damaged);
+
+        std::fs::remove_file(&db).unwrap();
+        std::fs::create_dir(&db).unwrap();
+        assert!(open().is_err(), "not a file");
+        assert!(db.is_dir());
     }
 
     #[test]
@@ -1591,6 +1891,142 @@ mod tests {
         assert!(!entry.is_voice_edit());
         entry.post_process_prompt = None;
         assert!(!entry.is_voice_edit());
+    }
+
+    /// A dictation made while the database is locked or damaged gets into
+    /// history once it opens, once, and its recording outlives the sweep.
+    #[test]
+    fn a_dictation_the_database_did_not_take_is_kept_and_saved_later() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let mut conn = setup_conn();
+        insert_entry(&conn, 100, "before", None);
+        let wav = dir.path().join("handy-200.wav");
+        old_recording(&wav, 200);
+        let entry = HistoryEntry {
+            file_name: "handy-200.wav".into(),
+            timestamp: 200,
+            transcription_text: "said meanwhile".into(),
+            word_count: Some(2),
+            ..Default::default()
+        };
+        HistoryManager::keep_unsaved(dir.path(), &entry).unwrap();
+        HistoryManager::sweep_orphans(&conn, dir.path()).unwrap();
+        assert!(wav.exists());
+
+        // One that was cut short while being written stays as well.
+        let cut = dir.path().join("handy-300.wav.unsaved");
+        std::fs::write(&cut, b"{\"id\":0,").unwrap();
+
+        let added = HistoryManager::insert_unsaved(&mut conn, dir.path()).unwrap();
+        assert_eq!(added.len(), 1);
+        assert!(!added[0].title.is_empty());
+        let last = HistoryManager::get_latest_entry_with_conn(&conn).unwrap();
+        assert_eq!(last.unwrap().transcription_text, "said meanwhile");
+        assert!(cut.exists());
+        assert!(!unsaved_path(dir.path(), "handy-200.wav").exists());
+
+        // Its file couldn't be removed: not saved twice.
+        HistoryManager::keep_unsaved(dir.path(), &entry).unwrap();
+        let added = HistoryManager::insert_unsaved(&mut conn, dir.path()).unwrap();
+        assert!(added.is_empty());
+        HistoryManager::sweep_orphans(&conn, dir.path()).unwrap();
+        assert!(wav.exists());
+    }
+
+    /// A take that a quit or a crash cut short comes back without words, to
+    /// try again; one that ended, cancelled or not, doesn't.
+    #[test]
+    fn only_a_take_cut_short_comes_back_at_launch() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let mut conn = setup_conn();
+        insert_entry(&conn, 100, "before", None);
+        let take = |ms: u64| {
+            let name = format!("handy-{ms}.wav");
+            old_recording(&dir.path().join(&name), ms);
+            let entry = HistoryEntry {
+                file_name: name.clone(),
+                timestamp: ms as i64,
+                duration_ms: Some(4_000),
+                ..Default::default()
+            };
+            let pending = PendingTake {
+                path: pending_path(dir.path(), &name),
+                entry: serde_json::to_vec(&entry).unwrap(),
+            };
+            pending.writer()();
+            pending
+        };
+
+        let cancelled = take(200);
+        // While it is worked on, however long, its recording stays.
+        HistoryManager::sweep_orphans(&conn, dir.path()).unwrap();
+        assert!(dir.path().join("handy-200.wav").exists());
+        drop(cancelled);
+        // The app goes away without dropping anything.
+        std::mem::forget(take(300));
+        std::mem::forget(take(400));
+        std::fs::remove_file(dir.path().join("handy-400.wav")).unwrap();
+
+        bring_back_pending(dir.path());
+        let added = HistoryManager::insert_unsaved(&mut conn, dir.path()).unwrap();
+        assert_eq!(added.len(), 1);
+        assert_eq!(added[0].file_name, "handy-300.wav");
+        assert_eq!(added[0].transcription_text, "");
+        assert_eq!(added[0].duration_ms, Some(4_000));
+        assert!(files_ending(dir.path(), PENDING).is_empty());
+
+        HistoryManager::sweep_orphans(&conn, dir.path()).unwrap();
+        assert!(dir.path().join("handy-300.wav").exists());
+        assert!(!dir.path().join("handy-200.wav").exists());
+        // The next launch has nothing left to bring back.
+        bring_back_pending(dir.path());
+        assert!(HistoryManager::insert_unsaved(&mut conn, dir.path())
+            .unwrap()
+            .is_empty());
+    }
+
+    #[test]
+    fn a_take_whose_note_was_cut_short_too_comes_back() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let mut conn = setup_conn();
+        let wav = dir.path().join("handy-1734230000123.wav");
+        old_recording(&wav, 1_734_230_000);
+        std::fs::write(pending_path(dir.path(), "handy-1734230000123.wav"), b"").unwrap();
+        bring_back_pending(dir.path());
+        let added = HistoryManager::insert_unsaved(&mut conn, dir.path()).unwrap();
+        assert_eq!(added.len(), 1);
+        assert_eq!(added[0].file_name, "handy-1734230000123.wav");
+        assert_eq!(added[0].timestamp, 1_734_230_000);
+        assert!(wav.exists());
+    }
+
+    fn old_recording(path: &Path, timestamp: u64) {
+        let file = std::fs::File::create(path).unwrap();
+        file.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(timestamp))
+            .unwrap();
+    }
+
+    /// With a new, empty database (the damaged one moved away) nothing says
+    /// which recordings belonged to a dictation, so all of them stay.
+    #[test]
+    fn the_recordings_of_a_lost_history_are_not_swept() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let conn = setup_conn();
+        let lost = dir.path().join("handy-1.wav");
+        let cancelled = dir.path().join("handy-2.wav");
+        old_recording(&lost, 1_000);
+        HistoryManager::sweep_orphans(&conn, dir.path()).unwrap();
+        assert!(lost.exists());
+
+        insert_entry(&conn, 2_000, "the first one since", None);
+        old_recording(&cancelled, 3_000);
+        HistoryManager::sweep_orphans(&conn, dir.path()).unwrap();
+        assert!(lost.exists());
+        assert!(!cancelled.exists());
+
+        // "Delete all history" means these too.
+        HistoryManager::remove_orphans(dir.path(), &Default::default(), SystemTime::UNIX_EPOCH);
+        assert!(!lost.exists());
     }
 
     #[test]

@@ -1,9 +1,9 @@
 import { showHUD } from "@raycast/api";
-import { runKalima } from "./kalima";
+import { startKalima } from "./kalima";
 
 export default async function Command() {
   try {
-    await runKalima(["--toggle-post-process"]);
+    await startKalima("--toggle-post-process");
     await showHUD("Toggled Kalima dictation (Tidy Up)");
   } catch (err) {
     await showHUD(

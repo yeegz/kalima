@@ -9,6 +9,12 @@
     "open": "Otevřít",
     "openLogs": "Otevřít protokoly",
     "debugNote": "Nástroje pro ladění: {{keys}}",
+    "access": {
+      "full": "Zapnuto pro všechny aplikace.",
+      "some": "Zapnuto pro vybrané aplikace. V ostatních se text zkopíruje.",
+      "none": "Vypnuto. Text se zkopíruje a stačí ho vložit.",
+      "standIn": "Zatím použijte {{keys}}. Tyto klávesy vyžadují ovládání všech aplikací."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} s",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Spustit nebo zastavit nahrávání",
         "detail": "Schůzka, přednáška nebo poznámka, podle toho, co jste nahrávali naposledy."
+      },
+      "readScript": {
+        "name": "Spustit čtečku scénářů",
+        "detail": "Otevře naposledy čtený scénář, nebo zobrazí Scénáře, pokud žádný není."
+      },
+      "answer": {
+        "name": "Navrhnout odpověď",
+        "detail": "Napíše, co byste mohli odpovědět na právě položenou otázku."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Naposledy zkontrolováno: {{when}}",
       "notChecked": "Zatím nezkontrolováno",
       "checkFailed": "Aktualizace se nepodařilo zkontrolovat. Zkuste to později.",
+      "installFailed": "Aktualizaci se nepodařilo nainstalovat.",
+      "cannotUpdate": "Tato kopie aplikace Kalima se nemůže aktualizovat sama.",
+      "downloadPage": "Otevřít stránku ke stažení",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "Zobrazit zdrojový kód",

@@ -13,7 +13,8 @@
       "notes": "भ्वाइस नोट",
       "styles": "शैलीहरू",
       "dictionary": "शब्दकोश",
-      "models": "मोडेलहरू"
+      "models": "मोडेलहरू",
+      "scripts": "स्क्रिप्टहरू"
     },
     "groups": {
       "shortcuts": "सर्टकटहरू",

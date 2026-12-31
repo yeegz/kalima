@@ -6,6 +6,7 @@ import { notify } from "@/stores/noticeStore";
 import { commands } from "@/bindings";
 import { SECURE_INPUT_HELP_URL } from "@/components/SecureInputWarning";
 import { useSettings } from "@/hooks/useSettings";
+import { shortcutNameKey } from "@/lib/shortcutRows";
 import {
   getKeyName,
   MODIFIERS,
@@ -36,8 +37,12 @@ export const useShortcutCapture = (
 ) => {
   const { t } = useTranslation();
   const { getSetting, updateBinding } = useSettings();
-  const handyKeys =
+  // Without control of every app (macOS 27.3) handy-keys hears nothing, so
+  // this window listens. Asked as each capture starts.
+  const [heard, setHeard] = useState(true);
+  const usesHandyKeys =
     !inert && getSetting("keyboard_implementation") === "handy_keys";
+  const handyKeys = usesHandyKeys && heard;
   const [capturing, setCapturing] = useState(false);
   const [partial, setPartial] = useState("");
   const onDoneRef = useRef(onDone);
@@ -73,10 +78,15 @@ export const useShortcutCapture = (
         if (!inert) await updateBinding(bindingId, binding);
       } catch (error) {
         console.error("Failed to change binding:", error);
+        const other = String(error).match(/in-use:(\w+)/)?.[1];
         notify({
-          title: t("settings.general.shortcut.errors.set", {
-            error: String(error),
-          }),
+          title: other
+            ? t("settings.general.shortcut.errors.taken", {
+                name: t(shortcutNameKey(other)),
+              })
+            : t("settings.general.shortcut.errors.set", {
+                error: String(error),
+              }),
         });
       }
       await finish();
@@ -87,14 +97,24 @@ export const useShortcutCapture = (
   /** Resolves to whether capture began. */
   const start = useCallback(async () => {
     if (held.current) return false;
-    if (handyKeys) {
+    const access = usesHandyKeys
+      ? await commands.getInputAccess().catch(() => null)
+      : null;
+    const hears = !access?.can_choose_apps || access.access === "full";
+    setHeard(hears);
+    let listening = false;
+    if (usesHandyKeys && hears) {
       // Refused while macOS Secure Input is on (no key events would arrive);
       // the backend also shows the warning banner the notice points at.
       const result = await commands
         .startHandyKeysRecording(bindingId)
         .catch((error) => ({ status: "error" as const, error: String(error) }));
-      if (result.status === "error") {
-        if (String(result.error).includes("secure-input-active")) {
+      const failure = result.status === "error" ? String(result.error) : "";
+      if (failure.includes("not initialized")) {
+        // handy-keys couldn't start on this computer: this window listens.
+        setHeard(false);
+      } else if (failure) {
+        if (failure.includes("secure-input-active")) {
           notify({
             title: t("secureInput.recorderBlocked"),
             action: {
@@ -105,21 +125,24 @@ export const useShortcutCapture = (
         } else {
           notify({
             title: t("settings.general.shortcut.errors.set", {
-              error: result.error,
+              error: failure,
             }),
           });
         }
         return false;
+      } else {
+        held.current = "handyKeys";
+        listening = true;
       }
-      held.current = "handyKeys";
-    } else if (!inert) {
+    }
+    if (!listening && !inert) {
       await commands.suspendAllBindings().catch(console.error);
       held.current = "bindings";
     }
     setPartial("");
     setCapturing(true);
     return true;
-  }, [bindingId, handyKeys, inert, t]);
+  }, [bindingId, usesHandyKeys, inert, t]);
 
   const cancel = useCallback(() => {
     if (capturing) finish();

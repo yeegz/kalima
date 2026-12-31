@@ -100,7 +100,16 @@
         "why": "Hör de andra i onlinemöten. Du kan hoppa över det."
       },
       "hintNeeded": "De två första behövs",
-      "stuckMac": "Redan på där? Stäng av Kalima och slå på igen, eller <relaunch>starta om</relaunch>."
+      "stuckMac": "Redan på där? Stäng av Kalima och slå på igen, eller <relaunch>starta om</relaunch>.",
+      "override": {
+        "add": "Klicka på <b>+</b> under listan och välj <b>Kalima</b>.",
+        "override": "Välj <b>Förbigå systemskydd</b>, inte ”Välj appar”.",
+        "confirm": "Klicka på <b>OK</b> vid varje varning och sedan på <b>Tillåt</b>.",
+        "chosen": "Du har valt några appar. Om du vill tillåta alla tar du först bort Kalima med <b>−</b> och sedan:",
+        "without": "Utan det kopieras dina ord, redo att klistras in.",
+        "withoutChosen": "I andra appar kopieras dina ord, redo att klistras in.",
+        "skip": "Fortsätt utan"
+      }
     },
     "shell": {
       "back": "Tillbaka",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Misslyckades med att ställa in kortkommando: {{error}}"
+          "set": "Misslyckades med att ställa in kortkommando: {{error}}",
+          "taken": "”{{name}}” använder redan de här tangenterna"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Ingen ljudenhet hittades. Anslut en mikrofon eller ett headset och försök igen.",
     "microphoneSilentTitle": "Mikrofonen är tyst",
     "microphoneSilent": "Mikrofonen skickade bara tystnad. Kontrollera att den inte är avstängd, eller välj en annan mikrofon under Inställningar.",
+    "microphoneLostTitle": "Mikrofonen försvann. Det saknas ord.",
+    "microphoneLost": "Mikrofonen slutade fungera medan du pratade, så här finns bara det du sa innan dess.",
+    "recordingNotSavedTitle": "Inspelningen kunde inte sparas",
+    "recordingNotSaved": "Dina ord klistrades in, men ljudet sparades inte. Kontrollera att det finns ledigt utrymme på datorn.",
     "recordingFailedTitle": "Inspelningen kunde inte starta",
     "modelLoadFailed": "Kalima kunde inte läsa in den här modellen. Försök igen eller välj en annan.",
     "modelLoadFailedTitle": "Misslyckades med att ladda modell",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Kopierat. Klistra in var du vill.",
     "oneLanguageTitle": "Lägg till ett språk för att byta.",
     "nothingSelectedTitle": "Markera text först",
+    "appNotAllowedTitle": "Kalima får inte läsa den här appen",
+    "readerListeningTitle": "Pausa manusläsaren för att diktera",
     "editFailedTitle": "Det gick inte att redigera. Din text är oförändrad.",
     "fileTranscriptionFailedTitle": "Transkriptionen av filen misslyckades",
     "transcriptionFailedTitle": "Transkriptionen misslyckades",
     "settingNotSaved": "Inställningen kunde inte ändras",
     "settingsLoadFailed": "Kalima kunde inte läsa in dina inställningar",
-    "updateBusy": "Vänta tills transkriberingen är klar och uppdatera sedan"
+    "settingsLostTitle": "Dina inställningar var skadade",
+    "settingsLost": "Kalima började om med nya. Den gamla filen finns här:",
+    "settingsNotSavedTitle": "Det gick inte att spara dina inställningar",
+    "settingsNotSaved": "Disken kan vara full. Frigör utrymme innan du avslutar Kalima.",
+    "updateBusy": "Avsluta först inspelningen, transkriberingen eller manuset och uppdatera sedan"
   },
   "notices": {
     "errorOne": "{{n}} fel",

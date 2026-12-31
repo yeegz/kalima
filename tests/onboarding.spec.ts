@@ -76,6 +76,8 @@ test("the suggested model follows the languages, both ways", async ({
 
   await edit.click();
   await page.locator(".sheet input").fill("Arabic");
+  // The list of languages loads with the sheet.
+  await expect(page.locator(".sheet-row").first()).toContainText("Arabic");
   await page.keyboard.press("Enter");
   await done.click();
   await expect(model).toContainText("Arabic");
@@ -114,4 +116,61 @@ test("the logo keeps its colour in any app colour", async ({ page }) => {
     "background-color",
     "rgb(255, 106, 26)",
   );
+});
+
+test("the note is ready to type into once the model lands on that page", async ({
+  page,
+}) => {
+  // A new computer, whose model is still downloading.
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown> & {
+      wanted: string | null;
+      land: () => void;
+    };
+    type Invoke = (cmd: string, args?: unknown, o?: unknown) => unknown;
+    let mock: Invoke = () => null;
+    let landed = false;
+    w.wanted = null;
+    w.land = () => {
+      landed = true;
+      void mock("plugin:event|emit", {
+        event: "model-download-complete",
+        payload: w.wanted,
+      });
+    };
+    w.__TAURI_INTERNALS__ = Object.defineProperty({}, "invoke", {
+      get: () => async (cmd: string, args?: unknown, o?: unknown) => {
+        if (cmd === "download_model") {
+          w.wanted = (args as { modelId: string }).modelId;
+          return new Promise(() => {});
+        }
+        const answer = await mock(cmd, args, o);
+        return cmd === "get_available_models" && landed
+          ? (answer as { id: string }[]).map((m) =>
+              m.id === w.wanted ? { ...m, is_downloaded: true } : m,
+            )
+          : answer;
+      },
+      set: (f: Invoke) => (mock = f),
+    });
+  });
+  await open(page, "fresh=1&access=allowed");
+  await next(page).click();
+  await expect(page.locator("h1")).toHaveText("Getting dictation ready");
+  await page.evaluate(() => (window as unknown as { land: () => void }).land());
+  await expect(page.locator("textarea")).toBeFocused();
+});
+
+test("Traditional Chinese stays Traditional", async ({ page }) => {
+  await open(page, "access=allowed&fresh=1");
+  const lang = () => page.evaluate(() => document.documentElement.lang);
+  await page.locator(".ui-lang-btn").click();
+  await page.locator(".ui-item", { hasText: "繁體中文" }).click();
+  await expect.poll(lang).toBe("zh-TW");
+  const title = await page.locator("h1").innerText();
+  await next(page).click();
+  await expect(page.locator("h1")).not.toHaveText(title);
+  await expect(page.locator("h1")).toHaveText("正在準備聽寫");
+  expect(await lang()).toBe("zh-TW");
+  expect(await calls(page, "change_chinese_script_setting")).toBe(1);
 });

@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { platform } from "@tauri-apps/plugin-os";
-import {
-  checkAccessibilityPermission,
-  requestAccessibilityPermission,
-} from "tauri-plugin-macos-permissions-api";
+import { requestAccessibilityPermission } from "tauri-plugin-macos-permissions-api";
 import { notify } from "@/stores/noticeStore";
-import { commands, type Access } from "@/bindings";
+import { commands, type Access, type InputAccessState } from "@/bindings";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { useOnboardingStore } from "./onboardingStore";
 
@@ -35,6 +32,10 @@ export interface Permissions {
   needed: boolean;
   /** What dictation can't do without is allowed. */
   allGranted: boolean;
+  /** What macOS lets Kalima do in other apps; null elsewhere, or not known. */
+  access: InputAccessState | null;
+  /** Dictation can start without control of other apps: the words are copied. */
+  canGoWithout: boolean;
   /** Been to the settings for it once, and it still isn't on. */
   stuck: boolean;
   allow: (name: PermissionName) => Promise<void>;
@@ -61,6 +62,9 @@ const openSettings = (name: PermissionName) =>
       ? commands.openAccessibilityPrivacySettings()
       : commands.openComputerSoundSettings();
 
+const same = (a: InputAccessState, b: InputAccessState) =>
+  a.access === b.access && a.can_choose_apps === b.can_choose_apps;
+
 /**
  * Microphone (macOS, Windows), Accessibility and the computer's sound
  * (macOS). One click is one box or one settings page, the row follows the
@@ -83,11 +87,13 @@ export const usePermissions = (preview: boolean): Permissions => {
     computerSound: isMac ? "checking" : "granted",
   });
   const [needed, setNeeded] = useState(false);
+  const [access, setAccess] = useState<InputAccessState | null>(null);
   // Accessibility has no "refused": been to its settings once stands for it.
   const visited = useRef(false);
   const statusRef = useRef(status);
   statusRef.current = status;
   const inputReady = useRef(false);
+  const accessRef = useRef<InputAccessState | null>(null);
 
   const allGranted =
     status.microphone === "granted" && status.accessibility === "granted";
@@ -111,14 +117,22 @@ export const usePermissions = (preview: boolean): Permissions => {
         computerSound: "granted",
       };
     }
-    const [mic, access, sound] = await Promise.all([
+    const [mic, apps, sound] = await Promise.all([
       commands.microphoneAccess(),
-      checkAccessibilityPermission(),
+      commands.getInputAccess(),
       commands.computerSoundAccess(),
     ]);
+    accessRef.current = apps;
+    setAccess((was) => (was && same(was, apps) ? was : apps));
     return {
       microphone: fromAccess(mic),
-      accessibility: access ? "granted" : "needed",
+      // Only some apps: a place in the settings to change it, not a yes.
+      accessibility:
+        apps.access === "full"
+          ? "granted"
+          : apps.access === "chosen"
+            ? "refused"
+            : "needed",
       // This Mac can't say (or is too old): nothing to ask here.
       computerSound: sound === "unknown" ? "granted" : fromAccess(sound),
     };
@@ -258,11 +272,13 @@ export const usePermissions = (preview: boolean): Permissions => {
       useOnboardingStore.getState().set({ resume: true });
       put(name, "settings");
       // The first time, macOS's box both adds Kalima to the list and leads
-      // there; after that, straight to the page.
-      if (name === "accessibility" && !visited.current) {
-        visited.current = true;
+      // there; after that, straight to the page. macOS 27.3 has no box: opening
+      // the page puts Kalima on the list.
+      const first = name === "accessibility" && !visited.current;
+      if (name === "accessibility") visited.current = true;
+      if (first && !accessRef.current?.can_choose_apps)
         await requestAccessibilityPermission();
-      } else await openSettings(name);
+      else await openSettings(name);
     } catch (error) {
       console.error(`Failed to ask for ${name}:`, error);
       put(name, before);
@@ -277,7 +293,9 @@ export const usePermissions = (preview: boolean): Permissions => {
     checked: !checking,
     needed,
     allGranted,
-    stuck: status.accessibility === "refused",
+    access,
+    canGoWithout: !!access?.can_choose_apps && status.microphone === "granted",
+    stuck: status.accessibility === "refused" && !access?.can_choose_apps,
     allow,
   };
 };

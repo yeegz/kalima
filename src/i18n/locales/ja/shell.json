@@ -13,7 +13,8 @@
       "notes": "音声メモ",
       "styles": "スタイル",
       "dictionary": "辞書",
-      "models": "モデル"
+      "models": "モデル",
+      "scripts": "台本"
     },
     "groups": {
       "shortcuts": "ショートカット",

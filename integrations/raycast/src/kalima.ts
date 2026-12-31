@@ -31,6 +31,33 @@ export async function runKalima(
   return stdout.trim();
 }
 
+/**
+ * Asks Kalima to start, stop or cancel a dictation. A running Kalima is told,
+ * and this process ends at once. With none running the process becomes Kalima
+ * itself, so it is let go and never stopped: stopping it would end the
+ * dictation it has just begun.
+ */
+export function startKalima(flag: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(resolveKalimaBin(), [flag], {
+      detached: true,
+      stdio: "ignore",
+      windowsHide: true,
+    });
+    const timer = setTimeout(resolve, 2_000);
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+    child.on("exit", (code) => {
+      clearTimeout(timer);
+      if (code) reject(new Error(`Kalima exited with code ${code}`));
+      else resolve();
+    });
+    child.unref();
+  });
+}
+
 export function runKalimaWithStdin(
   args: string[],
   stdinData: string,
@@ -46,11 +73,14 @@ export function runKalimaWithStdin(
       reject(new Error(`Kalima CLI timed out after ${timeoutMs}ms`));
     }, timeoutMs);
 
-    child.stdout.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString("utf8");
+    // A letter can be cut in two between chunks; this keeps it whole.
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      stdout += chunk;
     });
-    child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString("utf8");
+    child.stderr.on("data", (chunk: string) => {
+      stderr += chunk;
     });
     child.on("error", (err) => {
       clearTimeout(timer);

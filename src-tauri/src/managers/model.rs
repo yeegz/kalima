@@ -966,8 +966,10 @@ impl ModelManager {
             .map_err(|e| anyhow::anyhow!("Failed to get app data dir: {}", e))?
             .join("models");
 
-        if !models_dir.exists() {
-            fs::create_dir_all(&models_dir)?;
+        // Neither a folder that can't be written nor a failed copy below may
+        // stop the app from starting; a download says what went wrong.
+        if let Err(e) = fs::create_dir_all(&models_dir) {
+            error!("Couldn't create {}: {e}", models_dir.display());
         }
 
         let mut available_models = HashMap::new();
@@ -1164,7 +1166,9 @@ impl ModelManager {
         };
 
         // Migrate any bundled models to user directory
-        manager.migrate_bundled_models()?;
+        if let Err(e) = manager.migrate_bundled_models() {
+            warn!("Couldn't copy a bundled model: {e}");
+        }
 
         // Check which models are already downloaded
         manager.update_download_status()?;
@@ -1560,7 +1564,9 @@ impl ModelManager {
                 .iter()
                 .any(|model| model.id == settings.selected_model && self.is_retired_on_disk(model));
 
-            if !is_available && !is_retired {
+            // With the folder out of reach (a drive that isn't connected),
+            // nothing can be said about its files: the choice stays.
+            if !is_available && !is_retired && fs::read_dir(&self.models_dir).is_ok() {
                 info!(
                     "Selected model '{}' is not available on disk; clearing selection",
                     settings.selected_model

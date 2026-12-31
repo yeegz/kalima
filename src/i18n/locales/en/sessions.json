@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima needs a speech model first. Get one in Models.",
       "no_microphone": "Kalima can't hear a microphone. Check it's plugged in and allowed in your system's privacy settings.",
+      "other_microphone": "The microphone you chose wasn't found, so the computer's default one is used.",
       "no_call_sound": "Only your microphone is recorded. The call's sound couldn't be opened.",
       "busy": "Another session is still running.",
       "empty_file": "There is nothing to hear in it.",
@@ -168,7 +169,7 @@
       "disk": "Some of this session couldn't be saved. Your disk may be full.",
       "part_failed": "Part of this wasn't transcribed. Its sound is kept, so write the notes again to retry.",
       "no_notes": "The writing model didn't answer. Write the notes again to retry.",
-      "call_silent": "Kalima hears nothing from the computer. If the call is playing, allow Kalima to record the computer's sound in your system's privacy settings."
+      "call_silent": "Kalima hears nothing from the computer. If the call is playing, allow Kalima to record the computer's sound in your system's privacy settings. The call also has to play on the computer's default sound output."
     },
     "voices": {
       "title": "Who talked",

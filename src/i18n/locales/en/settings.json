@@ -9,6 +9,12 @@
     "open": "Open",
     "openLogs": "Open logs",
     "debugNote": "Debug tools: {{keys}}",
+    "access": {
+      "full": "On for every app.",
+      "some": "On for the apps you chose. In others, your words are copied.",
+      "none": "Off. Your words are copied, ready to paste.",
+      "standIn": "Use {{keys}} for now. These keys need control of every app."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} s",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Start or stop a recording",
         "detail": "A meeting, lecture or note, whichever you last made."
+      },
+      "readScript": {
+        "name": "Start the script reader",
+        "detail": "Opens the script you last read, or shows Scripts if there isn’t one."
+      },
+      "answer": {
+        "name": "Suggest an answer",
+        "detail": "Writes what you could say to what was just asked."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Last checked {{when}}",
       "notChecked": "Not checked yet",
       "checkFailed": "Couldn't check for updates. Try again later.",
+      "installFailed": "Couldn't install the update.",
+      "cannotUpdate": "This copy of Kalima can't update itself.",
+      "downloadPage": "Open download page",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "View source",

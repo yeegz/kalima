@@ -22,6 +22,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { useOsType } from "@/hooks/useOsType";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { PageFrame } from "../PageFrame";
 import { spokenParts } from "./spoken";
 import {
@@ -458,6 +459,7 @@ const SaidBox: React.FC<{
             placeholder={t("styles.try.hint")}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKeyEvent(e.nativeEvent)) return;
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 go();

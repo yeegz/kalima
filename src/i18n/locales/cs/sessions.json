@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima nejdřív potřebuje hlasový model. Stáhněte si ho v Modelech.",
       "no_microphone": "Kalima neslyší žádný mikrofon. Zkontrolujte, že je připojený a povolený v nastavení soukromí systému.",
+      "other_microphone": "Vybraný mikrofon nebyl nalezen, proto se používá výchozí mikrofon počítače.",
       "no_call_sound": "Nahrává se jen váš mikrofon. Zvuk hovoru se nepodařilo zachytit.",
       "busy": "Ještě běží jiná relace.",
       "empty_file": "Není v něm nic slyšet.",
@@ -168,7 +169,7 @@
       "disk": "Část této relace se nepodařilo uložit. Možná máte plný disk.",
       "part_failed": "Část se nepřepsala. Zvuk zůstal uložený, takže to zkuste novým napsáním poznámek.",
       "no_notes": "Model pro psaní neodpověděl. Zkuste napsat poznámky znovu.",
-      "call_silent": "Kalima z počítače nic neslyší. Pokud hovor hraje, povolte Kalimě nahrávat zvuk počítače v nastavení soukromí systému."
+      "call_silent": "Kalima z počítače nic neslyší. Pokud hovor hraje, povolte Kalimě nahrávat zvuk počítače v nastavení soukromí systému. Hovor také musí hrát přes výchozí zvukový výstup počítače."
     },
     "voices": {
       "title": "Kdo mluvil",

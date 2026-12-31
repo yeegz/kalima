@@ -57,10 +57,12 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
   );
 };
 
-const NoticeCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const NoticeCard: React.FC<{
+  onboarding: boolean;
+  children: React.ReactNode;
+}> = ({ onboarding, children }) => {
   const toasts = useNoticeStore((s) => s.toasts);
   const panelOpen = useNoticeStore((s) => s.panelOpen);
-  const footerShown = useNoticeStore((s) => s.footerShown);
   const hide = useNoticeStore((s) => s.hide);
   const [hovered, setHovered] = useState(false);
 
@@ -89,13 +91,14 @@ const NoticeCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     };
   }, [panelOpen, hide]);
 
-  // Over dialogs. Onboarding has no footer, and its Continue button is where
-  // the card would be, so there it sits below the window's top bar.
-  const position = footerShown ? "bottom-9" : "top-14";
+  // Over dialogs, and clear of a page's own buttons: those are at its top, and
+  // the script editor has two at its foot. Onboarding's Continue button is
+  // where the card would be, so there it sits below the window's top bar.
+  const position = onboarding ? "top-14" : "bottom-16";
   // It arrives from the edge it sits against: rises at the bottom, drops at the top.
-  const arrive = footerShown
-    ? "motion-safe:animate-rise"
-    : "motion-safe:animate-note-in";
+  const arrive = onboarding
+    ? "motion-safe:animate-note-in"
+    : "motion-safe:animate-rise";
 
   return (
     <div
@@ -114,7 +117,9 @@ const NoticeCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
  * it also works during onboarding, and a toast opens into the panel in place:
  * they're this one card, showing some notices or all of them.
  */
-export const NoticePanel: React.FC = () => {
+export const NoticePanel: React.FC<{ onboarding?: boolean }> = ({
+  onboarding = false,
+}) => {
   const { t } = useTranslation();
   const notices = useNoticeStore((s) => s.notices);
   const local = useNoticeStore((s) => s.local);
@@ -180,7 +185,7 @@ export const NoticePanel: React.FC = () => {
           ))}
       </div>
       {rows.length > 0 && (
-        <NoticeCard>
+        <NoticeCard onboarding={onboarding}>
           {rows.map(({ id, ...row }) => (
             <NoticeRow key={id} {...row} />
           ))}

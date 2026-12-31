@@ -124,6 +124,31 @@ public func processTextWithSystemPrompt(
             )
             var output: String
 
+            // An answer to a question: not a rewrite, so the typed one below is
+            // no second try. Short on memory, the system turns requests away
+            // for a moment: ask again.
+            if guided == 2 {
+                var tries = 0
+                while true {
+                    do {
+                        let session = LanguageModelSession(
+                            model: model,
+                            instructions: swiftSystemPrompt
+                        )
+                        let answer = try await session.respond(
+                            to: swiftUserContent,
+                            options: options
+                        ).content
+                        box.setResponse(answer)
+                        return
+                    } catch {
+                        tries += 1
+                        if tries == 4 || Task.isCancelled { throw error }
+                        try await Task.sleep(nanoseconds: 900_000_000)
+                    }
+                }
+            }
+
             do {
                 // Guided: the second try after a refused answer. The typed
                 // answer keeps the model to rewriting, at some cost in speed.

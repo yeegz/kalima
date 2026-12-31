@@ -1,9 +1,9 @@
 import { showHUD } from "@raycast/api";
-import { runKalima } from "./kalima";
+import { startKalima } from "./kalima";
 
 export default async function Command() {
   try {
-    await runKalima(["--cancel"]);
+    await startKalima("--cancel");
     await showHUD("Cancelled Kalima dictation");
   } catch (err) {
     await showHUD(

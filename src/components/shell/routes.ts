@@ -4,6 +4,7 @@ import type { NavGlyphName } from "./glyphs";
 /** The pages in the sidebar (main-window board, NAV). */
 export const MAIN_PAGES = [
   "home",
+  "scripts",
   "meetings",
   "lectures",
   "notes",
@@ -41,11 +42,12 @@ export const GROUP_BREAKS: readonly string[] = ["bar", "privacy"];
 export type SettingsGroupId = (typeof SETTINGS_GROUPS)[number] | "debug";
 
 export type Route =
-  | { kind: "page"; page: MainPage; focus?: string }
+  | { kind: "page"; page: MainPage; focus?: string; recording?: string }
   | { kind: "settings"; group: SettingsGroupId; focus?: string };
 
 export const PAGE_GLYPH: Record<MainPage, NavGlyphName> = {
   home: "home",
+  scripts: "scripts",
   meetings: "meetings",
   lectures: "lectures",
   notes: "notes",

@@ -2,7 +2,14 @@ import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionGlyph } from "@/components/shell/Glyph";
 
-/** Asks before a word, snippet or detail goes, the way Home does. */
+/** A second press this soon was meant for the button that was there before. */
+export const SETTLE = 600;
+
+/**
+ * Asks before a word, snippet or detail goes, the way Home does. Its buttons
+ * can be where the one that was pressed was, so the second half of a double
+ * click is no answer.
+ */
 export const DeleteConfirm: React.FC<{
   question: string;
   onDelete: () => void;
@@ -10,7 +17,14 @@ export const DeleteConfirm: React.FC<{
 }> = ({ question, onDelete, onCancel }) => {
   const { t } = useTranslation();
   const confirm = useRef<HTMLButtonElement>(null);
-  useEffect(() => confirm.current?.focus(), []);
+  const since = useRef(Infinity);
+  useEffect(() => {
+    since.current = performance.now();
+    confirm.current?.focus();
+  }, []);
+  const answer = (give: () => void) => () => {
+    if (performance.now() - since.current >= SETTLE) give();
+  };
   return (
     <div
       role="group"
@@ -29,12 +43,14 @@ export const DeleteConfirm: React.FC<{
         type="button"
         className="btn danger sm"
         ref={confirm}
-        onClick={onDelete}
+        // Nor does holding Return down.
+        onKeyDown={(e) => e.repeat && e.key === "Enter" && e.preventDefault()}
+        onClick={answer(onDelete)}
       >
         <ActionGlyph name="trash" />
         {t("dictionary.delete")}
       </button>
-      <button type="button" className="act" onClick={onCancel}>
+      <button type="button" className="act" onClick={answer(onCancel)}>
         {t("dictionary.cancel")}
       </button>
     </div>

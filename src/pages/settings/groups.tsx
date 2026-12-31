@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { listen } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { type, version as osVersion } from "@tauri-apps/plugin-os";
@@ -17,8 +18,10 @@ import {
   type TranscribeAcceleratorSetting,
 } from "@/bindings";
 import { useModelRouting } from "@/hooks/useModelRouting";
+import { useInputAccess } from "@/hooks/useInputAccess";
 import { useSettings } from "@/hooks/useSettings";
-import { getSupportedLanguage } from "@/i18n";
+import { keycapLabel, type OSType } from "@/lib/utils/keyboard";
+import { menusFor } from "@/i18n";
 import {
   ACCENTS,
   DEFAULT_ACCENT,
@@ -26,7 +29,9 @@ import {
   lookOf,
   onTop,
 } from "@/lib/utils/look";
+import { SHORTCUT_ROWS } from "@/lib/shortcutRows";
 import { BarPreview } from "./BarPreview";
+import { OverrideSteps } from "@/components/shared/OverrideSteps";
 import type { SettingsGroupId } from "@/components/shell/routes";
 import { DeleteAllHistory } from "@/pages/home/privacy/DeleteAllHistory";
 import {
@@ -45,21 +50,39 @@ import {
   type RowDef,
 } from "./rows";
 
+// The native windows share one preference. Never copy the temporary
+// visibility of a live answer into the saved preference.
+const CaptureSwitch = () => {
+  const { t } = useTranslation();
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    const off = listen<Awaited<ReturnType<typeof commands.readerState>>>(
+      "reader-state",
+      ({ payload }) => setOn(payload.options.private),
+    );
+    void commands
+      .readerState()
+      .then((s) => setOn((current) => current ?? s.options.private));
+    return () => {
+      void off.then((stop) => stop());
+    };
+  }, []);
+  const linux = type() === "linux";
+  return (
+    <Switch
+      label={t("reader.page.private")}
+      disabled={linux || on === null}
+      on={!linux && (on ?? true)}
+      onChange={async (next) => {
+        const { options } = await commands.readerState();
+        await commands.readerSetOptions({ ...options, private: next });
+      }}
+    />
+  );
+};
+
 export const KALIMA_REPO = "https://github.com/yeegz/kalima";
 const HANDY_REPO = "https://github.com/cjpais/Handy";
-
-/** Shortcuts in the board's order (Settings › Shortcuts). */
-const SHORTCUT_ROWS = [
-  ["transcribe", "hold"],
-  ["hands_free", "free"],
-  ["edit_selection", "voiceEdit"],
-  ["paste_last", "last"],
-  ["swap_said", "swap"],
-  ["switch_language", "lang"],
-  ["record_session", "record"],
-  ["translate", "tr"],
-  ["cancel", "esc"],
-] as const;
 
 // Board PIC (app_script.js): window pictures for Appearance and Where it sits.
 const THEME_PICS: PicDef[] = [
@@ -82,6 +105,9 @@ const SOUNDS: SoundTheme[] = ["marimba", "click", "pop"];
 
 const isLocal = (baseUrl: string | undefined) =>
   !!baseUrl && /\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(baseUrl);
+
+/** Ollama answers these on its own servers (`runs_elsewhere` in local_llm.rs). */
+const isOllamaCloud = (model: string) => /:([^:]*-)?cloud$/i.test(model.trim());
 
 /** The bar's look when it was last on, for turning it back on. */
 const BAR_STYLE_KEY = "kalima.bar.style";
@@ -127,6 +153,8 @@ export const useSettingsGroups = (extra: {
   const [appVersion, setAppVersion] = useState("");
   const [hasLid, setHasLid] = useState(false);
   const updater = useUpdaterStore();
+  const access = useInputAccess();
+  const [allowing, setAllowing] = useState(false);
 
   useEffect(() => {
     commands.getAvailableAccelerators().then((available) => {
@@ -215,8 +243,13 @@ export const useSettingsGroups = (extra: {
     .map(([binding, id]) => ({
       id,
       name: n(id),
-      detail:
-        id !== "tr"
+      // Other keys while macOS keeps these from working (27.3).
+      detail: access?.stand_ins[binding]
+        ? t("kalimaSettings.access.standIn", {
+            // Left to right in a right-to-left line too.
+            keys: `\u2066${keycapLabel(access.stand_ins[binding], os as OSType)}\u2069`,
+          })
+        : id !== "tr"
           ? d(id)
           : cantTranslate
             ? t("kalimaSettings.rows.tr.needsModel")
@@ -516,6 +549,31 @@ export const useSettingsGroups = (extra: {
   const pasteChoice: PasteMethod =
     pasteMethod === "direct" || pasteMethod === "none" ? pasteMethod : "ctrl_v";
   const pasting: RowDef[] = [
+    // macOS 27.3 and later: for every app, some or none, and the way there.
+    ...(access?.can_choose_apps
+      ? [
+          {
+            id: "access",
+            name: t("onboarding.permissions.accessibility.boardName"),
+            detail: t(
+              `kalimaSettings.access.${access.access === "chosen" ? "some" : access.access}`,
+            ),
+            help: allowing && access.access !== "full" && (
+              <OverrideSteps chosen={access.access === "chosen"} />
+            ),
+            control: (
+              <LinkAction
+                icon="keys"
+                label={t("onboarding.permissions.openSettings")}
+                onClick={() => {
+                  setAllowing(true);
+                  void commands.openAccessibilityPrivacySettings();
+                }}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       id: "paste",
       name: n("paste"),
@@ -575,16 +633,27 @@ export const useSettingsGroups = (extra: {
   const tidyOn = getSetting("post_process_enabled") ?? false;
   // Voice edit, session notes and a style picked in the bar use the provider
   // even with tidy-up off. Without a model it's never asked.
+  const model =
+    provider && getSetting("post_process_models")?.[provider.id]?.trim();
   const cloud =
-    provider &&
-    provider.id !== "apple_intelligence" &&
-    !isLocal(provider.base_url) &&
-    getSetting("post_process_models")?.[provider.id]?.trim()
-      ? provider
-      : undefined;
+    !provider || !model || provider.id === "apple_intelligence"
+      ? undefined
+      : !isLocal(provider.base_url)
+        ? provider.label
+        : isOllamaCloud(model)
+          ? "Ollama"
+          : undefined;
   const historyLimit = getSetting("history_limit") ?? 500;
   const HISTORY_LIMITS = [50, 200, 500, 2000, 10000];
   const privacy: RowDef[] = [
+    {
+      id: "screenCapture",
+      name: t("reader.page.private"),
+      detail: t(
+        os === "linux" ? "reader.page.privateLinux" : "reader.page.privateLine",
+      ),
+      control: <CaptureSwitch />,
+    },
     {
       id: "leaves",
       name: n("leaves"),
@@ -596,7 +665,7 @@ export const useSettingsGroups = (extra: {
       control: (
         <Value>
           {cloud
-            ? t("kalimaSettings.privacy.textTo", { provider: cloud.label })
+            ? t("kalimaSettings.privacy.textTo", { provider: cloud })
             : t("kalimaSettings.privacy.nothing")}
         </Value>
       ),
@@ -671,7 +740,11 @@ export const useSettingsGroups = (extra: {
   const appLanguage = getSetting("app_language") ?? "en";
   const followsMain = getSetting("app_language_follows_main") ?? true;
   const spoken = getSetting("spoken_languages") ?? [];
-  const mainUiLanguage = () => getSupportedLanguage(spoken[0] ?? "en") ?? "en";
+  const mainUiLanguage = () =>
+    menusFor(spoken[0] ?? "en", {
+      menus: appLanguage,
+      script: getSetting("chinese_script"),
+    }) ?? "en";
   const uiChoice = followsMain ? "main" : appLanguage === "ar" ? "ar" : "en";
   const themeValue = getSetting("theme") ?? "system";
   const textSize = getSetting("text_size") ?? "default";
@@ -706,7 +779,7 @@ export const useSettingsGroups = (extra: {
       case "available":
         return `${versionPrefix}${t("kalimaSettings.about.available", {
           version: updater.availableVersion ?? "",
-        })}`;
+        })}${updater.managed ? ` ${t("kalimaSettings.about.cannotUpdate")}` : ""}`;
       case "downloading":
         return updater.downloadProgress !== null
           ? t("footer.downloading", {
@@ -720,6 +793,8 @@ export const useSettingsGroups = (extra: {
       case "offline":
       case "error":
         return `${versionPrefix}${t("kalimaSettings.about.checkFailed")}`;
+      case "install-failed":
+        return `${versionPrefix}${t("kalimaSettings.about.installFailed")}`;
       default:
         return `${versionPrefix}${
           lastChecked
@@ -732,7 +807,7 @@ export const useSettingsGroups = (extra: {
   const handleUpdateAction = async () => {
     if (s.updateChecksLocked) return;
     if (updater.availableUpdate) {
-      await updater.installAvailableUpdate().catch(() => {});
+      await updater.installAvailableUpdate();
       return;
     }
     await updater.checkForUpdates({
@@ -747,12 +822,20 @@ export const useSettingsGroups = (extra: {
     detail: updateStatusDetail,
     control: (
       <ButtonAction
-        icon={updater.availableUpdate ? "download" : "retry"}
-        label={
-          updater.availableUpdate
-            ? t("kalimaSettings.about.install")
-            : t("kalimaSettings.about.checkNow")
+        icon={
+          !updater.availableUpdate
+            ? "retry"
+            : updater.managed
+              ? "ext"
+              : "download"
         }
+        label={t(
+          !updater.availableUpdate
+            ? "kalimaSettings.about.checkNow"
+            : updater.managed
+              ? "kalimaSettings.about.downloadPage"
+              : "kalimaSettings.about.install",
+        )}
         onClick={handleUpdateAction}
         disabled={updaterBusy || s.updateChecksLocked === true}
       />
@@ -835,7 +918,7 @@ export const useSettingsGroups = (extra: {
     sw("login", "autostart_enabled", true),
     sw("window", "start_hidden", true, undefined, true),
     sw(
-      "menubar",
+      isMac ? "menubar" : "tray",
       "show_tray_icon",
       true,
       t(
@@ -853,7 +936,6 @@ export const useSettingsGroups = (extra: {
       s.updateChecksLocked === true,
     ),
   ];
-  if (!isMac) app[5] = { ...app[5], name: n("tray") };
 
   // ---- Advanced ------------------------------------------------------------
   const accelerator = getSetting("transcribe_accelerator") ?? "auto";
@@ -900,14 +982,12 @@ export const useSettingsGroups = (extra: {
                 ]
           }
           onChange={async (v) => {
-            const [kind, id] = v.split(":");
-            await updateSetting(
-              "transcribe_gpu_device",
-              kind === "gpu" ? id : null,
-            );
+            // A card's id has colons of its own.
+            const card = v.startsWith("gpu:") ? v.slice(4) : null;
+            await updateSetting("transcribe_gpu_device", card);
             await updateSetting(
               "transcribe_accelerator",
-              kind as TranscribeAcceleratorSetting,
+              (card === null ? v : "gpu") as TranscribeAcceleratorSetting,
             );
           }}
         />

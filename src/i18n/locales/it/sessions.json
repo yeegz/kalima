@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "A Kalima serve prima un modello vocale. Scaricane uno in Modelli.",
       "no_microphone": "Kalima non sente nessun microfono. Controlla che sia collegato e consentito nelle impostazioni di privacy del sistema.",
+      "other_microphone": "Il microfono che hai scelto non è stato trovato, quindi viene usato quello predefinito del computer.",
       "no_call_sound": "Viene registrato solo il tuo microfono. L'audio della chiamata non era accessibile.",
       "busy": "Un'altra sessione è ancora in corso.",
       "empty_file": "Non si sente nulla.",
@@ -168,7 +169,7 @@
       "disk": "Una parte di questa sessione non è stata salvata. Il disco potrebbe essere pieno.",
       "part_failed": "Una parte non è stata trascritta. L'audio è conservato: riscrivi gli appunti per riprovare.",
       "no_notes": "Il modello di scrittura non ha risposto. Riscrivi gli appunti per riprovare.",
-      "call_silent": "Kalima non sente nulla dal computer. Se la chiamata è in corso, consenti a Kalima di registrare l'audio del computer nelle impostazioni di privacy del sistema."
+      "call_silent": "Kalima non sente nulla dal computer. Se la chiamata è in corso, consenti a Kalima di registrare l'audio del computer nelle impostazioni di privacy del sistema. La chiamata deve anche passare dall'uscita audio predefinita del computer."
     },
     "voices": {
       "title": "Chi ha parlato",

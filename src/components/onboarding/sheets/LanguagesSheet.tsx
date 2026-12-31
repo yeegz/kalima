@@ -12,6 +12,7 @@ import {
   varietyLabel,
 } from "@/lib/languages/varieties";
 import { dialectRatingFor } from "@/lib/models/rating";
+import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { G, Glyph, Meter } from "../icons";
 import type { Speak } from "../onboardingStore";
 
@@ -126,6 +127,7 @@ export const LanguagesSheet: React.FC<LanguagesSheetProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKeyEvent(e.nativeEvent)) return;
               if (e.key === "Enter" && matches.length > 0) {
                 e.preventDefault();
                 addLanguage(matches[0].code);

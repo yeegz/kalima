@@ -1,0 +1,736 @@
+/* Scripts page: the list, the editor with its parts, and Answers. */
+
+/* As wide as Settings: on a large screen a control stays by its name, and a
+   line can still be read. */
+.kalima-app .page-inner:has(> .k-sc-panel) {
+  max-width: 920px;
+}
+.kalima-app .k-sc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kalima-app .k-sc-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 8px;
+}
+.kalima-app .k-sc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline-end: 8px;
+}
+/* From the names to the buttons. */
+.kalima-app .k-sc-row + .k-sc-row {
+  background: linear-gradient(var(--line) 0 0) 50% 0 / calc(100% - 16px) 1px
+    no-repeat;
+}
+.kalima-app .k-sc-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 11px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.kalima-app .k-sc-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.kalima-app .k-sc-open:hover .k-sc-title {
+  color: var(--accent);
+}
+.kalima-app .k-sc-open:focus-visible,
+.kalima-app .k-sc-part:focus-visible,
+.kalima-app .k-sc-text:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .k-sc-length {
+  font-size: 12px;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+.kalima-app .k-sc-trouble,
+.kalima-app .k-sc-asked p.k-sc-trouble,
+.kalima-app .k-sc-option small.k-sc-trouble {
+  color: var(--danger);
+}
+
+.kalima-app .k-sc-options {
+  padding: 2px 16px;
+}
+.kalima-app .k-sc-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 48px;
+  padding-block: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.kalima-app .k-sc-option + .k-sc-option {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.kalima-app .k-sc-option small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  color: var(--ink2);
+}
+
+.kalima-app .k-sc-remote {
+  scroll-margin-block: 16px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.kalima-app .k-sc-remote > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+/* The code folds out under the switch, and into the phone once it is there. */
+.kalima-app .k-sc-fold {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-smooth) var(--spring-smooth),
+    opacity var(--dur-quick) var(--ease-out-soft);
+}
+.kalima-app .k-sc-fold[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.kalima-app .k-sc-fold > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+.kalima-app :is(.k-sc-code, .k-sc-phone) {
+  display: flex;
+  align-items: center;
+}
+.kalima-app .k-sc-code {
+  /* Under the code where there is no room for them beside it. */
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  padding-block: 16px 14px;
+}
+.kalima-app .k-sc-code > div:last-child {
+  flex: 1 1 260px;
+}
+.kalima-app .k-sc-phone {
+  gap: 12px;
+  padding-block: 14px 10px;
+}
+.kalima-app .k-sc-phone > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.kalima-app .k-sc-there {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--knob);
+  background: var(--on);
+  animation: k-sc-there var(--dur-spring-pop) var(--spring-pop) both;
+}
+@keyframes k-sc-there {
+  from {
+    scale: 0.6;
+  }
+}
+.kalima-app .k-sc-there svg {
+  width: 14px;
+  height: 14px;
+}
+/* A camera needs the code dark on white, on a dark screen too. */
+.kalima-app .k-sc-qr {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 208px;
+  height: 208px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.kalima-app .k-sc-qr img {
+  width: 100%;
+  height: 100%;
+}
+.kalima-app .k-sc-qr svg {
+  position: absolute;
+  width: 34px;
+  /* On white, on a dark screen too. */
+  color: var(--light-color-logo-primary);
+}
+.kalima-app .k-sc-code ol {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.kalima-app .k-sc-code li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+  max-width: 60ch;
+  font-weight: 400;
+  line-height: 22px;
+  counter-increment: step;
+}
+.kalima-app .k-sc-code li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--line);
+}
+
+.kalima-app .k-sc-keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 32px;
+  margin: 0;
+  padding-inline: 16px;
+}
+.kalima-app .k-sc-keys div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 26px;
+}
+.kalima-app .k-sc-keys dt {
+  font-size: 12px;
+  color: var(--ink2);
+}
+.kalima-app .k-sc-keys dd {
+  margin: 0;
+}
+/* Nobody pressed these. */
+.kalima-app .k-sc-keys .key {
+  flex-shrink: 0;
+  white-space: nowrap;
+  animation: none;
+}
+
+/* Apart from the others: it is the one that stops everything. */
+.kalima-app .k-sc-keys div[data-end] {
+  grid-column: 1;
+  margin-top: 10px;
+}
+.kalima-app .k-sc-keys div[data-end] dt {
+  color: var(--danger);
+}
+
+.kalima-app .k-sc-either {
+  display: grid;
+}
+.kalima-app .k-sc-either > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.kalima-app .k-sc-either > [aria-hidden="true"] {
+  visibility: hidden;
+}
+
+/* Start is filled; End is only an outline, in red. They change at once: on
+   the way, End would be red on Start's orange. */
+.kalima-app .btn.k-sc-startend {
+  transition: scale var(--dur-release) var(--ease-out-soft);
+}
+.kalima-app .btn.k-sc-end {
+  background: transparent;
+  color: var(--danger);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.kalima-app .btn.k-sc-end:hover {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.kalima-app .btn.k-sc-end:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--danger),
+    0 0 0 3px var(--accentRing);
+}
+
+/* The editor fills the page: the text scrolls, not the window. */
+.kalima-app .k-sc-editor {
+  container: k-sc-editor / inline-size;
+  max-width: 920px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.kalima-app .k-sc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kalima-app .k-sc-back {
+  margin-inline-start: -8px;
+}
+.kalima-app .k-sc-back:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.kalima-app .k-sc-name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  outline: none;
+  text-overflow: ellipsis;
+  /* Beside the way back, whichever way the name itself runs. */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.kalima-app .k-sc-name:focus {
+  box-shadow: 0 0 0 3px var(--accentRing);
+}
+.kalima-app .k-sc-name::placeholder {
+  color: var(--ink3);
+}
+.kalima-app .k-sc-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 208px;
+  gap: 20px;
+}
+.kalima-app .k-sc-text {
+  width: 100%;
+  height: 100%;
+  padding: 18px 20px;
+  border: 0;
+  resize: none;
+  outline: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 25px;
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.kalima-app .k-sc-text::placeholder {
+  color: var(--ink3);
+}
+.kalima-app .k-sc-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kalima-app .k-sc-outline {
+  list-style: none;
+  /* Room for a focus ring, out of line with nothing, and under the last one
+     for the fade that says there are more. */
+  margin: 0 -3px -11px;
+  padding: 3px 3px 14px;
+  overflow-y: auto;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
+}
+.kalima-app .k-sc-outline li {
+  display: flex;
+  align-items: center;
+}
+.kalima-app .k-sc-outline .iconbtn {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+.kalima-app .k-sc-outline .iconbtn:hover,
+.kalima-app .k-sc-outline .iconbtn:focus-visible {
+  opacity: 1;
+}
+.kalima-app .k-sc-outline .iconbtn:disabled {
+  opacity: 0.15;
+  cursor: default;
+}
+.kalima-app .k-sc-part {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  white-space: nowrap;
+  text-align: start;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+/* Cut at the end of the name, whichever way it runs. */
+.kalima-app .k-sc-part bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.kalima-app .k-sc-part:hover {
+  background: var(--sunk);
+}
+.kalima-app .k-sc-help {
+  margin: 0;
+  padding-inline: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink2);
+}
+.kalima-app .k-sc-fill {
+  flex: 1;
+}
+.kalima-app .k-sc-side > .k-sc-length {
+  padding-inline: 8px;
+}
+.kalima-app .k-sc-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* In the place of the length and the buttons, and as high. */
+.kalima-app .k-sc-side .k-dict-confirm {
+  justify-content: flex-start;
+  animation: kalima-fade var(--dur-micro) var(--ease-out);
+}
+.kalima-app .k-sc-side .k-dict-confirm > span {
+  flex-basis: 100%;
+  padding-inline: 8px;
+}
+/* No room beside the text: its parts and the buttons go under it. */
+@container k-sc-editor (max-width: 540px) {
+  .kalima-app .k-sc-cols {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 12px;
+  }
+  .kalima-app .k-sc-side {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+  .kalima-app .k-sc-outline {
+    box-sizing: border-box;
+    flex: 1 0 100%;
+    max-height: 122px;
+  }
+  .kalima-app .k-sc-outline + .k-sc-help,
+  .kalima-app .k-sc-fill {
+    display: none;
+  }
+  .kalima-app .k-sc-help {
+    flex-basis: 100%;
+  }
+  .kalima-app .k-sc-side > .k-sc-length {
+    flex: 1;
+  }
+  .kalima-app .k-sc-side .k-dict-confirm {
+    flex: 1;
+  }
+  .kalima-app .k-sc-side .k-dict-confirm > span {
+    flex: 1;
+  }
+}
+
+/* Answers */
+.kalima-app .k-sc-ask {
+  padding: 16px 16px 6px;
+}
+.kalima-app .k-sc-asked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding-bottom: 14px;
+}
+.kalima-app .k-sc-asked > div {
+  flex: 1 1 260px;
+}
+.kalima-app .k-sc-ask .k-sc-option {
+  padding-top: 10px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.kalima-app .k-sc-addkeys {
+  display: flex;
+  margin-top: 8px;
+}
+.kalima-app .k-sc-ask .btn {
+  flex-shrink: 0;
+}
+.kalima-app .k-sc-ask .h,
+.kalima-app .k-sc-block .h {
+  margin: 0;
+}
+.kalima-app .k-sc-ask p {
+  margin: 5px 0 0;
+  max-width: 62ch;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink2);
+}
+.kalima-app .k-sc-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kalima-app .k-sc-blockhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline: 16px;
+}
+.kalima-app .k-sc-facts {
+  height: 150px;
+  padding-inline: 16px;
+  font-size: 14px;
+  line-height: 22px;
+}
+.kalima-app .k-sc-voice {
+  padding: 2px 16px 16px;
+}
+.kalima-app .k-sc-phrases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 2px 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--ink);
+}
+.kalima-app .k-sc-teach {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+/* Two lines, for what is pasted and for the longer hints. */
+.kalima-app .k-sc-teach .field {
+  flex: 1;
+  height: 54px;
+  padding: 9px 11px;
+  line-height: 18px;
+}
+.kalima-app .k-sc-teach :is(.btn, .act) {
+  flex-shrink: 0;
+  height: 32px;
+}
+.kalima-app .k-sc-teach .k-dict-confirm {
+  flex-wrap: nowrap;
+  animation: kalima-fade var(--dur-micro) var(--ease-out);
+}
+
+/* Look: the card as it will be, over everything that changes it. */
+.kalima-app .k-lk {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* It stays in sight while the page scrolls under it, and fades it out. */
+.kalima-app .k-lk-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: -12px -30px -14px;
+  padding: 12px 30px 14px;
+  background: linear-gradient(var(--ground) calc(100% - 14px), transparent);
+}
+.kalima-app .k-lk-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  /* A desktop lit by the colour of the word being said. */
+  background:
+    radial-gradient(
+      70% 90% at 50% 110%,
+      rgba(var(--c), 0.34),
+      rgba(var(--c), 0) 100%
+    ),
+    linear-gradient(200deg, #64727b, #8d8378 55%, #b7a48f);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.kalima-app .k-lk-screen {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 600px);
+  width: 1200px;
+  transform-origin: 50% 0;
+  transition: transform var(--dur-morph) var(--spring-smooth);
+}
+.kalima-app .k-lk-menubar {
+  position: absolute;
+  /* To both ends, however wide the page and small the screen. */
+  inset: 0 -100% auto;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.kalima-app .k-lk-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  background: #000;
+  border-radius: 0 0 11px 11px;
+}
+.kalima-app .k-lk-place {
+  display: flex;
+  justify-content: center;
+  transition: translate var(--dur-morph) var(--spring-morph);
+}
+
+.kalima-app .k-lk-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.kalima-app .k-lk-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0 0 2px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: scale var(--dur-release) var(--ease-out-soft);
+}
+.kalima-app .k-lk-preset[aria-pressed="true"],
+.kalima-app .k-lk-preset:hover {
+  color: var(--ink);
+}
+.kalima-app .k-lk-preset[aria-pressed="true"] {
+  font-weight: 600;
+}
+.kalima-app .k-lk-preset:focus-visible {
+  outline: none;
+}
+.kalima-app .k-lk-pic {
+  width: 100%;
+  border-radius: 11px;
+  background: linear-gradient(200deg, #64727b, #8d8378 55%, #b7a48f);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: box-shadow var(--dur-micro) var(--ease-out-soft);
+  fill: #000;
+  stroke-linecap: round;
+}
+/* Its lines begin where the words do. */
+.kalima-app .k-lk-pic:dir(rtl) {
+  transform: scaleX(-1);
+}
+.kalima-app .k-lk-preset:hover .k-lk-pic {
+  box-shadow: 0 0 0 1px var(--ink3);
+}
+.kalima-app .k-lk-preset[aria-pressed="true"] .k-lk-pic {
+  box-shadow:
+    0 0 0 2px var(--ground),
+    0 0 0 4px var(--ink);
+}
+.kalima-app .k-lk-preset:focus-visible .k-lk-pic {
+  box-shadow:
+    0 0 0 2px var(--ground),
+    0 0 0 5px var(--accentRing);
+}
+.kalima-app .k-lk-pic :is(.faint, .next, .word, .light, .line) {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.kalima-app .k-lk-pic .faint {
+  stroke-opacity: 0.38;
+}
+.kalima-app .k-lk-pic .thick {
+  stroke-width: 6;
+}
+.kalima-app .k-lk-pic .word {
+  stroke: rgb(var(--c));
+}
+.kalima-app .k-lk-pic .line {
+  stroke: rgb(var(--rd-mark));
+  stroke-width: 1.4;
+}
+.kalima-app .k-lk-pic .light {
+  stroke: rgba(var(--rd-glow), 0.32);
+  stroke-width: 13;
+}
+.kalima-app .k-lk-pic .box {
+  fill: rgba(var(--rd-mark), 0.2);
+  stroke: rgba(var(--rd-mark), 0.6);
+}
+.kalima-app .k-lk-views {
+  flex: none;
+}
+.kalima-app .k-lk .set-group {
+  gap: 8px;
+}
+/* At its end the knob stays clear of the number. */
+.kalima-app .k-lk .set-slider {
+  gap: 15px;
+}
+.kalima-app .k-lk-reset {
+  align-self: flex-start;
+}
+.kalima-app .k-lk-reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (max-width: 760px) {
+  .kalima-app .k-lk-presets {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kalima-app :is(.k-lk-screen, .k-lk-place) {
+    transition: none;
+  }
+  .kalima-app .k-sc-fold {
+    transition: none;
+  }
+  .kalima-app .k-sc-there {
+    animation: none;
+  }
+}

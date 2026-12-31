@@ -1,8 +1,15 @@
 import { create } from "zustand";
-import { check, type Update } from "@tauri-apps/plugin-updater";
+import {
+  check,
+  type DownloadEvent,
+  type Update,
+} from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { areModelsLocked } from "@/stores/transcriptionJobsStore";
-import { notify } from "@/stores/noticeStore";
+import { notify, useNoticeStore } from "@/stores/noticeStore";
+import { PORTABLE_RELEASES_URL } from "@/components/update-checker/portableInstaller";
+import { commands } from "@/bindings";
 import i18n from "@/i18n";
 
 export type UpdateStatus =
@@ -12,8 +19,10 @@ export type UpdateStatus =
   | "available"
   | "downloading"
   | "installing"
+  /** The check failed. */
   | "error"
-  | "offline";
+  | "offline"
+  | "install-failed";
 
 export type UpdateErrorKind =
   | "offline"
@@ -22,6 +31,9 @@ export type UpdateErrorKind =
   | "endpoint"
   | "busy"
   | null;
+
+/** The one notice about updates: a new one takes the last one's place. */
+export const UPDATE_NOTICE_KEY = "kalima-app-update";
 
 const LAST_CHECKED_KEY = "kalima.updater.lastCheckedAt";
 const DISMISSED_VERSION_KEY = "kalima.updater.dismissedVersion";
@@ -79,6 +91,9 @@ export function classifyUpdateError(err: unknown): UpdateErrorKind {
 interface UpdaterState {
   status: UpdateStatus;
   availableUpdate: Update | null;
+  /** This copy came with a package manager (Flatpak, Snap, Nix) and can't replace
+   * itself: an update is offered as a download instead. */
+  managed: boolean;
   availableVersion: string | null;
   releaseNotes: string | null;
   /** `null` when contentLength is unknown (indeterminate progress); `0..100` when known. */
@@ -92,15 +107,60 @@ interface UpdaterState {
     manual: boolean;
     locked?: boolean;
   }) => Promise<Update | null>;
-  /** Download, verify, install, and relaunch the available update. Refuses if a transcription is active. */
+  /**
+   * Download, verify, install, and relaunch the available update. Never cuts
+   * off a dictation, a recording, a transcription or an open script: it says
+   * so, and can be asked again. Says itself what went wrong; never throws.
+   */
   installAvailableUpdate: () => Promise<void>;
   /** Suppress repeated automatic notifications for the currently available version. */
   dismissVersion: (version: string) => void;
 }
 
+/** Says what failed and offers the page to download the app from by hand. */
+function tellInstallFailed(detail: string): void {
+  notify({
+    key: UPDATE_NOTICE_KEY,
+    title: i18n.t("kalimaSettings.about.installFailed"),
+    detail,
+    action: {
+      label: i18n.t("kalimaSettings.about.downloadPage"),
+      onClick: () => {
+        useNoticeStore.getState().clearLocal(UPDATE_NOTICE_KEY);
+        void openUrl(PORTABLE_RELEASES_URL);
+      },
+    },
+  });
+}
+
+/** Says that something is still going, and offers to install once it's over. */
+function tellBusy(): void {
+  notify({
+    key: UPDATE_NOTICE_KEY,
+    level: "warning",
+    title: i18n.t("errors.updateBusy"),
+    action: {
+      label: i18n.t("kalimaSettings.about.install"),
+      onClick: () => {
+        useNoticeStore.getState().clearLocal(UPDATE_NOTICE_KEY);
+        void useUpdaterStore.getState().installAvailableUpdate();
+      },
+    },
+  });
+}
+
+/** Whether restarting now would cut something off. */
+const busy = async () => areModelsLocked() || (await commands.updateMustWait());
+
+const BUSY_CHECK_MS = 1000;
+
+/** The update whose download is done: asked again, it only installs. */
+let downloadedUpdate: Update | null = null;
+
 export const useUpdaterStore = create<UpdaterState>((set, get) => ({
   status: "idle",
   availableUpdate: null,
+  managed: false,
   availableVersion: null,
   releaseNotes: null,
   downloadProgress: null,
@@ -155,9 +215,13 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       if (!update) writeStorage(LAST_CHECKED_KEY, nowIso);
 
       if (update) {
+        const mode = await commands
+          .getUpdateInstallMode()
+          .catch(() => "self_update" as const);
         set({
           status: "available",
           availableUpdate: update,
+          managed: typeof mode === "object" && "package_manager" in mode,
           availableVersion: update.version,
           releaseNotes: update.body ?? null,
           downloadProgress: null,
@@ -191,7 +255,7 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
   },
 
   installAvailableUpdate: async () => {
-    const { availableUpdate, status } = get();
+    const { availableUpdate, managed, status } = get();
     if (
       !availableUpdate ||
       status === "downloading" ||
@@ -200,33 +264,17 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       return;
     }
 
-    // Never interrupt an active transcription job.
-    if (areModelsLocked()) {
-      set({
-        errorKind: "busy",
-        errorMessage:
-          "Wait for the active transcription to finish before updating.",
-      });
-      // The update notice has already closed: say why nothing happened.
-      notify({ title: i18n.t("errors.updateBusy") });
+    // Never overwrite what a package manager installed.
+    if (managed) {
+      void openUrl(PORTABLE_RELEASES_URL);
       return;
     }
 
-    // Never attempt to overwrite an externally managed Linux package (.deb, .rpm, Flatpak, Nix, Snap).
-    try {
-      const { commands } = await import("@/bindings");
-      const mode = await commands.getUpdateInstallMode();
-      if (typeof mode === "object" && "package_manager" in mode) {
-        set({
-          status: "error",
-          errorKind: "endpoint",
-          errorMessage: `Kalima is managed by ${mode.package_manager.manager}. Update through your package manager instead.`,
-        });
-        return;
-      }
-    } catch {
-      // Proceed with standard Tauri updater if install-mode detection is unavailable.
-    }
+    const wait = () => {
+      set({ status: "available", errorKind: "busy", errorMessage: null });
+      // The update notice has already closed: say why nothing happened.
+      tellBusy();
+    };
 
     set({
       status: "downloading",
@@ -238,7 +286,8 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
     let total = 0;
     let downloaded = 0;
     try {
-      await availableUpdate.downloadAndInstall((event) => {
+      if (await busy()) return wait();
+      const onDownload = (event: DownloadEvent) => {
         if (event.event === "Started") {
           total = event.data.contentLength ?? 0;
           downloaded = 0;
@@ -256,19 +305,29 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
                 : null,
           });
         } else if (event.event === "Finished") {
-          set({ status: "installing", downloadProgress: 100 });
+          set({ downloadProgress: 100 });
         }
-      });
+      };
+      if (downloadedUpdate !== availableUpdate) {
+        await availableUpdate.download(onDownload);
+        downloadedUpdate = availableUpdate;
+      }
+      // Something may have begun during the download. Installing ends the app
+      // by itself on Windows, so this is the last moment to ask.
+      if (await busy()) return wait();
       set({ status: "installing", downloadProgress: 100 });
+      await availableUpdate.install();
+      // The new version is in place; what began meanwhile may still finish.
+      while (await busy())
+        await new Promise((next) => setTimeout(next, BUSY_CHECK_MS));
       await relaunch();
     } catch (err) {
+      console.error("Failed to install update:", err);
       const kind = classifyUpdateError(err);
-      set({
-        status: kind === "offline" ? "offline" : "error",
-        errorKind: kind,
-        errorMessage: err instanceof Error ? err.message : String(err),
-      });
-      throw err;
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      downloadedUpdate = null;
+      set({ status: "install-failed", errorKind: kind, errorMessage });
+      tellInstallFailed(errorMessage);
     }
   },
 

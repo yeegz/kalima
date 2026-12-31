@@ -13,7 +13,8 @@
       "notes": "Голосовые заметки",
       "styles": "Стили",
       "dictionary": "Словарь",
-      "models": "Модели"
+      "models": "Модели",
+      "scripts": "Тексты"
     },
     "groups": {
       "shortcuts": "Сочетания клавиш",

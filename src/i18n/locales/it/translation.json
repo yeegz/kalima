@@ -100,7 +100,16 @@
         "why": "Per sentire gli altri nelle riunioni online. Puoi saltarlo."
       },
       "hintNeeded": "I primi due sono necessari",
-      "stuckMac": "È già attivo lì? Disattiva e riattiva Kalima, oppure <relaunch>riavvialo</relaunch>."
+      "stuckMac": "È già attivo lì? Disattiva e riattiva Kalima, oppure <relaunch>riavvialo</relaunch>.",
+      "override": {
+        "add": "Fai clic su <b>+</b> sotto l'elenco e scegli <b>Kalima</b>.",
+        "override": "Scegli <b>Ignora protezioni di sistema</b>, non “Scegli app”.",
+        "confirm": "Fai clic su <b>OK</b> a ogni avviso, poi su <b>Consenti</b>.",
+        "chosen": "Hai scelto solo alcune app. Per consentirle tutte, prima rimuovi Kalima con <b>−</b>, poi:",
+        "without": "Senza, le tue parole vengono copiate, pronte da incollare.",
+        "withoutChosen": "Nelle altre app le tue parole vengono copiate, pronte da incollare.",
+        "skip": "Continua senza"
+      }
     },
     "shell": {
       "back": "Indietro",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Errore nella configurazione della scorciatoia: {{error}}"
+          "set": "Errore nella configurazione della scorciatoia: {{error}}",
+          "taken": "«{{name}}» usa già questi tasti"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Non è stato rilevato alcun dispositivo di ingresso audio. Collega un microfono o delle cuffie e riprova.",
     "microphoneSilentTitle": "Il microfono è muto",
     "microphoneSilent": "Il microfono ha inviato solo silenzio. Verifica che non sia disattivato o scegli un altro microfono in Impostazioni.",
+    "microphoneLostTitle": "Microfono perso. Mancano delle parole.",
+    "microphoneLost": "Il microfono si è fermato mentre parlavi, quindi qui c'è solo quello che hai detto prima.",
+    "recordingNotSavedTitle": "Impossibile salvare la registrazione",
+    "recordingNotSaved": "Le tue parole sono state inserite, ma l'audio non è stato salvato. Controlla che ci sia spazio libero su questo computer.",
     "recordingFailedTitle": "Impossibile avviare la registrazione",
     "modelLoadFailed": "Kalima non è riuscito a caricare questo modello. Riprova o scegline un altro.",
     "modelLoadFailedTitle": "Impossibile caricare il modello",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Copiato. Incollalo dove vuoi.",
     "oneLanguageTitle": "Aggiungi un’altra lingua per cambiare.",
     "nothingSelectedTitle": "Prima seleziona del testo",
+    "appNotAllowedTitle": "Kalima non può leggere questa app",
+    "readerListeningTitle": "Metti in pausa il gobbo per dettare",
     "editFailedTitle": "Modifica non riuscita. Il tuo testo è invariato.",
     "fileTranscriptionFailedTitle": "Trascrizione del file non riuscita",
     "transcriptionFailedTitle": "Trascrizione non riuscita",
     "settingNotSaved": "Impossibile modificare l’impostazione",
     "settingsLoadFailed": "Kalima non è riuscito a caricare le impostazioni",
-    "updateBusy": "Attendi la fine della trascrizione, poi aggiorna"
+    "settingsLostTitle": "Le tue impostazioni erano danneggiate",
+    "settingsLost": "Kalima è ripartito con impostazioni nuove. Il vecchio file è qui:",
+    "settingsNotSavedTitle": "Impossibile salvare le impostazioni",
+    "settingsNotSaved": "Il disco potrebbe essere pieno. Libera spazio prima di chiudere Kalima.",
+    "updateBusy": "Finisci prima la registrazione, la trascrizione o il copione, poi aggiorna"
   },
   "notices": {
     "errorOne": "{{n}} errore",

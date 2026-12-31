@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { commands, events } from "@/bindings";
 import { ActionGlyph } from "@/components/shell/Glyph";
-import { useSettings } from "@/hooks/useSettings";
+import { useTalkKeys } from "@/hooks/useInputAccess";
 import { useOsType } from "@/hooks/useOsType";
 import { keycapLabels } from "@/lib/utils/keyboard";
 import { appIconSrc } from "./AppIcon";
@@ -58,8 +58,7 @@ const useFirstApps = () => {
 export const FirstDay: React.FC = () => {
   const { t } = useTranslation();
   const os = useOsType();
-  const { getSetting } = useSettings();
-  const binding = getSetting("bindings")?.transcribe?.current_binding ?? "";
+  const binding = useTalkKeys();
   const keys = binding ? keycapLabels(binding, os) : [];
   const apps = useFirstApps();
   const [phase, setPhase] = useState<Phase>("idle");

@@ -13,6 +13,7 @@ import { formatKeyCombination } from "@/lib/utils/keyboard";
 import { useOsType } from "@/hooks/useOsType";
 import { commands, events } from "@/bindings";
 import type {
+  AppSettings,
   BarShows,
   EnhancementStage,
   EnhancementStateEvent,
@@ -42,6 +43,16 @@ import { motionMs, useReducedMotion } from "@/lib/utils/motion";
  * KalimaBar, the app the words go to and the writing style above it, and the
  * words as you say them in a card when Live is on.
  */
+
+/** The keys that start a dictation now: other ones while the saved can't. */
+const talkKeys = async (settings: AppSettings): Promise<string> => {
+  const access = await commands.getInputAccess().catch(() => null);
+  return (
+    access?.stand_ins.transcribe ??
+    settings.bindings?.transcribe?.current_binding ??
+    ""
+  );
+};
 
 type OverlayState =
   | "recording"
@@ -518,7 +529,7 @@ const RecordingOverlay: React.FC = () => {
               setKeepOnScreen(s.overlay_keep_on_screen ?? false);
               setShowChips(s.overlay_show_chips ?? true);
               setBarShows(s.bar_shows ?? "both");
-              setHoldKeys(s.bindings?.transcribe?.current_binding ?? "");
+              void talkKeys(s).then(setHoldKeys);
               setPrompts(s.post_process_prompts ?? []);
             }
           } catch {
@@ -586,7 +597,7 @@ const RecordingOverlay: React.FC = () => {
               setKeepOnScreen(true);
               setShowChips(s.overlay_show_chips ?? true);
               setBarShows(s.bar_shows ?? "both");
-              setHoldKeys(s.bindings?.transcribe?.current_binding ?? "");
+              void talkKeys(s).then(setHoldKeys);
             }
           } catch {
             // Keep the last placement.
@@ -1245,7 +1256,7 @@ const RecordingOverlay: React.FC = () => {
             <NoticeBadgeIcon className="kp-notice-glyph" />
             <span>{noticeTitle}</span>
             {COPIED_NOTICES.has(shown.code) && (
-              <kbd className="kp-notice-key" aria-hidden="true">
+              <kbd className="kp-notice-key" dir="ltr" aria-hidden="true">
                 {os === "macos" ? "⌘V" : "Ctrl+V"}
               </kbd>
             )}

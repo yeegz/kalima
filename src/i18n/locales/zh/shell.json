@@ -13,7 +13,8 @@
       "notes": "语音笔记",
       "styles": "风格",
       "dictionary": "词典",
-      "models": "模型"
+      "models": "模型",
+      "scripts": "讲稿"
     },
     "groups": {
       "shortcuts": "快捷键",

@@ -127,6 +127,21 @@ pub fn recommendations_for_ram(ram_gb: Option<u32>) -> Vec<LocalLlmRecommendatio
     }
 }
 
+/// Ollama passes models with these names on to its own servers, although they
+/// are asked for on this computer.
+pub fn runs_elsewhere(model: &str) -> bool {
+    model
+        .trim()
+        .to_lowercase()
+        .rsplit_once(':')
+        .is_some_and(|(_, tag)| tag == "cloud" || tag.ends_with("-cloud"))
+}
+
+/// Whether the address is this computer's own.
+pub fn is_loopback(url: &str) -> bool {
+    crate::llm_client::is_loopback(url)
+}
+
 async fn probe_ollama(client: &reqwest::Client) -> DiscoveredLocalProvider {
     let base_url = "http://127.0.0.1:11434/v1".to_string();
     let mut models = Vec::new();
@@ -135,7 +150,17 @@ async fn probe_ollama(client: &reqwest::Client) -> DiscoveredLocalProvider {
             if let Ok(json) = resp.json::<serde_json::Value>().await {
                 if let Some(arr) = json.get("models").and_then(|v| v.as_array()) {
                     for item in arr {
-                        if let Some(name) = item.get("name").and_then(|v| v.as_str()) {
+                        // Ollama also lists models it sends on to its own
+                        // servers: those aren't local.
+                        let remote = item
+                            .get("remote_host")
+                            .and_then(|v| v.as_str())
+                            .is_some_and(|h| !h.is_empty());
+                        if let Some(name) = item
+                            .get("name")
+                            .and_then(|v| v.as_str())
+                            .filter(|name| !remote && !runs_elsewhere(name))
+                        {
                             models.push(name.to_string());
                         }
                     }
@@ -221,13 +246,30 @@ pub async fn discover() -> LocalLlmDiscoveryReport {
 
 /// Detects whether Kalima should self-update in-app (`"self_update"`) or defer
 /// to the system package manager (`"package_manager"`), preventing Kalima from
-/// attempting to overwrite Linux `.deb`, `.rpm`, Flatpak, Snap, or Nix packages.
+/// attempting to overwrite Flatpak, Snap, Nix or distro packages. Kalima's own
+/// `.deb` and `.rpm` are installed over by the updater, with `dpkg` or `rpm`.
 #[allow(dead_code)]
 #[derive(Clone, Debug, Serialize, Type, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum UpdateInstallMode {
     SelfUpdate,
     PackageManager { manager: String },
+}
+
+/// `can_update` is the rule for whether to look for updates at all. A .deb or
+/// .rpm is in /usr like a distro's own package, and does update itself.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn install_mode_at(exe: &str, can_update: bool) -> UpdateInstallMode {
+    let manager = if exe.starts_with("/nix/store/") {
+        "Nix"
+    } else if exe.starts_with("/usr/") && !can_update {
+        "system package manager (apt/dnf/pacman)"
+    } else {
+        return UpdateInstallMode::SelfUpdate;
+    };
+    UpdateInstallMode::PackageManager {
+        manager: manager.into(),
+    }
 }
 
 pub fn detect_update_install_mode() -> UpdateInstallMode {
@@ -246,20 +288,13 @@ pub fn detect_update_install_mode() -> UpdateInstallMode {
                 manager: "Snap".into(),
             };
         }
-        if let Ok(exe) = std::env::current_exe() {
-            let s = exe.to_string_lossy();
-            if s.starts_with("/nix/store/") {
-                return UpdateInstallMode::PackageManager {
-                    manager: "Nix".into(),
-                };
-            }
-            if s.starts_with("/usr/") {
-                return UpdateInstallMode::PackageManager {
-                    manager: "system package manager (apt/dnf/pacman)".into(),
-                };
-            }
+        match std::env::current_exe() {
+            Ok(exe) => install_mode_at(
+                &exe.to_string_lossy(),
+                !crate::settings::update_checks_forced_disabled(),
+            ),
+            Err(_) => UpdateInstallMode::SelfUpdate,
         }
-        UpdateInstallMode::SelfUpdate
     }
     #[cfg(not(target_os = "linux"))]
     {
@@ -282,6 +317,30 @@ pub fn get_update_install_mode() -> UpdateInstallMode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cloud_model_is_not_a_local_one() {
+        for name in ["kimi-k2.5:cloud", "gpt-oss:120b-cloud", " Qwen3:Cloud "] {
+            assert!(runs_elsewhere(name), "{name}");
+        }
+        for name in ["qwen2.5:3b", "cloud-thing:latest", "llama3.2", "x-cloud"] {
+            assert!(!runs_elsewhere(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_deb_or_rpm_that_looks_for_updates_can_install_them() {
+        let managed = |exe, can| {
+            matches!(
+                install_mode_at(exe, can),
+                UpdateInstallMode::PackageManager { .. }
+            )
+        };
+        assert!(!managed("/usr/bin/kalima", true), "the .deb and .rpm");
+        assert!(managed("/usr/bin/kalima", false), "a distro's package");
+        assert!(managed("/nix/store/abc-kalima/bin/kalima", true));
+        assert!(!managed("/home/sam/kalima", true));
+    }
 
     #[test]
     fn recommendations_scale_with_ram() {

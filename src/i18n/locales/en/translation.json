@@ -100,7 +100,16 @@
         "why": "Hear the others in online meetings. You can skip this."
       },
       "hintNeeded": "The first two are needed",
-      "stuckMac": "Already on there? Turn Kalima off and on again, or <relaunch>restart it</relaunch>."
+      "stuckMac": "Already on there? Turn Kalima off and on again, or <relaunch>restart it</relaunch>.",
+      "override": {
+        "add": "Click <b>+</b> under the list and choose <b>Kalima</b>.",
+        "override": "Choose <b>Override System Protections</b>, not Choose Apps.",
+        "confirm": "Click <b>OK</b> on each warning, then <b>Allow</b>.",
+        "chosen": "You chose some apps. To allow every app, remove Kalima with <b>−</b> first, then:",
+        "without": "Without it, your words are copied, ready to paste.",
+        "withoutChosen": "In other apps, your words are copied, ready to paste.",
+        "skip": "Continue without it"
+      }
     },
     "shell": {
       "back": "Back",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Failed to set shortcut: {{error}}"
+          "set": "Failed to set shortcut: {{error}}",
+          "taken": "“{{name}}” already uses these keys"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Connect a microphone or headset, then try again.",
     "microphoneSilentTitle": "Microphone is silent",
     "microphoneSilent": "Check that it isn't muted, or pick another microphone in Settings.",
+    "microphoneLostTitle": "Microphone lost. Some words are missing.",
+    "microphoneLost": "The microphone stopped while you were talking, so only what you said before that is here.",
+    "recordingNotSavedTitle": "Couldn't save the recording",
+    "recordingNotSaved": "Your words went in, but the sound wasn't saved. Check that there is free space on this computer.",
     "recordingFailedTitle": "Couldn't start recording",
     "modelLoadFailed": "Kalima couldn't load this speech model. Try again or pick another one in Models.",
     "modelLoadFailedTitle": "Couldn't load the speech model",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Copied. Paste it anywhere.",
     "oneLanguageTitle": "Add another language to switch.",
     "nothingSelectedTitle": "Select some text first",
+    "appNotAllowedTitle": "Kalima isn't allowed to read this app",
+    "readerListeningTitle": "Pause the script reader to dictate",
     "editFailedTitle": "Couldn't edit that. Your text is unchanged.",
     "fileTranscriptionFailedTitle": "Couldn't transcribe that file",
     "transcriptionFailedTitle": "Couldn't transcribe that",
     "settingNotSaved": "Couldn't change that setting",
     "settingsLoadFailed": "Kalima couldn't load your settings",
-    "updateBusy": "Wait for the transcription to finish, then update"
+    "settingsLostTitle": "Your settings were damaged",
+    "settingsLost": "Kalima started again with new ones. The old file is here:",
+    "settingsNotSavedTitle": "Couldn't save your settings",
+    "settingsNotSaved": "The disk may be full. Free up some space before you quit Kalima.",
+    "updateBusy": "Finish your recording, transcription or script first, then update"
   },
   "notices": {
     "errorOne": "{{n}} error",

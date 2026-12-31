@@ -13,7 +13,8 @@
       "notes": "Voice notes",
       "styles": "Styles",
       "dictionary": "Dictionary",
-      "models": "Models"
+      "models": "Models",
+      "scripts": "Scripts"
     },
     "groups": {
       "shortcuts": "Shortcuts",

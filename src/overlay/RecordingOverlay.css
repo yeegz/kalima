@@ -368,12 +368,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
-  max-width: 320px;
-  padding: 0 15px;
+  min-height: 34px;
+  max-width: 340px;
+  box-sizing: border-box;
+  padding: 7px 15px;
   flex: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: 17px;
   background: var(--kp-glass);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   backdrop-filter: blur(24px) saturate(1.6);
@@ -383,8 +384,9 @@
   color: var(--kp-ink);
   font: inherit;
   font-size: 13px;
+  line-height: 17px;
   font-weight: 600;
-  white-space: nowrap;
+  text-align: start;
   animation: kp-arrive var(--kp-in);
 }
 .kp-notice > span {
@@ -443,7 +445,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  transition: width var(--dur-pop) var(--ease-layout);
+  transition: width var(--dur-out) var(--ease-move);
 }
 .kp-swap-words {
   display: inline-flex;

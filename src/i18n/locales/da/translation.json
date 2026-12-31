@@ -100,7 +100,16 @@
         "why": "Hør de andre i onlinemøder. Du kan springe det over."
       },
       "hintNeeded": "De to første er nødvendige",
-      "stuckMac": "Er den allerede slået til? Slå Kalima fra og til igen, eller <relaunch>genstart den</relaunch>."
+      "stuckMac": "Er den allerede slået til? Slå Kalima fra og til igen, eller <relaunch>genstart den</relaunch>.",
+      "override": {
+        "add": "Klik på <b>+</b> under listen, og vælg <b>Kalima</b>.",
+        "override": "Vælg <b>Tilsidesæt systembeskyttelser</b>, ikke Vælg apps.",
+        "confirm": "Klik på <b>OK</b> ved hver advarsel og derefter på <b>Tillad</b>.",
+        "chosen": "Du har valgt nogle apps. Vil du tillade alle, så fjern først Kalima med <b>−</b>, og derefter:",
+        "without": "Uden det kopieres dine ord, klar til at sætte ind.",
+        "withoutChosen": "I andre apps kopieres dine ord, klar til at sætte ind.",
+        "skip": "Fortsæt uden"
+      }
     },
     "shell": {
       "back": "Tilbage",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Kunne ikke indstille genvej: {{error}}"
+          "set": "Kunne ikke indstille genvej: {{error}}",
+          "taken": "“{{name}}” bruger allerede de taster"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Ingen lydinputenhed blev registreret. Tilslut en mikrofon eller et headset, og prøv igen.",
     "microphoneSilentTitle": "Mikrofonen er tavs",
     "microphoneSilent": "Mikrofonen sendte kun stilhed. Tjek, at den ikke er slået fra, eller vælg en anden mikrofon under Indstillinger.",
+    "microphoneLostTitle": "Mikrofonen faldt ud. Der mangler ord.",
+    "microphoneLost": "Mikrofonen stoppede, mens du talte, så kun det, du sagde før det, er med.",
+    "recordingNotSavedTitle": "Optagelsen kunne ikke gemmes",
+    "recordingNotSaved": "Dine ord blev indsat, men lyden blev ikke gemt. Tjek, at der er ledig plads på computeren.",
     "recordingFailedTitle": "Kunne ikke starte optagelse",
     "modelLoadFailed": "Kalima kunne ikke indlæse denne model. Prøv igen, eller vælg en anden.",
     "modelLoadFailedTitle": "Kunne ikke indlæse model",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Kopieret. Indsæt det hvor som helst.",
     "oneLanguageTitle": "Tilføj et sprog mere for at skifte.",
     "nothingSelectedTitle": "Markér først noget tekst",
+    "appNotAllowedTitle": "Kalima må ikke læse denne app",
+    "readerListeningTitle": "Sæt manuskriptlæseren på pause for at diktere",
     "editFailedTitle": "Det kunne ikke redigeres. Din tekst er uændret.",
     "fileTranscriptionFailedTitle": "Transskription af fil mislykkedes",
     "transcriptionFailedTitle": "Transskription mislykkedes",
     "settingNotSaved": "Indstillingen kunne ikke ændres",
     "settingsLoadFailed": "Kalima kunne ikke indlæse dine indstillinger",
-    "updateBusy": "Vent til transskriptionen er færdig, og opdater så"
+    "settingsLostTitle": "Dine indstillinger blev beskadiget",
+    "settingsLost": "Kalima er begyndt forfra med nye. Den gamle fil ligger her:",
+    "settingsNotSavedTitle": "Dine indstillinger kunne ikke gemmes",
+    "settingsNotSaved": "Disken er måske fuld. Frigør plads, før du lukker Kalima.",
+    "updateBusy": "Afslut først optagelsen, transskriptionen eller manuskriptet, og opdater så"
   },
   "notices": {
     "errorOne": "{{n}} fejl",

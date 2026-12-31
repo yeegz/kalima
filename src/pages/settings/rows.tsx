@@ -18,6 +18,8 @@ export type RowDef = {
   id: string;
   name: string;
   detail?: string;
+  /** What to do, once it was asked for. */
+  help?: React.ReactNode;
   control: React.ReactNode;
 };
 
@@ -29,6 +31,7 @@ export const Row: React.FC<{ row: RowDef; first: boolean }> = ({
     <div className="set-row-text">
       <span className="set-row-name">{row.name}</span>
       {row.detail && <span className="set-row-detail">{row.detail}</span>}
+      {row.help}
     </div>
     {row.control}
   </div>
@@ -120,6 +123,8 @@ export function Select<V extends string>({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value as V)}
       >
+        {/* A microphone that isn't plugged in stays the one chosen. */}
+        {!current && <option value={value}>{value}</option>}
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -456,7 +461,7 @@ export const ShortcutKeys: React.FC<{
   if (capturing) {
     const keys = partial ? keycapLabels(partial, osType) : [];
     return (
-      <span className="set-keys">
+      <span className="set-keys" data-capturing-shortcut>
         <span className="recbox" role="status" aria-live="polite">
           {keys.length ? (
             <span className="set-keys-caps" dir="ltr">

@@ -9,6 +9,12 @@
     "open": "Ouvrir",
     "openLogs": "Ouvrir les journaux",
     "debugNote": "Outils de débogage : {{keys}}",
+    "access": {
+      "full": "Activé pour toutes les apps.",
+      "some": "Activé pour les apps choisies. Dans les autres, vos mots sont copiés.",
+      "none": "Désactivé. Vos mots sont copiés, prêts à coller.",
+      "standIn": "Utilisez {{keys}} pour l'instant. Ces touches nécessitent le contrôle de toutes les apps."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} s",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Démarrer ou arrêter un enregistrement",
         "detail": "Une réunion, un cours ou une note, selon votre dernier enregistrement."
+      },
+      "readScript": {
+        "name": "Démarrer le lecteur de script",
+        "detail": "Ouvre le dernier script lu, ou affiche Scripts s'il n'y en a pas."
+      },
+      "answer": {
+        "name": "Proposer une réponse",
+        "detail": "Rédige ce que vous pourriez répondre à la question qui vient d'être posée."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Dernière vérification : {{when}}",
       "notChecked": "Pas encore vérifié",
       "checkFailed": "Impossible de vérifier les mises à jour. Réessayez plus tard.",
+      "installFailed": "Impossible d’installer la mise à jour.",
+      "cannotUpdate": "Cette copie de Kalima ne peut pas se mettre à jour elle-même.",
+      "downloadPage": "Ouvrir la page de téléchargement",
       "mit": "MIT",
       "handy": "Handy de CJ Pais",
       "viewSource": "Voir le code source",

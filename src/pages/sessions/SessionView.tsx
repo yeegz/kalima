@@ -326,9 +326,11 @@ export const SessionView: React.FC<{
             onKeep={setRevision}
           />
         )}
-        {!now && session.status === "done" && !session.warning && (
-          <p className="k-ses-none">{t("sessions.view.noWords")}</p>
-        )}
+        {!now &&
+          session.status === "done" &&
+          (!session.warning || session.warning === "other_microphone") && (
+            <p className="k-ses-none">{t("sessions.view.noWords")}</p>
+          )}
         {session.status === "recording" && segments.length === 0 && (
           <p className="k-live-wait">{t("sessions.live.waiting")}</p>
         )}

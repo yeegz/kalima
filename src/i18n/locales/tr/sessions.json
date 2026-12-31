@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima'ya önce bir konuşma modeli gerekiyor. Modeller'den bir tane indirin.",
       "no_microphone": "Kalima mikrofon duyamıyor. Takılı olduğundan ve sisteminizin gizlilik ayarlarında izin verildiğinden emin olun.",
+      "other_microphone": "Seçtiğiniz mikrofon bulunamadı, bu yüzden bilgisayarın varsayılan mikrofonu kullanılıyor.",
       "no_call_sound": "Yalnızca mikrofonunuz kaydediliyor. Aramanın sesi açılamadı.",
       "busy": "Başka bir oturum hâlâ sürüyor.",
       "empty_file": "İçinde duyulacak bir şey yok.",
@@ -168,7 +169,7 @@
       "disk": "Bu oturumun bir kısmı kaydedilemedi. Diskiniz dolu olabilir.",
       "part_failed": "Bunun bir kısmı yazıya dökülmedi. Sesi saklandı, yeniden denemek için notları yeniden yazın.",
       "no_notes": "Toparlama modeli yanıt vermedi. Tekrar denemek için notları yeniden yazın.",
-      "call_silent": "Kalima bilgisayardan hiçbir şey duymuyor. Arama çalıyorsa, sisteminizin gizlilik ayarlarında Kalima'nın bilgisayar sesini kaydetmesine izin verin."
+      "call_silent": "Kalima bilgisayardan hiçbir şey duymuyor. Arama çalıyorsa, sisteminizin gizlilik ayarlarında Kalima'nın bilgisayar sesini kaydetmesine izin verin. Aramanın sesi de bilgisayarın varsayılan ses çıkışından gelmelidir."
     },
     "voices": {
       "title": "Kimler konuştu",

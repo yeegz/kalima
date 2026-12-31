@@ -13,7 +13,8 @@
       "notes": "Catatan suara",
       "styles": "Gaya",
       "dictionary": "Kamus",
-      "models": "Model"
+      "models": "Model",
+      "scripts": "Naskah"
     },
     "groups": {
       "shortcuts": "Pintasan",

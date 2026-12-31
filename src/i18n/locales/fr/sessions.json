@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Il faut d'abord un modèle vocal à Kalima. Prenez-en un dans Modèles.",
       "no_microphone": "Kalima ne détecte aucun micro. Vérifiez qu'il est branché et autorisé dans les réglages de confidentialité de votre système.",
+      "other_microphone": "Le micro que vous avez choisi est introuvable. Celui par défaut de l'ordinateur est utilisé.",
       "no_call_sound": "Seul votre micro est enregistré. Le son de l'appel n'a pas pu être capté.",
       "busy": "Une autre session est encore en cours.",
       "empty_file": "Il n'y a rien à entendre dedans.",
@@ -168,7 +169,7 @@
       "disk": "Une partie de cette session n'a pas pu être enregistrée. Votre disque est peut-être plein.",
       "part_failed": "Une partie n'a pas été transcrite. Le son est conservé : réécrivez les notes pour réessayer.",
       "no_notes": "Le modèle de rédaction n'a pas répondu. Réécrivez les notes pour réessayer.",
-      "call_silent": "Kalima n'entend rien de l'ordinateur. Si l'appel est en cours, autorisez Kalima à enregistrer le son de l'ordinateur dans les réglages de confidentialité de votre système."
+      "call_silent": "Kalima n'entend rien de l'ordinateur. Si l'appel est en cours, autorisez Kalima à enregistrer le son de l'ordinateur dans les réglages de confidentialité de votre système. L'appel doit aussi passer par la sortie audio par défaut de l'ordinateur."
     },
     "voices": {
       "title": "Qui a parlé",

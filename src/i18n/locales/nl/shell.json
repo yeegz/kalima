@@ -13,7 +13,8 @@
       "notes": "Spraaknotities",
       "styles": "Stijlen",
       "dictionary": "Woordenboek",
-      "models": "Modellen"
+      "models": "Modellen",
+      "scripts": "Scripts"
     },
     "groups": {
       "shortcuts": "Sneltoetsen",

@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima necesita antes un modelo de voz. Consigue uno en Modelos.",
       "no_microphone": "Kalima no oye ningún micrófono. Comprueba que esté conectado y permitido en los ajustes de privacidad del sistema.",
+      "other_microphone": "No se encontró el micrófono que elegiste, así que se usa el predeterminado del ordenador.",
       "no_call_sound": "Solo se graba tu micrófono. No se pudo acceder al sonido de la llamada.",
       "busy": "Todavía hay otra sesión en marcha.",
       "empty_file": "No se oye nada en ella.",
@@ -168,7 +169,7 @@
       "disk": "No se pudo guardar parte de esta sesión. Puede que tu disco esté lleno.",
       "part_failed": "Una parte no se transcribió. El sonido está guardado: reescribe las notas para volver a intentarlo.",
       "no_notes": "El modelo de escritura no respondió. Vuelve a escribir las notas para reintentarlo.",
-      "call_silent": "Kalima no oye nada del ordenador. Si la llamada está sonando, permite que Kalima grabe el sonido del ordenador en los ajustes de privacidad del sistema."
+      "call_silent": "Kalima no oye nada del ordenador. Si la llamada está sonando, permite que Kalima grabe el sonido del ordenador en los ajustes de privacidad del sistema. Además, la llamada tiene que sonar por la salida de sonido predeterminada del ordenador."
     },
     "voices": {
       "title": "Quién habló",

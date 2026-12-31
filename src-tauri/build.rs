@@ -305,6 +305,23 @@ fn generate_tray_translations() {
             for (key, title) in titles {
                 tray[key] = title.clone();
             }
+            // Share the labels already translated in the app.
+            for (file, key, pointer) in [
+                ("home", "transcribeFile", "/home/transcribeFile"),
+                ("shell", "scripts", "/shell/pages/scripts"),
+                ("sessions", "openSession", "/sessions/live/open"),
+                ("sessions", "pauseSession", "/sessions/live/pause"),
+                ("sessions", "resumeSession", "/sessions/live/resume"),
+            ] {
+                let file = path.join(format!("{file}.json"));
+                println!("cargo:rerun-if-changed={}", file.display());
+                let source: serde_json::Value =
+                    serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
+                tray[key] = source
+                    .pointer(pointer)
+                    .unwrap_or_else(|| panic!("Missing {pointer} in {}", file.display()))
+                    .clone();
+            }
             translations.insert(lang, tray);
         }
     }

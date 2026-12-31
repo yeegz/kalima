@@ -9,14 +9,14 @@ use crate::audio_toolkit::{
 use crate::helpers::clamshell;
 use crate::managers::transcription::StreamRouter;
 use crate::notices::NoticeCode;
-use crate::settings::{get_settings, write_settings, AppSettings, VadBackend};
+use crate::settings::{get_settings, AppSettings, VadBackend};
 use crate::utils;
 use handy_recorder::{Channels, EndReason, ErrorKind, Recorder, RecorderConfig, StartError};
 use log::{debug, error, info, trace, warn};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
-use tauri::{Emitter, Manager};
+use tauri::Manager;
 
 const STREAM_IDLE_TIMEOUT: Duration = Duration::from_secs(30);
 const SILERO_VAD_THRESHOLD: f32 = 0.3;
@@ -341,7 +341,7 @@ const WHISPER_SAMPLE_RATE: usize = 16000;
 #[derive(Clone, Debug)]
 pub enum RecordingState {
     Idle,
-    Recording { binding_id: String },
+    Recording,
     Stopping,
 }
 
@@ -361,24 +361,18 @@ struct MuteState {
     prev_muted: Option<bool>,
 }
 
-/// The persisted microphone preference currently in effect. Clamshell and
-/// regular selections are kept distinct so losing a clamshell-only device does
-/// not erase the user's normal microphone preference.
-enum DesiredMicrophone {
-    Default,
-    Selected(String),
-    Clamshell(String),
-}
-
 /// Result of resolving the persisted preference to a recorder device ID.
-/// `device: None` opens the system default. The unavailable name is populated
-/// only when enumeration succeeded and confirmed that the user's regular
-/// selected microphone is missing.
+/// `device: None` opens the system default.
 struct MicrophoneResolution {
     device: Option<String>,
     /// The ID came from `cached_device`, so it may be stale.
     from_cache: bool,
-    unavailable_selected_microphone: Option<String>,
+}
+
+/// Whether a recording ended because its microphone went away, so what was
+/// said after that is missing from it.
+fn lost_microphone(end: &EndReason) -> bool {
+    matches!(end, EndReason::RecorderFailed(_))
 }
 
 /// The VAD detector. A recording borrows it for its sink and `stop` hands it
@@ -512,39 +506,67 @@ fn microphone_config(
     }
 }
 
-fn open_microphone(config: RecorderConfig) -> Result<OpenMicrophone, handy_recorder::Error> {
+fn open_microphone(
+    app: &tauri::AppHandle,
+    config: RecorderConfig,
+) -> Result<OpenMicrophone, handy_recorder::Error> {
     let failed = Arc::new(AtomicBool::new(false));
     let recorder = Recorder::open_with_failure_handler(config, {
         let failed = Arc::clone(&failed);
+        let app = app.clone();
         // handy-recorder logs the failure. The stream is rebuilt on the next
         // start; a recording in progress keeps the audio captured before it.
-        move |_| failed.store(true, Ordering::Release)
+        move |_| microphone_failed(&app, &failed)
     })?;
     Ok(OpenMicrophone { recorder, failed })
+}
+
+/// The microphone is gone for good: handy-recorder calls this once, from a
+/// thread of its own, and not for a glitch the stream survives. The
+/// coordinator ends the take there may be.
+fn microphone_failed(app: &tauri::AppHandle, failed: &AtomicBool) {
+    failed.store(true, Ordering::Release);
+    if let Some(coordinator) = app.try_state::<crate::TranscriptionCoordinator>() {
+        coordinator.notify_microphone_lost();
+    }
+}
+
+/// Development only: loses the microphone this many milliseconds into a take.
+#[cfg(debug_assertions)]
+fn lose_microphone_for_testing(app: &tauri::AppHandle, microphone: &OpenMicrophone) {
+    let Some(after) = std::env::var("KALIMA_LOSE_MIC_AFTER_MS")
+        .ok()
+        .and_then(|ms| ms.parse().ok())
+    else {
+        return;
+    };
+    let (app, failed) = (app.clone(), Arc::clone(&microphone.failed));
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(after));
+        warn!("Losing the microphone, as KALIMA_LOSE_MIC_AFTER_MS asks");
+        microphone_failed(&app, &failed);
+    });
 }
 
 /// Opens with the selected channel, or averages all channels if the device
 /// doesn't have it (a different microphone than the one it was chosen on).
 fn open_microphone_on_channel(
+    app: &tauri::AppHandle,
     device: Option<String>,
     channel: Option<u16>,
     take_headset: bool,
     frames_per_chunk: usize,
 ) -> Result<OpenMicrophone, handy_recorder::Error> {
-    match open_microphone(microphone_config(
-        device.clone(),
-        channel,
-        take_headset,
-        frames_per_chunk,
-    )) {
+    match open_microphone(
+        app,
+        microphone_config(device.clone(), channel, take_headset, frames_per_chunk),
+    ) {
         Err(error) if error.kind() == ErrorKind::InvalidChannel => {
             warn!("{error}; averaging all input channels instead");
-            open_microphone(microphone_config(
-                device,
-                None,
-                take_headset,
-                frames_per_chunk,
-            ))
+            open_microphone(
+                app,
+                microphone_config(device, None, take_headset, frames_per_chunk),
+            )
         }
         result => result,
     }
@@ -615,6 +637,9 @@ pub struct AudioRecordingManager {
     cached_device: Arc<Mutex<Option<(String, String)>>>,
     /// The last recording was all-zero samples, not just audio without speech.
     last_input_silent: Arc<AtomicBool>,
+    /// The microphone was lost during the last recording, which holds only
+    /// what came before.
+    last_take_cut_short: Arc<AtomicBool>,
 }
 
 impl AudioRecordingManager {
@@ -657,11 +682,15 @@ impl AudioRecordingManager {
             capture_generation: Arc::new(AtomicU64::new(0)),
             cached_device: Arc::new(Mutex::new(None)),
             last_input_silent: Arc::new(AtomicBool::new(false)),
+            last_take_cut_short: Arc::new(AtomicBool::new(false)),
         };
 
-        // Always-on?  Open immediately.
+        // Always-on?  Open immediately. Without a microphone the app still
+        // starts: every recording opens the stream again and says what's wrong.
         if matches!(mode, MicrophoneMode::AlwaysOn) {
-            manager.start_microphone_stream()?;
+            if let Err(e) = manager.start_microphone_stream() {
+                warn!("Couldn't open the always-on microphone at launch: {e:#}");
+            }
         }
 
         Ok(manager)
@@ -669,10 +698,17 @@ impl AudioRecordingManager {
 
     /* ---------- helper methods --------------------------------------------- */
 
+    /// The name of the microphone to record with now, a closed lid's own
+    /// included, for a recording that opens it by itself. None for the
+    /// system's default.
+    pub(crate) fn microphone_wanted(settings: &AppSettings) -> Option<String> {
+        Self::desired_microphone(settings)
+    }
+
     /// The persisted microphone preference currently in effect. Only runs the
     /// clamshell probe (an `ioreg` subprocess, ~10-20ms) when a clamshell
     /// microphone is actually configured.
-    fn desired_microphone(&self, settings: &AppSettings) -> DesiredMicrophone {
+    fn desired_microphone(settings: &AppSettings) -> Option<String> {
         if let Some(clamshell_microphone) = &settings.clamshell_microphone {
             let clamshell_started = Instant::now();
             let is_clamshell = clamshell::is_clamshell().unwrap_or(false);
@@ -682,13 +718,10 @@ impl AudioRecordingManager {
                 is_clamshell
             );
             if is_clamshell {
-                return DesiredMicrophone::Clamshell(clamshell_microphone.clone());
+                return Some(clamshell_microphone.clone());
             }
         }
-        match &settings.selected_microphone {
-            Some(name) => DesiredMicrophone::Selected(name.clone()),
-            None => DesiredMicrophone::Default,
-        }
+        settings.selected_microphone.clone()
     }
 
     pub fn invalidate_device_cache(&self) {
@@ -696,18 +729,15 @@ impl AudioRecordingManager {
     }
 
     fn resolve_microphone_device(&self, settings: &AppSettings) -> MicrophoneResolution {
-        let desired = self.desired_microphone(settings);
-        let (device_name, selected_microphone) = match desired {
-            DesiredMicrophone::Default => {
+        let device_name = match Self::desired_microphone(settings) {
+            Some(name) => name,
+            None => {
                 debug!("device resolve: no mic configured -> system default");
                 return MicrophoneResolution {
                     device: None,
                     from_cache: false,
-                    unavailable_selected_microphone: None,
                 };
             }
-            DesiredMicrophone::Selected(name) => (name.clone(), Some(name)),
-            DesiredMicrophone::Clamshell(name) => (name, None),
         };
 
         // Cache hit: skip the enumeration. A stale ID (device unplugged)
@@ -718,26 +748,19 @@ impl AudioRecordingManager {
                 return MicrophoneResolution {
                     device: Some(id.clone()),
                     from_cache: true,
-                    unavailable_selected_microphone: None,
                 };
             }
         }
 
-        // Only report a selected microphone as unavailable when enumeration
-        // itself succeeded. A backend enumeration error may be transient and
-        // must not erase the user's persisted preference.
         let enumerate_started = Instant::now();
-        let (device, enumeration_succeeded) = match handy_recorder::list_input_devices() {
-            Ok(devices) => (
-                devices
-                    .into_iter()
-                    .find(|d| d.name == device_name)
-                    .map(|d| d.id),
-                true,
-            ),
+        let device = match handy_recorder::list_input_devices() {
+            Ok(devices) => devices
+                .into_iter()
+                .find(|d| d.name == device_name)
+                .map(|d| d.id),
             Err(e) => {
                 debug!("Failed to list devices, using default: {}", e);
-                (None, false)
+                None
             }
         };
         debug!(
@@ -745,40 +768,19 @@ impl AudioRecordingManager {
             enumerate_started.elapsed(),
             device.is_some()
         );
-        if let Some(id) = &device {
-            *self.cached_device.lock().unwrap() = Some((device_name, id.clone()));
+        match &device {
+            Some(id) => {
+                *self.cached_device.lock().unwrap() = Some((device_name, id.clone()));
+            }
+            // The choice stays: it is looked for again at the next open, so
+            // it's back in use once it is plugged in.
+            None => warn!("'{device_name}' isn't here; using the default microphone for now"),
         }
 
-        let unavailable_selected_microphone = if enumeration_succeeded && device.is_none() {
-            selected_microphone
-        } else {
-            None
-        };
         MicrophoneResolution {
             device,
             from_cache: false,
-            unavailable_selected_microphone,
         }
-    }
-
-    /// Keep persisted settings and the UI aligned with a successful runtime
-    /// fallback. Re-read first so recovery cannot clear a microphone the user
-    /// selected concurrently while the stream was being rebuilt.
-    fn persist_default_microphone_after_fallback(&self, unavailable_name: &str) {
-        let mut settings = get_settings(&self.app_handle);
-        if settings.selected_microphone.as_deref() != Some(unavailable_name) {
-            return;
-        }
-
-        settings.selected_microphone = None;
-        write_settings(&self.app_handle, settings);
-        let _ = self.app_handle.emit(
-            "settings-changed",
-            serde_json::json!({
-                "setting": "selected_microphone",
-                "value": "Default"
-            }),
-        );
     }
 
     fn schedule_lazy_close(&self) {
@@ -974,6 +976,7 @@ impl AudioRecordingManager {
         let take_headset = self.airpods_mode.load(Ordering::Acquire);
         let open_started = Instant::now();
         let microphone = match open_microphone_on_channel(
+            &self.app_handle,
             resolution.device.clone(),
             channel,
             take_headset,
@@ -987,6 +990,7 @@ impl AudioRecordingManager {
                 self.invalidate_device_cache();
                 resolution = self.resolve_microphone_device(&settings);
                 open_microphone_on_channel(
+                    &self.app_handle,
                     resolution.device.clone(),
                     channel,
                     take_headset,
@@ -1004,11 +1008,6 @@ impl AudioRecordingManager {
         *self.recorder.lock().unwrap() = Some(microphone);
 
         *open_flag = true;
-        if let Some(unavailable_name) = resolution.unavailable_selected_microphone {
-            // Do this only after the default stream opened successfully. A
-            // failed fallback must not erase the user's microphone preference.
-            self.persist_default_microphone_after_fallback(&unavailable_name);
-        }
         // The stream is running, but the device may not be delivering audio
         // yet (Bluetooth can take seconds); a recording's readiness waits for
         // its first chunk.
@@ -1072,6 +1071,10 @@ impl AudioRecordingManager {
     fn collect_recording(&self, microphone: &OpenMicrophone) -> Vec<f32> {
         match microphone.recorder.stop() {
             Ok(stopped) => {
+                let lost = lost_microphone(&stopped.end_reason)
+                    // Lost for testing: the recorder itself is fine.
+                    || (cfg!(debug_assertions) && microphone.needs_reopen());
+                self.last_take_cut_short.store(lost, Ordering::Release);
                 match &stopped.end_reason {
                     EndReason::StopCalled => {}
                     EndReason::RecorderFailed(error) => {
@@ -1098,6 +1101,7 @@ impl AudioRecordingManager {
                 // The recording and its detector are lost with the sink.
                 error!("Failed to stop recording: {e}");
                 self.last_input_silent.store(false, Ordering::Release);
+                self.last_take_cut_short.store(true, Ordering::Release);
                 if e.kind() != ErrorKind::NotRecording {
                     microphone.failed.store(true, Ordering::Release);
                 }
@@ -1141,10 +1145,7 @@ impl AudioRecordingManager {
     fn set_state(&self, guard: &mut RecordingState, new_state: RecordingState) {
         *guard = new_state;
         self.recording_active.store(
-            matches!(
-                *guard,
-                RecordingState::Recording { .. } | RecordingState::Stopping
-            ),
+            matches!(*guard, RecordingState::Recording | RecordingState::Stopping),
             Ordering::SeqCst,
         );
     }
@@ -1194,13 +1195,10 @@ impl AudioRecordingManager {
                 Ok(()) => {
                     let generation = self.capture_generation.fetch_add(1, Ordering::AcqRel) + 1;
                     *self.is_recording.lock().unwrap() = true;
-                    self.set_state(
-                        &mut state,
-                        RecordingState::Recording {
-                            binding_id: binding_id.to_string(),
-                        },
-                    );
+                    self.set_state(&mut state, RecordingState::Recording);
                     debug!("Recording requested for binding {binding_id}");
+                    #[cfg(debug_assertions)]
+                    lose_microphone_for_testing(&self.app_handle, microphone);
                     return Ok(RecordingReadiness {
                         receiver,
                         generation,
@@ -1356,6 +1354,23 @@ impl AudioRecordingManager {
         self.cancel_generation.load(Ordering::Acquire)
     }
 
+    /// Whether the take that is running has lost its microphone. A late word
+    /// about an earlier microphone doesn't make it so.
+    pub fn recording_lost_microphone(&self) -> bool {
+        self.is_recording()
+            && self
+                .recorder
+                .lock()
+                .unwrap()
+                .as_ref()
+                .is_some_and(OpenMicrophone::needs_reopen)
+    }
+
+    /// Whether the microphone was lost before the last recording was stopped.
+    pub fn last_take_cut_short(&self) -> bool {
+        self.last_take_cut_short.load(Ordering::Acquire)
+    }
+
     /// Whether the last stopped recording's device sent only digital silence.
     pub fn last_input_silent(&self) -> bool {
         self.last_input_silent.load(Ordering::Acquire)
@@ -1365,14 +1380,14 @@ impl AudioRecordingManager {
         self.cancel_generation.load(Ordering::Acquire) != generation
     }
 
-    pub fn stop_recording(&self, binding_id: &str, cancel_generation: u64) -> Option<Vec<f32>> {
+    /// Ends the recording there is. Which shortcut began it isn't asked:
+    /// Hands-free takes over a take that the talk key started.
+    pub fn stop_recording(&self, cancel_generation: u64) -> Option<Vec<f32>> {
         self.invalidate_recording_readiness();
         let mut state = self.state.lock().unwrap();
 
         match *state {
-            RecordingState::Recording {
-                binding_id: ref active,
-            } if active == binding_id => {
+            RecordingState::Recording => {
                 self.set_state(&mut state, RecordingState::Stopping);
                 drop(state);
 
@@ -1403,6 +1418,7 @@ impl AudioRecordingManager {
                     None => {
                         error!("Recorder not available");
                         self.last_input_silent.store(false, Ordering::Release);
+                        self.last_take_cut_short.store(true, Ordering::Release);
                         Vec::new()
                     }
                 };
@@ -1451,7 +1467,7 @@ impl AudioRecordingManager {
         let mut state = self.state.lock().unwrap();
 
         match *state {
-            RecordingState::Recording { .. } => {
+            RecordingState::Recording => {
                 // `state` stays locked to the end, so a take started right
                 // after waits for its own microphone instead of losing it to
                 // this one's close.
@@ -1521,11 +1537,32 @@ mod tests {
     }
 
     #[test]
+    fn a_take_whose_microphone_went_away_is_known_to_be_cut_short() {
+        assert!(lost_microphone(
+            &EndReason::RecorderFailed(recorder_error())
+        ));
+        assert!(!lost_microphone(&EndReason::StopCalled));
+    }
+
+    #[test]
     fn errors_from_outside_the_recorder_are_unknown() {
         assert_eq!(
             recording_notice_code(&anyhow::anyhow!("Already recording")),
             NoticeCode::RecordingFailed
         );
+    }
+
+    #[test]
+    fn a_closed_lid_has_its_own_microphone() {
+        let mut settings = crate::settings::get_default_settings();
+        let wanted = |s: &AppSettings| AudioRecordingManager::microphone_wanted(s);
+        assert_eq!(wanted(&settings), None);
+        settings.selected_microphone = Some("Yeti".to_string());
+        assert_eq!(wanted(&settings).as_deref(), Some("Yeti"));
+        settings.clamshell_microphone = Some("Display".to_string());
+        let closed = clamshell::is_clamshell().unwrap_or(false);
+        let now = if closed { "Display" } else { "Yeti" };
+        assert_eq!(wanted(&settings).as_deref(), Some(now));
     }
 
     #[test]

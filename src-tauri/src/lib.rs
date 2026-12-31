@@ -20,6 +20,7 @@ mod frontmost;
 mod helpers;
 mod home;
 mod input;
+mod input_access;
 mod kalima_settings;
 mod kalima_shortcuts;
 mod kalima_styles;
@@ -45,10 +46,12 @@ mod prompt_style;
 mod prompt_write;
 #[cfg(target_os = "linux")]
 mod raise_linux;
+mod reader;
 mod screen_context;
 mod secure_input;
 mod sessions;
 mod settings;
+mod settings_file;
 mod shortcut;
 mod signal_handle;
 mod spoken_fixes;
@@ -83,10 +86,9 @@ use managers::transcription_jobs::TranscriptionJobManager;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
-use tauri::image::Image;
 pub use transcription_coordinator::TranscriptionCoordinator;
 
-use tauri::tray::TrayIconBuilder;
+use tauri::tray::{TrayIcon, TrayIconBuilder};
 use tauri::{AppHandle, Emitter, Listener, Manager};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_log::{Builder as LogBuilder, RotationStrategy, Target, TargetKind};
@@ -255,6 +257,7 @@ fn build_main_window(app: &AppHandle) -> tauri::Result<tauri::WebviewWindow> {
     let mut win_builder =
         tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("/".into()))
             .title("Kalima")
+            .content_protected(reader::hide_from_capture(app))
             .inner_size(utils::MAIN_WINDOW_SIZE.0, utils::MAIN_WINDOW_SIZE.1)
             .min_inner_size(utils::MAIN_WINDOW_SIZE.0, utils::MAIN_WINDOW_SIZE.1)
             .resizable(true)
@@ -419,18 +422,20 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     // Choose the appropriate initial icon based on theme
     let initial_icon_path = tray::get_icon_path(initial_theme, tray::TrayIconState::Idle, false);
 
-    let mut tray_builder = TrayIconBuilder::with_id("handy")
-        .icon(
-            Image::from_path(
-                app_handle
-                    .path()
-                    .resolve(initial_icon_path, tauri::path::BaseDirectory::Resource)
-                    .unwrap(),
-            )
-            .unwrap(),
-        )
-        .tooltip(tray::tray_tooltip())
-        .icon_as_template(true);
+    let mut tray_builder = TrayIconBuilder::with_id("handy");
+    match tray::load_tray_icon(
+        app_handle
+            .path()
+            .resolve(initial_icon_path, tauri::path::BaseDirectory::Resource),
+    ) {
+        Ok(icon) => tray_builder = tray_builder.icon(icon).icon_as_template(true),
+        Err(e) => {
+            log::error!("Couldn't load '{initial_icon_path}', using the app's icon: {e}");
+            if let Some(icon) = app_handle.default_window_icon() {
+                tray_builder = tray_builder.icon(icon.clone());
+            }
+        }
+    }
 
     // Windows notification-area convention: left click opens the app, right click
     // shows the menu. Elsewhere (macOS menu bar, Linux) the menu stays on left click.
@@ -461,7 +466,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         tray_builder = tray_builder.show_menu_on_left_click(true);
     }
 
-    let tray = tray_builder
+    let tray_builder = tray_builder
+        .tooltip(tray::tray_tooltip())
         .on_menu_event(|app, event| match event.id.as_ref() {
             tray::OPEN_KALIMA => open_home(app),
             "settings" => {
@@ -485,7 +491,24 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             "paste_last" => {
                 kalima_shortcuts::paste_last_from_menu(app);
             }
-            "session_stop" => sessions::ask_to_record(app, None),
+            "session_stop" | "session_open" => {
+                show_main_window(app);
+                let _ = app.emit("session-control", event.id.as_ref());
+            }
+            "session_pause" | "session_resume" => {
+                let paused = event.id.as_ref() == "session_pause";
+                if let Err(e) = sessions::pause_session(app.clone(), paused) {
+                    log::warn!("Could not change recording state: {e}");
+                }
+            }
+            "transcribe_file" => {
+                show_main_window(app);
+                let _ = app.emit("pick-transcription", ());
+            }
+            "scripts" => {
+                show_main_window(app);
+                let _ = app.emit("open-reader", ());
+            }
             "cancel" => {
                 use crate::utils::cancel_current_operation;
 
@@ -529,16 +552,23 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                 tray::rebuild_tray_menu(app);
             }
             _ => {}
-        })
-        .build(app_handle)
-        .unwrap();
-    app_handle.manage(tray);
+        });
+    match tray::tray_library_loads().then(|| tray_builder.build(app_handle)) {
+        Some(Ok(tray)) => {
+            app_handle.manage(tray);
 
-    // Initialize tray menu with idle state
-    tray::update_tray_menu(app_handle);
+            // Initialize tray menu with idle state
+            tray::update_tray_menu(app_handle);
 
-    if !tray::tray_enabled_for(app_handle) {
-        tray::set_tray_visibility(app_handle, false);
+            if !tray::tray_enabled_for(app_handle) {
+                tray::set_tray_visibility(app_handle, false);
+            }
+        }
+        // The window does without: see `tray_enabled_for`.
+        Some(Err(e)) => log::error!("Couldn't create the tray icon: {e}"),
+        None => log::warn!(
+            "No tray icon: neither libayatana-appindicator3 nor libappindicator3 is installed"
+        ),
     }
 
     // Refresh tray menu when model state changes
@@ -646,7 +676,8 @@ fn trigger_update_check(app: AppHandle) -> Result<(), String> {
 #[tauri::command]
 #[specta::specta]
 fn is_no_tray_flag_set(app: AppHandle) -> bool {
-    app.state::<CliArgs>().no_tray
+    // Nor is there one when it couldn't be created.
+    app.state::<CliArgs>().no_tray || app.try_state::<TrayIcon>().is_none()
 }
 
 #[tauri::command]
@@ -730,6 +761,46 @@ fn set_main_window_mode(app: AppHandle, mode: MainWindowMode) -> Result<(), Stri
         }
     })
     .map_err(|e| e.to_string())
+}
+
+/// Versions before 0.4.0 logged every setting, with the person's details and
+/// snippets in them, and (through enigo) every word they typed. A log that
+/// still has either starts over.
+fn forget_old_log(path: &std::path::Path) {
+    let Ok(log) = std::fs::read(path) else {
+        return;
+    };
+    let has = |old: &[u8]| log.windows(old.len()).any(|part| part == old);
+    if has(b"Loaded settings: AppSettings {") || has(b"[enigo::") {
+        // Emptied, not removed: the logger has it open.
+        let file = std::fs::OpenOptions::new().write(true).open(path);
+        if let Err(e) = file.and_then(|file| file.set_len(0)) {
+            log::warn!("Couldn't empty the old log: {e}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod old_log_tests {
+    use super::forget_old_log;
+
+    #[test]
+    fn only_a_log_with_every_setting_in_it_starts_over() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("kalima.log");
+        forget_old_log(&path);
+        assert!(!path.exists());
+        for (log, left) in [
+            ("[DEBUG] Loaded settings: version 9, model 'a'\n", 46),
+            ("x\n[DEBUG] Loaded settings: AppSettings { me: 1 }\n", 0),
+            // The settings went when the log was full; the words are later.
+            ("[enigo::platform][DEBUG] fast_text(text: hi)\n", 0),
+        ] {
+            std::fs::write(&path, log).unwrap();
+            forget_old_log(&path);
+            assert_eq!(std::fs::metadata(&path).unwrap().len(), left, "{log}");
+        }
+    }
 }
 
 /// Convert an unexpected panic on the headless worker into a normal CLI
@@ -1455,6 +1526,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::handy_keys::start_handy_keys_recording,
             shortcut::handy_keys::stop_handy_keys_recording,
             secure_input::get_secure_input_status,
+            input_access::get_input_access,
             secure_input::run_keyboard_diagnostic,
             trigger_update_check,
             show_main_window_command,
@@ -1463,6 +1535,7 @@ pub fn run(cli_args: CliArgs) {
             commands::cancel_operation,
             commands::is_portable,
             commands::is_update_checks_locked,
+            commands::update_must_wait,
             commands::get_app_dir_path,
             commands::get_app_settings,
             commands::get_default_settings,
@@ -1513,6 +1586,30 @@ pub fn run(cli_args: CliArgs) {
             sessions::delete_session_sound,
             sessions::notes::search_sessions,
             sessions::notes::ask_sessions,
+            reader::reader_state,
+            reader::reader_script,
+            reader::reader_open,
+            reader::reader_close,
+            reader::reader_closed,
+            reader::reader_shown,
+            reader::reader_do,
+            reader::reader_go_to,
+            reader::reader_fit,
+            reader::reader_set_options,
+            reader::reader_library,
+            reader::reader_save,
+            reader::reader_delete,
+            reader::reader_import,
+            reader::reader_organize,
+            reader::reader_tidy,
+            reader::reader_voice,
+            reader::reader_writer,
+            reader::reader_teach,
+            reader::reader_forget_voice,
+            reader::reader_remote_addresses,
+            reader::reader_remote_start,
+            reader::reader_remote_stop,
+            reader::reader_remote_state,
             commands::audio::update_microphone_mode,
             commands::audio::get_microphone_mode,
             commands::audio::get_windows_microphone_permission_status,
@@ -1620,6 +1717,7 @@ pub fn run(cli_args: CliArgs) {
         || cli_args.discover_local_llm
         || cli_args.transform_selection.is_some()
         || cli_args.transform_stdin;
+    settings_file::READ_ONLY.store(headless_mode, Ordering::Relaxed);
 
     #[allow(unused_mut)]
     let mut builder = tauri::Builder::default()
@@ -1628,6 +1726,8 @@ pub fn run(cli_args: CliArgs) {
         .plugin(
             LogBuilder::new()
                 .level(log::LevelFilter::Trace) // Set to most verbose level globally
+                // It logs every word it types. Its errors come back to us.
+                .level_for("enigo", log::LevelFilter::Off)
                 .max_file_size(500_000)
                 .rotation_strategy(RotationStrategy::KeepOne)
                 .clear_targets()
@@ -1726,6 +1826,15 @@ pub fn run(cli_args: CliArgs) {
         .manage(cli_args.clone())
         .manage(notices::NoticeStore::default())
         .setup(move |app| {
+            // No other Kalima took this flag over, so there is nothing to stop.
+            if cli_args.cancel && !headless_mode {
+                std::process::exit(0);
+            }
+            if !headless_mode {
+                if let Ok(dir) = portable::app_log_dir(app.handle()) {
+                    forget_old_log(&dir.join("kalima.log"));
+                }
+            }
             #[cfg(target_os = "windows")]
             log::info!(
                 "Vulkan layer policy: VK_LOADER_LAYERS_DISABLE={:?}, HANDY_KEEP_VULKAN_IMPLICIT_LAYERS={}",
@@ -1856,9 +1965,13 @@ pub fn run(cli_args: CliArgs) {
 
             // Permission onboarding always opens the window.
             let should_force_show = should_force_show_permissions_window(&app_handle);
-            if should_force_show || !tray::starts_hidden(&settings, &cli_args) {
+            // So does a tray that couldn't be created: there'd be no way in.
+            let no_tray = app_handle.try_state::<TrayIcon>().is_none();
+            if should_force_show || no_tray || !tray::starts_hidden(&settings, &cli_args) {
                 show_main_window(&app_handle);
             }
+
+            settings_file::tell(&app_handle);
 
             // Handy wasn't running, so no single-instance callback handles this flag; do it here (#2554).
             // Must stay at the end of setup(): recording starts immediately and needs the managers, tray and overlay.
@@ -1904,6 +2017,7 @@ pub fn run(cli_args: CliArgs) {
                 // Re-apply the current tray state with the new theme's icon set
                 utils::refresh_tray_icon(window.app_handle());
             }
+            tauri::WindowEvent::Moved(_) => reader::moved(window.app_handle(), window.label()),
             _ => {}
         })
         .invoke_handler(invoke_handler)
@@ -1937,6 +2051,12 @@ pub fn run(cli_args: CliArgs) {
         // A meeting still recording: its last seconds go to disk, and the next
         // start finishes it.
         tauri::RunEvent::ExitRequested { .. } => sessions::before_exit(),
+        // Quitting from the Dock, with Cmd+Q or by logging out only gets here.
+        // The recording first: its last seconds exist nowhere else.
+        tauri::RunEvent::Exit => {
+            sessions::before_exit();
+            reader::before_exit(app);
+        }
         // No transcription teardown on exit: transcribe.cpp runs only in the
         // worker process, which exits by itself as soon as this process's end
         // of its stdin closes, even if it is hung. Waiting on an unload here

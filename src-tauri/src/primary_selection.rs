@@ -93,15 +93,14 @@ fn read_via_wl_paste() -> Option<String> {
 pub fn write(text: &str) -> Result<(), String> {
     if use_wl_clipboard() {
         // Stdio::null: wl-copy forks a server that would keep piped fds open.
-        let status = Command::new("wl-copy")
-            .args(["--primary", "--"])
-            .arg(text)
-            .stdin(Stdio::null())
+        let mut command = Command::new("wl-copy");
+        command
+            .args(["--primary", "--type", "text/plain"])
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
+            .stderr(Stdio::null());
+        let output = crate::clipboard::run_with_text(&mut command, text)
             .map_err(|e| format!("Failed to execute wl-copy: {e}"))?;
-        return if status.success() {
+        return if output.status.success() {
             Ok(())
         } else {
             Err(

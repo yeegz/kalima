@@ -1,0 +1,25 @@
+/* Read beside System Settings, on the setup screen and in Settings. */
+.override-steps {
+  display: grid;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 4px;
+  text-align: start;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink2);
+}
+.override-steps p,
+.override-steps ol {
+  margin: 0;
+}
+.override-steps ol {
+  padding: 0;
+  padding-inline-start: 18px;
+  list-style: decimal;
+}
+.override-steps b {
+  font-weight: 650;
+  color: var(--ink);
+}

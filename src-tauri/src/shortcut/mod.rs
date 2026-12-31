@@ -9,6 +9,8 @@
 //! The active implementation is determined by the `keyboard_implementation`
 //! setting and can be changed at runtime.
 
+#[cfg(target_os = "macos")]
+mod basic;
 mod handler;
 pub mod handy_keys;
 pub mod tauri_impl;
@@ -31,6 +33,155 @@ use crate::tray;
 
 // Note: Commands are accessed via shortcut::handy_keys:: in lib.rs
 
+/// Whether handy-keys shortcuts go through the system's own hotkeys for now,
+/// because macOS doesn't let Kalima hear keys in every app (see `basic`).
+#[cfg(target_os = "macos")]
+pub fn in_basic_mode() -> bool {
+    basic::on()
+}
+
+/// The keys that work for now instead of saved ones that can't, by shortcut.
+pub fn stand_ins(app: &AppHandle) -> std::collections::HashMap<String, String> {
+    #[cfg(target_os = "macos")]
+    {
+        let settings = get_settings(app);
+        if settings.keyboard_implementation == KeyboardImplementation::HandyKeys {
+            return basic::stand_ins(&settings.bindings);
+        }
+    }
+    let _ = app;
+    std::collections::HashMap::new()
+}
+
+/// What hears the shortcuts now. Where handy-keys couldn't start, that is
+/// Tauri for this session, though the setting still says handy-keys.
+fn in_use(
+    implementation: KeyboardImplementation,
+    started: bool,
+    handy_keys_runs: bool,
+    basic: bool,
+) -> KeyboardImplementation {
+    match implementation {
+        KeyboardImplementation::HandyKeys if started && !handy_keys_runs && !basic => {
+            KeyboardImplementation::Tauri
+        }
+        other => other,
+    }
+}
+
+fn in_use_by(app: &AppHandle, implementation: KeyboardImplementation) -> KeyboardImplementation {
+    in_use(
+        implementation,
+        app.try_state::<crate::commands::ShortcutsInitialized>()
+            .is_some(),
+        app.try_state::<handy_keys::HandyKeysState>().is_some(),
+        in_basic_mode(),
+    )
+}
+
+fn register_with(
+    app: &AppHandle,
+    implementation: KeyboardImplementation,
+    binding: ShortcutBinding,
+) -> Result<(), String> {
+    match in_use_by(app, implementation) {
+        KeyboardImplementation::Tauri => tauri_impl::register_shortcut(app, binding),
+        #[cfg(target_os = "macos")]
+        KeyboardImplementation::HandyKeys if basic::on() => basic::register(app, binding),
+        KeyboardImplementation::HandyKeys => handy_keys::register_shortcut(app, binding),
+        KeyboardImplementation::None => Ok(()),
+    }
+}
+
+fn unregister_with(
+    app: &AppHandle,
+    implementation: KeyboardImplementation,
+    binding: ShortcutBinding,
+) -> Result<(), String> {
+    match in_use_by(app, implementation) {
+        KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
+        #[cfg(target_os = "macos")]
+        KeyboardImplementation::HandyKeys if basic::on() => basic::unregister(app, binding),
+        KeyboardImplementation::HandyKeys => handy_keys::unregister_shortcut(app, binding),
+        KeyboardImplementation::None => Ok(()),
+    }
+}
+
+/// What has to happen to the shortcuts when access to every app came or went.
+#[cfg(target_os = "macos")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Switch {
+    Nothing,
+    ToSystem,
+    ToHandyKeys,
+}
+
+#[cfg(target_os = "macos")]
+fn switch(implementation: KeyboardImplementation, basic: bool, full: bool) -> Switch {
+    match (implementation, basic, full) {
+        (KeyboardImplementation::HandyKeys, false, false) => Switch::ToSystem,
+        (KeyboardImplementation::HandyKeys, true, true) => Switch::ToHandyKeys,
+        _ => Switch::Nothing,
+    }
+}
+
+/// Moves the shortcuts between handy-keys and the system's own hotkeys as
+/// access to every app comes and goes (macOS 27.3 and later), without a
+/// restart. Never on the main thread: registering a hotkey waits for it.
+#[cfg(target_os = "macos")]
+pub fn follow_access(app: &AppHandle, full: bool) {
+    /// Said once: this is tried again every few seconds.
+    static CANT_START: AtomicBool = AtomicBool::new(false);
+
+    let implementation = get_settings(app).keyboard_implementation;
+    let to = switch(implementation, basic::on(), full);
+    if to == Switch::Nothing {
+        return;
+    }
+    // handy-keys first: while it can't start, the keys that work stay as they
+    // are, and so does a recording they started.
+    let starts =
+        to == Switch::ToHandyKeys && app.try_state::<handy_keys::HandyKeysState>().is_none();
+    if starts {
+        if let Err(e) = handy_keys::init_shortcuts(app) {
+            if !CANT_START.swap(true, Ordering::SeqCst) {
+                error!("handy-keys can't start yet, the system's own hotkeys go on: {e}");
+            }
+            return;
+        }
+        CANT_START.store(false, Ordering::SeqCst);
+    }
+    info!(
+        "{} the shortcuts",
+        if full {
+            "handy-keys hears"
+        } else {
+            "The system's own hotkeys hear"
+        }
+    );
+    let _reader_keys = crate::reader::lend_keys(app);
+    // Held throughout, so a recording can't add its keys to the side being left.
+    let mut cancel_registered = CANCEL_REGISTERED.lock().unwrap_or_else(|e| e.into_inner());
+    if *cancel_registered {
+        if let Some(cancel) = get_settings(app).bindings.get("cancel").cloned() {
+            if let Err(e) = unregister_shortcut(app, cancel) {
+                warn!("Failed to unregister the cancel shortcut: {e}");
+            }
+        }
+        reconcile_style_shortcuts(app, false);
+        *cancel_registered = false;
+    }
+    unregister_all_shortcuts(app, implementation);
+    basic::set(!full);
+    // A handy-keys that just started has them already.
+    if !starts {
+        resume_all_shortcuts(app);
+    }
+    drop(cancel_registered);
+    crate::secure_input::reconcile_fallback(app);
+    schedule_cancel_reconcile(app);
+}
+
 /// Initialize shortcuts using the configured implementation
 pub fn init_shortcuts(app: &AppHandle) {
     let user_settings = settings::load_or_create_app_settings(app);
@@ -39,6 +190,12 @@ pub fn init_shortcuts(app: &AppHandle) {
     match user_settings.keyboard_implementation {
         KeyboardImplementation::Tauri => {
             tauri_impl::init_shortcuts(app);
+        }
+        #[cfg(target_os = "macos")]
+        KeyboardImplementation::HandyKeys if crate::input_access::limits_shortcuts() => {
+            info!("No control of every app: the system's own hotkeys hear the shortcuts");
+            basic::set(true);
+            resume_all_shortcuts(app);
         }
         KeyboardImplementation::HandyKeys => {
             if let Err(e) = handy_keys::init_shortcuts(app) {
@@ -144,11 +301,19 @@ static STYLE_REGISTERED: std::sync::Mutex<Vec<ShortcutBinding>> = std::sync::Mut
 #[cfg(not(target_os = "linux"))]
 fn style_bindings(app: &AppHandle) -> Vec<ShortcutBinding> {
     let settings = get_settings(app);
-    let talk_mods: Vec<String> = settings
+    let talk_keys = settings
         .bindings
         .get("transcribe")
-        .map(|b| {
-            let parts: Vec<&str> = b.current_binding.split('+').collect();
+        .map(|b| b.current_binding.clone());
+    #[cfg(target_os = "macos")]
+    let talk_keys = if basic::on() {
+        basic::talk_keys(&settings.bindings)
+    } else {
+        talk_keys
+    };
+    let talk_mods: Vec<String> = talk_keys
+        .map(|keys| {
+            let parts: Vec<&str> = keys.split('+').collect();
             parts[..parts.len().saturating_sub(1)]
                 .iter()
                 .map(|m| m.trim().to_lowercase())
@@ -267,12 +432,7 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
     if binding.current_binding.trim().is_empty() {
         return Ok(());
     }
-    let settings = get_settings(app);
-    match settings.keyboard_implementation {
-        KeyboardImplementation::Tauri => tauri_impl::register_shortcut(app, binding),
-        KeyboardImplementation::HandyKeys => handy_keys::register_shortcut(app, binding),
-        KeyboardImplementation::None => Ok(()),
-    }
+    register_with(app, get_settings(app).keyboard_implementation, binding)
 }
 
 /// Unregister a shortcut using the appropriate implementation
@@ -280,12 +440,7 @@ pub fn unregister_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<
     if binding.current_binding.trim().is_empty() {
         return Ok(());
     }
-    let settings = get_settings(app);
-    match settings.keyboard_implementation {
-        KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
-        KeyboardImplementation::HandyKeys => handy_keys::unregister_shortcut(app, binding),
-        KeyboardImplementation::None => Ok(()),
-    }
+    unregister_with(app, get_settings(app).keyboard_implementation, binding)
 }
 
 // ============================================================================
@@ -305,7 +460,24 @@ fn can_be_empty(id: &str) -> bool {
     !matches!(id, "transcribe" | "cancel")
 }
 
-/// Changes a shortcut's keys; empty keys remove an optional one.
+/// The other shortcut that has these keys already. Two with the same keys
+/// would both answer one press, or the older one would stop working.
+fn taken_by(settings: &settings::AppSettings, id: &str, keys: &str) -> Option<String> {
+    settings
+        .bindings
+        .values()
+        .filter(|b| b.id != id && settings::same_keys(&b.current_binding, keys))
+        .find(|b| match b.id.as_str() {
+            // Neither listens to its keys there.
+            "transcribe_with_post_process" => settings.post_process_enabled,
+            "cancel" => !cfg!(target_os = "linux"),
+            _ => true,
+        })
+        .map(|b| b.id.clone())
+}
+
+/// Changes a shortcut's keys; empty keys remove an optional one. Keys another
+/// shortcut has are refused with `in-use:` and its id.
 #[tauri::command]
 #[specta::specta]
 pub fn change_binding(
@@ -319,6 +491,14 @@ pub fn change_binding(
     }
 
     let mut settings = settings::get_settings(&app);
+
+    if let Some(other) = taken_by(&settings, &id, &binding) {
+        return Ok(BindingResponse {
+            success: false,
+            binding: None,
+            error: Some(format!("in-use:{other}")),
+        });
+    }
 
     // Get the binding to modify, or create it from defaults if it doesn't exist
     let binding_to_modify = match settings.bindings.get(&id) {
@@ -375,6 +555,9 @@ pub fn change_binding(
         updated_binding.current_binding = String::new();
         settings.bindings.insert(id, updated_binding.clone());
         settings::write_settings(&app, settings);
+        // Tauri lets keys go whoever had them: another shortcut that had the
+        // same ones gets them back.
+        resume_all_shortcuts(&app);
         crate::secure_input::reconcile_fallback(&app);
         return Ok(BindingResponse {
             success: true,
@@ -490,14 +673,14 @@ pub fn suspend_all_shortcuts(app: &AppHandle) {
 /// implementations, so this is idempotent and safe on every exit path.
 pub fn resume_all_shortcuts(app: &AppHandle) {
     let settings = get_settings(app);
-    for (id, binding) in &settings.bindings {
+    for (id, binding) in settings::talk_key_first(settings.bindings) {
         if id == "cancel" {
             continue;
         }
         if id == "transcribe_with_post_process" && !settings.post_process_enabled {
             continue;
         }
-        if let Err(e) = register_shortcut(app, binding.clone()) {
+        if let Err(e) = register_shortcut(app, binding) {
             debug!("resume_all_shortcuts: could not register '{}': {}", id, e);
         }
     }
@@ -560,6 +743,7 @@ pub fn change_keyboard_implementation_setting(
     );
 
     // Unregister all shortcuts from the current implementation
+    let _reader_keys = crate::reader::lend_keys(&app);
     unregister_all_shortcuts(&app, current_impl);
 
     // Update the setting
@@ -659,13 +843,7 @@ fn unregister_all_shortcuts(app: &AppHandle, implementation: KeyboardImplementat
             continue;
         }
 
-        let result = match implementation {
-            KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
-            KeyboardImplementation::HandyKeys => handy_keys::unregister_shortcut(app, binding),
-            KeyboardImplementation::None => Ok(()),
-        };
-
-        if let Err(e) = result {
+        if let Err(e) = unregister_with(app, implementation, binding) {
             warn!(
                 "Failed to unregister shortcut '{}' during switch: {}",
                 id, e
@@ -721,13 +899,7 @@ fn register_all_shortcuts_for_implementation(
         }
 
         // Register with the appropriate implementation
-        let result = match implementation {
-            KeyboardImplementation::Tauri => tauri_impl::register_shortcut(app, binding),
-            KeyboardImplementation::HandyKeys => handy_keys::register_shortcut(app, binding),
-            KeyboardImplementation::None => Ok(()),
-        };
-
-        if let Err(e) = result {
+        if let Err(e) = register_with(app, implementation, binding) {
             error!(
                 "Failed to register shortcut '{}' for {:?}: {}",
                 id, implementation, e
@@ -745,6 +917,17 @@ fn register_all_shortcuts_for_implementation(
 
 /// Initialize HandyKeys if not already initialized, with rollback on failure
 fn initialize_handy_keys_with_rollback(app: &AppHandle) -> Result<bool, String> {
+    #[cfg(target_os = "macos")]
+    {
+        // Its shortcuts go through the system's hotkeys until it may hear keys;
+        // the caller registers them.
+        let limited = crate::input_access::limits_shortcuts();
+        basic::set(limited);
+        if limited {
+            return Ok(false);
+        }
+    }
+
     if app.try_state::<handy_keys::HandyKeysState>().is_some() {
         return Ok(false); // Already initialized, caller should continue
     }
@@ -1804,11 +1987,71 @@ mod tests {
     use tauri_plugin_global_shortcut::Shortcut;
 
     #[test]
+    fn without_handy_keys_every_shortcut_goes_through_tauri() {
+        use super::{in_use, KeyboardImplementation::*};
+        assert_eq!(in_use(HandyKeys, true, false, false), Tauri);
+        assert_eq!(in_use(HandyKeys, true, true, false), HandyKeys);
+        // Not started yet, or the system's own hotkeys stand in for it.
+        assert_eq!(in_use(HandyKeys, false, false, false), HandyKeys);
+        assert_eq!(in_use(HandyKeys, true, false, true), HandyKeys);
+        assert_eq!(in_use(None, true, false, false), None);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn shortcuts_move_only_when_access_and_what_hears_them_disagree() {
+        use super::{switch, KeyboardImplementation::*, Switch};
+        assert_eq!(switch(HandyKeys, false, false), Switch::ToSystem);
+        assert_eq!(switch(HandyKeys, true, true), Switch::ToHandyKeys);
+        // Someone who has the permission, and someone who goes on without it.
+        assert_eq!(switch(HandyKeys, false, true), Switch::Nothing);
+        assert_eq!(switch(HandyKeys, true, false), Switch::Nothing);
+        // Tauri's need no permission, whatever was in use before.
+        for (basic, full) in [(false, false), (true, true)] {
+            assert_eq!(switch(Tauri, basic, full), Switch::Nothing);
+            assert_eq!(switch(None, basic, full), Switch::Nothing);
+        }
+    }
+
+    #[test]
     fn only_the_keys_kalima_needs_cannot_be_removed() {
         for id in super::settings::get_default_settings().bindings.keys() {
             let needed = id == "transcribe" || id == "cancel";
             assert_eq!(super::can_be_empty(id), !needed, "{id}");
         }
+    }
+
+    #[test]
+    fn keys_belong_to_one_shortcut_only() {
+        let mut settings = super::settings::get_default_settings();
+        let taken = |settings: &_, id: &str, keys: &str| super::taken_by(settings, id, keys);
+        // The defaults never share keys, and a shortcut may keep its own.
+        for (id, binding) in &settings.bindings {
+            assert_eq!(taken(&settings, id, &binding.default_binding), None, "{id}");
+        }
+        let give = |settings: &mut super::settings::AppSettings, id: &str, keys: &str| {
+            settings.bindings.get_mut(id).unwrap().current_binding = keys.into();
+        };
+        give(&mut settings, "transcribe", "option_left+space");
+        assert_eq!(
+            taken(&settings, "swap_said", "option+space").as_deref(),
+            Some("transcribe")
+        );
+        assert_eq!(taken(&settings, "swap_said", "option+x"), None);
+        // Shortcuts without keys don't share them.
+        assert_eq!(taken(&settings, "translate", ""), None);
+
+        // One that doesn't listen is in nobody's way.
+        give(&mut settings, "transcribe_with_post_process", "ctrl+j");
+        settings.post_process_enabled = false;
+        assert_eq!(taken(&settings, "swap_said", "ctrl+j"), None);
+        settings.post_process_enabled = true;
+        assert!(taken(&settings, "swap_said", "ctrl+j").is_some());
+        #[cfg(not(target_os = "linux"))]
+        assert_eq!(
+            taken(&settings, "swap_said", "escape").as_deref(),
+            Some("cancel")
+        );
     }
 
     #[test]

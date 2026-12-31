@@ -100,7 +100,16 @@
         "why": "Per sentir els altres a les reunions en línia. Ho pots ometre."
       },
       "hintNeeded": "Els dos primers són necessaris",
-      "stuckMac": "Ja hi està activat? Desactiva i torna a activar Kalima, o <relaunch>reinicia'l</relaunch>."
+      "stuckMac": "Ja hi està activat? Desactiva i torna a activar Kalima, o <relaunch>reinicia'l</relaunch>.",
+      "override": {
+        "add": "Feu clic a <b>+</b> sota la llista i trieu <b>Kalima</b>.",
+        "override": "Trieu <b>Ignora les proteccions del sistema</b>, no «Selecciona apps».",
+        "confirm": "Feu clic a <b>D’acord</b> a cada avís i després a <b>Permet</b>.",
+        "chosen": "Heu triat algunes apps. Per permetre-les totes, primer elimineu Kalima amb <b>−</b> i després:",
+        "without": "Sense això, el text es copia, a punt per enganxar.",
+        "withoutChosen": "A les altres apps, el text es copia, a punt per enganxar.",
+        "skip": "Continua sense això"
+      }
     },
     "shell": {
       "back": "Enrere",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "No s'ha pogut definir la drecera: {{error}}"
+          "set": "No s'ha pogut definir la drecera: {{error}}",
+          "taken": "«{{name}}» ja fa servir aquestes tecles"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "No s'ha detectat cap dispositiu d'entrada d'àudio. Connecteu un micròfon o uns auriculars amb micròfon i torneu-ho a provar.",
     "microphoneSilentTitle": "El micròfon està en silenci",
     "microphoneSilent": "El micròfon només ha enviat silenci. Comprova que no estigui silenciat o tria un altre micròfon a Configuració.",
+    "microphoneLostTitle": "S'ha perdut el micròfon. Falten paraules.",
+    "microphoneLost": "El micròfon s'ha aturat mentre parlaves, així que aquí només hi ha el que has dit abans.",
+    "recordingNotSavedTitle": "No s'ha pogut desar l'enregistrament",
+    "recordingNotSaved": "Les teves paraules s'han enganxat, però el so no s'ha desat. Comprova que hi hagi espai lliure en aquest ordinador.",
     "recordingFailedTitle": "No s'ha pogut iniciar l'enregistrament",
     "modelLoadFailed": "Kalima no ha pogut carregar aquest model. Torna-ho a provar o tria'n un altre.",
     "modelLoadFailedTitle": "No s'ha pogut carregar el model",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Copiat. Enganxa-ho on vulguis.",
     "oneLanguageTitle": "Afegeix un altre idioma per canviar.",
     "nothingSelectedTitle": "Primer selecciona text",
+    "appNotAllowedTitle": "Kalima no té permís per llegir aquesta app",
+    "readerListeningTitle": "Posa en pausa el lector de guions per dictar",
     "editFailedTitle": "No s'ha pogut editar. El teu text no ha canviat.",
     "fileTranscriptionFailedTitle": "La transcripció del fitxer ha fallat",
     "transcriptionFailedTitle": "La transcripció ha fallat",
     "settingNotSaved": "No s’ha pogut canviar aquest ajust",
     "settingsLoadFailed": "El Kalima no ha pogut carregar els ajustos",
-    "updateBusy": "Espera que acabi la transcripció i després actualitza"
+    "settingsLostTitle": "Els teus ajustos s'han malmès",
+    "settingsLost": "El Kalima ha començat de nou amb uns altres. El fitxer antic és aquí:",
+    "settingsNotSavedTitle": "No s'han pogut desar els ajustos",
+    "settingsNotSaved": "Potser el disc és ple. Allibera espai abans de sortir del Kalima.",
+    "updateBusy": "Acaba primer la gravació, la transcripció o el guió i després actualitza"
   },
   "notices": {
     "errorOne": "{{n}} error",

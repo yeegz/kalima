@@ -9,6 +9,12 @@
     "open": "Obre",
     "openLogs": "Obre els registres",
     "debugNote": "Eines de depuració: {{keys}}",
+    "access": {
+      "full": "Activat per a totes les apps.",
+      "some": "Activat per a les apps que heu triat. A les altres, el text es copia.",
+      "none": "Desactivat. El text es copia, a punt per enganxar.",
+      "standIn": "De moment, feu servir {{keys}}. Aquestes tecles necessiten controlar totes les apps."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} s",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Inicia o atura una gravació",
         "detail": "Una reunió, classe o nota, segons l'última que vas fer."
+      },
+      "readScript": {
+        "name": "Inicia el lector de guions",
+        "detail": "Obre l’últim guió que vas llegir, o mostra Guions si no n’hi ha cap."
+      },
+      "answer": {
+        "name": "Suggereix una resposta",
+        "detail": "Escriu què podries respondre al que t’acaben de preguntar."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Última comprovació: {{when}}",
       "notChecked": "Encara no s'ha comprovat",
       "checkFailed": "No s'han pogut cercar actualitzacions. Torna-ho a provar més tard.",
+      "installFailed": "No s'ha pogut instal·lar l'actualització.",
+      "cannotUpdate": "Aquesta còpia de Kalima no es pot actualitzar sola.",
+      "downloadPage": "Obre la pàgina de baixada",
       "mit": "MIT",
       "handy": "Handy de CJ Pais",
       "viewSource": "Mostra el codi font",

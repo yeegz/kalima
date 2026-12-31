@@ -325,6 +325,44 @@ const SPECULATE_MAX_SAMPLES: usize = 20 * 16_000;
 /// A model's warm-up run: long enough to touch the kernels a take uses.
 const WARM_UP_SAMPLES: usize = 3 * 16_000 / 2;
 
+thread_local! {
+    /// Set while this thread runs `transcribe_as_spoken`.
+    static AS_SPOKEN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Set while this thread runs something nobody dictated, see [`NotDictated`].
+    static NOT_DICTATED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// While it lives, this thread runs a meeting or a file: the Translate
+/// shortcut was pressed for a dictation, and says nothing about these.
+struct NotDictated(bool);
+
+impl NotDictated {
+    fn start() -> Self {
+        Self(NOT_DICTATED.replace(true))
+    }
+}
+
+impl Drop for NotDictated {
+    fn drop(&mut self) {
+        NOT_DICTATED.set(self.0);
+    }
+}
+
+/// Whether this thread's run comes out in English: `always` by the setting,
+/// or `this_time` by the shortcut the last dictation was started with.
+fn into_english(always: bool, this_time: bool) -> bool {
+    !AS_SPOKEN.get() && (always || (this_time && !NOT_DICTATED.get()))
+}
+
+/// See [`TranscriptionManager::hold_model`].
+pub struct ModelHold(Arc<AtomicU64>);
+
+impl Drop for ModelHold {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
 #[derive(Clone)]
 pub struct TranscriptionManager {
     /// The transcribe-cpp engine: owns the worker process, its model, and
@@ -359,6 +397,8 @@ pub struct TranscriptionManager {
     /// True while a background job is queued or running. It holds the model,
     /// so one transcript is never written by two models.
     job_active: Arc<AtomicBool>,
+    /// How many hold the model between reads (`hold_model`).
+    held: Arc<AtomicU64>,
     /// Handy's spoken-language detector, loaded in this process on first
     /// use and unloaded with the model.
     language_detector: Arc<LanguageDetector>,
@@ -401,6 +441,7 @@ impl TranscriptionManager {
             next_stream_worker_id: Arc::new(AtomicU64::new(1)),
             active_stream_worker: Arc::new(AtomicU64::new(0)),
             job_active: Arc::new(AtomicBool::new(false)),
+            held: Arc::new(AtomicU64::new(0)),
             language_detector: Arc::new(LanguageDetector::default()),
             last_detected_language: Arc::new(Mutex::new(None)),
             last_route: Arc::new(Mutex::new(None)),
@@ -439,7 +480,7 @@ impl TranscriptionManager {
                     let is_recording = app_handle_cloned
                         .try_state::<Arc<AudioRecordingManager>>()
                         .is_some_and(|a| a.is_recording());
-                    if is_recording || manager_cloned.job_active() {
+                    if is_recording || manager_cloned.job_active() || manager_cloned.held() {
                         manager_cloned.touch_activity();
                         continue;
                     }
@@ -612,7 +653,7 @@ impl TranscriptionManager {
     pub fn maybe_unload_immediately(&self, context: &str) {
         // A file job keeps the model for its remaining chunks; it unloads
         // the model itself when it ends.
-        if self.job_active() {
+        if self.job_active() || self.held() {
             return;
         }
         let settings = get_settings(&self.app_handle);
@@ -952,6 +993,25 @@ impl TranscriptionManager {
         )
     }
 
+    /// Whether `language` is heard by a model that recordings may go to.
+    pub fn hears(&self, language: &str) -> bool {
+        let settings = get_settings(&self.app_handle);
+        let routing = crate::language_routing::Routing::from_settings(&settings);
+        let supports = |id: &str, lang: &str| self.model_supports(id, lang);
+        let spoken = match settings.selected_language.as_str() {
+            "auto" => routing.detection_languages(),
+            one => vec![one.to_string()],
+        };
+        if spoken.is_empty() {
+            return supports(&settings.selected_model, language);
+        }
+        spoken.iter().any(|spoken| {
+            let model =
+                routing.model_for_with_support(spoken, &|id| self.is_downloaded(id), &supports);
+            supports(&model, language)
+        })
+    }
+
     /// True when the recording has to finish before we know which model to run.
     pub fn needs_model_routing(&self) -> bool {
         if self.job_active() {
@@ -1101,6 +1161,17 @@ impl TranscriptionManager {
 
     pub fn set_job_active(&self, active: bool) {
         self.job_active.store(active, Ordering::Release);
+    }
+
+    /// Keeps the loaded model from being put away for being idle, until the
+    /// answer is dropped.
+    pub fn hold_model(&self) -> ModelHold {
+        self.held.fetch_add(1, Ordering::AcqRel);
+        ModelHold(self.held.clone())
+    }
+
+    fn held(&self) -> bool {
+        self.held.load(Ordering::Acquire) > 0
     }
 
     /// Refuses a model switch, unload or delete while a file job holds the
@@ -1392,6 +1463,44 @@ impl TranscriptionManager {
         self.recording_text(samples, true)
     }
 
+    /// [`Self::transcribe_session_audio`] for the script reader: in the
+    /// language spoken, never translated, and quiet in the log, which would
+    /// get a few lines a second.
+    pub fn transcribe_as_spoken(
+        &self,
+        samples: Vec<f32>,
+        busy: impl Fn() -> bool,
+        stopped: impl Fn() -> bool,
+    ) -> Result<Transcription> {
+        struct Reset;
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                AS_SPOKEN.set(false);
+            }
+        }
+        AS_SPOKEN.set(true);
+        let _reset = Reset;
+        let free = || !busy() && self.dictations.load(Ordering::Acquire) == 0;
+        // Never waits where it couldn't notice being stopped.
+        let _turn = loop {
+            if stopped() {
+                return Err(anyhow::anyhow!("no longer needed"));
+            }
+            if free() {
+                let turn = match self.run_turn.try_lock() {
+                    Ok(turn) => Some(turn),
+                    Err(std::sync::TryLockError::Poisoned(e)) => Some(e.into_inner()),
+                    Err(std::sync::TryLockError::WouldBlock) => None,
+                };
+                if let Some(turn) = turn.filter(|_| free()) {
+                    break turn;
+                }
+            }
+            thread::sleep(Duration::from_millis(30));
+        };
+        self.session_text(samples)
+    }
+
     /// One stretch of a session (a meeting, a lecture). It gives way to
     /// dictations and never touches their live decode. `busy` is anything
     /// else to wait for.
@@ -1409,7 +1518,12 @@ impl TranscriptionManager {
             }
             thread::sleep(Duration::from_millis(100));
         };
-        // The turn is held, so no dictation reads these meanwhile.
+        self.session_text(samples)
+    }
+
+    /// With the turn held, so no dictation reads the language memory meanwhile.
+    fn session_text(&self, samples: Vec<f32>) -> Result<Transcription> {
+        let _not_dictated = NotDictated::start();
         self.swap_language_memory();
         let result = self.recording_text(samples, false);
         self.swap_language_memory();
@@ -1855,15 +1969,25 @@ impl TranscriptionManager {
         let elapsed_secs = started.elapsed().as_secs_f64();
         let audio_secs = audio_len as f64 / 16_000.0;
         let speedup = real_time_factor(audio_secs, elapsed_secs);
-        info!(
+        let level = if AS_SPOKEN.get() {
+            log::Level::Debug
+        } else {
+            log::Level::Info
+        };
+        log::log!(
+            level,
             "Transcription completed in {:.2}s for {:.2}s of audio ({:.2}x real-time){}",
-            elapsed_secs, audio_secs, speedup, translation_note
+            elapsed_secs,
+            audio_secs,
+            speedup,
+            translation_note
         );
 
         if final_result.is_empty() {
-            info!("Transcription result is empty");
+            log::log!(level, "Transcription result is empty");
         } else {
-            info!(
+            log::log!(
+                level,
                 "Transcription result: {}",
                 crate::utils::redact_text(&final_result)
             );
@@ -2877,7 +3001,10 @@ fn run_setup(
     );
 
     let run_plan = transcribe_cpp_run_plan(
-        settings.translate_to_english || crate::kalima_shortcuts::translating_this_recording(),
+        into_english(
+            settings.translate_to_english,
+            crate::kalima_shortcuts::translating_this_recording(),
+        ),
         language.intent(),
         &languages,
         model_supports_translate,
@@ -3104,7 +3231,7 @@ fn language_in_other_script(ran_in: &str, text: &str, spoken: &[String]) -> Opti
 fn without_noise_tags(text: &str) -> String {
     static TAGS: once_cell::sync::Lazy<regex::Regex> = once_cell::sync::Lazy::new(|| {
         regex::Regex::new(
-            r"(?ix) @@@ [\p{L}\p{M}_]* | <\|[^|<>]*\|> | [♪♫]+
+            r"(?ix) @@@ [\p{L}\p{M}_]* | [♪♫]+
             | [\[(*] \s* (?: blank[_\s]audio | silence | (?:background\s+)?(?:noise|music)(?:\s+playing)?
                 | music | applause | laughter | laughs | inaudible | no\s+(?:speech|audio) | coughs?(?:ing)?
                 | sighs? | breathing | typing | clicking | موسيقى | ضوضاء | صمت | музыка | тишина | шум ) \s* [\])*]",
@@ -3652,9 +3779,11 @@ where
     match catch_unwind(AssertUnwindSafe(|| transform(raw))) {
         Ok(processed) => processed,
         Err(payload) => {
+            // Cutting text in the wrong place panics with the text itself.
+            let message = panic_payload_message(payload.as_ref());
             error!(
                 "Optional transcription text post-processing panicked: {}; using the raw transcription",
-                panic_payload_message(payload.as_ref())
+                crate::utils::redact_text(&message)
             );
             fallback
         }
@@ -4003,6 +4132,21 @@ mod tests {
     }
 
     #[test]
+    fn the_translate_shortcut_is_for_its_dictation_only() {
+        assert!(into_english(false, true));
+        {
+            // A meeting or a file after a Translate dictation.
+            let _meeting = NotDictated::start();
+            assert!(!into_english(false, true));
+            // The setting is for them too.
+            assert!(into_english(true, false));
+            drop(NotDictated::start());
+            assert!(!into_english(false, true));
+        }
+        assert!(into_english(false, true));
+    }
+
+    #[test]
     fn silence_and_noise_are_not_speech_but_a_short_word_is() {
         // Silero scores 32 ms frames.
         assert!(!speech_heard(&[0.04; 100], 512));
@@ -4029,7 +4173,6 @@ mod tests {
             "(music)",
             " [Applause] ",
             "♪♪",
-            "<|nospeech|>",
             "[ Background noise ]",
         ] {
             assert_eq!(without_noise_tags(tag).trim(), "", "{tag}");

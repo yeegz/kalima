@@ -42,7 +42,7 @@ use crate::settings::{self, get_settings, ShortcutBinding};
 
 use super::handler::handle_shortcut_event;
 
-/// How often to look whether Accessibility is still allowed.
+/// How often to look whether macOS still lets the listener hear keys.
 #[cfg(target_os = "macos")]
 const ACCESS_CHECK: std::time::Duration = std::time::Duration::from_secs(2);
 
@@ -136,7 +136,7 @@ impl HandyKeysState {
             #[cfg(target_os = "macos")]
             if looked.elapsed() > ACCESS_CHECK {
                 looked = std::time::Instant::now();
-                let now = handy_keys::check_accessibility();
+                let now = crate::input_access::tap_allowed();
                 if now && !allowed {
                     match HotkeyManager::new_with_blocking() {
                         Ok(fresh) => {
@@ -498,7 +498,7 @@ pub fn init_shortcuts(app: &AppHandle) -> Result<(), String> {
     let user_settings = settings::load_or_create_app_settings(app);
 
     // Register all bindings except cancel (which is dynamic)
-    for (id, default_binding) in default_bindings {
+    for (id, default_binding) in settings::talk_key_first(default_bindings) {
         if id == "cancel" {
             continue;
         }

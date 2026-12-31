@@ -9,6 +9,12 @@
     "open": "Mở",
     "openLogs": "Mở nhật ký",
     "debugNote": "Công cụ gỡ lỗi: {{keys}}",
+    "access": {
+      "full": "Đang bật cho mọi ứng dụng.",
+      "some": "Đang bật cho các ứng dụng bạn chọn. Ở nơi khác, lời bạn nói sẽ được sao chép.",
+      "none": "Đang tắt. Lời bạn nói sẽ được sao chép để bạn tự dán.",
+      "standIn": "Tạm thời hãy dùng {{keys}}. Các phím này cần quyền điều khiển mọi ứng dụng."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} giây",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Bắt đầu hoặc dừng ghi âm",
         "detail": "Cuộc họp, bài giảng hoặc ghi chú, tùy loại bạn ghi gần nhất."
+      },
+      "readScript": {
+        "name": "Bắt đầu trình đọc kịch bản",
+        "detail": "Mở kịch bản bạn đọc gần nhất, hoặc hiện mục Kịch bản nếu chưa có."
+      },
+      "answer": {
+        "name": "Gợi ý câu trả lời",
+        "detail": "Viết ra điều bạn có thể nói để trả lời câu vừa được hỏi."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Kiểm tra lần cuối: {{when}}",
       "notChecked": "Chưa kiểm tra",
       "checkFailed": "Không thể kiểm tra bản cập nhật. Hãy thử lại sau.",
+      "installFailed": "Không thể cài bản cập nhật.",
+      "cannotUpdate": "Bản Kalima này không thể tự cập nhật.",
+      "downloadPage": "Mở trang tải xuống",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "Xem mã nguồn",

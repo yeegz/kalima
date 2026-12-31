@@ -100,7 +100,16 @@
         "why": "Mendengar yang lain di rapat online. Boleh dilewati."
       },
       "hintNeeded": "Dua yang pertama diperlukan",
-      "stuckMac": "Sudah aktif di sana? Matikan lalu nyalakan lagi Kalima, atau <relaunch>mulai ulang</relaunch>."
+      "stuckMac": "Sudah aktif di sana? Matikan lalu nyalakan lagi Kalima, atau <relaunch>mulai ulang</relaunch>.",
+      "override": {
+        "add": "Klik <b>+</b> di bawah daftar, lalu pilih <b>Kalima</b>.",
+        "override": "Pilih <b>Abaikan Perlindungan Sistem</b>, bukan Pilih App.",
+        "confirm": "Klik <b>OKE</b> pada setiap peringatan, lalu <b>Izinkan</b>.",
+        "chosen": "Anda memilih beberapa app saja. Untuk mengizinkan semua app, hapus dulu Kalima dengan <b>−</b>, lalu:",
+        "without": "Tanpa ini, kata-kata Anda disalin dan siap ditempel.",
+        "withoutChosen": "Di app lain, kata-kata Anda disalin dan siap ditempel.",
+        "skip": "Lanjutkan tanpa ini"
+      }
     },
     "shell": {
       "back": "Kembali",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Gagal mengatur pintasan: {{error}}"
+          "set": "Gagal mengatur pintasan: {{error}}",
+          "taken": "Tombol ini sudah dipakai untuk “{{name}}”"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Tidak ada perangkat masukan audio yang terdeteksi. Hubungkan mikrofon atau headset lalu coba lagi.",
     "microphoneSilentTitle": "Mikrofon Senyap",
     "microphoneSilent": "Mikrofon Anda hanya mengirim keheningan. Pastikan mikrofon tidak dibisukan, atau pilih mikrofon lain di Pengaturan.",
+    "microphoneLostTitle": "Mikrofon terputus. Ada kata yang hilang.",
+    "microphoneLost": "Mikrofon berhenti saat Anda berbicara, jadi di sini hanya ada yang Anda ucapkan sebelumnya.",
+    "recordingNotSavedTitle": "Rekaman tidak bisa disimpan",
+    "recordingNotSaved": "Kata-kata Anda sudah dimasukkan, tetapi suaranya tidak tersimpan. Pastikan ada ruang kosong di komputer ini.",
     "recordingFailedTitle": "Gagal Memulai Perekaman",
     "modelLoadFailed": "Kalima tidak dapat memuat model ini. Coba lagi atau pilih model lain.",
     "modelLoadFailedTitle": "Gagal Memuat Model",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Disalin. Tempel di mana saja.",
     "oneLanguageTitle": "Tambah bahasa lain untuk beralih.",
     "nothingSelectedTitle": "Pilih teks dahulu",
+    "appNotAllowedTitle": "Kalima tidak diizinkan membaca app ini",
+    "readerListeningTitle": "Jeda pembaca naskah untuk mendikte",
     "editFailedTitle": "Tidak bisa diedit. Teks Anda tidak berubah.",
     "fileTranscriptionFailedTitle": "Transkripsi File Gagal",
     "transcriptionFailedTitle": "Transkripsi Gagal",
     "settingNotSaved": "Pengaturan ini tidak dapat diubah",
     "settingsLoadFailed": "Kalima tidak dapat memuat pengaturan Anda",
-    "updateBusy": "Tunggu transkripsi selesai, lalu perbarui"
+    "settingsLostTitle": "Pengaturan Anda rusak",
+    "settingsLost": "Kalima memulai lagi dengan pengaturan baru. File lama ada di sini:",
+    "settingsNotSavedTitle": "Pengaturan Anda tidak dapat disimpan",
+    "settingsNotSaved": "Disk mungkin penuh. Kosongkan sedikit ruang sebelum keluar dari Kalima.",
+    "updateBusy": "Selesaikan dulu rekaman, transkripsi, atau naskah, lalu perbarui"
   },
   "notices": {
     "errorOne": "{{n}} kesalahan",

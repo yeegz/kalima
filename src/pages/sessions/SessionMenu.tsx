@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { commands, type SessionKind } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { Menu } from "./Menu";
 import { KIND_GLYPH, KINDS, troubleText } from "./sessionFormat";
 
@@ -61,6 +62,7 @@ export const FolderChoices: React.FC<{
         value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposingKeyEvent(e.nativeEvent)) return;
           if (e.key === "Enter" && name.trim()) onPick(name.trim());
         }}
       />
@@ -101,6 +103,7 @@ export const SessionMenu: React.FC<Doing> = (doing) => {
       label={t("home.row.more")}
       className="iconbtn k-more"
       place="end"
+      floating
       face={<ActionGlyph name="more" />}
     >
       {(close) => <Choices {...doing} close={close} />}

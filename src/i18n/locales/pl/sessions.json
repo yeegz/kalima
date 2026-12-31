@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima potrzebuje najpierw modelu mowy. Pobierz go w Modelach.",
       "no_microphone": "Kalima nie słyszy mikrofonu. Sprawdź, czy jest podłączony i dozwolony w ustawieniach prywatności systemu.",
+      "other_microphone": "Nie znaleziono wybranego mikrofonu, więc używany jest domyślny mikrofon komputera.",
       "no_call_sound": "Nagrywany jest tylko twój mikrofon. Nie udało się przechwycić dźwięku rozmowy.",
       "busy": "Inna sesja jeszcze trwa.",
       "empty_file": "Nic w nim nie słychać.",
@@ -168,7 +169,7 @@
       "disk": "Części tej sesji nie udało się zapisać. Dysk może być pełny.",
       "part_failed": "Część nie została przepisana. Dźwięk jest zachowany, więc napisz notatki od nowa, aby spróbować ponownie.",
       "no_notes": "Model piszący nie odpowiedział. Napisz notatki od nowa, aby spróbować jeszcze raz.",
-      "call_silent": "Kalima nic nie słyszy z komputera. Jeśli rozmowa trwa, pozwól Kalimie nagrywać dźwięk komputera w ustawieniach prywatności systemu."
+      "call_silent": "Kalima nic nie słyszy z komputera. Jeśli rozmowa trwa, pozwól Kalimie nagrywać dźwięk komputera w ustawieniach prywatności systemu. Rozmowa musi też być odtwarzana przez domyślne wyjście dźwięku komputera."
     },
     "voices": {
       "title": "Kto mówił",

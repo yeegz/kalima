@@ -190,6 +190,9 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.kalima-app :is(.k-me-label, .k-me-value) > bdi {
+  align-self: flex-start;
+}
 .kalima-app .k-me-cue {
   font-size: 11px;
   color: var(--ink3);

@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { spawn } from "node:child_process";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -211,6 +218,73 @@ printf '{"args":"%s","stdin_len":%d,"transformed":"OK"}\n' "$*" "\${#stdin_paylo
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  test("keeps letters whole when the answer comes in pieces", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "kalima-mcp-utf8-"));
+    const fakeBin = path.join(dir, "fake-kalima.sh");
+    // "م" is D9 85: its two bytes arrive half a second apart.
+    writeFileSync(
+      fakeBin,
+      `#!/bin/sh\nprintf '[{"text":"\\331'\nsleep 0.5\nprintf '\\205رحبا"}]'\n`,
+    );
+    chmodSync(fakeBin, 0o755);
+
+    try {
+      const res = await runMcpSession(
+        [
+          {
+            jsonrpc: "2.0",
+            id: 1,
+            method: "tools/call",
+            params: { name: "kalima_history", arguments: { limit: 5 } },
+          },
+        ],
+        { KALIMA_BIN: fakeBin, KALIMA_MCP_ALLOW_HISTORY: "1" },
+      );
+      const r = res[0].result as { content: Array<{ text: string }> };
+      expect(JSON.parse(r.content[0].text)).toEqual([{ text: "مرحبا" }]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("leaves a Kalima that a toggle started running", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "kalima-mcp-toggle-"));
+    const fakeBin = path.join(dir, "fake-kalima.sh");
+    const done = path.join(dir, "done");
+    // Becomes the app: it outlives the answer, and here the server too.
+    writeFileSync(fakeBin, `#!/bin/sh\nsleep 4\necho "$1" > "${done}"\n`);
+    chmodSync(fakeBin, 0o755);
+
+    try {
+      const res = await runMcpSession(
+        [
+          {
+            jsonrpc: "2.0",
+            id: 1,
+            method: "tools/call",
+            params: {
+              name: "kalima_toggle_dictation",
+              arguments: { confirm_microphone: true },
+            },
+          },
+          {
+            jsonrpc: "2.0",
+            method: "notifications/cancelled",
+            params: { requestId: 1 },
+          },
+        ],
+        { KALIMA_BIN: fakeBin, KALIMA_MCP_ALLOW_MIC: "1" },
+      );
+      // A cancelled request gets no answer, and stops nothing.
+      expect(res).toEqual([]);
+      expect(existsSync(done)).toBe(false);
+      await new Promise((next) => setTimeout(next, 3_000));
+      expect(readFileSync(done, "utf8").trim()).toBe("--toggle-transcription");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 15_000);
 
   test("rejects oversized requests, malformed JSON, and unknown methods", async () => {
     const oversizedSelection = "a".repeat(70_000);

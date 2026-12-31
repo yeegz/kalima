@@ -17,7 +17,7 @@ import type {
 } from "@/bindings";
 import { commands } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
-import i18n, { getSupportedLanguage } from "@/i18n";
+import i18n, { getSupportedLanguage, menusFor } from "@/i18n";
 
 /** Set by the first initialize(); the store's listeners live for the app. */
 let initializing = false;
@@ -429,7 +429,10 @@ export const useSettingsStore = create<SettingsStore>()(
           (get().settings?.app_language_follows_main ?? true)
         ) {
           const main =
-            getSupportedLanguage((value as string[])[0] ?? "en") ?? "en";
+            menusFor((value as string[])[0] ?? "en", {
+              menus: get().settings?.app_language,
+              script: get().settings?.chinese_script,
+            }) ?? "en";
           if (main !== get().settings?.app_language) {
             await get().updateSetting("app_language", main);
           }

@@ -12,7 +12,7 @@
 //! run loop. The (potentially seconds-long) wait runs on a worker thread; the
 //! guarded restore is dispatched back to the main thread.
 
-use std::sync::{Arc, Mutex};
+use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -24,7 +24,8 @@ use objc2_foundation::{NSArray, NSInteger, NSObject, NSString};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
-use super::{evaluate, send_chord, TxState, WaitDecision};
+use super::kept::Kept;
+use super::{evaluate, send_chord, was_read, TxState, WaitDecision};
 use crate::clipboard::send_return_key;
 use crate::input::EnigoState;
 use crate::settings::{AutoSubmitKey, ClipboardHandling, PasteMethod};
@@ -95,6 +96,7 @@ impl HandyPasteProvider {
 
 struct MacPending {
     state: Arc<Mutex<TxState>>,
+    kept: Option<Kept>,
     saved_text: Option<String>,
     saved_image: Option<tauri::image::Image<'static>>,
     change_count: NSInteger,
@@ -105,6 +107,9 @@ struct MacPending {
     /// re-writing the transcript as plain text (without the concealment
     /// markers), so clipboard managers record it and it outlives the promise.
     preserve_transcript: bool,
+    /// Whether the transcript also stays when nobody read it, instead of the
+    /// old clipboard coming back over words that never arrived.
+    keep_unread: bool,
     /// The transcript, for the `preserve_transcript` re-write at settle time.
     transcript: String,
     settled: bool,
@@ -158,7 +163,7 @@ fn settle(
         !ownership_lost && NSPasteboard::generalPasteboard().changeCount() == p.change_count;
     if !still_ours {
         info!("[reliable-paste] clipboard changed externally; leaving it untouched");
-    } else if p.preserve_transcript {
+    } else if p.preserve_transcript || (p.keep_unread && !receipt_seen) {
         // The user asked for the transcript to stay on the clipboard: replace
         // the concealed promise with plain text so clipboard managers record
         // it and it survives this app exiting.
@@ -166,12 +171,19 @@ fn settle(
         info!("[reliable-paste] left transcript on clipboard as plain text");
     } else {
         let clipboard = app_handle.clipboard();
-        if let Some(text) = &p.saved_text {
-            let _ = clipboard.write_text(text);
-        } else if let Some(image) = &p.saved_image {
-            let _ = clipboard.write_image(image);
-        } else {
-            let _ = clipboard.clear();
+        // Whole when it could be kept, else its text or image as before.
+        let put_back = p.saved_image.is_none()
+            && p.kept
+                .as_ref()
+                .is_some_and(|kept| kept.put_back(&NSPasteboard::generalPasteboard()));
+        if !put_back {
+            if let Some(text) = &p.saved_text {
+                let _ = clipboard.write_text(text);
+            } else if let Some(image) = &p.saved_image {
+                let _ = clipboard.write_image(image);
+            } else {
+                let _ = clipboard.clear();
+            }
         }
         info!("[reliable-paste] restored previous clipboard");
     }
@@ -183,13 +195,13 @@ fn settle(
 
 /// If a previous transaction is still holding the clipboard, settle it now so
 /// the caller's snapshot captures the user's original clipboard content.
-fn flush_pending(app_handle: &AppHandle, enigo: &mut enigo::Enigo) {
+fn flush_pending(app_handle: &AppHandle, enigo: Option<&mut enigo::Enigo>) {
     let previous = match PENDING.lock() {
         Ok(mut slot) => slot.take(),
         Err(_) => None,
     };
     if let Some(previous) = previous {
-        settle(&previous, app_handle, Some(enigo));
+        settle(&previous, app_handle, enigo);
     }
 }
 
@@ -253,24 +265,24 @@ fn spawn_waiter(pending: Arc<Mutex<MacPending>>, app_handle: AppHandle) {
     });
 }
 
-pub(super) fn run(
-    text: &str,
-    app_handle: &AppHandle,
-    paste_method: &PasteMethod,
-    enigo: &mut enigo::Enigo,
-    auto_submit: bool,
-    auto_submit_key: AutoSubmitKey,
-    clipboard_handling: ClipboardHandling,
-) -> Result<(), String> {
-    // Settle any previous transaction first so the snapshot below captures the
-    // user's original clipboard, not the previous transcript.
-    flush_pending(app_handle, enigo);
+/// The user's clipboard, and the transcript promised in its place.
+struct Published {
+    state: Arc<Mutex<TxState>>,
+    provider: Retained<HandyPasteProvider>,
+    change_count: NSInteger,
+    kept: Option<Kept>,
+    saved_text: Option<String>,
+    saved_image: Option<tauri::image::Image<'static>>,
+}
 
+fn publish(text: &str, app_handle: &AppHandle) -> Result<Published, String> {
     let clipboard = app_handle.clipboard();
     let saved_text = clipboard.read_text().ok().filter(|t| !t.is_empty());
+    let kept = Kept::from(&NSPasteboard::generalPasteboard())
+        .filter(|kept| saved_text.is_none() || kept.holds_text());
     // Only probe for an image when there is no text; reading an image decodes
     // the full bitmap (mirrors the legacy path).
-    let saved_image = if saved_text.is_none() {
+    let saved_image = if saved_text.is_none() && !kept.as_ref().is_some_and(Kept::holds_content) {
         clipboard.read_image().ok().map(|image| image.to_owned())
     } else {
         None
@@ -295,6 +307,111 @@ pub(super) fn run(
         return Err("declareTypes:owner: failed".to_string());
     }
     info!("[reliable-paste] published transcript as lazy promise (changeCount {change_count})");
+    Ok(Published {
+        state,
+        provider,
+        change_count,
+        kept,
+        saved_text,
+        saved_image,
+    })
+}
+
+fn on_main<T: Send + 'static>(
+    app_handle: &AppHandle,
+    f: impl FnOnce(&AppHandle) -> T + Send + 'static,
+) -> Result<T, String> {
+    let (tx, rx) = mpsc::sync_channel(1);
+    let app = app_handle.clone();
+    app_handle
+        .run_on_main_thread(move || {
+            let _ = tx.send(f(&app));
+        })
+        .map_err(|e| format!("Failed to paste on the main thread: {e}"))?;
+    rx.recv()
+        .map_err(|_| "Main thread dropped the paste".to_string())
+}
+
+/// Pastes into the app in front when the user allowed Kalima for some apps only
+/// (macOS 27.3). macOS drops keys silently, so this waits until the words are
+/// read off the clipboard and says whether they were. Unread words stay on the
+/// clipboard. Blocks: never call it on the main thread.
+pub(crate) fn paste_into_chosen_app(
+    text: String,
+    app_handle: &AppHandle,
+    paste_method: PasteMethod,
+    keep_transcript: bool,
+) -> Result<bool, String> {
+    let pending = on_main(app_handle, move |app| -> Result<_, String> {
+        flush_pending(app, None);
+        let published = publish(&text, app)?;
+        if let Ok(mut st) = published.state.lock() {
+            st.injected_at = Some(Instant::now());
+        }
+        if let Err(e) = crate::input::session::send_paste(paste_method) {
+            error!("[chosen app] failed to send the paste keys: {e}");
+            if let Ok(mut st) = published.state.lock() {
+                st.injection_failed = true;
+            }
+        }
+        Ok(Arc::new(Mutex::new(MacPending {
+            state: published.state,
+            kept: published.kept,
+            saved_text: published.saved_text,
+            saved_image: published.saved_image,
+            change_count: published.change_count,
+            provider: Some(published.provider),
+            // Sent by the caller, the way that reaches a chosen app.
+            auto_submit: false,
+            auto_submit_key: AutoSubmitKey::Enter,
+            preserve_transcript: keep_transcript,
+            keep_unread: true,
+            transcript: text,
+            settled: false,
+        })))
+    })??;
+
+    let state = match pending.lock() {
+        Ok(p) => p.state.clone(),
+        Err(_) => return Err("The paste state is poisoned".to_string()),
+    };
+    let read = loop {
+        thread::sleep(Duration::from_millis(15));
+        let Ok(st) = state.lock() else {
+            break false;
+        };
+        if let Some(read) = was_read(&st, Instant::now()) {
+            break read;
+        }
+    };
+    info!(
+        "[chosen app] the words were {}read",
+        if read { "" } else { "not " }
+    );
+    on_main(app_handle, move |app| settle(&pending, app, None))?;
+    Ok(read)
+}
+
+pub(super) fn run(
+    text: &str,
+    app_handle: &AppHandle,
+    paste_method: &PasteMethod,
+    enigo: &mut enigo::Enigo,
+    auto_submit: bool,
+    auto_submit_key: AutoSubmitKey,
+    clipboard_handling: ClipboardHandling,
+) -> Result<(), String> {
+    // Settle any previous transaction first so the snapshot below captures the
+    // user's original clipboard, not the previous transcript.
+    flush_pending(app_handle, Some(&mut *enigo));
+    let Published {
+        state,
+        provider,
+        change_count,
+        kept,
+        saved_text,
+        saved_image,
+    } = publish(text, app_handle)?;
 
     // Mark injection *before* sending: enigo holds the chord for ~100ms and a
     // fast target may legitimately read while the chord is still held.
@@ -319,6 +436,7 @@ pub(super) fn run(
 
     let pending = Arc::new(Mutex::new(MacPending {
         state,
+        kept,
         saved_text,
         saved_image,
         change_count,
@@ -326,6 +444,7 @@ pub(super) fn run(
         auto_submit,
         auto_submit_key,
         preserve_transcript: clipboard_handling == ClipboardHandling::CopyToClipboard,
+        keep_unread: false,
         transcript: text.to_string(),
         settled: false,
     }));

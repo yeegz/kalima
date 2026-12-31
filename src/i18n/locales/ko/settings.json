@@ -9,6 +9,12 @@
     "open": "열기",
     "openLogs": "로그 열기",
     "debugNote": "디버그 도구: {{keys}}",
+    "access": {
+      "full": "모든 앱에서 켜져 있습니다.",
+      "some": "선택한 앱에서 켜져 있습니다. 다른 앱에서는 말한 내용이 복사됩니다.",
+      "none": "꺼져 있습니다. 말한 내용이 복사되고 직접 붙여넣어야 합니다.",
+      "standIn": "지금은 {{keys}}를 사용하세요. 이 키는 모든 앱을 제어할 수 있어야 작동합니다."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}}초",
@@ -232,6 +238,14 @@
       "record": {
         "name": "녹음 시작 또는 중지",
         "detail": "회의, 강의, 노트 중 마지막으로 녹음한 종류로 시작합니다."
+      },
+      "readScript": {
+        "name": "대본 리더 시작",
+        "detail": "마지막으로 읽은 대본을 열어요. 없으면 대본 화면을 보여 줘요."
+      },
+      "answer": {
+        "name": "답변 제안",
+        "detail": "방금 받은 질문에 할 수 있는 말을 써 줘요."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "마지막 확인: {{when}}",
       "notChecked": "아직 확인하지 않았어요",
       "checkFailed": "업데이트를 확인하지 못했어요. 나중에 다시 시도해 주세요.",
+      "installFailed": "업데이트를 설치하지 못했어요.",
+      "cannotUpdate": "이 Kalima는 스스로 업데이트할 수 없어요.",
+      "downloadPage": "다운로드 페이지 열기",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "소스 보기",

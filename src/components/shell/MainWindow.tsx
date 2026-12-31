@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import { commands, type SessionKind } from "@/bindings";
@@ -17,9 +23,12 @@ import {
   useSessionStore,
 } from "@/pages/sessions/sessionStore";
 import { lastKind, startNow } from "@/pages/sessions/startSession";
-import { sessionTitle } from "@/pages/sessions/sessionFormat";
+import { FileDropOverlay } from "@/components/FileDropOverlay";
+import { transcribeFromMenu } from "@/components/settings/history/transcribeFiles";
+import { sessionTitle, troubleText } from "@/pages/sessions/sessionFormat";
 import { notify } from "@/stores/noticeStore";
 import { DictionaryPage } from "@/pages/dictionary/DictionaryPage";
+import { ScriptsPage } from "@/pages/scripts/ScriptsPage";
 import { ModelsPage } from "@/pages/models/ModelsPage";
 import { SettingsPage } from "@/pages/settings/SettingsPage";
 import { AppSidebar } from "./AppSidebar";
@@ -49,14 +58,7 @@ export const MainWindow: React.FC<{
   onPreviewOnboarding: (step: OnboardingStep) => void;
   onRunOnboarding: () => void;
   onRunModelMigration: () => void;
-  /** Set by the file drop overlay: jump to Home, where new history shows. */
-  routeRequest?: Route | null;
-}> = ({
-  onPreviewOnboarding,
-  onRunOnboarding,
-  onRunModelMigration,
-  routeRequest,
-}) => {
+}> = ({ onPreviewOnboarding, onRunOnboarding, onRunModelMigration }) => {
   const { t, i18n } = useTranslation();
   const { settings } = useSettings();
   const [route, setRouteRaw] = useState<Route>({ kind: "page", page: "home" });
@@ -72,7 +74,7 @@ export const MainWindow: React.FC<{
   useAppWindowFrame();
   useAutoUpdater();
 
-  // Standard desktop navigation shortcuts: ⌘, for Settings, ⌘1–⌘7 for sections.
+  // Standard desktop navigation shortcuts: ⌘, for Settings, ⌘1–⌘8 for sections.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
@@ -81,11 +83,12 @@ export const MainWindow: React.FC<{
         el &&
         (el.tagName === "INPUT" ||
           el.tagName === "TEXTAREA" ||
-          el.isContentEditable ||
-          el.closest("[data-capturing-shortcut]"))
+          el.isContentEditable)
       ) {
         return;
       }
+      // These keys are being recorded for a shortcut.
+      if (document.querySelector("[data-capturing-shortcut]")) return;
       if (e.key === ",") {
         e.preventDefault();
         setRouteRaw((cur) =>
@@ -107,12 +110,38 @@ export const MainWindow: React.FC<{
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const showHistory = useCallback(
+    () => setRoute({ kind: "page", page: "home" }),
+    [setRoute],
+  );
+  const showScript = useCallback(
+    (focus: string) => setRoute({ kind: "page", page: "scripts", focus }),
+    [setRoute],
+  );
+  const sessionDrop = useMemo(() => {
+    if (
+      route.kind !== "page" ||
+      !Object.values<MainPage>(KIND_PAGE).includes(route.page)
+    )
+      return undefined;
+    const { page } = route;
+    return {
+      title: t(`shell.pages.${page}`),
+      pick: (recording: string) => setRoute({ kind: "page", page, recording }),
+    };
+  }, [route, setRoute, t]);
   useEffect(() => {
-    if (routeRequest) setRoute(routeRequest);
-  }, [routeRequest]);
+    const off = listen("pick-transcription", () => {
+      void transcribeFromMenu(showHistory);
+    });
+    return () => {
+      void off.then((stop) => stop());
+    };
+  }, [showHistory]);
 
   useEffect(() => {
     const off = listen("open-settings", () => {
+      if (hasUnsaved()) return;
       setRoute({ kind: "settings", group: "shortcuts" });
     });
     return () => {
@@ -125,7 +154,7 @@ export const MainWindow: React.FC<{
   // so the window opens on them instead.
   useEffect(() => {
     const off = listen("open-home", () => {
-      if (document.querySelector("[data-unsaved]")) return;
+      if (hasUnsaved()) return;
       setQuery("");
       setRoute({ kind: "page", page: "home" });
     });
@@ -134,22 +163,58 @@ export const MainWindow: React.FC<{
     };
   }, [setRoute]);
 
-  // From the menu bar or the shortcut: start this kind, or stop what runs.
+  // The reader's shortcut, with no script to read yet.
   useEffect(() => {
-    const off = listen<SessionKind | null>(
-      "record-session",
-      async ({ payload }) => {
-        const { live } = useSessionStore.getState();
-        const kind = live?.kind ?? payload ?? lastKind();
-        if (!live) await startNow(t, kind);
-        else if (!payload) await stopLive();
-        setRoute({ kind: "page", page: KIND_PAGE[kind] });
-      },
-    );
+    const off = listen("open-reader", () => {
+      if (hasUnsaved()) return;
+      setRoute({ kind: "page", page: "scripts" });
+    });
     return () => {
       off.then((fn) => fn());
     };
-  }, [t]);
+  }, [setRoute]);
+
+  // Stop from the menu must never start a new recording if another
+  // controller already stopped it. Only the global shortcut toggles.
+  useEffect(() => {
+    const visit = async (
+      intent: "open" | "start" | "stop" | "toggle",
+      kind?: SessionKind,
+    ) => {
+      const { live } = useSessionStore.getState();
+      if (!live && (intent === "open" || intent === "stop")) return;
+      const target = live?.kind ?? kind ?? lastKind();
+      if (live && (intent === "stop" || intent === "toggle")) {
+        const result = await stopLive();
+        if (result.status === "error")
+          notify({
+            title: t("sessions.live.failed"),
+            detail: troubleText(t, result.error),
+            level: "error",
+          });
+      } else if (!live) {
+        if (!(await startNow(t, target))) return;
+      }
+      // It runs either way; unsaved words keep the page they're on.
+      if (hasUnsaved()) return;
+      setRoute({
+        kind: "page",
+        page: KIND_PAGE[target],
+        focus: live?.id ?? useSessionStore.getState().live?.id,
+      });
+    };
+    const record = listen<SessionKind | null>(
+      "record-session",
+      ({ payload }) => (payload ? visit("start", payload) : visit("toggle")),
+    );
+    const control = listen<string>("session-control", ({ payload }) =>
+      visit(payload === "session_stop" ? "stop" : "open"),
+    );
+    return () => {
+      void record.then((stop) => stop());
+      void control.then((stop) => stop());
+    };
+  }, [t, setRoute]);
 
   // Notes take a while: whoever went to do something else is told.
   useEffect(
@@ -197,6 +262,8 @@ export const MainWindow: React.FC<{
             }
           />
         );
+      case "scripts":
+        return <ScriptsPage visit={route} />;
       case "meetings":
         return <SessionsPage key="meeting" kind="meeting" visit={route} />;
       case "lectures":
@@ -221,6 +288,11 @@ export const MainWindow: React.FC<{
 
   return (
     <NavigationContext.Provider value={setRoute}>
+      <FileDropOverlay
+        session={sessionDrop}
+        onDropped={showHistory}
+        onScript={showScript}
+      />
       <div
         className="kalima-app select-none cursor-default"
         dir={getLanguageDirection(i18n.language)}
@@ -243,6 +315,9 @@ export const MainWindow: React.FC<{
     </NavigationContext.Provider>
   );
 };
+
+/** Words that would be lost by leaving the page they are written on. */
+const hasUnsaved = () => !!document.querySelector("[data-unsaved]");
 
 /** App > Text size: the whole window scales, so spacing grows with the type. */
 const TEXT_ZOOM = { default: 1, large: 1.08, larger: 1.16 } as const;

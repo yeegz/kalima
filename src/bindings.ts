@@ -6,7 +6,8 @@
 
 export const commands = {
 /**
- * Changes a shortcut's keys; empty keys remove an optional one.
+ * Changes a shortcut's keys; empty keys remove an optional one. Keys another
+ * shortcut has are refused with `in-use:` and its id.
  */
 async changeBinding(id: string, binding: string) : Promise<Result<BindingResponse, string>> {
     try {
@@ -593,6 +594,9 @@ async stopHandyKeysRecording() : Promise<Result<null, string>> {
 async getSecureInputStatus() : Promise<SecureInputStatus> {
     return await TAURI_INVOKE("get_secure_input_status");
 },
+async getInputAccess() : Promise<InputAccessState> {
+    return await TAURI_INVOKE("get_input_access");
+},
 async runKeyboardDiagnostic(durationSecs: number | null) : Promise<Result<KeyboardDiagnosticReport, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("run_keyboard_diagnostic", { durationSecs }) };
@@ -639,6 +643,13 @@ async isPortable() : Promise<boolean> {
 },
 async isUpdateChecksLocked() : Promise<boolean> {
     return await TAURI_INVOKE("is_update_checks_locked");
+},
+/**
+ * Whether an update has to wait: installing one restarts Kalima, which would
+ * cut off a dictation, a recording or a script being read.
+ */
+async updateMustWait() : Promise<boolean> {
+    return await TAURI_INVOKE("update_must_wait");
 },
 async getAppDirPath() : Promise<Result<string, string>> {
     try {
@@ -1099,6 +1110,172 @@ async askSessions(ids: string[], question: string, previous: Turn[]) : Promise<R
     else return { status: "error", error: e  as any };
 }
 },
+async readerState() : Promise<ReaderState> {
+    return await TAURI_INVOKE("reader_state");
+},
+async readerScript(version: number) : Promise<Script> {
+    return await TAURI_INVOKE("reader_script", { version });
+},
+/**
+ * Opens a script at the top of the screen. Without one (`id` empty) it only
+ * listens, for answers.
+ */
+async readerOpen(id: string | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reader_open", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Ends the reading: the window folds itself away, then says it has
+ * (`reader_closed`).
+ */
+async readerClose() : Promise<void> {
+    await TAURI_INVOKE("reader_close");
+},
+/**
+ * The window has finished folding away.
+ */
+async readerClosed() : Promise<void> {
+    await TAURI_INVOKE("reader_closed");
+},
+/**
+ * The window has drawn this version, and nothing of the one before is left.
+ */
+async readerShown(version: number) : Promise<void> {
+    await TAURI_INVOKE("reader_shown", { version });
+},
+async readerDo(command: ReaderCommand) : Promise<void> {
+    await TAURI_INVOKE("reader_do", { command });
+},
+/**
+ * Goes on from a word that was clicked.
+ */
+async readerGoTo(place: number) : Promise<void> {
+    await TAURI_INVOKE("reader_go_to", { place });
+},
+/**
+ * The window is as tall as what it shows, so clicks beside it reach the app
+ * behind.
+ */
+async readerFit(width: number, height: number, reduced: boolean) : Promise<void> {
+    await TAURI_INVOKE("reader_fit", { width, height, reduced });
+},
+async readerSetOptions(options: ReaderOptions) : Promise<void> {
+    await TAURI_INVOKE("reader_set_options", { options });
+},
+async readerLibrary() : Promise<ReaderLibrary> {
+    return await TAURI_INVOKE("reader_library");
+},
+/**
+ * Saves a script; without an `id` it is a new one.
+ */
+async readerSave(id: string | null, title: string, text: string, notes: boolean) : Promise<Result<SavedScript, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reader_save", { id, title, text, notes }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async readerDelete(id: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reader_delete", { id }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Reads a text, Word, PowerPoint or PDF file, organized into a script. The
+ * error is one of `too_big`, `unsupported`, `protected` and `unreadable`.
+ */
+async readerImport(path: string) : Promise<Result<ImportedFile, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reader_import", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * A document's lines, page by page, as a script.
+ */
+async readerOrganize(pages: DocLine[][]) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reader_organize", { pages }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Text that was pasted or typed, as a script.
+ */
+async readerTidy(text: string) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reader_tidy", { text }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * What Kalima has learned about how they talk.
+ */
+async readerVoice() : Promise<VoiceProfile> {
+    return await TAURI_INVOKE("reader_voice");
+},
+/**
+ * Who would write an answer, by the name people know it as; nothing when
+ * there is no model on this computer for it.
+ */
+async readerWriter() : Promise<string | null> {
+    return await TAURI_INVOKE("reader_writer");
+},
+/**
+ * Learn from something they wrote.
+ */
+async readerTeach(text: string) : Promise<Result<VoiceProfile, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reader_teach", { text }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async readerForgetVoice() : Promise<VoiceProfile> {
+    return await TAURI_INVOKE("reader_forget_voice");
+},
+/**
+ * Where a phone may find this computer, the likeliest first.
+ */
+async readerRemoteAddresses() : Promise<RemoteAddress[]> {
+    return await TAURI_INVOKE("reader_remote_addresses");
+},
+/**
+ * Lets a phone move the open script. `address` is one of
+ * `reader_remote_addresses`, or nothing for the likeliest.
+ */
+async readerRemoteStart(address: string | null, labels: RemoteLabels) : Promise<Result<RemoteInfo, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reader_remote_start", { address, labels }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async readerRemoteStop() : Promise<void> {
+    await TAURI_INVOKE("reader_remote_stop");
+},
+/**
+ * For the page with the code: ask about once a second while it is open.
+ */
+async readerRemoteState() : Promise<RemoteInfo | null> {
+    return await TAURI_INVOKE("reader_remote_state");
+},
 async updateMicrophoneMode(alwaysOn: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_microphone_mode", { alwaysOn }) };
@@ -1129,6 +1306,7 @@ async openMicrophonePrivacySettings() : Promise<Result<null, string>> {
 /**
  * Opens System Settings on the Accessibility page, the only one the shortcut
  * and typing need. (Asking for Input Monitoring too put up a second box.)
+ * From macOS 27.3 the same address opens System & App Protection Override.
  */
 async openAccessibilityPrivacySettings() : Promise<Result<null, string>> {
     try {
@@ -1733,6 +1911,14 @@ export type AnswerSource = { session_id: string; title: string;
  */
 at_ms: number | null; quote: string }
 /**
+ * Why there is no answer.
+ */
+export type AnswerTrouble = "heard_nothing" | 
+/**
+ * No model on this computer to write one.
+ */
+"no_writer" | "failed"
+/**
  * An app the user can give its own style.
  */
 export type AppChoice = { bundle_id: string; name: string; 
@@ -2088,7 +2274,16 @@ heard: string;
  * What it writes.
  */
 written: string }
+export type Direction = "ltr" | "rtl"
 export type DiscoveredLocalProvider = { id: string; label: string; base_url: string; reachable: boolean; models: string[] }
+/**
+ * A line of a document. `size` is its letter height, 0 when unknown.
+ */
+export type DocLine = { text: string; size: number; 
+/**
+ * More space above it than between the lines of a paragraph.
+ */
+gap: boolean }
 /**
  * Backend-driven AI enhancement processing state emitted to the floating bar
  * and UI. Every event carries a monotonic `session` id so stale events from a
@@ -2172,6 +2367,35 @@ export type ImplementationChangeResult = { success: boolean;
  * List of binding IDs that were reset to defaults due to incompatibility
  */
 reset_bindings: string[] }
+/**
+ * A document read in. A PDF's lines are read by the window (`pdf`), which
+ * hands them to `reader_organize`.
+ */
+export type ImportedFile = { title: string; text: string | null; 
+/**
+ * The file, base64.
+ */
+pdf: string | null }
+export type InputAccess = 
+/**
+ * Every app. Always so on Windows and Linux.
+ */
+"full" | 
+/**
+ * Only the apps the user chose (macOS 27.3 and later).
+ */
+"chosen" | "none"
+export type InputAccessState = { access: InputAccess; 
+/**
+ * macOS 27.3 and later: no box asks for it, the user adds Kalima in
+ * System Settings and may allow only some apps.
+ */
+can_choose_apps: boolean; 
+/**
+ * Shortcuts whose own keys (fn, a lone modifier) can't work with this
+ * access, and the keys that do their job until they can.
+ */
+stand_ins: Partial<{ [key in string]: string }> }
 /**
  * A switch or a choice.
  */
@@ -2339,9 +2563,33 @@ export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedEl
  */
 "NothingSelected" | 
 /**
+ * Voice edit in an app macOS doesn't let Kalima read (27.3 and later).
+ */
+"AppNotAllowed" | 
+/**
+ * The talk key, while the script reader follows a talk.
+ */
+"ReaderListening" | 
+/**
  * Voice edit couldn't rewrite the selected text, which stays as it was.
  */
-"EditFailed"
+"EditFailed" | 
+/**
+ * The microphone went away during the take: only the start of it is there.
+ */
+"MicrophoneLost" | 
+/**
+ * The words went in, but their sound couldn't be written to disk.
+ */
+"RecordingNotSaved" | 
+/**
+ * The settings file was damaged; the detail is where it's kept.
+ */
+"SettingsLost" | 
+/**
+ * No room on the disk, most often.
+ */
+"SettingsNotSaved"
 export type NoticeLevel = 
 /**
  * Nothing came out, or Handy can't do its job.
@@ -2353,10 +2601,11 @@ export type NoticeLevel =
 "warning"
 /**
  * Each source has one slot in the store. Only dictation notices use the
- * overlay: a file job finishes while the user is doing something else, and
- * `Model` is a switch the user made in Settings or the tray.
+ * overlay: a file job finishes while the user is doing something else,
+ * `Model` is a switch the user made in Settings or the tray, and `Settings`
+ * is about the file they are saved in.
  */
-export type NoticeSource = "dictation" | "file" | "model"
+export type NoticeSource = "dictation" | "file" | "model" | "settings"
 export type NoticesChanged = { 
 /**
  * Every active notice, newest first.
@@ -2403,6 +2652,15 @@ cues?: string[]; enabled?: boolean;
  */
 use_as_context?: boolean }
 export type PersonalKind = "name" | "email" | "phone" | "link" | "handle" | "address" | "text"
+export type Phase = "getting_ready" | "listening" | 
+/**
+ * Moving on by itself, without listening.
+ */
+"steady" | 
+/**
+ * Heard, but not in the script: waiting for them to come back to it.
+ */
+"aside" | "paused" | "finished" | "no_microphone" | "no_model"
 /**
  * Where the people are, so what is recorded and whose voices to tell apart.
  */
@@ -2447,6 +2705,159 @@ export type PostProcessApiFormat =
  */
 "anthropic"
 export type PostProcessProvider = { id: string; label: string; base_url: string; allow_base_url_edit?: boolean; models_endpoint?: string | null; supports_structured_output?: boolean; api_format?: PostProcessApiFormat }
+export type ReaderCommand = "next" | "previous" | "restart" | "pause" | "view" | "lines" | "sentence" | "word" | "dock" | "answer" | 
+/**
+ * Back from an answer to the script.
+ */
+"back" | "hide" | "close"
+export type ReaderFont = "kalima" | "system" | "serif"
+export type ReaderGlow = "soft" | "strong" | "off"
+export type ReaderLibrary = { 
+/**
+ * Last used first.
+ */
+scripts: SavedScript[]; options: ReaderOptions; 
+/**
+ * Texts they gave as their own writing.
+ */
+taught: string[]; 
+/**
+ * Suggested sentences they went on to say.
+ */
+said: string[] }
+/**
+ * How the reader looks and what it shows. Lengths are in points.
+ */
+export type ReaderLook = { text: number; width: number; 
+/**
+ * Lines shown at once in the lines view.
+ */
+lines: number; font: ReaderFont; centered: boolean; 
+/**
+ * The current word, in `#rrggbb`.
+ */
+colour: string; 
+/**
+ * Unset colours follow the current word, including in older libraries.
+ */
+mark_colour: string | null; glow_colour: string | null; 
+/**
+ * Spread of the glow relative to the type size, in percent.
+ */
+glow_size: number; show_neighbours: boolean; mark: ReaderMark; 
+/**
+ * How thick the underline is.
+ */
+mark_size: number; glow: ReaderGlow; said: ReaderSaid; 
+/**
+ * The sentence being said stands out from the ones around it.
+ */
+focus: boolean; 
+/**
+ * Off the notch, how solid the card is, in percent.
+ */
+solid: number; motion: ReaderMotion; show_progress: boolean; show_status: boolean; show_buttons: boolean; 
+/**
+ * The names of the script's parts.
+ */
+show_parts: boolean; 
+/**
+ * The [notes to self].
+ */
+show_notes: boolean; 
+/**
+ * Optional delivery suggestions. Never added to the spoken script.
+ */
+show_cues: boolean; 
+/**
+ * About how long there is still to talk.
+ */
+show_time: boolean; 
+/**
+ * Turned round, to be read off a sheet of glass before a camera.
+ */
+mirror: boolean }
+/**
+ * What marks the word to say, besides its brightness.
+ */
+export type ReaderMark = "underline" | "box" | "none"
+export type ReaderMotion = "lively" | "calm" | "off"
+export type ReaderOptions = { view: ReaderView; pace: ReaderPace; 
+/**
+ * Words a minute at a steady pace.
+ */
+speed: number; 
+/**
+ * 3, 2, 1 before the words begin to move.
+ */
+countdown: boolean; look: ReaderLook; 
+/**
+ * Leave the window out of recordings and shared screens.
+ */
+private: boolean; 
+/**
+ * Listen to the other side of a call for questions.
+ */
+hear_call: boolean; 
+/**
+ * Learn how they talk from their dictations.
+ */
+learn: boolean; 
+/**
+ * Where it was put; nothing for the top of the screen.
+ */
+floating: [number, number] | null }
+/**
+ * What moves the words along.
+ */
+export type ReaderPace = "voice" | "steady"
+/**
+ * What becomes of the words already said.
+ */
+export type ReaderSaid = "dim" | "keep" | "hide"
+/**
+ * All the reader window needs besides the words (`reader_script`, fetched
+ * again when `version` changes).
+ */
+export type ReaderState = { open: boolean; closing: boolean; tucked: boolean; version: number; 
+/**
+ * The script being read; nothing when it only waits for questions.
+ */
+id: string | null; title: string; place: number; 
+/**
+ * Seconds until the words begin to move, when they count down.
+ */
+count: number; phase: Phase; options: ReaderOptions; docked: boolean; 
+/**
+ * The notch to grow from, in points; nothing on other screens.
+ */
+notch: [number, number] | null; answer: Suggestion | null; answering: boolean; trouble: AnswerTrouble | null; 
+/**
+ * The language the script is written in, while nothing is followed
+ * because no speech model in use hears it.
+ */
+unheard: string | null; 
+/**
+ * About how many seconds of talking are left.
+ */
+left: number; 
+/**
+ * Whether recordings and shared screens leave the window out right now.
+ */
+private: boolean }
+export type ReaderView = 
+/**
+ * A few lines, the word to say marked.
+ */
+"words" | 
+/**
+ * One sentence at a time.
+ */
+"sentence" | 
+/**
+ * One word at a time, optionally with its neighbours.
+ */
+"word"
 /**
  * Recording phase events for windows that follow along (onboarding's Try it).
  */
@@ -2471,9 +2882,88 @@ export type RecordingPhase =
 export type RecordingRetentionPeriod = "never" | "preserve_limit" | "days_3" | "weeks_2" | "months_3"
 export type RecordingStateEvent = { phase: RecordingPhase }
 /**
+ * An address a phone may find this computer at.
+ */
+export type RemoteAddress = { 
+/**
+ * The system's name for the connection ("en0", "Wi-Fi").
+ */
+name: string; address: string }
+export type RemoteInfo = { url: string; 
+/**
+ * An <svg> made by Kalima.
+ */
+qr: string; connected: boolean; 
+/**
+ * Still listening, and still at that address.
+ */
+running: boolean }
+/**
+ * Every word on the page, already translated.
+ */
+export type RemoteLabels = { 
+/**
+ * The language they are in ("en", "zh-TW").
+ */
+language: string; direction: Direction; 
+/**
+ * "Script reader"
+ */
+title: string; 
+/**
+ * "Temporary connection": nothing of it is kept on the phone.
+ */
+temporary: string; pause: string; go_on: string; back: string; on: string; top: string; 
+/**
+ * "Tap again to start over"
+ */
+again: string; 
+/**
+ * "{time} left"
+ */
+left: string; getting_ready: string; listening: string; steady: string; aside: string; paused: string; finished: string; no_microphone: string; no_model: string; connecting: string; reconnecting: string; unreachable: string; unreachable_line: string; closed: string; closed_line: string; expired: string; expired_line: string }
+/**
  * A retired ONNX model found on disk.
  */
 export type RetiredModel = { id: string; name: string; size_mb: number; replacement_repo: string }
+export type SavedScript = { id: string; title: string; text: string; 
+/**
+ * Used for answers, not read out: a CV, facts about a product.
+ */
+notes?: boolean; 
+/**
+ * When it was last changed or read, in milliseconds.
+ */
+used_at: number }
+export type Script = { words: ScriptWord[]; 
+/**
+ * Section titles; empty for words before the first heading.
+ */
+sections: string[] }
+/**
+ * One word of a script as it is shown.
+ */
+export type ScriptWord = { text: string; 
+/**
+ * Whether a space comes before it (Chinese and Japanese have none).
+ */
+spaced: boolean; 
+/**
+ * The sentence it belongs to, counted through the whole script.
+ */
+sentence: number; 
+/**
+ * The section it belongs to.
+ */
+section: number; 
+/**
+ * The line of the text it is on: a paragraph, a heading, a point.
+ */
+line: number; 
+/**
+ * Shown but not said: a heading, or a [note to self].
+ */
+silent: boolean }
 export type SearchHit = { session_id: string; title: string; started_at: number; kind: SessionKind; 
 /**
  * Where in the session, for the transcript lines and timed points.
@@ -2707,6 +3197,15 @@ export type StreamWorkKind = "transcribing" | "polishing"
  * A kind of app, as the Styles page groups them.
  */
 export type StyleCategory = "personal" | "work" | "email" | "ai" | "other"
+/**
+ * An answer that can be taken in at a glance: say the first line, then as
+ * many of the points as needed.
+ */
+export type Suggestion = { 
+/**
+ * What was asked, in a few words.
+ */
+question: string; say: string; points: string[] }
 export type SystemAudioTestReport = { mic: ChannelReport; system: ChannelReport; 
 /**
  * Folder holding both WAVs.
@@ -2761,6 +3260,10 @@ export type TranscriptionOutcome =
  */
 "typed" | 
 /**
+ * Kalima may not type there, so the text waits on the clipboard.
+ */
+"copied" | 
+/**
  * Nothing was heard, so nothing was typed.
  */
 "empty" | 
@@ -2784,10 +3287,35 @@ export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "x
 /**
  * Detects whether Kalima should self-update in-app (`"self_update"`) or defer
  * to the system package manager (`"package_manager"`), preventing Kalima from
- * attempting to overwrite Linux `.deb`, `.rpm`, Flatpak, Snap, or Nix packages.
+ * attempting to overwrite Flatpak, Snap, Nix or distro packages. Kalima's own
+ * `.deb` and `.rpm` are installed over by the updater, with `dpkg` or `rpm`.
  */
 export type UpdateInstallMode = "self_update" | { package_manager: { manager: string } }
 export type VadBackend = "silero" | "earshot"
+/**
+ * What Kalima shows it has learned.
+ */
+export type VoiceProfile = { 
+/**
+ * Words it learned from. Below `ENOUGH` it is only a first idea.
+ */
+words: number; enough: boolean; 
+/**
+ * Words in a usual sentence.
+ */
+sentence_words: number; 
+/**
+ * Says "don't" and "I'm" rather than "do not" and "I am".
+ */
+contractions: boolean; 
+/**
+ * Openers and phrases they come back to, most used first.
+ */
+phrases: string[]; 
+/**
+ * Sentences of theirs that sound like them.
+ */
+examples: string[] }
 /**
  * The last seven days, today included.
  */

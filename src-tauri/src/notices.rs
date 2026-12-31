@@ -26,14 +26,16 @@ pub enum NoticeLevel {
 }
 
 /// Each source has one slot in the store. Only dictation notices use the
-/// overlay: a file job finishes while the user is doing something else, and
-/// `Model` is a switch the user made in Settings or the tray.
+/// overlay: a file job finishes while the user is doing something else,
+/// `Model` is a switch the user made in Settings or the tray, and `Settings`
+/// is about the file they are saved in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "lowercase")]
 pub enum NoticeSource {
     Dictation,
     File,
     Model,
+    Settings,
 }
 
 /// The frontend maps each code to its text in `src/lib/notices.ts`.
@@ -57,8 +59,20 @@ pub enum NoticeCode {
     OneLanguage,
     /// Voice edit with no text selected.
     NothingSelected,
+    /// Voice edit in an app macOS doesn't let Kalima read (27.3 and later).
+    AppNotAllowed,
+    /// The talk key, while the script reader follows a talk.
+    ReaderListening,
     /// Voice edit couldn't rewrite the selected text, which stays as it was.
     EditFailed,
+    /// The microphone went away during the take: only the start of it is there.
+    MicrophoneLost,
+    /// The words went in, but their sound couldn't be written to disk.
+    RecordingNotSaved,
+    /// The settings file was damaged; the detail is where it's kept.
+    SettingsLost,
+    /// No room on the disk, most often.
+    SettingsNotSaved,
 }
 
 impl NoticeCode {
@@ -75,11 +89,17 @@ impl NoticeCode {
             | Self::NoModelSelected
             | Self::FileTranscriptionFailed
             | Self::NothingSelected
-            | Self::EditFailed => NoticeLevel::Error,
+            | Self::AppNotAllowed
+            | Self::ReaderListening
+            | Self::EditFailed
+            | Self::SettingsLost
+            | Self::SettingsNotSaved => NoticeLevel::Error,
             Self::PostProcessFailed
             | Self::FilePostProcessFailed
             | Self::LastCopied
-            | Self::OneLanguage => NoticeLevel::Warning,
+            | Self::OneLanguage
+            | Self::MicrophoneLost
+            | Self::RecordingNotSaved => NoticeLevel::Warning,
         }
     }
 
@@ -101,7 +121,13 @@ impl NoticeCode {
             Self::LastCopied => &strings.last_copied_title,
             Self::OneLanguage => &strings.one_language_title,
             Self::NothingSelected => &strings.nothing_selected_title,
+            Self::AppNotAllowed => &strings.app_not_allowed_title,
+            Self::ReaderListening => &strings.reader_listening_title,
             Self::EditFailed => &strings.edit_failed_title,
+            Self::MicrophoneLost => &strings.microphone_lost_title,
+            Self::RecordingNotSaved => &strings.recording_not_saved_title,
+            Self::SettingsLost => &strings.settings_lost_title,
+            Self::SettingsNotSaved => &strings.settings_not_saved_title,
         }
     }
 }

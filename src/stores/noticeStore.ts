@@ -100,7 +100,10 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
       });
     });
     const notices = await commands.getActiveNotices();
-    if (!changed) set({ notices });
+    // What happened to the settings was raised before this window was there.
+    const unseen = notices.filter((notice) => notice.source === "settings");
+    if (!changed)
+      set({ notices, toasts: unseen.map((notice) => notice.source) });
   },
 
   notify: ({ title, detail, level = "error", action, onDismiss, key }) =>

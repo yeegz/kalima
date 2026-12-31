@@ -100,7 +100,16 @@
         "why": "Para ouvir os outros em reuniões online. Você pode pular."
       },
       "hintNeeded": "Os dois primeiros são necessários",
-      "stuckMac": "Já está ativado lá? Desative e ative o Kalima de novo, ou <relaunch>reinicie-o</relaunch>."
+      "stuckMac": "Já está ativado lá? Desative e ative o Kalima de novo, ou <relaunch>reinicie-o</relaunch>.",
+      "override": {
+        "add": "Clique em <b>+</b> abaixo da lista e escolha <b>Kalima</b>.",
+        "override": "Escolha <b>Ignorar Proteções do Sistema</b>, não “Escolher Apps”.",
+        "confirm": "Clique em <b>OK</b> em cada aviso e depois em <b>Permitir</b>.",
+        "chosen": "Você escolheu só alguns apps. Para permitir todos, primeiro remova o Kalima com <b>−</b> e depois:",
+        "without": "Sem isso, suas palavras são copiadas, prontas para colar.",
+        "withoutChosen": "Nos outros apps, suas palavras são copiadas, prontas para colar.",
+        "skip": "Continuar sem isso"
+      }
     },
     "shell": {
       "back": "Voltar",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Falha ao definir atalho: {{error}}"
+          "set": "Falha ao definir atalho: {{error}}",
+          "taken": "“{{name}}” já usa essas teclas"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Nenhum dispositivo de entrada de áudio foi detectado. Conecte um microfone ou fone de ouvido e tente novamente.",
     "microphoneSilentTitle": "O microfone está mudo",
     "microphoneSilent": "Seu microfone enviou apenas silêncio. Verifique se ele não está silenciado ou escolha outro microfone em Configurações.",
+    "microphoneLostTitle": "O microfone caiu. Faltam palavras.",
+    "microphoneLost": "O microfone parou enquanto você falava, então aqui está só o que você disse antes disso.",
+    "recordingNotSavedTitle": "Não foi possível salvar a gravação",
+    "recordingNotSaved": "Suas palavras foram coladas, mas o som não foi salvo. Verifique se há espaço livre neste computador.",
     "recordingFailedTitle": "Falha ao iniciar a gravação",
     "modelLoadFailed": "O Kalima não conseguiu carregar este modelo. Tente novamente ou escolha outro.",
     "modelLoadFailedTitle": "Falha ao carregar o modelo",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Copiado. Cole onde quiser.",
     "oneLanguageTitle": "Adicione outro idioma para trocar.",
     "nothingSelectedTitle": "Selecione um texto primeiro",
+    "appNotAllowedTitle": "O Kalima não tem permissão para ler este app",
+    "readerListeningTitle": "Pause o leitor de roteiros para ditar",
     "editFailedTitle": "Não foi possível editar. Seu texto não mudou.",
     "fileTranscriptionFailedTitle": "Falha na transcrição do arquivo",
     "transcriptionFailedTitle": "Falha na transcrição",
     "settingNotSaved": "Não foi possível alterar esta configuração",
     "settingsLoadFailed": "O Kalima não conseguiu carregar suas configurações",
-    "updateBusy": "Espere a transcrição terminar e depois atualize"
+    "settingsLostTitle": "Suas configurações estavam danificadas",
+    "settingsLost": "O Kalima recomeçou com novas. O arquivo antigo está aqui:",
+    "settingsNotSavedTitle": "Não foi possível salvar suas configurações",
+    "settingsNotSaved": "O disco pode estar cheio. Libere espaço antes de sair do Kalima.",
+    "updateBusy": "Termine primeiro a gravação, a transcrição ou o roteiro e depois atualize"
   },
   "notices": {
     "errorOne": "{{n}} erro",

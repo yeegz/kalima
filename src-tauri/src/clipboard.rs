@@ -1,4 +1,6 @@
 use crate::input::{self, EnigoState};
+#[cfg(target_os = "macos")]
+use crate::input_access::{self, PasteWay};
 #[cfg(target_os = "linux")]
 use crate::settings::TypingTool;
 use crate::settings::{get_settings, AppSettings, AutoSubmitKey, ClipboardHandling, PasteMethod};
@@ -49,6 +51,12 @@ fn with_enigo<T: Send + 'static>(
 
 /// Undo in the focused app (⌘Z), for "Swap to what I said".
 pub fn send_undo(app_handle: &AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    match input_access::way_to_paste() {
+        PasteWay::Keys => {}
+        PasteWay::ChosenApp => return input::session::send_undo(),
+        PasteWay::Copy => return Err("Kalima isn't allowed to control this app".to_string()),
+    }
     with_enigo(app_handle, crate::input::send_undo)
 }
 
@@ -493,14 +501,51 @@ fn is_wl_copy_available() -> bool {
         .unwrap_or(false)
 }
 
+/// Runs `command` with `text` on its stdin, never as an argument: every user
+/// of the computer can read those (`ps`), and wl-copy lives until the next
+/// copy. Its output is only captured if the caller pipes it.
+#[cfg(any(target_os = "linux", all(test, unix)))]
+pub(crate) fn run_with_text(
+    command: &mut std::process::Command,
+    text: &str,
+) -> std::io::Result<std::process::Output> {
+    use std::io::Write;
+
+    let mut child = command.stdin(std::process::Stdio::piped()).spawn()?;
+    // Dropping stdin closes it, which ends the text.
+    let written = child
+        .stdin
+        .take()
+        .map_or(Ok(()), |mut stdin| stdin.write_all(text.as_bytes()));
+    let output = child.wait_with_output()?;
+    // A tool that failed says more about it than the pipe it closed.
+    if output.status.success() {
+        written?;
+    }
+    Ok(output)
+}
+
 /// Type text directly via wtype on Wayland.
 #[cfg(target_os = "linux")]
 fn type_text_via_wtype(text: &str) -> Result<(), String> {
-    let output = Command::new("wtype")
-        .arg("--") // Protect against text starting with -
-        .arg(text)
-        .output()
-        .map_err(|e| format!("Failed to execute wtype: {}", e))?;
+    use std::process::Stdio;
+    let mut command = Command::new("wtype");
+    command
+        .arg("-")
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped());
+    // From stdin, wtype stops at the first letter its locale can't read and
+    // still reports success.
+    let locale = ["LC_ALL", "LC_CTYPE", "LANG"]
+        .iter()
+        .find_map(|name| std::env::var(name).ok().filter(|v| !v.is_empty()))
+        .unwrap_or_default()
+        .to_lowercase();
+    if !locale.contains("utf-8") && !locale.contains("utf8") {
+        command.env("LC_ALL", "C.UTF-8");
+    }
+    let output =
+        run_with_text(&mut command, text).map_err(|e| format!("Failed to execute wtype: {}", e))?;
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -513,12 +558,13 @@ fn type_text_via_wtype(text: &str) -> Result<(), String> {
 /// Type text directly via xdotool on X11.
 #[cfg(target_os = "linux")]
 fn type_text_via_xdotool(text: &str) -> Result<(), String> {
-    let output = Command::new("xdotool")
-        .arg("type")
-        .arg("--clearmodifiers")
-        .arg("--")
-        .arg(text)
-        .output()
+    use std::process::Stdio;
+    let mut command = Command::new("xdotool");
+    command
+        .args(["type", "--clearmodifiers", "--file", "-"])
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped());
+    let output = run_with_text(&mut command, text)
         .map_err(|e| format!("Failed to execute xdotool: {}", e))?;
 
     // `--clearmodifiers` restores the modifiers that were held when xdotool
@@ -625,11 +671,14 @@ fn type_text_via_dotool(text: &str) -> Result<(), String> {
 /// Type text directly via ydotool (uinput-based, requires ydotoold daemon).
 #[cfg(target_os = "linux")]
 fn type_text_via_ydotool(text: &str) -> Result<(), String> {
-    let output = ydotool_command()
-        .arg("type")
-        .arg("--")
-        .arg(text)
-        .output()
+    use std::process::Stdio;
+    let mut command = ydotool_command();
+    // Both piped: see `ydotool_error`.
+    command
+        .args(["type", "--file", "-"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let output = run_with_text(&mut command, text)
         .map_err(|e| format!("Failed to execute ydotool: {}", e))?;
 
     if !output.status.success() {
@@ -640,6 +689,7 @@ fn type_text_via_ydotool(text: &str) -> Result<(), String> {
 }
 
 /// Type text directly via kwtype (KDE Wayland virtual keyboard, uses KDE Fake Input protocol).
+/// It only takes text as an argument, so others can read it while it types.
 #[cfg(target_os = "linux")]
 fn type_text_via_kwtype(text: &str) -> Result<(), String> {
     let output = Command::new("kwtype")
@@ -659,18 +709,19 @@ fn type_text_via_kwtype(text: &str) -> Result<(), String> {
 /// Write text to clipboard via wl-copy (Wayland clipboard tool).
 /// Uses Stdio::null() to avoid blocking on repeated calls — wl-copy forks a
 /// daemon that inherits piped fds, causing read_to_end to hang indefinitely.
+/// It would guess the type of what it reads from stdin, so it is told.
 #[cfg(target_os = "linux")]
 fn write_clipboard_via_wl_copy(text: &str) -> Result<(), String> {
     use std::process::Stdio;
-    let status = Command::new("wl-copy")
-        .arg("--")
-        .arg(text)
+    let mut command = Command::new("wl-copy");
+    command
+        .args(["--type", "text/plain"])
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
+        .stderr(Stdio::null());
+    let output = run_with_text(&mut command, text)
         .map_err(|e| format!("Failed to execute wl-copy: {}", e))?;
 
-    if !status.success() {
+    if !output.status.success() {
         return Err("wl-copy failed".into());
     }
 
@@ -897,6 +948,9 @@ pub enum PasteOutcome {
     Pasted,
     /// The focused window takes no input from Handy, so nothing arrived.
     Blocked,
+    /// macOS doesn't let Kalima paste there: the text is on the clipboard.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    Copied,
 }
 
 /// Whether `paste_method` works by sending keystrokes to the focused window.
@@ -919,6 +973,20 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     let settings = get_settings(&app_handle);
 
+    #[cfg(target_os = "macos")]
+    if sends_keys(settings.paste_method) {
+        match input_access::way_to_paste() {
+            PasteWay::Keys => {}
+            PasteWay::ChosenApp => return paste_into_chosen_app(text, &app_handle, &settings),
+            PasteWay::Copy => {
+                info!("macOS doesn't let Kalima paste here: copying the text");
+                let text = with_trailing_space(text, settings.append_trailing_space);
+                write_text_to_clipboard(&app_handle, &text)?;
+                return Ok(PasteOutcome::Copied);
+            }
+        }
+    }
+
     // Windows drops the keystrokes Handy sends to an elevated window and may
     // not say so, so ask before pasting instead of trusting the result. The
     // paste still runs as usual; only what Handy reports changes.
@@ -932,6 +1000,43 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String
         log::warn!("Paste into an elevated window failed: {e}");
     }
     Ok(PasteOutcome::Blocked)
+}
+
+/// [`paste`] when the user allowed Kalima for some apps, this one among them.
+/// Typing is no option: nothing says whether typed keys arrived.
+#[cfg(target_os = "macos")]
+fn paste_into_chosen_app(
+    text: String,
+    app_handle: &AppHandle,
+    settings: &AppSettings,
+) -> Result<PasteOutcome, String> {
+    let written = with_trailing_space(text, settings.append_trailing_space);
+    let read = crate::paste_tx::paste_into_chosen_app(
+        written.clone(),
+        app_handle,
+        settings.paste_method,
+        keeps_text_on_clipboard(settings.clipboard_handling, settings.paste_method),
+    )?;
+    if !read {
+        // Something else copied meanwhile would make "Copied" untrue.
+        if app_handle.clipboard().read_text().ok().as_deref() != Some(written.as_str()) {
+            write_text_to_clipboard(app_handle, &written)?;
+        }
+        return Ok(PasteOutcome::Copied);
+    }
+    if settings.auto_submit {
+        if let Err(e) = input::session::send_return(settings.auto_submit_key) {
+            log::warn!("Paste succeeded, but auto-submit failed: {e}");
+        }
+    }
+    Ok(PasteOutcome::Pasted)
+}
+
+fn with_trailing_space(mut text: String, append: bool) -> String {
+    if append {
+        text.push(' ');
+    }
+    text
 }
 
 /// Whether the words stay on the clipboard after they go in. Typing them never
@@ -953,11 +1058,7 @@ fn paste_as_configured(
     let paste_delay_after_ms = settings.paste_delay_after_ms.max(MIN_RESTORE_DELAY_MS);
 
     // Append trailing space if setting is enabled
-    let text = if settings.append_trailing_space {
-        format!("{} ", text)
-    } else {
-        text
-    };
+    let text = with_trailing_space(text, settings.append_trailing_space);
 
     info!(
         "Using paste method: {:?}, delay before: {}ms, delay after: {}ms",
@@ -1053,6 +1154,12 @@ fn paste_as_configured(
 mod tests {
     use super::*;
     use std::cell::Cell;
+
+    #[test]
+    fn a_space_follows_the_words_only_when_asked() {
+        assert_eq!(with_trailing_space("hi".into(), true), "hi ");
+        assert_eq!(with_trailing_space("hi".into(), false), "hi");
+    }
 
     #[test]
     fn typing_the_words_leaves_the_clipboard_alone() {
@@ -1226,5 +1333,28 @@ e.g. 28:1 28:0 means pressing on the Enter button on a standard US keyboard.
             .expect("external script should return without waiting for its child");
         fs::remove_file(script_path).expect("remove external script");
         assert!(result.is_ok());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_tool_gets_the_text_on_stdin_and_its_failure_is_told() {
+        use std::process::Stdio;
+
+        let dir = tempfile::tempdir().expect("temp dir");
+        let seen = dir.path().join("seen");
+        // More than an argument may be long, and than a pipe holds.
+        let text = format!("-n hunter2\nsecond line {}", "é".repeat(200_000));
+        let mut tool = Command::new("sh");
+        tool.args(["-c", "cat > \"$0\""]).arg(&seen);
+        assert!(run_with_text(&mut tool, &text).unwrap().status.success());
+        assert_eq!(std::fs::read_to_string(&seen).unwrap(), text);
+
+        // One that gives up without reading it.
+        let mut tool = Command::new("sh");
+        tool.args(["-c", "echo no daemon >&2; exit 3"])
+            .stderr(Stdio::piped());
+        let output = run_with_text(&mut tool, &text).unwrap();
+        assert_eq!(output.status.code(), Some(3));
+        assert_eq!(output.stderr, b"no daemon\n");
     }
 }

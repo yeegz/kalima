@@ -6,6 +6,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { getLanguage, languageName } from "@/lib/constants/languages";
 import { keycapLabel, type OSType } from "@/lib/utils/keyboard";
 import { cjkSubsetFont } from "@/lib/utils/cjkFont";
+import { getLanguageDirection } from "@/lib/utils/rtl";
 import { useReducedMotion } from "@/lib/utils/motion";
 import type { CatalogModel } from "@/lib/models/catalog";
 import i18n from "@/i18n";
@@ -87,7 +88,7 @@ export const Practice: React.FC<PracticeProps> = ({
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const words = useDownloadWords();
-  const e = useTryEngine({ os });
+  const e = useTryEngine({ os, ready });
   const { languages, script, detection, preview } = useOnboardingStore();
   const settings = useSettings();
   const { getSetting, audioDevices, refreshAudioDevices } = settings;
@@ -506,7 +507,7 @@ export const Practice: React.FC<PracticeProps> = ({
               <textarea
                 ref={e.field}
                 rows={3}
-                dir="auto"
+                dir={getLanguageDirection(line.language)}
                 lang={line.language}
                 spellCheck={false}
                 placeholder={OPEN_QUOTE + line.text + CLOSE_QUOTE}
@@ -537,7 +538,7 @@ export const Practice: React.FC<PracticeProps> = ({
             >
               <Glyph d={G.mic} size={15} />
               {label}
-              <kbd className="hold-key" aria-hidden="true">
+              <kbd className="hold-key" dir="ltr" aria-hidden="true">
                 {keycapLabel(e.shortcut, os)}
               </kbd>
             </button>

@@ -28,10 +28,19 @@ impl Tidy {
             .as_ref()
             .and_then(|id| settings.post_process_prompts.iter().find(|p| &p.id == id))
             .map(|p| p.name.clone());
+        // A server here that passes the words on to Ollama's.
+        let passed_on = settings
+            .post_process_models
+            .get(&provider.id)
+            .is_some_and(|model| crate::local_llm::runs_elsewhere(model));
         Some(Self {
             style_name,
-            provider: provider.label.clone(),
-            cloud: is_cloud_provider(provider),
+            provider: if passed_on && !is_cloud_provider(provider) {
+                "Ollama".to_string()
+            } else {
+                provider.label.clone()
+            },
+            cloud: passed_on || is_cloud_provider(provider),
         })
     }
 }

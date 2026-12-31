@@ -9,6 +9,12 @@
     "open": "Open",
     "openLogs": "Open logbestanden",
     "debugNote": "Foutopsporingstools: {{keys}}",
+    "access": {
+      "full": "Aan voor alle apps.",
+      "some": "Aan voor de apps die je hebt gekozen. In andere apps worden je woorden gekopieerd.",
+      "none": "Uit. Je woorden worden gekopieerd, klaar om te plakken.",
+      "standIn": "Gebruik voorlopig {{keys}}. Deze toetsen hebben controle over alle apps nodig."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} s",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Opname starten of stoppen",
         "detail": "Vergadering, college of notitie, wat je het laatst hebt opgenomen."
+      },
+      "readScript": {
+        "name": "De scriptlezer starten",
+        "detail": "Opent het script dat je het laatst las, of toont Scripts als er geen is."
+      },
+      "answer": {
+        "name": "Stel een antwoord voor",
+        "detail": "Schrijft wat je kunt zeggen op wat net gevraagd is."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Laatst gecontroleerd: {{when}}",
       "notChecked": "Nog niet gecontroleerd",
       "checkFailed": "Kon niet controleren op updates. Probeer het later opnieuw.",
+      "installFailed": "Kon de update niet installeren.",
+      "cannotUpdate": "Deze kopie van Kalima kan zichzelf niet updaten.",
+      "downloadPage": "Downloadpagina openen",
       "mit": "MIT",
       "handy": "Handy van CJ Pais",
       "viewSource": "Bekijk broncode",

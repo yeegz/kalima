@@ -100,7 +100,16 @@
         "why": "オンライン会議で相手の声を聞くため。後でもかまいません。"
       },
       "hintNeeded": "最初の 2 つが必要です",
-      "stuckMac": "すでにオンですか？ Kalima をオフにしてからオンに戻すか、<relaunch>再起動</relaunch>してください。"
+      "stuckMac": "すでにオンですか？ Kalima をオフにしてからオンに戻すか、<relaunch>再起動</relaunch>してください。",
+      "override": {
+        "add": "リストの下の <b>+</b> をクリックし、<b>Kalima</b> を選びます。",
+        "override": "「アプリを選択」ではなく <b>システム保護を上書き</b> を選びます。",
+        "confirm": "警告ごとに <b>OK</b> をクリックし、最後に <b>許可</b> をクリックします。",
+        "chosen": "一部のアプリだけが選ばれています。すべて許可するには、先に <b>−</b> で Kalima を削除してから：",
+        "without": "許可しない場合、話した言葉はコピーされ、自分で貼り付けます。",
+        "withoutChosen": "ほかのアプリでは、話した言葉はコピーされ、自分で貼り付けます。",
+        "skip": "許可せずに続ける"
+      }
     },
     "shell": {
       "back": "戻る",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "ショートカットを設定できませんでした: {{error}}"
+          "set": "ショートカットを設定できませんでした: {{error}}",
+          "taken": "このキーは「{{name}}」で使われています"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "オーディオ入力デバイスが検出されませんでした。マイクまたはヘッドセットを接続してから再試行してください。",
     "microphoneSilentTitle": "マイクが無音です",
     "microphoneSilent": "マイクから無音しか届いていません。ミュートになっていないか確認するか、設定で別のマイクを選択してください。",
+    "microphoneLostTitle": "マイクが切れました。一部の言葉が抜けています。",
+    "microphoneLost": "話している途中でマイクが切れたため、それまでに話した内容だけが入っています。",
+    "recordingNotSavedTitle": "録音を保存できませんでした",
+    "recordingNotSaved": "言葉は入力されましたが、音声は保存されませんでした。このコンピュータに空き容量があるか確認してください。",
     "recordingFailedTitle": "録音の開始に失敗しました",
     "modelLoadFailed": "このモデルを読み込めませんでした。もう一度試すか、別のモデルを選択してください。",
     "modelLoadFailedTitle": "モデルの読み込みに失敗しました",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "コピーしました。どこにでも貼れます。",
     "oneLanguageTitle": "切り替えるには言語を追加してください。",
     "nothingSelectedTitle": "先にテキストを選択してください",
+    "appNotAllowedTitle": "Kalima はこのアプリを読み取れません",
+    "readerListeningTitle": "音声入力するには台本リーダーを一時停止してください",
     "editFailedTitle": "編集できませんでした。テキストは元のままです。",
     "fileTranscriptionFailedTitle": "ファイルの文字起こしに失敗しました",
     "transcriptionFailedTitle": "文字起こしに失敗しました",
     "settingNotSaved": "この設定を変更できませんでした",
     "settingsLoadFailed": "Kalima が設定を読み込めませんでした",
-    "updateBusy": "文字起こしが終わってからアップデートしてください"
+    "settingsLostTitle": "設定が壊れていました",
+    "settingsLost": "Kalima は新しい設定で始めました。前のファイルはここにあります：",
+    "settingsNotSavedTitle": "設定を保存できませんでした",
+    "settingsNotSaved": "ディスクの空きがないのかもしれません。Kalima を終了する前に空きを作ってください。",
+    "updateBusy": "録音、文字起こし、台本が終わってからアップデートしてください"
   },
   "notices": {
     "errorOne": "エラー {{n}} 件",

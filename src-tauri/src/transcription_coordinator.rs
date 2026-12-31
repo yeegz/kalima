@@ -4,6 +4,7 @@ use crate::settings::ShortcutActivation;
 use log::{debug, error, warn};
 use serde::{Deserialize, Serialize};
 use specta::Type;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::Arc;
 use std::thread;
@@ -13,6 +14,31 @@ use tauri_specta::Event;
 
 const DEBOUNCE: Duration = Duration::from_millis(30);
 const RELEASE_GRACE: Duration = Duration::from_millis(50);
+
+/// A press this soon after a take lost its microphone was meant to stop it.
+const LATE_STOP: Duration = Duration::from_secs(1);
+
+/// The key of a take that lost its microphone is still held down.
+static KEY_LEFT_DOWN: AtomicBool = AtomicBool::new(false);
+/// How long the words wait for that key to come up.
+const KEY_UP_WAIT: Duration = Duration::from_secs(10);
+/// Ctrl, Alt and Space are let go one after another, and the first one up
+/// counts as the shortcut's release.
+const KEYS_APART: Duration = Duration::from_millis(200);
+
+/// Waits until the key of a take that lost its microphone is let go: with a
+/// modifier still down, the paste keys would be another shortcut.
+pub(crate) fn wait_for_key_up() {
+    let since = Instant::now();
+    let held = || KEY_LEFT_DOWN.load(Ordering::SeqCst) && since.elapsed() < KEY_UP_WAIT;
+    // Asked again after the pause: X11 repeats a held key as up and down.
+    while held() {
+        while held() {
+            thread::sleep(Duration::from_millis(25));
+        }
+        thread::sleep(KEYS_APART);
+    }
+}
 
 /// Recording phase events for windows that follow along (onboarding's Try it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -108,6 +134,20 @@ struct Hold {
     /// ignored. Always set for toggle; set for hold-or-toggle once a release
     /// has been classified as a tap.
     locked: bool,
+}
+
+/// What still comes for a take that lost its microphone, and must not start
+/// another one.
+#[derive(Debug, PartialEq, Eq)]
+enum Leftover {
+    /// The key is held: its auto-repeats, and letting go of it. `up` is when
+    /// it last came up.
+    Key {
+        binding_id: String,
+        up: Option<Instant>,
+    },
+    /// The press that was to stop it, just too late.
+    Stop { binding_id: String, until: Instant },
 }
 
 /// What to do with an input that arrives while the pipeline is busy
@@ -251,6 +291,7 @@ enum Command {
         recording_was_active: bool,
     },
     ProcessingFinished,
+    MicrophoneLost,
 }
 
 // Only defer idle starts. A release during the guard consumes both edges.
@@ -273,7 +314,8 @@ fn guard_command_press(rx: &mpsc::Receiver<Command>, cmd: Command, idle: bool) -
                         );
                         break None;
                     }
-                    Ok(Command::ProcessingFinished) => continue,
+                    // Nothing is recording: neither has a say in this press.
+                    Ok(Command::ProcessingFinished | Command::MicrophoneLost) => continue,
                     Ok(other) => break Some(other),
                     Err(mpsc::RecvTimeoutError::Timeout) => break Some(Command::Input(input)),
                     Err(mpsc::RecvTimeoutError::Disconnected) => return None,
@@ -332,6 +374,7 @@ struct CoordinatorState {
     last_press: Option<Instant>,
     pending_release: Option<PendingRelease>,
     pending_press: Option<PendingPress>,
+    leftover: Option<Leftover>,
 }
 
 impl CoordinatorState {
@@ -342,6 +385,7 @@ impl CoordinatorState {
             last_press: None,
             pending_release: None,
             pending_press: None,
+            leftover: None,
         }
     }
 
@@ -362,7 +406,49 @@ impl CoordinatorState {
         matches!(self.stage, Stage::Recording(_)) && self.hold.as_ref().is_some_and(|h| h.locked)
     }
 
+    /// Whether the key of a take that lost its microphone is still down.
+    fn key_left_down(&self) -> bool {
+        matches!(self.leftover, Some(Leftover::Key { up: None, .. }))
+    }
+
+    /// Whether `input` belongs to a take that lost its microphone.
+    fn is_leftover(&mut self, input: &InputEvent, now: Instant) -> bool {
+        match &mut self.leftover {
+            Some(Leftover::Key { binding_id, up })
+                if *binding_id == input.binding_id && !input.external =>
+            {
+                if !input.is_pressed {
+                    *up = Some(now);
+                    return true;
+                }
+                // X11 repeats a held key as up and down again, at once.
+                if up.is_none_or(|up| now.saturating_duration_since(up) < RELEASE_GRACE) {
+                    *up = None;
+                    return true;
+                }
+                self.leftover = None;
+                false
+            }
+            Some(Leftover::Stop { binding_id, until })
+                if *binding_id == input.binding_id && input.is_pressed =>
+            {
+                let late = now < *until;
+                self.leftover = None;
+                late
+            }
+            _ => false,
+        }
+    }
+
     fn on_input(&mut self, input: InputEvent, now: Instant) -> Option<Effect> {
+        if self.is_leftover(&input, now) {
+            debug!(
+                "Ignoring input for '{}': the microphone ended its take",
+                input.binding_id
+            );
+            return None;
+        }
+
         let pending_release_binding = self
             .pending_release
             .as_ref()
@@ -598,6 +684,7 @@ impl CoordinatorState {
             debug!("Tap ({held:?}) for '{binding_id}': too short to be speech, dropped");
             self.stage = Stage::Idle;
             self.hold = None;
+            self.pending_release = None;
             return Some(Effect::Discard { binding_id });
         }
         if held >= threshold {
@@ -615,6 +702,11 @@ impl CoordinatorState {
     /// letting go ends the take, so a click does nothing.
     fn on_bar_click(&mut self, now: Instant) -> Option<Effect> {
         let source = "bar".to_string();
+        // Meant to end the take that just lost its microphone.
+        if matches!(&self.leftover, Some(Leftover::Stop { until, .. }) if now < *until) {
+            self.leftover = None;
+            return None;
+        }
         match &self.stage {
             Stage::Idle => {
                 Some(self.begin_recording(HANDS_FREE_BINDING.to_string(), source, now, true))
@@ -625,6 +717,34 @@ impl CoordinatorState {
             }
             Stage::Recording(_) | Stage::Processing => None,
         }
+    }
+
+    /// The microphone is gone, so the take ends here, as if its key had been
+    /// let go or its stop pressed. `lost` tells whether it is this take's
+    /// microphone, and is asked only while one is recording.
+    fn on_microphone_lost(&mut self, now: Instant, lost: impl FnOnce() -> bool) -> Option<Effect> {
+        let Stage::Recording(id) = &self.stage else {
+            return None;
+        };
+        if !lost() {
+            return None;
+        }
+        let binding_id = id.clone();
+        let locked = self.is_recording_locked();
+        // A release waiting out its grace is the key coming up already.
+        let up = self.pending_release.take().map(|p| p.released_at);
+        self.leftover = Some(if locked {
+            Leftover::Stop {
+                binding_id: binding_id.clone(),
+                until: now + LATE_STOP,
+            }
+        } else {
+            Leftover::Key {
+                binding_id: binding_id.clone(),
+                up,
+            }
+        });
+        Some(self.begin_processing(binding_id, "microphone lost".to_string()))
     }
 
     fn on_cancel(&mut self, recording_was_active: bool) {
@@ -760,7 +880,9 @@ impl TranscriptionCoordinator {
                             // effect (first-activation mic init) cannot turn a
                             // tap into a hold (#2089).
                             let now = input.received_at;
-                            if let Some(effect) = state.on_input(input, now) {
+                            let effect = state.on_input(input, now);
+                            KEY_LEFT_DOWN.store(state.key_left_down(), Ordering::SeqCst);
+                            if let Some(effect) = effect {
                                 run_effect(&app, &mut state, effect);
                             }
                         }
@@ -785,6 +907,17 @@ impl TranscriptionCoordinator {
                                 run_effect(&app, &mut state, effect);
                             }
                         }
+                        Command::MicrophoneLost => {
+                            let effect = state.on_microphone_lost(Instant::now(), || {
+                                app.try_state::<Arc<AudioRecordingManager>>()
+                                    .is_some_and(|rm| rm.recording_lost_microphone())
+                            });
+                            KEY_LEFT_DOWN.store(state.key_left_down(), Ordering::SeqCst);
+                            if let Some(effect) = effect {
+                                warn!("The microphone was lost; ending the take");
+                                run_effect(&app, &mut state, effect);
+                            }
+                        }
                     }
                     if !was_locked && state.is_recording_locked() {
                         emit_recording_phase(&app, RecordingPhase::Locked);
@@ -793,7 +926,10 @@ impl TranscriptionCoordinator {
                 debug!("Transcription coordinator exited");
             }));
             if let Err(e) = result {
-                error!("Transcription coordinator panicked: {e:?}");
+                error!(
+                    "Transcription coordinator panicked: {}",
+                    crate::managers::transcription::panic_payload_message(e.as_ref())
+                );
             }
         });
 
@@ -884,6 +1020,13 @@ impl TranscriptionCoordinator {
             warn!("Transcription coordinator channel closed");
         }
     }
+
+    /// See [`CoordinatorState::on_microphone_lost`]. Never blocks.
+    pub fn notify_microphone_lost(&self) {
+        if self.tx.send(Command::MicrophoneLost).is_err() {
+            warn!("Transcription coordinator channel closed");
+        }
+    }
 }
 
 fn run_effect(app: &AppHandle, state: &mut CoordinatorState, effect: Effect) {
@@ -907,8 +1050,10 @@ fn run_effect(app: &AppHandle, state: &mut CoordinatorState, effect: Effect) {
         }
         Effect::Discard { binding_id } => {
             debug!("Dropping the take for '{binding_id}'");
-            // Tells the coordinator (and the UI) the take was cancelled.
-            crate::utils::cancel_current_operation(app);
+            // The state is idle already. A cancel sent to this thread from here
+            // would land after a press that is waiting, and end that new take.
+            crate::utils::abandon_current_operation(app);
+            emit_recording_phase(app, RecordingPhase::Cancelled);
         }
     }
 }
@@ -2128,5 +2273,190 @@ mod tests {
             "held 400ms since the real key-down: must stop, not lock"
         );
         assert_eq!(state.stage, Stage::Processing);
+    }
+
+    // ---------------------------------------------------------------------
+    // The microphone goes away during a take.
+    // ---------------------------------------------------------------------
+
+    /// A take running since `t0`, begun by a press in `mode`.
+    fn taking(mode: ShortcutActivation, t0: Instant) -> CoordinatorState {
+        let mut state = CoordinatorState::new();
+        assert!(matches!(
+            state.on_input(input(mode, true), t0),
+            Some(Effect::Start { .. })
+        ));
+        state
+    }
+
+    #[test]
+    fn a_lost_microphone_ends_a_held_take_and_letting_go_does_nothing() {
+        use ShortcutActivation::{HoldOrToggle, PushToTalk};
+        // Let go while it is transcribed, or only after.
+        for (mode, drained) in [
+            (PushToTalk, false),
+            (PushToTalk, true),
+            (HoldOrToggle, false),
+            (HoldOrToggle, true),
+        ] {
+            let t0 = Instant::now();
+            let mut state = taking(mode, t0);
+            let effect = state.on_microphone_lost(t0 + ms(2000), || true);
+            assert!(
+                matches!(effect, Some(Effect::Stop { binding_id, .. }) if binding_id == BINDING)
+            );
+            assert_eq!(state.stage, Stage::Processing);
+            assert!(state.key_left_down());
+            if drained {
+                assert!(state.on_processing_finished().is_none());
+            }
+            assert!(state.on_input(input(mode, false), t0 + ms(3000)).is_none());
+            assert!(state.grace_deadline().is_none());
+            assert!(!state.key_left_down());
+            if !drained {
+                assert!(state.on_processing_finished().is_none());
+            }
+            assert_eq!(state.stage, Stage::Idle);
+            // The next press is a new take, and ends as ever.
+            assert!(matches!(
+                state.on_input(input(mode, true), t0 + ms(5000)),
+                Some(Effect::Start { .. })
+            ));
+            assert!(state.on_input(input(mode, false), t0 + ms(8000)).is_none());
+            assert!(matches!(
+                state.on_grace_expired(),
+                Some(Effect::Stop { .. })
+            ));
+        }
+    }
+
+    /// X11 repeats a held key as up and down again; other systems as down.
+    #[test]
+    fn a_key_still_held_after_a_lost_microphone_starts_nothing() {
+        let t0 = Instant::now();
+        let mode = ShortcutActivation::PushToTalk;
+        let mut state = taking(mode, t0);
+        // Lost between the up and the down of a repeat.
+        assert!(state.on_input(input(mode, false), t0 + ms(1000)).is_none());
+        assert!(state.on_microphone_lost(t0 + ms(1001), || true).is_some());
+        assert!(state.grace_deadline().is_none());
+        for n in 0..40 {
+            if n == 20 {
+                assert!(state.on_processing_finished().is_none());
+            }
+            let at = t0 + ms(1002 + n * 40);
+            assert!(state.on_input(input(mode, true), at).is_none());
+            assert!(state.key_left_down());
+            if n % 2 == 0 {
+                assert!(state.on_input(input(mode, false), at + ms(39)).is_none());
+            }
+        }
+        assert_eq!(state.stage, Stage::Idle);
+        assert!(state.pending_press.is_none());
+    }
+
+    #[test]
+    fn a_lost_microphone_ends_a_hands_free_take_whichever_way_it_began() {
+        let t0 = Instant::now();
+        let mut state = CoordinatorState::new();
+        assert!(state.on_input(toggle_input(true), t0).is_some());
+        assert!(state.on_microphone_lost(t0 + ms(2000), || true).is_some());
+        assert!(!state.key_left_down());
+        // The press meant to stop it comes just too late, transcribed or not.
+        assert!(state.on_processing_finished().is_none());
+        assert!(state.on_input(toggle_input(true), t0 + ms(2400)).is_none());
+        assert_eq!(state.stage, Stage::Idle);
+        // One press only.
+        assert!(matches!(
+            state.on_input(toggle_input(true), t0 + ms(2800)),
+            Some(Effect::Start { .. })
+        ));
+
+        // Later than that, it is a new take.
+        assert!(state.on_microphone_lost(t0 + ms(4000), || true).is_some());
+        assert!(state.on_processing_finished().is_none());
+        assert!(matches!(
+            state.on_input(toggle_input(true), t0 + ms(5000)),
+            Some(Effect::Start { .. })
+        ));
+
+        // From the bar.
+        let mut state = CoordinatorState::new();
+        assert!(state.on_bar_click(t0).is_some());
+        assert!(matches!(
+            state.on_microphone_lost(t0 + ms(2000), || true),
+            Some(Effect::Stop { binding_id, .. }) if binding_id == HANDS_FREE_BINDING
+        ));
+        // And the click that comes just too late.
+        assert!(state.on_processing_finished().is_none());
+        assert!(state.on_bar_click(t0 + ms(2400)).is_none());
+        assert!(matches!(
+            state.on_bar_click(t0 + ms(2800)),
+            Some(Effect::Start { .. })
+        ));
+    }
+
+    #[test]
+    fn a_lost_microphone_ends_a_take_once_and_no_other() {
+        let t0 = Instant::now();
+        let mode = ShortcutActivation::PushToTalk;
+        let asked = || -> bool { panic!("no take is recording") };
+
+        // Nothing is recording: an always-on microphone, say.
+        let mut state = CoordinatorState::new();
+        assert!(state.on_microphone_lost(t0, asked).is_none());
+        assert_eq!(state.stage, Stage::Idle);
+
+        // Told twice, or once it is stopping already.
+        let mut state = taking(mode, t0);
+        assert!(state.on_microphone_lost(t0 + ms(500), || true).is_some());
+        assert!(state.on_microphone_lost(t0 + ms(501), asked).is_none());
+        assert_eq!(state.stage, Stage::Processing);
+
+        // Cancelled first.
+        let mut state = taking(mode, t0);
+        state.on_cancel(true);
+        assert!(state.on_microphone_lost(t0 + ms(500), asked).is_none());
+        assert_eq!(state.stage, Stage::Idle);
+
+        // Late word about the last take's microphone: the new one goes on.
+        let mut state = taking(mode, t0);
+        assert!(state.on_microphone_lost(t0 + ms(500), || false).is_none());
+        assert_eq!(state.stage, Stage::Recording(BINDING.to_string()));
+        assert!(state.leftover.is_none());
+    }
+
+    #[test]
+    fn the_paste_waits_for_every_key_of_the_shortcut() {
+        let since = Instant::now();
+        wait_for_key_up();
+        assert!(since.elapsed() < KEYS_APART);
+
+        KEY_LEFT_DOWN.store(true, Ordering::SeqCst);
+        let let_go = thread::spawn(|| {
+            // One X11 repeat, then let go.
+            for (after, down) in [(60, false), (30, true), (300, false)] {
+                thread::sleep(ms(after));
+                KEY_LEFT_DOWN.store(down, Ordering::SeqCst);
+            }
+            Instant::now()
+        });
+        wait_for_key_up();
+        let pasted = Instant::now();
+        assert!(pasted.duration_since(let_go.join().unwrap()) >= KEYS_APART - ms(20));
+    }
+
+    #[test]
+    fn a_lost_microphone_does_not_drop_a_press_waiting_out_the_guard() {
+        let (tx, rx) = mpsc::channel();
+        let mut press = ptt_input(true);
+        press.hotkey_string = "command_right".into();
+        press.hold_threshold = ms(300);
+        press.drop_taps = true;
+        tx.send(Command::MicrophoneLost).unwrap();
+        assert!(matches!(
+            guard_command_press(&rx, Command::Input(press), true),
+            Some(Command::Input(i)) if i.is_pressed
+        ));
     }
 }

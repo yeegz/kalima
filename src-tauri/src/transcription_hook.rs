@@ -2,7 +2,7 @@
 //! about to be pasted on stdin, and its stdout is pasted instead.
 
 use anyhow::Context;
-use log::error;
+use log::{error, trace};
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
@@ -51,13 +51,12 @@ async fn run(hook: &Path, text: &str) -> anyhow::Result<String> {
     .context("timed out")?;
     let output = output?;
 
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    anyhow::ensure!(
-        output.status.success(),
-        "exited with {}: {}",
-        output.status,
-        stderr.trim()
-    );
+    if !output.status.success() {
+        // It may repeat the words it was given: not in an ordinary log.
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        trace!("Transcription hook wrote: {}", stderr.trim());
+        anyhow::bail!("exited with {}", output.status);
+    }
 
     // Drop one trailing newline so `echo` output doesn't submit a terminal line.
     let stdout = String::from_utf8_lossy(&output.stdout);

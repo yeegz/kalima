@@ -46,6 +46,8 @@ pub const KNOWN_ARCHES: &[&str] = &[
     "granite_speech_nar",
     "funasr_nano",
     "granite5_ctc",
+    // What the GGUF files of that family really say.
+    "granite_speech5_ctc",
     "medasr",
     "moss",
     "sortformer",
@@ -256,6 +258,18 @@ mod tests {
         assert_eq!(probe.languages, Some(vec!["en".to_string()]));
         // Absent key stays unknown rather than defaulting to false.
         assert_eq!(probe.supports_translation, None);
+    }
+
+    #[test]
+    fn granite_5_files_are_compatible() {
+        let meta = meta_with(vec![(
+            "general.architecture",
+            GgufValue::String("granite_speech5_ctc".into()),
+        )]);
+        assert_eq!(
+            CapabilityProbe::from_metadata(&meta).verdict,
+            Compatibility::Compatible
+        );
     }
 
     #[test]

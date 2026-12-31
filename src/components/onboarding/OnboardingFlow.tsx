@@ -175,14 +175,15 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         models.startDownload(model);
       commands.setLanguageModel(code, info.id).catch(console.error);
     }
+    // First: the menus may follow the main language, and Chinese has two.
+    if (languages.some(isChinese)) {
+      updateSetting("chinese_script", SCRIPT_SETTING[script]);
+    }
     updateSetting("spoken_languages", languages);
     updateSetting(
       "selected_language",
       detection === "manual" && languages[0] ? languages[0] : "auto",
     );
-    if (languages.some(isChinese)) {
-      updateSetting("chinese_script", SCRIPT_SETTING[script]);
-    }
     for (const [code, sp] of Object.entries(speak)) {
       const empty = !sp.d && !sp.r && !sp.s;
       commands

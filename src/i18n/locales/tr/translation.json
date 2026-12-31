@@ -100,7 +100,16 @@
         "why": "Çevrimiçi toplantılarda diğerlerini duymak için. Atlayabilirsiniz."
       },
       "hintNeeded": "İlk ikisi gerekli",
-      "stuckMac": "Orada zaten açık mı? Kalima'yı kapatıp yeniden açın ya da <relaunch>yeniden başlatın</relaunch>."
+      "stuckMac": "Orada zaten açık mı? Kalima'yı kapatıp yeniden açın ya da <relaunch>yeniden başlatın</relaunch>.",
+      "override": {
+        "add": "Listenin altındaki <b>+</b> düğmesine tıklayın ve <b>Kalima</b>'yı seçin.",
+        "override": "“Uygulama Seç” yerine <b>Sistem Korumalarını Geçersiz Kıl</b> seçeneğini seçin.",
+        "confirm": "Her uyarıda <b>Tamam</b>, ardından <b>İzin Ver</b> düğmesine tıklayın.",
+        "chosen": "Yalnızca bazı uygulamaları seçtiniz. Hepsine izin vermek için önce Kalima'yı <b>−</b> ile kaldırın, sonra:",
+        "without": "Bu olmadan sözleriniz kopyalanır, yapıştırmaya hazır olur.",
+        "withoutChosen": "Diğer uygulamalarda sözleriniz kopyalanır, yapıştırmaya hazır olur.",
+        "skip": "Bu olmadan devam et"
+      }
     },
     "shell": {
       "back": "Geri",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Kısayol ayarlanamadı: {{error}}"
+          "set": "Kısayol ayarlanamadı: {{error}}",
+          "taken": "Bu tuşları zaten “{{name}}” kullanıyor"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Ses giriş aygıtı algılanamadı. Lütfen bir mikrofon veya kulaklık bağlayın ve tekrar deneyin.",
     "microphoneSilentTitle": "Mikrofon sessiz",
     "microphoneSilent": "Mikrofonunuz yalnızca sessizlik gönderdi. Sesinin kapalı olmadığını kontrol edin veya Ayarlar'dan başka bir mikrofon seçin.",
+    "microphoneLostTitle": "Mikrofon kesildi. Bazı sözler eksik.",
+    "microphoneLost": "Mikrofon siz konuşurken durdu, bu yüzden burada yalnızca ondan önce söyledikleriniz var.",
+    "recordingNotSavedTitle": "Kayıt saklanamadı",
+    "recordingNotSaved": "Sözleriniz yapıştırıldı, ama ses saklanmadı. Bu bilgisayarda boş yer olduğunu kontrol edin.",
     "recordingFailedTitle": "Kayıt başlatılamadı",
     "modelLoadFailed": "Kalima bu modeli yükleyemedi. Yeniden deneyin veya başka bir model seçin.",
     "modelLoadFailedTitle": "Model yüklenemedi",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Kopyalandı. İstediğin yere yapıştır.",
     "oneLanguageTitle": "Geçiş için bir dil daha ekle.",
     "nothingSelectedTitle": "Önce metin seçin",
+    "appNotAllowedTitle": "Kalima'nın bu uygulamayı okumasına izin verilmiyor",
+    "readerListeningTitle": "Dikte etmek için metin okuyucuyu duraklatın",
     "editFailedTitle": "Düzenlenemedi. Metniniz değişmedi.",
     "fileTranscriptionFailedTitle": "Dosya transkripsiyonu başarısız oldu",
     "transcriptionFailedTitle": "Transkripsiyon başarısız oldu",
     "settingNotSaved": "Bu ayar değiştirilemedi",
     "settingsLoadFailed": "Kalima ayarlarını yükleyemedi",
-    "updateBusy": "Transkripsiyonun bitmesini bekle, sonra güncelle"
+    "settingsLostTitle": "Ayarlarınız bozulmuştu",
+    "settingsLost": "Kalima yeni ayarlarla baştan başladı. Eski dosya burada:",
+    "settingsNotSavedTitle": "Ayarlarınız kaydedilemedi",
+    "settingsNotSaved": "Disk dolu olabilir. Kalima'dan çıkmadan önce biraz yer açın.",
+    "updateBusy": "Önce kaydı, transkripsiyonu veya metni bitir, sonra güncelle"
   },
   "notices": {
     "errorOne": "{{n}} hata",

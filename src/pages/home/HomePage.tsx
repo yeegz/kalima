@@ -228,7 +228,7 @@ export const HomePage: React.FC<{
   );
 
   const today = dayKey(Date.now() / 1000);
-  const visibleReads = filtering ? [] : reads;
+  const visibleReads = reads;
   const readRows = visibleReads.map((r, i) => (
     <ReadingRow key={r.id} name={r.name} line={i > 0} />
   ));

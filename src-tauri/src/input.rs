@@ -131,17 +131,190 @@ mod macos {
     }
 
     pub(super) fn command_v_key() -> Key {
+        Key::Other(u32::from(command_v_keycode()))
+    }
+
+    pub(super) fn command_v_keycode() -> u16 {
         match resolve_command_v_keycode() {
             Ok(keycode) => {
                 debug!("Resolved Cmd+V for the active macOS layout to keycode {keycode}");
-                Key::Other(u32::from(keycode))
+                keycode
             }
             Err(error) => {
                 warn!(
                     "Could not resolve Cmd+V for the active macOS layout ({error}); using ANSI V keycode {ANSI_V_KEYCODE}"
                 );
-                Key::Other(u32::from(ANSI_V_KEYCODE))
+                ANSI_V_KEYCODE
             }
+        }
+    }
+}
+
+/// Keys posted to the session instead of the HID level enigo uses: from macOS
+/// 27.3 only these reach an app when the user allowed Kalima for some apps
+/// (`input_access`). macOS drops them silently for any other app.
+#[cfg(target_os = "macos")]
+pub mod session {
+    use crate::settings::{AutoSubmitKey, PasteMethod};
+    use std::ffi::c_void;
+    use std::time::Duration;
+
+    type EventRef = *mut c_void;
+
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct Point {
+        x: f64,
+        y: f64,
+    }
+
+    #[link(name = "CoreGraphics", kind = "framework")]
+    unsafe extern "C" {
+        fn CGEventSourceCreate(state: i32) -> *mut c_void;
+        fn CGEventCreate(source: *const c_void) -> *const c_void;
+        fn CGEventGetLocation(event: *const c_void) -> Point;
+        fn CGEventCreateKeyboardEvent(source: *mut c_void, key: u16, down: bool) -> EventRef;
+        fn CGEventSetFlags(event: EventRef, flags: u64);
+        fn CGEventPost(tap: u32, event: EventRef);
+    }
+
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        fn CFRelease(value: *const c_void);
+    }
+
+    /// kCGEventSourceStateCombinedSessionState and kCGSessionEventTap.
+    const COMBINED_SESSION: i32 = 0;
+    const SESSION_TAP: u32 = 1;
+
+    const RETURN: u16 = 36;
+    /// (key code, flag)
+    const COMMAND: (u16, u64) = (55, 0x100000);
+    const SHIFT: (u16, u64) = (56, 0x20000);
+    const CONTROL: (u16, u64) = (59, 0x40000);
+
+    /// Each key of a chord in order: code, down, the modifiers held then.
+    pub(super) fn chord(modifiers: &[(u16, u64)], key: u16) -> Vec<(u16, bool, u64)> {
+        let mut events = Vec::new();
+        let mut held = 0;
+        for (code, flag) in modifiers {
+            held |= flag;
+            events.push((*code, true, held));
+        }
+        events.push((key, true, held));
+        events.push((key, false, held));
+        for (code, flag) in modifiers.iter().rev() {
+            held &= !flag;
+            events.push((*code, false, held));
+        }
+        events
+    }
+
+    fn send(modifiers: &[(u16, u64)], key: u16, hold: Duration) -> Result<(), String> {
+        let events = chord(modifiers, key);
+        // Hold the modifiers a moment once the key is up, like the enigo chords.
+        let key_up = modifiers.len() + 1;
+        // SAFETY: every event and the source are created here and released once.
+        unsafe {
+            let source = CGEventSourceCreate(COMBINED_SESSION);
+            let mut made = Vec::with_capacity(events.len());
+            for (code, down, flags) in events {
+                let event = CGEventCreateKeyboardEvent(source, code, down);
+                if event.is_null() {
+                    break;
+                }
+                CGEventSetFlags(event, flags);
+                made.push(event);
+            }
+            // All of it or nothing: a modifier must never stay down.
+            let complete = made.len() == modifiers.len() * 2 + 2;
+            for (i, event) in made.into_iter().enumerate() {
+                if complete {
+                    CGEventPost(SESSION_TAP, event);
+                    if i == key_up && !modifiers.is_empty() {
+                        std::thread::sleep(hold);
+                    }
+                }
+                CFRelease(event);
+            }
+            if !source.is_null() {
+                CFRelease(source);
+            }
+            if complete {
+                Ok(())
+            } else {
+                Err("macOS made no key event".to_string())
+            }
+        }
+    }
+
+    /// On the main thread: finding V asks the keyboard layout.
+    pub fn send_paste(method: PasteMethod) -> Result<(), String> {
+        let with_shift: &[(u16, u64)] = &[COMMAND, SHIFT];
+        let modifiers = match method {
+            PasteMethod::CtrlShiftV => with_shift,
+            _ => &with_shift[..1],
+        };
+        send(
+            modifiers,
+            super::macos::command_v_keycode(),
+            Duration::from_millis(100),
+        )
+    }
+
+    /// kVK_ANSI_Z: where ⌘Z is on nearly every layout.
+    pub fn send_undo() -> Result<(), String> {
+        send(&[COMMAND], 6, Duration::from_millis(30))
+    }
+
+    pub fn send_return(key: AutoSubmitKey) -> Result<(), String> {
+        let modifiers: &[(u16, u64)] = match key {
+            AutoSubmitKey::Enter => &[],
+            AutoSubmitKey::CtrlEnter => &[CONTROL],
+            AutoSubmitKey::CmdEnter => &[COMMAND],
+        };
+        send(modifiers, RETURN, Duration::ZERO)
+    }
+
+    /// Where the pointer is; needs no permission.
+    pub fn cursor_position() -> Option<(i32, i32)> {
+        // SAFETY: the event is created here and released once.
+        unsafe {
+            let event = CGEventCreate(std::ptr::null());
+            if event.is_null() {
+                return None;
+            }
+            let at = CGEventGetLocation(event);
+            CFRelease(event);
+            Some((at.x as i32, at.y as i32))
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn a_chord_lets_go_of_everything_it_holds() {
+            let events = chord(&[COMMAND, SHIFT], 9);
+            let (cmd, shift) = (COMMAND.1, SHIFT.1);
+            assert_eq!(
+                events,
+                [
+                    (55, true, cmd),
+                    (56, true, cmd | shift),
+                    (9, true, cmd | shift),
+                    (9, false, cmd | shift),
+                    (56, false, cmd),
+                    (55, false, 0),
+                ]
+            );
+            assert_eq!(chord(&[], RETURN), [(36, true, 0), (36, false, 0)]);
+        }
+
+        #[test]
+        fn the_pointer_needs_no_enigo() {
+            assert!(cursor_position().is_some());
         }
     }
 }
@@ -160,7 +333,12 @@ impl EnigoState {
 
 /// Get the current mouse cursor position using the managed Enigo instance.
 /// Returns None if the state is not available or if getting the location fails.
+/// On macOS it is known without Enigo too, which needs to control other apps.
 pub fn get_cursor_position(app_handle: &AppHandle) -> Option<(i32, i32)> {
+    #[cfg(target_os = "macos")]
+    if app_handle.try_state::<EnigoState>().is_none() {
+        return session::cursor_position();
+    }
     let enigo_state = app_handle.try_state::<EnigoState>()?;
     let enigo = enigo_state.0.lock().ok()?;
     enigo.location().ok()

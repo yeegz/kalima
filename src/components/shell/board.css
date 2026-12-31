@@ -68,6 +68,15 @@
   background: var(--sunk);
   color: var(--ink);
 }
+/* Dark cards are nearly the colour of --sunk. */
+[data-theme="dark"] .kalima-app .btn.secondary:not(:hover) {
+  background: var(--select);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .kalima-app .btn.secondary:not(:hover) {
+    background: var(--select);
+  }
+}
 .kalima-app .btn.secondary:hover {
   background: color-mix(in srgb, var(--sunk) 82%, var(--ink) 18%);
 }
@@ -76,6 +85,19 @@
   padding: 0 18px;
   border-radius: 12px;
   font-size: 14px;
+}
+/* A busy one is not dimmed: what it says is there to be read. */
+.kalima-app .btn:disabled {
+  cursor: default;
+}
+.kalima-app .btn:disabled:not([aria-busy="true"]) {
+  opacity: 0.5;
+}
+.kalima-app .btn.primary:disabled:hover {
+  filter: none;
+}
+.kalima-app .btn.secondary:disabled:hover {
+  background: var(--sunk);
 }
 .kalima-app .link {
   border: 0;
@@ -881,6 +903,7 @@
   position: relative;
   z-index: 1;
   justify-self: end;
+  margin-inline-start: -8px;
   white-space: nowrap;
 }
 .kalima-app .cmpstatus {
@@ -943,7 +966,7 @@
   margin-left: -11px;
   border-radius: 999px;
   background: #141312;
-  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.55);
 }
 .kalima-app .recbox {
   display: inline-flex;

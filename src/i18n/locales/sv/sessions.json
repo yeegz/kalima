@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima behöver en talmodell först. Hämta en under Modeller.",
       "no_microphone": "Kalima hör ingen mikrofon. Kontrollera att den är inkopplad och tillåten i systemets integritetsinställningar.",
+      "other_microphone": "Mikrofonen du valde hittades inte, så datorns standardmikrofon används.",
       "no_call_sound": "Bara din mikrofon spelas in. Samtalets ljud gick inte att öppna.",
       "busy": "En annan session pågår fortfarande.",
       "empty_file": "Det finns inget att höra i den.",
@@ -168,7 +169,7 @@
       "disk": "En del av sessionen kunde inte sparas. Disken kan vara full.",
       "part_failed": "En del av det här transkriberades inte. Ljudet finns kvar, så skriv anteckningarna igen för att försöka på nytt.",
       "no_notes": "Skrivmodellen svarade inte. Skriv anteckningarna igen för att försöka på nytt.",
-      "call_silent": "Kalima hör inget från datorn. Om samtalet hörs, låt Kalima spela in datorns ljud i systemets integritetsinställningar."
+      "call_silent": "Kalima hör inget från datorn. Om samtalet hörs, låt Kalima spela in datorns ljud i systemets integritetsinställningar. Samtalet måste också spelas upp via datorns standardutgång för ljud."
     },
     "voices": {
       "title": "Vilka som pratade",

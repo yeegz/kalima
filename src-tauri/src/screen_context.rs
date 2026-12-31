@@ -355,30 +355,10 @@ pub fn emit_chip(app: &tauri::AppHandle) {
     let _ = app.emit_to("recording_overlay", "overlay-context", chip);
 }
 
-/// Whether the tidy-up model runs on this device: Apple Intelligence, or a
-/// server on this computer.
+/// Whether what is on screen may go to the tidy-up model: only when it runs
+/// on this device.
 pub fn on_device(settings: &crate::settings::AppSettings) -> bool {
-    if settings.post_process_provider_id == crate::settings::APPLE_INTELLIGENCE_PROVIDER_ID {
-        return true;
-    }
-    settings.active_post_process_provider().is_some_and(|p| {
-        let url = p.base_url.to_lowercase();
-        let host = url
-            .split("://")
-            .nth(1)
-            .unwrap_or(&url)
-            .split(['/', '?'])
-            .next()
-            .unwrap_or("");
-        let host = host.rsplit_once(':').map_or(host, |(h, port)| {
-            if port.chars().all(|c| c.is_ascii_digit()) {
-                h
-            } else {
-                host
-            }
-        });
-        matches!(host, "localhost" | "127.0.0.1" | "[::1]") || host.ends_with(".localhost")
-    })
+    crate::personal_info::tidy_is_on_device(settings)
 }
 
 /// The prompt's context section: where the words go, and, from an on-device

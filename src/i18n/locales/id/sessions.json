@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima perlu model ucapan dulu. Unduh di Model.",
       "no_microphone": "Kalima tidak mendengar mikrofon. Pastikan sudah terpasang dan diizinkan di pengaturan privasi sistem.",
+      "other_microphone": "Mikrofon yang kamu pilih tidak ditemukan, jadi mikrofon bawaan komputer yang dipakai.",
       "no_call_sound": "Hanya mikrofonmu yang direkam. Suara panggilan tidak bisa dibuka.",
       "busy": "Sesi lain masih berjalan.",
       "empty_file": "Tidak ada suara di dalamnya.",
@@ -168,7 +169,7 @@
       "disk": "Sebagian sesi ini tidak bisa disimpan. Disk mungkin penuh.",
       "part_failed": "Sebagian belum ditranskripsi. Suaranya tetap disimpan, jadi tulis ulang catatan untuk mencoba lagi.",
       "no_notes": "Model penulis tidak menjawab. Tulis ulang catatan untuk mencoba lagi.",
-      "call_silent": "Kalima tidak mendengar apa pun dari komputer. Jika panggilan sedang berbunyi, izinkan Kalima merekam suara komputer di pengaturan privasi sistem."
+      "call_silent": "Kalima tidak mendengar apa pun dari komputer. Jika panggilan sedang berbunyi, izinkan Kalima merekam suara komputer di pengaturan privasi sistem. Panggilan juga harus diputar lewat keluaran suara bawaan komputer."
     },
     "voices": {
       "title": "Siapa yang bicara",

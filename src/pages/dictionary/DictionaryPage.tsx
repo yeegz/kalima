@@ -10,6 +10,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { notify } from "@/stores/noticeStore";
 import { Tabs } from "@/components/shell/Tabs";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { PageFrame } from "../PageFrame";
 import { MePanel } from "./MePanel";
 import { BoardSwitch, useFlip } from "../styles/controls";
@@ -324,6 +325,7 @@ const EditorRow: React.FC<{
   }, [edit.b, snippet]);
 
   const onKey = (e: React.KeyboardEvent) => {
+    if (isComposingKeyEvent(e.nativeEvent)) return;
     if (e.key === "Escape") {
       e.preventDefault();
       onCancel();
@@ -491,6 +493,7 @@ const FillerCard: React.FC = () => {
             aria-label={t("dictionary.fillers")}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKeyEvent(e.nativeEvent)) return;
               if (e.key === "Enter") done();
               if (e.key === "Escape") setDraft(null);
             }}

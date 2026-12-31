@@ -13,7 +13,8 @@
       "notes": "음성 메모",
       "styles": "스타일",
       "dictionary": "사전",
-      "models": "모델"
+      "models": "모델",
+      "scripts": "대본"
     },
     "groups": {
       "shortcuts": "단축키",

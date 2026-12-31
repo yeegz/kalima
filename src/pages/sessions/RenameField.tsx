@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 
 /** A name, edited in place: Return keeps it, Escape doesn't. */
 export const RenameField: React.FC<{
@@ -24,6 +25,7 @@ export const RenameField: React.FC<{
         onDone(cancelled.current || !next || next === value ? null : next);
       }}
       onKeyDown={(e) => {
+        if (isComposingKeyEvent(e.nativeEvent)) return;
         if (e.key === "Enter") {
           // The same Return would press whatever takes the focus next.
           e.preventDefault();

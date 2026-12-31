@@ -59,7 +59,9 @@ export const Menu: React.FC<{
     setAt({
       position: "fixed",
       inset: "auto",
-      top: fits ? below : Math.max(8, button.top - 6 - height),
+      // Held by its lower edge above the button: what it shows can change.
+      top: fits ? below : "auto",
+      bottom: fits ? "auto" : window.innerHeight - button.top + 6,
       left: Math.max(8, Math.min(left, window.innerWidth - width - 8)),
     });
   }, [open, floating]);

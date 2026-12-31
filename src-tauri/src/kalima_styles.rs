@@ -948,7 +948,7 @@ pub fn begin_take(app: Option<TakeApp>) -> u64 {
         log::debug!(
             "Take in {} (site {:?}): {:?}",
             app.bundle_id,
-            app.site,
+            app.site.as_deref().map(crate::utils::redact_text),
             app.category()
         );
     }
@@ -2046,7 +2046,8 @@ fn lay_out_email(
             let last_sentence_at = row
                 .trim_end_matches(['.', '!', '؟', '?'])
                 .rfind(['.', '!', '?', '؟'])
-                .map(|i| i + 1)
+                // "؟" is two bytes long.
+                .map(|i| i + row[i..].chars().next().map_or(1, char::len_utf8))
                 .unwrap_or(0);
             let last_sentence = row[last_sentence_at..].trim().to_string();
             if last_sentence_at > 0
@@ -3055,6 +3056,17 @@ mod tests {
             out,
             "Dear hiring team,\n\nI'm following up on my application.\n\nKind regards,\nYousof"
         );
+        // The closing on the question's own line, in Arabic too.
+        for id in ["kalima_email_formal", "kalima_email_friendly"] {
+            let out = tidy_layout(
+                "مرحبا أحمد، هل يمكنك إرسال التقرير غدا؟ شكرا.",
+                email_frame(id),
+                None,
+                "مرحبا أحمد هل يمكنك إرسال التقرير غدا شكرا",
+                None,
+            );
+            assert_eq!(out, "مرحبا أحمد،\n\nهل يمكنك إرسال التقرير غدا؟\n\nشكرا،");
+        }
         // Friendly defaults; no writer known means no name.
         let out = tidy_layout(
             "It was great catching up.",

@@ -161,6 +161,7 @@
     "trouble": {
       "no_model": "Kalima necessita abans un model de veu. Aconsegueix-ne un a Models.",
       "no_microphone": "Kalima no sent cap micròfon. Comprova que estigui connectat i permès a la configuració de privadesa del sistema.",
+      "other_microphone": "No s'ha trobat el micròfon que vas triar i s'utilitza el predeterminat de l'ordinador.",
       "no_call_sound": "Només es grava el teu micròfon. No s'ha pogut accedir al so de la trucada.",
       "busy": "Encara hi ha una altra sessió en marxa.",
       "empty_file": "No s'hi sent res.",
@@ -168,7 +169,7 @@
       "disk": "Una part d'aquesta sessió no s'ha pogut desar. Potser tens el disc ple.",
       "part_failed": "Una part no s'ha transcrit. El so s'ha desat: torna a escriure les notes per tornar-ho a provar.",
       "no_notes": "El model d'escriptura no ha respost. Torna a escriure les notes per provar-ho de nou.",
-      "call_silent": "Kalima no sent res de l'ordinador. Si la trucada sona, permet que Kalima gravi el so de l'ordinador a la configuració de privadesa del sistema."
+      "call_silent": "Kalima no sent res de l'ordinador. Si la trucada sona, permet que Kalima gravi el so de l'ordinador a la configuració de privadesa del sistema. A més, la trucada ha de sonar per la sortida de so predeterminada de l'ordinador."
     },
     "voices": {
       "title": "Qui ha parlat",

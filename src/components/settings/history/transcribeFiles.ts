@@ -59,7 +59,7 @@ export const transcribeFiles = async (paths: string[]): Promise<number> => {
     if (result.status === "ok") {
       added += 1;
     } else {
-      console.error(`Failed to transcribe ${path}:`, result.error);
+      console.warn("A recording could not be transcribed");
       // Keyed by file, so each bad file keeps its own row.
       notify({
         title: i18n.t("settings.history.fileUnsupported", {
@@ -73,7 +73,9 @@ export const transcribeFiles = async (paths: string[]): Promise<number> => {
 };
 
 // Asks for files to transcribe. Resolves to false if nothing was picked.
-export const pickAndTranscribeFiles = async (): Promise<boolean> => {
+export const pickAndTranscribeFiles = async (
+  onPicked?: () => void,
+): Promise<boolean> => {
   const selected = await open({
     multiple: true,
     directory: false,
@@ -84,7 +86,17 @@ export const pickAndTranscribeFiles = async (): Promise<boolean> => {
       },
     ],
   });
-  if (!selected) return false;
+  if (!selected || !selected.length) return false;
+  onPicked?.();
   await transcribeFiles(Array.isArray(selected) ? selected : [selected]);
   return true;
+};
+
+/** Switch to History once there is a selection, before decoding starts. */
+export const transcribeFromMenu = async (onPicked: () => void) => {
+  try {
+    await pickAndTranscribeFiles(onPicked);
+  } catch {
+    notify({ title: i18n.t("home.transcribeFailed"), level: "error" });
+  }
 };

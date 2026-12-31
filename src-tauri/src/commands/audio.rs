@@ -169,12 +169,14 @@ pub fn open_microphone_privacy_settings() -> Result<(), String> {
 
 /// Opens System Settings on the Accessibility page, the only one the shortcut
 /// and typing need. (Asking for Input Monitoring too put up a second box.)
+/// From macOS 27.3 the same address opens System & App Protection Override.
 #[tauri::command]
 #[specta::specta]
 pub fn open_accessibility_privacy_settings() -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
         use std::process::Command;
+        crate::input_access::ask_to_be_listed();
         let _ = Command::new("open")
             .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
             .status()

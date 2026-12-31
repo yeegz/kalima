@@ -13,7 +13,8 @@
       "notes": "वॉइस नोट",
       "styles": "शैलियाँ",
       "dictionary": "शब्दकोश",
-      "models": "मॉडल"
+      "models": "मॉडल",
+      "scripts": "स्क्रिप्ट"
     },
     "groups": {
       "shortcuts": "शॉर्टकट",

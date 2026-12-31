@@ -9,6 +9,12 @@
     "open": "Otwórz",
     "openLogs": "Otwórz dzienniki",
     "debugNote": "Narzędzia debugowania: {{keys}}",
+    "access": {
+      "full": "Włączone dla wszystkich aplikacji.",
+      "some": "Włączone dla wybranych aplikacji. W innych tekst jest kopiowany.",
+      "none": "Wyłączone. Tekst jest kopiowany i czeka na wklejenie.",
+      "standIn": "Na razie używaj {{keys}}. Te klawisze wymagają sterowania wszystkimi aplikacjami."
+    },
     "units": {
       "ms": "{{count}} ms",
       "seconds": "{{value}} s",
@@ -232,6 +238,14 @@
       "record": {
         "name": "Rozpocznij lub zatrzymaj nagranie",
         "detail": "Spotkanie, wykład lub notatka, zależnie od ostatniego nagrania."
+      },
+      "readScript": {
+        "name": "Włącz prompter",
+        "detail": "Otwiera ostatnio czytany skrypt albo pokazuje Skrypty, jeśli takiego nie ma."
+      },
+      "answer": {
+        "name": "Zaproponuj odpowiedź",
+        "detail": "Pisze, co możesz powiedzieć na zadane przed chwilą pytanie."
       }
     },
     "mic": {
@@ -312,6 +326,9 @@
       "lastChecked": "Ostatnie sprawdzenie: {{when}}",
       "notChecked": "Jeszcze nie sprawdzono",
       "checkFailed": "Nie udało się sprawdzić aktualizacji. Spróbuj później.",
+      "installFailed": "Nie udało się zainstalować aktualizacji.",
+      "cannotUpdate": "Ta kopia Kalimy nie może sama się zaktualizować.",
+      "downloadPage": "Otwórz stronę pobierania",
       "mit": "MIT",
       "handy": "Handy by CJ Pais",
       "viewSource": "Zobacz kod źródłowy",

@@ -100,7 +100,16 @@
         "why": "Hogy online megbeszélésen a többieket is hallja. Kihagyható."
       },
       "hintNeeded": "Az első kettő szükséges",
-      "stuckMac": "Ott már be van kapcsolva? Kapcsold ki, majd be a Kalimát, vagy <relaunch>indítsd újra</relaunch>."
+      "stuckMac": "Ott már be van kapcsolva? Kapcsold ki, majd be a Kalimát, vagy <relaunch>indítsd újra</relaunch>.",
+      "override": {
+        "add": "Kattints a lista alatt a <b>+</b> gombra, és válaszd a <b>Kalima</b> appot.",
+        "override": "Válaszd ezt: <b>Rendszerbiztonsági funkciók felülbírálása</b>, ne ezt: „Alkalmazások kiválasztása”.",
+        "confirm": "Minden figyelmeztetésnél kattints az <b>OK</b>, majd az <b>Engedélyezés</b> gombra.",
+        "chosen": "Csak néhány appot választottál. Az összes engedélyezéséhez előbb távolítsd el a Kalimát a <b>−</b> gombbal, majd:",
+        "without": "Enélkül a szöveg a vágólapra kerül, neked kell beillesztened.",
+        "withoutChosen": "Más appokban a szöveg a vágólapra kerül, neked kell beillesztened.",
+        "skip": "Folytatás enélkül"
+      }
     },
     "shell": {
       "back": "Vissza",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "A billentyűparancs beállítása sikertelen: {{error}}"
+          "set": "A billentyűparancs beállítása sikertelen: {{error}}",
+          "taken": "Ezeket a billentyűket már ez használja: „{{name}}”"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Nem található hangbemeneti eszköz. Csatlakoztass mikrofont vagy headsetet, és próbáld újra.",
     "microphoneSilentTitle": "A mikrofon néma",
     "microphoneSilent": "A mikrofonod csak csendet küldött. Ellenőrizd, hogy nincs-e némítva, vagy válassz másik mikrofont a Beállításokban.",
+    "microphoneLostTitle": "Megszakadt a mikrofon. Hiányoznak szavak.",
+    "microphoneLost": "A mikrofon leállt, miközben beszéltél, ezért itt csak az van, amit előtte mondtál.",
+    "recordingNotSavedTitle": "Nem sikerült menteni a felvételt",
+    "recordingNotSaved": "A szavaid be lettek illesztve, de a hang nem lett elmentve. Ellenőrizd, hogy van-e szabad hely a számítógépen.",
     "recordingFailedTitle": "A felvétel indítása sikertelen",
     "modelLoadFailed": "A Kalima nem tudta betölteni ezt a modellt. Próbáld újra, vagy válassz másikat.",
     "modelLoadFailedTitle": "A modell betöltése sikertelen",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Kimásolva. Illeszd be bárhová.",
     "oneLanguageTitle": "A váltáshoz adj hozzá még egy nyelvet.",
     "nothingSelectedTitle": "Előbb jelölj ki szöveget",
+    "appNotAllowedTitle": "A Kalima nem olvashatja ezt az appot",
+    "readerListeningTitle": "A diktáláshoz szüneteltesd a súgógépet",
     "editFailedTitle": "Nem sikerült szerkeszteni. A szöveged nem változott.",
     "fileTranscriptionFailedTitle": "A fájl átírása sikertelen",
     "transcriptionFailedTitle": "Az átírás sikertelen",
     "settingNotSaved": "Nem sikerült módosítani a beállítást",
     "settingsLoadFailed": "A Kalima nem tudta betölteni a beállításokat",
-    "updateBusy": "Várd meg az átírás végét, aztán frissíts"
+    "settingsLostTitle": "Megsérültek a beállításaid",
+    "settingsLost": "A Kalima új beállításokkal kezdte újra. A régi fájl itt van:",
+    "settingsNotSavedTitle": "Nem sikerült menteni a beállításokat",
+    "settingsNotSaved": "Lehet, hogy megtelt a lemez. Szabadíts fel helyet, mielőtt kilépsz a Kalimából.",
+    "updateBusy": "Előbb fejezd be a felvételt, az átírást vagy a szövegkönyvet, aztán frissíts"
   },
   "notices": {
     "errorOne": "{{n}} hiba",

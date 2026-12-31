@@ -1,10 +1,14 @@
 .kalima-app .privacy-confirm {
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: 10px;
 }
+.kalima-app .privacy-confirm button {
+  flex: none;
+  white-space: nowrap;
+}
 .kalima-app .privacy-confirm-line {
-  max-width: 250px;
   font-size: 12px;
   line-height: 17px;
   color: var(--ink);

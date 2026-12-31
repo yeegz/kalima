@@ -542,6 +542,11 @@ pub fn tidy_is_on_device(settings: &AppSettings) -> bool {
         return true;
     }
     settings.active_post_process_provider().is_some_and(|p| {
+        // Asked for here, but answered on Ollama's servers.
+        let model = settings.post_process_models.get(&p.id);
+        if model.is_some_and(|m| crate::local_llm::runs_elsewhere(m)) {
+            return false;
+        }
         let url = p.base_url.trim().to_lowercase();
         let host = url
             .split("://")
@@ -556,7 +561,7 @@ pub fn tidy_is_on_device(settings: &AppSettings) -> bool {
         } else {
             host.split(':').next().unwrap_or(host)
         };
-        matches!(host, "localhost" | "127.0.0.1" | "::1")
+        matches!(host, "localhost" | "127.0.0.1" | "::1") || host.ends_with(".localhost")
     })
 }
 
@@ -1012,6 +1017,22 @@ mod tests {
                 p.base_url = url.into();
             }
             assert_eq!(tidy_is_on_device(&s), local, "{url}");
+            assert_eq!(crate::screen_context::on_device(&s), local, "{url}");
+        }
+        // Asked for here, answered on Ollama's servers.
+        if let Some(p) = s
+            .post_process_providers
+            .iter_mut()
+            .find(|p| p.id == "custom")
+        {
+            p.base_url = "http://localhost:11434/v1".into();
+        }
+        for (model, local) in [("gpt-oss:120b-cloud", false), ("qwen2.5:3b", true)] {
+            s.post_process_models.insert("custom".into(), model.into());
+            assert_eq!(tidy_is_on_device(&s), local, "{model}");
+            assert_eq!(crate::screen_context::on_device(&s), local, "{model}");
+            let tidy = crate::home::Tidy::from_settings(&s).expect("a provider");
+            assert_eq!(tidy.cloud, !local, "{model}");
         }
     }
 

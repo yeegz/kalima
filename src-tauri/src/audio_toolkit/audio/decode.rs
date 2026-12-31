@@ -114,10 +114,9 @@ pub fn decode_audio_file(path: &Path) -> Result<Vec<f32>> {
 
     let resampled = resampled.ok_or_else(|| anyhow!("The file has no audio"))?;
     debug!(
-        "Decoded {:.1}s of audio at {} Hz from {}",
+        "Decoded {:.1}s of audio at {} Hz",
         resampled.input_len as f64 / resampled.rate as f64,
-        resampled.rate,
-        path.display()
+        resampled.rate
     );
     resampled.finish()
 }

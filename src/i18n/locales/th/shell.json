@@ -13,7 +13,8 @@
       "notes": "บันทึกเสียง",
       "styles": "รูปแบบ",
       "dictionary": "พจนานุกรม",
-      "models": "โมเดล"
+      "models": "โมเดล",
+      "scripts": "สคริปต์"
     },
     "groups": {
       "shortcuts": "ทางลัด",

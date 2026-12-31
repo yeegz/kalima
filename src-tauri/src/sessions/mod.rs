@@ -28,7 +28,7 @@ use specta::Type;
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::managers::audio::AudioRecordingManager;
-use crate::managers::transcription::TranscriptionManager;
+use crate::managers::transcription::{ModelHold, TranscriptionManager};
 use crate::permissions::{self, Access};
 use crate::system_audio_test::Capture;
 
@@ -436,8 +436,27 @@ pub fn recover(app: &AppHandle) {
         .filter_map(|path| serde_json::from_slice(&std::fs::read(path).ok()?).ok())
         .filter(|s: &Session| s.status != SessionStatus::Done)
         .collect();
+    // One started since then is running, not cut short. `LIVE` is held while
+    // one starts.
+    let running = {
+        let _starting = LIVE.lock().unwrap_or_else(|e| e.into_inner());
+        live_session().map(|live| live.id)
+    };
+    let unfinished: Vec<Session> = unfinished
+        .into_iter()
+        .filter(|s| running.as_ref() != Some(&s.id))
+        .collect();
     if unfinished.is_empty() {
         return;
+    }
+    // All of them before the first is worked on, which can take long: until
+    // then a page would show it as recording, with buttons that do nothing.
+    for session in &unfinished {
+        info!("Session {} was cut short", session.id);
+        update(app, &session.id, |s| {
+            s.status = SessionStatus::Transcribing;
+            finish_cut_short(s);
+        });
     }
     // The engine is set up after this starts.
     while app.try_state::<Arc<TranscriptionManager>>().is_none()
@@ -446,17 +465,10 @@ pub fn recover(app: &AppHandle) {
         std::thread::sleep(Duration::from_millis(500));
     }
     for session in unfinished {
-        // One started since then is running, not cut short.
-        if live_session().is_some_and(|live| live.id == session.id) {
-            continue;
-        }
-        info!("Session {} was cut short; finishing it", session.id);
-        update(app, &session.id, |s| {
-            s.status = SessionStatus::Transcribing;
-            finish_cut_short(s);
-        });
+        info!("Finishing session {}", session.id);
+        let held = Held::new(app);
         transcribe_left_over(app, &session.id);
-        write_up(app, &session.id, None);
+        write_up(app, &session.id, None, held);
     }
 }
 
@@ -476,6 +488,9 @@ fn finish_cut_short(session: &mut Session) {
 mod trouble {
     pub const NO_MODEL: &str = "no_model";
     pub const NO_MICROPHONE: &str = "no_microphone";
+    /// The one chosen in Settings isn't there, or has another name here (on
+    /// Linux, dictation asks PulseAudio for it and this asks ALSA).
+    pub const OTHER_MICROPHONE: &str = "other_microphone";
     pub const CALL_SILENT: &str = "call_silent";
     pub const NO_CALL_SOUND: &str = "no_call_sound";
     pub const BUSY: &str = "busy";
@@ -485,6 +500,31 @@ mod trouble {
     pub const PART_FAILED: &str = "part_failed";
     /// The tidy-up model was asked for the notes and gave none.
     pub const NO_NOTES: &str = "no_notes";
+
+    /// There is room for one. Words that are missing matter most, then a
+    /// microphone that hears nothing.
+    pub fn weight(trouble: &str) -> u8 {
+        match trouble {
+            DISK | PART_FAILED => 3,
+            NO_MICROPHONE => 2,
+            OTHER_MICROPHONE => 0,
+            _ => 1,
+        }
+    }
+}
+
+/// Says what went wrong, unless the session says something already that
+/// matters as much.
+fn say(s: &mut Session, trouble: &str) {
+    let now = s.warning.as_deref().map(trouble::weight);
+    if now < Some(trouble::weight(trouble)) {
+        s.warning = Some(trouble.to_string());
+    }
+}
+
+/// This is over. Anything else the session says stays.
+fn unsay(s: &mut Session, over: &[&str]) {
+    s.warning.take_if(|w| over.contains(&w.as_str()));
 }
 
 /// Local time as `pattern` (strftime).
@@ -631,12 +671,13 @@ pub fn start_session(
         std::thread::Builder::new()
             .name("session-words".into())
             .spawn(move || {
+                let held = Held::new(&app);
                 let reader = Reader::start(&app, &id);
                 for path in chunks_rx {
                     transcribe_chunk(&app, &id, &path, Some(&ears));
                 }
                 drop(ears);
-                write_up(&app, &id, reader);
+                write_up(&app, &id, reader, held);
             })
     };
     if let Err(e) = words {
@@ -649,6 +690,9 @@ pub fn start_session(
         stop,
         paused,
     });
+    // The menu asks the main thread for the theme, and the main thread may be
+    // waiting for this to stop, pause or quit.
+    drop(live);
     info!("Session {} started ({kind:?})", session.id);
     // With what opening the microphone found out (a warning, say).
     let session = live_session().unwrap_or(session);
@@ -657,12 +701,14 @@ pub fn start_session(
     Ok(session)
 }
 
-/// Whether one is being recorded, paused or not.
-pub fn recording() -> bool {
+/// None outside capture. Avoid cloning the full transcript for a tray update.
+pub(crate) fn recording_paused() -> Option<bool> {
     let current = CURRENT.lock().unwrap_or_else(|e| e.into_inner());
-    current
-        .as_ref()
-        .is_some_and(|s| matches!(s.status, SessionStatus::Recording | SessionStatus::Paused))
+    match current.as_ref()?.status {
+        SessionStatus::Recording => Some(false),
+        SessionStatus::Paused => Some(true),
+        _ => None,
+    }
 }
 
 /// From the menu bar or a shortcut: the window, which knows the choices last
@@ -699,12 +745,12 @@ impl Drop for ClearWhenOver {
 }
 
 /// Stops a running session as the app quits, so its last seconds reach the
-/// disk. The rest is done at the next start.
+/// disk. The rest is done at the next start. One stopped just before may
+/// still be handing them over.
 pub fn before_exit() {
-    let Some(live) = LIVE.lock().unwrap_or_else(|e| e.into_inner()).take() else {
-        return;
-    };
-    live.stop.store(true, Ordering::SeqCst);
+    if let Some(live) = LIVE.lock().unwrap_or_else(|e| e.into_inner()).take() {
+        live.stop.store(true, Ordering::SeqCst);
+    }
     let waited = Instant::now();
     while live_session().is_some() && waited.elapsed() < Duration::from_secs(2) {
         std::thread::sleep(Duration::from_millis(20));
@@ -743,6 +789,7 @@ pub fn pause_session(app: AppHandle, paused: bool) -> Result<(), String> {
             SessionStatus::Recording
         }
     });
+    crate::tray::update_tray_menu(&app);
     Ok(())
 }
 
@@ -1120,8 +1167,9 @@ pub async fn summarise_session(app: AppHandle, id: String) -> Result<Session, St
                 s.status = SessionStatus::Transcribing;
                 s.warning = None;
             });
+            let held = Held::new(&app);
             transcribe_left_over(&app, &id);
-            write_up(&app, &id, None);
+            write_up(&app, &id, None, held);
         })
     };
     worker.await.map_err(|e| e.to_string())?;
@@ -1163,7 +1211,7 @@ pub fn import_session(
     let path = PathBuf::from(path);
     needs_model(&app)?;
     let samples = crate::audio_toolkit::decode_audio_file(&path).map_err(|e| {
-        warn!("Couldn't read {}: {e:#}", path.display());
+        warn!("Couldn't read the chosen file: {e:#}");
         trouble::BAD_FILE.to_string()
     })?;
     if samples.len() < TAIL_MIN {
@@ -1224,9 +1272,10 @@ pub fn import_session(
     std::thread::Builder::new()
         .name("session-words".into())
         .spawn(move || {
+            let held = Held::new(&app);
             let reader = Reader::start(&app, &id);
             transcribe_all(&app, &id, &waiting);
-            write_up(&app, &id, reader);
+            write_up(&app, &id, reader, held);
         })
         .map_err(|e| e.to_string())?;
     Ok(session)
@@ -1436,6 +1485,28 @@ fn rms(samples: &[f32]) -> f32 {
     (samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32).sqrt()
 }
 
+/// Opens the same microphone as dictation, and says whether it is another one
+/// than `wanted`. On Linux cpal has other names than Settings, so there it is
+/// opened the way dictation does.
+pub(crate) fn open_microphone(
+    wanted: Option<&str>,
+    raw: &Arc<Mutex<Capture>>,
+) -> Result<(crate::system_audio_test::Recording, bool), String> {
+    let stream = if cfg!(target_os = "linux") {
+        crate::system_audio_test::open_listed(wanted, raw.clone())?
+    } else {
+        let device = microphone(&crate::audio_toolkit::get_cpal_host(), wanted)
+            .ok_or("No microphone found.")?;
+        crate::system_audio_test::open(&device, false, raw.clone())?
+    };
+    let opened = raw.lock().unwrap_or_else(|e| e.into_inner()).device.clone();
+    let other = is_another(wanted, opened.as_deref());
+    if other {
+        warn!("Session capture: {wanted:?} wasn't found; recording {opened:?}");
+    }
+    Ok((stream, other))
+}
+
 fn microphone(host: &cpal::Host, wanted: Option<&str>) -> Option<cpal::Device> {
     if let Some(name) = wanted {
         if let Ok(mut devices) = host.input_devices() {
@@ -1447,6 +1518,11 @@ fn microphone(host: &cpal::Host, wanted: Option<&str>) -> Option<cpal::Device> {
         }
     }
     host.default_input_device()
+}
+
+/// Whether the microphone that was opened isn't the one `wanted`.
+fn is_another(wanted: Option<&str>, opened: Option<&str>) -> bool {
+    wanted.is_some() && wanted != opened
 }
 
 /// Opens the streams and cuts their audio into chunks until stopped. The
@@ -1468,17 +1544,18 @@ fn capture(
     let mut others = Channel::new(Speaker::Others);
     let mut warnings: Vec<&str> = Vec::new();
 
-    let open_mic = |raw: &Arc<Mutex<Capture>>| match microphone(
-        &host,
-        settings.selected_microphone.as_deref(),
-    ) {
-        Some(device) => crate::system_audio_test::open(&device, false, raw.clone()),
-        None => Err("No microphone found.".to_string()),
+    // The same one as dictation, and whether it is another one than chosen.
+    let open_mic = |raw: &Arc<Mutex<Capture>>| -> Result<_, String> {
+        let wanted = AudioRecordingManager::microphone_wanted(&settings);
+        open_microphone(wanted.as_deref(), raw)
     };
     let mut mic_stream = open_mic(&me.raw);
+    let mut other_mic = matches!(mic_stream, Ok((_, true)));
     if let Err(e) = &mic_stream {
         warn!("Session capture: no microphone ({e})");
         warnings.push(trouble::NO_MICROPHONE);
+    } else if other_mic {
+        warnings.push(trouble::OTHER_MICROPHONE);
     }
     // The tap belongs to one output device: headphones put on mid-call are
     // another one, and the tap has to follow.
@@ -1531,8 +1608,8 @@ fn capture(
         return;
     }
     let _ = ready.send(Ok(()));
-    if let Some(warning) = warnings.first() {
-        update(&app, id, |s| s.warning = Some(warning.to_string()));
+    if !warnings.is_empty() {
+        update(&app, id, |s| warnings.iter().for_each(|w| say(s, w)));
     }
 
     let started = Instant::now();
@@ -1571,15 +1648,26 @@ fn capture(
         // The microphone went away (unplugged, AirPods back in their case):
         // carry on with whichever one the computer has now.
         if last_heard.elapsed() > MIC_GONE && last_opened.elapsed() > MIC_GONE && !stopping {
-            last_opened = Instant::now();
             drop(std::mem::replace(&mut mic_stream, Err(String::new())));
             me.reopen();
             mic_stream = open_mic(&me.raw);
+            // From here: on Linux opening can wait for seconds.
+            last_opened = Instant::now();
             mic_sounded = false;
             match &mic_stream {
                 Ok(_) => info!("Session capture: the microphone stopped; opened it again"),
                 Err(e) if !mic_trouble => warn!("Session capture: no microphone ({e})"),
                 Err(_) => {}
+            }
+            let other = matches!(mic_stream, Ok((_, true)));
+            if other != other_mic {
+                other_mic = other;
+                update(&app, id, |s| {
+                    unsay(s, &[trouble::OTHER_MICROPHONE]);
+                    if other_mic {
+                        say(s, trouble::OTHER_MICROPHONE);
+                    }
+                });
             }
         }
         // Their answer, or a change of mind in System Settings meanwhile.
@@ -1606,10 +1694,9 @@ fn capture(
                 _ => None,
             };
             update(&app, id, |s| {
-                s.warning
-                    .take_if(|w| w == trouble::CALL_SILENT || w == trouble::NO_CALL_SOUND);
+                unsay(s, &[trouble::CALL_SILENT, trouble::NO_CALL_SOUND]);
                 if let Some(warning) = warning {
-                    s.warning.get_or_insert(warning.to_string());
+                    say(s, warning);
                 }
             });
         }
@@ -1634,8 +1721,13 @@ fn capture(
                 sys_stream = open_sys(&others.raw);
                 let error = sys_stream.as_ref().err();
                 info!("Session capture: the sound output changed; {error:?}");
-                let warning = error.map(|_| trouble::NO_CALL_SOUND.to_string());
-                update(&app, id, |s| s.warning = warning);
+                let failed = error.is_some();
+                update(&app, id, |s| {
+                    unsay(s, &[trouble::NO_CALL_SOUND]);
+                    if failed {
+                        say(s, trouble::NO_CALL_SOUND);
+                    }
+                });
             }
         }
         let me_level = me.pull(is_paused);
@@ -1652,7 +1744,12 @@ fn capture(
                 !mic_trouble
             );
             update(&app, id, |s| {
-                s.warning = mic_trouble.then(|| trouble::NO_MICROPHONE.to_string())
+                unsay(s, &[trouble::NO_MICROPHONE]);
+                if mic_trouble {
+                    say(s, trouble::NO_MICROPHONE);
+                } else if other_mic {
+                    say(s, trouble::OTHER_MICROPHONE);
+                }
             });
         }
         let others_level = others.pull(is_paused);
@@ -1660,18 +1757,14 @@ fn capture(
             if others_level > 0.0 {
                 call_sounded = true;
                 if unheard >= UNHEARD {
-                    update(&app, id, |s| {
-                        s.warning.take_if(|w| w == trouble::CALL_SILENT);
-                    });
+                    update(&app, id, |s| unsay(s, &[trouble::CALL_SILENT]));
                 }
             } else if unheard < UNHEARD && last_playing.elapsed() > Duration::from_secs(1) {
                 last_playing = Instant::now();
                 unheard += u32::from(crate::system_audio_test::something_plays());
                 if unheard == UNHEARD {
                     warn!("Session capture: something plays, but its sound is silent here");
-                    update(&app, id, |s| {
-                        s.warning.get_or_insert(trouble::CALL_SILENT.to_string());
-                    });
+                    update(&app, id, |s| say(s, trouble::CALL_SILENT));
                 }
             }
         }
@@ -1718,6 +1811,40 @@ fn capture(
 }
 
 // --- Words ---
+
+/// Keeps the speech model loaded while a session's words and voices are worked
+/// on, also with "Unload model" on Immediately: a dictation meanwhile would put
+/// it away before the next stretch, and that stretch under the dictation.
+struct Held<'a>(&'a AppHandle, Option<ModelHold>);
+
+impl<'a> Held<'a> {
+    fn new(app: &'a AppHandle) -> Self {
+        let tm = app.state::<Arc<TranscriptionManager>>();
+        Self(app, Some(tm.hold_model()))
+    }
+}
+
+impl Drop for Held<'_> {
+    fn drop(&mut self) {
+        self.1 = None;
+        // A dictation still needs it, and puts it away itself.
+        if !crate::tray::dictation_in_progress(self.0) {
+            self.0
+                .state::<Arc<TranscriptionManager>>()
+                .maybe_unload_immediately("a recording");
+        }
+    }
+}
+
+/// Starts loading the speech model if it isn't there.
+fn load_the_model(tm: &TranscriptionManager) {
+    if !tm.is_model_loaded() {
+        let model = tm.recording_model();
+        if !model.is_empty() {
+            tm.initiate_model_load(model, false);
+        }
+    }
+}
 
 /// Whether a dictation (or a file job) holds the engine right now.
 fn engine_busy(app: &AppHandle) -> bool {
@@ -1814,6 +1941,7 @@ fn say_in_parts(
     audio: impl Fn(std::ops::Range<usize>) -> Vec<f32>,
 ) -> Result<Option<Vec<Segment>>, String> {
     let tm = app.state::<Arc<TranscriptionManager>>();
+    load_the_model(&tm);
     let mut parts = Vec::new();
     for t in stretches {
         let samples = audio(t.range.clone());
@@ -1928,6 +2056,14 @@ fn make_room(s: &mut Session, number: u8) {
     }
 }
 
+/// Whether the lines of a chunk are in the session already. Chunks of one
+/// channel never overlap, so a line that starts within it came from it. One
+/// the person gave to someone else may be the other channel's.
+fn is_written(s: &Session, speaker: Speaker, chunk_ms: std::ops::Range<u64>) -> bool {
+    let mut lines = s.segments.iter().chain(&s.removed);
+    lines.any(|x| x.speaker == speaker && !x.who_fixed && chunk_ms.contains(&x.start_ms))
+}
+
 /// Turns stored audio into lines, one for each person talking in it when
 /// `ears` know, and deletes it. When it can't be transcribed it stays on
 /// disk, to try again.
@@ -1937,14 +2073,13 @@ fn transcribe_chunk(app: &AppHandle, id: &str, path: &std::path::Path, ears: Opt
     };
     let work = std::panic::AssertUnwindSafe(|| -> Result<(), String> {
         let samples = crate::audio_toolkit::read_wav_samples(path).map_err(|e| e.to_string())?;
-        let tm = app.state::<Arc<TranscriptionManager>>();
-        if !tm.is_model_loaded() {
-            let model = tm.recording_model();
-            if !model.is_empty() {
-                tm.initiate_model_load(model, false);
-            }
-        }
         let end_ms = start_ms + (samples.len() * 1000 / RATE) as u64;
+        // The app quit, or the disk was full, before its file was put away.
+        if load(app, id).is_ok_and(|s| is_written(&s, speaker, start_ms..end_ms)) {
+            return Ok(());
+        }
+        let tm = app.state::<Arc<TranscriptionManager>>();
+        load_the_model(&tm);
         // Esc cancels whatever the engine runs: when that was this stretch
         // and not the dictation, it runs again.
         let run = || tm.transcribe_session_audio(samples.clone(), || engine_busy(app));
@@ -2525,8 +2660,10 @@ fn transcribe_left_over(app: &AppHandle, id: &str) {
     }
 }
 
-/// Every word is in: who said them, the notes, and the session is done.
-fn write_up(app: &AppHandle, id: &str, reader: Option<Reader>) {
+/// Every word is in: who said them, the notes, and the session is done. The
+/// speech model is `held` until the voices are told apart, not beside the
+/// model that writes the notes.
+fn write_up(app: &AppHandle, id: &str, reader: Option<Reader>, held: Held) {
     let mut changed = Vec::new();
     if load(app, id).is_ok_and(|s| s.tell_voices) {
         update(app, id, |s| s.status = SessionStatus::Voices);
@@ -2534,6 +2671,7 @@ fn write_up(app: &AppHandle, id: &str, reader: Option<Reader>) {
         // Its audio is gone, so there is no second go.
         update(app, id, |s| s.tell_voices = false);
     }
+    drop(held);
     if load(app, id).is_ok_and(|s| s.keep_sound) {
         keep_the_sound(app, id);
     }
@@ -2566,10 +2704,14 @@ fn write_up(app: &AppHandle, id: &str, reader: Option<Reader>) {
     }
     let unanswered =
         written.made_by.is_empty() && !session.segments.is_empty() && notes::has_writer(&settings);
+    let part_failed = !waiting_audio(app, id).is_empty();
     update(app, id, |s| {
         s.so_far = None;
+        if part_failed {
+            say(s, trouble::PART_FAILED);
+        }
         if unanswered {
-            s.warning.get_or_insert(trouble::NO_NOTES.to_string());
+            say(s, trouble::NO_NOTES);
             // Notes a model wrote before are better than none from it now.
             if s.notes.as_ref().is_some_and(|n| !n.made_by.is_empty()) {
                 s.status = SessionStatus::Done;
@@ -2738,6 +2880,75 @@ mod tests {
             corrected: Vec::new(),
             removed: Vec::new(),
         }
+    }
+
+    #[test]
+    fn missing_words_stay_told_whatever_the_devices_do() {
+        let mut s = a_session(Vec::new());
+        let said = |s: &Session| s.warning.clone().unwrap_or_default();
+        say(&mut s, trouble::OTHER_MICROPHONE);
+        say(&mut s, trouble::CALL_SILENT);
+        assert_eq!(said(&s), trouble::CALL_SILENT);
+        say(&mut s, trouble::NO_NOTES);
+        assert_eq!(said(&s), trouble::CALL_SILENT);
+        for missing in [trouble::DISK, trouble::PART_FAILED] {
+            s.warning = Some(missing.to_string());
+            // Headphones plugged in, a microphone gone and back.
+            say(&mut s, trouble::NO_CALL_SOUND);
+            say(&mut s, trouble::NO_MICROPHONE);
+            unsay(&mut s, &[trouble::NO_CALL_SOUND, trouble::NO_MICROPHONE]);
+            assert_eq!(said(&s), missing);
+        }
+        s.warning = None;
+        say(&mut s, trouble::NO_MICROPHONE);
+        unsay(&mut s, &[trouble::NO_MICROPHONE]);
+        assert_eq!(s.warning, None);
+    }
+
+    #[test]
+    fn a_stretch_is_written_once() {
+        let mut s = a_session(vec![
+            said(Speaker::Others, None, 0, "We ship on Friday."),
+            said(Speaker::Others, None, 20, "Good."),
+        ]);
+        assert!(is_written(&s, Speaker::Others, 0..20_000));
+        assert!(is_written(&s, Speaker::Others, 20_000..40_000));
+        assert!(!is_written(&s, Speaker::Others, 40_000..60_000));
+        // The other channel at the same time is another chunk.
+        assert!(!is_written(&s, Speaker::Me, 0..20_000));
+        // Its line was deleted by hand: it doesn't come back.
+        let gone = s.segments.remove(0);
+        s.removed.push(gone);
+        assert!(is_written(&s, Speaker::Others, 0..20_000));
+        // A line given to the other side isn't that side's own chunk.
+        s.segments = vec![Segment {
+            who_fixed: true,
+            ..said(Speaker::Me, None, 5, "That was me.")
+        }];
+        assert!(!is_written(&s, Speaker::Me, 0..20_000));
+    }
+
+    #[test]
+    fn another_microphone_than_chosen_is_noticed() {
+        assert!(!is_another(None, Some("MacBook Pro Microphone")));
+        assert!(!is_another(Some("Yeti"), Some("Yeti")));
+        assert!(is_another(Some("Yeti"), Some("MacBook Pro Microphone")));
+        assert!(is_another(Some("Yeti"), None));
+    }
+
+    /// Stop, and Quit right after it: the capture still has its last seconds.
+    #[test]
+    fn quitting_waits_for_a_session_just_stopped() {
+        let current = |s| *CURRENT.lock().unwrap_or_else(|e| e.into_inner()) = s;
+        current(Some(a_session(Vec::new())));
+        let stored = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(200));
+            current(None);
+        });
+        before_exit();
+        let over = live_session().is_none();
+        stored.join().unwrap();
+        assert!(over);
     }
 
     #[test]

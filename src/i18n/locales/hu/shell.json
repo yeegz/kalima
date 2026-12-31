@@ -13,7 +13,8 @@
       "notes": "Hangjegyzetek",
       "styles": "Stílusok",
       "dictionary": "Szótár",
-      "models": "Modellek"
+      "models": "Modellek",
+      "scripts": "Szövegkönyvek"
     },
     "groups": {
       "shortcuts": "Billentyűparancsok",

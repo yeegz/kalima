@@ -1450,6 +1450,12 @@
   margin-top: -10px;
   text-align: center;
 }
+[data-onboarding] .permission-help .override-steps {
+  margin-top: 0;
+  margin-inline: auto;
+  font-size: 13px;
+  line-height: 19px;
+}
 [data-onboarding] .welcome-back {
   display: flex;
   align-items: center;

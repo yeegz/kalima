@@ -3,9 +3,8 @@ import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import { useSettings } from "@/hooks/useSettings";
 import { notify, useNoticeStore } from "@/stores/noticeStore";
-import { useUpdaterStore } from "@/stores/updaterStore";
+import { UPDATE_NOTICE_KEY, useUpdaterStore } from "@/stores/updaterStore";
 
-const UPDATE_NOTICE_KEY = "kalima-app-update";
 const PERIODIC_WAKE_MS = 6 * 60 * 60 * 1000;
 
 /**
@@ -29,26 +28,24 @@ export const useAutoUpdater = () => {
       notify({
         key: UPDATE_NOTICE_KEY,
         title: t("kalimaSettings.about.available", { version }),
-        detail: state.releaseNotes?.split("\n")[0]?.trim() || undefined,
+        detail: state.managed
+          ? t("kalimaSettings.about.cannotUpdate")
+          : state.releaseNotes?.split("\n")[0]?.trim() || undefined,
         onDismiss: () => {
           if (!installingFromNotice) {
             useUpdaterStore.getState().dismissVersion(version);
           }
         },
         action: {
-          label: t("footer.updateAvailableShort"),
+          label: t(
+            state.managed
+              ? "kalimaSettings.about.downloadPage"
+              : "footer.updateAvailableShort",
+          ),
           onClick: () => {
             installingFromNotice = true;
             useNoticeStore.getState().clearLocal(UPDATE_NOTICE_KEY);
-            useUpdaterStore
-              .getState()
-              .installAvailableUpdate()
-              .catch((err) => {
-                console.error("Failed to install update:", err);
-                notify({
-                  title: t("kalimaSettings.about.checkFailed"),
-                });
-              });
+            void useUpdaterStore.getState().installAvailableUpdate();
           },
         },
       });

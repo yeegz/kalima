@@ -13,7 +13,8 @@
       "notes": "Sprachnotizen",
       "styles": "Stile",
       "dictionary": "Wörterbuch",
-      "models": "Modelle"
+      "models": "Modelle",
+      "scripts": "Skripte"
     },
     "groups": {
       "shortcuts": "Kurzbefehle",

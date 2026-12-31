@@ -26,7 +26,10 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
         if (!nextOpen) onDismiss();
       }}
     >
-      <MarkdownContent markdown={note.markdown} />
+      {/* The notes are only in English. */}
+      <div dir="ltr" lang="en">
+        <MarkdownContent markdown={note.markdown} />
+      </div>
     </Dialog>
   );
 };

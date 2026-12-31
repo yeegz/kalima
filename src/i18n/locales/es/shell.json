@@ -13,7 +13,8 @@
       "notes": "Notas de voz",
       "styles": "Estilos",
       "dictionary": "Diccionario",
-      "models": "Modelos"
+      "models": "Modelos",
+      "scripts": "Guiones"
     },
     "groups": {
       "shortcuts": "Atajos",

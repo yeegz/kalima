@@ -65,7 +65,7 @@ const LOOKS = [
  */
 export const SessionsPage: React.FC<{
   kind: SessionKind;
-  visit: { focus?: string };
+  visit: { focus?: string; recording?: string };
 }> = ({ kind, visit }) => {
   const { focus } = visit;
   const { t } = useTranslation();
@@ -77,12 +77,14 @@ export const SessionsPage: React.FC<{
     s.live?.kind === kind && s.live.id !== s.leftLive ? s.live.id : null,
   );
   const [open, setOpen] = useState<Opened | null>(() => {
-    const id = focus ?? running;
+    const id = visit.recording ? null : (focus ?? running);
     return id ? { id, at: null } : null;
   });
   const [items, setItems] = useState<SessionListItem[] | null>(null);
   /** A recording picked, to write notes from. */
-  const [file, setFile] = useState<string | null>(null);
+  const [file, setFile] = useState<string | null>(visit.recording ?? null);
+  const shownFile = useRef(file);
+  shownFile.current = file;
   const [folder, setFolder] = useState("");
   /** The ones picked, while picking; none otherwise. */
   const [look, setLook] = useState<Look>(() =>
@@ -95,19 +97,31 @@ export const SessionsPage: React.FC<{
   useEffect(() => {
     if (seen.current === visit) return;
     seen.current = visit;
+    setFile(visit.recording ?? null);
     if (!visit.focus) leaveLive();
     setOpen(visit.focus ? { id: visit.focus, at: null } : null);
   }, [visit]);
   useEffect(() => {
-    if (running) setOpen((now) => now ?? { id: running, at: null });
-  }, [running]);
+    if (running && !file) setOpen((now) => now ?? { id: running, at: null });
+  }, [running, file]);
 
   useEffect(() => {
     if (open) return;
+    let active = true;
     commands.listSessions().then((res) => {
+      if (!active) return;
       if (res.status === "ok") setItems(res.data);
+      else
+        notify({
+          title: t("sessions.live.failed"),
+          detail: troubleText(t, res.error),
+          level: "error",
+        });
     });
-  }, [version, open]);
+    return () => {
+      active = false;
+    };
+  }, [version, open, t]);
 
   if (open) {
     return (
@@ -166,6 +180,8 @@ export const SessionsPage: React.FC<{
           file={file}
           onCancel={() => setFile(null)}
           onImported={(id) => {
+            // Another one was picked while this one was read in.
+            if (shownFile.current !== file) return;
             setFile(null);
             openAt(id, null);
           }}
@@ -300,17 +316,21 @@ const ImportButton: React.FC<{ onPicked: (path: string) => void }> = ({
 }) => {
   const { t } = useTranslation();
   const pick = async () => {
-    const path = await pickFile({
-      multiple: false,
-      directory: false,
-      filters: [
-        {
-          name: t("settings.history.mediaFiles"),
-          extensions: MEDIA_EXTENSIONS,
-        },
-      ],
-    });
-    if (typeof path === "string") onPicked(path);
+    try {
+      const path = await pickFile({
+        multiple: false,
+        directory: false,
+        filters: [
+          {
+            name: t("settings.history.mediaFiles"),
+            extensions: MEDIA_EXTENSIONS,
+          },
+        ],
+      });
+      if (typeof path === "string") onPicked(path);
+    } catch {
+      notify({ title: t("sessions.start.importFailed"), level: "error" });
+    }
   };
   return (
     <Tooltip text={t("sessions.tips.import")} placement="below">
@@ -339,30 +359,48 @@ const StartPanel: React.FC<{
 
   const start = async () => {
     setStarting(true);
-    if (file) {
-      const res = await commands.importSession(
-        kind,
-        file,
-        wantsVoices(),
-        wantsSound(),
-      );
-      if (res.status === "ok") onImported(res.data.id);
-      else
-        notify({
-          title: t("sessions.start.importFailed"),
-          detail: troubleText(t, res.error),
-          level: "error",
-        });
-    } else await startNow(t, kind);
-    setStarting(false);
+    try {
+      if (file) {
+        const res = await commands.importSession(
+          kind,
+          file,
+          wantsVoices(),
+          wantsSound(),
+        );
+        if (res.status === "ok") onImported(res.data.id);
+        else
+          notify({
+            title: t("sessions.start.importFailed"),
+            detail: troubleText(t, res.error),
+            level: "error",
+          });
+      } else await startNow(t, kind);
+    } catch {
+      notify({
+        title: t(
+          file ? "sessions.start.importFailed" : "sessions.start.failed",
+        ),
+        level: "error",
+      });
+    } finally {
+      setStarting(false);
+    }
   };
 
   return (
-    <section className="card k-start" data-kind={kind}>
+    <section className="card k-start" data-kind={kind} aria-busy={starting}>
       {file ? (
-        <h2 className="k-start-file">
-          <bdi>{file.split(/[\\/]/).pop()}</bdi>
-        </h2>
+        <div className="k-start-source">
+          <ActionGlyph name="file" />
+          <div>
+            <h2 className="k-start-file">
+              <bdi>{file.split(/[\\/]/).pop()}</bdi>
+            </h2>
+            <p className="k-source-detail">
+              {t(`sessions.start.kindLines.${kind}`)}
+            </p>
+          </div>
+        </div>
       ) : (
         <>
           <p className="k-start-line">
@@ -370,22 +408,26 @@ const StartPanel: React.FC<{
           </p>
           <VoiceRibbon split={false} state="idle" />
           {kind !== "note" && (
-            <Tabs
-              kind="radio"
-              className="k-place"
-              label={t("sessions.start.place")}
-              value={place}
-              onChange={(next) => {
-                setPlace(next);
-                setPlaceOf(kind, next);
-              }}
-              items={PLACES.map((id) => ({
-                id,
-                label: t(`sessions.start.places.${id}`),
-                tip: t(`sessions.tips.places.${id}`),
-                icon: <ActionGlyph name={PLACE_GLYPH[id]} />,
-              }))}
-            />
+            <div className="k-input-choice">
+              <Tabs
+                kind="radio"
+                className="k-place"
+                label={t("sessions.start.place")}
+                value={place}
+                onChange={(next) => {
+                  setPlace(next);
+                  setPlaceOf(kind, next);
+                }}
+                items={PLACES.map((id) => ({
+                  id,
+                  label: t(`sessions.start.places.${id}`),
+                  icon: <ActionGlyph name={PLACE_GLYPH[id]} />,
+                }))}
+              />
+              <p className="k-source-detail" aria-live="polite">
+                {t(`sessions.tips.places.${place}`)}
+              </p>
+            </div>
           )}
         </>
       )}
@@ -419,13 +461,20 @@ const StartPanel: React.FC<{
           onClick={start}
           disabled={starting}
         >
-          {file
-            ? t(starting ? "sessions.start.importing" : "sessions.start.goFile")
-            : t(
-                starting
-                  ? "sessions.start.starting"
-                  : `sessions.start.go.${kind}`,
-              )}
+          <ActionGlyph name={file ? "file" : "record"} />
+          <span role="status">
+            {file
+              ? t(
+                  starting
+                    ? "sessions.start.importing"
+                    : "sessions.start.goFile",
+                )
+              : t(
+                  starting
+                    ? "sessions.start.starting"
+                    : `sessions.start.go.${kind}`,
+                )}
+          </span>
         </button>
       </div>
     </section>

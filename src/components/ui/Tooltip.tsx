@@ -124,6 +124,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   return (
     <span
       ref={anchorRef}
+      data-tip
       className={`inline-grid ${className}`}
       onPointerEnter={(e) => e.pointerType === "mouse" && show()}
       onPointerLeave={hide}

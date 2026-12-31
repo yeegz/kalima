@@ -10,6 +10,12 @@ export const NAV_GLYPHS = {
     b: "M2.5 7.2 L8 2.6 L13.5 7.2 V13.4 H2.5 Z",
     i: "M6.4 13.4 V9.9 H9.6 V13.4",
   },
+  // Scripts: words hung from the notch.
+  scripts: {
+    b: "M2 3 H14 V9.6 A2.6 2.6 0 0 1 11.4 12.2 H4.6 A2.6 2.6 0 0 1 2 9.6 Z",
+    i: "M4.8 7 H11.2 M4.8 9.4 H9",
+    o: "M6 3 V4.4 H10 V3",
+  },
   // Meetings: people. Lectures: a mortarboard. Voice notes: a voice, spoken.
   meetings: {
     b: "M6 2.9 A2.3 2.3 0 1 1 5.99 2.9 Z M1.9 13.2 A4.1 4.1 0 0 1 10.1 13.2 Z",
@@ -165,6 +171,8 @@ export const ACTION_GLYPHS = {
     "M3.4 5.6 H10.2 A1.2 1.2 0 0 1 11.4 6.8 V12.3 A1.2 1.2 0 0 1 10.2 13.5 H3.4 A1.2 1.2 0 0 1 2.2 12.3 V6.8 A1.2 1.2 0 0 1 3.4 5.6 Z M4.9 2.8 H12.4 A1.4 1.4 0 0 1 13.8 4.2 V10.4",
   // The dictionary's: a few words that become many, and the person's own.
   grow: "M2.6 4 H5.6 M8 4 H13.4 M11.4 2.2 L13.4 4 L11.4 5.8 M2.6 8.6 H13.4 M2.6 12 H10",
+  // A script's look: lines, one of them picked out.
+  look: "M2.6 3.8 H9.4 M12 3.8 H13.4 M2.6 12.2 H11 M3.4 6.4 H9.6 A1 1 0 0 1 10.6 7.4 V8.6 A1 1 0 0 1 9.6 9.6 H3.4 A1 1 0 0 1 2.4 8.6 V7.4 A1 1 0 0 1 3.4 6.4 Z M13 8 H13.4",
   person: "M8 2.6 A2.7 2.7 0 1 1 7.99 2.6 Z M2.9 13.4 A5.1 4.6 0 0 1 13.1 13.4",
 } satisfies Record<string, string>;
 

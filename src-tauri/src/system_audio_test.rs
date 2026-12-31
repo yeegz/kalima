@@ -16,6 +16,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use handy_recorder::{AudioChunk, Recorder, RecorderConfig, Sink};
 use rodio::cpal::{
     self,
     traits::{DeviceTrait, HostTrait, StreamTrait},
@@ -161,8 +162,9 @@ fn has_input(device: &cpal::Device) -> bool {
 
 /// Records until dropped.
 pub(crate) struct Recording {
-    // First, so nothing reads from a tap that is gone.
-    _stream: cpal::Stream,
+    // The cpal stream or the recorder. First, so nothing reads from a tap that
+    // is gone.
+    _stream: Box<dyn std::any::Any>,
     #[cfg(target_os = "macos")]
     _tap: Option<crate::system_tap::Tap>,
 }
@@ -181,15 +183,79 @@ pub(crate) fn open(
         let stream = open_stream(&tapped, false, buf.clone())?;
         buf.lock().unwrap_or_else(|e| e.into_inner()).device = name;
         return Ok(Recording {
-            _stream: stream,
+            _stream: Box::new(stream),
             _tap: Some(tap),
         });
     }
     Ok(Recording {
-        _stream: open_stream(device, loopback, buf)?,
+        _stream: Box::new(open_stream(device, loopback, buf)?),
         #[cfg(target_os = "macos")]
         _tap: None,
     })
+}
+
+/// The microphone by the name it has in Settings, through handy-recorder as in
+/// dictation. For Linux: there cpal only has ALSA's names. The system's
+/// default when it isn't there or doesn't open.
+pub(crate) fn open_listed(
+    wanted: Option<&str>,
+    buf: Arc<Mutex<Capture>>,
+) -> Result<Recording, String> {
+    let chosen = wanted.and_then(|name| {
+        let devices = handy_recorder::list_input_devices()
+            .map_err(|e| log::warn!("Could not list the microphones: {e}"))
+            .ok()?;
+        devices.into_iter().find(|d| d.name == name).map(|d| d.id)
+    });
+    let open = |device: Option<String>| {
+        let errors = buf.clone();
+        // At its own rate, with all its channels.
+        let config = RecorderConfig {
+            device,
+            ..RecorderConfig::default()
+        };
+        Recorder::open_with_failure_handler(config, move |e| {
+            if let Ok(mut b) = errors.lock() {
+                b.error
+                    .get_or_insert_with(|| ["Stream error: ", &e.to_string()].concat());
+            }
+        })
+    };
+    let recorder = match chosen {
+        Some(id) => open(Some(id)).or_else(|e| {
+            log::warn!("{wanted:?} didn't open ({e}); using the default microphone");
+            open(None)
+        }),
+        None => open(None),
+    }
+    .map_err(|e| describe_build_error(&e.to_string(), false))?;
+
+    {
+        let mut b = buf.lock().unwrap();
+        b.device = Some(recorder.info().device.name.clone());
+        b.sample_rate = recorder.info().format.sample_rate;
+        b.channels = recorder.info().format.channels;
+    }
+    recorder
+        .start(Keep(buf))
+        .map_err(|e| ["The microphone would not start: ", &e.to_string()].concat())?;
+    Ok(Recording {
+        _stream: Box::new(recorder),
+        #[cfg(target_os = "macos")]
+        _tap: None,
+    })
+}
+
+/// Keeps what a recorder hears, without the silence that fills its last chunk.
+struct Keep(Arc<Mutex<Capture>>);
+
+impl Sink for Keep {
+    fn process_chunk(&mut self, chunk: AudioChunk<'_>) {
+        let real = chunk.valid_frames * chunk.channels as usize;
+        if let Ok(mut b) = self.0.lock() {
+            b.samples.extend_from_slice(&chunk.samples[..real]);
+        }
+    }
 }
 
 fn open_stream(
@@ -245,14 +311,25 @@ where
                 b.samples.extend(data.iter().map(|s| s.to_sample::<f32>()));
             }
         },
-        move |err| {
-            if let Ok(mut b) = errors.lock() {
-                b.error
-                    .get_or_insert_with(|| ["Stream error: ", &err.to_string()].concat());
-            }
-        },
+        move |err| note_error(&errors, &err),
         None,
     )
+}
+
+/// Keeps what ended a stream. A glitch on a busy computer, or a system that
+/// gives no better priority, doesn't end it: the sound goes on after both.
+fn note_error(buf: &Mutex<Capture>, err: &cpal::Error) {
+    if matches!(
+        err.kind(),
+        cpal::ErrorKind::Xrun | cpal::ErrorKind::RealtimeDenied
+    ) {
+        log::debug!("Sound capture goes on after: {err}");
+        return;
+    }
+    if let Ok(mut b) = buf.lock() {
+        b.error
+            .get_or_insert_with(|| ["Stream error: ", &err.to_string()].concat());
+    }
 }
 
 /// Writes the WAV and measures levels.
@@ -474,6 +551,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_recorders_sound_is_kept_without_its_filling() {
+        let kept = Arc::new(Mutex::new(Capture::default()));
+        let mut sink = Keep(kept.clone());
+        let mut hear = |samples: &[f32], valid_frames| {
+            sink.process_chunk(AudioChunk {
+                samples,
+                sample_rate: 48_000,
+                channels: 2,
+                valid_frames,
+            })
+        };
+        hear(&[0.1, 0.2, 0.3, 0.4], 2);
+        hear(&[0.5, 0.6, 0.0, 0.0], 1);
+        assert_eq!(kept.lock().unwrap().samples, [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
+    }
+
+    #[test]
     fn macos_version_gate() {
         assert!(!macos_at_least_14_2("13.6"));
         assert!(!macos_at_least_14_2("14.1.2"));
@@ -482,6 +576,16 @@ mod tests {
         assert!(macos_at_least_14_2("15.0"));
         assert!(macos_at_least_14_2("27.2"));
         assert!(!macos_at_least_14_2(""));
+    }
+
+    #[test]
+    fn a_glitch_is_not_the_end_of_a_stream() {
+        let buf = Mutex::new(Capture::default());
+        note_error(&buf, &cpal::ErrorKind::Xrun.into());
+        note_error(&buf, &cpal::ErrorKind::RealtimeDenied.into());
+        assert_eq!(buf.lock().unwrap().error, None);
+        note_error(&buf, &cpal::ErrorKind::DeviceNotAvailable.into());
+        assert!(buf.lock().unwrap().error.is_some());
     }
 
     #[test]

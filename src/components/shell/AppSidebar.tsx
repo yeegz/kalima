@@ -131,7 +131,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               route.kind === "page" &&
               Object.values<string>(KIND_PAGE).includes(route.page)
             }
-            onOpen={(kind) => onRoute({ kind: "page", page: KIND_PAGE[kind] })}
+            onOpen={(kind) =>
+              onRoute({
+                kind: "page",
+                page: KIND_PAGE[kind],
+                focus: useSessionStore.getState().live?.id,
+              })
+            }
           />
           {MAIN_PAGES.map((page) => {
             const on = route.kind === "page" && route.page === page;

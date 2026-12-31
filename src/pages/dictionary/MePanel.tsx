@@ -10,6 +10,7 @@ import { commands, type PersonalItem, type PersonalKind } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { notify } from "@/stores/noticeStore";
 import { ActionGlyph } from "@/components/shell/Glyph";
+import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { BoardSwitch } from "../styles/controls";
 import { Select } from "../settings/rows";
 import { DeleteConfirm } from "./DeleteConfirm";
@@ -408,6 +409,7 @@ const MeEditor: React.FC<{
     });
 
   const onKey = (e: React.KeyboardEvent) => {
+    if (isComposingKeyEvent(e.nativeEvent)) return;
     if (e.key === "Escape") {
       e.preventDefault();
       onCancel();

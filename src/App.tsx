@@ -1,16 +1,7 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-  useRef,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { platform } from "@tauri-apps/plugin-os";
-import {
-  checkAccessibilityPermission,
-  checkMicrophonePermission,
-} from "tauri-plugin-macos-permissions-api";
+import { checkMicrophonePermission } from "tauri-plugin-macos-permissions-api";
 import "./App.css";
 import SecureInputWarning from "./components/SecureInputWarning";
 import { OnboardingFlow } from "./components/onboarding/OnboardingFlow";
@@ -24,13 +15,13 @@ import {
   type OnboardingStep as OnboardingPreviewStep,
 } from "./components/onboarding/onboardingStore";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { FileDropOverlay } from "./components/FileDropOverlay";
+import { IconTips } from "./components/ui/IconTips";
 import { MainWindow } from "./components/shell/MainWindow";
-import type { Route } from "./components/shell/routes";
 import { WhatsNewGate } from "./components/whats-new";
 import { useSettings } from "./hooks/useSettings";
 import { useSettingsStore } from "./stores/settingsStore";
 import { commands } from "@/bindings";
+import { asksForAccess } from "@/lib/inputAccess";
 import { deleteRetiredModel } from "@/lib/models/retired";
 import { NoticePanel } from "@/components/notices/NoticePanel";
 import { initializeRTL } from "@/lib/utils/rtl";
@@ -53,12 +44,6 @@ function App() {
   // Set when a returning user's selected model is a retired (ONNX) model that
   // is still on disk: they must update it before the app can transcribe.
   const [migrationModelId, setMigrationModelId] = useState<string | null>(null);
-  // Where the main window should go (a dropped file opens Home's history).
-  const [routeRequest, setRouteRequest] = useState<Route | null>(null);
-  const showHistory = useCallback(
-    () => setRouteRequest({ kind: "page", page: "home" }),
-    [],
-  );
   const { settings, updateSetting } = useSettings();
   const refreshAudioDevices = useSettingsStore(
     (state) => state.refreshAudioDevices,
@@ -109,7 +94,11 @@ function App() {
         event.key.toLowerCase() === "d" &&
         (event.ctrlKey || event.metaKey);
 
-      if (isDebugShortcut) {
+      if (
+        isDebugShortcut &&
+        // These keys are being recorded for a shortcut.
+        !document.querySelector("[data-capturing-shortcut]")
+      ) {
         event.preventDefault();
         const currentDebugMode = settings?.debug_mode ?? false;
         updateSetting("debug_mode", !currentDebugMode);
@@ -168,11 +157,11 @@ function App() {
 
         if (currentPlatform === "macos") {
           try {
-            const [hasAccessibility, hasMicrophone] = await Promise.all([
-              checkAccessibilityPermission(),
+            const [access, hasMicrophone] = await Promise.all([
+              commands.getInputAccess(),
               checkMicrophonePermission(),
             ]);
-            if (!hasAccessibility || !hasMicrophone) {
+            if (asksForAccess(access) || !hasMicrophone) {
               await revealMainWindowForPermissions();
               setOnboardingStep("permissions");
               return;
@@ -301,9 +290,7 @@ function App() {
           onPreviewOnboarding={setOnboardingPreview}
           onRunOnboarding={runOnboarding}
           onRunModelMigration={runModelMigration}
-          routeRequest={routeRequest}
         />
-        <FileDropOverlay onDropped={showHistory} />
       </>
     );
   }
@@ -311,7 +298,10 @@ function App() {
   return (
     <>
       {content}
-      <NoticePanel />
+      <NoticePanel
+        onboarding={onboardingPreview !== null || onboardingStep !== "done"}
+      />
+      <IconTips />
     </>
   );
 }

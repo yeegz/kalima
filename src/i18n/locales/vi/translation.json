@@ -100,7 +100,16 @@
         "why": "Để nghe người khác trong cuộc họp trực tuyến. Có thể bỏ qua."
       },
       "hintNeeded": "Cần hai quyền đầu tiên",
-      "stuckMac": "Ở đó đã bật rồi? Tắt Kalima rồi bật lại, hoặc <relaunch>khởi động lại</relaunch>."
+      "stuckMac": "Ở đó đã bật rồi? Tắt Kalima rồi bật lại, hoặc <relaunch>khởi động lại</relaunch>.",
+      "override": {
+        "add": "Bấm <b>+</b> dưới danh sách và chọn <b>Kalima</b>.",
+        "override": "Chọn <b>Ghi đè biện pháp bảo vệ hệ thống</b>, không phải “Chọn ứng dụng”.",
+        "confirm": "Bấm <b>OK</b> ở mỗi cảnh báo, rồi bấm <b>Cho phép</b>.",
+        "chosen": "Bạn mới chọn một số ứng dụng. Để cho phép tất cả, trước hết hãy xóa Kalima bằng <b>−</b>, rồi:",
+        "without": "Nếu không có, lời bạn nói sẽ được sao chép để bạn tự dán.",
+        "withoutChosen": "Trong ứng dụng khác, lời bạn nói sẽ được sao chép để bạn tự dán.",
+        "skip": "Tiếp tục mà không cần"
+      }
     },
     "shell": {
       "back": "Quay lại",
@@ -499,7 +508,8 @@
           }
         },
         "errors": {
-          "set": "Không thể đặt phím tắt: {{error}}"
+          "set": "Không thể đặt phím tắt: {{error}}",
+          "taken": "Các phím này đã dùng cho “{{name}}”"
         }
       },
       "language": {
@@ -1107,6 +1117,10 @@
     "noInputDevice": "Không phát hiện thiết bị đầu vào âm thanh nào. Vui lòng kết nối micrô hoặc tai nghe và thử lại.",
     "microphoneSilentTitle": "Micrô không có âm thanh",
     "microphoneSilent": "Micrô chỉ gửi về khoảng lặng. Hãy kiểm tra xem micrô có bị tắt tiếng không, hoặc chọn micrô khác trong Cài đặt.",
+    "microphoneLostTitle": "Mất micrô. Thiếu một số từ.",
+    "microphoneLost": "Micrô ngừng hoạt động khi bạn đang nói, nên ở đây chỉ có những gì bạn nói trước đó.",
+    "recordingNotSavedTitle": "Không lưu được bản ghi âm",
+    "recordingNotSaved": "Lời của bạn đã được chèn, nhưng âm thanh không được lưu. Hãy kiểm tra xem máy tính này còn dung lượng trống không.",
     "recordingFailedTitle": "Không thể bắt đầu ghi âm",
     "modelLoadFailed": "Kalima không thể tải mô hình này. Hãy thử lại hoặc chọn mô hình khác.",
     "modelLoadFailedTitle": "Không thể tải mô hình",
@@ -1124,12 +1138,18 @@
     "lastCopiedTitle": "Đã sao chép. Dán vào đâu cũng được.",
     "oneLanguageTitle": "Thêm ngôn ngữ khác để chuyển.",
     "nothingSelectedTitle": "Hãy chọn văn bản trước",
+    "appNotAllowedTitle": "Kalima không được phép đọc ứng dụng này",
+    "readerListeningTitle": "Tạm dừng trình đọc kịch bản để đọc chính tả",
     "editFailedTitle": "Không sửa được. Văn bản của bạn vẫn giữ nguyên.",
     "fileTranscriptionFailedTitle": "Phiên âm tệp thất bại",
     "transcriptionFailedTitle": "Phiên âm thất bại",
     "settingNotSaved": "Không thể đổi cài đặt này",
     "settingsLoadFailed": "Kalima không tải được cài đặt của bạn",
-    "updateBusy": "Hãy chờ chép lời xong rồi cập nhật"
+    "settingsLostTitle": "Cài đặt của bạn đã bị hỏng",
+    "settingsLost": "Kalima đã bắt đầu lại với cài đặt mới. Tệp cũ ở đây:",
+    "settingsNotSavedTitle": "Không lưu được cài đặt của bạn",
+    "settingsNotSaved": "Có thể ổ đĩa đã đầy. Hãy giải phóng dung lượng trước khi thoát Kalima.",
+    "updateBusy": "Hãy kết thúc ghi âm, chép lời hoặc kịch bản trước rồi cập nhật"
   },
   "notices": {
     "errorOne": "{{n}} lỗi",

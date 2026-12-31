@@ -237,7 +237,7 @@ impl ProviderClient {
 /// Whether the URL points at this machine. reqwest has no built-in proxy
 /// bypass for loopback, so a system proxy would otherwise capture requests to
 /// a local server.
-fn is_loopback(url: &str) -> bool {
+pub fn is_loopback(url: &str) -> bool {
     let Ok(url) = reqwest::Url::parse(url) else {
         return false;
     };
@@ -403,6 +403,23 @@ fn report_reqwest_error(context: &str, error: &reqwest::Error) -> String {
     details
 }
 
+const REFUSED: &str = "API request failed with status ";
+
+/// An error as the log may have it. What a provider writes back can repeat the
+/// words it was sent, so only the status is kept.
+pub(crate) fn error_for_log(error: &str) -> &str {
+    if cfg!(debug_assertions) {
+        error
+    } else {
+        without_answer(error)
+    }
+}
+
+fn without_answer(error: &str) -> &str {
+    let end = error.starts_with(REFUSED).then(|| error.find(": "));
+    end.flatten().map_or(error, |end| &error[..end])
+}
+
 /// Send a chat completion request to an OpenAI-compatible API
 /// Returns Ok(Some(content)) on success, Ok(None) if response has no content,
 /// or Err on actual errors (HTTP, parsing, etc.)
@@ -525,7 +542,8 @@ pub async fn send_chat_completion_with_schema(
         });
         info!(
             "Endpoint rejected request with reasoning disabled (status {}): {}. Retrying without reasoning fields",
-            status, error_text
+            status,
+            crate::utils::redact_text(&error_text)
         );
 
         request_body.reasoning = ReasoningParams::default();
@@ -557,10 +575,7 @@ pub async fn send_chat_completion_with_schema(
             .text()
             .await
             .unwrap_or_else(|e| report_reqwest_error("Failed to read API error response", &e));
-        return Err(format!(
-            "API request failed with status {}: {}",
-            status, error_text
-        ));
+        return Err(format!("{REFUSED}{status}: {error_text}"));
     }
 
     let completion: ChatCompletionResponse = response
@@ -628,10 +643,7 @@ async fn send_anthropic_message(
             .text()
             .await
             .unwrap_or_else(|e| report_reqwest_error("Failed to read API error response", &e));
-        return Err(format!(
-            "API request failed with status {}: {}",
-            status, error_text
-        ));
+        return Err(format!("{REFUSED}{status}: {error_text}"));
     }
 
     let message: AnthropicMessagesResponse = response
@@ -1033,6 +1045,17 @@ mod tests {
         )
         .await;
         assert!(result.unwrap_err().contains("truncated"));
+    }
+
+    #[test]
+    fn a_refusal_is_logged_without_what_the_provider_wrote_back() {
+        assert_eq!(
+            without_answer(
+                "API request failed with status 422 Unprocessable Entity: {\"input\": \"call mum\"}"
+            ),
+            "API request failed with status 422 Unprocessable Entity"
+        );
+        assert_eq!(without_answer("offline: no route"), "offline: no route");
     }
 
     #[tokio::test]
