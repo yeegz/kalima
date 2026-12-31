@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { needsHarness } from "./harness";
 
 /**
  * Control of other apps on macOS 27.3, where it is for every app, some or
@@ -6,6 +7,7 @@ import { test, expect, type Page } from "@playwright/test";
  */
 const open = async (page: Page, query: string) => {
   await page.setViewportSize({ width: 760, height: 620 });
+  needsHarness();
   await page.goto(`/harness/index.html?${query}`);
 };
 const calls = (page: Page, name: string) =>

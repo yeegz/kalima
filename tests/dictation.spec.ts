@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { needsHarness } from "./harness";
 
 /** Settings the dictation leans on, on the harness (harness/main.ts). */
 type Invoke = (cmd: string, args?: unknown, o?: unknown) => unknown;
@@ -27,6 +28,7 @@ const open = async (
     },
     { saved, fails },
   );
+  needsHarness();
   await page.goto("/harness/index.html?lang=en");
   await page.getByRole("button", { name: "Settings" }).first().click();
 };

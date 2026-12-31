@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import { needsHarness } from "./harness";
 
 /** A phone as the open script's remote (harness/main.ts, `?reading=1`). */
 const open = async (page: Page, query = "reading=1") => {
+  needsHarness();
   await page.goto(`/harness/index.html?${query}`);
   await page.getByRole("button", { name: "Scripts", exact: true }).click();
   return page.locator(".k-sc-remote");

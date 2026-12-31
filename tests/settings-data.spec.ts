@@ -1,7 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
+import { needsHarness } from "./harness";
 
 const open = async (page: Page) => {
   await page.setViewportSize({ width: 1000, height: 760 });
+  needsHarness();
   await page.goto("/harness/index.html?lang=en");
   await page.locator("button.navbtn", { hasText: "Settings" }).click();
 };

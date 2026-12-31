@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { needsHarness } from "./harness";
 
 /** The main window on the harness (made-up app answers; harness/main.ts). */
 type Call = { cmd: string; args: Record<string, unknown> };
@@ -48,6 +49,7 @@ const open = async (
     },
     { os, answers },
   );
+  needsHarness();
   await page.goto(`/harness/index.html?${query}`);
   await expect(page.locator("button.navbtn").first()).toBeVisible();
 };

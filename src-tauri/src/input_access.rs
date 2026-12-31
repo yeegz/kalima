@@ -115,17 +115,10 @@ fn needs_stand_ins(can_choose_apps: bool, access: InputAccess, basic: bool) -> b
     can_choose_apps && (access != InputAccess::Full || basic)
 }
 
-fn basic_shortcuts() -> bool {
-    #[cfg(target_os = "macos")]
-    return crate::shortcut::in_basic_mode();
-    #[cfg(not(target_os = "macos"))]
-    false
-}
-
 fn state(app: &AppHandle) -> InputAccessState {
     let can_choose_apps = can_choose_apps();
     let access = current();
-    let stand_ins = if needs_stand_ins(can_choose_apps, access, basic_shortcuts()) {
+    let stand_ins = if needs_stand_ins(can_choose_apps, access, crate::shortcut::in_basic_mode()) {
         crate::shortcut::stand_ins(app)
     } else {
         HashMap::new()
@@ -322,7 +315,7 @@ mod imp {
         let access = classify(said);
         let mut last = LAST.lock().unwrap_or_else(PoisonError::into_inner);
         crate::shortcut::follow_access(app, access == InputAccess::Full);
-        let now = (access, super::basic_shortcuts());
+        let now = (access, crate::shortcut::in_basic_mode());
         if *last == Some(now) {
             return;
         }

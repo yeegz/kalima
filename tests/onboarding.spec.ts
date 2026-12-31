@@ -1,8 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
+import { needsHarness } from "./harness";
 
 /** The first setup, on the harness (made-up app answers; see harness/main.ts). */
 const open = async (page: Page, query: string) => {
   await page.setViewportSize({ width: 720, height: 620 });
+  needsHarness();
   await page.goto(`/harness/index.html?onboard=1&${query}`);
 };
 const next = (page: Page) => page.locator("footer .btn.primary");

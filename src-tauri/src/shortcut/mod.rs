@@ -40,6 +40,11 @@ pub fn in_basic_mode() -> bool {
     basic::on()
 }
 
+#[cfg(not(target_os = "macos"))]
+pub fn in_basic_mode() -> bool {
+    false
+}
+
 /// The keys that work for now instead of saved ones that can't, by shortcut.
 pub fn stand_ins(app: &AppHandle) -> std::collections::HashMap<String, String> {
     #[cfg(target_os = "macos")]

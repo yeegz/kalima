@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { needsHarness } from "./harness";
 
 type Fake = Window & {
   opened: string[];
@@ -15,6 +16,7 @@ const openWith = async (
   { downloads = false } = {},
 ) => {
   await page.setViewportSize({ width: 1000, height: 760 });
+  needsHarness();
   await page.goto("/harness/index.html?lang=en");
   await page.locator("button.navbtn", { hasText: "Settings" }).click();
   await page.evaluate(async () => {
