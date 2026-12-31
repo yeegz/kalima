@@ -6,7 +6,7 @@
 ## Quick Verdict
 
 - **Choose Kalima** if you want **100% open-source (MIT) auditable code**, **zero paid tiers for UI styles or local AI**, **built-in on-device Apple Intelligence rewriting with zero API keys**, **first-class Arabic & RTL support**, and a **local CLI + Raycast + MCP toolkit**.
-- **Choose Spokenly** if you need **iOS or Android** support, want to use your **phone as a remote microphone**, need **multi-speaker file transcription with SRT/VTT exports**, or want optional **managed cloud transcription** with cross-device sync.
+- **Choose Spokenly** if you need **iOS or Android** support, want to use your **phone as a remote microphone**, need **SRT/VTT exports** from file transcription, or want optional **managed cloud transcription** with cross-device sync.
 
 ---
 
@@ -20,15 +20,15 @@
 | **Platforms**          | macOS, Windows, Linux (AppImage / `.deb` / `.rpm` / Nix)                                                                               | macOS, Windows, **Linux, iOS, Android**                                                             |
 | **MCP Integration**    | **Yes** (`integrations/mcp/kalima-mcp.ts`, local stdio, 0 deps, default-deny opt-in scopes)                                            | **Yes** (built-in MCP server for Claude Code / Cursor / Codex)                                      |
 | **AI Rewriting**       | Built-in Apple Intelligence (zero config on Mac) + read-only Ollama / LM Studio / llama.cpp discovery + any OpenAI-compatible provider | Custom AI modes via BYOK or Pro managed cloud                                                       |
-| **File Transcription** | Single-file transcription (`--transcribe-file` CLI + app)                                                                              | Full audio/video file transcription with speaker labels & Markdown/SRT/VTT export                   |
+| **File Transcription** | Files and live recordings with speaker labels and notes (app); `--transcribe-file` CLI                                                 | Full audio/video file transcription with speaker labels & Markdown/SRT/VTT export                   |
 | **Arabic & RTL**       | Native Arabic RTL interface (29 locales), Arabic spelling folding in dictionary, curated Arabic models                                 | Standard multilingual transcription                                                                 |
 
 ---
 
 ## Where Spokenly Is Currently Ahead
 
-1. **Mobile companion & remote mic:** Spokenly supports iOS and Android, including using your phone as a remote mic for your desktop. Kalima is desktop-only.
-2. **Rich file & meeting transcription:** Built-in speaker diarization and SRT/VTT subtitle exports.
+1. **Mobile companion & remote mic:** Spokenly supports iOS and Android, including using your phone as a remote mic for your desktop. Kalima is desktop-only: since `v0.4.0` a phone's browser can move a script that is open on the computer, but it can't dictate.
+2. **Subtitle exports:** SRT/VTT files from a transcription. Kalima tells speakers apart and writes notes, but has no subtitle export.
 3. **Managed cloud option & cross-device sync:** Users who want zero-setup cloud models and synced preferences across phone and desktop can upgrade to Local+ or Pro.
 
 ## Where Kalima Competes

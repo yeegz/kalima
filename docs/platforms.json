@@ -1,7 +1,7 @@
 {
-  "version_target": "0.3.0",
-  "generated_at": "2026-12-23",
-  "commit_baseline": "6afce4f9",
+  "version_target": "0.4.0",
+  "generated_at": "2026-12-31",
+  "commit_baseline": "ff18e04e",
   "targets": [
     "macos-aarch64",
     "macos-x86_64",
@@ -56,6 +56,46 @@
       "windows-aarch64": "ci_compiled_only",
       "linux-x86_64": "ci_compiled_only",
       "linux-aarch64": "ci_compiled_only"
+    },
+    {
+      "feature": "Script reader: a script at the top of the screen or floating, moved by the voice or at a steady pace",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "partially_supported",
+      "linux-aarch64": "partially_supported",
+      "note": "Run on the Mac with recorded speech, not yet with a person reading a long talk. A speech model in use has to hear the script's language; Hebrew needs a Whisper model and hasn't been tested with real speech. On Linux only the shortcuts that start it and suggest an answer work, and the first also ends it; on Wayland the system decides where the window sits."
+    },
+    {
+      "feature": "Main window, dictation bar and script left out of screen recordings and shared screens",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "unsupported",
+      "linux-aarch64": "unsupported",
+      "note": "On by default, can be turned off. Tested on macOS 27 with Apple's own capture, not on older versions and not in a real Zoom, Meet or Teams call. Windows 10 version 2004 or later. Suggested answers stay visible on purpose."
+    },
+    {
+      "feature": "Phone as a remote for the open script: a page in the phone's browser on the same network",
+      "macos-aarch64": "automated_test_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "ci_compiled_only",
+      "linux-aarch64": "ci_compiled_only",
+      "note": "Opened with a QR code, off until turned on for one script. It never gets the words of the script. Tested with real connections, in Chromium and in macOS WebKit, not on a real phone."
+    },
+    {
+      "feature": "Suggested answers from your own notes, written by Apple Intelligence or by a model in Ollama, LM Studio or llama.cpp on the same computer",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "ci_compiled_only",
+      "windows-aarch64": "ci_compiled_only",
+      "linux-x86_64": "ci_compiled_only",
+      "linux-aarch64": "ci_compiled_only",
+      "note": "Apple Intelligence needs an Apple silicon Mac with macOS 26 or later, and was run with recorded questions, not in a real conversation. The others were tested only against a stand-in server, not a real Ollama or LM Studio. Ollama's cloud models are never used. On Linux only the microphone is heard, not the other side of a call. Stays visible to others in a shared screen, and the window says so. Still being improved."
     },
     {
       "feature": "Bar sizes and any colour for the app and the bar",
@@ -147,7 +187,8 @@
       "windows-x86_64": "ci_compiled_only",
       "windows-aarch64": "ci_compiled_only",
       "linux-x86_64": "automated_test_verified",
-      "linux-aarch64": "ci_compiled_only"
+      "linux-aarch64": "ci_compiled_only",
+      "note": "On Linux the AppImage, .deb and .rpm update themselves, the last two only from 0.4.0 on: 0.4.0 has to be installed by hand there. Tested as logic only, not on a real Linux computer."
     },
     {
       "feature": "Code signing & notarization (Apple Developer ID on macOS; unsigned/community SmartScreen on Windows until Azure Trusted Signing configured)",
@@ -236,6 +277,52 @@
       "root_cause": "The Windows clock counts time asleep.",
       "resolution": "A gap of more than a minute counts as a pause.",
       "status": "released_untested_on_windows"
+    },
+    {
+      "id": "ISS-009",
+      "severity": "medium",
+      "title": "Hidden windows not checked in a real Zoom, Meet or Teams share, on macOS before 27, or on a real Windows computer",
+      "affected_platforms": [
+        "macos-aarch64",
+        "macos-x86_64",
+        "windows-x86_64",
+        "windows-aarch64"
+      ],
+      "root_cause": "Tested on one Mac with Apple's own capture. Others report that apps can still record hidden windows on macOS 15 and later: https://github.com/tauri-apps/tauri/issues/14200",
+      "resolution": "Still open. The docs ask people to check their sharing app's preview first.",
+      "status": "open"
+    },
+    {
+      "id": "ISS-010",
+      "severity": "medium",
+      "title": "The script's remote not opened on a real phone",
+      "affected_platforms": [
+        "macos-aarch64",
+        "macos-x86_64",
+        "windows-x86_64",
+        "windows-aarch64",
+        "linux-x86_64",
+        "linux-aarch64"
+      ],
+      "root_cause": "Tested with real connections, in Chromium and in macOS WebKit at phone sizes.",
+      "resolution": "Still open. Needs an iPhone and an Android phone on a home network.",
+      "status": "open"
+    },
+    {
+      "id": "ISS-011",
+      "severity": "medium",
+      "title": "Suggested answers not tried with a real Ollama, LM Studio or llama.cpp",
+      "affected_platforms": [
+        "macos-aarch64",
+        "macos-x86_64",
+        "windows-x86_64",
+        "windows-aarch64",
+        "linux-x86_64",
+        "linux-aarch64"
+      ],
+      "root_cause": "Tested only against a stand-in server that answers the way they do.",
+      "resolution": "Still open. Apple Intelligence was run for real on an Apple silicon Mac.",
+      "status": "open"
     }
   ]
 }

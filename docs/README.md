@@ -3,7 +3,7 @@
 **Using Kalima**
 
 - [Troubleshooting](troubleshooting.md), and [notes for Ubuntu 26.04 on Wayland](ubuntu-26-04-wayland.md)
-- [Privacy](privacy.md): what stays on your computer and what leaves it
+- [Privacy](privacy.md): what stays on your computer, what leaves it, and what a screen recording can see
 - [Speech models](models.md): how they're graded for each language
 - [Platforms](platforms.md): what's been tested on macOS, Windows and Linux
 - [Comparisons](comparisons/README.md): Kalima beside Wispr Flow, Superwhisper, VoiceInk and others
@@ -13,7 +13,7 @@
 - [Building from source](building.md)
 - [Translating](translating.md)
 - [Contributing](../CONTRIBUTING.md)
-- [Test results and measurements](benchmarks/README.md)
+- [Test results and measurements](benchmarks/README.md), and what changed in [0.4.0](benchmarks/0.4.0.md) and [0.3.0](benchmarks/0.3.0.md)
 - [MCP server](../integrations/mcp/README.md) and [Raycast extension](../integrations/raycast/README.md)
 
 **Behind the scenes**

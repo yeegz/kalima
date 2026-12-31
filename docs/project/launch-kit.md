@@ -7,14 +7,36 @@
 
 ## 1. Distribution & Package Status Ledger
 
-| Channel / Integration                                                                        | Status                                                  | Location / Next Action                                                                                                                              |
-| :------------------------------------------------------------------------------------------- | :------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **GitHub Releases (macOS Apple Silicon + Intel, Windows x64 + ARM64, Linux x86_64 + ARM64)** | **Live & Public**                                       | `https://github.com/yeegz/kalima/releases` (macOS Developer ID signed + Apple Notarized; Linux AppImage/deb/rpm; signed `latest.json` auto-updater) |
-| **GitHub Repository Metadata (Description + 20 Topics)**                                     | **Live & Public**                                       | Configured on `yeegz/kalima`                                                                                                                        |
-| **Homebrew Cask**                                                                            | **Implemented (Verified SHA-256), Submission Pending**  | `packaging/homebrew/Casks/kalima.rb` — ready to open tap `yeegz/homebrew-kalima` or submit PR to `homebrew/homebrew-cask`                           |
-| **WinGet Manifests (1.6)**                                                                   | **Implemented (Verified SHA-256), Submission Pending**  | `packaging/winget/` — ready to submit PR to `microsoft/winget-pkgs`                                                                                 |
-| **Raycast Extension (6 commands)**                                                           | **Implemented & Typechecked, Store Submission Pending** | `integrations/raycast/` — verified with `tsc --noEmit`; ready to test with `ray develop` and submit PR to `raycast/extensions`                      |
-| **Hardened Local MCP Server (Claude Code / Cursor / Windsurf)**                              | **Implemented & Tested (6/6 Security Tests)**           | `integrations/mcp/kalima-mcp.ts` — zero-dep stdio JSON-RPC 2.0 server, default-deny opt-in scopes                                                   |
+| Channel / Integration                                                                        | Status                                                     | Location / Next Action                                                                                                                                                                        |
+| :------------------------------------------------------------------------------------------- | :--------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **GitHub Releases (macOS Apple Silicon + Intel, Windows x64 + ARM64, Linux x86_64 + ARM64)** | **Live & Public**                                          | `https://github.com/yeegz/kalima/releases` (macOS Developer ID signed + Apple Notarized; Linux AppImage/deb/rpm; signed `latest.json` auto-updater)                                           |
+| **GitHub Repository Metadata (Description + 20 Topics)**                                     | **Live & Public**                                          | Configured on `yeegz/kalima`                                                                                                                                                                  |
+| **Homebrew Cask**                                                                            | **Implemented (SHA-256 for `v0.1.6`), Submission Pending** | `packaging/homebrew/Casks/kalima.rb` — run `bun scripts/update-package-manifests.ts <version>` first, then ready to open tap `yeegz/homebrew-kalima` or submit PR to `homebrew/homebrew-cask` |
+| **WinGet Manifests (1.6)**                                                                   | **Implemented (SHA-256 for `v0.1.6`), Submission Pending** | `packaging/winget/` — run the same script first, then ready to submit PR to `microsoft/winget-pkgs`                                                                                           |
+| **Raycast Extension (6 commands)**                                                           | **Implemented & Typechecked, Store Submission Pending**    | `integrations/raycast/` — verified with `tsc --noEmit`; ready to test with `ray develop` and submit PR to `raycast/extensions`                                                                |
+| **Hardened Local MCP Server (Claude Code / Cursor / Windsurf)**                              | **Implemented & Tested (6/6 Security Tests)**              | `integrations/mcp/kalima-mcp.ts` — zero-dep stdio JSON-RPC 2.0 server, default-deny opt-in scopes                                                                                             |
+
+---
+
+### What 0.4.0 adds: facts to use
+
+Only what's here may be said about 0.4.0. Numbers come from [docs/benchmarks/0.4.0.md](../benchmarks/0.4.0.md) and nowhere else.
+
+- **A script by the camera.** Shown at the top of the screen, at the notch on Macs that have one, or floating anywhere. It listens on the computer and moves with the voice, word by word. It waits when you go off script and finds you again when you skip.
+- **Or a steady pace**, 60 to 260 words a minute, with no microphone.
+- **Import** of text, Word, PowerPoint (speaker notes) and PDF, tidied into parts.
+- **The phone as a remote:** a page in the phone's browser, on the same Wi‑Fi, opened with a code. Pause, go on, a sentence back or on, from the top, time left. Nothing to install, and the words of the script never go to the phone. It is not a phone app: say "in your phone's browser".
+- **A countdown** of three seconds before the words move, optional.
+- **Views and look:** lines, one sentence, one word; size, width, font, colours, glow, underline, presets, time left, and mirrored text for teleprompter glass.
+- **Out of recordings by default:** Kalima's window, the dictation bar and the script, through macOS and Windows. Not possible on Linux. Tested on macOS 27 with Apple's own capture.
+- **Suggested answers**, from notes the person wrote, written on the computer by Apple Intelligence (Apple silicon, macOS 26 or later) or by a model in Ollama or LM Studio. The last two were tested only against a stand-in server. They stay visible to others in a shared screen. Still being improved.
+- **Names on every icon**, in all 29 languages.
+
+**Always say, wherever suggested answers come up:** they stay visible to others in a screen share, and the window says so.
+
+**Never say:** that Kalima can't be detected, or that it helps with cheating or proctored tests. No accuracy or speed for suggested answers.
+
+**Not tried, and to be said when asked:** a real Zoom, Meet or Teams call, hiding on macOS before 27, a real Windows or Linux computer, and a person reading a long speech.
 
 ---
 
@@ -34,9 +56,10 @@
   > - **Hardened AI rewriting & backend-driven status:** Strict `<transcript>` isolation, 20 s native Apple Intelligence timeout + cancellation, concurrency semaphore, validation guards (leak detection, assistant-reply rejection, negation/number/URL/math-answer preservation), and a live pill + History indicator showing whether text was actually enhanced, kept verbatim, or fell back to the original transcript.
   > - **Native Voice Editing (`⌃⌥E` / `Ctrl+Alt+E`):** Strictly separated from ordinary dictation, with destination verification and instant undo.
   > - **Arabic & mixed-language first-class:** Full RTL Arabic UI across 29 locales, Arabic spelling-variant folding (`أ/إ/آ→ا`, `ة→ه`, `ى→ي`) in the dictionary/snippets, and curated Arabic-strong models.
+  > - **Script reader (new in 0.4.0):** a teleprompter beside the camera that follows your voice on-device, or runs at a steady pace. It stays out of screen recordings by default on macOS and Windows (tested on a Mac with Apple's own capture, not in a real call). Suggested answers from your own notes, written on your computer by Apple Intelligence or a model you run in Ollama or LM Studio, stay visible to others in a screen share, and the window says so.
   > - **Developer tooling:** Headless JSON CLI (`--status`, `--history`, `--dictionary`, `--discover-local-llm`, stdin-based `--transform-stdin`), a hardened opt-in local stdio MCP server for Claude Code / Cursor (history/dictionary/mic disabled by default), and a 6-command Raycast extension.
   >
-  > Honest gaps today: no mobile companion app yet, upstream Homebrew/WinGet/Raycast registry submissions are still pending, and physical Windows & Linux desktop interactive QA is ongoing alongside our CI builds and container tests. Would love feedback from anyone trying local dictation or multilingual dev workflows!
+  > Honest gaps today: no mobile companion app, upstream Homebrew/WinGet/Raycast registry submissions are still pending, and physical Windows & Linux desktop interactive QA is ongoing alongside our CI builds and container tests. Would love feedback from anyone trying local dictation or multilingual dev workflows!
 
 ---
 

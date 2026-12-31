@@ -13,7 +13,7 @@ What has been tested on each is in `docs/platforms.md`. The index of every guide
 ## Architecture boundaries
 
 - **Core engine (inherited from Handy, kept stable):** audio capture, Silero VAD, `transcribe.cpp` / `ggml`, shortcut hooks, paste transactions, model downloads.
-- **Kalima layer:** 5-step onboarding (`src/components/onboarding/`), main shell (`src/components/shell/`), Home/Styles/Dictionary/Models/Settings pages (`src/pages/`), per-language routing (`src-tauri/src/language_routing.rs`), per-app styles (`src-tauri/src/kalima_styles.rs`), language-aware dictionary (`src-tauri/src/dictionary.rs`), Home stats (`src-tauri/src/home/`), cursor-anchored floating bar (`src/overlay/`, `src-tauri/src/caret.rs`, `src-tauri/src/frontmost.rs`), and signed auto-updates (`src/hooks/useAutoUpdater.ts`).
+- **Kalima layer:** 4-step onboarding (`src/components/onboarding/`), main shell (`src/components/shell/`), Home/Meetings/Lectures/Voice notes/Styles/Dictionary/Models/Scripts/Settings pages (`src/pages/`), per-language routing (`src-tauri/src/language_routing.rs`), per-app styles (`src-tauri/src/kalima_styles.rs`), language-aware dictionary (`src-tauri/src/dictionary.rs`), Home stats (`src-tauri/src/home/`), script reader and suggested answers (`src-tauri/src/reader/`, `src/reader/`, `src/pages/scripts/`), cursor-anchored floating bar (`src/overlay/`, `src-tauri/src/caret.rs`, `src-tauri/src/frontmost.rs`), and signed auto-updates (`src/hooks/useAutoUpdater.ts`).
 
 ## Required checks before committing
 

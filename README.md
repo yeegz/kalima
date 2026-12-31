@@ -9,7 +9,7 @@
   <img src="docs/assets/readme/header-light.webp" alt="Say it. It’s written." width="760">
 </picture>
 
-Talk in any app and it’s typed, clean. Record a meeting, a lecture or a thought and it comes back as notes.<br>
+Talk in any app and it’s typed, clean. Record a meeting, a lecture or a thought and it comes back as notes. Put a script by the camera and it follows your voice.<br>
 Free, open source, and all of it runs on your own computer.
 
 <a href="https://github.com/yeegz/kalima/releases/latest"><img src="docs/assets/readme/download.png" alt="Download Kalima" height="52"></a>
@@ -72,12 +72,47 @@ Record from the app, the menu bar or a shortcut, or bring in an audio file you a
   </tr>
 </table>
 
+## Your script, by the camera
+
+Write what you want to say in **Scripts**, or import it from a text, Word, PowerPoint or PDF file, tidied into parts. A presentation comes in as its speaker notes, one part for each slide. Kalima shows it at the top of the screen, at the notch on Macs that have one, or floating anywhere you like. It listens on your computer and moves on as you talk, word by word. Go off script and it waits. Skip ahead and it finds you again.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/reader-dark.webp">
+  <img src="docs/assets/readme/reader-light.webp" alt="A script at the top of a Mac’s screen, beside the camera, with the word being said underlined." width="100%">
+</picture>
+
+- **Or at a steady pace.** From 60 to 260 words a minute, with no microphone.
+- **Your phone as the remote.** Point the phone’s camera at the code in Scripts and a page opens in its browser: pause, go on, move a sentence, start over, and see the time left. There is nothing to install. It works on your own Wi‑Fi, only while the script is open, and never gets the words of your script.
+- **Start from anywhere.** On a Mac `Ctrl+Option+R` starts the script you last used and `Ctrl+Option+X` closes it. On Windows, hold `Ctrl+Alt` instead. More keys work while it’s open, and Scripts lists them. On Linux only the keys that start a script and suggest an answer work, and pressing the first again closes the script.
+- **Out of recordings.** Kalima’s window, the bar and the script stay out of screen recordings and shared screens, unless you turn that off. macOS and Windows can do this, Linux can’t. It was tested on macOS 27 with Apple’s own capture, not in a real Zoom, Meet or Teams call, so look at your app’s preview first.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/reader-look-dark.webp">
+        <img src="docs/assets/readme/reader-look-light.webp" alt="The Look tab in Scripts: presets, text size, width, typeface and colours, with a preview of the script.">
+      </picture>
+      <h3>Read it your way</h3>
+      Lines, one sentence or one word at a time. Pick a preset, then change the size, width, font, colours, glow and underline. It can count down before the words move, show the time left, or mirror the text for teleprompter glass.
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/answers-dark.webp">
+        <img src="docs/assets/readme/answers-light.webp" alt="A suggested answer in Kalima: the question it heard, a short answer, and a line saying others can see it if you share your screen.">
+      </picture>
+      <h3>Something to say when you’re asked</h3>
+      While Kalima listens, press <code>Ctrl+Option+A</code> after a question, or <code>Ctrl+Alt+A</code> on Windows and Linux. A short answer comes up in your own way of talking, taken only from notes you wrote. If they don’t cover it, it suggests saying you’ll check and get back to them, or says it has no answer. <b>Suggested answers stay visible to others in a shared screen, and the window says so.</b> The answer is written on your computer: by Apple Intelligence on an Apple silicon Mac, or by a model you run in Ollama or LM Studio. It’s still being improved.
+    </td>
+  </tr>
+</table>
+
 ## And the rest of the day
 
 - **Your languages.** More than 100 to speak, and you can switch mid-sentence. Each part is written in the language you said it in. The app itself comes in 29.
 - **Your words.** Names and terms go in the Dictionary and come out spelled your way.
 - **Your details, by voice.** Say “my LinkedIn” and the link is typed. Email, phone and address too, each with its own switch.
-- **Change it by talking.** Select some text and say “make it shorter”. On Mac and Linux for now.
+- **Change it by talking.** Select some text and say “make it shorter”. On Linux it needs X11.
 - **The best model for your language.** Every speech model is [graded for each language](docs/models.md), so you can see which one to pick.
 
 ## Make it yours
@@ -102,7 +137,13 @@ Get the file for your computer from the [latest release](https://github.com/yeeg
 | **Fedora, RHEL**         | `x86_64.rpm`, or `aarch64.rpm` on ARM                    |
 | **Any other Linux**      | `amd64.AppImage`, or `aarch64.AppImage` on ARM           |
 
-Open Kalima and it helps you pick your languages, a speech model and a key.
+Open Kalima and it helps you pick your languages, a speech model and a key. On a Mac it also asks for:
+
+- **the microphone**, to hear you
+- **control of other apps**, so your key works everywhere and the words land at the cursor
+- **the computer’s sound**, for the others in online meetings. You can skip this one
+
+The first two are needed. Windows only needs the microphone.
 
 > [!NOTE]
 > The Mac app is signed and checked by Apple. The Windows installer isn’t signed yet, so Windows may warn you the first time. Choose **More info**, then **Run anyway**. More help is in [troubleshooting](docs/troubleshooting.md).
@@ -114,9 +155,9 @@ Your voice is turned into text on your computer. There’s no account, no Kalima
 - download the speech models you choose
 - check for updates, if that’s on
 - fetch a website’s icon, if that’s on
-- clean up your text with an online AI, only if you add your own key. Apple Intelligence, Ollama and LM Studio do it without going online
+- clean up your text and write notes for recordings with an online AI, only if you add your own key. Apple Intelligence, Ollama and LM Studio do it without going online
 
-It skips password fields. [Everything it stores and sends](docs/privacy.md)
+It skips password fields. Your scripts and what you write for suggested answers stay on your computer. [Everything it stores and sends](docs/privacy.md)
 
 ## How it compares
 
@@ -126,7 +167,7 @@ It skips password fields. [Everything it stores and sends](docs/privacy.md)
 | **Open source**   | Yes, MIT              | No                                                 | No                                                   | Yes, GPL        |
 | **Works offline** | Yes                   | No                                                 | Yes                                                  | Yes             |
 | **Computers**     | macOS, Windows, Linux | macOS, Windows                                     | macOS, Windows                                       | macOS           |
-| **Phones**        | Not yet               | iOS, Android                                       | iOS, Android                                         | No              |
+| **Phones**        | No                    | iOS, Android                                       | iOS, Android                                         | No              |
 
 Checked in December 2026. The [full comparison](docs/comparisons/README.md) covers more apps, and says where they’re ahead.
 
