@@ -60,9 +60,23 @@ jobs:
         with:
           workspaces: "./src-tauri -> target"
 
+      # The app's manifest asks for version 6 of comctl32, which has
+      # TaskDialogIndirect. A test program has no manifest, gets version 5 and
+      # wouldn't start (0xc0000139), so there the library loads only if used.
       - name: Run Windows Rust unit tests
         working-directory: src-tauri
+        env:
+          RUSTFLAGS: "-C link-arg=/DELAYLOAD:comctl32.dll -C link-arg=delayimp.lib"
         run: cargo test --lib
+
+      - name: List what the test program needs from Windows
+        if: failure()
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1
+          $exe = Get-ChildItem src-tauri\target\debug -Recurse -Filter "handy_app_lib-*.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
+          & $dumpbin.FullName /imports $exe.FullName
 
   mcp-tests:
     runs-on: ubuntu-24.04
