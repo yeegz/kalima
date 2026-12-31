@@ -107,6 +107,15 @@
       "linux-aarch64": "ci_compiled_only"
     },
     {
+      "feature": "The bar in the notch",
+      "macos-aarch64": "native_runtime_verified",
+      "macos-x86_64": "ci_compiled_only",
+      "windows-x86_64": "unsupported",
+      "windows-aarch64": "unsupported",
+      "linux-x86_64": "unsupported",
+      "linux-aarch64": "unsupported"
+    },
+    {
       "feature": "GPU acceleration (Metal on Apple Silicon, Vulkan on Win x64 & Linux, CPU fallback everywhere)",
       "macos-aarch64": "native_runtime_verified",
       "macos-x86_64": "platform_specific_alternative",

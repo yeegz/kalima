@@ -119,7 +119,7 @@ Write what you want to say in **Scripts**, or import it from a text, Word, Power
 
 ## Make it yours
 
-Any colour for the app, any colour for the bar, three sizes, and your choice of what shows above it. [Try it on the website.](https://yousofselim.com/kalima-site/#look)
+Any colour for the app and the bar, the size you like, how thick, bright and lively it is, and your choice of what shows above it. On a Mac, the bar can also live in the notch: one slim row grows out of it while you talk, then goes back in. [Try it on the website.](https://yousofselim.com/kalima-site/#look)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/colours-dark.webp">

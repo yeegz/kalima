@@ -27,6 +27,7 @@ Kalima is built and used on an Apple silicon Mac. Windows and Linux are built an
 | **Phone as the script's remote** ¹²    | Tested             | Built      | Built        | Built        | Built      | Built      |
 | **Suggested answers** ¹³               | Used, from files   | Built      | Built        | Built        | Built      | Built      |
 | **Bar sizes and your own colours**     | Used               | Built      | Tested       | Built        | Tested     | Built      |
+| **The bar in the notch** ¹⁴            | Used               | Built      | No           | No           | No         | No         |
 | **Updates itself**                     | Used               | Built      | Built        | Built        | Built ⁸    | Built ⁸    |
 | **Signed**                             | By Apple           | By Apple   | Not yet ⁷    | Not yet ⁷    | Updates ⁸  | Updates ⁸  |
 | **The app in 29 languages**            | Used               | Tested     | Tested       | Tested       | Tested     | Tested     |
@@ -44,6 +45,7 @@ Kalima is built and used on an Apple silicon Mac. Windows and Linux are built an
 11. Kalima's window, the dictation bar and the script. Tested on macOS 27 with Apple's own capture, not on older versions and not in a real Zoom, Meet or Teams call. [Some developers report](https://github.com/tauri-apps/tauri/issues/14200) that apps can still record hidden windows on macOS 15 and later. Windows can leave a window out since Windows 10 version 2004, and this hasn't been tried on a real Windows computer. Linux has no way to do it. Suggested answers stay visible on purpose. [What is hidden and what isn't](privacy.md#recordings-and-shared-screens)
 12. A page in the phone's browser, on the same Wi-Fi, opened with a code. It never gets the words of the script. Tested with real connections, in Chromium and in macOS's own WebKit. It hasn't been opened on a real phone.
 13. Written by Apple Intelligence on an Apple silicon Mac with macOS 26 or later, or by a model you run in Ollama, LM Studio or llama.cpp on the same computer. Ollama's cloud models are never used. Apple Intelligence was run with recorded questions, not in a real conversation. The others were tested only against a stand-in server, not a real Ollama or LM Studio. On Linux it hears your microphone only, not the other side of a call. Suggested answers stay visible to others in a shared screen, and the window says so. Still being improved.
+14. On a Mac without a notch, or on another screen, it comes out of the top edge. While a script is up there, the bar goes to the bottom. It uses a part of macOS that Apple doesn't document to stay in front of other notch apps; without it the bar still works, but such an app can cover it. Not tried with two real screens, over full-screen apps, or next to another notch app that is running.
 
 ## Long recordings
 
