@@ -55,6 +55,10 @@ export const BAR_DEFAULTS = {
   bar_text: "regular",
 } as const satisfies Partial<AppSettings>;
 
+/** Whether a changed setting is one the bar is drawn from. */
+export const isLookSetting = (setting = ""): boolean =>
+  setting === "accent_color" || setting.startsWith("bar_");
+
 const TICKS = { fine: "3px", bold: "5px" };
 const GLOWS = { off: "0", strong: "0.5" };
 const TEXTS = { small: "12.5px", large: "17px" };

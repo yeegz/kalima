@@ -7,9 +7,10 @@
 //!
 //! macOS has no public call for this. The functions are looked up by name, and
 //! where one is missing the bar stays where any window would be. The script
-//! reader never goes here: this space also shows over the lock screen.
+//! reader never goes here: this space also shows over the lock screen, so the
+//! bar leaves it while the Mac is locked.
 
-use objc2_core_foundation::{CFArray, CFNumber, CFRetained};
+use objc2_core_foundation::{CFArray, CFNumber, CFRetained, CFString};
 use std::ffi::{c_char, c_int, c_void};
 use std::sync::OnceLock;
 
@@ -106,6 +107,61 @@ pub fn enter(window: isize) {
         );
     }
 }
+
+/// Tells the bar when the Mac is locked and unlocked. Main thread only, once.
+pub fn watch_the_lock(app: &tauri::AppHandle) {
+    type Told =
+        extern "C" fn(*const c_void, *const c_void, *const CFString, *const c_void, *const c_void);
+    #[link(name = "CoreFoundation", kind = "framework")]
+    extern "C" {
+        fn CFNotificationCenterGetDistributedCenter() -> *const c_void;
+        fn CFNotificationCenterAddObserver(
+            center: *const c_void,
+            observer: *const c_void,
+            told: Told,
+            name: *const CFString,
+            object: *const c_void,
+            behaviour: isize,
+        );
+    }
+    /// Now, even while another app is in front.
+    const DELIVER_IMMEDIATELY: isize = 4;
+    static APP: OnceLock<tauri::AppHandle> = OnceLock::new();
+
+    extern "C" fn told(
+        _: *const c_void,
+        _: *const c_void,
+        name: *const CFString,
+        _: *const c_void,
+        _: *const c_void,
+    ) {
+        // SAFETY: the centre passes the name, which lives through the call.
+        let Some((app, name)) = APP.get().zip(unsafe { name.as_ref() }) else {
+            return;
+        };
+        crate::overlay::screen_locked(app, name.to_string() == LOCKED);
+    }
+
+    if APP.set(app.clone()).is_err() {
+        return;
+    }
+    for name in [LOCKED, UNLOCKED] {
+        // SAFETY: the centre copies the name; the function lives for good.
+        unsafe {
+            CFNotificationCenterAddObserver(
+                CFNotificationCenterGetDistributedCenter(),
+                told as *const c_void,
+                told,
+                &*CFString::from_str(name),
+                std::ptr::null(),
+                DELIVER_IMMEDIATELY,
+            );
+        }
+    }
+}
+
+const LOCKED: &str = "com.apple.screenIsLocked";
+const UNLOCKED: &str = "com.apple.screenIsUnlocked";
 
 /// Lets it go again. The caller puts it back among ordinary windows.
 pub fn leave(window: isize) {

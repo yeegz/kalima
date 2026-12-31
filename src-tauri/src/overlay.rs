@@ -839,7 +839,8 @@ fn stand_in_front(app_handle: &AppHandle) {
         if let Ok(panel) = app_handle.get_webview_panel("recording_overlay") {
             static ABOVE: AtomicBool = AtomicBool::new(false);
             let window = panel.as_panel().windowNumber();
-            if held_place().place.position == OverlayPosition::Notch {
+            let in_the_notch = held_place().place.position == OverlayPosition::Notch;
+            if in_the_notch && !SCREEN_LOCKED.load(Ordering::SeqCst) {
                 panel.set_level(PanelLevel::PopUpMenu.value());
                 crate::notch_space::enter(window);
                 ABOVE.store(true, Ordering::Relaxed);
@@ -878,43 +879,78 @@ fn hold_to_the_edge(app_handle: &AppHandle, window: &tauri::WebviewWindow, size:
 const RELAID_MS: u64 = 120;
 
 /// The script reader came to the notch, or left it. Only one of the two is
-/// ever there: a pill on the screen goes to the bottom, and stays there for
-/// the rest of its take; the one kept on screen comes back. Main thread only.
+/// ever there: a pill in its way goes to the bottom, and stays there for the
+/// rest of its take; the one kept on screen comes back. Main thread only.
 #[cfg(target_os = "macos")]
 pub fn share_the_notch(app_handle: &AppHandle) {
-    if settings::get_settings(app_handle).overlay_position != OverlayPosition::Notch {
-        return;
-    }
     let Some(window) = app_handle.get_webview_window("recording_overlay") else {
         return;
     };
-    if !window.is_visible().unwrap_or(false) {
-        // Every take looks for its place as it starts.
-        return;
+    // Hidden, there is nothing to move: every take looks for its place as it
+    // starts, and one hidden for a move looks again before it shows.
+    if window.is_visible().unwrap_or(false) && change_sides(app_handle) {
+        // Out of sight while it changes shape, or it would be the notch for a
+        // moment at the bottom of the screen.
+        let _ = window.hide();
+        show_moved(app_handle, OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst));
+    }
+}
+
+/// Whether the pill's place had to change for the script, and now has. Asked
+/// of the notch the pill is in, which may not be on the pointer's screen.
+#[cfg(target_os = "macos")]
+fn change_sides(app_handle: &AppHandle) -> bool {
+    if settings::get_settings(app_handle).overlay_position != OverlayPosition::Notch {
+        return false;
     }
     let before = *held_place();
-    find_overlay_place(app_handle);
-    let now = held_place().place.position;
-    let back_mid_take =
-        now == OverlayPosition::Notch && OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst);
-    if now == before.place.position || back_mid_take {
-        *held_place() = before;
-        return;
+    if before.place.position == OverlayPosition::Notch {
+        if !crate::reader::window::hangs_from(app_handle, before.top.0, before.top.1) {
+            return false;
+        }
+        held_place().place = OverlayPlace {
+            position: OverlayPosition::Bottom,
+            notch: None,
+            drawn: false,
+        };
+        return true;
     }
-    // Out of sight while it changes shape, or it would be the notch for a
-    // moment at the bottom of the screen.
-    let _ = window.hide();
+    // Only the resting handle comes back: a take, or a notice being read,
+    // ends where it is.
+    if OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst) || notice_showing() || !keeps_rest(app_handle)
+    {
+        return false;
+    }
+    find_overlay_place(app_handle);
+    held_place().place.position == OverlayPosition::Notch
+}
+
+#[cfg(target_os = "macos")]
+fn notice_showing() -> bool {
+    let shown = OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst);
+    shown != 0 && OVERLAY_NOTICE_GENERATION.load(Ordering::SeqCst) == shown
+}
+
+/// Shows the pill in the place it was moved to, once the page has drawn it.
+#[cfg(target_os = "macos")]
+fn show_moved(app_handle: &AppHandle, generation: u64) {
     stand_in_front(app_handle);
-    let _ = window.emit("overlay-place", ());
-    let generation = OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst);
+    let _ = app_handle.emit_to("recording_overlay", "overlay-place", ());
     let handle = app_handle.clone();
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(RELAID_MS));
         let app = handle.clone();
         let _ = handle.run_on_main_thread(move || {
-            let wanted = OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst) || keeps_rest(&app);
+            let wanted = OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst)
+                || notice_showing()
+                || keeps_rest(&app);
             // Shown or put away again since: that has the last word.
             if !wanted || OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst) != generation {
+                return;
+            }
+            // The script came or went again meanwhile.
+            if change_sides(&app) {
+                show_moved(&app, generation);
                 return;
             }
             if let Some(window) = app.get_webview_window("recording_overlay") {
@@ -933,6 +969,18 @@ pub fn share_the_notch(app_handle: &AppHandle) {
         });
     });
 }
+
+/// The Mac was locked or unlocked. The notch's space also shows over the lock
+/// screen, where nobody should read what was being dictated.
+#[cfg(target_os = "macos")]
+pub fn screen_locked(app_handle: &AppHandle, locked: bool) {
+    SCREEN_LOCKED.store(locked, Ordering::SeqCst);
+    let handle = app_handle.clone();
+    let _ = app_handle.run_on_main_thread(move || stand_in_front(&handle));
+}
+
+#[cfg(target_os = "macos")]
+static SCREEN_LOCKED: AtomicBool = AtomicBool::new(false);
 
 #[cfg(not(target_os = "macos"))]
 pub fn share_the_notch(_app_handle: &AppHandle) {}
@@ -1089,13 +1137,18 @@ pub fn show_language_switch_overlay(app_handle: &AppHandle, language: &str) {
         }
         if let Some(overlay_window) = handle.get_webview_window("recording_overlay") {
             let generation = OVERLAY_SHOW_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
-            let size = overlay_dimensions("recording");
+            let (width, height) = overlay_dimensions("recording");
+            let size = (
+                width,
+                height + room_for_larger(&settings::get_settings(&handle)),
+            );
             // The other places keep the size they had; the notch needs its own.
-            #[cfg(target_os = "macos")]
-            let _ = overlay_window.set_size(tauri::Size::Logical(tauri::LogicalSize {
-                width: size.0,
-                height: size.1,
-            }));
+            if held_place().place.position == OverlayPosition::Notch {
+                let _ = overlay_window.set_size(tauri::Size::Logical(tauri::LogicalSize {
+                    width: size.0,
+                    height: size.1,
+                }));
+            }
             update_overlay_position_on_main(&handle);
             let _ = overlay_window.show();
             hold_to_the_edge(&handle, &overlay_window, size);

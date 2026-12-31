@@ -14,7 +14,7 @@ const fixture = (place: object, settings: object) => `
   mockIPC((cmd, args) => {
     if (cmd === "get_app_settings") return {
       app_language: "en", overlay_position: "notch", overlay_style: "live",
-      bindings: {}, ...${JSON.stringify(settings)}
+      bindings: {}, ...${JSON.stringify(settings)}, ...window.changed
     };
     if (cmd === "overlay_place") return window.place ?? ${JSON.stringify(place)};
     if (cmd === "resize_recording_overlay") window.sizes.push(args);
@@ -345,4 +345,59 @@ test("while the script reader has the notch, the same take goes on as the bar", 
   await expect(page.locator(".kalima-bar")).toHaveCount(1);
   await expect(page.locator(".kalima-bar-tick")).toHaveCount(10);
   await expect(page.locator(".kalima-bar")).toHaveCSS("opacity", "1");
+});
+
+test("a change in Settings shows on the bar at once", async ({ page }) => {
+  await open(page, NOTCH);
+  await say(page, "show-overlay", "recording");
+  await expect.poll(async () => (await box(page)).mode).toBe("open");
+  const look = () =>
+    page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      return ["--bar-size", "--bar-mark", "--bar-glow", "--bar-tick"].map((v) =>
+        root.getPropertyValue(v).trim(),
+      );
+    });
+  const before = await look();
+  const change = async (key: string, value: unknown) => {
+    await page.evaluate(
+      ([k, v]) => {
+        (window as any).changed = { ...(window as any).changed, [k]: v };
+      },
+      [key, value] as [string, unknown],
+    );
+    await say(page, "settings-changed", { setting: key, value });
+  };
+  await change("bar_scale", 130);
+  await change("bar_mark", "#ff0000");
+  await change("bar_glow", "strong");
+  await change("bar_weight", "bold");
+  await expect
+    .poll(async () => (await look()).filter((v, i) => v !== before[i]).length)
+    .toBe(4);
+  await change("bar_side", 100);
+  await expect
+    .poll(async () => (await box(page)).width)
+    .toBeGreaterThanOrEqual(185 + 200 - 1);
+});
+
+test("a line opened by pointing closes with the take", async ({ page }) => {
+  await open(page, NOTCH, { overlay_style: "minimal" });
+  await say(page, "show-overlay", "recording");
+  const tall = async () => (await box(page)).height;
+  await expect.poll(tall).toBe(32);
+  await page.mouse.move(230, 10);
+  await expect.poll(tall).toBeGreaterThan(40);
+  // A script takes the notch while it is pointed at, then the bar is back.
+  await page.evaluate(() => {
+    (window as any).place = { position: "bottom", notch: null, drawn: false };
+  });
+  await say(page, "overlay-place");
+  await expect(page.locator(".nt")).toHaveCount(0);
+  await page.mouse.move(20, 380);
+  await page.evaluate(() => ((window as any).place = undefined));
+  await say(page, "hide-overlay");
+  await say(page, "show-overlay", "recording");
+  await page.waitForTimeout(2600);
+  expect(await tall()).toBe(32);
 });

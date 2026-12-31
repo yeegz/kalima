@@ -550,6 +550,7 @@ fn settle(app: &AppHandle) {
         if let Some(window) = window(&handle) {
             apply(&window);
         }
+        crate::overlay::share_the_notch(&handle);
         super::tell(&handle);
     });
 }
@@ -575,6 +576,9 @@ fn dropped(app: &AppHandle) {
     library::change_options(app, |o| o.floating = (!back).then_some(at));
     if back {
         glide(app, (place.x, place.y));
+    } else {
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || crate::overlay::share_the_notch(&handle));
     }
     super::tell(app);
 }

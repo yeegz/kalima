@@ -650,6 +650,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     // Create the recording overlay window (hidden by default)
     utils::create_recording_overlay(app_handle);
+    #[cfg(target_os = "macos")]
+    notch_space::watch_the_lock(app_handle);
 
     // "Keep the bar on screen": dock the handle once the overlay page has
     // loaded and is listening.

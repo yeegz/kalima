@@ -7,7 +7,11 @@ import {
   getStoredTheme,
   syncThemeFromSettings,
 } from "@/lib/utils/theme";
-import { applyStoredLook, syncLookFromSettings } from "@/lib/utils/look";
+import {
+  applyStoredLook,
+  isLookSetting,
+  syncLookFromSettings,
+} from "@/lib/utils/look";
 import type { Theme } from "@/bindings";
 import "@/i18n";
 
@@ -18,12 +22,11 @@ import "@/i18n";
 applyTheme(getStoredTheme());
 syncThemeFromSettings();
 listen<Theme>("theme-changed", (event) => applyTheme(event.payload));
-// The colours and the bar's size, the same way.
+// The colours and how the bar looks, the same way.
 applyStoredLook();
 syncLookFromSettings();
 listen<{ setting?: string }>("settings-changed", ({ payload }) => {
-  if (["accent_color", "bar_color", "bar_size"].includes(payload.setting ?? ""))
-    syncLookFromSettings();
+  if (isLookSetting(payload.setting)) syncLookFromSettings();
 });
 
 // The overlay floats over other apps, so a stray right-click must not open the

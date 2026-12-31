@@ -667,7 +667,14 @@ export const useSettingsGroups = (extra: {
         ]
       : []),
   ];
-  const barKeys = Object.keys(BAR_DEFAULTS) as (keyof typeof BAR_DEFAULTS)[];
+  // Only what has a row now: what suits another place is left as it is there.
+  const unseen: string[] = [
+    ...(inNotch ? ["bar_color", "bar_solid"] : ["bar_side", "bar_line"]),
+    ...(overlayStyle === "live" ? [] : ["bar_text"]),
+  ];
+  const barKeys = (
+    Object.keys(BAR_DEFAULTS) as (keyof typeof BAR_DEFAULTS)[]
+  ).filter((key) => !unseen.includes(key));
   // The slider put back by hand is no change, though it is a size picked.
   const barChanged =
     scaleOf(look) !== 1 ||

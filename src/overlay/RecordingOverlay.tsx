@@ -42,7 +42,13 @@ import { languageName } from "@/lib/constants/languages";
 import { noticeDisplay } from "@/lib/notices";
 import type { ModelStateEvent } from "@/lib/types/events";
 import { blend, readTint, type Tint } from "@/lib/utils/iconTint";
-import { BAR_DEFAULTS, lookOf, scaleOf, type Look } from "@/lib/utils/look";
+import {
+  BAR_DEFAULTS,
+  isLookSetting,
+  lookOf,
+  scaleOf,
+  type Look,
+} from "@/lib/utils/look";
 import { getLanguageDirection } from "@/lib/utils/rtl";
 import { motionMs, useReducedMotion } from "@/lib/utils/motion";
 
@@ -384,6 +390,11 @@ const RecordingOverlay: React.FC = () => {
       void talkKeys(s).then(setHoldKeys);
       return s;
     };
+    /** The same, for what is on the screen now. */
+    const again = () => {
+      const seq = visibilitySeqRef.current;
+      void settle(() => seq === visibilitySeqRef.current).catch(() => {});
+    };
     let disposed = false;
     const offs: (() => void)[] = [];
     const add = (off: () => void) => (disposed ? off() : offs.push(off));
@@ -571,6 +582,7 @@ const RecordingOverlay: React.FC = () => {
             // behind enhancement events.
             setState(overlayState);
             setPeek(false);
+            setNear(false);
             setMenuOpen(false);
             setQuiet(false);
             setIsVisible(true);
@@ -590,6 +602,7 @@ const RecordingOverlay: React.FC = () => {
           if (seq !== visibilitySeqRef.current) return;
           setState(overlayState);
           setPeek(false);
+          setNear(false);
           // A new take starts listening, live or not: a "working" phase
           // left from the last take must not carry over.
           if (overlayState === "streaming" || overlayState === "recording") {
@@ -640,8 +653,16 @@ const RecordingOverlay: React.FC = () => {
       add(
         await listen("overlay-place", () => {
           setMenuOpen(false);
-          const seq = visibilitySeqRef.current;
-          void settle(() => seq === visibilitySeqRef.current).catch(() => {});
+          setPeek(false);
+          setNear(false);
+          again();
+        }),
+      );
+
+      // A change in Settings shows on the bar at once.
+      add(
+        await listen<{ setting?: string }>("settings-changed", (event) => {
+          if (isLookSetting(event.payload.setting)) again();
         }),
       );
 
@@ -672,6 +693,7 @@ const RecordingOverlay: React.FC = () => {
           setPasted(false);
           setMenuOpen(false);
           setPeek(false);
+          setNear(false);
           setResting(true);
         }),
       );
@@ -686,6 +708,7 @@ const RecordingOverlay: React.FC = () => {
           setCaptureReady(false);
           setMenuOpen(false);
           setPeek(false);
+          setNear(false);
           setQuiet(false);
           clearTimeout(transcribingChipTimerRef.current);
           clearTimeout(enhancementTimerRef.current);

@@ -62,8 +62,13 @@ export const BarPreview: React.FC<{
 
   const play = useCallback(() => {
     clear();
-    if (reduced) return;
     settling.current = false;
+    if (reduced) {
+      setMode("still");
+      setPhase("talk");
+      setFolded(false);
+      return;
+    }
     setMode("moving");
     setPhase("talk");
     setFolded(false);
