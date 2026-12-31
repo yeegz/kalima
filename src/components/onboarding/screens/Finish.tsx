@@ -14,6 +14,7 @@ import {
 } from "../OnboardingShell";
 import { useOnboardingStore } from "../onboardingStore";
 import { LinuxGuide } from "../LinuxGuide";
+import { ScriptPeek } from "../ScriptPeek";
 import "./finish.css";
 
 const APPLE = "apple_intelligence";
@@ -178,6 +179,7 @@ export const Finish: React.FC<FinishProps> = ({
               </span>
             </div>
           </div>
+          <ScriptPeek />
         </div>
       </ScreenMain>
     </OnboardingShell>

@@ -77,8 +77,10 @@ Record from the app, the menu bar or a shortcut, or bring in an audio file you a
 Write what you want to say in **Scripts**, or import it from a text, Word, PowerPoint or PDF file, tidied into parts. A presentation comes in as its speaker notes, one part for each slide. Kalima shows it at the top of the screen, at the notch on Macs that have one, or floating anywhere you like. It listens on your computer and moves on as you talk, word by word. Go off script and it waits. Skip ahead and it finds you again.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/reader-dark.webp">
-  <img src="docs/assets/readme/reader-light.webp" alt="A script at the top of a Mac’s screen, beside the camera, with the word being said underlined." width="100%">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/reader-dark.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/reader-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/reader-demo-dark.webp">
+  <img src="docs/assets/readme/reader-demo-light.webp" alt="A script at the top of a Mac’s screen, beside the camera, with the word being said underlined." width="100%">
 </picture>
 
 - **Or at a steady pace.** From 60 to 260 words a minute, with no microphone.

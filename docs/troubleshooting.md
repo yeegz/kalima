@@ -22,7 +22,7 @@ Setup asks for each one with its own button, and the first two are needed.
 - **Microphone** and **Accessibility** (setup calls it "Control other apps") are needed: to hear you, to notice your shortcut in every app and to type at the cursor.
 - **Computer sound** can be skipped. It's for the others in online meetings, and for suggested answers that listen to a call. It needs macOS 14.2 or later.
 
-If you refused one, its button opens the right page in System Settings. From macOS 27.3 on, control of other apps is a list there: setup shows what to click. You can go on without it, and then your words are copied, ready to paste. Windows only needs the microphone. Linux asks for nothing.
+If you refused one, its button opens the right page in System Settings. From macOS 27.3 on, control of other apps is a list there: setup shows what to click. You can go on without it, and then your words are copied, ready to paste. Windows only needs the microphone. Linux asks for nothing, but on Wayland the shortcut and pasting need [a few steps](linux.md).
 
 ## macOS: shortcuts stopped (Secure Input)
 

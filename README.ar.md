@@ -54,8 +54,10 @@
 اكتب ما تريد قوله في **النصوص**، أو استورده من ملف نصي أو ملف Word أو PowerPoint أو PDF فيُقسَّم إلى أجزاء مرتّبة. ومن العرض التقديمي تُؤخذ ملاحظات المتحدّث، جزءًا لكل شريحة. يظهر النص أعلى الشاشة، حول النوتش في أجهزة ماك التي فيها نوتش، أو عائمًا حيث تشاء. يستمع التطبيق إليك على جهازك، فيتقدّم النص مع كلامك كلمةً كلمة. إن خرجت عن النص انتظرك، وإن قفزت إلى الأمام وجدك.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/reader-dark.webp">
-  <img src="docs/assets/readme/reader-light.webp" alt="نص أعلى شاشة ماك بجانب الكاميرا، وتحت الكلمة التي تُقال خط." width="100%">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/reader-dark.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/reader-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/reader-demo-dark.webp">
+  <img src="docs/assets/readme/reader-demo-light.webp" alt="نص أعلى شاشة ماك بجانب الكاميرا، وتحت الكلمة التي تُقال خط." width="100%">
 </picture>
 
 - **أو بوتيرة ثابتة.** من 60 إلى 260 كلمة في الدقيقة، بلا ميكروفون.

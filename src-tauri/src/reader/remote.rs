@@ -1296,11 +1296,13 @@ mod tests {
         let since = Clock::now();
         drop(remote);
         assert!(since.elapsed() < Duration::from_secs(1));
-        assert!(Socket::connect(&host).is_err());
-        assert!(std::net::TcpListener::bind(&host).is_ok());
-        assert!(one(&mut waiting).ends_with(r#"{"closed":true}"#));
         between.write_all(late.as_bytes()).unwrap();
         assert!(one(&mut between).ends_with(r#"{"closed":true}"#));
+        assert!(one(&mut waiting).ends_with(r#"{"closed":true}"#));
+        // Last: Windows takes two seconds to say that nobody is there, longer
+        // than a goodbye.
+        assert!(std::net::TcpListener::bind(&host).is_ok());
+        assert!(Socket::connect(&host).is_err());
         // Told so, not obeyed.
         assert_eq!(*lock(&did), [RemoteCommand::On]);
     }

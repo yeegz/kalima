@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Request microphone access to transcribe audio locally</string>
+  <string>Kalima listens while you dictate, record or read a script, and turns your voice into text on your Mac.</string>
   <key>NSAudioCaptureUsageDescription</key>
   <string>Kalima records the sound your Mac plays, such as the other side of a call, only when you start a meeting or a system audio test, or let suggested answers listen to a call. It stays on your Mac.</string>
 </dict>

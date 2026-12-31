@@ -2,7 +2,7 @@
 
 **Using Kalima**
 
-- [Troubleshooting](troubleshooting.md), and [notes for Ubuntu 26.04 on Wayland](ubuntu-26-04-wayland.md)
+- [Troubleshooting](troubleshooting.md), and [Kalima on Linux](linux.md): the shortcut and pasting on X11 and Wayland
 - [Privacy](privacy.md): what stays on your computer, what leaves it, and what a screen recording can see
 - [Speech models](models.md): how they're graded for each language
 - [Platforms](platforms.md): what's been tested on macOS, Windows and Linux

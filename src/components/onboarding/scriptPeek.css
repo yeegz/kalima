@@ -1,0 +1,107 @@
+/* A script by the camera, in small (ScriptPeek.tsx). */
+.script-peek {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px 10px 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--raised);
+  text-align: start;
+}
+[dir="rtl"] .script-peek {
+  padding: 10px 10px 10px 14px;
+}
+
+/* The top of a screen. */
+.peek-screen {
+  position: relative;
+  flex: none;
+  width: 112px;
+  height: 62px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #ffb487, #ff6a1a 62%, #c9470a);
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.18);
+}
+
+/* The notch, which the script grows out of. */
+.peek-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 84px;
+  height: 45px;
+  margin-left: -42px;
+  border-radius: 0 0 10px 10px;
+  background: #000;
+  box-shadow: 0 5px 12px rgb(0 0 0 / 0.28);
+  clip-path: inset(0 0 0 0 round 0 0 10px 10px);
+  animation: peek-grow var(--dur-morph) var(--spring-morph) var(--dur-snappy)
+    backwards;
+}
+@keyframes peek-grow {
+  from {
+    clip-path: inset(0 26px 38px 26px round 0 0 4px 4px);
+  }
+}
+.peek-page {
+  position: absolute;
+  inset: 13px 10px auto;
+  display: grid;
+  gap: 6px;
+  animation: peek-page var(--dur-pop) var(--ease-out) var(--dur-layout)
+    backwards;
+}
+@keyframes peek-page {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.peek-line {
+  display: flex;
+  gap: 4px;
+}
+
+/* A word: still to come, being said, said. */
+.peek-line i {
+  height: 4px;
+  border-radius: 2px;
+  background: #fff;
+  opacity: 0.26;
+}
+.peek-line i[data-at="said"] {
+  opacity: 0.6;
+  animation: peek-said var(--dur-word) var(--ease-out-soft) backwards;
+}
+.peek-line i[data-at="now"] {
+  background: var(--brand);
+  opacity: 1;
+  animation: peek-now var(--dur-snappy) var(--ease-out-soft) backwards;
+}
+@keyframes peek-said {
+  from {
+    opacity: 0.26;
+  }
+  45% {
+    background: var(--brand);
+    opacity: 1;
+  }
+}
+@keyframes peek-now {
+  from {
+    background: #fff;
+    opacity: 0.26;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek-card,
+  .peek-page,
+  .peek-line i[data-at] {
+    animation: none;
+  }
+}
