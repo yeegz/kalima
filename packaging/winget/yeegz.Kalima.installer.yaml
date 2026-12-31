@@ -1,5 +1,5 @@
 PackageIdentifier: yeegz.Kalima
-PackageVersion: 0.1.6
+PackageVersion: 0.4.0
 InstallerLocale: en-US
 MinimumOSVersion: 10.0.17763.0
 InstallerType: nullsoft
@@ -7,10 +7,10 @@ Scope: user
 UpgradeBehavior: install
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/yeegz/kalima/releases/download/v0.1.6/Kalima_0.1.6_x64-setup.exe
-    InstallerSha256: 07B4A4B90A5DAC6174DCCA67827C12DB6A1743C5D751627909716CDA1010074E
+    InstallerUrl: https://github.com/yeegz/kalima/releases/download/v0.4.0/Kalima_0.4.0_x64-setup.exe
+    InstallerSha256: B9CE2F103076EDCB8A8CD7E8AA102A5A765AC2779B48D42D89A06274A7A3A35B
   - Architecture: arm64
-    InstallerUrl: https://github.com/yeegz/kalima/releases/download/v0.1.6/Kalima_0.1.6_arm64-setup.exe
-    InstallerSha256: 2BE98C2BDDACF44474B72F0AEC206BA29DEDBA84D281BEC0182D567EE9B55AF9
+    InstallerUrl: https://github.com/yeegz/kalima/releases/download/v0.4.0/Kalima_0.4.0_arm64-setup.exe
+    InstallerSha256: 94416DAF8C1BECAFCEEE5E122D74484BF80C8609347707BDA58273B986C4EFAC
 ManifestType: installer
 ManifestVersion: 1.6.0
