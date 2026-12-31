@@ -1125,6 +1125,7 @@ pub fn change_overlay_position_setting(app: AppHandle, position: String) -> Resu
         "none" | "bottom" => OverlayPosition::Bottom,
         "top" => OverlayPosition::Top,
         "near_text" => OverlayPosition::NearText,
+        "notch" => OverlayPosition::Notch,
         other => {
             warn!("Invalid overlay position '{}', defaulting to bottom", other);
             OverlayPosition::Bottom

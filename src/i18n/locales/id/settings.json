@@ -95,7 +95,7 @@
         "name": "Ukuran"
       },
       "above": {
-        "name": "Di atas bilah saat Anda bicara"
+        "name": "Yang ditampilkan saat Anda berbicara"
       },
       "handle": {
         "name": "Biarkan bilah di layar",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Sarankan jawaban",
         "detail": "Menuliskan apa yang bisa Anda katakan untuk pertanyaan yang baru diajukan."
+      },
+      "barMark": {
+        "name": "Warna garis",
+        "detail": "Otomatis mengambilnya dari ikon aplikasi tempat Anda berbicara."
+      },
+      "barWeight": {
+        "name": "Ketebalan garis"
+      },
+      "barText": {
+        "name": "Ukuran kata"
+      },
+      "barSolid": {
+        "name": "Kepekatan"
+      },
+      "barLine": {
+        "name": "Di bawah notch"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Kecil",
       "regular": "Biasa",
       "large": "Besar",
-      "play": "Lihat gerakannya"
+      "play": "Lihat gerakannya",
+      "notch": "Notch",
+      "fine": "Tipis",
+      "bold": "Tebal",
+      "needed": "Saat perlu",
+      "always": "Selalu"
     },
     "sound": {
       "marimba": "Lembut",

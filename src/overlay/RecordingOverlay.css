@@ -347,11 +347,11 @@
   animation: kp-arrive var(--kp-in);
 }
 .kp-card-text {
-  max-height: calc(19px * 3);
+  max-height: calc(var(--bar-text, 14px) * 1.36 * 3);
   overflow-y: auto;
   scrollbar-width: none;
-  font-size: 14px;
-  line-height: 19px;
+  font-size: var(--bar-text, 14px);
+  line-height: 1.36;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -503,9 +503,127 @@
   animation: kp-leave var(--kp-out) both;
 }
 
+/* Grown out of the notch (NotchShape.tsx): one black shape under the top edge
+   holds it all, so nothing in it has a glass of its own. */
+.kp-stage.notch {
+  --kp-glass: transparent;
+  --kp-ring: rgba(255, 255, 255, 0.18);
+  --kp-ink: #fff;
+  --kp-muted: rgba(255, 255, 255, 0.64);
+  --kp-plate: #3c3b3a;
+  --kp-select: rgba(255, 255, 255, 0.13);
+  --kp-rise: translateY(-4px);
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  transition: opacity var(--dur-instant) var(--dur-snappy);
+}
+.kp-stage.notch.show {
+  transition: none;
+}
+.kp-stage.notch .kp-chip,
+.kp-stage.notch .kp-card,
+.kp-stage.notch .kp-menu,
+.kp-stage.notch .kp-notice {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.kp-notch-app {
+  display: grid;
+  place-items: center;
+}
+.kp-notch-app img {
+  border-radius: 4.5px;
+}
+.kp-stage.notch .kp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border-radius: 14px;
+}
+.kp-stage.notch .kp-chips-slot {
+  height: 30px;
+  padding: 0 14px 4px;
+  box-sizing: border-box;
+  transition: opacity var(--dur-pop) var(--ease-out-soft);
+}
+.kp-stage.notch .kp-chips-slot[data-out] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-press) var(--ease-out-soft);
+}
+.kp-stage.notch .kp-chips-slot[data-out] * {
+  pointer-events: none;
+}
+.kp-stage.notch .kp-status-layer {
+  inset: 0 14px 4px;
+}
+.kp-stage.notch .kp-chips {
+  min-width: 0;
+}
+.kp-stage.notch .kp-chip {
+  min-width: 0;
+}
+.kp-stage.notch .kp-style {
+  border-radius: 8px;
+}
+.kp-stage.notch .kp-style:hover {
+  background: var(--kp-select);
+}
+.kp-stage.notch .kp-card {
+  width: 100%;
+  padding: 0 20px 14px;
+  border-radius: 0;
+}
+.kp-stage.notch .kp-card-text {
+  max-height: calc(var(--bar-text, 14px) * 1.36 * 3);
+}
+.kp-stage.notch .kp-menu {
+  width: 100%;
+  padding: 0 10px 8px;
+}
+.kp-stage.notch .kp-notice {
+  justify-content: center;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 2px 18px 10px;
+}
+/* The line and a notice change places; the rest leaves where it is, and the
+   shape closes over it. */
+.kp-stage.notch .nt-below > :is(.kp-chips-slot, .kp-notice)[data-out] {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+}
+
+/* Settings › Bar › Movement. */
+.kp-stage[data-motion="off"] {
+  --dur-press: var(--dur-instant);
+  --dur-release: var(--dur-instant);
+  --dur-micro: var(--dur-instant);
+  --dur-out: var(--dur-instant);
+  --dur-quick: var(--dur-instant);
+  --dur-pop: var(--dur-instant);
+  --dur-surface: var(--dur-instant);
+  --dur-smooth: var(--dur-instant);
+  --dur-snappy: var(--dur-instant);
+  --dur-spring-pop: var(--dur-instant);
+  --kp-rise: none;
+}
+.kp-stage[data-motion="calm"] {
+  --spring-surface: var(--spring-smooth);
+  --nt-spring: var(--spring-smooth);
+  --kp-rise: none;
+}
+
 /* Less motion: everything that moves becomes a 120 ms fade in place. */
 @media (prefers-reduced-motion: reduce) {
   .kp-stage,
+  .kp-stage.notch,
   .kp-stage.top {
     --kp-in: var(--dur-micro) var(--ease-out-soft);
     --kp-out: var(--dur-micro) var(--ease-out-soft);

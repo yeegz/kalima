@@ -95,7 +95,7 @@
         "name": "Méret"
       },
       "above": {
-        "name": "A sáv felett, amíg beszélsz"
+        "name": "Mit mutasson beszéd közben"
       },
       "handle": {
         "name": "Sáv a képernyőn tartása",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Válasz javaslása",
         "detail": "Megírja, mit mondhatnál arra, amit épp kérdeztek."
+      },
+      "barMark": {
+        "name": "A vonalak színe",
+        "detail": "Az Automatikus annak az appnak az ikonjából veszi, amelybe beszélsz."
+      },
+      "barWeight": {
+        "name": "A vonalak vastagsága"
+      },
+      "barText": {
+        "name": "A szavak mérete"
+      },
+      "barSolid": {
+        "name": "Fedettség"
+      },
+      "barLine": {
+        "name": "A kivágás alatt"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Kicsi",
       "regular": "Normál",
       "large": "Nagy",
-      "play": "Mozgás megtekintése"
+      "play": "Mozgás megtekintése",
+      "notch": "Kivágás",
+      "fine": "Vékony",
+      "bold": "Vastag",
+      "needed": "Ha szükséges",
+      "always": "Mindig"
     },
     "sound": {
       "marimba": "Lágy",

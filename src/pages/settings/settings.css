@@ -39,6 +39,20 @@
   color: var(--ink2);
 }
 
+/* As tall with its action as without, so nothing below moves when it comes. */
+.kalima-app .set-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+}
+
+/* The pill in the notch, in the pictures of where it sits. */
+.kalima-app .picpill[data-notch] {
+  background: #000;
+  border-radius: 0 0 4px 4px;
+}
+
 .kalima-app .set-card {
   display: flex;
   flex-direction: column;
@@ -337,7 +351,7 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
-  height: 148px;
+  height: 176px;
   padding: 0;
   border: 0;
   border-radius: 16px;
@@ -379,6 +393,78 @@
   transition:
     opacity var(--dur-out) var(--ease-out-soft),
     transform var(--dur-out) var(--ease-out-soft);
+}
+/* The top of a screen, for the bar that grows from its notch. */
+.kalima-app .set-bar-stage {
+  position: relative;
+}
+.kalima-app .set-bar-stage[data-notch] {
+  justify-content: flex-start;
+  overflow: hidden;
+}
+.kalima-app .set-bar-hardware {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 150px;
+  height: 28px;
+  transform: translateX(-50%);
+  border-radius: 0 0 10px 10px;
+  background: #000;
+}
+.kalima-app .set-bar-app {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4.5px;
+  background: linear-gradient(#ff8a3d, #ff6a1a);
+  color: #1f0a03;
+}
+.kalima-app .set-bar-line {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0 14px 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.kalima-app .set-bar-words {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 20px 14px;
+  font-size: var(--bar-text, 14px);
+  font-weight: 500;
+  line-height: 1.36;
+  text-align: start;
+}
+/* Off the notch the words are in a card of their own. */
+.kalima-app .set-bar-stage > .set-bar-words {
+  width: auto;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: var(--pop);
+  box-shadow:
+    0 0 0 0.5px var(--ring),
+    0 3px 10px rgba(0, 0, 0, 0.12);
+  transition: opacity var(--dur-pop) var(--ease-out);
+}
+.kalima-app .set-bar-stage > .set-bar-words[data-out] {
+  opacity: 0;
+  transition: opacity var(--dur-out) var(--ease-out-soft);
+}
+.kalima-app .nt .set-bar-words {
+  transition: opacity var(--dur-pop) var(--ease-out);
+}
+.kalima-app .nt .set-bar-words[data-out] {
+  opacity: 0;
+  transition: opacity var(--dur-press) var(--ease-out-soft);
+}
+/* Settings › Bar › Movement, in the picture as on the screen. */
+.kalima-app .set-bar-stage[data-motion="calm"] {
+  --spring-surface: var(--spring-smooth);
+  --nt-spring: var(--spring-smooth);
 }
 .kalima-app .set-bar-seat {
   display: grid;

@@ -95,7 +95,7 @@
         "name": "Kích thước"
       },
       "above": {
-        "name": "Phía trên thanh khi bạn nói"
+        "name": "Những gì hiện khi bạn nói"
       },
       "handle": {
         "name": "Giữ thanh trên màn hình",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Gợi ý câu trả lời",
         "detail": "Viết ra điều bạn có thể nói để trả lời câu vừa được hỏi."
+      },
+      "barMark": {
+        "name": "Màu của các vạch",
+        "detail": "Tự động lấy màu từ biểu tượng của ứng dụng bạn đang nói vào."
+      },
+      "barWeight": {
+        "name": "Độ dày của các vạch"
+      },
+      "barText": {
+        "name": "Cỡ chữ của lời nói"
+      },
+      "barSolid": {
+        "name": "Độ đục"
+      },
+      "barLine": {
+        "name": "Dưới tai thỏ"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Nhỏ",
       "regular": "Vừa",
       "large": "Lớn",
-      "play": "Xem cách nó chuyển động"
+      "play": "Xem cách nó chuyển động",
+      "notch": "Tai thỏ",
+      "fine": "Mảnh",
+      "bold": "Dày",
+      "needed": "Khi cần",
+      "always": "Luôn luôn"
     },
     "sound": {
       "marimba": "Nhẹ nhàng",

@@ -95,7 +95,7 @@
         "name": "Mida"
       },
       "above": {
-        "name": "Damunt de la barra mentre parles"
+        "name": "Què mostra mentre parles"
       },
       "handle": {
         "name": "Mantén la barra a la pantalla",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Suggereix una resposta",
         "detail": "Escriu què podries respondre al que t’acaben de preguntar."
+      },
+      "barMark": {
+        "name": "Color de les línies",
+        "detail": "Automàtica els agafa de la icona de l'app on parles."
+      },
+      "barWeight": {
+        "name": "Gruix de les línies"
+      },
+      "barText": {
+        "name": "Mida de les paraules"
+      },
+      "barSolid": {
+        "name": "Opacitat"
+      },
+      "barLine": {
+        "name": "Sota l'osca"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Petita",
       "regular": "Normal",
       "large": "Gran",
-      "play": "Mostra com es mou"
+      "play": "Mostra com es mou",
+      "notch": "Osca",
+      "fine": "Fines",
+      "bold": "Gruixudes",
+      "needed": "Quan calgui",
+      "always": "Sempre"
     },
     "sound": {
       "marimba": "Suau",

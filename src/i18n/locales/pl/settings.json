@@ -95,7 +95,7 @@
         "name": "Rozmiar"
       },
       "above": {
-        "name": "Nad paskiem, gdy mówisz"
+        "name": "Co pokazuje, gdy mówisz"
       },
       "handle": {
         "name": "Trzymaj pasek na ekranie",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Zaproponuj odpowiedź",
         "detail": "Pisze, co możesz powiedzieć na zadane przed chwilą pytanie."
+      },
+      "barMark": {
+        "name": "Kolor kresek",
+        "detail": "Automatyczne bierze je z ikony aplikacji, do której mówisz."
+      },
+      "barWeight": {
+        "name": "Grubość kresek"
+      },
+      "barText": {
+        "name": "Rozmiar słów"
+      },
+      "barSolid": {
+        "name": "Krycie"
+      },
+      "barLine": {
+        "name": "Pod wycięciem"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Mały",
       "regular": "Zwykły",
       "large": "Duży",
-      "play": "Pokaż, jak się porusza"
+      "play": "Pokaż, jak się porusza",
+      "notch": "Wycięcie",
+      "fine": "Cienkie",
+      "bold": "Grube",
+      "needed": "W razie potrzeby",
+      "always": "Zawsze"
     },
     "sound": {
       "marimba": "Miękki",

@@ -8,7 +8,6 @@ import { useUpdaterStore } from "@/stores/updaterStore";
 import {
   commands,
   type BarShows,
-  type BarSize,
   type ModelUnloadTimeout,
   type OverlayPosition,
   type PasteMethod,
@@ -24,10 +23,14 @@ import { keycapLabel, type OSType } from "@/lib/utils/keyboard";
 import { menusFor } from "@/i18n";
 import {
   ACCENTS,
+  BAR_DEFAULTS,
+  barVars,
   DEFAULT_ACCENT,
   isHex,
   lookOf,
   onTop,
+  scaleOf,
+  sideNeeded,
 } from "@/lib/utils/look";
 import { SHORTCUT_ROWS } from "@/lib/shortcutRows";
 import { BarPreview } from "./BarPreview";
@@ -43,6 +46,7 @@ import {
   ShortcutKeys,
   Slider,
   Swatches,
+  TINTED,
   Switch,
   Value,
   type Option,
@@ -93,6 +97,7 @@ const THEME_PICS: PicDef[] = [
 const BAR_PICS: PicDef[] = [
   { bg: "var(--sunk)", side: "transparent", pillTop: 33 },
   { bg: "var(--sunk)", side: "transparent", pillTop: 5 },
+  { bg: "var(--sunk)", side: "transparent", pillTop: 0, notch: true },
   { bg: "var(--sunk)", side: "transparent", pillTop: 19 },
 ];
 
@@ -130,6 +135,8 @@ export type SettingsGroupDef = {
   custom?: React.ReactNode;
   /** Shown over the rows (the bar as picked). */
   lead?: React.ReactNode;
+  /** A second card under its own name (how the bar looks). */
+  more?: { name: string; rows: RowDef[]; action?: React.ReactNode };
   note?: string;
 };
 
@@ -357,6 +364,11 @@ export const useSettingsGroups = (extra: {
   const position = getSetting("overlay_position") ?? "bottom";
   const look = lookOf(s.settings);
   const appHex = isHex(look.accent) ? look.accent : DEFAULT_ACCENT;
+  // Black or white, as reads on the bar.
+  const autoMark =
+    position === "notch"
+      ? "#ffffff"
+      : (barVars({ ...look, mark: "auto" })["--bar-mark"] ?? "#ffffff");
   const shows: BarShows | "none" =
     (getSetting("overlay_show_chips") ?? true)
       ? (getSetting("bar_shows") ?? "both")
@@ -392,14 +404,19 @@ export const useSettingsGroups = (extra: {
                 value={position}
                 onChange={(v) => updateSetting("overlay_position", v)}
                 // Near the text follows the text caret, which only macOS
-                // reports.
-                options={(["bottom", "top", "near_text"] as const)
+                // reports, and only a Mac has a notch.
+                options={(["bottom", "top", "notch", "near_text"] as const)
                   .map((value, i) => ({
                     value,
                     label: t(`kalimaSettings.bar.${value}`),
                     pic: BAR_PICS[i],
                   }))
-                  .filter((o) => os === "macos" || o.value !== "near_text")}
+                  .filter(
+                    (o) =>
+                      os === "macos" ||
+                      o.value === "bottom" ||
+                      o.value === "top",
+                  )}
               />
             ),
           },
@@ -414,47 +431,6 @@ export const useSettingsGroups = (extra: {
                 onChange={(on) =>
                   updateSetting("overlay_style", on ? "live" : "minimal")
                 }
-              />
-            ),
-          },
-          {
-            id: "barcolour",
-            name: n("colour"),
-            control: (
-              <Swatches
-                label={n("colour")}
-                value={look.bar}
-                onChange={(v) => updateSetting("bar_color", v)}
-                options={[
-                  { value: "black", fill: "#171615", ink: "#ffffff" },
-                  { value: "white", fill: "#ffffff", ink: "#151413" },
-                  {
-                    value: "app",
-                    fill: "var(--btnBg)",
-                    ink: "var(--btnInk)",
-                  },
-                ].map((o) => ({
-                  ...o,
-                  label: t(`kalimaSettings.colours.${o.value}`),
-                }))}
-                own={{ label: t("kalimaSettings.colours.own"), start: appHex }}
-              />
-            ),
-          },
-          {
-            id: "barsize",
-            name: n("barsize"),
-            control: (
-              <Segmented<BarSize>
-                label={n("barsize")}
-                value={look.size}
-                onChange={(v) => updateSetting("bar_size", v)}
-                options={(["small", "regular", "large"] as const).map(
-                  (value) => ({
-                    value,
-                    label: t(`kalimaSettings.bar.${value}`),
-                  }),
-                )}
               />
             ),
           },
@@ -482,6 +458,230 @@ export const useSettingsGroups = (extra: {
         ]
       : []),
   ];
+
+  // How the bar looks. The notch's own black can't be another colour or let
+  // the desktop through, so there the first and the solidity have no say.
+  const inNotch = position === "notch";
+  const barMotion = getSetting("bar_motion") ?? "lively";
+  const side = getSetting("bar_side") ?? BAR_DEFAULTS.bar_side;
+  const line = getSetting("bar_line") ?? BAR_DEFAULTS.bar_line;
+  const barLook: RowDef[] = [
+    ...(inNotch
+      ? []
+      : [
+          {
+            id: "barcolour",
+            name: n("colour"),
+            control: (
+              <Swatches
+                label={n("colour")}
+                value={look.bar}
+                onChange={(v) => updateSetting("bar_color", v)}
+                options={[
+                  { value: "black", fill: "#171615", ink: "#ffffff" },
+                  { value: "white", fill: "#ffffff", ink: "#151413" },
+                  {
+                    value: "app",
+                    fill: "var(--btnBg)",
+                    ink: "var(--btnInk)",
+                  },
+                ].map((o) => ({
+                  ...o,
+                  label: t(`kalimaSettings.colours.${o.value}`),
+                }))}
+                own={{ label: t("kalimaSettings.colours.own"), start: appHex }}
+              />
+            ),
+          },
+        ]),
+    {
+      id: "barMark",
+      name: n("barMark"),
+      detail: inNotch ? d("barMark") : undefined,
+      control: (
+        <Swatches
+          label={n("barMark")}
+          value={look.mark}
+          onChange={(v) => updateSetting("bar_mark", v)}
+          options={[
+            {
+              value: "auto",
+              label: t("languages.detection.automatic"),
+              fill: inNotch ? TINTED : autoMark,
+              ink: onTop(inNotch ? "#f08a5d" : autoMark),
+            },
+            // "Automatic" is white off the notch, and the app's colours in it.
+            ...(inNotch
+              ? [
+                  {
+                    value: "#ffffff",
+                    label: t("kalimaSettings.colours.white"),
+                    fill: "#ffffff",
+                    ink: "#151413",
+                  },
+                ]
+              : []),
+            {
+              value: "app",
+              label: t("kalimaSettings.colours.app"),
+              fill: "var(--btnBg)",
+              ink: "var(--btnInk)",
+            },
+          ]}
+          own={{ label: t("kalimaSettings.colours.own"), start: appHex }}
+        />
+      ),
+    },
+    {
+      id: "barWeight",
+      name: n("barWeight"),
+      control: (
+        <Segmented
+          label={n("barWeight")}
+          value={look.weight}
+          onChange={(v) => updateSetting("bar_weight", v)}
+          options={(["fine", "regular", "bold"] as const).map((value) => ({
+            value,
+            label: t(`kalimaSettings.bar.${value}`),
+          }))}
+        />
+      ),
+    },
+    {
+      id: "barsize",
+      name: n("barsize"),
+      control: (
+        <Slider
+          label={n("barsize")}
+          value={Math.round(scaleOf(look) * 100)}
+          min={70}
+          max={140}
+          step={5}
+          format={(value) => t("reader.look.percent", { n: value })}
+          onChange={(v) => updateSetting("bar_scale", v)}
+        />
+      ),
+    },
+    ...(inNotch
+      ? [
+          {
+            id: "barSide",
+            name: t("reader.look.width"),
+            control: (
+              <Slider
+                label={t("reader.look.width")}
+                value={Math.max(side, sideNeeded(scaleOf(look)))}
+                min={sideNeeded(scaleOf(look))}
+                max={120}
+                step={4}
+                format={(value) => t("reader.look.points", { n: value })}
+                onChange={(v) => updateSetting("bar_side", v)}
+              />
+            ),
+          },
+          {
+            id: "barLine",
+            name: n("barLine"),
+            control: (
+              <Segmented
+                label={n("barLine")}
+                value={line}
+                onChange={(v) => updateSetting("bar_line", v)}
+                options={(["needed", "always"] as const).map((value) => ({
+                  value,
+                  label: t(`kalimaSettings.bar.${value}`),
+                }))}
+              />
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "barGlow",
+      name: t("reader.look.glow"),
+      control: (
+        <Segmented
+          label={t("reader.look.glow")}
+          value={look.glow}
+          onChange={(v) => updateSetting("bar_glow", v)}
+          options={(["off", "soft", "strong"] as const).map((value) => ({
+            value,
+            label: t(`reader.look.${value}`),
+          }))}
+        />
+      ),
+    },
+    ...(inNotch
+      ? []
+      : [
+          {
+            id: "barSolid",
+            name: n("barSolid"),
+            control: (
+              <Slider
+                label={n("barSolid")}
+                value={look.solid}
+                min={40}
+                max={100}
+                step={5}
+                format={(value) => t("reader.look.percent", { n: value })}
+                onChange={(v) => updateSetting("bar_solid", v)}
+              />
+            ),
+          },
+        ]),
+    {
+      id: "barMotion",
+      name: t("reader.look.motion"),
+      control: (
+        <Segmented
+          label={t("reader.look.motion")}
+          value={barMotion}
+          onChange={(v) => updateSetting("bar_motion", v)}
+          options={(["lively", "calm", "off"] as const).map((value) => ({
+            value,
+            label: t(`reader.look.${value}`),
+          }))}
+        />
+      ),
+    },
+    ...(overlayStyle === "live"
+      ? [
+          {
+            id: "barText",
+            name: n("barText"),
+            control: (
+              <Segmented
+                label={n("barText")}
+                value={look.text}
+                onChange={(v) => updateSetting("bar_text", v)}
+                options={(["small", "regular", "large"] as const).map(
+                  (value) => ({
+                    value,
+                    label: t(`kalimaSettings.bar.${value}`),
+                  }),
+                )}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+  const barKeys = Object.keys(BAR_DEFAULTS) as (keyof typeof BAR_DEFAULTS)[];
+  // The slider put back by hand is no change, though it is a size picked.
+  const barChanged =
+    scaleOf(look) !== 1 ||
+    barKeys.some(
+      (key) =>
+        key !== "bar_scale" &&
+        key !== "bar_size" &&
+        (getSetting(key) ?? BAR_DEFAULTS[key]) !== BAR_DEFAULTS[key],
+    );
+  const resetBar = async () => {
+    for (const key of barKeys)
+      if ((getSetting(key) ?? BAR_DEFAULTS[key]) !== BAR_DEFAULTS[key])
+        await updateSetting(key, BAR_DEFAULTS[key]);
+  };
 
   // ---- Sound ---------------------------------------------------------------
   const soundsOn = getSetting("audio_feedback") ?? true;
@@ -1101,7 +1301,30 @@ export const useSettingsGroups = (extra: {
     {
       id: "bar",
       rows: bar,
-      lead: barOn && <BarPreview shows={shows} look={JSON.stringify(look)} />,
+      lead: barOn && (
+        <BarPreview
+          shows={shows}
+          position={position}
+          motion={barMotion}
+          size={scaleOf(look)}
+          side={side}
+          line={line}
+          tinted={look.mark === "auto"}
+          live={overlayStyle === "live"}
+          look={JSON.stringify([look, position, barMotion, side, line])}
+        />
+      ),
+      more: barOn
+        ? {
+            name: t("reader.look.tab"),
+            rows: barLook,
+            action: barChanged && (
+              <button type="button" className="act" onClick={resetBar}>
+                {t("reader.look.reset")}
+              </button>
+            ),
+          }
+        : undefined,
     },
     { id: "sound", rows: sound },
     { id: "pasting", rows: pasting },

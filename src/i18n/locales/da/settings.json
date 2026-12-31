@@ -95,7 +95,7 @@
         "name": "Størrelse"
       },
       "above": {
-        "name": "Over bjælken, mens du taler"
+        "name": "Hvad den viser, mens du taler"
       },
       "handle": {
         "name": "Behold bjælken på skærmen",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Foreslå et svar",
         "detail": "Skriver, hvad du kunne svare på det, der lige er blevet spurgt om."
+      },
+      "barMark": {
+        "name": "Stregernes farve",
+        "detail": "Automatisk tager dem fra ikonet for den app, du taler i."
+      },
+      "barWeight": {
+        "name": "Stregernes tykkelse"
+      },
+      "barText": {
+        "name": "Ordenes størrelse"
+      },
+      "barSolid": {
+        "name": "Dækkeevne"
+      },
+      "barLine": {
+        "name": "Under hakket"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Lille",
       "regular": "Normal",
       "large": "Stor",
-      "play": "Vis, hvordan den bevæger sig"
+      "play": "Vis, hvordan den bevæger sig",
+      "notch": "Hakket",
+      "fine": "Tynde",
+      "bold": "Tykke",
+      "needed": "Når det behøves",
+      "always": "Altid"
     },
     "sound": {
       "marimba": "Blød",

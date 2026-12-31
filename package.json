@@ -16,7 +16,7 @@
     "format:backend": "cd src-tauri && cargo fmt",
     "test:keyboard": "bun src/lib/utils/keyboard.test.ts",
     "test:plurals": "bun src/i18n/plurals.test.ts",
-    "test:look": "bun src/lib/utils/look.test.ts",
+    "test:look": "bun src/lib/utils/look.test.ts && bun src/lib/utils/iconTint.test.ts",
     "test:motion": "bun src/lib/utils/motion.test.ts",
     "test:reader": "bun src/reader/beats.test.ts && bun src/reader/cues.test.ts && bun src/pages/scripts/outline.test.ts",
     "test:playwright": "playwright test",

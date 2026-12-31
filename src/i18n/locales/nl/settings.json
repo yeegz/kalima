@@ -95,7 +95,7 @@
         "name": "Grootte"
       },
       "above": {
-        "name": "Boven de balk terwijl je praat"
+        "name": "Wat hij toont terwijl je praat"
       },
       "handle": {
         "name": "Houd de balk in beeld",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Stel een antwoord voor",
         "detail": "Schrijft wat je kunt zeggen op wat net gevraagd is."
+      },
+      "barMark": {
+        "name": "Kleur van de lijnen",
+        "detail": "Automatisch neemt ze over van het icoon van de app waarin je praat."
+      },
+      "barWeight": {
+        "name": "Dikte van de lijnen"
+      },
+      "barText": {
+        "name": "Grootte van de woorden"
+      },
+      "barSolid": {
+        "name": "Dekking"
+      },
+      "barLine": {
+        "name": "Onder de notch"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Klein",
       "regular": "Normaal",
       "large": "Groot",
-      "play": "Laat zien hoe hij beweegt"
+      "play": "Laat zien hoe hij beweegt",
+      "notch": "Notch",
+      "fine": "Dun",
+      "bold": "Dik",
+      "needed": "Als het nodig is",
+      "always": "Altijd"
     },
     "sound": {
       "marimba": "Zacht",

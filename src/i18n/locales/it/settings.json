@@ -95,7 +95,7 @@
         "name": "Dimensione"
       },
       "above": {
-        "name": "Sopra la barra mentre parli"
+        "name": "Cosa mostra mentre parli"
       },
       "handle": {
         "name": "Tieni la barra sullo schermo",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Suggerisci una risposta",
         "detail": "Scrive cosa potresti dire a quello che ti hanno appena chiesto."
+      },
+      "barMark": {
+        "name": "Colore delle linee",
+        "detail": "Automatico li prende dall'icona dell'app in cui parli."
+      },
+      "barWeight": {
+        "name": "Spessore delle linee"
+      },
+      "barText": {
+        "name": "Dimensione delle parole"
+      },
+      "barSolid": {
+        "name": "Opacità"
+      },
+      "barLine": {
+        "name": "Sotto il notch"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Piccola",
       "regular": "Normale",
       "large": "Grande",
-      "play": "Mostra come si muove"
+      "play": "Mostra come si muove",
+      "notch": "Notch",
+      "fine": "Sottili",
+      "bold": "Spesse",
+      "needed": "Quando serve",
+      "always": "Sempre"
     },
     "sound": {
       "marimba": "Morbido",

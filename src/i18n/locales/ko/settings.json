@@ -95,7 +95,7 @@
         "name": "크기"
       },
       "above": {
-        "name": "말하는 동안 막대 위에 나와요"
+        "name": "말하는 동안 표시할 내용"
       },
       "handle": {
         "name": "막대를 화면에 유지",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "답변 제안",
         "detail": "방금 받은 질문에 할 수 있는 말을 써 줘요."
+      },
+      "barMark": {
+        "name": "선 색상",
+        "detail": "자동은 말하고 있는 앱의 아이콘에서 색을 가져옵니다."
+      },
+      "barWeight": {
+        "name": "선 두께"
+      },
+      "barText": {
+        "name": "단어 크기"
+      },
+      "barSolid": {
+        "name": "불투명도"
+      },
+      "barLine": {
+        "name": "노치 아래"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "작게",
       "regular": "보통",
       "large": "크게",
-      "play": "움직임 보기"
+      "play": "움직임 보기",
+      "notch": "노치",
+      "fine": "얇게",
+      "bold": "두껍게",
+      "needed": "필요할 때",
+      "always": "항상"
     },
     "sound": {
       "marimba": "부드럽게",

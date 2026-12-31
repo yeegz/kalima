@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -14,16 +15,20 @@ import { useOsType } from "@/hooks/useOsType";
 import { commands, events } from "@/bindings";
 import type {
   AppSettings,
+  BarLine,
+  BarMotion,
   BarShows,
   EnhancementStage,
   EnhancementStateEvent,
   LLMPrompt,
   Notice,
+  OverlayPlace,
   StreamPhase,
   StreamPhaseEvent,
   StreamTextEvent,
   StreamWorkKind,
 } from "@/bindings";
+import KalimaMark from "@/components/icons/KalimaMark";
 import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
 import {
   BAR_DONE_MS,
@@ -31,10 +36,13 @@ import {
   type KalimaBarPhase,
   type KalimaBarTone,
 } from "@/components/shared/KalimaBar";
+import { NOTCH_BARS, NotchShape } from "@/components/shared/NotchShape";
 import i18n, { syncLanguageFromSettings } from "@/i18n";
 import { languageName } from "@/lib/constants/languages";
 import { noticeDisplay } from "@/lib/notices";
 import type { ModelStateEvent } from "@/lib/types/events";
+import { blend, readTint, type Tint } from "@/lib/utils/iconTint";
+import { BAR_DEFAULTS, lookOf, scaleOf, type Look } from "@/lib/utils/look";
 import { getLanguageDirection } from "@/lib/utils/rtl";
 import { motionMs, useReducedMotion } from "@/lib/utils/motion";
 
@@ -76,6 +84,16 @@ const OVERLAY_FADE_MS = 300;
 // The window sizes `overlay.rs` gives each form; the style menu adds to them.
 const COMPACT = { w: 380, h: 128 };
 const LIVE = { w: 420, h: 220 };
+const NOTCH = { w: 500, h: 150 };
+const NOTCH_LIVE = { w: 500, h: 240 };
+/** Larger live words need this much more height. */
+const LARGE_TEXT = 16;
+/** And so does a bar drawn larger (`room_for_larger` in overlay.rs). */
+const largerBy = (scale: number) => Math.ceil(Math.max(0, scale - 1.2) * 70);
+/** What the bars beside the notch already show: no line drops down for it. */
+const SHOWN_BY_BARS = /^(transcribing|write-|done-|kept-words|hint)/;
+/** The style, when it isn't the last take's, stays under the notch this long. */
+const NEW_STYLE_MS = 1700;
 const MENU_ROW = 30;
 // The menu's padding, its gap to the chips, and the switch-keys line.
 const MENU_CHROME = 10 + 8 + 27;
@@ -240,7 +258,7 @@ const RecordingOverlay: React.FC = () => {
   const os = useOsType();
   const { t } = useTranslation();
   // Read live: toggling Reduce motion while Kalima runs applies at once.
-  const reduceMotion = useReducedMotion();
+  const systemReduced = useReducedMotion();
   const [isVisible, setIsVisible] = useState(false);
   const [state, setState] = useState<OverlayState>("recording");
   // Stay arming until the backend has the first microphone samples.
@@ -255,6 +273,17 @@ const RecordingOverlay: React.FC = () => {
   const [phase, setPhase] = useState<StreamPhase>("listening");
   const [workKind, setWorkKind] = useState<StreamWorkKind>("transcribing");
   const [position, setPosition] = useState<"top" | "bottom">("bottom");
+  // Grown out of the notch, where that is picked: its size, as Rust found it.
+  const [notch, setNotch] = useState<OverlayPlace | null>(null);
+  const [motion, setMotion] = useState<BarMotion>("lively");
+  const [look, setLook] = useState<Look>(() => lookOf(null));
+  const [side, setSide] = useState<number>(BAR_DEFAULTS.bar_side);
+  const [line, setLine] = useState<BarLine>(BAR_DEFAULTS.bar_line);
+  // Pointed at, the notch shows its line, with the style's menu on it.
+  const [near, setNear] = useState(false);
+  const [newStyle, setNewStyle] = useState(false);
+  const lastStyleRef = useRef<string | null>(null);
+  const reduceMotion = systemReduced || motion === "off";
   const [notice, setNotice] = useState<Notice | null>(null);
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>();
   /** Bumped by every show, rest and hide: a show still reading settings
@@ -268,6 +297,8 @@ const RecordingOverlay: React.FC = () => {
     icon: string | null;
   } | null>(null);
   const iconUrlRef = useRef<string | null>(null);
+  /** The app's own colours, for the bars beside its icon in the notch. */
+  const [tint, setTint] = useState<Tint | null>(null);
   const [context, setContext] = useState<ContextChip | null>(null);
   const [prompts, setPrompts] = useState<LLMPrompt[]>([]);
   const [styleId, setStyleId] = useState<string | null>(null);
@@ -333,6 +364,26 @@ const RecordingOverlay: React.FC = () => {
   const direction = getLanguageDirection(i18n.language);
 
   useEffect(() => {
+    /** Where it is and how it looks, as a take starts. Near the text the
+     * window sits under the caret, so the pill is at its top. */
+    const settle = async (still: () => boolean) => {
+      const [settings, place] = await Promise.all([
+        commands.getAppSettings(),
+        commands.overlayPlace(),
+      ]);
+      if (settings.status !== "ok" || !still()) return null;
+      const s = settings.data;
+      setPosition(place.position === "bottom" ? "bottom" : "top");
+      setNotch(place.position === "notch" && place.notch ? place : null);
+      setMotion(s.bar_motion ?? "lively");
+      setLook(lookOf(s));
+      setSide(s.bar_side ?? BAR_DEFAULTS.bar_side);
+      setLine(s.bar_line ?? BAR_DEFAULTS.bar_line);
+      setShowChips(s.overlay_show_chips ?? true);
+      setBarShows(s.bar_shows ?? "both");
+      void talkKeys(s).then(setHoldKeys);
+      return s;
+    };
     let disposed = false;
     const offs: (() => void)[] = [];
     const add = (off: () => void) => (disposed ? off() : offs.push(off));
@@ -399,11 +450,16 @@ const RecordingOverlay: React.FC = () => {
         await listen<Destination | null>("overlay-destination", (event) => {
           const d = event.payload;
           if (iconUrlRef.current) URL.revokeObjectURL(iconUrlRef.current);
-          iconUrlRef.current = d?.icon_png
-            ? URL.createObjectURL(
-                new Blob([Uint8Array.from(d.icon_png)], { type: "image/png" }),
-              )
+          const png = d?.icon_png
+            ? new Blob([Uint8Array.from(d.icon_png)], { type: "image/png" })
             : null;
+          const url = png && URL.createObjectURL(png);
+          iconUrlRef.current = url;
+          if (png)
+            void readTint(png)
+              .catch(() => null)
+              .then((found) => iconUrlRef.current === url && setTint(found));
+          else setTint(null);
           setDestination(d ? { name: d.name, icon: iconUrlRef.current } : null);
         }),
       );
@@ -453,6 +509,8 @@ const RecordingOverlay: React.FC = () => {
           const code = event.payload;
           if (!code) return;
           setExiting(false);
+          const seq = visibilitySeqRef.current;
+          void settle(() => seq === visibilitySeqRef.current).catch(() => {});
           clearTimeout(langToastTimerRef.current);
           setSwitchedLang(code);
           langToastTimerRef.current = setTimeout(() => {
@@ -521,15 +579,9 @@ const RecordingOverlay: React.FC = () => {
 
           await syncLanguageFromSettings();
           try {
-            const settings = await commands.getAppSettings();
-            if (settings.status === "ok") {
-              const s = settings.data;
-              // Near the text: the window sits under the caret, pill on top.
-              setPosition(s.overlay_position === "bottom" ? "bottom" : "top");
+            const s = await settle(() => seq === visibilitySeqRef.current);
+            if (s) {
               setKeepOnScreen(s.overlay_keep_on_screen ?? false);
-              setShowChips(s.overlay_show_chips ?? true);
-              setBarShows(s.bar_shows ?? "both");
-              void talkKeys(s).then(setHoldKeys);
               setPrompts(s.post_process_prompts ?? []);
             }
           } catch {
@@ -583,6 +635,16 @@ const RecordingOverlay: React.FC = () => {
         }),
       );
 
+      // The script reader came to the notch, or left it: the same take, laid
+      // out for its new place.
+      add(
+        await listen("overlay-place", () => {
+          setMenuOpen(false);
+          const seq = visibilitySeqRef.current;
+          void settle(() => seq === visibilitySeqRef.current).catch(() => {});
+        }),
+      );
+
       // Docked as the handle (kept on screen): nothing else showing.
       add(
         await listen("overlay-rest", async () => {
@@ -590,15 +652,8 @@ const RecordingOverlay: React.FC = () => {
           const seq = ++visibilitySeqRef.current;
           clearTimeout(fadeTimerRef.current);
           try {
-            const settings = await commands.getAppSettings();
-            if (settings.status === "ok") {
-              const s = settings.data;
-              setPosition(s.overlay_position === "bottom" ? "bottom" : "top");
-              setKeepOnScreen(true);
-              setShowChips(s.overlay_show_chips ?? true);
-              setBarShows(s.bar_shows ?? "both");
-              void talkKeys(s).then(setHoldKeys);
-            }
+            await settle(() => seq === visibilitySeqRef.current);
+            setKeepOnScreen(true);
           } catch {
             // Keep the last placement.
           }
@@ -804,6 +859,21 @@ const RecordingOverlay: React.FC = () => {
     return () => clearTimeout(id);
   }, [atWork]);
 
+  // Said once as a take begins, not again for every take after it.
+  const taking = talking && isVisible;
+  useEffect(() => {
+    if (!taking || !notch) return;
+    const style = styleId ?? "";
+    if (lastStyleRef.current === style) return;
+    lastStyleRef.current = style;
+    setNewStyle(true);
+    const id = setTimeout(() => setNewStyle(false), NEW_STYLE_MS);
+    return () => {
+      clearTimeout(id);
+      setNewStyle(false);
+    };
+  }, [taking, notch, styleId]);
+
   const canCancel = slow && atWork && !doneFlash;
 
   const pickStyle = (id: string | null) => {
@@ -859,13 +929,30 @@ const RecordingOverlay: React.FC = () => {
   const cardHere = useLeaving(showCard);
   const menuHere = useLeaving(menuOpen && isVisible);
   const wide = live || cardHere;
-  // The window grows for the menu and back, on the pill's edge.
+  // The window grows for the menu and back, on the pill's edge. The notch's
+  // shape is still on its way back when what was in it has left, so there the
+  // window waits for it, or it would cut it off.
+  const base = notch ? (wide ? NOTCH_LIVE : NOTCH) : wide ? LIVE : COMPACT;
+  const needs =
+    base.h +
+    (menuHere ? MENU_CHROME + styles.length * MENU_ROW : 0) +
+    (wide && look.text === "large" ? LARGE_TEXT : 0) +
+    largerBy(scaleOf(look));
+  const fitted = useRef({ w: 0, h: 0 });
   useEffect(() => {
-    if (!isVisible) return;
-    const base = wide ? LIVE : COMPACT;
-    const extra = menuHere ? MENU_CHROME + styles.length * MENU_ROW : 0;
-    commands.resizeRecordingOverlay(base.w, base.h + extra);
-  }, [menuHere, wide, isVisible, styles.length]);
+    if (!isVisible) {
+      fitted.current = { w: 0, h: 0 };
+      return;
+    }
+    const fit = () => {
+      fitted.current = { w: base.w, h: needs };
+      void commands.resizeRecordingOverlay(base.w, needs);
+    };
+    const smaller = needs < fitted.current.h || base.w < fitted.current.w;
+    if (!notch || !smaller) return fit();
+    const id = setTimeout(fit, motionMs("--dur-morph", 560));
+    return () => clearTimeout(id);
+  }, [needs, base.w, isVisible, notch]);
   // The last words shown, for the card to leave with.
   if (showCard)
     cardRef.current = {
@@ -1027,241 +1114,344 @@ const RecordingOverlay: React.FC = () => {
                       : null;
   if (activeStatus) lastStatusRef.current = activeStatus;
   const shownStatus = activeStatus ?? lastStatusRef.current;
-  const contextChipsOn = (chipsOn || menuOpen) && !activeStatus;
+  // In the notch the style stays on its line until there is something to say
+  // instead: a line that came and went would make the whole shape bob.
+  const inTake = isVisible && (!pasted || doneFlash) && !shownNotice;
+  const contextChipsOn =
+    (chipsOn || menuOpen || (!!notch && showChips && inTake)) && !activeStatus;
+  const grown =
+    !exiting && (inTake || !!shownNotice || !!activeStatus || (docked && peek));
+  // One row, level with the notch: the bars say what is going on. A line drops
+  // down for what they can't say, for a style that is new since the last take,
+  // and when it is pointed at.
+  const appHere = !!destination && showChips && barShows !== "style";
+  const colours = useMemo(
+    () =>
+      notch && appHere && tint && look.mark === "auto"
+        ? blend(tint, NOTCH_BARS)
+        : undefined,
+    [notch, appHere, tint, look.mark],
+  );
+  const notchLine =
+    !shownNotice &&
+    (menuOpen ||
+      (!!activeStatus &&
+        (line === "always" || near || !SHOWN_BY_BARS.test(activeStatus.key))) ||
+      (docked && peek) ||
+      (showChips &&
+        chips !== "app" &&
+        inTake &&
+        (line === "always" || near || newStyle)));
+
+  const talkOrStop = () => {
+    if (!docked && !canStop) return;
+    setPeek(false);
+    void commands.toggleDictationFromBar();
+  };
+
+  const menuPart = menuHere && (
+    <div
+      className="kp-menu"
+      data-out={!menuOpen || undefined}
+      role="menu"
+      aria-label={t("overlay.style.label")}
+    >
+      {styles.map((s, i) => (
+        <button
+          key={s.id ?? "none"}
+          type="button"
+          role="menuitemradio"
+          aria-checked={i === styleIndex}
+          className="kp-menu-item"
+          onClick={() => pickStyle(s.id)}
+        >
+          <span className="kp-key" dir="ltr">
+            {os === "macos" && i < 5 ? "⌘" + i : ""}
+          </span>
+          <span className="kp-menu-name">{s.name}</span>
+          <Check className="kp-check" size={13} aria-hidden="true" />
+        </button>
+      ))}
+      <div className="kp-menu-foot" aria-hidden="true">
+        <span className="kp-key" dir="ltr">
+          {os === "macos" ? "⌘← ⌘→" : "Alt+← Alt+→"}
+        </span>
+        {t("overlay.style.switch")}
+      </div>
+    </div>
+  );
+  const cardPart = cardHere && (
+    <div className="kp-card" data-out={!showCard || undefined}>
+      <div
+        className="kp-card-text"
+        dir={cardRef.current?.auto ? "auto" : undefined}
+        ref={capRef}
+        onScroll={() => {
+          const el = capRef.current;
+          if (!el) return;
+          pinnedRef.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight <= 16;
+        }}
+      >
+        {cardRef.current?.words}
+      </div>
+    </div>
+  );
+  const chipsPart = (
+    <div
+      className="kp-chips-slot"
+      data-out={(!!notch && !notchLine) || undefined}
+    >
+      <div className="kp-chips" data-on={contextChipsOn || undefined}>
+        {destination && !notch && chips !== "style" && (
+          <div
+            className="kp-chip kp-dest"
+            aria-label={t("overlay.destination", {
+              app: destination.name,
+            })}
+          >
+            {destination.icon ? (
+              <img src={destination.icon} alt="" width={16} height={16} />
+            ) : (
+              <span className="kp-dest-plate" aria-hidden="true" />
+            )}
+            <span className="kp-dest-name">{destination.name}</span>
+          </div>
+        )}
+        {chips !== "app" && (
+          <button
+            type="button"
+            className="kp-chip kp-style"
+            aria-expanded={menuOpen}
+            aria-label={t("overlay.style.label")}
+            title={`${t("overlay.style.label")} (${os === "macos" ? "⌘/" : "Alt+/"})`}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <Swap id={styleName}>
+              {os === "macos" &&
+                rowId === styleId &&
+                styleIndex >= 0 &&
+                styleIndex < 5 && (
+                  <span className="kp-key" dir="ltr">
+                    {"⌘" + styleIndex}
+                  </span>
+                )}
+              <span>{styleName}</span>
+            </Swap>
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+              <path
+                d="M2 3.5 L5 6.5 L8 3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
+        {context &&
+          styleId !== null &&
+          (subjectField ? (
+            <div className="kp-chip kp-context">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2.5 4h7M2.5 7.5h5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="kp-context-text">
+                {t("overlay.context.subject")}
+              </span>
+            </div>
+          ) : (
+            <div
+              className="kp-chip kp-context"
+              title={t("overlay.context.label")}
+              aria-label={`${t("overlay.context.label")}: ${
+                context.title ?? t("overlay.context.draft")
+              }`}
+            >
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="kp-context-text" dir="auto">
+                {context.title ?? t("overlay.context.draft")}
+              </span>
+            </div>
+          ))}
+      </div>
+      <div
+        className="kp-status-layer"
+        data-on={!!activeStatus || undefined}
+        aria-live="polite"
+      >
+        {shownStatus && (
+          <StatusLabel
+            status={shownStatus}
+            cancel={
+              canCancel && activeStatus
+                ? {
+                    label: t("tray.cancel"),
+                    onClick: () => void commands.cancelOperation(),
+                  }
+                : undefined
+            }
+          />
+        )}
+      </div>
+    </div>
+  );
+  // One button and one bar from the resting handle to the last fold, and under
+  // a notice, so nothing is swapped mid-move. While a key is held it's only a
+  // picture: letting go ends it.
+  const barPart = (
+    <button
+      type="button"
+      className={`kp-bar ${docked ? "kp-handle" : "kp-take"}`}
+      tabIndex={docked || canStop ? 0 : -1}
+      aria-hidden={!(docked || canStop) || !!shownNotice || undefined}
+      aria-label={
+        docked
+          ? t("overlay.rest.label", {
+              keys: holdKeys ? formatKeyCombination(holdKeys, os) : "",
+            })
+          : t("overlay.rest.stop")
+      }
+      onMouseEnter={() => !(notch && docked) && setPeek(true)}
+      onMouseLeave={() => !(notch && docked) && setPeek(false)}
+      onFocus={() => docked && setPeek(true)}
+      onBlur={() => docked && setPeek(false)}
+      onClick={(e) => {
+        e.stopPropagation();
+        talkOrStop();
+      }}
+    >
+      <KalimaBar
+        ready={docked || captureReady}
+        quiet={quiet}
+        count={notch ? NOTCH_BARS : undefined}
+        colours={colours}
+        phase={shownNotice ? "hidden" : barPhase}
+        tone={barTone}
+        level={level}
+        reduced={reduceMotion}
+        calm={motion === "calm"}
+        stay={keepOnScreen && !shownNotice && !notch}
+      />
+    </button>
+  );
+  const noticePart = shown && (
+    <button
+      type="button"
+      data-out={!shownNotice || undefined}
+      className={`kp-notice level-${shown.level}`}
+      onClick={() => commands.dismissOverlayNotice()}
+    >
+      <NoticeBadgeIcon className="kp-notice-glyph" />
+      <span>{noticeTitle}</span>
+      {COPIED_NOTICES.has(shown.code) && (
+        <kbd className="kp-notice-key" dir="ltr" aria-hidden="true">
+          {os === "macos" ? "⌘V" : "Ctrl+V"}
+        </kbd>
+      )}
+    </button>
+  );
+  const showing =
+    !exiting &&
+    (isVisible ||
+      pasted ||
+      docked ||
+      hasEnhancementChip ||
+      !!switchedLang ||
+      !!keptFor);
+
+  if (notch?.notch)
+    return (
+      <div
+        dir={direction}
+        data-motion={motion}
+        className={`kp-stage notch ${showing ? "show" : ""}`}
+      >
+        <NotchShape
+          notch={notch.notch}
+          drawn={notch.drawn}
+          mode={grown ? "open" : docked ? "rest" : "folded"}
+          size={scaleOf(look)}
+          side={side}
+          wide={wide || !!shownNotice}
+          onMouseEnter={() => {
+            setNear(true);
+            if (docked) setPeek(true);
+          }}
+          onMouseLeave={() => {
+            setNear(false);
+            if (docked) setPeek(false);
+          }}
+          onClick={() => docked && talkOrStop()}
+          lead={
+            destination && appHere ? (
+              <span
+                className="kp-notch-app"
+                role="img"
+                aria-label={t("overlay.destination", {
+                  app: destination.name,
+                })}
+                title={destination.name}
+              >
+                {destination.icon ? (
+                  <img src={destination.icon} alt="" width={18} height={18} />
+                ) : (
+                  <span className="kp-dest-plate" aria-hidden="true" />
+                )}
+              </span>
+            ) : (
+              <KalimaMark width={17} />
+            )
+          }
+          trail={barPart}
+        >
+          {noticePart}
+          {chipsPart}
+          {cardPart}
+          {menuPart}
+        </NotchShape>
+      </div>
+    );
 
   // Never taken off the page, only faded: what is there can move in. A part
   // that was put on the page as it was shown would cut in at full strength.
   return (
     <div
       dir={direction}
-      className={`kp-stage ${position} ${!exiting && (isVisible || pasted || docked || hasEnhancementChip || !!switchedLang || !!keptFor) ? "show" : ""}`}
+      data-motion={motion}
+      className={`kp-stage ${position} ${showing ? "show" : ""}`}
     >
-      {menuHere && (
-        <div
-          className="kp-menu"
-          data-out={!menuOpen || undefined}
-          role="menu"
-          aria-label={t("overlay.style.label")}
-        >
-          {styles.map((s, i) => (
-            <button
-              key={s.id ?? "none"}
-              type="button"
-              role="menuitemradio"
-              aria-checked={i === styleIndex}
-              className="kp-menu-item"
-              onClick={() => pickStyle(s.id)}
-            >
-              <span className="kp-key" dir="ltr">
-                {os === "macos" && i < 5 ? "⌘" + i : ""}
-              </span>
-              <span className="kp-menu-name">{s.name}</span>
-              <Check className="kp-check" size={13} aria-hidden="true" />
-            </button>
-          ))}
-          <div className="kp-menu-foot" aria-hidden="true">
-            <span className="kp-key" dir="ltr">
-              {os === "macos" ? "⌘← ⌘→" : "Alt+← Alt+→"}
-            </span>
-            {t("overlay.style.switch")}
-          </div>
-        </div>
-      )}
-
-      {cardHere && (
-        <div className="kp-card" data-out={!showCard || undefined}>
-          <div
-            className="kp-card-text"
-            dir={cardRef.current?.auto ? "auto" : undefined}
-            ref={capRef}
-            onScroll={() => {
-              const el = capRef.current;
-              if (!el) return;
-              pinnedRef.current =
-                el.scrollHeight - el.scrollTop - el.clientHeight <= 16;
-            }}
-          >
-            {cardRef.current?.words}
-          </div>
-        </div>
-      )}
-
-      <div className="kp-chips-slot">
-        <div className="kp-chips" data-on={contextChipsOn || undefined}>
-          {destination && chips !== "style" && (
-            <div
-              className="kp-chip kp-dest"
-              aria-label={t("overlay.destination", {
-                app: destination.name,
-              })}
-            >
-              {destination.icon ? (
-                <img src={destination.icon} alt="" width={16} height={16} />
-              ) : (
-                <span className="kp-dest-plate" aria-hidden="true" />
-              )}
-              <span className="kp-dest-name">{destination.name}</span>
-            </div>
-          )}
-          {chips !== "app" && (
-            <button
-              type="button"
-              className="kp-chip kp-style"
-              aria-expanded={menuOpen}
-              aria-label={t("overlay.style.label")}
-              title={`${t("overlay.style.label")} (${os === "macos" ? "⌘/" : "Alt+/"})`}
-              onClick={() => setMenuOpen((o) => !o)}
-            >
-              <Swap id={styleName}>
-                {os === "macos" &&
-                  rowId === styleId &&
-                  styleIndex >= 0 &&
-                  styleIndex < 5 && (
-                    <span className="kp-key" dir="ltr">
-                      {"⌘" + styleIndex}
-                    </span>
-                  )}
-                <span>{styleName}</span>
-              </Swap>
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2 3.5 L5 6.5 L8 3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          )}
-          {context &&
-            styleId !== null &&
-            (subjectField ? (
-              <div className="kp-chip kp-context">
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2.5 4h7M2.5 7.5h5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <span className="kp-context-text">
-                  {t("overlay.context.subject")}
-                </span>
-              </div>
-            ) : (
-              <div
-                className="kp-chip kp-context"
-                title={t("overlay.context.label")}
-                aria-label={`${t("overlay.context.label")}: ${
-                  context.title ?? t("overlay.context.draft")
-                }`}
-              >
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2.5 3.5h7M2.5 6h7M2.5 8.5h4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <span className="kp-context-text" dir="auto">
-                  {context.title ?? t("overlay.context.draft")}
-                </span>
-              </div>
-            ))}
-        </div>
-        <div
-          className="kp-status-layer"
-          data-on={!!activeStatus || undefined}
-          aria-live="polite"
-        >
-          {shownStatus && (
-            <StatusLabel
-              status={shownStatus}
-              cancel={
-                canCancel && activeStatus
-                  ? {
-                      label: t("tray.cancel"),
-                      onClick: () => void commands.cancelOperation(),
-                    }
-                  : undefined
-              }
-            />
-          )}
-        </div>
-      </div>
-      {/* One button and one bar from the resting handle to the last fold,
-              and under a notice, so nothing is swapped mid-move. While a key
-              is held it's only a picture: letting go ends it. */}
+      {menuPart}
+      {cardPart}
+      {chipsPart}
       <div className="kp-seat">
-        <button
-          type="button"
-          className={`kp-bar ${docked ? "kp-handle" : "kp-take"}`}
-          tabIndex={docked || canStop ? 0 : -1}
-          aria-hidden={!(docked || canStop) || !!shownNotice || undefined}
-          aria-label={
-            docked
-              ? t("overlay.rest.label", {
-                  keys: holdKeys ? formatKeyCombination(holdKeys, os) : "",
-                })
-              : t("overlay.rest.stop")
-          }
-          onMouseEnter={() => setPeek(true)}
-          onMouseLeave={() => setPeek(false)}
-          onFocus={() => docked && setPeek(true)}
-          onBlur={() => docked && setPeek(false)}
-          onClick={() => {
-            if (!docked && !canStop) return;
-            setPeek(false);
-            commands.toggleDictationFromBar();
-          }}
-        >
-          <KalimaBar
-            ready={docked || captureReady}
-            quiet={quiet}
-            phase={shownNotice ? "hidden" : barPhase}
-            tone={barTone}
-            level={level}
-            reduced={reduceMotion}
-            stay={keepOnScreen && !shownNotice}
-          />
-        </button>
-        {shown && (
-          <button
-            type="button"
-            data-out={!shownNotice || undefined}
-            className={`kp-notice level-${shown.level}`}
-            onClick={() => commands.dismissOverlayNotice()}
-          >
-            <NoticeBadgeIcon className="kp-notice-glyph" />
-            <span>{noticeTitle}</span>
-            {COPIED_NOTICES.has(shown.code) && (
-              <kbd className="kp-notice-key" dir="ltr" aria-hidden="true">
-                {os === "macos" ? "⌘V" : "Ctrl+V"}
-              </kbd>
-            )}
-          </button>
-        )}
+        {barPart}
+        {noticePart}
       </div>
     </div>
   );

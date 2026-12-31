@@ -7,7 +7,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  /* A bar and the gap after it are always 8px, however thick the bar is. */
+  gap: calc(8px - var(--bar-tick, 4px));
   overflow: hidden;
   border-radius: 999px;
   /* Lit from above, like a small object on the screen. */
@@ -27,7 +28,10 @@
     0 1px 2px rgb(0 0 0 / calc(var(--bar-shadow, 0) * 1.2)),
     0 5px 16px rgb(0 0 0 / calc(var(--bar-shadow, 0) * 1.25)),
     0 0 calc(4px + 12px * var(--bar-voice, 0))
-      rgb(255 255 255 / calc(0.1 * var(--bar-voice, 0)));
+      rgb(
+        var(--bar-glow-rgb, 255 255 255) /
+          calc(var(--bar-glow, 0.1) * var(--bar-voice, 0))
+      );
   transform-origin: center;
   transition: box-shadow var(--dur-pop) var(--ease-out-soft);
 }
@@ -42,7 +46,10 @@
   position: relative;
   display: block;
   flex-shrink: 0;
-  width: 4px;
+  /* Square as it turns into a diamond, whatever its thickness. */
+  width: calc(
+    var(--bar-tick, 4px) + (4px - var(--bar-tick, 4px)) * var(--bar-turn, 0)
+  );
   height: 4px;
   border-radius: 999px;
   background: var(--bar-mark, #fff);

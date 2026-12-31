@@ -28,7 +28,36 @@ export type Look = {
   /** "black", "white", "app" (the app's colour) or a hex colour. */
   bar: string;
   size: "small" | "regular" | "large";
+  /** How big it is drawn, in percent; 0 goes by `size`, which came first. */
+  scale: number;
+  /** The bars in it: "auto" (black or white, as reads on it), "app" or a hex. */
+  mark: string;
+  weight: "fine" | "regular" | "bold";
+  glow: "off" | "soft" | "strong";
+  /** How solid it is, in percent. */
+  solid: number;
+  /** The size of the live words. */
+  text: "small" | "regular" | "large";
 };
+
+/** What the bar looks like until it is changed, by setting. */
+export const BAR_DEFAULTS = {
+  bar_color: DEFAULT_BAR,
+  bar_size: "regular",
+  bar_mark: "auto",
+  bar_weight: "regular",
+  bar_glow: "soft",
+  bar_solid: 100,
+  bar_motion: "lively",
+  bar_scale: 0,
+  bar_side: 48,
+  bar_line: "needed",
+  bar_text: "regular",
+} as const satisfies Partial<AppSettings>;
+
+const TICKS = { fine: "3px", bold: "5px" };
+const GLOWS = { off: "0", strong: "0.5" };
+const TEXTS = { small: "12.5px", large: "17px" };
 
 const SIZES: Record<Look["size"], number> = {
   small: 0.85,
@@ -36,6 +65,17 @@ const SIZES: Record<Look["size"], number> = {
   large: 1.2,
 };
 
+/** The bar's own size, 1 being Kalima's (`bar_scale` in settings.rs). */
+export const scaleOf = ({ size, scale }: Pick<Look, "size" | "scale">) =>
+  scale ? Math.min(140, Math.max(70, scale)) / 100 : (SIZES[size] ?? 1);
+
+/** The least the notch reaches past each side: the bars, and a little room
+ * round them. In the slider's own steps. */
+export const sideNeeded = (scale: number) =>
+  Math.max(40, Math.ceil((40 * scale) / 4) * 4);
+
+/** The notch's own, which nothing can recolour. */
+const NOTCH = "#000000";
 const LIGHT = "#efeeed";
 const DARK = "#232121";
 const INK = "#151413";
@@ -66,7 +106,7 @@ export const contrast = (a: string, b: string) => {
 
 /** Lightness, chroma and hue as the eye sees them (OKLCH). */
 type Lch = [number, number, number];
-const toLch = (hex: string): Lch => {
+export const toLch = (hex: string): Lch => {
   const [r, g, b] = toRgb(hex).map(linear);
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
@@ -79,7 +119,7 @@ const toLch = (hex: string): Lch => {
     Math.atan2(B, A),
   ];
 };
-const fromLch = ([L, C, h]: Lch): string => {
+export const fromLch = ([L, C, h]: Lch): string => {
   // Less colour until the screen can show it, so a hue never shifts.
   for (let c = C; ; c = c < 0.004 ? 0 : c * 0.94) {
     const A = c * Math.cos(h);
@@ -112,12 +152,12 @@ export const apart = (a: string, b: string) => {
     C1 * Math.sin(h1) - C2 * Math.sin(h2),
   );
 };
-const shade = (hex: string, by: number) => {
+export const shade = (hex: string, by: number) => {
   const [L, C, h] = toLch(hex);
   return fromLch([Math.min(1, Math.max(0, L + by)), C, h]);
 };
 /** The nearest shade of `hex` that stands `least` clear of `ground`. */
-const clearOf = (hex: string, ground: string, least: number) => {
+export const clearOf = (hex: string, ground: string, least: number) => {
   const step = luminance(ground) > 0.18 ? -0.01 : 0.01;
   let out = hex;
   for (let i = 1; contrast(out, ground) < least && i <= 100; i++)
@@ -165,14 +205,29 @@ export const accentVars = (accent: string): Record<string, string> => {
   return vars;
 };
 
-/** Every variable the bar's colour and size set. */
+const channels = (hex: string) =>
+  toRgb(hex)
+    .map((c) => Math.round(c * 255))
+    .join(" ");
+
+/** Every variable the bar's colour, size and styling set. */
 export const barVars = ({
   accent,
   bar,
   size,
+  scale,
+  mark: marks,
+  weight,
+  glow,
+  solid,
+  text,
 }: Look): Record<string, string> => {
   const vars: Record<string, string> = {};
-  if (size !== "regular") vars["--bar-size"] = String(SIZES[size] ?? 1);
+  const drawn = scaleOf({ size, scale });
+  if (drawn !== 1) vars["--bar-size"] = String(drawn);
+  if (weight !== "regular") vars["--bar-tick"] = TICKS[weight] ?? "4px";
+  if (glow !== "soft") vars["--bar-glow"] = GLOWS[glow] ?? "0.1";
+  if (text !== "regular") vars["--bar-text"] = TEXTS[text] ?? "14px";
   const app = isHex(accent) ? accent.toLowerCase() : DEFAULT_ACCENT;
   const base =
     bar === "white"
@@ -196,6 +251,29 @@ export const barVars = ({
       vars["--bar-lip"] = "rgba(0, 0, 0, 0.06)";
     }
   }
+  // The colour picked for the bars, in the nearest shade that shows.
+  const picked =
+    marks === "app" ? app : isHex(marks) ? marks.toLowerCase() : null;
+  if (picked) {
+    mark = clearOf(picked, body, 3);
+    vars["--bar-mark"] = mark;
+    vars["--bar-glow-rgb"] = channels(mark);
+    const onNotch = clearOf(picked, NOTCH, 3);
+    vars["--bar-notch-mark"] = onNotch;
+    vars["--bar-notch-glow"] = channels(onNotch);
+  }
+  if (solid < 100) {
+    const by = Math.max(40, solid) / 100;
+    vars["--bar-top"] = rgba(vars["--bar-top"] ?? "#1f1e1d", by);
+    vars["--bar-bottom"] = rgba(vars["--bar-bottom"] ?? "#121110", by);
+  }
+  // In the notch the fill lies on black.
+  const dark = apart(app, NOTCH) < 0.3;
+  if (app !== DEFAULT_ACCENT) {
+    const filled = dark ? "#ffffff" : app;
+    vars["--bar-notch-fill"] = filled;
+    vars["--bar-notch-ink"] = onTop(filled);
+  }
   // A finished rewrite fills the bar with the app's colour. On a bar of that
   // colour already, it turns over instead, so the change still shows.
   const same = apart(app, body) < 0.15;
@@ -215,6 +293,14 @@ const NAMES = [
     `--${side}-accent-ring`,
   ]),
   "--bar-size",
+  "--bar-tick",
+  "--bar-glow",
+  "--bar-glow-rgb",
+  "--bar-text",
+  "--bar-notch-mark",
+  "--bar-notch-glow",
+  "--bar-notch-fill",
+  "--bar-notch-ink",
   "--bar-top",
   "--bar-bottom",
   "--bar-mark",
@@ -231,6 +317,12 @@ export const lookOf = (s: Partial<AppSettings> | null | undefined): Look => ({
   accent: s?.accent_color ?? DEFAULT_ACCENT,
   bar: s?.bar_color ?? DEFAULT_BAR,
   size: s?.bar_size ?? "regular",
+  scale: s?.bar_scale ?? 0,
+  mark: s?.bar_mark ?? "auto",
+  weight: s?.bar_weight ?? "regular",
+  glow: s?.bar_glow ?? "soft",
+  solid: s?.bar_solid ?? 100,
+  text: s?.bar_text ?? "regular",
 });
 
 /** Put a look on the page and remember it for the next launch. */

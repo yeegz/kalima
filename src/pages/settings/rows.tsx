@@ -192,7 +192,13 @@ export const Slider: React.FC<{
 };
 
 /** Small window pictures with the pill drawn in place (bar position, appearance). */
-export type PicDef = { bg: string; side: string; pillTop?: number };
+export type PicDef = {
+  bg: string;
+  side: string;
+  pillTop?: number;
+  /** The pill hangs from the top edge, as the notch does. */
+  notch?: boolean;
+};
 export function Pictures<V extends string>({
   label,
   value,
@@ -228,7 +234,11 @@ export function Pictures<V extends string>({
             >
               <span className="picside" style={{ background: o.pic.side }} />
               {o.pic.pillTop !== undefined && (
-                <span className="picpill" style={{ top: o.pic.pillTop }} />
+                <span
+                  className="picpill"
+                  data-notch={o.pic.notch}
+                  style={{ top: o.pic.pillTop }}
+                />
               )}
             </span>
             <span
@@ -318,9 +328,18 @@ export function Swatches({
   );
 }
 
+/** A swatch of colours that come from somewhere else. */
+export const TINTED = "url(#swatch-tinted)";
+
 /** The nuqta, with a check when picked, or a plus while it has no colour. */
 const Diamond: React.FC<{ fill: string; ink: string }> = ({ fill, ink }) => (
   <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+    {fill === TINTED && (
+      <linearGradient id="swatch-tinted">
+        <stop offset="0.1" stopColor="#f08a5d" />
+        <stop offset="0.9" stopColor="#8f86d8" />
+      </linearGradient>
+    )}
     <rect
       x="5.5"
       y="5.5"

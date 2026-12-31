@@ -95,7 +95,7 @@
         "name": "Storlek"
       },
       "above": {
-        "name": "Ovanför fältet medan du pratar"
+        "name": "Vad den visar medan du pratar"
       },
       "handle": {
         "name": "Behåll fältet på skärmen",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Föreslå ett svar",
         "detail": "Skriver vad du kan svara på det som just frågades."
+      },
+      "barMark": {
+        "name": "Streckens färg",
+        "detail": "Automatiskt tar dem från ikonen för appen du pratar i."
+      },
+      "barWeight": {
+        "name": "Streckens tjocklek"
+      },
+      "barText": {
+        "name": "Ordens storlek"
+      },
+      "barSolid": {
+        "name": "Täckning"
+      },
+      "barLine": {
+        "name": "Under utskärningen"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Liten",
       "regular": "Normal",
       "large": "Stor",
-      "play": "Visa hur det rör sig"
+      "play": "Visa hur det rör sig",
+      "notch": "Utskärningen",
+      "fine": "Tunna",
+      "bold": "Tjocka",
+      "needed": "Vid behov",
+      "always": "Alltid"
     },
     "sound": {
       "marimba": "Mjukt",

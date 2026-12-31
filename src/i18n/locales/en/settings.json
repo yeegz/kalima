@@ -95,7 +95,7 @@
         "name": "Size"
       },
       "above": {
-        "name": "Above the bar while you talk"
+        "name": "What it shows while you talk"
       },
       "handle": {
         "name": "Keep the bar on screen",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Suggest an answer",
         "detail": "Writes what you could say to what was just asked."
+      },
+      "barMark": {
+        "name": "Colour of the lines",
+        "detail": "Automatic takes them from the icon of the app you're talking into."
+      },
+      "barWeight": {
+        "name": "Thickness of the lines"
+      },
+      "barText": {
+        "name": "Size of the words"
+      },
+      "barSolid": {
+        "name": "How solid it is"
+      },
+      "barLine": {
+        "name": "Under the notch"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Small",
       "regular": "Regular",
       "large": "Large",
-      "play": "Show how it moves"
+      "play": "Show how it moves",
+      "notch": "Notch",
+      "fine": "Thin",
+      "bold": "Thick",
+      "needed": "When needed",
+      "always": "Always"
     },
     "sound": {
       "marimba": "Soft",

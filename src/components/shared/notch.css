@@ -1,0 +1,200 @@
+/* The dictation bar as the notch, grown (NotchShape.tsx). It is the notch's own
+   black and has its corners; what is inside keeps the width it will have, so
+   nothing wraps anew while the shape moves. */
+.nt {
+  /* The bars, and the fill of a finished rewrite, as they read on black
+     (lib/utils/look.ts). */
+  --bar-mark: var(--bar-notch-mark, #fff);
+  --bar-fill: var(--bar-notch-fill, #ff6a1a);
+  --bar-fill-ink: var(--bar-notch-ink, #1f0a03);
+  position: relative;
+  flex: none;
+  margin-inline: auto;
+  color: #fff;
+  background: #000;
+  border-radius: 0 0 14px 14px;
+  /* None while it is one row, like the notch itself. */
+  box-shadow: 0 8px 14px -6px rgba(0, 0, 0, 0);
+  transition:
+    width var(--dur-spring-pop) var(--nt-spring, var(--spring-pill)),
+    height var(--dur-surface) var(--spring-surface),
+    border-radius var(--dur-smooth) var(--ease-out),
+    box-shadow var(--dur-smooth) var(--ease-out);
+}
+/* With something under it: below it only, for beside it is the menu bar. */
+.nt[data-mode="open"][data-tall] {
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 8px 14px -6px rgba(0, 0, 0, 0.4);
+}
+/* Back it goes faster than it came, without a bounce, and from a slow start:
+   a curve that is quickest at first looked like a cut. */
+.nt[data-mode="folded"],
+.nt[data-mode="rest"] {
+  border-radius: 0 0 11px 11px;
+  box-shadow: 0 8px 14px -6px rgba(0, 0, 0, 0);
+  transition:
+    width var(--dur-snappy) var(--ease-layout),
+    height var(--dur-snappy) var(--ease-layout),
+    border-radius var(--dur-snappy) var(--ease-layout),
+    box-shadow var(--dur-press) var(--ease-out-soft);
+}
+/* Where it meets the edge of the screen it flares out, as the notch does. */
+.nt::before,
+.nt::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  transition: scale var(--dur-smooth) var(--ease-out) var(--dur-press);
+}
+.nt::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 100%, transparent 6.6px, #000 7.1px);
+  transform-origin: 100% 0;
+}
+.nt::after {
+  left: 100%;
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent 6.6px,
+    #000 7.1px
+  );
+  transform-origin: 0 0;
+}
+.nt:not([data-mode="open"])::before,
+.nt:not([data-mode="open"])::after {
+  scale: 0;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.nt-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+/* Light on its lower edge, so black keeps a shape on a dark screen. */
+.nt-clip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+  -webkit-mask-image: linear-gradient(transparent 40%, #000);
+  mask-image: linear-gradient(transparent 40%, #000);
+  pointer-events: none;
+  transition: opacity var(--dur-micro) var(--ease-out-soft);
+}
+.nt[data-mode="folded"] .nt-clip::after {
+  opacity: 0;
+}
+.nt-in {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--nt-width);
+  transform: translateX(-50%);
+  /* Once there is room for it. */
+  transition: opacity var(--dur-pop) var(--ease-out-soft) var(--dur-press);
+}
+.nt:not([data-mode="open"]) .nt-in {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-press) var(--ease-out-soft);
+}
+.nt-row {
+  display: flex;
+  align-items: center;
+  height: var(--nt-row);
+}
+.nt-gap {
+  flex: none;
+  width: var(--nt-gap);
+}
+.nt-ear {
+  display: flex;
+  align-items: center;
+  /* Flex, not grid: what is wider than its place still sits on its middle. */
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding-inline-start: var(--nt-inner);
+  transition: transform var(--dur-spring-pop)
+    var(--nt-spring, var(--spring-pill));
+}
+.nt-app {
+  padding-inline: 0 var(--nt-inner);
+}
+.nt-app > * {
+  flex: none;
+  zoom: var(--bar-size, 1);
+}
+/* They come out from behind the notch, and go back there. */
+.nt:not([data-mode="open"]) .nt-ear {
+  transform: translateX(var(--nt-behind)) scale(0.7);
+  transition: transform var(--dur-snappy) var(--ease-layout);
+}
+.nt {
+  --nt-behind: -26px;
+}
+.nt-app {
+  --nt-behind: 26px;
+}
+[dir="rtl"] .nt-bars {
+  --nt-behind: 26px;
+}
+[dir="rtl"] .nt-app {
+  --nt-behind: -26px;
+}
+/* The bar has no body of its own here: the notch is its body. */
+.nt .kalima-bar {
+  flex: none;
+  zoom: calc(var(--bar-size, 1) * 0.48);
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+.nt .kalima-bar-tick {
+  transition: background-color var(--dur-pop) var(--ease-out-soft);
+  box-shadow: 0 0 calc(18px * var(--bar-voice, 0))
+    rgb(
+      var(--bar-notch-glow, 255 255 255) /
+        calc(var(--bar-glow, 0.1) * var(--bar-voice, 0) * 1.6)
+    );
+}
+/* A finished rewrite lands as a small drop of colour, not a slab. */
+.nt .kalima-bar-fill {
+  inset: 0 26px;
+}
+/* What is under the notch, as tall as what is in it. */
+.nt-below {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* Kept on screen: a mark to find it by. */
+.nt-lip {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 34px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translateX(-50%);
+  transition: opacity var(--dur-micro) var(--ease-out-soft) var(--dur-press);
+}
+.nt:not([data-mode="rest"]) .nt-lip {
+  opacity: 0;
+  transition: opacity var(--dur-press) var(--ease-out-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt .nt-ear,
+  .nt:not([data-mode="open"]) .nt-ear {
+    transform: none;
+    transition: none;
+  }
+}

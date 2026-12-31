@@ -95,7 +95,7 @@
         "name": "Größe"
       },
       "above": {
-        "name": "Über der Leiste, während du sprichst"
+        "name": "Was sie zeigt, während du sprichst"
       },
       "handle": {
         "name": "Leiste auf dem Bildschirm lassen",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Antwort vorschlagen",
         "detail": "Schreibt, was du auf die eben gestellte Frage sagen könntest."
+      },
+      "barMark": {
+        "name": "Farbe der Striche",
+        "detail": "Automatisch nimmt sie vom Symbol der App, in die du sprichst."
+      },
+      "barWeight": {
+        "name": "Dicke der Striche"
+      },
+      "barText": {
+        "name": "Größe der Wörter"
+      },
+      "barSolid": {
+        "name": "Deckkraft"
+      },
+      "barLine": {
+        "name": "Unter der Notch"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Klein",
       "regular": "Normal",
       "large": "Groß",
-      "play": "Bewegung zeigen"
+      "play": "Bewegung zeigen",
+      "notch": "Notch",
+      "fine": "Dünn",
+      "bold": "Dick",
+      "needed": "Bei Bedarf",
+      "always": "Immer"
     },
     "sound": {
       "marimba": "Sanft",

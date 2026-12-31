@@ -214,6 +214,24 @@ const settingUpdaters: {
     commands.changeKalimaSetting("bar_color", value as string),
   bar_size: (value) =>
     commands.changeKalimaSetting("bar_size", value as string),
+  bar_mark: (value) =>
+    commands.changeKalimaSetting("bar_mark", value as string),
+  bar_weight: (value) =>
+    commands.changeKalimaSetting("bar_weight", value as string),
+  bar_glow: (value) =>
+    commands.changeKalimaSetting("bar_glow", value as string),
+  bar_solid: (value) =>
+    commands.changeKalimaSetting("bar_solid", value as number),
+  bar_motion: (value) =>
+    commands.changeKalimaSetting("bar_motion", value as string),
+  bar_scale: (value) =>
+    commands.changeKalimaSetting("bar_scale", value as number),
+  bar_side: (value) =>
+    commands.changeKalimaSetting("bar_side", value as number),
+  bar_line: (value) =>
+    commands.changeKalimaSetting("bar_line", value as string),
+  bar_text: (value) =>
+    commands.changeKalimaSetting("bar_text", value as string),
   accent_color: (value) =>
     commands.changeKalimaSetting("accent_color", value as string),
   paste_where_started: (value) =>

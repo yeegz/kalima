@@ -95,7 +95,7 @@
         "name": "Taille"
       },
       "above": {
-        "name": "Au-dessus de la barre pendant que vous parlez"
+        "name": "Ce qu’elle montre pendant que vous parlez"
       },
       "handle": {
         "name": "Garder la barre à l’écran",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Proposer une réponse",
         "detail": "Rédige ce que vous pourriez répondre à la question qui vient d'être posée."
+      },
+      "barMark": {
+        "name": "Couleur des traits",
+        "detail": "Automatique les prend de l’icône de l’app dans laquelle tu parles."
+      },
+      "barWeight": {
+        "name": "Épaisseur des traits"
+      },
+      "barText": {
+        "name": "Taille des mots"
+      },
+      "barSolid": {
+        "name": "Opacité"
+      },
+      "barLine": {
+        "name": "Sous l’encoche"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Petite",
       "regular": "Normale",
       "large": "Grande",
-      "play": "Voir comment elle bouge"
+      "play": "Voir comment elle bouge",
+      "notch": "Encoche",
+      "fine": "Fins",
+      "bold": "Épais",
+      "needed": "Au besoin",
+      "always": "Toujours"
     },
     "sound": {
       "marimba": "Doux",

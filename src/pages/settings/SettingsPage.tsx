@@ -67,8 +67,8 @@ export const SettingsPage: React.FC<{
             : null,
         // A search for the group's own name shows the whole group.
         rows: t(`shell.groups.${g.id}`).toLowerCase().includes(q)
-          ? g.rows
-          : g.rows.filter((r) =>
+          ? [...g.rows, ...(g.more?.rows ?? [])]
+          : [...g.rows, ...(g.more?.rows ?? [])].filter((r) =>
               `${r.name} ${r.detail ?? ""}`.toLowerCase().includes(q),
             ),
       }))
@@ -102,6 +102,15 @@ export const SettingsPage: React.FC<{
           <h1 className="pagetitle">{t(`shell.groups.${current.id}`)}</h1>
           {current.lead}
           {current.custom ?? card(current.rows)}
+          {current.more && (
+            <section className="set-group">
+              <div className="set-group-head">
+                <h2 className="set-group-name">{current.more.name}</h2>
+                {current.more.action}
+              </div>
+              {card(current.more.rows)}
+            </section>
+          )}
           {current.note && <p className="set-note">{current.note}</p>}
         </div>
       </div>

@@ -95,7 +95,7 @@
         "name": "Velikost"
       },
       "above": {
-        "name": "Nad lištou, když mluvíte"
+        "name": "Co ukazuje, když mluvíte"
       },
       "handle": {
         "name": "Nechat lištu na obrazovce",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Navrhnout odpověď",
         "detail": "Napíše, co byste mohli odpovědět na právě položenou otázku."
+      },
+      "barMark": {
+        "name": "Barva čárek",
+        "detail": "Automatické je vezme z ikony aplikace, do které mluvíte."
+      },
+      "barWeight": {
+        "name": "Tloušťka čárek"
+      },
+      "barText": {
+        "name": "Velikost slov"
+      },
+      "barSolid": {
+        "name": "Krytí"
+      },
+      "barLine": {
+        "name": "Pod výřezem"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Malá",
       "regular": "Běžná",
       "large": "Velká",
-      "play": "Ukázat, jak se pohybuje"
+      "play": "Ukázat, jak se pohybuje",
+      "notch": "Výřez",
+      "fine": "Tenké",
+      "bold": "Silné",
+      "needed": "Podle potřeby",
+      "always": "Vždy"
     },
     "sound": {
       "marimba": "Jemný",

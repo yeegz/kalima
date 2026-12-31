@@ -13,7 +13,7 @@ mod matcher;
 mod organize;
 mod remote;
 mod voice;
-mod window;
+pub(crate) mod window;
 mod writer;
 
 pub use library::*;

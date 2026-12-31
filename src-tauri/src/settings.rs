@@ -134,6 +134,9 @@ pub enum OverlayPosition {
     /// falling back to the bottom when the caret can't be found.
     #[serde(rename = "near_text")]
     NearText,
+    /// Kalima: grown out of the notch (macOS). On a screen without one, a tab
+    /// about its size; on Windows and Linux, the same as Top.
+    Notch,
 }
 
 /// Which recording overlay to display. `Minimal` and `Live` share one base
@@ -631,6 +634,35 @@ pub struct AppSettings {
     /// Bar: how big it is drawn.
     #[serde(default)]
     pub bar_size: BarSize,
+    /// Bar: the colour of the bars in it: "auto" (what reads on it), "app" or a
+    /// hex colour.
+    #[serde(default = "default_bar_mark")]
+    pub bar_mark: String,
+    /// Bar: how thick the bars in it are.
+    #[serde(default)]
+    pub bar_weight: BarWeight,
+    /// Bar: the light that follows your voice.
+    #[serde(default)]
+    pub bar_glow: BarGlow,
+    /// Bar: how solid it is, in percent.
+    #[serde(default = "default_bar_solid")]
+    pub bar_solid: u8,
+    /// Bar: how it moves.
+    #[serde(default)]
+    pub bar_motion: BarMotion,
+    /// Bar: how big it is drawn, in percent. 0 goes by `bar_size`, which came
+    /// first.
+    #[serde(default)]
+    pub bar_scale: u8,
+    /// Bar: how far it reaches past each side of the notch, in points.
+    #[serde(default = "default_bar_side")]
+    pub bar_side: u8,
+    /// Bar: when it drops a line under the notch.
+    #[serde(default)]
+    pub bar_line: BarLine,
+    /// Bar: the size of the live words.
+    #[serde(default)]
+    pub bar_text: BarSize,
     /// App: the colour of buttons, links and a finished rewrite, as a hex colour.
     #[serde(default = "default_accent_color")]
     pub accent_color: String,
@@ -699,6 +731,72 @@ pub enum BarSize {
     #[default]
     Regular,
     Large,
+}
+
+/// How thick the bars in the bar are (Settings › Bar).
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum BarWeight {
+    Fine,
+    #[default]
+    Regular,
+    Bold,
+}
+
+/// The light round the bar that follows your voice (Settings › Bar).
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum BarGlow {
+    Off,
+    #[default]
+    Soft,
+    Strong,
+}
+
+/// How the bar moves (Settings › Bar).
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum BarMotion {
+    #[default]
+    Lively,
+    Calm,
+    Off,
+}
+
+/// When the bar in the notch drops a line under it (Settings › Bar).
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum BarLine {
+    /// Only for what the row beside the notch can't show.
+    #[default]
+    Needed,
+    /// For as long as it is open: the style, then what it is doing.
+    Always,
+}
+
+/// The app and the bars, with about their own room round them.
+fn default_bar_side() -> u8 {
+    48
+}
+
+/// How big the bar is drawn; 1 is Kalima's own.
+impl AppSettings {
+    pub fn bar_scale(&self) -> f64 {
+        match (self.bar_scale, self.bar_size) {
+            (0, BarSize::Small) => 0.85,
+            (0, BarSize::Regular) => 1.0,
+            (0, BarSize::Large) => 1.2,
+            (percent, _) => f64::from(percent.clamp(70, 140)) / 100.0,
+        }
+    }
+}
+
+fn default_bar_mark() -> String {
+    "auto".to_string()
+}
+
+fn default_bar_solid() -> u8 {
+    100
 }
 
 fn default_bar_color() -> String {
@@ -1450,6 +1548,15 @@ pub fn get_default_settings() -> AppSettings {
         bar_shows: BarShows::default(),
         bar_color: default_bar_color(),
         bar_size: BarSize::default(),
+        bar_mark: default_bar_mark(),
+        bar_weight: BarWeight::default(),
+        bar_glow: BarGlow::default(),
+        bar_solid: default_bar_solid(),
+        bar_motion: BarMotion::default(),
+        bar_scale: 0,
+        bar_side: default_bar_side(),
+        bar_line: BarLine::default(),
+        bar_text: BarSize::default(),
         accent_color: default_accent_color(),
         paste_where_started: true,
         text_size: TextSize::Default,

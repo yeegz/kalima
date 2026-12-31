@@ -74,9 +74,10 @@ fn window(app: &AppHandle) -> Option<WebviewWindow> {
     app.get_webview_window(LABEL)
 }
 
-/// The screen with a notch, or else the main one. Main thread only.
+/// The top of every screen, the main one first, each with the screen's own left
+/// edge. Main thread only.
 #[cfg(target_os = "macos")]
-fn find_place(_app: &AppHandle) -> Option<Place> {
+fn tops() -> Vec<(f64, Place)> {
     use objc2::runtime::AnyObject;
     use objc2::{class, msg_send, sel};
     use objc2_foundation::{NSEdgeInsets, NSRect};
@@ -86,40 +87,66 @@ fn find_place(_app: &AppHandle) -> Option<Place> {
     unsafe {
         let screens: *mut AnyObject = msg_send![class!(NSScreen), screens];
         if screens.is_null() {
-            return None;
+            return Vec::new();
         }
         let count: usize = msg_send![screens, count];
         let mut first: Option<NSRect> = None;
+        let mut tops = Vec::with_capacity(count);
         for i in 0..count {
             let screen: *mut AnyObject = msg_send![screens, objectAtIndex: i];
             let frame: NSRect = msg_send![screen, frame];
             // Cocoa measures up from the bottom of the first screen.
             let main = *first.get_or_insert(frame);
             let top = main.size.height - (frame.origin.y + frame.size.height);
-            let knows: bool = msg_send![screen, respondsToSelector: sel!(safeAreaInsets)];
-            if !knows {
-                break;
-            }
-            let safe: NSEdgeInsets = msg_send![screen, safeAreaInsets];
-            if safe.top <= 0.0 {
-                continue;
-            }
-            let left: NSRect = msg_send![screen, auxiliaryTopLeftArea];
-            let right: NSRect = msg_send![screen, auxiliaryTopRightArea];
-            let width = frame.size.width - left.size.width - right.size.width;
-            let middle = (left.size.width + frame.size.width - right.size.width) / 2.0;
-            return Some(Place {
-                x: frame.origin.x + middle,
+            let mut place = Place {
+                x: frame.origin.x + frame.size.width / 2.0,
                 y: top,
-                notch: Some((width, safe.top)),
-            });
+                notch: None,
+            };
+            let knows: bool = msg_send![screen, respondsToSelector: sel!(safeAreaInsets)];
+            if knows {
+                let safe: NSEdgeInsets = msg_send![screen, safeAreaInsets];
+                if safe.top > 0.0 {
+                    let left: NSRect = msg_send![screen, auxiliaryTopLeftArea];
+                    let right: NSRect = msg_send![screen, auxiliaryTopRightArea];
+                    let width = frame.size.width - left.size.width - right.size.width;
+                    let middle = (left.size.width + frame.size.width - right.size.width) / 2.0;
+                    place.x = frame.origin.x + middle;
+                    place.notch = Some((width, safe.top));
+                }
+            }
+            tops.push((frame.origin.x, place));
         }
-        first.map(|f| Place {
-            x: f.origin.x + f.size.width / 2.0,
-            y: 0.0,
-            notch: None,
-        })
+        tops
     }
+}
+
+/// The screen with a notch, or else the main one. Main thread only.
+#[cfg(target_os = "macos")]
+fn find_place(_app: &AppHandle) -> Option<Place> {
+    let tops = tops();
+    tops.iter()
+        .find(|(_, place)| place.notch.is_some())
+        .or(tops.first())
+        .map(|(_, place)| *place)
+}
+
+/// The top of the screen whose top left corner is there. Main thread only.
+#[cfg(target_os = "macos")]
+pub fn top_of(left: f64, top: f64) -> Option<Place> {
+    tops()
+        .into_iter()
+        .find(|(x, place)| (x - left).abs() < 2.0 && (place.y - top).abs() < 2.0)
+        .map(|(_, place)| place)
+}
+
+/// Whether the script hangs from this place now, so nothing else can.
+#[cfg(target_os = "macos")]
+pub fn hangs_from(app: &AppHandle, x: f64, y: f64) -> bool {
+    let (at_x, at_y) = held().at;
+    (at_x - x).abs() < NEAR.0 * 3.0
+        && (at_y - y).abs() < NEAR.1
+        && window(app).is_some_and(|w| w.is_visible().unwrap_or(false))
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -149,8 +176,9 @@ mod panel {
         PanelBuilder::<_, ScriptReaderPanel>::new(app, super::LABEL)
             .url(tauri::WebviewUrl::App(super::PAGE.into()))
             .title("")
-            // Over the menu bar, which the notch is part of.
-            .level(PanelLevel::Status)
+            // Over the menu bar, which the notch is part of, and over other
+            // apps that live in the notch.
+            .level(PanelLevel::PopUpMenu)
             .size(tauri::Size::Logical(tauri::LogicalSize { width, height }))
             .has_shadow(false)
             .transparent(true)
@@ -289,6 +317,7 @@ pub fn show(app: &AppHandle) {
             let _ = window.show();
             // Showing a window can push it out from under the menu bar.
             apply(&window);
+            crate::overlay::share_the_notch(&handle);
         }
         // The page asked before the screen was measured.
         super::tell(&handle);
@@ -300,6 +329,7 @@ pub fn hide(app: &AppHandle) {
     let _ = app.run_on_main_thread(move || {
         if let Some(window) = window(&handle) {
             let _ = window.hide();
+            crate::overlay::share_the_notch(&handle);
         }
     });
 }
@@ -356,6 +386,7 @@ fn glide(app: &AppHandle, to: (f64, f64)) {
             if let Some(window) = window(&handle) {
                 apply(&window);
             }
+            crate::overlay::share_the_notch(&handle);
         });
         return;
     }
@@ -379,6 +410,9 @@ fn glide(app: &AppHandle, to: (f64, f64)) {
                 held().at = at;
                 if let Some(window) = window(&handle) {
                     apply(&window);
+                }
+                if t >= 1.0 {
+                    crate::overlay::share_the_notch(&handle);
                 }
             });
             if t >= 1.0 {

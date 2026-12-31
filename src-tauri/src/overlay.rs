@@ -3,6 +3,7 @@ use crate::notices::Notice;
 use crate::settings;
 use crate::settings::{OverlayPosition, OverlayStyle};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
 
@@ -59,6 +60,92 @@ const OVERLAY_HEIGHT: f64 = 128.0;
 const OVERLAY_STREAM_WIDTH: f64 = 420.0;
 const OVERLAY_STREAM_HEIGHT: f64 = 220.0;
 
+/// Grown out of the notch, one shape holds everything, under one shadow.
+#[cfg(target_os = "macos")]
+const NOTCH_SIZE: (f64, f64) = (500.0, 150.0);
+#[cfg(target_os = "macos")]
+const NOTCH_STREAM_SIZE: (f64, f64) = (500.0, 240.0);
+/// On a screen without a notch, a tab about as big as one.
+#[cfg(target_os = "macos")]
+const DRAWN_NOTCH: (f64, f64) = (184.0, 30.0);
+
+/// Where the pill is for this take. It is worked out as a take starts and held
+/// until the next, so the pill never changes shape or screen halfway.
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, specta::Type)]
+pub struct OverlayPlace {
+    pub position: OverlayPosition,
+    /// The notch's width and height, for the pill that grows from it.
+    pub notch: Option<(f64, f64)>,
+    /// The screen has no notch: the tab is drawn, and goes away altogether.
+    pub drawn: bool,
+}
+
+#[derive(Clone, Copy)]
+struct HeldPlace {
+    place: OverlayPlace,
+    /// The middle of the top edge, while it grows from there.
+    top: (f64, f64),
+}
+
+static PLACE: Mutex<HeldPlace> = Mutex::new(HeldPlace {
+    place: OverlayPlace {
+        position: OverlayPosition::Bottom,
+        notch: None,
+        drawn: false,
+    },
+    top: (0.0, 0.0),
+});
+
+fn held_place() -> MutexGuard<'static, HeldPlace> {
+    PLACE.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Where the pill sits now, for the page that draws it.
+#[tauri::command]
+#[specta::specta]
+pub fn overlay_place() -> OverlayPlace {
+    held_place().place
+}
+
+/// Work out where the pill goes, from the settings and the screen in use. Main
+/// thread only.
+fn find_overlay_place(app: &AppHandle) {
+    let position = settings::get_settings(app).overlay_position;
+    let mut found = HeldPlace {
+        place: OverlayPlace {
+            position,
+            notch: None,
+            drawn: false,
+        },
+        top: (0.0, 0.0),
+    };
+    if position == OverlayPosition::Notch {
+        found.place.position = OverlayPosition::Top;
+        #[cfg(target_os = "macos")]
+        if let Some(monitor) = get_monitor_with_cursor(app) {
+            let scale = monitor.scale_factor();
+            let left = monitor.position().x as f64 / scale;
+            let top = monitor.position().y as f64 / scale;
+            let at =
+                crate::reader::window::top_of(left, top).unwrap_or(crate::reader::window::Place {
+                    x: left + monitor.size().width as f64 / scale / 2.0,
+                    y: top,
+                    notch: None,
+                });
+            if crate::reader::window::hangs_from(app, at.x, at.y) {
+                // A script is being read there: out of its way.
+                found.place.position = OverlayPosition::Bottom;
+            } else {
+                found.place.position = OverlayPosition::Notch;
+                found.place.notch = Some(at.notch.unwrap_or(DRAWN_NOTCH));
+                found.place.drawn = at.notch.is_none();
+                found.top = (at.x, at.y);
+            }
+        }
+    }
+    *held_place() = found;
+}
+
 const NOTICE_STATE: &str = "notice";
 const LIVE_NOTICE_STATE: &str = "live_notice";
 
@@ -81,11 +168,25 @@ fn notice_state(session_is_live: bool) -> &'static str {
 
 /// Overlay window size (logical) for a given UI state.
 fn overlay_dimensions(state: &str) -> (f64, f64) {
+    #[cfg(target_os = "macos")]
+    if held_place().place.position == OverlayPosition::Notch {
+        return if is_live_state(state) {
+            NOTCH_STREAM_SIZE
+        } else {
+            NOTCH_SIZE
+        };
+    }
     if is_live_state(state) {
         (OVERLAY_STREAM_WIDTH, OVERLAY_STREAM_HEIGHT)
     } else {
         (OVERLAY_WIDTH, OVERLAY_HEIGHT)
     }
+}
+
+/// More height for a bar drawn larger than the sizes above were made for
+/// (`largerBy` in RecordingOverlay.tsx).
+fn room_for_larger(settings: &settings::AppSettings) -> f64 {
+    ((settings.bar_scale() - 1.2).max(0.0) * 70.0).ceil()
 }
 
 static LAST_MIC_LEVEL_EMIT: AtomicU64 = AtomicU64::new(0);
@@ -119,7 +220,9 @@ const OVERLAY_BOTTOM_OFFSET: f64 = 28.0;
 #[cfg(target_os = "linux")]
 fn configure_layer_shell_position(gtk_window: &gtk::ApplicationWindow, position: OverlayPosition) {
     let (edge, opposite_edge, margin) = match position {
-        OverlayPosition::Top => (Edge::Top, Edge::Bottom, OVERLAY_TOP_OFFSET),
+        OverlayPosition::Top | OverlayPosition::Notch => {
+            (Edge::Top, Edge::Bottom, OVERLAY_TOP_OFFSET)
+        }
         OverlayPosition::Bottom | OverlayPosition::NearText => {
             (Edge::Bottom, Edge::Top, OVERLAY_BOTTOM_OFFSET)
         }
@@ -287,16 +390,21 @@ fn calculate_overlay_position(
     width: f64,
     height: f64,
 ) -> Option<(f64, f64)> {
+    let position = {
+        let held = held_place();
+        if held.place.position == OverlayPosition::Notch {
+            return Some((held.top.0 - width / 2.0, held.top.1));
+        }
+        held.place.position
+    };
     let monitor = get_monitor_with_cursor(app_handle)?;
     let scale = monitor.scale_factor();
     let monitor_x = monitor.position().x as f64 / scale;
     let monitor_y = monitor.position().y as f64 / scale;
     let monitor_width = monitor.size().width as f64 / scale;
 
-    let settings = settings::get_settings(app_handle);
-
     // Near the text: under the caret of the app you're dictating into.
-    if settings.overlay_position == OverlayPosition::NearText {
+    if position == OverlayPosition::NearText {
         if let Some(caret) = crate::caret::caret_rect() {
             let screen = (
                 monitor_x,
@@ -309,8 +417,8 @@ fn calculate_overlay_position(
     }
 
     let x = monitor_x + (monitor_width - width) / 2.0;
-    let y = match settings.overlay_position {
-        OverlayPosition::Top => monitor_y + OVERLAY_TOP_OFFSET,
+    let y = match position {
+        OverlayPosition::Top | OverlayPosition::Notch => monitor_y + OVERLAY_TOP_OFFSET,
         OverlayPosition::Bottom | OverlayPosition::NearText => {
             // work_area.position shares monitor.position's global coordinate
             // space, so no monitor offset is added.
@@ -373,7 +481,7 @@ fn windows_overlay_bounds(
     let x = (monitor_position.x as f64 + (monitor_size.width as f64 - width as f64) / 2.0).round()
         as i32;
     let y = match overlay_position {
-        OverlayPosition::Top => {
+        OverlayPosition::Top | OverlayPosition::Notch => {
             (monitor_position.y as f64 + OVERLAY_TOP_OFFSET * scale).round() as i32
         }
         OverlayPosition::Bottom | OverlayPosition::NearText => (monitor_position.y as f64
@@ -520,6 +628,13 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn on_every_space() -> CollectionBehavior {
+    CollectionBehavior::new()
+        .can_join_all_spaces()
+        .full_screen_auxiliary()
+}
+
 /// Creates the recording overlay panel and keeps it hidden by default (macOS)
 #[cfg(target_os = "macos")]
 pub fn create_recording_overlay(app_handle: &AppHandle) {
@@ -547,11 +662,7 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
                     .focusable(false)
                     .content_protected(private)
             })
-            .collection_behavior(
-                CollectionBehavior::new()
-                    .can_join_all_spaces()
-                    .full_screen_auxiliary(),
-            )
+            .collection_behavior(on_every_space())
             .build()
         {
             Ok(panel) => {
@@ -606,8 +717,12 @@ fn continues_a_take(state: &str) -> bool {
 }
 
 fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str) {
+    if !continues_a_take(state) {
+        find_overlay_place(app_handle);
+    }
     // Size the overlay for this state (compact vs. streaming), then position it.
     let (width, height) = overlay_dimensions(state);
+    let height = height + room_for_larger(&settings::get_settings(app_handle));
     if let Some(overlay_window) = app_handle.get_webview_window("recording_overlay") {
         // Invalidate any delayed hide still in flight from a previous session
         // (see `hide_recording_overlay`).
@@ -671,9 +786,11 @@ fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str) {
             };
             let pos_calc_elapsed = pos_started.elapsed() - set_pos_elapsed;
 
+            stand_in_front(app_handle);
             let show_started = std::time::Instant::now();
             let _ = overlay_window.show();
             let show_elapsed = show_started.elapsed();
+            hold_to_the_edge(app_handle, &overlay_window, (width, height));
 
             // On Windows, aggressively re-assert "topmost" in the native Z-order after showing
             #[cfg(target_os = "windows")]
@@ -712,6 +829,114 @@ fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str) {
     }
 }
 
+/// Other apps that live in the notch keep a window over it all the time, and
+/// would cover the pill: there it stands where pop-up menus do. One opened
+/// after it still comes in front.
+fn stand_in_front(app_handle: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    {
+        use tauri_nspanel::ManagerExt;
+        if let Ok(panel) = app_handle.get_webview_panel("recording_overlay") {
+            static ABOVE: AtomicBool = AtomicBool::new(false);
+            let window = panel.as_panel().windowNumber();
+            if held_place().place.position == OverlayPosition::Notch {
+                panel.set_level(PanelLevel::PopUpMenu.value());
+                crate::notch_space::enter(window);
+                ABOVE.store(true, Ordering::Relaxed);
+            } else if ABOVE.swap(false, Ordering::Relaxed) {
+                crate::notch_space::leave(window);
+                panel.set_level(PanelLevel::Status.value());
+                // Said again, or it would be in no space at all.
+                panel.set_collection_behavior(CollectionBehavior::new().value());
+                panel.set_collection_behavior(on_every_space().value());
+            }
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = app_handle;
+}
+
+/// Showing a window can push it out from under the menu bar, which the notch is
+/// part of: put it back. By the size it was just given, for the window may not
+/// have it yet, and would be centred by its old one.
+fn hold_to_the_edge(app_handle: &AppHandle, window: &tauri::WebviewWindow, size: (f64, f64)) {
+    if held_place().place.position != OverlayPosition::Notch {
+        return;
+    }
+    // Again, now that it is on the screen: ordering it in can move it.
+    stand_in_front(app_handle);
+    #[cfg(not(target_os = "windows"))]
+    if let Some((x, y)) = calculate_overlay_position(app_handle, size.0, size.1) {
+        let _ = window.set_position(tauri::Position::Logical(tauri::LogicalPosition { x, y }));
+    }
+    #[cfg(target_os = "windows")]
+    let _ = (window, size);
+}
+
+/// The page has laid the pill out anew by then, out of sight.
+#[cfg(target_os = "macos")]
+const RELAID_MS: u64 = 120;
+
+/// The script reader came to the notch, or left it. Only one of the two is
+/// ever there: a pill on the screen goes to the bottom, and stays there for
+/// the rest of its take; the one kept on screen comes back. Main thread only.
+#[cfg(target_os = "macos")]
+pub fn share_the_notch(app_handle: &AppHandle) {
+    if settings::get_settings(app_handle).overlay_position != OverlayPosition::Notch {
+        return;
+    }
+    let Some(window) = app_handle.get_webview_window("recording_overlay") else {
+        return;
+    };
+    if !window.is_visible().unwrap_or(false) {
+        // Every take looks for its place as it starts.
+        return;
+    }
+    let before = *held_place();
+    find_overlay_place(app_handle);
+    let now = held_place().place.position;
+    let back_mid_take =
+        now == OverlayPosition::Notch && OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst);
+    if now == before.place.position || back_mid_take {
+        *held_place() = before;
+        return;
+    }
+    // Out of sight while it changes shape, or it would be the notch for a
+    // moment at the bottom of the screen.
+    let _ = window.hide();
+    stand_in_front(app_handle);
+    let _ = window.emit("overlay-place", ());
+    let generation = OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst);
+    let handle = app_handle.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(RELAID_MS));
+        let app = handle.clone();
+        let _ = handle.run_on_main_thread(move || {
+            let wanted = OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst) || keeps_rest(&app);
+            // Shown or put away again since: that has the last word.
+            if !wanted || OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst) != generation {
+                return;
+            }
+            if let Some(window) = app.get_webview_window("recording_overlay") {
+                let live = OVERLAY_SESSION_LIVE.load(Ordering::SeqCst);
+                let (width, height) =
+                    overlay_dimensions(if live { "streaming" } else { "recording" });
+                let height = height + room_for_larger(&settings::get_settings(&app));
+                let _ = window.set_size(tauri::Size::Logical(tauri::LogicalSize { width, height }));
+                if let Some((x, y)) = calculate_overlay_position(&app, width, height) {
+                    let _ = window
+                        .set_position(tauri::Position::Logical(tauri::LogicalPosition { x, y }));
+                }
+                let _ = window.show();
+                hold_to_the_edge(&app, &window, (width, height));
+            }
+        });
+    });
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn share_the_notch(_app_handle: &AppHandle) {}
+
 /// "Keep the bar on screen": whether the pill stays docked as its handle
 /// between takes instead of hiding.
 fn keeps_rest(app_handle: &AppHandle) -> bool {
@@ -749,8 +974,8 @@ pub fn toggle_dictation_from_bar(app: AppHandle) {
 #[tauri::command]
 #[specta::specta]
 pub fn resize_recording_overlay(app: AppHandle, width: f64, height: f64) {
-    let width = width.clamp(OVERLAY_WIDTH, 480.0);
-    let height = height.clamp(OVERLAY_HEIGHT, 424.0);
+    let width = width.clamp(OVERLAY_WIDTH, 520.0);
+    let height = height.clamp(OVERLAY_HEIGHT, 500.0);
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
         let Some(window) = handle.get_webview_window("recording_overlay") else {
@@ -854,14 +1079,26 @@ pub fn show_language_switch_overlay(app_handle: &AppHandle, language: &str) {
     let lang = language.to_string();
     let in_session = OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst);
     let _ = app_handle.run_on_main_thread(move || {
+        let idle = !in_session && OVERLAY_ENABLED.load(Ordering::Relaxed);
+        if idle {
+            find_overlay_place(&handle);
+        }
         let _ = handle.emit_to("recording_overlay", "overlay-language", lang);
-        if in_session || !OVERLAY_ENABLED.load(Ordering::Relaxed) {
+        if !idle {
             return;
         }
         if let Some(overlay_window) = handle.get_webview_window("recording_overlay") {
             let generation = OVERLAY_SHOW_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+            let size = overlay_dimensions("recording");
+            // The other places keep the size they had; the notch needs its own.
+            #[cfg(target_os = "macos")]
+            let _ = overlay_window.set_size(tauri::Size::Logical(tauri::LogicalSize {
+                width: size.0,
+                height: size.1,
+            }));
             update_overlay_position_on_main(&handle);
             let _ = overlay_window.show();
+            hold_to_the_edge(&handle, &overlay_window, size);
             #[cfg(target_os = "macos")]
             {
                 use tauri_nspanel::ManagerExt;
@@ -902,6 +1139,10 @@ pub fn update_overlay_position(app_handle: &AppHandle) {
 }
 
 fn update_overlay_position_on_main(app_handle: &AppHandle) {
+    if !OVERLAY_SESSION_SHOWING.load(Ordering::SeqCst) {
+        find_overlay_place(app_handle);
+    }
+    stand_in_front(app_handle);
     if let Some(overlay_window) = app_handle.get_webview_window("recording_overlay") {
         #[cfg(target_os = "linux")]
         if LAYER_SHELL_ACTIVE.load(Ordering::SeqCst) {
@@ -1002,9 +1243,23 @@ fn hide_overlay_after(app_handle: &AppHandle, event: &str, delay_ms: u64) {
     // take it folds in first; otherwise straight back to rest).
     if keeps_rest(app_handle) {
         if let Some(overlay_window) = app_handle.get_webview_window("recording_overlay") {
-            OVERLAY_SHOW_GENERATION.fetch_add(1, Ordering::SeqCst);
+            let generation = OVERLAY_SHOW_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
             if event == "overlay-pasted" {
                 let _ = overlay_window.emit(event, ());
+                // Once it has folded in it is the resting handle, which can be
+                // pointed at and clicked.
+                let handle = app_handle.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_millis(delay_ms));
+                    let app = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if OVERLAY_SHOW_GENERATION.load(Ordering::SeqCst) == generation
+                            && keeps_rest(&app)
+                        {
+                            show_overlay_state_on_main(&app, "rest");
+                        }
+                    });
+                });
             } else {
                 let handle = app_handle.clone();
                 let _ = app_handle

@@ -22,7 +22,6 @@ export type KalimaBarTone = "plain" | "ai";
 export const BAR_DONE_MS = 700;
 
 const BARS = 10;
-const MID = (BARS - 1) / 2;
 const BASE_BAR_H = 4;
 /** How far a bar can rise above its dot while you talk: nearly the capsule. */
 const TALK_RANGE = 32;
@@ -97,6 +96,9 @@ const pillSpring = (ms: number) => {
   );
 };
 
+/** The same move without the overshoot, for calm movement. */
+const calmly = (ms: number) => 1 - Math.pow(1 - clamp(ms / 320), 3);
+
 /** A voice-like level: syllables inside phrases, pauses between (the board's `voice()`). */
 export const voiceLevel = (t: number, gain = 1) => {
   const phrase = t % 3400;
@@ -143,7 +145,10 @@ type Inner =
   | "unpeek";
 
 /** How far bar `i` sits from the centre, 0 (middle) to 1 (an end). */
-const fromMid = (i: number) => Math.abs(i - MID) / MID;
+const fromMid = (i: number, count: number) => {
+  const mid = (count - 1) / 2;
+  return Math.abs(i - mid) / mid;
+};
 
 const frame = (
   phase: Inner,
@@ -159,6 +164,9 @@ const frame = (
   reduced = false,
   /** When the microphone opened, on this phase's clock. */
   readyAt = 0,
+  /** Calm movement: nothing overshoots or pops. */
+  calm = false,
+  count = BARS,
 ): Frame => {
   let k = 0;
   let w = HANDLE.w;
@@ -170,7 +178,7 @@ const frame = (
   if (phase === "talk" || phase === "peek") {
     // From wherever the capsule is: a take can start while the last one is
     // still being written, or folding away.
-    k = reduced ? 1 : pillSpring(tp);
+    k = reduced ? 1 : calm ? calmly(tp) : pillSpring(tp);
     w = start.w + (TALK.w - start.w) * k;
     h = start.h + (TALK.h - start.h) * k;
   } else if (phase === "unpeek") {
@@ -190,7 +198,8 @@ const frame = (
     h = start.h + (WORK.h - start.h) * e;
     // One soft pop as it lands, then still. Reduced: the fill and the check
     // fade in, nothing draws or pops.
-    scale = reduced ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp(tp / 280));
+    scale =
+      reduced || calm ? 1 : 1 + 0.07 * Math.sin(Math.PI * clamp(tp / 280));
     const fadeIn = clamp(tp / T.fade);
     fill = tone === "ai" ? (reduced ? fadeIn : outCubic(tp / 220)) : 0;
     const progress = reduced ? 1 : clamp((tp - 30) / 280);
@@ -211,18 +220,19 @@ const frame = (
   const barO: number[] = [];
   const lifts: number[] = [];
   const tidying = phase === "work" && tone === "ai";
-  const cycle = tidying ? SWEEP_MS : CREST_MS;
+  // As fast along a shorter row, not as long.
+  const cycle = ((tidying ? SWEEP_MS : CREST_MS) * (count + 4)) / (BARS + 4);
   const inCycle = Math.max(0, tp - 220) % cycle;
   // The crest's place along the dots, in bar widths (starts off one end).
-  const crest = (inCycle / cycle) * (BARS + 4) - 2;
+  const crest = (inCycle / cycle) * (count + 4) - 2;
   const crestOn = reduced ? 0 : 1;
   // Nothing moves under reduced motion, but a row that stood still would read
   // as stuck, so it breathes.
   const breath = reduced
     ? 0.35 * (0.5 - 0.5 * Math.cos((2 * Math.PI * tp) / BREATH_MS))
     : 0;
-  for (let i = 0; i < BARS; i++) {
-    const d = fromMid(i);
+  for (let i = 0; i < count; i++) {
+    const d = fromMid(i, count);
     let goal = BASE_BAR_H;
     let o = 0;
     let lift = 0;
@@ -318,6 +328,9 @@ export const KalimaBar: React.FC<{
   /** Reduced motion with a live voice: shapes cut and opacity fades, but the
    * bars keep following the level (11 §5.5). */
   reduced?: boolean;
+  /** Calm movement (Settings › Bar): the same moves, softer and without
+   * overshoot. */
+  calm?: boolean;
   /** The voice level for a time in ms; defaults to a speaking voice. */
   level?: (ms: number) => number;
   className?: string;
@@ -327,17 +340,24 @@ export const KalimaBar: React.FC<{
   ready?: boolean;
   /** Nothing has been heard for a while: the row dims. */
   quiet?: boolean;
+  /** How many bars: fewer where there is little room (the notch). */
+  count?: number;
+  /** One for each bar, over the colour the bar has. */
+  colours?: string[];
 }> = ({
   phase,
   tone = "plain",
   still = false,
   held = false,
   reduced = false,
+  calm = false,
   level = voiceLevel,
   className = "",
   stay = false,
   ready = true,
   quiet = false,
+  count = BARS,
+  colours,
 }) => {
   const root = useRef<HTMLDivElement>(null);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
@@ -378,11 +398,11 @@ export const KalimaBar: React.FC<{
       el.style.setProperty("--bar-shadow", f.shadow.toFixed(3));
       // How loud the row is right now, 0–1: the capsule's light follows it.
       let voice = 0;
-      for (let i = 0; i < BARS; i++)
+      for (let i = 0; i < f.barO.length; i++)
         voice += ((hs[i] - BASE_BAR_H) / TALK_RANGE) * f.barO[i];
       el.style.setProperty(
         "--bar-voice",
-        Math.max(0, Math.min(1, (voice / BARS) * 1.6)).toFixed(3),
+        Math.max(0, Math.min(1, (voice / f.barO.length) * 1.6)).toFixed(3),
       );
       el.toggleAttribute("data-rest", f.rest);
       bars.current.forEach((b, i) => {
@@ -394,6 +414,7 @@ export const KalimaBar: React.FC<{
         b.style.height = `${hs[i].toFixed(2)}px`;
         b.style.opacity = f.barO[i].toFixed(3);
         b.style.transform = `translateY(${f.lifts[i].toFixed(2)}px) rotate(${(barTurn * 45).toFixed(1)}deg)`;
+        b.style.setProperty("--bar-turn", barTurn.toFixed(2));
         b.style.borderRadius = `${(2 - barTurn).toFixed(2)}px`;
       });
       if (fillEl.current) {
@@ -412,26 +433,37 @@ export const KalimaBar: React.FC<{
     readTimings();
 
     if (still) {
-      const t = toneRef.current;
+      const posed = (inner: Inner, tp: number, start: Dim) =>
+        frame(
+          inner,
+          tp,
+          () => 0,
+          toneRef.current,
+          start,
+          stay,
+          0,
+          false,
+          0,
+          false,
+          count,
+        );
       if (phase === "talk") {
-        const f = frame("talk", 1200, () => 0, t, TALK, stay);
-        paint({ ...f, barO: f.barO.map(() => 1) }, STILL);
+        const f = posed("talk", 1200, TALK);
+        const cut = (BARS - count) / 2;
+        paint(
+          { ...f, barO: f.barO.map(() => 1) },
+          STILL.slice(cut, cut + count),
+        );
       } else if (phase === "work") {
-        const f = frame("work", 400, () => 0, t, WORK, stay);
+        const f = posed("work", 400, WORK);
         paint(
           { ...f, barO: f.barO.map(() => 0.9) },
           Array(BARS).fill(BASE_BAR_H),
         );
       } else if (phase === "done") {
-        paint(
-          frame("done", 400, () => 0, t, WORK, stay),
-          Array(BARS).fill(BASE_BAR_H),
-        );
+        paint(posed("done", 400, WORK), Array(BARS).fill(BASE_BAR_H));
       } else {
-        paint(
-          frame("rest", 0, () => 0, t, HANDLE, stay),
-          Array(BARS).fill(BASE_BAR_H),
-        );
+        paint(posed("rest", 0, HANDLE), Array(BARS).fill(BASE_BAR_H));
       }
       return;
     }
@@ -533,6 +565,8 @@ export const KalimaBar: React.FC<{
         speaking,
         reduced,
         readyAt,
+        calm,
+        count,
       );
       // Eased, so a change of work (written out, then tidied) never jumps.
       const near = reduced ? 1 : 1 - Math.exp(-dt / 55);
@@ -578,7 +612,7 @@ export const KalimaBar: React.FC<{
         f.scale = 1 + (previous.scale - 1) * fade;
       }
       const hs = heights.current;
-      for (let i = 0; i < BARS; i++) {
+      for (let i = 0; i < count; i++) {
         const goal = f.goals[i];
         const vs = speeds.current;
         if (inner === "rest") {
@@ -592,8 +626,9 @@ export const KalimaBar: React.FC<{
         // fully damped coming down (it decays, no bounce at rest).
         const rising = goal > hs[i];
         const settling = inner === "work" && !rising;
-        const stiffness = rising ? 900 : settling ? 460 : 260;
-        const damping = rising ? 38 : settling ? 43 : 34;
+        // Calm: critically damped both ways, so no bar ever passes its height.
+        const stiffness = settling ? 460 : calm ? 200 : rising ? 900 : 260;
+        const damping = settling ? 43 : calm ? 29 : rising ? 38 : 34;
         // Small steps keep it stable when a frame comes late.
         let left = Math.min(dt, 64) / 1000;
         while (left > 0) {
@@ -616,7 +651,7 @@ export const KalimaBar: React.FC<{
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase, still, reduced, stay]);
+  }, [phase, still, reduced, calm, stay, count]);
 
   return (
     <div
@@ -628,13 +663,14 @@ export const KalimaBar: React.FC<{
       aria-hidden="true"
     >
       <span ref={fillEl} className="kalima-bar-fill" />
-      {Array.from({ length: BARS }, (_, i) => (
+      {Array.from({ length: count }, (_, i) => (
         <span
           key={i}
           ref={(b) => {
             bars.current[i] = b;
           }}
           className="kalima-bar-tick"
+          style={colours && { backgroundColor: colours[i] }}
         />
       ))}
       <svg

@@ -95,7 +95,7 @@
         "name": "大小"
       },
       "above": {
-        "name": "说话时显示在听写条上方"
+        "name": "说话时显示的内容"
       },
       "handle": {
         "name": "让听写条一直显示",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "建议回答",
         "detail": "针对刚刚提出的问题，写出你可以怎么说。"
+      },
+      "barMark": {
+        "name": "线条颜色",
+        "detail": "“自动”会取自你正在口述的应用图标的颜色。"
+      },
+      "barWeight": {
+        "name": "线条粗细"
+      },
+      "barText": {
+        "name": "文字大小"
+      },
+      "barSolid": {
+        "name": "不透明度"
+      },
+      "barLine": {
+        "name": "刘海下方"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "小",
       "regular": "标准",
       "large": "大",
-      "play": "看看它怎么动"
+      "play": "看看它怎么动",
+      "notch": "刘海",
+      "fine": "细",
+      "bold": "粗",
+      "needed": "需要时",
+      "always": "始终"
     },
     "sound": {
       "marimba": "轻柔",

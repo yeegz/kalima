@@ -121,6 +121,12 @@ async changeOverlayPositionSetting(position: string) : Promise<Result<null, stri
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Where the pill sits now, for the page that draws it.
+ */
+async overlayPlace() : Promise<OverlayPlace> {
+    return await TAURI_INVOKE("overlay_place");
+},
 async changeOverlayStyleSetting(style: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_overlay_style_setting", { style }) };
@@ -2094,6 +2100,44 @@ bar_color?: string;
  */
 bar_size?: BarSize; 
 /**
+ * Bar: the colour of the bars in it: "auto" (what reads on it), "app" or a
+ * hex colour.
+ */
+bar_mark?: string; 
+/**
+ * Bar: how thick the bars in it are.
+ */
+bar_weight?: BarWeight; 
+/**
+ * Bar: the light that follows your voice.
+ */
+bar_glow?: BarGlow; 
+/**
+ * Bar: how solid it is, in percent.
+ */
+bar_solid?: number; 
+/**
+ * Bar: how it moves.
+ */
+bar_motion?: BarMotion; 
+/**
+ * Bar: how big it is drawn, in percent. 0 goes by `bar_size`, which came
+ * first.
+ */
+bar_scale?: number; 
+/**
+ * Bar: how far it reaches past each side of the notch, in points.
+ */
+bar_side?: number; 
+/**
+ * Bar: when it drops a line under the notch.
+ */
+bar_line?: BarLine; 
+/**
+ * Bar: the size of the live words.
+ */
+bar_text?: BarSize; 
+/**
  * App: the colour of buttons, links and a finished rewrite, as a hex colour.
  */
 accent_color?: string; 
@@ -2176,6 +2220,26 @@ export type AutoUnavailableReason =
 { kind: "no_match" }
 export type AvailableAccelerators = { transcribe: string[]; gpu_devices: GpuDeviceOption[] }
 /**
+ * The light round the bar that follows your voice (Settings › Bar).
+ */
+export type BarGlow = "off" | "soft" | "strong"
+/**
+ * When the bar in the notch drops a line under it (Settings › Bar).
+ */
+export type BarLine = 
+/**
+ * Only for what the row beside the notch can't show.
+ */
+"needed" | 
+/**
+ * For as long as it is open: the style, then what it is doing.
+ */
+"always"
+/**
+ * How the bar moves (Settings › Bar).
+ */
+export type BarMotion = "lively" | "calm" | "off"
+/**
  * Which chips sit above the bar while you talk (Settings › Bar).
  */
 export type BarShows = "both" | "app" | "style"
@@ -2183,6 +2247,10 @@ export type BarShows = "both" | "app" | "style"
  * How big the bar is drawn (Settings › Bar › Size).
  */
 export type BarSize = "small" | "regular" | "large"
+/**
+ * How thick the bars in the bar are (Settings › Bar).
+ */
+export type BarWeight = "fine" | "regular" | "bold"
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
 /**
  * A study card: something to recall, and the answer from the lecture.
@@ -2399,7 +2467,7 @@ stand_ins: Partial<{ [key in string]: string }> }
 /**
  * A switch or a choice.
  */
-export type KalimaSettingValue = boolean | string
+export type KalimaSettingValue = boolean | number | string
 /**
  * One of the fifteen built-in styles.
  */
@@ -2615,12 +2683,30 @@ notices: Notice[];
  * `None` when a notice was cleared.
  */
 raised: Notice | null }
+/**
+ * Where the pill is for this take. It is worked out as a take starts and held
+ * until the next, so the pill never changes shape or screen halfway.
+ */
+export type OverlayPlace = { position: OverlayPosition; 
+/**
+ * The notch's width and height, for the pill that grows from it.
+ */
+notch: [number, number] | null; 
+/**
+ * The screen has no notch: the tab is drawn, and goes away altogether.
+ */
+drawn: boolean }
 export type OverlayPosition = "top" | "bottom" | 
 /**
  * Kalima: just below the text caret in the app you're dictating into,
  * falling back to the bottom when the caret can't be found.
  */
-"near_text"
+"near_text" | 
+/**
+ * Kalima: grown out of the notch (macOS). On a screen without one, a tab
+ * about its size; on Windows and Linux, the same as Top.
+ */
+"notch"
 /**
  * Which recording overlay to display. `Minimal` and `Live` share one base
  * (the pill); `Live` grows into the panel that shows live transcription text.

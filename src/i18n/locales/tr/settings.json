@@ -95,7 +95,7 @@
         "name": "Boyut"
       },
       "above": {
-        "name": "Siz konuşurken çubuğun üstünde"
+        "name": "Konuşurken ne gösterdiği"
       },
       "handle": {
         "name": "Çubuğu ekranda tut",
@@ -246,6 +246,22 @@
       "answer": {
         "name": "Yanıt öner",
         "detail": "Az önce sorulan soruya ne diyebileceğinizi yazar."
+      },
+      "barMark": {
+        "name": "Çizgilerin rengi",
+        "detail": "Otomatik, onları konuştuğunuz uygulamanın simgesinden alır."
+      },
+      "barWeight": {
+        "name": "Çizgilerin kalınlığı"
+      },
+      "barText": {
+        "name": "Sözcüklerin boyutu"
+      },
+      "barSolid": {
+        "name": "Opaklık"
+      },
+      "barLine": {
+        "name": "Çentiğin altında"
       }
     },
     "mic": {
@@ -259,7 +275,12 @@
       "small": "Küçük",
       "regular": "Normal",
       "large": "Büyük",
-      "play": "Nasıl hareket ettiğini göster"
+      "play": "Nasıl hareket ettiğini göster",
+      "notch": "Çentik",
+      "fine": "İnce",
+      "bold": "Kalın",
+      "needed": "Gerektiğinde",
+      "always": "Her zaman"
     },
     "sound": {
       "marimba": "Yumuşak",

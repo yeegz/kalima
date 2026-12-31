@@ -32,6 +32,8 @@ mod llm_client;
 mod local_llm;
 mod managers;
 mod memory;
+#[cfg(target_os = "macos")]
+mod notch_space;
 mod notices;
 mod overlay;
 mod paste_tx;
@@ -1499,6 +1501,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_selected_language_setting,
             shortcut::change_spoken_languages_setting,
             shortcut::change_overlay_position_setting,
+            overlay::overlay_place,
             shortcut::change_overlay_style_setting,
             shortcut::change_debug_mode_setting,
             shortcut::change_word_correction_threshold_setting,
