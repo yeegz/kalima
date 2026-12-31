@@ -697,24 +697,19 @@ pub enum MainWindowMode {
     App,
 }
 
-/// Setup's window here: larger with Windows' text size, which zooms the page,
-/// and never past the screen.
+/// What this window's screen has room for, less the window's own frame.
 #[cfg(not(target_os = "macos"))]
-fn setup_size(window: &tauri::WebviewWindow) -> (f64, f64) {
-    #[cfg(target_os = "windows")]
-    let text_scale = overlay::windows_text_scale_factor();
-    #[cfg(not(target_os = "windows"))]
-    let text_scale = 1.0;
+fn screen_room(window: &tauri::WebviewWindow) -> Option<(f64, f64)> {
     let monitor = window
         .current_monitor()
         .ok()
         .flatten()
-        .or_else(|| window.primary_monitor().ok().flatten());
-    let room = monitor.map(|m| {
-        let size = m.work_area().size.to_logical::<f64>(m.scale_factor());
-        (size.width, size.height)
-    });
-    utils::fit_setup_window(text_scale, room)
+        .or_else(|| window.primary_monitor().ok().flatten())?;
+    let size = monitor
+        .work_area()
+        .size
+        .to_logical::<f64>(monitor.scale_factor());
+    Some((size.width, size.height))
 }
 
 #[tauri::command]
@@ -763,13 +758,21 @@ fn set_main_window_mode(app: AppHandle, mode: MainWindowMode) -> Result<(), Stri
         };
         #[cfg(not(target_os = "macos"))]
         let bar = 0.0;
-        // Setup can't be resized by hand, so it opens at a size that fits.
+        // Never past the screen: the title bar would be out of reach. Setup
+        // can't be resized by hand, so it also grows with Windows' text size,
+        // which zooms the page.
         #[cfg(not(target_os = "macos"))]
-        let ((w, h), (min_w, min_h)) = if app_mode {
-            ((w, h), (min_w, min_h))
-        } else {
-            let size = setup_size(&win);
-            (size, size)
+        let ((w, h), (min_w, min_h)) = {
+            #[cfg(target_os = "windows")]
+            let text = overlay::windows_text_scale_factor();
+            #[cfg(not(target_os = "windows"))]
+            let text = 1.0;
+            let zoom = if app_mode { 1.0 } else { text };
+            let room = screen_room(&win);
+            (
+                utils::fit_window((w * zoom, h * zoom), room),
+                utils::fit_window((min_w * zoom, min_h * zoom), room),
+            )
         };
         let _ = win.set_resizable(app_mode);
         let _ = win.set_maximizable(app_mode);

@@ -30,14 +30,10 @@ pub const MAIN_WINDOW_SIZE: (f64, f64) = (720.0, 620.0);
 #[cfg(any(not(target_os = "macos"), test))]
 const WINDOW_FRAME: (f64, f64) = (16.0, 48.0);
 
-/// Setup's size for this text size, held to the `room` the screen has. The
-/// page scrolls when it gets less than it asks for.
+/// This size, held to the `room` the screen has. Pages scroll when they get
+/// less than they ask for.
 #[cfg(any(not(target_os = "macos"), test))]
-pub fn fit_setup_window(text_scale: f64, room: Option<(f64, f64)>) -> (f64, f64) {
-    let (w, h) = (
-        MAIN_WINDOW_SIZE.0 * text_scale,
-        MAIN_WINDOW_SIZE.1 * text_scale,
-    );
+pub fn fit_window((w, h): (f64, f64), room: Option<(f64, f64)>) -> (f64, f64) {
     match room {
         // A screen that reports nothing useful doesn't shrink the window away.
         Some((rw, rh)) if rw >= 400.0 && rh >= 300.0 => {
@@ -48,23 +44,29 @@ pub fn fit_setup_window(text_scale: f64, room: Option<(f64, f64)>) -> (f64, f64)
 }
 
 #[cfg(test)]
-mod setup_window_tests {
-    use super::fit_setup_window;
+mod fit_window_tests {
+    use super::{fit_window, APP_WINDOW_MIN_SIZE, APP_WINDOW_SIZE, MAIN_WINDOW_SIZE};
 
     #[test]
-    fn setup_grows_with_text_and_stays_on_the_screen() {
-        // The usual screen.
+    fn windows_stay_on_the_screen() {
+        // The usual screen changes nothing.
         let full = Some((1920.0, 1032.0));
-        assert_eq!(fit_setup_window(1.0, full), (720.0, 620.0));
-        assert_eq!(fit_setup_window(1.5, full), (1080.0, 930.0));
+        for size in [MAIN_WINDOW_SIZE, APP_WINDOW_SIZE, (1080.0, 930.0)] {
+            assert_eq!(fit_window(size, full), size);
+        }
         // 1366 x 768 at 125%, with the taskbar.
-        let small = Some((1092.8, 566.4));
-        let (w, h) = fit_setup_window(1.0, small);
-        assert_eq!(w, 720.0);
-        assert!((h - 518.4).abs() < 0.01);
+        let (rw, rh) = (1092.8, 566.4);
+        for size in [MAIN_WINDOW_SIZE, APP_WINDOW_SIZE, APP_WINDOW_MIN_SIZE] {
+            let (w, h) = fit_window(size, Some((rw, rh)));
+            assert_eq!(w, size.0);
+            assert!((h - 518.4).abs() < 0.01);
+        }
         // Screens that say nothing, or nonsense.
-        assert_eq!(fit_setup_window(1.0, None), (720.0, 620.0));
-        assert_eq!(fit_setup_window(1.0, Some((0.0, 0.0))), (720.0, 620.0));
+        assert_eq!(fit_window(MAIN_WINDOW_SIZE, None), MAIN_WINDOW_SIZE);
+        assert_eq!(
+            fit_window(MAIN_WINDOW_SIZE, Some((0.0, 0.0))),
+            MAIN_WINDOW_SIZE
+        );
     }
 }
 

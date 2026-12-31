@@ -1,4 +1,5 @@
 import { useModelStore } from "@/stores/modelStore";
+import { useOnboardingStore } from "./onboardingStore";
 import type { useOnboardingModels } from "./useOnboardingModels";
 
 type Models = ReturnType<typeof useOnboardingModels>;
@@ -17,8 +18,12 @@ export const downloadPick = (
   if (!model || !info) return false;
   const previous = models.offered.find((m) => m.id === downloadId);
   const previousInfo = previous && models.infoFor(previous);
+  // It may have become the one for a single language.
+  const { languages, languageModels } = useOnboardingStore.getState();
+  const stillWanted = languages.some((c) => languageModels[c] === downloadId);
   if (
     previousInfo &&
+    !stillWanted &&
     previousInfo.id !== info.id &&
     models.downloadState(previous).state === "downloading"
   )

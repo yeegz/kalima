@@ -197,6 +197,8 @@ export const useShortcutCapture = (
         }
         setPartial(hotkey_string);
       } else if (!is_key_down && key) {
+        // Enter or Space let go after pressing the button that started this.
+        if (!keyed && /^(return|enter|space)$/i.test(key)) return;
         // Commit the keyed combo, never bare modifiers (that overwrote bindings).
         const binding = keyed || hotkey_string;
         if (binding) {

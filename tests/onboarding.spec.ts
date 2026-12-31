@@ -379,3 +379,17 @@ for (const [width, height] of [
       if (i === 1) await page.locator(".chrome-end button").click();
     }
   });
+
+test("the model still downloading stays the one setup chose", async ({
+  page,
+}) => {
+  await slowDownload(page);
+  await open(page, "fresh=1&access=allowed");
+  await next(page).click();
+  await next(page).click();
+  await next(page).click();
+  // Home would otherwise offer another model for the same language.
+  await expect.poll(() => calls(page, "complete_onboarding")).toBe(1);
+  expect(await calls(page, "set_language_model")).toBe(1);
+  expect(await downloads(page)).toHaveLength(1);
+});

@@ -146,15 +146,12 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     if (i > 0) go(steps[i - 1]);
   };
 
-  /** If a model picked for one language lands first, Kalima works with it
-   * meanwhile; the other languages still get the main one once it's here.
-   * One that stopped is kept as well, so Home offers that same model. */
+  /** A model still on its way when setup ends stays the one for these
+   * languages. Home would otherwise offer its own pick for each, a second
+   * download, and one that lands first would take over. */
   const keepMainModel = async () => {
     const { languages, languageModels } = useOnboardingStore.getState();
     if (!downloadedInfo || downloadedInfo.is_downloaded) return;
-    const stopped =
-      downloadNow.state === "paused" || downloadNow.state === "failed";
-    if (!stopped && !languages.some((code) => languageModels[code])) return;
     for (const code of languages.filter((c) => !languageModels[c]))
       await commands
         .setLanguageModel(code, downloadedInfo.id)
@@ -182,7 +179,12 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
       const model = models.offered.find((m) => m.id === id);
       const info = model && models.infoFor(model);
       if (!model || !info) continue;
-      if (!info.is_downloaded && models.downloadState(model).state === "none")
+      const { state } = models.downloadState(model);
+      if (
+        !info.is_downloaded &&
+        state !== "downloading" &&
+        state !== "checking"
+      )
         models.startDownload(model);
       commands.setLanguageModel(code, info.id).catch(console.error);
     }

@@ -124,6 +124,9 @@ jobs:
           workspaces: "./src-tauri -> target"
       - name: Run Windows Rust unit tests
         working-directory: src-tauri
+        env:
+          # As in test.yml: the test program has no manifest for comctl32 v6.
+          RUSTFLAGS: "-C link-arg=/DELAYLOAD:comctl32.dll -C link-arg=delayimp.lib"
         run: cargo test --lib
 
   publish-tauri:

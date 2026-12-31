@@ -430,7 +430,10 @@ export const Practice: React.FC<PracticeProps> = ({
           <ScreenHeader
             title={t("onboarding.practice.title")}
             sub={
-              <span className="practice-how">
+              <span
+                className="practice-how"
+                data-capturing-shortcut={e.capture.capturing || undefined}
+              >
                 {e.capture.capturing ? (
                   <>
                     {e.capture.partial ? (
